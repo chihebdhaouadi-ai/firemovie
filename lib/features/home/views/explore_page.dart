@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:bootstrap_icons/bootstrap_icons.dart';
 import 'package:flutter/material.dart';
@@ -27,7 +28,7 @@ Color get _exploreBackground =>
 const double _wideWidthFactor = .65;
 
 /// Widest the Explore feed grows on wide windows.
-const double _wideMaxWidth = 680;
+const double _wideMaxWidth = 620;
 
 class ExplorePage extends StatefulWidget {
   const ExplorePage({
@@ -78,7 +79,9 @@ class _ExplorePageState extends State<ExplorePage> {
     bool photo = false,
   }) async {
     final me = _me;
-    final posted = await Navigator.of(context).push<bool>(
+    // The app's own navigator, not the centre column's: on wide windows the
+    // sheet and its blur cover the whole window, side columns included.
+    final posted = await Navigator.of(context, rootNavigator: true).push<bool>(
       CreateTopicScreen.route(
         reviews: widget.reviews,
         initialTag: tag,
@@ -89,6 +92,9 @@ class _ExplorePageState extends State<ExplorePage> {
     );
     if (posted == true && mounted) {
       setState(() => _feedRevision++);
+      ScaffoldMessenger.maybeOf(context)?.showSnackBar(
+        SnackBar(content: Text(context.l10n.createPosted)),
+      );
     }
   }
 
@@ -188,12 +194,18 @@ class _ExplorePageState extends State<ExplorePage> {
 
     // Wide windows: the feed takes 65% of its column between the side nav
     // and the right rail, centred, capped at a feed width.
-    final column = Center(
-      child: FractionallySizedBox(
-        widthFactor: wide ? _wideWidthFactor : 1,
-        child: ConstrainedBox(
+    // The width is worked out here rather than with a FractionallySizedBox
+    // around a max-width box: the fraction's tight width would win over the
+    // cap, so the cap would never apply.
+    final column = LayoutBuilder(
+      builder: (context, constraints) => Center(
+        child: SizedBox(
+          key: const ValueKey('explore-feed-column'),
           // A feed-width column: wider cards only blow posters up.
-          constraints: BoxConstraints(maxWidth: wide ? _wideMaxWidth : 480),
+          width: math.min(
+            constraints.maxWidth * (wide ? _wideWidthFactor : 1),
+            wide ? _wideMaxWidth : 480,
+          ),
           child: feed,
         ),
       ),
@@ -325,21 +337,21 @@ class _ComposerBar extends StatelessWidget {
           _Shortcut(
             key: const ValueKey('explore-composer-take'),
             icon: BootstrapIcons.pencil_square,
-            color: const Color(0xFF5B8CFF),
+            color: AppColors.textPrimary,
             label: l10n.topicTagReview,
             onTap: onWrite,
           ),
           _Shortcut(
             key: const ValueKey('explore-composer-poll'),
             icon: BootstrapIcons.bar_chart_fill,
-            color: const Color(0xFF3DBE6B),
+            color: AppColors.textPrimary,
             label: l10n.topicTagPoll,
             onTap: onPoll,
           ),
           _Shortcut(
             key: const ValueKey('explore-composer-photo'),
             icon: BootstrapIcons.image_fill,
-            color: const Color(0xFFF0546E),
+            color: AppColors.textPrimary,
             label: l10n.createSubjectPhoto,
             onTap: onPhoto,
           ),

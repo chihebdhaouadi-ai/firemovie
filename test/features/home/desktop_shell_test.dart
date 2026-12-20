@@ -6,7 +6,6 @@ import 'package:film_wise_mobile/features/articles/data/article_repository.dart'
 import 'package:film_wise_mobile/features/home/bloc/home_bloc.dart';
 import 'package:film_wise_mobile/features/home/bloc/home_screen_event.dart';
 import 'package:film_wise_mobile/features/home/data/home_repository.dart';
-import 'package:film_wise_mobile/features/home/views/explore_page.dart';
 import 'package:film_wise_mobile/features/home/views/home_screen.dart';
 import 'package:film_wise_mobile/features/home/views/widgets/desktop_right_rail.dart';
 import 'package:film_wise_mobile/features/home/views/widgets/desktop_side_nav.dart';
@@ -170,19 +169,120 @@ void main() {
       ),
       findsOneWidget,
     );
+    // The banner takes 70% of the rail; the films share the rest.
+    final pro = tester.getSize(find.byKey(const ValueKey('pro-promo-card')));
+    final films =
+        tester.getSize(find.byKey(const ValueKey('desktop-right-rail-films')));
+    expect(pro.height / (pro.height + films.height), closeTo(.7, .02));
     // Explore's feed uses 65% of the centre column, centred.
     final centre = 1280 - DesktopSideNav.labelledWidth - DesktopRightRail.width;
+    final feedColumn = find.byKey(const ValueKey('explore-feed-column'));
+    expect(tester.getSize(feedColumn).width,
+        moreOrLessEquals(centre * .65, epsilon: 1));
+  });
+
+  testWidgets('a big window caps the Explore feed at 620 pt', (tester) async {
+    await _pumpHome(tester, const Size(1920, 1200));
+    await tester.tap(find.text(_en.homeTabExplore).first);
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 300));
+    // 65% of this centre column would be far wider; the cap wins.
     expect(
-      tester
-          .getSize(find
-              .descendant(
-                of: find.byType(ExplorePage),
-                matching: find.byType(FractionallySizedBox),
-              )
-              .first)
-          .width,
-      moreOrLessEquals(centre * .65, epsilon: 1),
+      tester.getSize(find.byKey(const ValueKey('explore-feed-column'))).width,
+      620,
     );
+  });
+
+  testWidgets('Create sits under the destinations and offers a take or a list',
+      (tester) async {
+    for (final labels in [true, false]) {
+      final picked = <String>[];
+      await tester.pumpWidget(MaterialApp(
+        theme: AppTheme.dark(),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: Scaffold(
+          body: Row(children: [
+            DesktopSideNav(
+              showLabels: labels,
+              items: [
+                DesktopNavItem(
+                  icon: Icons.add_box_outlined,
+                  label: _en.homeQuickActionAddFilm,
+                  onTap: () {},
+                ),
+              ],
+              footer: const [],
+              action: DesktopNavAction(
+                icon: Icons.add,
+                label: _en.navCreate,
+                choices: [
+                  DesktopNavChoice(
+                    key: const ValueKey('choice-take'),
+                    icon: Icons.edit,
+                    title: _en.navCreateTake,
+                    subtitle: _en.navCreateTakeHint,
+                    onTap: () => picked.add('take'),
+                  ),
+                  DesktopNavChoice(
+                    key: const ValueKey('choice-list'),
+                    icon: Icons.list,
+                    title: _en.navCreateList,
+                    subtitle: _en.navCreateListHint,
+                    onTap: () => picked.add('list'),
+                  ),
+                ],
+              ),
+            ),
+          ]),
+        ),
+      ));
+      final button = find.byKey(const ValueKey('desktop-nav-new-take'));
+      expect(button, findsOneWidget);
+      // Labelled nav: the word shows; icon rail: it is the tooltip.
+      expect(find.text(_en.navCreate), labels ? findsOneWidget : findsNothing);
+      expect(
+        tester.getTopLeft(button).dy,
+        greaterThan(
+            tester.getBottomLeft(find.byIcon(Icons.add_box_outlined)).dy),
+      );
+
+      // Nothing happens until a choice is picked.
+      await tester.tap(button);
+      await tester.pumpAndSettle();
+      expect(find.text(_en.navCreateTakeHint), findsOneWidget);
+      expect(find.text(_en.navCreateListHint), findsOneWidget);
+      await tester.tap(find.byKey(const ValueKey('choice-list')));
+      await tester.pumpAndSettle();
+      // The menu closes once a choice is made.
+      expect(find.text(_en.navCreateListHint), findsNothing);
+
+      await tester.tap(button);
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('choice-take')));
+      await tester.pumpAndSettle();
+      expect(picked, ['list', 'take']);
+    }
+  });
+
+  testWidgets('guests get no Create button', (tester) async {
+    await _pumpHome(tester, const Size(1280, 800));
+    expect(find.byKey(const ValueKey('desktop-nav-new-take')), findsNothing);
+  });
+
+  testWidgets('Create post covers the whole window, side columns included',
+      (tester) async {
+    await _pumpHome(tester, const Size(1280, 800));
+    await tester.tap(find.text(_en.homeTabExplore).first);
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 300));
+
+    await tester.tap(find.byKey(const ValueKey('explore-composer-poll')));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
+    final scrim = tester.getRect(find.byKey(const ValueKey('composer-scrim')));
+    expect(scrim.left, 0);
+    expect(scrim.width, 1280);
   });
 
   testWidgets('pages open in the centre column on wide windows only',

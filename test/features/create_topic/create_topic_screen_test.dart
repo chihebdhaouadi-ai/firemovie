@@ -158,20 +158,23 @@ Future<void> _pump(
 }
 
 Finder _post() => find.byKey(const ValueKey('create-post-button'));
+Finder _nextButton() => find.byKey(const ValueKey('create-next-button'));
 
-bool _postEnabled(WidgetTester tester) =>
-    tester.widget<GameButton>(_post()).onPressed != null;
+bool _enabled(WidgetTester tester, Finder button) =>
+    tester.widget<GameButton>(button).onPressed != null;
 
-Future<void> _tapPost(WidgetTester tester) async {
-  await tester.ensureVisible(_post());
-  await tester.tap(_post());
+Future<void> _tap(WidgetTester tester, Finder finder) async {
+  await tester.ensureVisible(finder);
+  await tester.tap(finder);
   await tester.pumpAndSettle();
 }
 
-Future<void> _chooseType(WidgetTester tester, TakeTag tag) async {
-  await tester.tap(find.byKey(ValueKey('create-type-${tag.name}')));
-  await tester.pumpAndSettle();
-}
+Future<void> _next(WidgetTester tester) => _tap(tester, _nextButton());
+
+Future<void> _tapPost(WidgetTester tester) => _tap(tester, _post());
+
+Future<void> _chooseType(WidgetTester tester, TakeTag tag) =>
+    _tap(tester, find.byKey(ValueKey('create-type-${tag.name}')));
 
 Future<void> _enter(WidgetTester tester, String key, String text) async {
   final field = find.byKey(Key(key));
@@ -190,23 +193,8 @@ Future<void> _searchAndPickPulp(WidgetTester tester) async {
   await tester.pumpAndSettle();
 }
 
-Future<void> _answerSpoiler(WidgetTester tester,
-    {required bool spoiler}) async {
-  final choice = find.byKey(Key(spoiler ? 'spoiler-yes' : 'spoiler-no'));
-  await tester.ensureVisible(choice);
-  await tester.tap(choice);
-  await tester.pumpAndSettle();
-}
-
-/// Types the body and answers the required spoiler question.
-Future<void> _writeBody(
-  WidgetTester tester,
-  String text, {
-  bool? spoiler = false,
-}) async {
-  await _enter(tester, 'topic-body-field', text);
-  if (spoiler != null) await _answerSpoiler(tester, spoiler: spoiler);
-}
+Future<void> _spoilerOn(WidgetTester tester) =>
+    _tap(tester, find.byKey(const ValueKey('create-spoiler-switch')));
 
 Future<void> _react(WidgetTester tester) async {
   final open = find.widgetWithText(GameButton, _en.reviewReactionTapToReact);
@@ -217,31 +205,45 @@ Future<void> _react(WidgetTester tester) async {
   await tester.pumpAndSettle();
 }
 
+/// Film step: picks Pulp Fiction and goes on to Write.
+Future<void> _pickFilmAndContinue(WidgetTester tester) async {
+  await _searchAndPickPulp(tester);
+  await _next(tester);
+}
+
 void main() {
-  testWidgets('opens on Take with every section on one page', (tester) async {
+  testWidgets('opens on the film step with Next waiting for a film',
+      (tester) async {
     await _pump(tester, _Calls());
 
     expect(find.text(_en.createPostTitle), findsOneWidget);
-    expect(find.text('cinephile'), findsOneWidget);
-    for (final tag in TakeTag.values) {
-      expect(find.byKey(ValueKey('create-type-${tag.name}')), findsOneWidget);
+    expect(find.text(_en.createFilmLead), findsOneWidget);
+    for (var step = 0; step < 3; step++) {
+      expect(find.byKey(ValueKey('create-stepbar-$step')), findsOneWidget);
     }
-    // Take: text, film and feeling together, Post disabled until filled.
-    expect(find.byKey(const ValueKey('create-section-write')), findsOneWidget);
-    expect(find.byKey(const ValueKey('create-section-movie')), findsOneWidget);
-    expect(
-        find.byKey(const ValueKey('create-section-feeling')), findsOneWidget);
-    expect(_postEnabled(tester), isFalse);
-    // Narrow window: no side preview.
+    expect(_enabled(tester, _nextButton()), isFalse);
+    expect(find.text(_en.createMissingFilm), findsOneWidget);
+    // Narrow window: no side preview on the first step.
     expect(find.byKey(const ValueKey('create-preview')), findsNothing);
+
+    await _searchAndPickPulp(tester);
+    expect(_enabled(tester, _nextButton()), isTrue);
+    await _next(tester);
+    expect(find.byKey(const Key('topic-body-field')), findsOneWidget);
+    // A film allows every type but a poll.
+    for (final tag in TakeTag.values) {
+      expect(find.byKey(ValueKey('create-type-${tag.name}')),
+          tag == TakeTag.poll ? findsNothing : findsOneWidget);
+    }
   });
 
-  testWidgets('wide windows show a live preview of the Explore card',
+  testWidgets('wide windows show the live card beside the sheet',
       (tester) async {
     await _pump(tester, _Calls(), size: const Size(1300, 1000));
 
     expect(find.byKey(const ValueKey('create-preview')), findsOneWidget);
-    await _writeBody(tester, 'Still gripping', spoiler: null);
+    await _pickFilmAndContinue(tester);
+    await _enter(tester, 'topic-body-field', 'Still gripping');
     expect(
       find.descendant(
         of: find.byKey(const ValueKey('create-preview')),
@@ -249,21 +251,30 @@ void main() {
       ),
       findsOneWidget,
     );
+    // The sheet sits to the right of the card.
+    expect(
+      tester.getCenter(find.byKey(const ValueKey('create-sheet'))).dx,
+      greaterThan(
+          tester.getCenter(find.byKey(const ValueKey('create-preview'))).dx),
+    );
   });
 
-  testWidgets('review: text, movie and feeling, then posts reaction and take',
+  testWidgets('review: film, words and feeling, then posts reaction and take',
       (tester) async {
     final calls = _Calls();
     await _pump(tester, calls);
 
+    await _pickFilmAndContinue(tester);
     await _enter(tester, 'topic-title-field', 'A classic');
-    await _writeBody(tester, 'Still gripping');
-    expect(_postEnabled(tester), isFalse);
-    await _searchAndPickPulp(tester);
-    expect(_postEnabled(tester), isFalse);
+    await _enter(tester, 'topic-body-field', 'Still gripping');
+    expect(_enabled(tester, _nextButton()), isFalse);
+    expect(find.text(_en.createMissingFeeling), findsOneWidget);
     await _react(tester);
-    expect(_postEnabled(tester), isTrue);
+    await _next(tester);
 
+    // Style: spoilers are off by default; the card shows on phones.
+    expect(find.text(_en.createStyleLead), findsOneWidget);
+    expect(find.byKey(const ValueKey('create-preview')), findsOneWidget);
     await _tapPost(tester);
 
     expect(calls.log, ['reaction', 'take']);
@@ -276,18 +287,18 @@ void main() {
     expect(calls.takeSpoiler, isFalse);
   });
 
-  testWidgets('review: Post waits for the spoiler answer, then sends it',
-      (tester) async {
+  testWidgets('the spoiler switch is sent with the post', (tester) async {
     final calls = _Calls();
     await _pump(tester, calls);
 
-    await _writeBody(tester, 'Bruce Willis was dead.', spoiler: null);
-    await _searchAndPickPulp(tester);
+    await _pickFilmAndContinue(tester);
+    await _enter(tester, 'topic-body-field', 'Bruce Willis was dead.');
     await _react(tester);
-    expect(_postEnabled(tester), isFalse);
-
-    await _answerSpoiler(tester, spoiler: true);
-    expect(find.text(_en.takeSpoilerBlurNote), findsOneWidget);
+    await _next(tester);
+    expect(find.text(_en.createSpoilerOffHint), findsOneWidget);
+    await _spoilerOn(tester);
+    expect(find.text(_en.createSpoilerOnHint), findsOneWidget);
+    expect(find.text(_en.createSummarySpoiler), findsOneWidget);
     await _tapPost(tester);
 
     expect(calls.takeSpoiler, isTrue);
@@ -298,10 +309,10 @@ void main() {
     final calls = _Calls();
     await _pump(tester, calls);
 
+    await _pickFilmAndContinue(tester);
     await _chooseType(tester, TakeTag.question);
-    await _writeBody(tester, 'Who shot the cafe scene?');
-    expect(find.text(_en.createSubjectTitle), findsOneWidget);
-    await _searchAndPickPulp(tester);
+    await _enter(tester, 'topic-body-field', 'Who shot the cafe scene?');
+    await _next(tester);
     await _tapPost(tester);
 
     expect(calls.log, ['topic']);
@@ -314,9 +325,11 @@ void main() {
     final calls = _Calls();
     await _pump(tester, calls);
 
+    await _pickFilmAndContinue(tester);
     await _chooseType(tester, TakeTag.hotTake);
-    await _writeBody(tester, 'The sequel is better.');
-    await _searchAndPickPulp(tester);
+    await _enter(tester, 'topic-body-field', 'The sequel is better.');
+    await _next(tester);
+    await _spoilerOn(tester);
     await _tapPost(tester);
 
     expect(calls.log, ['topic']);
@@ -325,26 +338,26 @@ void main() {
     expect(calls.topicTag, TakeTag.hotTake);
     expect(calls.topicTag!.apiValue, 'hot_take');
     expect(calls.topicImage, isNull);
+    expect(calls.topicSpoiler, isTrue);
   });
 
-  testWidgets('discussion with a photo posts without a movie', (tester) async {
+  testWidgets('a photo offers question, discussion and hot take only',
+      (tester) async {
     final calls = _Calls();
     final photo = XFile('/tmp/does-not-exist-photo.png');
     await _pump(tester, calls, pickPhoto: () async => photo);
 
+    await _tap(tester, find.text(_en.createSubjectPhoto));
+    expect(find.text(_en.createMissingPhoto), findsOneWidget);
+    await _tap(tester, find.text(_en.createAddPhoto));
+    await _next(tester);
+
+    // A take needs a film: the photo starts as a question.
+    expect(find.byKey(const ValueKey('create-type-review')), findsNothing);
+    expect(find.byKey(const ValueKey('create-type-scene')), findsNothing);
     await _chooseType(tester, TakeTag.discussion);
-    await _writeBody(tester, 'Where was this shot?');
-
-    final photoChoice = find.text(_en.createSubjectPhoto);
-    await tester.ensureVisible(photoChoice);
-    await tester.tap(photoChoice);
-    await tester.pumpAndSettle();
-    expect(_postEnabled(tester), isFalse);
-
-    final add = find.text(_en.createAddPhoto);
-    await tester.ensureVisible(add);
-    await tester.tap(add);
-    await tester.pumpAndSettle();
+    await _enter(tester, 'topic-body-field', 'Where was this shot?');
+    await _next(tester);
     await _tapPost(tester);
 
     expect(calls.log, ['topic']);
@@ -373,28 +386,30 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text(_en.createAddPhoto), findsOneWidget);
-    await _writeBody(tester, 'Which film is this?');
-    final add = find.text(_en.createAddPhoto);
-    await tester.ensureVisible(add);
-    await tester.tap(add);
-    await tester.pumpAndSettle();
+    await _tap(tester, find.text(_en.createAddPhoto));
+    await _next(tester);
+    await _enter(tester, 'topic-body-field', 'Which film is this?');
+    await _next(tester);
     await _tapPost(tester);
 
     expect(calls.topicTag, TakeTag.question);
     expect(calls.topicImage?.path, photo.path);
   });
 
-  testWidgets('poll: question and two options, posts the options',
-      (tester) async {
+  testWidgets('poll: no film, a question and two choices', (tester) async {
     final calls = _Calls();
     await _pump(tester, calls, initialTag: TakeTag.poll);
 
-    await _writeBody(tester, 'Best Nolan film?');
-    // Two blank option rows, so Post stays disabled.
+    // The poll shortcut skips the film step.
+    expect(find.byKey(const Key('topic-body-field')), findsOneWidget);
+    await _enter(tester, 'topic-body-field', 'Best Nolan film?');
     expect(find.text(_en.createPollOptionsTitle), findsOneWidget);
-    expect(_postEnabled(tester), isFalse);
+    expect(_enabled(tester, _nextButton()), isFalse);
+    expect(find.text(_en.createMissingOptions), findsOneWidget);
     await _enter(tester, 'poll-option-0', 'Memento');
     await _enter(tester, 'poll-option-1', '  Inception ');
+    await _next(tester);
+    expect(find.text(_en.createSummaryNoFilm), findsOneWidget);
     await _tapPost(tester);
 
     expect(calls.log, ['topic']);
@@ -405,18 +420,29 @@ void main() {
     expect(calls.topicSpoiler, isFalse);
   });
 
-  testWidgets('scene: movie and scene details, posts scene fields and spoiler',
+  testWidgets('Start a poll instead goes to Write; Back offers a film again',
+      (tester) async {
+    await _pump(tester, _Calls());
+
+    await _tap(tester, find.byKey(const ValueKey('create-start-poll')));
+    expect(find.text(_en.createWritePollTitle), findsOneWidget);
+    await _tap(tester, find.byKey(const ValueKey('create-back')));
+    expect(find.text(_en.createFilmLead), findsOneWidget);
+  });
+
+  testWidgets('scene: film, then scene details, posts scene fields',
       (tester) async {
     final calls = _Calls();
     await _pump(tester, calls);
 
+    await _pickFilmAndContinue(tester);
     await _chooseType(tester, TakeTag.scene);
-    await _searchAndPickPulp(tester);
-    expect(_postEnabled(tester), isFalse);
+    expect(find.text(_en.createMissingScene), findsOneWidget);
     await _enter(tester, 'scene-name-field', 'The diner');
     await _enter(tester, 'scene-timecode-field', '1h 12m');
     await _enter(tester, 'scene-body-field', 'Nothing moves but the talk.');
-    await _answerSpoiler(tester, spoiler: true);
+    await _next(tester);
+    await _spoilerOn(tester);
     await _tapPost(tester);
 
     expect(calls.log, ['topic']);
@@ -428,16 +454,13 @@ void main() {
     expect(calls.topicSpoiler, isTrue);
   });
 
-  testWidgets('hot take spoiler answer is sent with the topic', (tester) async {
-    final calls = _Calls();
-    await _pump(tester, calls);
+  testWidgets('closing a started draft asks first', (tester) async {
+    await _pump(tester, _Calls());
 
-    await _chooseType(tester, TakeTag.hotTake);
-    await _writeBody(tester, 'The twist was obvious.', spoiler: true);
     await _searchAndPickPulp(tester);
-    await _tapPost(tester);
-
-    expect(calls.topicSpoiler, isTrue);
-    expect(calls.topicTag, TakeTag.hotTake);
+    await _tap(tester, find.byKey(const ValueKey('create-close')));
+    expect(find.text(_en.createDiscardTitle), findsOneWidget);
+    await _tap(tester, find.text(_en.createKeepEditing));
+    expect(find.text(_en.createFilmLead), findsOneWidget);
   });
 }

@@ -38,6 +38,10 @@ import 'widgets/home_tab_bar.dart';
 import '../../profile/views/profile_screen.dart';
 import '../../social/views/notifications_screen.dart';
 import '../../film_reviews/presentation/open_take.dart';
+import '../../create_topic/views/create_topic_screen.dart';
+import '../../movie_lists/data/movie_list.dart';
+import '../../movie_lists/data/movie_list_repository.dart';
+import '../../movie_lists/presentation/create_movie_list_screen.dart';
 import '../../stories/data/friend_story.dart';
 import '../../stories/data/story_repository.dart';
 import '../../stories/views/story_viewer_screen.dart';
@@ -51,8 +55,13 @@ import '../../../core/widgets/scroll_exit_effect.dart' show ExitInset;
 /// How wide the home page may grow on the Inbox tab (desktop, tablets).
 const _inboxMaxWidth = 1200.0;
 
-/// The You tab's widest layout, two columns side by side.
-const _youMaxWidth = 1200.0;
+/// The You tab's widest layout, two columns side by side. Home on a wide
+/// window: wide enough to use the space beside the side
+/// navigation without stretching cards past readability on huge screens.
+const _youMaxWidth = 1680.0;
+
+/// Widest the Collections tab gets beside the side navigation.
+const _collectionsMaxWidth = 1000.0;
 
 const _loadingState = HomeLoaded(
   sections: {
@@ -109,6 +118,9 @@ class _HomeScreenState extends State<HomeScreen> {
   /// Bumped by pull-to-refresh: every section is rebuilt and loads again.
   int _refreshGeneration = 0;
   String? _avatarUrl;
+
+  /// Your username, for the composer's preview card.
+  String? _myName;
   int _unreadCount = 0;
   int? _myId;
   int _unreadMessages = 0;
@@ -271,6 +283,7 @@ class _HomeScreenState extends State<HomeScreen> {
         if (!mounted) return;
         setState(() {
           _myId = me.id;
+          _myName = me.username;
           _avatarUrl = me.avatarUrl;
         });
       } on Exception {
@@ -345,6 +358,33 @@ class _HomeScreenState extends State<HomeScreen> {
     ));
   }
 
+  /// The composer, over the whole window. Explore reloads once it posts.
+  Future<void> _openNewTake() async {
+    final posted = await Navigator.of(context, rootNavigator: true).push<bool>(
+      CreateTopicScreen.route(
+        reviews: widget.reviews,
+        authorName: _myName,
+        authorAvatarUrl: _avatarUrl,
+      ),
+    );
+    if (posted == true && mounted) {
+      setState(() => _exploreRevision++);
+      ScaffoldMessenger.maybeOf(context)?.showSnackBar(
+        SnackBar(content: Text(context.l10n.createPosted)),
+      );
+    }
+  }
+
+  /// A new movie list, over the whole window.
+  Future<void> _openNewList() async {
+    await Navigator.of(context, rootNavigator: true).push<MovieList>(
+      CreateMovieListScreen.route(
+        repository: ApiMovieListRepository(),
+        ownerName: _myName,
+      ),
+    );
+  }
+
   /// Wide-window navigation: the same destinations as the bottom bar and its
   /// SAGE menu, plus Inbox, Collections and Notifications, each one click.
   Widget _sideNav(WindowSizeClass size, String? avatarUrl) {
@@ -356,6 +396,28 @@ class _HomeScreenState extends State<HomeScreen> {
     return DesktopSideNav(
       showLabels: size.hasNavLabels,
       onLogoTap: () => _selectTab(HomeTab.you),
+      action: widget.signedIn
+          ? DesktopNavAction(
+              icon: BootstrapIcons.plus_lg,
+              label: l10n.navCreate,
+              choices: [
+                DesktopNavChoice(
+                  key: const ValueKey('desktop-nav-create-take'),
+                  icon: BootstrapIcons.pencil_square,
+                  title: l10n.navCreateTake,
+                  subtitle: l10n.navCreateTakeHint,
+                  onTap: _openNewTake,
+                ),
+                DesktopNavChoice(
+                  key: const ValueKey('desktop-nav-create-list'),
+                  icon: BootstrapIcons.collection,
+                  title: l10n.navCreateList,
+                  subtitle: l10n.navCreateListHint,
+                  onTap: _openNewList,
+                ),
+              ],
+            )
+          : null,
       items: [
         DesktopNavItem(
           icon: BootstrapIcons.house,
@@ -726,7 +788,9 @@ class _HomeBody extends StatelessWidget {
       notificationCount: notificationCount,
       onOpenNotifications: onOpenNotifications,
       notificationsLabel: context.l10n.notificationsTitle,
-      stories: stories,
+      // Wide windows show friends' stories in Home's side column instead
+      // (see _tabBody); every page starts straight with its content.
+      stories: WindowSizeClass.of(context).hasSideNav ? const [] : stories,
       isStorySeen: isStorySeen,
       onOpenStory: onOpenStory,
       showTopRow: !WindowSizeClass.of(context).hasSideNav,
@@ -783,6 +847,10 @@ class _HomeBody extends StatelessWidget {
           maxWidth: switch (tab) {
             HomeTab.friends when messaging != null => _inboxMaxWidth,
             HomeTab.you => _youMaxWidth,
+            // Collections is rows of posters and list cards: on a wide
+            // window it gets room to show more of each row.
+            HomeTab.films when WindowSizeClass.of(context).hasSideNav =>
+              _collectionsMaxWidth,
             _ => tokens.maxContentWidth,
           },
         ),

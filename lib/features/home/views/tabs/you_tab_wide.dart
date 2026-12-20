@@ -1,18 +1,22 @@
 import 'dart:math' as math;
 
+import 'package:bootstrap_icons/bootstrap_icons.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart' show RenderAbstractViewport;
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../core/l10n_context.dart';
-import '../../../../core/motion.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/widgets/luxe_palette.dart';
 import '../../../../core/widgets/scroll_exit_effect.dart' show ExitInset;
 import '../../../film_reviews/data/api_review_repository.dart';
 import '../../../film_reviews/data/review_repository.dart';
 import '../../../film_reviews/presentation/widgets/take_heart.dart';
-import '../../../movie_lists/presentation/widgets/movie_lists_section.dart';
+import '../../../movie_lists/data/movie_list.dart';
+import '../../../movie_lists/data/movie_list_repository.dart';
+import '../../../movie_lists/presentation/movie_list_screen.dart';
+import '../../../movie_lists/presentation/widgets/movie_list_card.dart';
+import '../../../profile/views/widgets/profile_layout.dart' show ProfileTabBar;
 import '../../bloc/home_bloc.dart';
 import '../../bloc/home_screen_event.dart';
 import '../../bloc/home_screen_state.dart';
@@ -22,7 +26,7 @@ import '../widgets/feed_take_card.dart';
 import '../widgets/film_tile.dart';
 import '../widgets/latest_articles_section.dart';
 import '../widgets/take_summary_card.dart';
-import '../widgets/trending_topics_section.dart';
+import '../widgets/pro_promo_card.dart';
 
 /// Which takes the wide You page lists.
 enum YouFeed { forYou, friends, trending }
@@ -32,17 +36,23 @@ const youWideSideColumnWidth = 900.0;
 
 /// The You page on wide windows (web, desktop), in the spirit of a social
 /// home: a banner for the film friends watched most, For you / Friends /
-/// Trending tabs over a two-column grid of take cards, and a side column
-/// with trending topics, friends' lists and the latest articles.
+/// Trending tabs over friends' lists and a grid of take cards, and a side
+/// column, pinned while the feed scrolls, with the FilmSage Pro banner and
+/// the latest articles.
 class YouTabWide extends StatefulWidget {
   const YouTabWide({
     super.key,
     required this.state,
     this.reviews,
     this.headerBottom,
+    this.listRepository,
   });
 
   final HomeLoaded state;
+
+  /// Where friends' lists come from; the API when left out.
+  final MovieListRepository? listRepository;
+
   final ReviewRepository? reviews;
 
   /// Bottom of the page's pinned header at a scroll offset. The feed switch
@@ -66,6 +76,44 @@ class _YouTabWideState extends State<YouTabWide> {
 
   YouFeed _feed = YouFeed.forYou;
 
+  /// Friends' lists, mixed into the grid of every tab between the takes.
+  /// One load for all tabs; a failed load just leaves the takes.
+  late final MovieListRepository _listRepository =
+      widget.listRepository ?? ApiMovieListRepository();
+  List<MovieList> _friendLists = const [];
+
+  @override
+  void initState() {
+    super.initState();
+    _loadFriendLists();
+  }
+
+  Future<void> _loadFriendLists() async {
+    try {
+      final lists = await _listRepository.fetchFriends();
+      if (mounted) setState(() => _friendLists = lists);
+    } catch (_) {
+      // Keep whatever was shown; the takes do not depend on the lists.
+    }
+  }
+
+  Future<void> _openList(MovieList list) async {
+    await Navigator.of(context).push<void>(
+      MaterialPageRoute(
+        builder: (_) =>
+            MovieListScreen(list: list, repository: _listRepository),
+      ),
+    );
+    // Hearts, comments, a save, an edit or a delete may have changed it.
+    if (mounted) await _loadFriendLists();
+  }
+
+  _GridLists get _gridLists => _GridLists(
+        lists: _friendLists,
+        repository: _listRepository,
+        onOpen: _openList,
+      );
+
   /// Sticky switch: where its slot sits in the main column, and how far it
   /// is pushed down to stay under the header once the page scrolls past it.
   final _mainKey = GlobalKey();
@@ -78,7 +126,7 @@ class _YouTabWideState extends State<YouTabWide> {
 
   /// Height of the switch's slot (the 44 pt pills and their padding) and of
   /// the strip above and below it once it sticks.
-  static const _switchHeight = 54.0;
+  static const _switchHeight = 55.0;
   static const _stripPadding = 10.0;
 
   @override
@@ -149,6 +197,44 @@ class _YouTabWideState extends State<YouTabWide> {
     return (pin - slotInViewport).clamp(0.0, maxStick);
   }
 
+  /// Smallest height the pinned side column is given on a short window.
+  static const _sideMinHeight = 420.0;
+
+  /// How far the side column is pushed down to stay just under the header
+  /// (never past the end of the feed), and how tall it is: from where it
+  /// shows to the bottom of the window. Read fresh each frame, like
+  /// [_stickAt].
+  ({double shift, double height}) _sidePin(ScrollPosition? position) {
+    final tokens = context.tokens;
+    final fallback = math.max(
+        _sideMinHeight, MediaQuery.sizeOf(context).height - tokens.spaceLg * 2);
+    final main = _mainKey.currentContext?.findRenderObject() as RenderBox?;
+    if (position == null ||
+        !position.hasPixels ||
+        !position.hasViewportDimension ||
+        main == null ||
+        !main.attached ||
+        !main.hasSize) {
+      return (shift: 0, height: fallback);
+    }
+    final viewport = RenderAbstractViewport.maybeOf(main);
+    if (viewport == null) return (shift: 0, height: fallback);
+    final mainTop = viewport.getOffsetToReveal(main, 0).offset;
+    final topInViewport = mainTop - position.pixels + _revealCorrection;
+    final pin =
+        (widget.headerBottom?.call(position.pixels) ?? 0) + tokens.spaceLg;
+    final shown = math.max(topInViewport, pin);
+    final height = math.max(
+      _sideMinHeight,
+      position.viewportDimension - shown - tokens.spaceLg,
+    );
+    final maxShift = math.max(0.0, main.size.height - height);
+    return (
+      shift: (pin - topInViewport).clamp(0.0, maxShift),
+      height: height,
+    );
+  }
+
   static List<FeedItem> _byBuzz(List<FeedItem> items) {
     int buzz(FeedItem item) => heartCount(item.take) + item.take.commentCount;
     return [...items]..sort((a, b) => buzz(b).compareTo(buzz(a)));
@@ -207,10 +293,7 @@ class _YouTabWideState extends State<YouTabWide> {
                 offset: const Offset(0, -_stripPadding),
                 child: AnimatedBuilder(
                   animation: position ?? const AlwaysStoppedAnimation(0),
-                  child: Align(
-                    alignment: AlignmentDirectional.centerStart,
-                    child: _FeedTabs(selected: _feed, onSelected: _select),
-                  ),
+                  child: _FeedTabs(selected: _feed, onSelected: _select),
                   builder: (context, child) {
                     final stick = _stickAt(position);
                     return Transform.translate(
@@ -227,11 +310,14 @@ class _YouTabWideState extends State<YouTabWide> {
             ),
           ],
         );
-        final side = _SideColumn(reviews: _reviews);
         if (!withSide) {
           return Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [main, SizedBox(height: tokens.spaceXl), side],
+            children: [
+              main,
+              SizedBox(height: tokens.spaceXl),
+              const _SideColumn(),
+            ],
           );
         }
         return Row(
@@ -239,7 +325,25 @@ class _YouTabWideState extends State<YouTabWide> {
           children: [
             Expanded(child: main),
             SizedBox(width: tokens.spaceXl),
-            SizedBox(width: 340, child: side),
+            SizedBox(
+              width: 340,
+              // Stays put while the feed scrolls: pushed down by the scroll
+              // offset once its top reaches the header, and as tall as the
+              // window below it.
+              child: AnimatedBuilder(
+                animation: position ?? const AlwaysStoppedAnimation(0),
+                builder: (context, _) {
+                  final (:shift, :height) = _sidePin(position);
+                  return Transform.translate(
+                    offset: Offset(0, shift),
+                    child: SizedBox(
+                      height: height,
+                      child: const _SideColumn(fill: true),
+                    ),
+                  );
+                },
+              ),
+            ),
           ],
         );
       },
@@ -264,6 +368,7 @@ class _YouTabWideState extends State<YouTabWide> {
               items: items,
               scope: 'you-wide-forYou',
               reviews: _reviews,
+              lists: _gridLists,
             ),
         };
       case YouFeed.friends:
@@ -273,6 +378,7 @@ class _YouTabWideState extends State<YouTabWide> {
           scope: 'you-wide-friends',
           empty: l10n.homeFriendsReviewsEmpty,
           reviews: _reviews,
+          lists: _gridLists,
         );
       case YouFeed.trending:
         return _FutureGrid(
@@ -281,6 +387,7 @@ class _YouTabWideState extends State<YouTabWide> {
           scope: 'you-wide-trending',
           empty: l10n.homeFeedEmpty,
           reviews: _reviews,
+          lists: _gridLists,
         );
     }
   }
@@ -348,12 +455,12 @@ class _HeroBanner extends StatelessWidget {
   final List<Film> posters;
   final VoidCallback onSeeTakes;
 
-  /// Indigo to magenta, the banner's own colours in both themes: it is a
+  /// A faint pearl sheen, brightest behind the posters: the banner is a
   /// picture with white type on it, not a themed surface.
   static const _gradient = [
-    Color.fromARGB(5, 199, 199, 219),
-    Color.fromARGB(0, 90, 43, 184),
-    Color.fromARGB(55, 176, 55, 156),
+    Color.fromARGB(14, 255, 255, 255),
+    Color.fromARGB(4, 255, 255, 255),
+    Color.fromARGB(22, 255, 255, 255),
   ];
 
   @override
@@ -365,7 +472,7 @@ class _HeroBanner extends StatelessWidget {
         final showPosters = constraints.maxWidth >= 640 && posters.isNotEmpty;
         return Container(
           key: const ValueKey('you-hero'),
-          constraints: const BoxConstraints(minHeight: 260),
+          constraints: const BoxConstraints(minHeight: 220),
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(28),
             gradient: const LinearGradient(
@@ -382,7 +489,7 @@ class _HeroBanner extends StatelessWidget {
                   end: tokens.spaceXl,
                   top: 0,
                   bottom: 0,
-                  width: constraints.maxWidth * .42,
+                  width: math.min(360, constraints.maxWidth * .38),
                   child: _PosterFan(films: posters),
                 ),
               Padding(
@@ -594,7 +701,8 @@ class _StickyStrip extends StatelessWidget {
   }
 }
 
-/// For you · Friends · Trending, as a pill switch.
+/// For you, Friends and Trending: the same icon-led strip as the profile's
+/// tabs and the film page's, across the feed column.
 class _FeedTabs extends StatelessWidget {
   const _FeedTabs({required this.selected, required this.onSelected});
 
@@ -604,75 +712,27 @@ class _FeedTabs extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final labels = {
-      YouFeed.forYou: l10n.youTabForYou,
-      YouFeed.friends: l10n.homeTabFriends,
-      YouFeed.trending: l10n.youTabTrending,
-    };
-    return Container(
-      padding: const EdgeInsets.all(5),
-      decoration: BoxDecoration(
-        color: LuxeColors.surface,
-        borderRadius: BorderRadius.circular(99),
-        border: Border.all(color: LuxeColors.hair),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          for (final feed in YouFeed.values)
-            _FeedTab(
-              label: labels[feed]!,
-              selected: feed == selected,
-              onTap: () => onSelected(feed),
-            ),
-        ],
-      ),
-    );
-  }
-}
-
-class _FeedTab extends StatelessWidget {
-  const _FeedTab({
-    required this.label,
-    required this.selected,
-    required this.onTap,
-  });
-
-  final String label;
-  final bool selected;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    return Semantics(
-      button: true,
-      selected: selected,
-      child: Material(
-        color: Colors.transparent,
-        child: InkWell(
-          onTap: onTap,
-          borderRadius: BorderRadius.circular(99),
-          child: AnimatedContainer(
-            duration:
-                motionDuration(context, const Duration(milliseconds: 180)),
-            constraints: const BoxConstraints(minHeight: 44),
-            padding: const EdgeInsets.symmetric(horizontal: 22),
-            alignment: Alignment.center,
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(99),
-              color: selected ? LuxeColors.text : Colors.transparent,
-            ),
-            child: Text(
-              label,
-              style: TextStyle(
-                color: selected ? LuxeColors.bg : LuxeColors.muted,
-                fontSize: 15,
-                fontWeight: FontWeight.w700,
-              ),
-            ),
-          ),
-        ),
-      ),
+    return ProfileTabBar(
+      key: const ValueKey('you-feed-tabs'),
+      labels: [
+        for (final feed in YouFeed.values)
+          switch (feed) {
+            YouFeed.forYou => l10n.youTabForYou,
+            YouFeed.friends => l10n.homeTabFriends,
+            YouFeed.trending => l10n.youTabTrending,
+          },
+      ],
+      icons: [
+        for (final feed in YouFeed.values)
+          switch (feed) {
+            YouFeed.forYou => BootstrapIcons.stars,
+            YouFeed.friends => BootstrapIcons.people,
+            YouFeed.trending => BootstrapIcons.graph_up_arrow,
+          },
+      ],
+      selected: YouFeed.values.indexOf(selected),
+      onChanged: (i) => onSelected(YouFeed.values[i]),
+      alwaysShowLabels: true,
     );
   }
 }
@@ -684,12 +744,14 @@ class _FutureGrid extends StatelessWidget {
     required this.scope,
     required this.empty,
     required this.reviews,
+    required this.lists,
   });
 
   final Future<List<FeedItem>> future;
   final String scope;
   final String empty;
   final ReviewRepository reviews;
+  final _GridLists lists;
 
   @override
   Widget build(BuildContext context) {
@@ -701,34 +763,92 @@ class _FutureGrid extends StatelessWidget {
         }
         final items = snapshot.data;
         if (items == null) return const _GridLoading();
-        if (items.isEmpty) return _GridMessage(text: empty);
-        return _TakeGrid(items: items, scope: scope, reviews: reviews);
+        if (items.isEmpty && lists.lists.isEmpty) {
+          return _GridMessage(text: empty);
+        }
+        return _TakeGrid(
+          items: items,
+          scope: scope,
+          reviews: reviews,
+          lists: lists,
+        );
       },
     );
   }
 }
 
-/// Take cards in columns of their own height, filled left to right in turn,
-/// like a masonry board.
+/// Friends' lists a grid mixes in with its takes, and how to open one.
+class _GridLists {
+  const _GridLists({
+    required this.lists,
+    required this.repository,
+    required this.onOpen,
+  });
+
+  final List<MovieList> lists;
+  final MovieListRepository repository;
+  final void Function(MovieList list) onOpen;
+}
+
+/// Takes, posts and friends' lists in one loop: columns of their own height,
+/// filled left to right in turn, like a masonry board. A list follows every
+/// [_takesPerList] takes; lists left over go at the end.
 class _TakeGrid extends StatelessWidget {
   const _TakeGrid({
     super.key,
     required this.items,
     required this.scope,
     required this.reviews,
+    required this.lists,
   });
 
   final List<FeedItem> items;
   final String scope;
   final ReviewRepository reviews;
+  final _GridLists lists;
+
+  static const _takesPerList = 4;
+
+  List<Widget> _cards() {
+    final cards = <Widget>[];
+    var next = 0;
+    Widget listCard(MovieList list) => MovieListCard(
+          key: ValueKey('$scope-list-${list.id}'),
+          list: list,
+          repository: lists.repository,
+          onTap: () => lists.onOpen(list),
+        );
+    for (var i = 0; i < items.length; i++) {
+      cards.add(FeedTakeCard(
+        key: ValueKey('$scope-${items[i].take.id}'),
+        item: items[i],
+        heroScope: scope,
+        reviews: reviews,
+      ));
+      if ((i + 1) % _takesPerList == 0 && next < lists.lists.length) {
+        cards.add(listCard(lists.lists[next++]));
+      }
+    }
+    for (; next < lists.lists.length; next++) {
+      cards.add(listCard(lists.lists[next]));
+    }
+    return cards;
+  }
 
   @override
   Widget build(BuildContext context) {
     final tokens = context.tokens;
     final gap = tokens.spaceMd;
+    final cards = _cards();
     return LayoutBuilder(
       builder: (context, constraints) {
-        final columns = constraints.maxWidth >= 560 ? 2 : 1;
+        // Cards stay around 360–520 pt wide: a third column once the
+        // feed has the room.
+        final columns = constraints.maxWidth >= 1080
+            ? 3
+            : constraints.maxWidth >= 560
+                ? 2
+                : 1;
         return Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -738,15 +858,10 @@ class _TakeGrid extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    for (var i = c; i < items.length; i += columns)
+                    for (var i = c; i < cards.length; i += columns)
                       Padding(
                         padding: EdgeInsets.only(bottom: gap),
-                        child: FeedTakeCard(
-                          key: ValueKey('$scope-${items[i].take.id}'),
-                          item: items[i],
-                          heroScope: scope,
-                          reviews: reviews,
-                        ),
+                        child: cards[i],
                       ),
                   ],
                 ),
@@ -799,27 +914,49 @@ class _GridMessage extends StatelessWidget {
   }
 }
 
-/// Trending topics, friends' lists and the latest articles.
+/// The FilmSage Pro banner over the latest articles, laid out for the
+/// narrow column: stacked, never a sideways carousel cut off at the window's
+/// edge. Friends' lists live in the feed itself.
+///
+/// With [fill] it takes the height it is given (pinned beside the feed): the
+/// banner gets 70% of it and the articles the rest, scrolling on their own
+/// if they don't fit.
 class _SideColumn extends StatelessWidget {
-  const _SideColumn({required this.reviews});
+  const _SideColumn({this.fill = false});
 
-  final ReviewRepository reviews;
+  final bool fill;
 
   @override
   Widget build(BuildContext context) {
     final tokens = context.tokens;
-    final l10n = context.l10n;
+    final articles = LatestArticlesSection(
+      title: context.l10n.homeLatestArticlesTitle,
+      stacked: true,
+    );
+    if (!fill) {
+      return Column(
+        key: const ValueKey('you-side-column'),
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          const ProPromoCard(),
+          SizedBox(height: tokens.spaceXl),
+          articles,
+        ],
+      );
+    }
     return Column(
       key: const ValueKey('you-side-column'),
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        TrendingTopicsSection(reviews: reviews),
-        SizedBox(height: tokens.spaceXl),
-        MovieListsSection(
-          owner: MovieListsOwner.friends,
-          bottomGap: tokens.spaceXl,
+        const Expanded(flex: 7, child: ProPromoCard(fill: true)),
+        SizedBox(height: tokens.spaceLg),
+        Expanded(
+          flex: 3,
+          child: SingleChildScrollView(
+            key: const ValueKey('you-side-articles'),
+            child: articles,
+          ),
         ),
-        LatestArticlesSection(title: l10n.homeLatestArticlesTitle),
       ],
     );
   }

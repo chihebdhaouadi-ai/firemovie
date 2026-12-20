@@ -4,13 +4,13 @@ abstract final class SageNavTokens {
   static const pageBackground = Color(0xFF131313);
   static const barColor = Color(0xFF2A313C);
   static const barShadow = Color(0x80000000);
-  static const centerColor = Color(0xFF2F6BBF);
+  static const centerColor = Color(0xFFF2F3F5);
   static const centerHalo = Color(0xFF232A33);
   static const centerRipple = Color(0x66FFFFFF);
-  static const indicatorColor = Color(0xFF7FB4FF);
+  static const indicatorColor = Color(0xFFF2F3F5);
   static const iconColor = Color(0xFFFFFFFF);
   static const unreadColor = Color(0xFFF59A2B);
-  static const avatarRing = Color(0xFF4F86D9);
+  static const avatarRing = Color(0xFFDADCE1);
   static const bubbleColor = Color(0xFF3A4352);
   static const scrimColor = Color(0x99000000);
 

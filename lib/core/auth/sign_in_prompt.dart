@@ -239,14 +239,14 @@ class _SignInPromptButtonState extends State<_SignInPromptButton> {
                 begin: Alignment.topCenter,
                 end: Alignment.bottomCenter,
                 colors: [
-                  themed(const Color(0xFF4F7BE8), const Color(0xFF34302A)),
-                  themed(const Color(0xFF2B49A8), const Color(0xFF0B0A08)),
+                  themed(const Color(0xFFFFFFFF), const Color(0xFF34302A)),
+                  themed(const Color(0xFFDADCE1), const Color(0xFF0B0A08)),
                 ],
               ),
               boxShadow: [
                 BoxShadow(
                   color:
-                      themed(const Color(0xFF1B2F78), const Color(0xFF000000)),
+                      themed(const Color(0xFF8B90A0), const Color(0xFF000000)),
                   offset: Offset(0, _down ? 1 : 6),
                 ),
                 BoxShadow(
@@ -258,8 +258,8 @@ class _SignInPromptButtonState extends State<_SignInPromptButton> {
             ),
             child: Text(
               widget.label,
-              style: const TextStyle(
-                color: Colors.white,
+              style: TextStyle(
+                color: themed(const Color(0xFF0E0F12), Colors.white),
                 fontSize: 18,
                 fontWeight: FontWeight.w700,
               ),

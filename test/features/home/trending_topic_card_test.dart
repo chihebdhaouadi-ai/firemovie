@@ -61,6 +61,30 @@ Future<void> _pump(WidgetTester tester) async {
 }
 
 void main() {
+  testWidgets('stacked (wide side column): cards one under another, no errors',
+      (tester) async {
+    await tester.binding.setSurfaceSize(const Size(340, 1400));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    await tester.pumpWidget(MaterialApp(
+      theme: AppTheme.dark(),
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      supportedLocales: AppLocalizations.supportedLocales,
+      home: Scaffold(
+        body: SingleChildScrollView(
+          child: TrendingTopicsSection(reviews: _Reviews(), stacked: true),
+        ),
+      ),
+    ));
+    await tester.pump(const Duration(milliseconds: 300));
+
+    expect(tester.takeException(), isNull);
+    expect(find.byType(SingleChildScrollView), findsOneWidget);
+    final first = tester.getTopLeft(find.text('Is the ending a cop-out?'));
+    final second = tester.getTopLeft(find.text('Lets discuss'));
+    expect(second.dy, greaterThan(first.dy));
+    expect(second.dx, first.dx);
+  });
+
   testWidgets('a topic card shows its type, question, film block and replies',
       (tester) async {
     await _pump(tester);

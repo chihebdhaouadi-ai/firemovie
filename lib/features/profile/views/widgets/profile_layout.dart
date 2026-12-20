@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 
 import '../../../../core/avatar_frames.dart';
 import '../../../../core/l10n_context.dart';
+import '../../../../core/widgets/luxe_palette.dart';
 import '../../../../core/motion.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/widgets/avatar_frame.dart';
@@ -149,15 +150,15 @@ class ProfileIdentityRow extends StatelessWidget {
                 children: [
                   Container(
                     padding: EdgeInsets.all(ringWidth),
-                    decoration: const BoxDecoration(
+                    decoration: BoxDecoration(
                       shape: BoxShape.circle,
                       gradient: LinearGradient(
                         begin: Alignment.topLeft,
                         end: Alignment.bottomRight,
                         colors: [
-                          Color(0xFF4F6DF5),
-                          Color(0xFF9A5CFF),
-                          Color(0xFFFF7AB6),
+                          LuxeColors.accentHi,
+                          LuxeColors.accentLo,
+                          LuxeColors.accentHi,
                         ],
                       ),
                     ),
@@ -848,9 +849,14 @@ class ProfileTabBar extends StatelessWidget {
     required this.onChanged,
     this.publicStyle = false,
     this.icons,
+    this.alwaysShowLabels = false,
   });
 
   final bool publicStyle;
+
+  /// Shows the labels next to the icons at every width, not only on wide
+  /// layouts. Narrow strips split the width evenly and shrink long labels.
+  final bool alwaysShowLabels;
 
   /// One icon per label; left out, the Collections, Takes, Saved, Rewards
   /// icons are used in that order.
@@ -905,6 +911,9 @@ class ProfileTabBar extends StatelessWidget {
 
     return LayoutBuilder(builder: (context, constraints) {
       final wide = constraints.maxWidth > 640;
+      final showLabels = wide || alwaysShowLabels;
+      // Labels on a narrow strip: equal slots, so long labels shrink to fit.
+      final even = showLabels && !wide;
       return DecoratedBox(
         decoration: BoxDecoration(
             border:
@@ -915,43 +924,53 @@ class ProfileTabBar extends StatelessWidget {
           children: [
             for (var i = 0; i < labels.length; i++) ...[
               if (wide && i > 0) const SizedBox(width: 56),
-              Semantics(
-                selected: i == selected,
-                button: true,
-                label: labels[i],
-                child: ExcludeSemantics(
-                    child: InkWell(
-                  onTap: () => onChanged(i),
-                  child: Container(
-                    height: 54,
-                    padding: const EdgeInsets.symmetric(horizontal: 4),
-                    decoration: BoxDecoration(
-                        border: Border(
-                            top: BorderSide(
-                                width: 2,
-                                color: i == selected
-                                    ? ProfileColors.ink(context)
-                                    : Colors.transparent))),
-                    child: Row(mainAxisSize: MainAxisSize.min, children: [
-                      Icon(icons[i % icons.length],
-                          size: 20,
-                          color: i == selected
-                              ? ProfileColors.ink(context)
-                              : ProfileColors.muted(context)),
-                      if (wide) ...[
-                        const SizedBox(width: 8),
-                        Text(labels[i].toUpperCase(),
-                            style: theme.textTheme.labelSmall?.copyWith(
-                                fontWeight: FontWeight.w600,
-                                letterSpacing: 1,
-                                color: i == selected
-                                    ? ProfileColors.ink(context)
-                                    : ProfileColors.muted(context))),
-                      ],
-                    ]),
-                  ),
-                )),
-              ),
+              _slot(
+                  even,
+                  Semantics(
+                    selected: i == selected,
+                    button: true,
+                    label: labels[i],
+                    child: ExcludeSemantics(
+                        child: InkWell(
+                      onTap: () => onChanged(i),
+                      child: Container(
+                        height: 54,
+                        padding: const EdgeInsets.symmetric(horizontal: 4),
+                        decoration: BoxDecoration(
+                            border: Border(
+                                top: BorderSide(
+                                    width: 2,
+                                    color: i == selected
+                                        ? ProfileColors.ink(context)
+                                        : Colors.transparent))),
+                        child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              Icon(icons[i % icons.length],
+                                  size: 20,
+                                  color: i == selected
+                                      ? ProfileColors.ink(context)
+                                      : ProfileColors.muted(context)),
+                              if (showLabels) ...[
+                                SizedBox(width: even ? 6 : 8),
+                                _fitLabel(
+                                    even,
+                                    Text(labels[i].toUpperCase(),
+                                        maxLines: 1,
+                                        style: theme.textTheme.labelSmall
+                                            ?.copyWith(
+                                                fontWeight: FontWeight.w600,
+                                                letterSpacing: 1,
+                                                color: i == selected
+                                                    ? ProfileColors.ink(context)
+                                                    : ProfileColors.muted(
+                                                        context)))),
+                              ],
+                            ]),
+                      ),
+                    )),
+                  )),
             ],
           ],
         ),
@@ -959,6 +978,14 @@ class ProfileTabBar extends StatelessWidget {
     });
   }
 }
+
+Widget _slot(bool even, Widget child) => even ? Expanded(child: child) : child;
+
+/// In an even slot the label may shrink to fit; elsewhere it keeps its size
+/// (a flexible child there would get unbounded width).
+Widget _fitLabel(bool even, Widget label) => even
+    ? Flexible(child: FittedBox(fit: BoxFit.scaleDown, child: label))
+    : label;
 
 /// Pill filter chips; the selected one is inverted (ink on paper flips).
 class ProfileFilterChips extends StatelessWidget {

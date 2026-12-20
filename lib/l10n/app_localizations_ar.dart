@@ -9,6 +9,158 @@ class AppLocalizationsAr extends AppLocalizations {
   AppLocalizationsAr([String locale = 'ar']) : super(locale);
 
   @override
+  String get listStepFilms => 'الأفلام';
+
+  @override
+  String get listStepName => 'الاسم';
+
+  @override
+  String get listFilmsLead => 'ماذا تضع في قائمتك؟';
+
+  @override
+  String get listFilmsSub =>
+      'ابحث عن الأفلام وأضفها. الترتيب الذي تراه هو ترتيب القائمة.';
+
+  @override
+  String get listSearchPrompt => 'ابحث عن فيلم لإضافته';
+
+  @override
+  String get listSearchMore => 'ابحث عن أفلام أخرى، أو انتقل لتسمية قائمتك';
+
+  @override
+  String get listDragToReorder => 'اسحب لتغيير الترتيب';
+
+  @override
+  String get listNameLead => 'سمِّ قائمتك';
+
+  @override
+  String get listNameSub => 'اسم قصير يسهل التعرف عليه.';
+
+  @override
+  String get listEditFilms => 'تعديل الأفلام';
+
+  @override
+  String get listMissingFilms => 'أضف فيلمًا واحدًا على الأقل';
+
+  @override
+  String get listMissingName => 'سمِّ قائمتك لنشرها';
+
+  @override
+  String get listPreviewUntitled => 'قائمة بلا عنوان';
+
+  @override
+  String get listDiscardTitle => 'تجاهل هذه القائمة؟';
+
+  @override
+  String get listDiscardEditTitle => 'تجاهل تعديلاتك؟';
+
+  @override
+  String get navCreate => 'إنشاء';
+
+  @override
+  String get navCreateTake => 'رأي';
+
+  @override
+  String get navCreateTakeHint => 'رأي أو سؤال أو استطلاع أو مشهد';
+
+  @override
+  String get navCreateList => 'قائمة';
+
+  @override
+  String get navCreateListHint => 'أفلام تختارها في مجموعة واحدة';
+
+  @override
+  String get createStepFilm => 'فيلم';
+
+  @override
+  String get createStepWrite => 'اكتب';
+
+  @override
+  String get createStepStyle => 'الشكل';
+
+  @override
+  String get createFilmLead => 'عن أي فيلم تتحدث؟';
+
+  @override
+  String get createFilmSub =>
+      'كل منشور يتحدث عن فيلم أو صورة. الاستطلاعات مستقلة بذاتها.';
+
+  @override
+  String get createStartPoll => 'أنشئ استطلاعًا بدلًا من ذلك';
+
+  @override
+  String get createWriteSub => 'اختر نوع المنشور، ثم اكتبه في 280 حرفًا.';
+
+  @override
+  String get createWritePollSub =>
+      'اطرح سؤالًا واحدًا وأعطِ من 2 إلى 4 خيارات.';
+
+  @override
+  String get createStyleLead => 'اللمسات الأخيرة';
+
+  @override
+  String get createStyleSub => 'أخفِ الحرق واختر شكل البطاقة.';
+
+  @override
+  String get createSpoilerOnHint => 'يراه القراء مموّهًا حتى ينقروا لإظهاره.';
+
+  @override
+  String get createSpoilerOffHint => 'يراه الجميع مباشرة.';
+
+  @override
+  String get createLivePreview => 'معاينة مباشرة';
+
+  @override
+  String get createSummaryNoFilm => 'بدون فيلم: استطلاع';
+
+  @override
+  String get createSummarySpoiler => 'مخفي خلف تحذير الحرق';
+
+  @override
+  String get createSummaryVisible => 'مرئي للجميع مباشرة';
+
+  @override
+  String get createMissingFilm => 'اختر فيلمًا للمتابعة';
+
+  @override
+  String get createMissingPhoto => 'اختر صورة للمتابعة';
+
+  @override
+  String get createMissingText => 'اكتب شيئًا للمتابعة';
+
+  @override
+  String get createMissingScene => 'سمِّ المشهد للمتابعة';
+
+  @override
+  String get createMissingFeeling => 'اختر ما شعرت به';
+
+  @override
+  String get createMissingOptions => 'أضف خيارين على الأقل';
+
+  @override
+  String get createBack => 'رجوع';
+
+  @override
+  String get createDiscardTitle => 'تجاهل هذا المنشور؟';
+
+  @override
+  String get createDiscardBody => 'لن يُحفظ ما كتبته.';
+
+  @override
+  String get createDiscard => 'تجاهل';
+
+  @override
+  String get createKeepEditing => 'متابعة التعديل';
+
+  @override
+  String get createPosted => 'تم النشر';
+
+  @override
+  String createStepOf(int number, int total, String name) {
+    return 'الخطوة $number من $total: $name';
+  }
+
+  @override
   String homePointsLabel(int points) {
     return '$points نقطة';
   }
@@ -4257,4 +4409,231 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get pricingFinePrint =>
       'الأسعار بالدولار الأمريكي قبل أي ضريبة مبيعات. تتجدد الخطط بالسعر المعروض. ألغِ في أي وقت قبل موعد الفوترة التالي.';
+
+  @override
+  String get profileTabStats => 'الإحصاءات';
+
+  @override
+  String profileStatsWeekTakes(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'نشرت $count آراء هذا الأسبوع.',
+      one: 'نشرت رأيًا واحدًا هذا الأسبوع.',
+      zero: 'لا آراء هذا الأسبوع.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String profileStatsWeekReactions(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count تفاعلات حتى الآن.',
+      one: 'تفاعل واحد حتى الآن.',
+      zero: 'لا تفاعلات بعد.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get profileStatsWeekEmpty => 'انشر رأيًا وشاهد كيف يتفاعل الناس.';
+
+  @override
+  String profileStatsLastWeek(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count في الأسبوع السابق.',
+      one: '1 في الأسبوع السابق.',
+      zero: 'لا شيء في الأسبوع السابق.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get profileStatsTakesTitle => 'آراؤك';
+
+  @override
+  String get profileStatsReactions => 'التفاعلات';
+
+  @override
+  String get profileStatsComments => 'التعليقات';
+
+  @override
+  String get profileStatsMostReacted => 'رأيك الأكثر تفاعلًا';
+
+  @override
+  String profileStatsReactionCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count تفاعلات',
+      one: 'تفاعل واحد',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get profileStatsNoTakes => 'ستظهر هنا آراؤك وتفاعل الناس معها.';
+
+  @override
+  String get profileStatsCollectionsTitle => 'مجموعاتك';
+
+  @override
+  String get profileStatsCollections => 'المجموعات';
+
+  @override
+  String get profileStatsFilms => 'الأفلام';
+
+  @override
+  String get profileStatsLikesAndSaves => 'الإعجابات والحفظ';
+
+  @override
+  String get profileStatsTrendingTop => 'الأكثر شعبية الآن في مجموعاتك';
+
+  @override
+  String profileStatsAddsThisWeek(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'أُضيف $count مرات هذا الأسبوع',
+      one: 'أُضيف مرة واحدة هذا الأسبوع',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String profileStatsInCollection(String name) {
+    return 'في $name';
+  }
+
+  @override
+  String get profileStatsTrendingMore => 'رائج أيضًا في مجموعاتك';
+
+  @override
+  String get profileStatsTrendingNone =>
+      'لا يوجد فيلم من مجموعاتك رائج هذا الأسبوع.';
+
+  @override
+  String get profileStatsMostCollected => 'في أكثر مجموعاتك';
+
+  @override
+  String profileStatsInCollections(int count) {
+    return 'في $count من مجموعاتك';
+  }
+
+  @override
+  String get profileStatsTopCollection => 'مجموعتك الأكثر إعجابًا';
+
+  @override
+  String profileStatsLikesSaves(int likes, int saves) {
+    return '$likes إعجابات، $saves حفظ';
+  }
+
+  @override
+  String get profileStatsNoCollections => 'أنشئ مجموعة لترى أي أفلامها رائجة.';
+
+  @override
+  String get profileStatsInboxTitle => 'الرسائل';
+
+  @override
+  String get profileStatsInboxBody =>
+      'من تتحدث معه أكثر، وسرعة ردك، وأي الاقتراحات نالت الإعجاب.';
+
+  @override
+  String get profileStatsInboxSoon => 'غير متاح بعد.';
+
+  @override
+  String get profileStatsInboxRequest => 'اطلب وصولًا مبكرًا';
+
+  @override
+  String get profileStatsInboxRequested =>
+      'أنت على القائمة. سنخبرك عند الإطلاق.';
+
+  @override
+  String get profileStatsLoadFailed => 'تعذّر تحميل إحصاءاتك.';
+
+  @override
+  String get profileStatsWatchingTitle => 'المشاهدة';
+
+  @override
+  String get profileStatsWatchingCaption => 'ما شاهدته وما ينتظر.';
+
+  @override
+  String get profileStatsWatched => 'شوهد';
+
+  @override
+  String get profileStatsThisWeek => 'هذا الأسبوع';
+
+  @override
+  String get profileStatsLast30Days => 'آخر 30 يومًا';
+
+  @override
+  String profileStatsWatchlistBalance(int watched, int waiting) {
+    return '$watched شوهد، $waiting في انتظار قائمة المشاهدة';
+  }
+
+  @override
+  String profileStatsWatchlistAddedThisWeek(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'أُضيف $count أفلام إلى قائمة المشاهدة هذا الأسبوع.',
+      one: 'أُضيف فيلم واحد إلى قائمة المشاهدة هذا الأسبوع.',
+      zero: 'لم تُضف شيئًا إلى قائمة المشاهدة هذا الأسبوع.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get profileStatsLastWatched => 'آخر ما شاهدته';
+
+  @override
+  String profileStatsWatchedOn(String date) {
+    return 'شوهد في $date';
+  }
+
+  @override
+  String get profileStatsWaitingLongest => 'الأطول انتظارًا في قائمة المشاهدة';
+
+  @override
+  String profileStatsAddedOn(String date) {
+    return 'أُضيف في $date';
+  }
+
+  @override
+  String get profileStatsNoWatching =>
+      'علّم الأفلام كمشاهَدة أو أضفها إلى قائمة المشاهدة لترى هذا.';
+
+  @override
+  String get profileStatsTakesCaption => 'ما كتبته وكيف ردّ الناس.';
+
+  @override
+  String get profileStatsFavouritesTitle => 'المفضلة والمجموعات';
+
+  @override
+  String get profileStatsFavouritesCaption =>
+      'أفضل 5 لديك والقوائم التي أنشأتها.';
+
+  @override
+  String get profileStatsTop5 => 'أفضل 5 لديك';
+
+  @override
+  String get profileStatsBiggestCollection => 'أكبر مجموعاتك';
+
+  @override
+  String profileStatsFilmCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count أفلام',
+      one: 'فيلم واحد',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get profileStatsInboxCaption => 'الرسائل والاقتراحات.';
 }

@@ -77,7 +77,7 @@ class PillTabs extends StatelessWidget {
                                   duration: const Duration(milliseconds: 200),
                                   style: TextStyle(
                                     color: i == selected
-                                        ? Colors.white
+                                        ? LuxeColors.onAccent
                                         : LuxeColors.muted,
                                     fontWeight: FontWeight.w700,
                                     fontSize: fontSize,

@@ -903,7 +903,7 @@ class CommentComposer extends StatelessWidget {
                       BootstrapIcons.send_fill,
                       size: 20,
                       color: color == null || enabled
-                          ? Colors.white
+                          ? (color == null ? LuxeColors.onAccent : Colors.white)
                           : LuxeColors.muted,
                     ),
                   ),

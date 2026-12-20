@@ -12,10 +12,19 @@ double _contrast(Color a, Color b) {
 void main() {
   tearDown(() => AppPalette.current = AppPalette.dark);
 
-  test('dark palette keeps the original colours', () {
+  test('dark palette is black and white: pearl accent and buttons', () {
     expect(AppPalette.dark.background, const Color(0xFF151515));
-    expect(AppPalette.dark.accent, const Color(0xFF1B8CE0));
+    expect(AppPalette.dark.accent, const Color(0xFFF2F3F5));
+    expect(AppPalette.dark.primaryButton, const Color(0xFFFFFFFF));
+    expect(AppPalette.dark.onPrimaryButton, const Color(0xFF0E0F12));
     expect(AppPalette.dark.luxeBg, const Color(0xFF0E0F12));
+  });
+
+  test('button labels contrast with the dark buttons', () {
+    expect(
+        _contrast(
+            AppPalette.dark.primaryButton, AppPalette.dark.onPrimaryButton),
+        greaterThan(7));
   });
 
   test('AppColors follow the current palette', () {

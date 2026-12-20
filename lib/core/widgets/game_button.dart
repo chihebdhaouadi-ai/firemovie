@@ -67,11 +67,15 @@ class _GameButtonState extends State<GameButton> {
     final textColor = s.bottom.computeLuminance() > .5
         ? const Color(0xFF1A1300)
         : (lightMode && quiet ? LuxeColors.text : Colors.white);
+    // The primary style sits on the luxe accent: white in dark mode.
+    final labelColor = identical(s, GameButtonStyle.blue) && !lightMode
+        ? LuxeColors.onAccent
+        : textColor;
 
     final content = widget.child ??
         Row(mainAxisSize: MainAxisSize.min, children: [
           if (widget.icon != null) ...[
-            Icon(widget.icon, size: 20, color: textColor),
+            Icon(widget.icon, size: 20, color: labelColor),
             const SizedBox(width: 8),
           ],
           if (widget.label != null)
@@ -81,7 +85,7 @@ class _GameButtonState extends State<GameButton> {
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: TextStyle(
-                  color: textColor,
+                  color: labelColor,
                   fontWeight: FontWeight.w700,
                   fontSize: 14,
                   letterSpacing: .2,
@@ -119,8 +123,10 @@ class _GameButtonState extends State<GameButton> {
                     ? null
                     : [
                         BoxShadow(
-                          color: lightMode && identical(s, GameButtonStyle.blue)
-                              ? const Color(0x401A1814)
+                          color: identical(s, GameButtonStyle.blue)
+                              ? (lightMode
+                                  ? const Color(0x401A1814)
+                                  : LuxeColors.accent.withValues(alpha: .18))
                               : s.top.withValues(alpha: .35),
                           blurRadius: 16,
                           offset: const Offset(0, 4),

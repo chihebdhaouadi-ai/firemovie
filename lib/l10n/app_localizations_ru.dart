@@ -9,6 +9,159 @@ class AppLocalizationsRu extends AppLocalizations {
   AppLocalizationsRu([String locale = 'ru']) : super(locale);
 
   @override
+  String get listStepFilms => 'Фильмы';
+
+  @override
+  String get listStepName => 'Название';
+
+  @override
+  String get listFilmsLead => 'Что войдёт в ваш список?';
+
+  @override
+  String get listFilmsSub =>
+      'Найдите фильмы и добавьте их. Порядок здесь — порядок в списке.';
+
+  @override
+  String get listSearchPrompt => 'Найдите фильм, чтобы добавить его';
+
+  @override
+  String get listSearchMore => 'Найдите ещё фильмы или переходите к названию';
+
+  @override
+  String get listDragToReorder => 'Перетащите, чтобы изменить порядок';
+
+  @override
+  String get listNameLead => 'Назовите список';
+
+  @override
+  String get listNameSub => 'Короткое понятное название.';
+
+  @override
+  String get listEditFilms => 'Изменить фильмы';
+
+  @override
+  String get listMissingFilms => 'Добавьте хотя бы один фильм';
+
+  @override
+  String get listMissingName => 'Назовите список, чтобы опубликовать';
+
+  @override
+  String get listPreviewUntitled => 'Список без названия';
+
+  @override
+  String get listDiscardTitle => 'Удалить этот список?';
+
+  @override
+  String get listDiscardEditTitle => 'Отменить изменения?';
+
+  @override
+  String get navCreate => 'Создать';
+
+  @override
+  String get navCreateTake => 'Мнение';
+
+  @override
+  String get navCreateTakeHint => 'Мнение, вопрос, опрос или сцена';
+
+  @override
+  String get navCreateList => 'Список';
+
+  @override
+  String get navCreateListHint => 'Фильмы на ваш выбор в одной подборке';
+
+  @override
+  String get createStepFilm => 'Фильм';
+
+  @override
+  String get createStepWrite => 'Текст';
+
+  @override
+  String get createStepStyle => 'Стиль';
+
+  @override
+  String get createFilmLead => 'О каком фильме речь?';
+
+  @override
+  String get createFilmSub =>
+      'Каждый пост посвящён фильму или фото. Опросы публикуются отдельно.';
+
+  @override
+  String get createStartPoll => 'Создать опрос';
+
+  @override
+  String get createWriteSub => 'Выберите формат и уложитесь в 280 символов.';
+
+  @override
+  String get createWritePollSub =>
+      'Задайте один вопрос и дайте от 2 до 4 вариантов.';
+
+  @override
+  String get createStyleLead => 'Последние штрихи';
+
+  @override
+  String get createStyleSub => 'Скройте спойлеры и выберите вид карточки.';
+
+  @override
+  String get createSpoilerOnHint =>
+      'Читатели увидят размытый текст, пока не нажмут, чтобы открыть.';
+
+  @override
+  String get createSpoilerOffHint => 'Все увидят его сразу.';
+
+  @override
+  String get createLivePreview => 'Предпросмотр';
+
+  @override
+  String get createSummaryNoFilm => 'Без фильма: опрос';
+
+  @override
+  String get createSummarySpoiler => 'Скрыт за предупреждением о спойлере';
+
+  @override
+  String get createSummaryVisible => 'Сразу виден всем';
+
+  @override
+  String get createMissingFilm => 'Выберите фильм, чтобы продолжить';
+
+  @override
+  String get createMissingPhoto => 'Выберите фото, чтобы продолжить';
+
+  @override
+  String get createMissingText => 'Напишите что-нибудь, чтобы продолжить';
+
+  @override
+  String get createMissingScene => 'Назовите сцену, чтобы продолжить';
+
+  @override
+  String get createMissingFeeling => 'Выберите, что вы почувствовали';
+
+  @override
+  String get createMissingOptions => 'Добавьте хотя бы два варианта';
+
+  @override
+  String get createBack => 'Назад';
+
+  @override
+  String get createDiscardTitle => 'Удалить черновик?';
+
+  @override
+  String get createDiscardBody => 'Написанное не сохранится.';
+
+  @override
+  String get createDiscard => 'Удалить';
+
+  @override
+  String get createKeepEditing => 'Продолжить';
+
+  @override
+  String get createPosted => 'Опубликовано';
+
+  @override
+  String createStepOf(int number, int total, String name) {
+    return 'Шаг $number из $total: $name';
+  }
+
+  @override
   String homePointsLabel(int points) {
     return 'Баллы: $points';
   }
@@ -4342,4 +4495,246 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String get pricingFinePrint =>
       'Цены в долларах США без учёта налогов. Тариф продлевается по указанной цене. Отменить можно в любой момент до следующей оплаты.';
+
+  @override
+  String get profileTabStats => 'Статистика';
+
+  @override
+  String profileStatsWeekTakes(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'На этой неделе вы опубликовали $count отзыва.',
+      many: 'На этой неделе вы опубликовали $count отзывов.',
+      few: 'На этой неделе вы опубликовали $count отзыва.',
+      one: 'На этой неделе вы опубликовали 1 отзыв.',
+      zero: 'На этой неделе отзывов нет.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String profileStatsWeekReactions(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Пока $count реакции.',
+      many: 'Пока $count реакций.',
+      few: 'Пока $count реакции.',
+      one: 'Пока 1 реакция.',
+      zero: 'Реакций пока нет.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get profileStatsWeekEmpty =>
+      'Опубликуйте отзыв и посмотрите, как на него отреагируют.';
+
+  @override
+  String profileStatsLastWeek(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Неделей раньше: $count.',
+      zero: 'Неделей раньше — ни одного.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get profileStatsTakesTitle => 'Ваши отзывы';
+
+  @override
+  String get profileStatsReactions => 'Реакции';
+
+  @override
+  String get profileStatsComments => 'Комментарии';
+
+  @override
+  String get profileStatsMostReacted => 'Ваш самый обсуждаемый отзыв';
+
+  @override
+  String profileStatsReactionCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count реакции',
+      many: '$count реакций',
+      few: '$count реакции',
+      one: '1 реакция',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get profileStatsNoTakes =>
+      'Здесь появятся ваши отзывы и реакции на них.';
+
+  @override
+  String get profileStatsCollectionsTitle => 'Ваши подборки';
+
+  @override
+  String get profileStatsCollections => 'Подборки';
+
+  @override
+  String get profileStatsFilms => 'Фильмы';
+
+  @override
+  String get profileStatsLikesAndSaves => 'Лайки и сохранения';
+
+  @override
+  String get profileStatsTrendingTop =>
+      'Самый популярный сейчас в ваших подборках';
+
+  @override
+  String profileStatsAddsThisWeek(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Добавлен $count раза на этой неделе',
+      many: 'Добавлен $count раз на этой неделе',
+      few: 'Добавлен $count раза на этой неделе',
+      one: 'Добавлен 1 раз на этой неделе',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String profileStatsInCollection(String name) {
+    return 'В подборке $name';
+  }
+
+  @override
+  String get profileStatsTrendingMore => 'Ещё в тренде в ваших подборках';
+
+  @override
+  String get profileStatsTrendingNone =>
+      'Ни один фильм из ваших подборок не популярен на этой неделе.';
+
+  @override
+  String get profileStatsMostCollected => 'Чаще всего в ваших подборках';
+
+  @override
+  String profileStatsInCollections(int count) {
+    return 'В $count ваших подборках';
+  }
+
+  @override
+  String get profileStatsTopCollection => 'Ваша самая любимая подборка';
+
+  @override
+  String profileStatsLikesSaves(int likes, int saves) {
+    return 'Лайков: $likes, сохранений: $saves';
+  }
+
+  @override
+  String get profileStatsNoCollections =>
+      'Создайте подборку, чтобы увидеть, какие её фильмы в тренде.';
+
+  @override
+  String get profileStatsInboxTitle => 'Сообщения';
+
+  @override
+  String get profileStatsInboxBody =>
+      'С кем вы общаетесь чаще всего, как быстро отвечаете и какие советы понравились.';
+
+  @override
+  String get profileStatsInboxSoon => 'Пока недоступно.';
+
+  @override
+  String get profileStatsInboxRequest => 'Запросить ранний доступ';
+
+  @override
+  String get profileStatsInboxRequested =>
+      'Вы в списке. Мы сообщим, когда откроем доступ.';
+
+  @override
+  String get profileStatsLoadFailed => 'Не удалось загрузить статистику.';
+
+  @override
+  String get profileStatsWatchingTitle => 'Просмотры';
+
+  @override
+  String get profileStatsWatchingCaption =>
+      'Что вы посмотрели и что ждёт своей очереди.';
+
+  @override
+  String get profileStatsWatched => 'Просмотрено';
+
+  @override
+  String get profileStatsThisWeek => 'На этой неделе';
+
+  @override
+  String get profileStatsLast30Days => 'За 30 дней';
+
+  @override
+  String profileStatsWatchlistBalance(int watched, int waiting) {
+    return 'Просмотрено: $watched, ждут в списке: $waiting';
+  }
+
+  @override
+  String profileStatsWatchlistAddedThisWeek(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'На этой неделе в список добавлено $count фильма.',
+      many: 'На этой неделе в список добавлено $count фильмов.',
+      few: 'На этой неделе в список добавлено $count фильма.',
+      one: 'На этой неделе в список добавлен 1 фильм.',
+      zero: 'На этой неделе в список ничего не добавлено.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get profileStatsLastWatched => 'Последний просмотренный';
+
+  @override
+  String profileStatsWatchedOn(String date) {
+    return 'Просмотрен $date';
+  }
+
+  @override
+  String get profileStatsWaitingLongest => 'Дольше всех ждёт в списке';
+
+  @override
+  String profileStatsAddedOn(String date) {
+    return 'Добавлен $date';
+  }
+
+  @override
+  String get profileStatsNoWatching =>
+      'Отмечайте фильмы как просмотренные или добавляйте в список, чтобы увидеть это.';
+
+  @override
+  String get profileStatsTakesCaption => 'Что вы написали и как ответили люди.';
+
+  @override
+  String get profileStatsFavouritesTitle => 'Избранное и подборки';
+
+  @override
+  String get profileStatsFavouritesCaption => 'Ваш топ-5 и ваши подборки.';
+
+  @override
+  String get profileStatsTop5 => 'Ваш топ-5';
+
+  @override
+  String get profileStatsBiggestCollection => 'Ваша самая большая подборка';
+
+  @override
+  String profileStatsFilmCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count фильма',
+      many: '$count фильмов',
+      few: '$count фильма',
+      one: '1 фильм',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get profileStatsInboxCaption => 'Сообщения и советы.';
 }

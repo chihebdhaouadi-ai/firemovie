@@ -26,6 +26,7 @@ import '../data/profile_repository.dart';
 import '../data/public_profile_content.dart';
 import '../../movie_lists/data/movie_list_repository.dart';
 import 'widgets/profile_saved_grid.dart';
+import 'widgets/profile_stats_panel.dart';
 import 'widgets/profile_header.dart';
 import 'widgets/connections_sheet.dart';
 import 'widgets/my_takes_section.dart';
@@ -81,6 +82,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
   /// Own profile: Takes, Saved, Rewards. Someone else's: Collections,
   /// Takes, Rewards.
   int _tab = 0;
+
+  /// The Stats tab loads several lists; it waits until it is first opened.
+  bool _statsOpened = false;
 
   bool get _isOwn => widget.userId == null;
 
@@ -563,8 +567,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 ? FilledButton(
                     onPressed: _friendBusy ? null : _addFriend,
                     style: FilledButton.styleFrom(
-                      backgroundColor: ProfileColors.blue,
-                      foregroundColor: Colors.white,
+                      backgroundColor: ProfileColors.ink(context),
+                      foregroundColor: ProfileColors.background(context),
                       shape: const StadiumBorder(),
                       padding: const EdgeInsets.symmetric(horizontal: 14),
                     ),
@@ -610,14 +614,19 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     l10n.profileStatReviews,
                     l10n.profileSavedTitle,
                     l10n.profileStatRewards,
+                    l10n.profileTabStats,
                   ],
                   icons: const [
                     BootstrapIcons.chat_square_text,
                     BootstrapIcons.bookmark,
                     BootstrapIcons.trophy,
+                    BootstrapIcons.bar_chart,
                   ],
                   selected: _tab,
-                  onChanged: (i) => setState(() => _tab = i),
+                  onChanged: (i) => setState(() {
+                    _tab = i;
+                    if (i == 3) _statsOpened = true;
+                  }),
                 ),
                 // Keep each panel alive so switching tabs doesn't refetch.
                 Visibility(
@@ -635,6 +644,16 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   maintainState: true,
                   child: _buildRewardsPanel(context, progress),
                 ),
+                // Built on first open, then kept so switching back is instant.
+                if (_statsOpened)
+                  Visibility(
+                    visible: _tab == 3,
+                    maintainState: true,
+                    child: ProfileStatsPanel(
+                      reviews: widget.reviews,
+                      movieLists: widget.movieLists,
+                    ),
+                  ),
               ] else ...[
                 ProfileTabBar(
                   labels: [

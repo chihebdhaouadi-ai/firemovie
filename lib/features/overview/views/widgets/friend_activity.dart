@@ -346,7 +346,7 @@ class FriendStory extends StatelessWidget {
                       frame: friend.frame,
                       avatarUrl: absoluteApiUrl(activity.avatarUrl),
                       initial: activity.username,
-                      backgroundColor: LuxeColors.accentLo,
+                      backgroundColor: LuxeColors.surface2,
                       ringWidth: fresh ? 3 : 0,
                       ringColor: LuxeColors.accentHi,
                       animate:

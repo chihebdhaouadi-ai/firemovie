@@ -39,16 +39,14 @@ class StoryRing extends StatelessWidget {
         shape: BoxShape.circle,
         gradient: seen
             ? null
-            : const SweepGradient(
+            // Unseen: a brushed pearl ring, like the rest of the chrome.
+            : SweepGradient(
                 colors: [
-                  Color(0xFF000080),
-                  Color(0xFF000080),
-                  Color(0xFF000080),
-                  Color(0xFF000080),
-                  Color(0xFF000080),
-                  Color(0xFF000080),
-                  Color.fromARGB(255, 253, 170, 253),
-                  Color(0xFF000080),
+                  LuxeColors.accentHi,
+                  LuxeColors.accentLo,
+                  LuxeColors.accentHi,
+                  LuxeColors.accentLo,
+                  LuxeColors.accentHi,
                 ],
               ),
         color: seen ? LuxeColors.hair : null,

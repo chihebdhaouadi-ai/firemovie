@@ -23,7 +23,7 @@ class LuxeChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final foreground = selected ? Colors.white : LuxeColors.muted;
+    final foreground = selected ? LuxeColors.onAccent : LuxeColors.muted;
 
     final body = AnimatedContainer(
       duration: const Duration(milliseconds: 300),

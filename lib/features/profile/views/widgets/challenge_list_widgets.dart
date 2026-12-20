@@ -8,6 +8,7 @@ import '../../../../core/l10n_context.dart';
 import '../../../../core/motion.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/widgets/avatar_frame.dart';
+import '../../../../core/widgets/luxe_palette.dart';
 import '../../data/challenge_repository.dart';
 import 'challenge_theme.dart';
 import 'watch_challenge_card.dart';
@@ -83,7 +84,7 @@ class ChallengeProgressRing extends StatelessWidget {
                     shape: BoxShape.circle,
                     boxShadow: [
                       BoxShadow(
-                        color: look.ringFrom.withValues(alpha: .45),
+                        color: LuxeColors.accent.withValues(alpha: .22),
                         blurRadius: size * .3,
                       ),
                     ],
@@ -99,8 +100,8 @@ class ChallengeProgressRing extends StatelessWidget {
                 builder: (context, value, _) => CustomPaint(
                   painter: _RingPainter(
                     fraction: value,
-                    from: look.ringFrom,
-                    to: look.ringTo,
+                    from: LuxeColors.accentHi,
+                    to: LuxeColors.accentLo,
                     track: AppColors.textPrimary.withValues(alpha: .1),
                     width: math.max(3, size * .07),
                   ),
@@ -132,7 +133,7 @@ class ChallengeProgressRing extends StatelessWidget {
                 child: Icon(
                   done ? BootstrapIcons.unlock_fill : BootstrapIcons.lock_fill,
                   size: badge * .5,
-                  color: done ? look.ringFrom : AppColors.textMuted,
+                  color: done ? LuxeColors.accent : AppColors.textMuted,
                 ),
               ),
             ),
@@ -223,7 +224,7 @@ class ChallengePosterStrip extends StatelessWidget {
               key: ValueKey('challenge-poster-${film.filmId}'),
               film: film,
               width: posterWidth,
-              accent: challengeTheme(challenge.key).ringFrom,
+              accent: LuxeColors.accent,
               onTap: () => onToggle(film),
             ),
         ],
@@ -307,7 +308,7 @@ class _ToggleablePoster extends StatelessWidget {
                         decoration: BoxDecoration(
                             shape: BoxShape.circle, color: accent),
                         child: Icon(BootstrapIcons.check,
-                            size: tick * .85, color: Colors.white),
+                            size: tick * .85, color: LuxeColors.onAccent),
                       ),
                     ),
                 ]),
@@ -457,8 +458,8 @@ class ChallengeCta extends StatelessWidget {
               style: FilledButton.styleFrom(
                 shape: shape,
                 padding: padding,
-                backgroundColor: const Color(0xFF4F7CFF),
-                foregroundColor: Colors.white,
+                backgroundColor: AppColors.primaryButton,
+                foregroundColor: AppColors.onPrimaryButton,
                 textStyle: const TextStyle(fontWeight: FontWeight.w700),
               ),
             ),
@@ -539,7 +540,6 @@ class ChallengeHero extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final look = challengeTheme(challenge.key);
     return LayoutBuilder(builder: (context, box) {
       final narrow = box.maxWidth < 560;
       final ring = ChallengeProgressRing(
@@ -574,14 +574,14 @@ class ChallengeHero extends StatelessWidget {
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(20),
           color: AppColors.surface,
-          border: Border.all(color: look.ringFrom.withValues(alpha: .18)),
+          border: Border.all(color: LuxeColors.hair),
           gradient: RadialGradient(
             center: AlignmentDirectional.topStart
                 .resolve(Directionality.of(context)),
             radius: 1.4,
             colors: [
-              look.ringFrom.withValues(alpha: .28),
-              look.ringTo.withValues(alpha: .08),
+              LuxeColors.accent.withValues(alpha: .07),
+              LuxeColors.accent.withValues(alpha: .02),
               AppColors.surface.withValues(alpha: 0),
             ],
             stops: const [0, .45, 1],

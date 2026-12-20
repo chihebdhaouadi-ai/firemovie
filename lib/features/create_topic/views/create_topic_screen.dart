@@ -1,10 +1,10 @@
 import 'dart:async';
 import 'dart:io';
-import 'dart:math' as math;
 
 import 'package:bootstrap_icons/bootstrap_icons.dart';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:image_picker/image_picker.dart';
 
 import '../../../core/l10n_context.dart';
@@ -18,21 +18,25 @@ import '../../film_reviews/domain/take.dart';
 import '../../film_reviews/domain/take_skin.dart';
 import '../../film_reviews/domain/take_tag.dart';
 import '../../film_reviews/presentation/widgets/reaction_button.dart';
-import '../../film_reviews/presentation/widgets/spoiler_shield.dart';
 import '../../film_reviews/presentation/widgets/take_skin_background.dart';
 import '../../find/data/find_repository.dart';
 import '../../find/data/movie.dart';
 import '../../home/data/home_models.dart';
 import '../../home/views/widgets/explore_take_card.dart';
 import '../../home/views/widgets/film_tile.dart';
-import '../../home/views/widgets/take_summary_card.dart' show TakeAvatar;
+import '../../../core/widgets/composer_sheet.dart';
 import '../../../core/widgets/game_button.dart';
 import '../../../core/theme/app_icons.dart';
 
-/// The post composer, on one page: type chips at the top, then everything
-/// that type needs (text, film or photo, feeling, poll choices, scene),
-/// and a Post button pinned at the bottom. Wide windows show a live preview
-/// of the Explore card beside it. Pops with `true` once the post is saved.
+/// The post composer, in three steps: the film (or a photo, or a poll with
+/// no film), then the words in the chosen format, then spoilers and the card
+/// skin. A step bar at the top shows where you are; Back and Next sit at the
+/// bottom with what is still missing.
+///
+/// Wide windows open it as a sheet on the right over the blurred feed, with
+/// the post's Explore card drawn live on the left. Phones get it full screen,
+/// with the card shown on the last step. Pops with `true` once the post is
+/// saved; closing a started draft asks first.
 class CreateTopicScreen extends StatefulWidget {
   const CreateTopicScreen({
     super.key,
@@ -68,8 +72,8 @@ class CreateTopicScreen extends StatefulWidget {
     String? authorName,
     String? authorAvatarUrl,
   }) =>
-      MaterialPageRoute<bool>(
-        builder: (_) => CreateTopicScreen(
+      composerRoute<bool>(
+        (_) => CreateTopicScreen(
           reviews: reviews,
           initialTag: initialTag,
           startWithPhoto: startWithPhoto,
@@ -82,7 +86,8 @@ class CreateTopicScreen extends StatefulWidget {
   State<CreateTopicScreen> createState() => _CreateTopicScreenState();
 }
 
-enum _Step { write, movie, feeling, subject, options, scene }
+/// The composer's steps, in order.
+enum _Step { film, write, style }
 
 enum _Subject { movie, photo }
 
@@ -132,13 +137,24 @@ class _CreateTopicScreenState extends State<CreateTopicScreen> {
           if (option.text.trim().isNotEmpty) option.text.trim(),
       ];
 
-  /// The sections the chosen type shows, top to bottom.
-  List<_Step> get _sections => switch (_tag) {
-        TakeTag.review => const [_Step.write, _Step.movie, _Step.feeling],
-        TakeTag.poll => const [_Step.write, _Step.options],
-        TakeTag.scene => const [_Step.movie, _Step.scene],
-        _ => const [_Step.write, _Step.subject],
-      };
+  /// The step on screen. The poll shortcut starts on Write: polls are not
+  /// attached to a film.
+  late _Step _step =
+      widget.initialTag == TakeTag.poll ? _Step.write : _Step.film;
+
+  /// The types the chosen subject allows: a photo can't carry a take or a
+  /// scene (they live on a film's page), and polls stand on their own.
+  List<TakeTag> get _allowedTags => _tag == TakeTag.poll
+      ? const [TakeTag.poll]
+      : _subject == _Subject.photo
+          ? const [TakeTag.question, TakeTag.discussion, TakeTag.hotTake]
+          : const [
+              TakeTag.review,
+              TakeTag.question,
+              TakeTag.discussion,
+              TakeTag.hotTake,
+              TakeTag.scene,
+            ];
 
   @override
   void dispose() {
@@ -156,20 +172,109 @@ class _CreateTopicScreenState extends State<CreateTopicScreen> {
 
   bool get _bodyFilled => _body.text.trim().isNotEmpty;
 
-  /// Whether every section has what the post needs.
-  bool get _ready => _sections.every(_complete);
-
-  /// Whether [step] has what it needs.
-  bool _complete(_Step step) => switch (step) {
-        _Step.write => _bodyFilled && _spoiler != null,
-        _Step.movie => _film != null,
-        _Step.feeling => _reaction != null,
-        _Step.subject =>
-          _subject == _Subject.movie ? _film != null : _photo != null,
-        _Step.options => _pollOptions.length >= 2,
-        _Step.scene =>
-          _sceneName.text.trim().isNotEmpty && _bodyFilled && _spoiler != null,
+  /// What [step] still needs before Next, in words; null once it is done.
+  String? _missing(_Step step, AppLocalizations l10n) => switch (step) {
+        _Step.film => _tag == TakeTag.poll
+            ? null
+            : _subject == _Subject.photo
+                ? (_photo == null ? l10n.createMissingPhoto : null)
+                : (_film == null ? l10n.createMissingFilm : null),
+        _Step.write => switch (_tag) {
+            TakeTag.scene when _sceneName.text.trim().isEmpty =>
+              l10n.createMissingScene,
+            _ when !_bodyFilled => l10n.createMissingText,
+            TakeTag.review when _reaction == null => l10n.createMissingFeeling,
+            TakeTag.poll when _pollOptions.length < 2 =>
+              l10n.createMissingOptions,
+            _ => null,
+          },
+        _Step.style => null,
       };
+
+  /// Whether the post has everything it needs.
+  bool _ready(AppLocalizations l10n) =>
+      _Step.values.every((step) => _missing(step, l10n) == null);
+
+  /// Whether anything was entered, so closing should ask first.
+  bool get _dirty =>
+      _bodyFilled ||
+      _title.text.trim().isNotEmpty ||
+      _sceneName.text.trim().isNotEmpty ||
+      _film != null ||
+      _photo != null ||
+      _pollOptions.isNotEmpty;
+
+  void _goTo(_Step step) {
+    if (step == _Step.write && !_allowedTags.contains(_tag)) {
+      // A photo can't carry a take: start it as a question.
+      _tag = _allowedTags.first;
+    }
+    setState(() => _step = step);
+  }
+
+  void _next() {
+    final l10n = context.l10n;
+    if (_missing(_step, l10n) != null) return;
+    if (_step == _Step.style) {
+      _post();
+    } else {
+      _goTo(_Step.values[_step.index + 1]);
+    }
+  }
+
+  void _back() {
+    if (_step == _Step.film) return;
+    // Polls skip the film step; going back from Write offers a film again.
+    if (_step == _Step.write && _tag == TakeTag.poll) {
+      setState(() {
+        _tag = TakeTag.review;
+        _step = _Step.film;
+      });
+      return;
+    }
+    _goTo(_Step.values[_step.index - 1]);
+  }
+
+  /// From the film step: a poll, which has no film.
+  void _startPoll() {
+    setState(() {
+      _tag = TakeTag.poll;
+      _film = null;
+      _photo = null;
+      _step = _Step.write;
+    });
+  }
+
+  Future<void> _close() async {
+    final navigator = Navigator.of(context);
+    if (!_dirty || await _confirmDiscard()) {
+      if (mounted) navigator.pop(false);
+    }
+  }
+
+  Future<bool> _confirmDiscard() async {
+    final l10n = context.l10n;
+    final discard = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text(l10n.createDiscardTitle),
+        content: Text(l10n.createDiscardBody),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(false),
+            child: Text(l10n.createKeepEditing),
+          ),
+          TextButton(
+            key: const ValueKey('create-discard'),
+            onPressed: () => Navigator.of(context).pop(true),
+            style: TextButton.styleFrom(foregroundColor: AppColors.error),
+            child: Text(l10n.createDiscard),
+          ),
+        ],
+      ),
+    );
+    return discard ?? false;
+  }
 
   void _chooseTag(TakeTag tag) {
     if (tag == _tag) return;
@@ -276,7 +381,7 @@ class _CreateTopicScreenState extends State<CreateTopicScreen> {
 
   Future<void> _post() async {
     final tag = _tag;
-    if (!_ready || _posting) return;
+    if (!_ready(context.l10n) || _posting) return;
     setState(() => _posting = true);
     try {
       switch (tag) {
@@ -351,8 +456,7 @@ class _CreateTopicScreenState extends State<CreateTopicScreen> {
   /// The draft as the Explore card will show it.
   FeedItem _previewItem(AppLocalizations l10n) {
     final film = _film;
-    final usesFilm = _sections.contains(_Step.movie) ||
-        (_sections.contains(_Step.subject) && _subject == _Subject.movie);
+    final usesFilm = _tag != TakeTag.poll && _subject == _Subject.movie;
     return FeedItem(
       film: Film(
         imdbId: usesFilm ? film?.id ?? '' : '',
@@ -374,7 +478,7 @@ class _CreateTopicScreenState extends State<CreateTopicScreen> {
         createdAt: DateTime.now(),
         tag: _tag,
         title: _tag == TakeTag.poll ? '' : _title.text.trim(),
-        spoiler: false,
+        spoiler: _spoiler ?? false,
         scene: _sceneName.text.trim(),
         timecode: _timecode.text.trim(),
         pollOptions: [
@@ -390,208 +494,475 @@ class _CreateTopicScreenState extends State<CreateTopicScreen> {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final tokens = context.tokens;
-
-    return Scaffold(
-      backgroundColor: AppColors.background,
-      appBar: AppBar(
-        backgroundColor: AppColors.background,
-        elevation: 0,
-        scrolledUnderElevation: 0,
-        title: Text(l10n.createPostTitle),
-      ),
-      body: SafeArea(
-        child: LayoutBuilder(
-          builder: (context, constraints) {
-            final wide = constraints.maxWidth >= _previewBreakpoint;
-            final composer = _composer(l10n, tokens, wide: wide);
-            if (!wide) {
-              return Center(
-                child: ConstrainedBox(
-                  constraints: BoxConstraints(maxWidth: tokens.maxContentWidth),
-                  child: composer,
-                ),
-              );
-            }
-            return Row(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                SizedBox(
-                  width: math.min(560, constraints.maxWidth * .5),
-                  child: DecoratedBox(
-                    decoration: BoxDecoration(
-                      border: BorderDirectional(
-                        end: BorderSide(color: AppColors.outline),
+    return PopScope<bool>(
+      // Back on a started draft asks before throwing it away.
+      canPop: !_dirty,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) _close();
+      },
+      child: CallbackShortcuts(
+        bindings: {
+          const SingleActivator(LogicalKeyboardKey.escape): () => _close(),
+        },
+        child: Focus(
+          autofocus: true,
+          child: LayoutBuilder(
+            builder: (context, constraints) {
+              if (constraints.maxWidth < composerWideBreakpoint) {
+                return Scaffold(
+                  backgroundColor: AppColors.background,
+                  body: SafeArea(
+                    child: Center(
+                      child: ConstrainedBox(
+                        constraints: BoxConstraints(
+                          maxWidth: tokens.maxContentWidth,
+                        ),
+                        child: _sheet(l10n, tokens, wide: false),
                       ),
                     ),
-                    child: composer,
                   ),
-                ),
-                Expanded(
-                  child: _PreviewPane(
-                    item: _previewItem(l10n),
-                    repository: const _PreviewReviews(),
-                  ),
-                ),
-              ],
-            );
-          },
+                );
+              }
+              return ComposerOverlay(
+                width: constraints.maxWidth,
+                previewLabel: l10n.createLivePreview,
+                preview: _PreviewCard(item: _previewItem(l10n)),
+                sheet: _sheet(l10n, tokens, wide: true),
+                onDismiss: _close,
+              );
+            },
+          ),
         ),
       ),
     );
   }
 
-  /// Header, type chips, the chosen type's sections and the Post button.
-  Widget _composer(
-    AppLocalizations l10n,
-    AppTokens tokens, {
-    required bool wide,
-  }) {
-    final sections = _sections;
+  /// Title, steps, the step on screen and the Back / Next bar.
+  Widget _sheet(AppLocalizations l10n, AppTokens tokens, {required bool wide}) {
+    final theme = Theme.of(context);
+    final missing = _missing(_step, l10n);
+    final last = _step == _Step.style;
+    final canGo = !_posting && (last ? _ready(l10n) : missing == null);
+    final reduceMotion = MediaQuery.of(context).disableAnimations;
     return Column(
+      key: const ValueKey('create-sheet'),
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Expanded(
-          child: _ScrollWithMoreHint(
-            padding: EdgeInsets.all(tokens.spaceLg),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                _ComposerHeader(
-                  name: widget.authorName ?? l10n.createYou,
-                  avatarUrl: widget.authorAvatarUrl,
-                ),
-                SizedBox(height: tokens.spaceLg),
-                _TypeChips(selected: _tag, onChanged: _chooseTag),
-                for (final (i, step) in sections.indexed) ...[
-                  Padding(
-                    padding: EdgeInsets.symmetric(
-                      vertical: i == 0 ? tokens.spaceMd : tokens.spaceLg,
+        Padding(
+          padding: const EdgeInsetsDirectional.fromSTEB(24, 18, 12, 16),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Row(
+                children: [
+                  Expanded(
+                    child: Semantics(
+                      header: true,
+                      child: Text(
+                        l10n.createPostTitle,
+                        style: theme.textTheme.titleLarge?.copyWith(
+                          color: AppColors.textPrimary,
+                          fontWeight: FontWeight.w800,
+                        ),
+                      ),
                     ),
-                    child: i == 0
-                        ? const SizedBox.shrink()
-                        : Divider(height: 1, color: AppColors.outline),
                   ),
-                  KeyedSubtree(
-                    key: ValueKey('create-section-${step.name}'),
-                    child: _buildStep(step, l10n, tokens, wide: wide),
+                  IconButton(
+                    key: const ValueKey('create-close'),
+                    tooltip:
+                        MaterialLocalizations.of(context).closeButtonTooltip,
+                    onPressed: _close,
+                    icon: Icon(BootstrapIcons.x_lg,
+                        size: 18, color: AppColors.textSecondary),
                   ),
                 ],
-              ],
+              ),
+              const SizedBox(height: 14),
+              Padding(
+                padding: const EdgeInsetsDirectional.only(end: 12),
+                child: ComposerStepBar(
+                  keyPrefix: 'create-stepbar',
+                  labels: [
+                    l10n.createStepFilm,
+                    l10n.createStepWrite,
+                    l10n.createStepStyle,
+                  ],
+                  current: _step.index,
+                  done: {
+                    for (final step in _Step.values)
+                      if (step.index < _step.index &&
+                          _missing(step, l10n) == null)
+                        step.index,
+                  },
+                  onTap: (i) => _goTo(_Step.values[i]),
+                  semanticLabel: l10n.createStepOf,
+                ),
+              ),
+            ],
+          ),
+        ),
+        Divider(height: 1, color: AppColors.outline),
+        Expanded(
+          child: _ScrollWithMoreHint(
+            key: ValueKey('create-scroll-${_step.name}'),
+            padding: const EdgeInsets.fromLTRB(24, 24, 24, 16),
+            child: AnimatedSwitcher(
+              duration: reduceMotion
+                  ? Duration.zero
+                  : const Duration(milliseconds: 220),
+              switchInCurve: Curves.easeOutCubic,
+              transitionBuilder: (child, animation) => FadeTransition(
+                opacity: animation,
+                child: SlideTransition(
+                  position: Tween(
+                    begin: const Offset(.04, 0),
+                    end: Offset.zero,
+                  ).animate(animation),
+                  child: child,
+                ),
+              ),
+              layoutBuilder: (current, previous) => Stack(
+                alignment: AlignmentDirectional.topStart,
+                children: [...previous, if (current != null) current],
+              ),
+              child: KeyedSubtree(
+                key: ValueKey('create-step-${_step.name}'),
+                child: _pane(l10n, tokens, wide: wide),
+              ),
             ),
           ),
         ),
         Divider(height: 1, color: AppColors.outline),
         Padding(
-          padding: EdgeInsets.all(tokens.spaceLg),
-          child: SizedBox(
-            width: double.infinity,
-            child: GameButton(
-              key: const ValueKey('create-post-button'),
-              onPressed: !_ready || _posting ? null : _post,
-              style: GameButtonStyle.blue,
-              label: l10n.topicPostButton,
-              child: _posting
-                  ? const SizedBox(
-                      width: 20,
-                      height: 20,
-                      child: CircularProgressIndicator(strokeWidth: 2),
-                    )
-                  : null,
-            ),
+          padding: const EdgeInsets.fromLTRB(24, 14, 24, 14),
+          child: Row(
+            children: [
+              if (_step != _Step.film) ...[
+                OutlinedButton(
+                  key: const ValueKey('create-back'),
+                  onPressed: _posting ? null : _back,
+                  style: OutlinedButton.styleFrom(
+                    minimumSize: const Size(0, 48),
+                    padding: const EdgeInsets.symmetric(horizontal: 20),
+                    shape: const StadiumBorder(),
+                    side: BorderSide(color: AppColors.outline),
+                    foregroundColor: AppColors.textPrimary,
+                  ),
+                  child: Text(l10n.createBack),
+                ),
+                const SizedBox(width: 12),
+              ],
+              Expanded(
+                child: Text(
+                  last ? '' : missing ?? '',
+                  key: const ValueKey('create-missing'),
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: theme.textTheme.bodySmall?.copyWith(
+                    color: AppColors.textMuted,
+                  ),
+                ),
+              ),
+              const SizedBox(width: 12),
+              SizedBox(
+                width: 128,
+                child: GameButton(
+                  key: ValueKey(
+                      last ? 'create-post-button' : 'create-next-button'),
+                  onPressed: canGo ? _next : null,
+                  style: GameButtonStyle.blue,
+                  label: last ? l10n.topicPostButton : l10n.createNext,
+                  child: _posting
+                      ? const SizedBox(
+                          width: 20,
+                          height: 20,
+                          child: CircularProgressIndicator(strokeWidth: 2),
+                        )
+                      : null,
+                ),
+              ),
+            ],
           ),
         ),
       ],
     );
   }
 
-  Widget _buildStep(
-    _Step step,
-    AppLocalizations l10n,
-    AppTokens tokens, {
-    required bool wide,
-  }) {
-    return switch (step) {
-      _Step.write => _WriteStep(
-          // The side preview shows the skin on wide windows.
-          showSkinPreview: !wide,
-          title: _writeTitle(l10n),
-          // Polls are their own question; the other topics may add a title.
-          titleController: _tag == TakeTag.poll ? null : _title,
-          controller: _body,
-          maxLength: _maxBodyLength,
-          hint: _tag == TakeTag.poll
-              ? l10n.createPollQuestionHint
-              : l10n.topicBodyHint,
-          onChanged: () => setState(() {}),
-          spoiler: _spoiler,
-          onSpoilerChanged: (value) => setState(() => _spoiler = value),
-          skin: _skin,
-          onSkinChanged: (skin) => setState(() => _skin = skin),
+  Widget _pane(AppLocalizations l10n, AppTokens tokens, {required bool wide}) {
+    void onSubmitted(String value) {
+      _debounce?.cancel();
+      final trimmed = value.trim();
+      if (trimmed.isNotEmpty) _runSearch(trimmed);
+    }
+
+    return switch (_step) {
+      _Step.film => ComposerPane(
+          lead: l10n.createFilmLead,
+          sub: l10n.createFilmSub,
+          children: [
+            _SubjectStep(
+              showTitle: false,
+              subject: _subject,
+              onChooseSubject: _chooseSubject,
+              film: _film,
+              query: _query,
+              results: _results,
+              searching: _searching,
+              failed: _searchFailed,
+              onQueryChanged: _onQueryChanged,
+              onSubmitted: onSubmitted,
+              onSelect: _selectFilm,
+              onClear: _clearFilm,
+              photo: _photo,
+              onPickPhoto: _pickPhoto,
+            ),
+            SizedBox(height: tokens.spaceMd),
+            Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: TextButton.icon(
+                key: const ValueKey('create-start-poll'),
+                onPressed: _startPoll,
+                icon: const Icon(BootstrapIcons.bar_chart, size: 16),
+                label: Text(l10n.createStartPoll),
+              ),
+            ),
+          ],
         ),
-      _Step.options => _OptionsStep(
-          title: l10n.createPollOptionsTitle,
-          hint: l10n.createPollOptionsHint,
-          options: _options,
-          canAdd: _options.length < _maxOptions,
-          maxLength: _maxOptionLength,
-          onAdd: _addOption,
-          onRemove: _removeOption,
-          onChanged: () => setState(() {}),
+      _Step.write => ComposerPane(
+          lead:
+              _tag == TakeTag.scene ? l10n.createSceneTitle : _writeTitle(l10n),
+          sub: _tag == TakeTag.poll
+              ? l10n.createWritePollSub
+              : l10n.createWriteSub,
+          children: [
+            if (_allowedTags.length > 1) ...[
+              _TypeChips(
+                tags: _allowedTags,
+                selected: _tag,
+                onChanged: _chooseTag,
+              ),
+              SizedBox(height: tokens.spaceLg),
+            ],
+            if (_tag == TakeTag.scene)
+              _SceneStep(
+                sceneName: _sceneName,
+                timecode: _timecode,
+                body: _body,
+                maxBodyLength: _maxBodyLength,
+                onChanged: () => setState(() {}),
+              )
+            else
+              _WriteStep(
+                // Polls are their own question; the rest may add a title.
+                titleController: _tag == TakeTag.poll ? null : _title,
+                controller: _body,
+                maxLength: _maxBodyLength,
+                hint: _tag == TakeTag.poll
+                    ? l10n.createPollQuestionHint
+                    : l10n.topicBodyHint,
+                onChanged: () => setState(() {}),
+              ),
+            if (_tag == TakeTag.review) ...[
+              SizedBox(height: tokens.spaceLg),
+              _FeelingStep(
+                title: l10n.createFeelTitle,
+                hint: l10n.createFeelHint,
+                reaction: _reaction,
+                onChanged: (reaction) => setState(() => _reaction = reaction),
+              ),
+            ],
+            if (_tag == TakeTag.poll) ...[
+              SizedBox(height: tokens.spaceLg),
+              _OptionsStep(
+                title: l10n.createPollOptionsTitle,
+                hint: l10n.createPollOptionsHint,
+                options: _options,
+                canAdd: _options.length < _maxOptions,
+                maxLength: _maxOptionLength,
+                onAdd: _addOption,
+                onRemove: _removeOption,
+                onChanged: () => setState(() {}),
+              ),
+            ],
+          ],
         ),
-      _Step.scene => _SceneStep(
-          title: l10n.createSceneTitle,
-          sceneName: _sceneName,
-          timecode: _timecode,
-          body: _body,
-          maxBodyLength: _maxBodyLength,
-          onChanged: () => setState(() {}),
-          spoiler: _spoiler,
-          onSpoilerChanged: (value) => setState(() => _spoiler = value),
-        ),
-      _Step.movie => _MovieStep(
-          title: l10n.createReviewMovieTitle,
-          hint: _tag == TakeTag.scene
-              ? l10n.createSceneMovieHint
-              : l10n.createReviewMovieHint,
-          film: _film,
-          query: _query,
-          results: _results,
-          searching: _searching,
-          failed: _searchFailed,
-          onQueryChanged: _onQueryChanged,
-          onSubmitted: (value) {
-            _debounce?.cancel();
-            final trimmed = value.trim();
-            if (trimmed.isNotEmpty) _runSearch(trimmed);
-          },
-          onSelect: _selectFilm,
-          onClear: _clearFilm,
-        ),
-      _Step.feeling => _FeelingStep(
-          title: l10n.createFeelTitle,
-          hint: l10n.createFeelHint,
-          reaction: _reaction,
-          onChanged: (reaction) => setState(() => _reaction = reaction),
-        ),
-      _Step.subject => _SubjectStep(
-          subject: _subject,
-          onChooseSubject: _chooseSubject,
-          film: _film,
-          query: _query,
-          results: _results,
-          searching: _searching,
-          failed: _searchFailed,
-          onQueryChanged: _onQueryChanged,
-          onSubmitted: (value) {
-            _debounce?.cancel();
-            final trimmed = value.trim();
-            if (trimmed.isNotEmpty) _runSearch(trimmed);
-          },
-          onSelect: _selectFilm,
-          onClear: _clearFilm,
-          photo: _photo,
-          onPickPhoto: _pickPhoto,
+      _Step.style => ComposerPane(
+          lead: l10n.createStyleLead,
+          sub: l10n.createStyleSub,
+          children: [
+            _SpoilerSwitch(
+              value: _spoiler ?? false,
+              onChanged: (value) => setState(() => _spoiler = value),
+            ),
+            SizedBox(height: tokens.spaceLg),
+            Text(
+              l10n.takeSkinTitle,
+              style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                    color: AppColors.textPrimary,
+                    fontWeight: FontWeight.w700,
+                  ),
+            ),
+            SizedBox(height: tokens.spaceSm),
+            TakeSkinPicker(
+              selected: _skin,
+              onChanged: (skin) => setState(() => _skin = skin),
+            ),
+            // Phones have no side stage: the card shows here.
+            if (!wide) ...[
+              SizedBox(height: tokens.spaceLg),
+              Text(
+                l10n.createLivePreview,
+                style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                      color: AppColors.textPrimary,
+                      fontWeight: FontWeight.w700,
+                    ),
+              ),
+              SizedBox(height: tokens.spaceSm),
+              _PreviewCard(item: _previewItem(l10n)),
+            ],
+            SizedBox(height: tokens.spaceLg),
+            _Summary(
+              subject: _tag == TakeTag.poll
+                  ? l10n.createSummaryNoFilm
+                  : _subject == _Subject.photo
+                      ? l10n.createSubjectPhoto
+                      : _film?.title ?? '',
+              subjectIcon: _tag == TakeTag.poll
+                  ? BootstrapIcons.bar_chart
+                  : _subject == _Subject.photo
+                      ? BootstrapIcons.image
+                      : BootstrapIcons.film,
+              type: _TypeChips.labelFor(_tag, l10n),
+              typeIcon: _TypeChips.iconFor(_tag),
+              visibility: (_spoiler ?? false)
+                  ? l10n.createSummarySpoiler
+                  : l10n.createSummaryVisible,
+            ),
+          ],
         ),
     };
+  }
+}
+
+/// Spoilers as one switch: off by default, with what it does under it.
+class _SpoilerSwitch extends StatelessWidget {
+  const _SpoilerSwitch({required this.value, required this.onChanged});
+
+  final bool value;
+  final ValueChanged<bool> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final theme = Theme.of(context);
+    return Material(
+      color: AppColors.surfaceRaised,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(14),
+        side: BorderSide(
+          color: value ? AppColors.star : AppColors.outline,
+        ),
+      ),
+      child: MergeSemantics(
+        child: InkWell(
+          key: const ValueKey('create-spoiler-switch'),
+          borderRadius: BorderRadius.circular(14),
+          onTap: () => onChanged(!value),
+          child: Padding(
+            padding: const EdgeInsetsDirectional.fromSTEB(14, 12, 8, 12),
+            child: Row(
+              children: [
+                Icon(BootstrapIcons.eye_slash,
+                    size: 18,
+                    color: value ? AppColors.star : AppColors.textMuted),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        l10n.topicSpoilerLabel,
+                        style: theme.textTheme.titleSmall?.copyWith(
+                          color: AppColors.textPrimary,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                      const SizedBox(height: 2),
+                      Text(
+                        value
+                            ? l10n.createSpoilerOnHint
+                            : l10n.createSpoilerOffHint,
+                        style: theme.textTheme.bodySmall?.copyWith(
+                          color: AppColors.textMuted,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                Switch(
+                  value: value,
+                  onChanged: onChanged,
+                  activeTrackColor: AppColors.star,
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// What will be posted, in three short rows, before Post.
+class _Summary extends StatelessWidget {
+  const _Summary({
+    required this.subject,
+    required this.subjectIcon,
+    required this.type,
+    required this.typeIcon,
+    required this.visibility,
+  });
+
+  final String subject;
+  final IconData subjectIcon;
+  final String type;
+  final IconData typeIcon;
+  final String visibility;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    Widget row(IconData icon, String text, {bool strong = false}) => Padding(
+          padding: const EdgeInsets.symmetric(vertical: 4),
+          child: Row(
+            children: [
+              Icon(icon, size: 15, color: AppColors.textMuted),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Text(
+                  text,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: theme.textTheme.bodyMedium?.copyWith(
+                    color: strong
+                        ? AppColors.textPrimary
+                        : AppColors.textSecondary,
+                    fontWeight: strong ? FontWeight.w700 : FontWeight.w400,
+                  ),
+                ),
+              ),
+            ],
+          ),
+        );
+    return Column(
+      key: const ValueKey('create-summary'),
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        row(subjectIcon, subject, strong: true),
+        row(typeIcon, type),
+        row(BootstrapIcons.eye, visibility),
+      ],
+    );
   }
 }
 
@@ -599,7 +970,11 @@ class _CreateTopicScreenState extends State<CreateTopicScreen> {
 /// A scroll view that shows a small down arrow at the bottom end while there
 /// is more content below. Tapping the arrow scrolls down a screenful.
 class _ScrollWithMoreHint extends StatefulWidget {
-  const _ScrollWithMoreHint({required this.padding, required this.child});
+  const _ScrollWithMoreHint({
+    super.key,
+    required this.padding,
+    required this.child,
+  });
 
   final EdgeInsetsGeometry padding;
   final Widget child;
@@ -719,25 +1094,15 @@ class _ScrollWithMoreHintState extends State<_ScrollWithMoreHint> {
 /// Longest topic title the server accepts.
 const maxTopicTitleLength = 120;
 
+/// The words: an optional title, then the text with its counter.
 class _WriteStep extends StatelessWidget {
   const _WriteStep({
-    required this.title,
     this.titleController,
     required this.controller,
     required this.maxLength,
     required this.hint,
     required this.onChanged,
-    this.spoiler,
-    this.onSpoilerChanged,
-    this.skin = TakeSkin.normal,
-    this.onSkinChanged,
-    this.showSkinPreview = true,
   });
-
-  final String title;
-
-  /// Draws the skin under its picker; off when a side preview shows it.
-  final bool showSkinPreview;
 
   /// The topic's optional title field; null hides it.
   final TextEditingController? titleController;
@@ -746,29 +1111,16 @@ class _WriteStep extends StatelessWidget {
   final String hint;
   final VoidCallback onChanged;
 
-  /// The author's spoiler answer; null until picked.
-  final bool? spoiler;
-  final ValueChanged<bool>? onSpoilerChanged;
-
-  /// The card skin picked for the post, shown live on [TakeSkinPreview].
-  final TakeSkin skin;
-  final ValueChanged<TakeSkin>? onSkinChanged;
-
   @override
   Widget build(BuildContext context) {
     final tokens = context.tokens;
-    final theme = Theme.of(context);
-
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Text(title, style: theme.textTheme.titleMedium),
-        SizedBox(height: tokens.spaceMd),
         if (titleController case final titleController?) ...[
           TextField(
             key: const Key('topic-title-field'),
             controller: titleController,
-            autofocus: true,
             maxLength: maxTopicTitleLength,
             textCapitalization: TextCapitalization.sentences,
             textInputAction: TextInputAction.next,
@@ -785,10 +1137,11 @@ class _WriteStep extends StatelessWidget {
         TextField(
           key: const Key('topic-body-field'),
           controller: controller,
-          autofocus: titleController == null,
+          autofocus: true,
           minLines: 4,
           maxLines: 8,
           maxLength: maxLength,
+          textCapitalization: TextCapitalization.sentences,
           onChanged: (_) => onChanged(),
           decoration: InputDecoration(
             hintText: hint,
@@ -797,27 +1150,6 @@ class _WriteStep extends StatelessWidget {
             ),
           ),
         ),
-        if (onSpoilerChanged case final onSpoilerChanged?) ...[
-          SizedBox(height: tokens.spaceSm),
-          SpoilerChoice(value: spoiler, onChanged: onSpoilerChanged),
-        ],
-        if (onSkinChanged case final onSkinChanged?) ...[
-          SizedBox(height: tokens.spaceLg),
-          Text(context.l10n.takeSkinTitle, style: theme.textTheme.titleSmall),
-          SizedBox(height: tokens.spaceSm),
-          TakeSkinPicker(selected: skin, onChanged: onSkinChanged),
-          if (showSkinPreview) ...[
-            SizedBox(height: tokens.spaceMd),
-            Text(context.l10n.takeSkinPreview,
-                style: theme.textTheme.titleSmall),
-            SizedBox(height: tokens.spaceSm),
-            SpoilerShield(
-              key: ValueKey(spoiler),
-              hidden: spoiler == true,
-              child: TakeSkinPreview(skin: skin, text: controller.text),
-            ),
-          ],
-        ],
       ],
     );
   }
@@ -910,30 +1242,23 @@ class _OptionsStep extends StatelessWidget {
 /// Scene, step 3: the moment, where it is, and why it works.
 class _SceneStep extends StatelessWidget {
   const _SceneStep({
-    required this.title,
     required this.sceneName,
     required this.timecode,
     required this.body,
     required this.maxBodyLength,
     required this.onChanged,
-    required this.spoiler,
-    required this.onSpoilerChanged,
   });
 
-  final String title;
   final TextEditingController sceneName;
   final TextEditingController timecode;
   final TextEditingController body;
   final int maxBodyLength;
   final VoidCallback onChanged;
-  final bool? spoiler;
-  final ValueChanged<bool> onSpoilerChanged;
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final tokens = context.tokens;
-    final theme = Theme.of(context);
 
     InputDecoration decoration(String label, String hint) => InputDecoration(
           labelText: label,
@@ -946,8 +1271,6 @@ class _SceneStep extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Text(title, style: theme.textTheme.titleMedium),
-        SizedBox(height: tokens.spaceMd),
         TextField(
           key: const Key('scene-name-field'),
           controller: sceneName,
@@ -981,68 +1304,6 @@ class _SceneStep extends StatelessWidget {
             l10n.createSceneExplainHint,
           ),
         ),
-        SizedBox(height: tokens.spaceSm),
-        SpoilerChoice(value: spoiler, onChanged: onSpoilerChanged),
-      ],
-    );
-  }
-}
-
-/// Reviews, step 3: the film the review is about.
-class _MovieStep extends StatelessWidget {
-  const _MovieStep({
-    required this.title,
-    required this.hint,
-    required this.film,
-    required this.query,
-    required this.results,
-    required this.searching,
-    required this.failed,
-    required this.onQueryChanged,
-    required this.onSubmitted,
-    required this.onSelect,
-    required this.onClear,
-  });
-
-  final String title;
-  final String hint;
-  final Movie? film;
-  final TextEditingController query;
-  final List<Movie> results;
-  final bool searching;
-  final bool failed;
-  final ValueChanged<String> onQueryChanged;
-  final ValueChanged<String> onSubmitted;
-  final ValueChanged<Movie> onSelect;
-  final VoidCallback onClear;
-
-  @override
-  Widget build(BuildContext context) {
-    final tokens = context.tokens;
-    final theme = Theme.of(context);
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Text(title, style: theme.textTheme.titleMedium),
-        SizedBox(height: tokens.spaceXs),
-        Text(
-          hint,
-          style:
-              theme.textTheme.bodySmall?.copyWith(color: AppColors.textMuted),
-        ),
-        SizedBox(height: tokens.spaceMd),
-        _MovieSelector(
-          film: film,
-          query: query,
-          results: results,
-          searching: searching,
-          failed: failed,
-          onQueryChanged: onQueryChanged,
-          onSubmitted: onSubmitted,
-          onSelect: onSelect,
-          onClear: onClear,
-        ),
       ],
     );
   }
@@ -1051,6 +1312,7 @@ class _MovieStep extends StatelessWidget {
 /// Topics, step 3: a movie or a photo.
 class _SubjectStep extends StatelessWidget {
   const _SubjectStep({
+    this.showTitle = true,
     required this.subject,
     required this.onChooseSubject,
     required this.film,
@@ -1066,6 +1328,8 @@ class _SubjectStep extends StatelessWidget {
     required this.onPickPhoto,
   });
 
+  /// Its own heading; off when the step already has one.
+  final bool showTitle;
   final _Subject subject;
   final ValueChanged<_Subject> onChooseSubject;
   final Movie? film;
@@ -1089,8 +1353,10 @@ class _SubjectStep extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Text(l10n.createSubjectTitle, style: theme.textTheme.titleMedium),
-        SizedBox(height: tokens.spaceMd),
+        if (showTitle) ...[
+          Text(l10n.createSubjectTitle, style: theme.textTheme.titleMedium),
+          SizedBox(height: tokens.spaceMd),
+        ],
         SegmentedButton<_Subject>(
           segments: [
             ButtonSegment(
@@ -1464,79 +1730,42 @@ class _Poster extends StatelessWidget {
   }
 }
 
-/// From this width the composer shows its live preview beside the form.
-const double _previewBreakpoint = 980;
-
-/// Who is posting and where it goes.
-class _ComposerHeader extends StatelessWidget {
-  const _ComposerHeader({required this.name, this.avatarUrl});
-
-  final String name;
-  final String? avatarUrl;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    return Row(
-      children: [
-        TakeAvatar(name: name, url: avatarUrl, size: 44),
-        const SizedBox(width: 12),
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                name,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: theme.textTheme.titleMedium?.copyWith(
-                  color: AppColors.textPrimary,
-                  fontWeight: FontWeight.w700,
-                ),
-              ),
-              const SizedBox(height: 2),
-              Row(
-                children: [
-                  Icon(BootstrapIcons.globe2,
-                      size: 12, color: AppColors.textMuted),
-                  const SizedBox(width: 5),
-                  Text(
-                    context.l10n.createAudience,
-                    style: theme.textTheme.bodySmall?.copyWith(
-                      color: AppColors.textMuted,
-                    ),
-                  ),
-                ],
-              ),
-            ],
-          ),
-        ),
-      ],
-    );
-  }
-}
-
 /// The post types as outlined pills; the chosen one is filled.
 class _TypeChips extends StatelessWidget {
-  const _TypeChips({required this.selected, required this.onChanged});
+  const _TypeChips({
+    required this.tags,
+    required this.selected,
+    required this.onChanged,
+  });
 
+  /// The types on offer, in order.
+  final List<TakeTag> tags;
   final TakeTag selected;
   final ValueChanged<TakeTag> onChanged;
+
+  static String labelFor(TakeTag tag, AppLocalizations l10n) => switch (tag) {
+        TakeTag.question => l10n.topicTagQuestion,
+        TakeTag.discussion => l10n.topicTagDiscussion,
+        TakeTag.hotTake => l10n.topicTagHotTake,
+        TakeTag.poll => l10n.topicTagPoll,
+        TakeTag.scene => l10n.topicTagScene,
+        _ => l10n.topicTagReview,
+      };
+
+  static IconData iconFor(TakeTag tag) => switch (tag) {
+        TakeTag.question => BootstrapIcons.question_circle,
+        TakeTag.discussion => BootstrapIcons.chat_square_text,
+        TakeTag.hotTake => BootstrapIcons.fire,
+        TakeTag.poll => BootstrapIcons.bar_chart,
+        TakeTag.scene => BootstrapIcons.film,
+        _ => BootstrapIcons.pencil_square,
+      };
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final types = [
-      (TakeTag.review, BootstrapIcons.pencil_square, l10n.topicTagReview),
-      (TakeTag.question, BootstrapIcons.question_circle, l10n.topicTagQuestion),
-      (
-        TakeTag.discussion,
-        BootstrapIcons.chat_square_text,
-        l10n.topicTagDiscussion
-      ),
-      (TakeTag.hotTake, BootstrapIcons.fire, l10n.topicTagHotTake),
-      (TakeTag.poll, BootstrapIcons.bar_chart, l10n.topicTagPoll),
-      (TakeTag.scene, BootstrapIcons.film, l10n.topicTagScene),
+      for (final tag in tags) (tag, iconFor(tag), labelFor(tag, l10n)),
     ];
     return Wrap(
       spacing: 8,
@@ -1595,56 +1824,30 @@ class _TypeChips extends StatelessWidget {
   }
 }
 
-/// The draft drawn as its Explore card, updating as you type. Not
-/// interactive: it only shows the result.
-class _PreviewPane extends StatelessWidget {
-  const _PreviewPane({required this.item, required this.repository});
+/// The draft drawn as its Explore card, updating as you type, skin and
+/// spoiler cover included. Not interactive: it only shows the result.
+class _PreviewCard extends StatelessWidget {
+  const _PreviewCard({required this.item});
 
   final FeedItem item;
-  final ReviewRepository repository;
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    return ColoredBox(
-      color: AppColors.surface,
-      child: Center(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.all(32),
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 560),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Text(
-                  context.l10n.createPreviewTitle,
-                  style: theme.textTheme.titleMedium?.copyWith(
-                    color: AppColors.textPrimary,
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
-                const SizedBox(height: 12),
-                DecoratedBox(
-                  decoration: BoxDecoration(
-                    color: AppColors.background,
-                    borderRadius: BorderRadius.circular(18),
-                    border: Border.all(color: AppColors.outline),
-                  ),
-                  child: Padding(
-                    padding: const EdgeInsets.fromLTRB(4, 14, 14, 10),
-                    child: IgnorePointer(
-                      child: ExploreTakeCard(
-                        key: const ValueKey('create-preview'),
-                        item: item,
-                        repository: repository,
-                        onOpenThread: () {},
-                        showReplyPreview: false,
-                      ),
-                    ),
-                  ),
-                ),
-              ],
-            ),
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: AppColors.background,
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(color: AppColors.outline),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(4, 14, 14, 10),
+        child: IgnorePointer(
+          child: ExploreTakeCard(
+            key: const ValueKey('create-preview'),
+            item: item,
+            repository: const _PreviewReviews(),
+            onOpenThread: () {},
+            showReplyPreview: false,
           ),
         ),
       ),

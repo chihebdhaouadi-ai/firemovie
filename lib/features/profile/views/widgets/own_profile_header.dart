@@ -3,6 +3,7 @@ import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 
 import '../../../../core/l10n_context.dart';
+import '../../../../core/widgets/luxe_palette.dart';
 import '../../../../core/motion.dart';
 import '../../../../core/widgets/avatar_frame.dart';
 
@@ -28,7 +29,9 @@ abstract final class ProfileColors {
       Theme.of(context).brightness == Brightness.dark
           ? const Color(0xFFA6A8B2)
           : const Color(0xFF6F6B63);
-  static const blue = Color(0xFF4F6DF5);
+
+  /// The profile's accent: pearl on dark, ink on light (no hue).
+  static Color get blue => LuxeColors.accent;
 }
 
 /// The profile header: framed photo, name, counts and bio.
@@ -85,7 +88,7 @@ class OwnProfileHeader extends StatelessWidget {
           frame: frame,
           avatarUrl: avatarUrl,
           initial: username,
-          backgroundColor: const Color(0xFF35406A),
+          backgroundColor: LuxeColors.surface2,
           animate: motionEnabled(context),
         ),
         if (avatarBusy) const CircularProgressIndicator(),
@@ -256,7 +259,7 @@ class ProfilePhoto extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final fallback = ColoredBox(
-      color: const Color(0xFF35406A),
+      color: LuxeColors.surface2,
       child: Center(
           child: Text(name.isEmpty ? '' : name.substring(0, 1),
               style: TextStyle(

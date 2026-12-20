@@ -18,7 +18,7 @@ Do not make these numbers worse. When you fix tests, update this table in the sa
 | Check | Result |
 |---|---|
 | `flutter analyze` | 516 issues: **0 errors**, 113 warnings, 403 infos (2026-12-20) |
-| `flutter test` | **506 passed, 48 failed, 1 skipped** on 2026-12-20 (was 392 / 55 on 2026-12-15; per-file table below not yet refreshed) |
+| `flutter test` | **501 passed, 46 failed, 1 skipped** on 2026-12-20, after the old movie overview page and its tests were removed (was 506 / 48 earlier that day; per-file table below not yet refreshed) |
 
 ### Failing tests by file
 
@@ -32,7 +32,6 @@ Do not make these numbers worse. When you fix tests, update this table in the sa
 | `test/features/angel_bird/angel_bird_host_test.dart` | 3 |
 | `test/features/debate/debate_flow_test.dart` | 2 |
 | `test/features/angel_bird/review_hold_test.dart` | 2 |
-| `test/features/overview/movie_overview_screen_test.dart` | 1 |
 | `test/features/home/home_screen_test.dart` | 1 |
 | `test/features/find/film_detail_screen_test.dart` | 1 (new: "sharing a take posts it and hides the box" — the POST to `/takes/` is not seen) |
 

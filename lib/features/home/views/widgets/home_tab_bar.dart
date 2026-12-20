@@ -136,7 +136,7 @@ class _HomeTabButton extends StatelessWidget {
                 duration:
                     motionDuration(context, const Duration(milliseconds: 200)),
                 style: TextStyle(
-                  color: selected ? Colors.white : LuxeColors.muted,
+                  color: selected ? LuxeColors.onAccent : LuxeColors.muted,
                   fontWeight: FontWeight.w700,
                   fontSize: fontSize,
                   letterSpacing: .2,

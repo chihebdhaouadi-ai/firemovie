@@ -199,7 +199,7 @@ class _TakeCardState extends State<TakeCard> {
                   child: Text(
                     initial,
                     style: theme.textTheme.labelLarge?.copyWith(
-                      color: AppColors.textPrimary,
+                      color: AppColors.onPrimaryButton,
                     ),
                   ),
                 ),

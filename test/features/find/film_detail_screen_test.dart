@@ -1,6 +1,8 @@
+import 'package:bootstrap_icons/bootstrap_icons.dart';
 import 'package:film_wise_mobile/core/session.dart';
 import 'package:film_wise_mobile/core/theme/app_theme.dart';
-import 'package:film_wise_mobile/core/widgets/pill_tabs.dart';
+import 'package:film_wise_mobile/features/profile/views/widgets/profile_layout.dart'
+    show ProfileTabBar;
 import 'package:film_wise_mobile/features/film_reviews/data/reactions_repository.dart';
 import 'package:film_wise_mobile/features/film_reviews/domain/film_reaction.dart';
 import 'package:film_wise_mobile/features/film_reviews/presentation/widgets/feeling_chip.dart';
@@ -251,25 +253,26 @@ void main() {
     expect(find.byType(BottomSheet), findsOneWidget);
   });
 
-  testWidgets('the back arrow and tabs stay pinned and the tabs shrink',
+  testWidgets('the back arrow and the profile-style tabs stay pinned',
       (tester) async {
     await _pump(tester, reviewApi: ReviewApi(), size: const Size(390, 844));
-    double tabsHeight() =>
-        tester.widget<PillTabs>(find.byType(PillTabs)).height;
-    expect(tabsHeight(), 46);
+    expect(find.byType(ProfileTabBar), findsOneWidget);
 
     await tester.drag(find.byType(CustomScrollView), const Offset(0, -900));
     await tester.pumpAndSettle();
 
     expect(find.byTooltip(_en.overviewBack).hitTestable(), findsOneWidget);
-    expect(find.byType(PillTabs).hitTestable(), findsOneWidget);
-    expect(tabsHeight(), lessThan(46));
+    expect(find.byType(ProfileTabBar).hitTestable(), findsOneWidget);
   });
 
   testWidgets('cast & crew tab lists people from the details', (tester) async {
     await _pump(tester, reviewApi: ReviewApi());
 
-    await _tapText(tester, '${_en.overviewTabCast} & ${_en.overviewTabCrew}');
+    // The strip is icon-only at phone widths, like the profile's.
+    await tester.tap(find.descendant(
+        of: find.byType(ProfileTabBar),
+        matching: find.byIcon(BootstrapIcons.people)));
+    await tester.pumpAndSettle();
 
     expect(find.text('Uma Thurman'), findsOneWidget);
     expect(find.text('Mia Wallace'), findsOneWidget);

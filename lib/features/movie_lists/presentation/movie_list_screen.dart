@@ -610,11 +610,9 @@ class _MovieListScreenState extends State<MovieListScreen> {
 
   Future<void> _edit() async {
     final edited = await Navigator.of(context).push<MovieList>(
-      MaterialPageRoute(
-        builder: (_) => CreateMovieListScreen(
-          repository: widget.repository,
-          editing: _list,
-        ),
+      CreateMovieListScreen.route(
+        repository: widget.repository,
+        editing: _list,
       ),
     );
     if (edited == null || !mounted) return;
@@ -1030,7 +1028,9 @@ class _MovieListScreenState extends State<MovieListScreen> {
       );
     }
     return CommentThread(
-      comments: [for (final comment in comments) listCommentAsThreadComment(comment)],
+      comments: [
+        for (final comment in comments) listCommentAsThreadComment(comment)
+      ],
       onReply: _startReply,
       onOpenProfile: _openUser,
       previewFirstReply: true,

@@ -568,7 +568,7 @@ class _PrimaryButton extends StatelessWidget {
         onPressed: onPressed,
         style: FilledButton.styleFrom(
           backgroundColor: LuxeColors.accent,
-          foregroundColor: Colors.white,
+          foregroundColor: LuxeColors.onAccent,
           minimumSize: const Size.fromHeight(46),
           shape: const StadiumBorder(),
           textStyle: const TextStyle(fontWeight: FontWeight.w700),

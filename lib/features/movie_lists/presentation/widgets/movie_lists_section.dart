@@ -27,6 +27,8 @@ class MovieListsSection extends StatefulWidget {
     this.repository,
     this.bottomGap = 0,
     this.profileGrid = false,
+    this.gridHeader = false,
+    this.maxItems,
   });
 
   final MovieListsOwner owner;
@@ -38,6 +40,13 @@ class MovieListsSection extends StatefulWidget {
 
   /// Uses the compact poster mosaic shown on profile collection tabs.
   final bool profileGrid;
+
+  /// With [profileGrid]: the section's title and hint above the grid (a
+  /// side column), as the carousel has.
+  final bool gridHeader;
+
+  /// At most this many lists (all when left out).
+  final int? maxItems;
 
   @override
   State<MovieListsSection> createState() => _MovieListsSectionState();
@@ -77,9 +86,7 @@ class _MovieListsSectionState extends State<MovieListsSection> {
 
   Future<void> _create() async {
     final created = await Navigator.of(context).push<MovieList>(
-      MaterialPageRoute(
-        builder: (_) => CreateMovieListScreen(repository: _repository),
-      ),
+      CreateMovieListScreen.route(repository: _repository),
     );
     if (created != null && mounted) unawaited(_load());
   }
@@ -107,10 +114,27 @@ class _MovieListsSectionState extends State<MovieListsSection> {
     );
   }
 
+  String _title(AppLocalizations l10n) => switch (widget.owner) {
+        MovieListsOwner.mine => l10n.myListsTitle,
+        MovieListsOwner.friends => l10n.friendsListsTitle,
+        MovieListsOwner.saved => l10n.savedListsTitle,
+      };
+
+  String _hint(AppLocalizations l10n) => switch (widget.owner) {
+        MovieListsOwner.mine => l10n.myListsHint,
+        MovieListsOwner.friends => l10n.friendsListsHint,
+        MovieListsOwner.saved => l10n.savedListsHint,
+      };
+
   Widget _content(AppLocalizations l10n, List<MovieList>? lists) {
+    final cap = widget.maxItems;
+    if (cap != null && lists != null && lists.length > cap) {
+      lists = lists.take(cap).toList();
+    }
     if (widget.profileGrid) {
       final itemCount = (lists?.length ?? 0) + (_mine ? 1 : 0);
-      return KeyedSubtree(
+      final shown = lists;
+      final grid = KeyedSubtree(
         key: Key(switch (widget.owner) {
           MovieListsOwner.mine => 'my-lists',
           MovieListsOwner.friends => 'friends-lists',
@@ -139,7 +163,7 @@ class _MovieListsSectionState extends State<MovieListsSection> {
                           showHint: lists != null && lists.isEmpty,
                         );
                       }
-                      final list = lists![_mine ? index - 1 : index];
+                      final list = shown![_mine ? index - 1 : index];
                       return ProfileListTile(
                         list: list,
                         onTap: () => _open(list),
@@ -148,6 +172,18 @@ class _MovieListsSectionState extends State<MovieListsSection> {
                   );
                 },
               ),
+      );
+      if (!widget.gridHeader) return grid;
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          SectionHeader(
+            title: _title(l10n),
+            subtitle: _hint(l10n),
+          ),
+          const SizedBox(height: 10),
+          grid,
+        ],
       );
     }
 
@@ -159,18 +195,7 @@ class _MovieListsSectionState extends State<MovieListsSection> {
       }),
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        SectionHeader(
-          title: switch (widget.owner) {
-            MovieListsOwner.mine => l10n.myListsTitle,
-            MovieListsOwner.friends => l10n.friendsListsTitle,
-            MovieListsOwner.saved => l10n.savedListsTitle,
-          },
-          subtitle: switch (widget.owner) {
-            MovieListsOwner.mine => l10n.myListsHint,
-            MovieListsOwner.friends => l10n.friendsListsHint,
-            MovieListsOwner.saved => l10n.savedListsHint,
-          },
-        ),
+        SectionHeader(title: _title(l10n), subtitle: _hint(l10n)),
         const SizedBox(height: 10),
         if (_failed)
           Text(l10n.listLoadFailed, style: TextStyle(color: LuxeColors.muted))
@@ -364,45 +389,63 @@ class _NewListCard extends StatelessWidget {
       child: GestureDetector(
         key: const Key('new-movie-list'),
         onTap: onTap,
+        // Same frame and height as a list card beside it: the dashed-in
+        // artwork slot lines up with their poster grids, the label with
+        // their titles.
         child: SizedBox(
-          width: showHint ? 220 : 120,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Container(
-                height: movieListArtworkHeight,
-                width: double.infinity,
-                padding: const EdgeInsets.all(14),
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(12),
-                  border: Border.all(color: LuxeColors.hair, width: 1.5),
-                ),
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Icon(BootstrapIcons.plus_lg,
-                        size: 28, color: LuxeColors.text),
-                    if (showHint) ...[
-                      const SizedBox(height: 10),
-                      Text(
-                        l10n.listsEmptyMine,
-                        textAlign: TextAlign.center,
-                        style: TextStyle(color: LuxeColors.muted, fontSize: 12),
-                      ),
-                    ],
-                  ],
-                ),
+          width: showHint ? 220 : 150,
+          height: movieListCardHeight,
+          child: DecoratedBox(
+            decoration: BoxDecoration(
+              color: LuxeColors.surface,
+              borderRadius: BorderRadius.circular(20),
+              border: Border.all(color: LuxeColors.hair),
+            ),
+            child: Padding(
+              padding: const EdgeInsets.all(12),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Container(
+                    height: movieListArtworkHeight,
+                    width: double.infinity,
+                    padding: const EdgeInsets.all(14),
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(12),
+                      border: Border.all(color: LuxeColors.hair, width: 1.5),
+                    ),
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Icon(BootstrapIcons.plus_lg,
+                            size: 28, color: LuxeColors.text),
+                        if (showHint) ...[
+                          const SizedBox(height: 10),
+                          Text(
+                            l10n.listsEmptyMine,
+                            textAlign: TextAlign.center,
+                            style: TextStyle(
+                                color: LuxeColors.muted, fontSize: 12),
+                          ),
+                        ],
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                  Text(
+                    l10n.listNew,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      color: LuxeColors.text,
+                      fontSize: 18,
+                      fontWeight: FontWeight.w700,
+                      letterSpacing: -.3,
+                    ),
+                  ),
+                ],
               ),
-              const SizedBox(height: 10),
-              Text(
-                l10n.listNew,
-                style: TextStyle(
-                  color: LuxeColors.text,
-                  fontWeight: FontWeight.w600,
-                  fontSize: 15,
-                ),
-              ),
-            ],
+            ),
           ),
         ),
       ),

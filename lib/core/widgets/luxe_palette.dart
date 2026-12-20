@@ -17,6 +17,11 @@ abstract final class LuxeColors {
   static Color get accentHi => _p.luxeAccentHi;
   static Color get accentLo => _p.luxeAccentLo;
 
+  /// Label and icon colour on an [accent] fill: black on the dark theme's
+  /// white buttons, white on the light theme's black ones.
+  static Color get onAccent =>
+      accent.computeLuminance() > .5 ? const Color(0xFF0E0F12) : Colors.white;
+
   static LinearGradient get accentGradient => LinearGradient(
         begin: Alignment.topCenter,
         end: Alignment.bottomCenter,

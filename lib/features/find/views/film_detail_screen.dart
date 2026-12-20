@@ -11,7 +11,6 @@ import '../../../core/auth/auth_gate.dart';
 import '../../../core/l10n_context.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/luxe_palette.dart';
-import '../../../core/widgets/pill_tabs.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../film_reviews/data/api_review_repository.dart';
 import '../../film_reviews/data/reactions_repository.dart';
@@ -37,6 +36,7 @@ import '../data/api_lists_repository.dart';
 import '../data/find_repository.dart';
 import '../data/lists_repository.dart';
 import '../../person/views/person_screen.dart';
+import '../../profile/views/widgets/profile_layout.dart' show ProfileTabBar;
 import '../data/movie.dart';
 import 'widgets/streaming_provider_logo.dart';
 import 'widgets/trailer_player_dialog.dart';
@@ -369,15 +369,15 @@ class _FilmDetailScreenState extends State<FilmDetailScreen> {
     bool canShare,
   ) {
     final labels = [
-      l10n.findDetailsOverview.toUpperCase(),
+      l10n.findDetailsOverview,
       '${l10n.overviewTabCast} & ${l10n.overviewTabCrew}',
-      l10n.overviewWhereToWatch.toUpperCase(),
+      l10n.overviewWhereToWatch,
     ];
 
     return CustomScrollView(
       slivers: [
         _hero(context, movie, l10n),
-        // The tabs stick under the collapsed header and shrink a little.
+        // The tabs stick under the collapsed header.
         SliverPersistentHeader(
           pinned: true,
           delegate: _TabsHeader(
@@ -1308,7 +1308,7 @@ class _ActionPill extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     // On: white on the accent pill (black in light mode). Off: page ink.
-    final color = active ? Colors.white : _pageInk;
+    final color = active ? LuxeColors.onAccent : _pageInk;
     // Three equal buttons on one row, so they never wrap on a phone.
     return Expanded(
       child: Semantics(
@@ -1407,7 +1407,8 @@ class _SectionLink extends StatelessWidget {
 }
 
 /// Overview / Cast & crew / Where to watch, pinned under the collapsed
-/// header. As it reaches the top it shrinks a little and gains a backdrop.
+/// header. Same icon-led strip as the profile's Takes / Saved / Rewards;
+/// it gains a backdrop line once it sticks.
 class _TabsHeader extends SliverPersistentHeaderDelegate {
   _TabsHeader({
     required this.labels,
@@ -1421,19 +1422,18 @@ class _TabsHeader extends SliverPersistentHeaderDelegate {
   final ValueChanged<int> onSelected;
   final double maxWidth;
 
-  static const _max = 66.0;
-  static const _min = 52.0;
+  // ProfileTabBar is 54 tall plus its 1px top rule.
+  static const _extent = 55.0;
 
   @override
-  double get maxExtent => _max;
+  double get maxExtent => _extent;
 
   @override
-  double get minExtent => _min;
+  double get minExtent => _extent;
 
   @override
   Widget build(BuildContext context, double shrinkOffset, bool overlaps) {
-    final t = (shrinkOffset / (_max - _min)).clamp(0.0, 1.0);
-    final stuck = overlaps || t > 0;
+    final stuck = overlaps || shrinkOffset > 0;
     return DecoratedBox(
       decoration: BoxDecoration(
         color: _pageBackground,
@@ -1446,17 +1446,17 @@ class _TabsHeader extends SliverPersistentHeaderDelegate {
       child: Center(
         child: ConstrainedBox(
           constraints: BoxConstraints(maxWidth: maxWidth),
-          child: Padding(
-            padding:
-                EdgeInsets.fromLTRB(16, 4 + 6 * (1 - t), 16, 6 + 4 * (1 - t)),
-            child: PillTabs(
-              key: const ValueKey('film-detail-tabs'),
-              labels: labels,
-              selected: selected,
-              onSelected: onSelected,
-              height: 46 - 8 * t,
-              fontSize: 12 - t,
-            ),
+          child: ProfileTabBar(
+            key: const ValueKey('film-detail-tabs'),
+            labels: labels,
+            icons: const [
+              BootstrapIcons.info_circle,
+              BootstrapIcons.people,
+              BootstrapIcons.tv,
+            ],
+            selected: selected,
+            onChanged: onSelected,
+            alwaysShowLabels: true,
           ),
         ),
       ),
@@ -1542,9 +1542,17 @@ class _GradientButton extends StatelessWidget {
 
   static const _radius = BorderRadius.all(Radius.circular(20));
 
+  /// Dark mode: near-pure white, lit from the top.
+  static const _white = LinearGradient(
+    begin: Alignment.topCenter,
+    end: Alignment.bottomCenter,
+    colors: [Color(0xFFFFFFFF), Color(0xFFF3F4F7)],
+  );
+
   @override
   Widget build(BuildContext context) {
-    final gradient = LuxeColors.accentGradient;
+    final dark = Theme.of(context).brightness == Brightness.dark;
+    final gradient = dark ? _white : LuxeColors.accentGradient;
     // The accent is light in dark mode and dark in light mode, so the label
     // takes whichever ink contrasts with the gradient.
     final shade = gradient.colors
@@ -1552,6 +1560,26 @@ class _GradientButton extends StatelessWidget {
             .reduce((a, b) => a + b) /
         gradient.colors.length;
     final ink = shade > .4 ? const Color(0xFF14110D) : Colors.white;
+    final glow = dark
+        // A soft white halo, close and faint, so the button seems lit.
+        ? [
+            BoxShadow(
+              color: Colors.white.withValues(alpha: .22),
+              blurRadius: 22,
+            ),
+            BoxShadow(
+              color: Colors.white.withValues(alpha: .10),
+              blurRadius: 48,
+              spreadRadius: 2,
+            ),
+          ]
+        : [
+            BoxShadow(
+              color: LuxeColors.accent.withValues(alpha: .35),
+              blurRadius: 24,
+              offset: const Offset(0, 8),
+            ),
+          ];
 
     return Semantics(
       button: true,
@@ -1561,13 +1589,7 @@ class _GradientButton extends StatelessWidget {
         decoration: BoxDecoration(
           gradient: gradient,
           borderRadius: _radius,
-          boxShadow: [
-            BoxShadow(
-              color: LuxeColors.accent.withValues(alpha: .35),
-              blurRadius: 24,
-              offset: const Offset(0, 8),
-            ),
-          ],
+          boxShadow: glow,
         ),
         child: Material(
           type: MaterialType.transparency,

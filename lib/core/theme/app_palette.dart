@@ -84,8 +84,9 @@ class AppPalette extends ThemeExtension<AppPalette> {
 
   bool get isDark => brightness == Brightness.dark;
 
-  /// The original look. These values must not change: dark mode is the
-  /// reference the light mode is measured against.
+  /// The original dark look, now black and white: buttons and the luxe
+  /// accent are white with black labels, mirroring the light mode's black
+  /// buttons.
   static const dark = AppPalette(
     brightness: Brightness.dark,
     background: Color(0xFF151515),
@@ -94,18 +95,18 @@ class AppPalette extends ThemeExtension<AppPalette> {
     textPrimary: Color(0xFFF2F2F2),
     textSecondary: Color(0xFFD9D9D9),
     textMuted: Color(0xFFA8A8A8),
-    accent: Color(0xFF1B8CE0),
-    accentGlow: Color(0xFF35B6FF),
-    primaryButton: Color(0xFF084C7C),
-    onPrimaryButton: Color(0xFFFFFFFF),
+    accent: Color(0xFFF2F3F5),
+    accentGlow: Color(0xFFE6E7EA),
+    primaryButton: Color(0xFFFFFFFF),
+    onPrimaryButton: Color(0xFF0E0F12),
     outline: Color(0xFF5D697A),
-    panelBorder: Color(0xFF1C6BA8),
+    panelBorder: Color(0xFF2E3036),
     star: Color(0xFFD4A21A),
     error: Color(0xFFFF6B6B),
-    tabSelected: Color(0xFF0077DE),
+    tabSelected: Color(0xFFF2F3F5),
     tabUnselected: Color(0xFF28313A),
     cardPill: Color(0xFF1E1F24),
-    reactionCount: Color(0xFF2F6FD6),
+    reactionCount: Color(0xFFDADCE1),
     movieReference: Color(0xFF8A8F9C),
     luxeBg: Color(0xFF0E0F12),
     luxeSurface: Color(0xFF16181D),
@@ -113,9 +114,9 @@ class AppPalette extends ThemeExtension<AppPalette> {
     luxeHair: Color(0x14FFFFFF),
     luxeText: Color(0xFFF2F3F5),
     luxeMuted: Color(0xFF8B90A0),
-    luxeAccent: Color(0xFF4A8CF0),
-    luxeAccentHi: Color(0xFF5B9BFF),
-    luxeAccentLo: Color(0xFF2A57B8),
+    luxeAccent: Color(0xFFF2F3F5),
+    luxeAccentHi: Color(0xFFFFFFFF),
+    luxeAccentLo: Color(0xFFDADCE1),
     scrim: Color(0xCC000000),
     shadow: Color(0x66000000),
     grain: Color(0x00000000),

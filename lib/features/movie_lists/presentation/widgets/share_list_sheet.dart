@@ -255,7 +255,7 @@ class _FriendAvatar extends StatelessWidget {
     final name = user.username;
     return CircleAvatar(
       radius: 18,
-      backgroundColor: LuxeColors.accentLo,
+      backgroundColor: LuxeColors.surface2,
       backgroundImage: url == null ? null : CachedNetworkImageProvider(url),
       child: url == null
           ? Text(name.isEmpty ? '?' : name[0].toUpperCase(),

@@ -430,24 +430,30 @@ class _ExploreTakeCardState extends State<ExploreTakeCard> {
       kind: isScene ? l10n.topicTagScene : l10n.topicTagReview,
       hasReply: post.preview != null,
       content: [
-        if (take.body.trim().isNotEmpty || take.title.trim().isNotEmpty)
-          _body(take),
-        if (isScene && (take.scene.isNotEmpty || take.timecode.isNotEmpty))
-          Padding(
-            padding: const EdgeInsets.only(top: 12),
-            child: Wrap(
-              spacing: 6,
-              runSpacing: 6,
-              children: [
-                if (take.scene.isNotEmpty)
-                  _InfoPill(icon: BootstrapIcons.film, text: take.scene),
-                if (take.timecode.isNotEmpty)
-                  _InfoPill(icon: BootstrapIcons.clock, text: take.timecode),
-              ],
-            ),
-          ),
-        const SizedBox(height: 12),
-        _MediaPoster(film: post.film, badge: badge),
+        const SizedBox(height: 8),
+        _CoverPost(
+          film: post.film,
+          badge: badge,
+          text: [
+            if (take.body.trim().isNotEmpty || take.title.trim().isNotEmpty)
+              _body(take),
+            if (isScene && (take.scene.isNotEmpty || take.timecode.isNotEmpty))
+              Padding(
+                padding: const EdgeInsets.only(top: 12),
+                child: Wrap(
+                  spacing: 6,
+                  runSpacing: 6,
+                  children: [
+                    if (take.scene.isNotEmpty)
+                      _InfoPill(icon: BootstrapIcons.film, text: take.scene),
+                    if (take.timecode.isNotEmpty)
+                      _InfoPill(
+                          icon: BootstrapIcons.clock, text: take.timecode),
+                  ],
+                ),
+              ),
+          ],
+        ),
       ],
       replies: _replies(post),
     );
@@ -893,6 +899,124 @@ class _MediaPoster extends StatelessWidget {
               ],
             ),
           ),
+        );
+      },
+    );
+  }
+}
+
+/// Takes and scenes: the text on a panel of its own, then the cover as its
+/// own rounded card ([_MediaPoster]). The panel's background is the part of
+/// the same poster just above the cover's crop, blurred and tinted toward
+/// the card so the words stay readable: the picture seems to carry on above
+/// the cover, out of focus.
+class _CoverPost extends StatelessWidget {
+  const _CoverPost({
+    required this.film,
+    required this.badge,
+    required this.text,
+  });
+
+  final Film film;
+  final String badge;
+  final List<Widget> text;
+
+  /// A poster's height for its width (2:3).
+  static const _posterRatio = 3 / 2;
+
+  /// Where the banner crop sits in the poster, as in [_MediaPoster].
+  static const _cropAlignment = -0.35;
+
+  /// Space between the text panel and the cover card.
+  static const _gap = 8.0;
+
+  @override
+  Widget build(BuildContext context) {
+    if (text.isEmpty) return _MediaPoster(film: film, badge: badge);
+    final tint = AppPalette.current.background;
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final width = constraints.maxWidth;
+        final clear = math.min(width / _posterAspect, _posterMaxHeight);
+        final full = width * _posterRatio;
+        // Where the cover's crop starts in the poster; the panel shows what
+        // is just above it.
+        final cropTop =
+            math.max(0.0, (full - clear) * (1 + _cropAlignment) / 2);
+        final blur = ImageFilter.blur(sigmaX: 18, sigmaY: 18);
+        return Column(
+          key: const ValueKey('explore-post-cover'),
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            ClipRRect(
+              key: const ValueKey('explore-post-text-panel'),
+              borderRadius: BorderRadius.circular(14),
+              child: Stack(
+                children: [
+                  // Fallback under everything: the poster stretched over the
+                  // panel, so a tall text never runs past the picture.
+                  Positioned.fill(
+                    child: ExcludeSemantics(
+                      child: ImageFiltered(
+                        imageFilter: blur,
+                        child: FilmPoster(
+                          film: film,
+                          width: width,
+                          height: full,
+                          radius: 0,
+                          alignment: Alignment.topCenter,
+                        ),
+                      ),
+                    ),
+                  ),
+                  // The poster lined up so the panel's bottom edge meets
+                  // the top of the cover's crop, less the gap.
+                  Positioned(
+                    left: 0,
+                    right: 0,
+                    bottom: -(full - math.max(0.0, cropTop - _gap)),
+                    height: full,
+                    child: ExcludeSemantics(
+                      child: ImageFiltered(
+                        imageFilter: blur,
+                        child: FilmPoster(
+                          film: film,
+                          width: width,
+                          height: full,
+                          radius: 0,
+                        ),
+                      ),
+                    ),
+                  ),
+                  Positioned.fill(
+                    child: DecoratedBox(
+                      decoration: BoxDecoration(
+                        gradient: LinearGradient(
+                          begin: Alignment.topCenter,
+                          end: Alignment.bottomCenter,
+                          colors: [
+                            tint.withValues(alpha: .74),
+                            tint.withValues(alpha: .5),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisSize: MainAxisSize.min,
+                      children: text,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: _gap),
+            _MediaPoster(film: film, badge: badge),
+          ],
         );
       },
     );

@@ -50,7 +50,11 @@ class DesktopSideNav extends StatelessWidget {
     required this.footer,
     required this.showLabels,
     this.onLogoTap,
+    this.action,
   });
+
+  /// A call to action under the destinations (New take), when given.
+  final DesktopNavAction? action;
 
   /// Main destinations, top to bottom.
   final List<DesktopNavItem> items;
@@ -88,6 +92,10 @@ class DesktopSideNav extends StatelessWidget {
               SizedBox(height: tokens.spaceLg + tokens.spaceSm),
               for (final item in items)
                 _NavRow(item: item, showLabel: showLabels),
+              if (action case final action?) ...[
+                SizedBox(height: tokens.spaceMd),
+                _ActionButton(action: action, showLabel: showLabels),
+              ],
               const Spacer(),
               for (final item in footer)
                 _NavRow(item: item, showLabel: showLabels),
@@ -293,6 +301,217 @@ class _NavIcon extends StatelessWidget {
                 ),
         ),
       ],
+    );
+  }
+}
+
+/// The side nav's one call to action, under the destinations. With
+/// [choices] a tap opens a menu of them beside the button; otherwise it
+/// calls [onTap].
+class DesktopNavAction {
+  const DesktopNavAction({
+    required this.icon,
+    required this.label,
+    this.onTap,
+    this.choices = const [],
+  });
+
+  final IconData icon;
+  final String label;
+  final VoidCallback? onTap;
+  final List<DesktopNavChoice> choices;
+}
+
+/// One thing the call to action can make: an icon, a name and one line on
+/// what it is.
+class DesktopNavChoice {
+  const DesktopNavChoice({
+    required this.key,
+    required this.icon,
+    required this.title,
+    required this.subtitle,
+    required this.onTap,
+  });
+
+  final Key key;
+  final IconData icon;
+  final String title;
+  final String subtitle;
+  final VoidCallback onTap;
+}
+
+/// A filled pill with icon and label; a round icon button on the icon-only
+/// rail, its label as the tooltip. In dark mode it is near-pure white with a
+/// soft white glow, like the film page's Share your take button.
+class _ActionButton extends StatelessWidget {
+  const _ActionButton({required this.action, required this.showLabel});
+
+  final DesktopNavAction action;
+  final bool showLabel;
+
+  static const _white = LinearGradient(
+    begin: Alignment.topCenter,
+    end: Alignment.bottomCenter,
+    colors: [Color(0xFFFFFFFF), Color(0xFFF3F4F7)],
+  );
+
+  @override
+  Widget build(BuildContext context) {
+    final dark = Theme.of(context).brightness == Brightness.dark;
+    final ink = dark ? const Color(0xFF14110D) : AppColors.background;
+    // 48 pt tall either way: a pill with a label, a circle without.
+    final shape = BorderRadius.circular(24);
+    Widget buildButton(VoidCallback? onTap) => Semantics(
+          button: true,
+          label: action.label,
+          excludeSemantics: true,
+          child: DecoratedBox(
+            key: const ValueKey('desktop-nav-new-take'),
+            decoration: BoxDecoration(
+              gradient: dark ? _white : null,
+              color: dark ? null : AppColors.accentGlow,
+              borderRadius: shape,
+              boxShadow: dark
+                  ? [
+                      BoxShadow(
+                        color: Colors.white.withValues(alpha: .22),
+                        blurRadius: 22,
+                      ),
+                      BoxShadow(
+                        color: Colors.white.withValues(alpha: .10),
+                        blurRadius: 48,
+                        spreadRadius: 2,
+                      ),
+                    ]
+                  : null,
+            ),
+            child: Material(
+              type: MaterialType.transparency,
+              child: InkWell(
+                borderRadius: shape,
+                onTap: onTap,
+                child: SizedBox(
+                  height: 48,
+                  width: showLabel ? double.infinity : 48,
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(action.icon, size: showLabel ? 18 : 20, color: ink),
+                      if (showLabel) ...[
+                        const SizedBox(width: 10),
+                        Flexible(
+                          child: Text(
+                            action.label,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              color: ink,
+                              fontSize: 16,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ),
+        );
+    final anchored = action.choices.isEmpty
+        ? buildButton(action.onTap)
+        : _ChoiceMenu(choices: action.choices, builder: buildButton);
+    if (showLabel) return anchored;
+    return Center(child: Tooltip(message: action.label, child: anchored));
+  }
+}
+
+/// The Create menu: opens under the button (beside it on the icon rail),
+/// one row per choice.
+class _ChoiceMenu extends StatefulWidget {
+  const _ChoiceMenu({required this.choices, required this.builder});
+
+  final List<DesktopNavChoice> choices;
+
+  /// Draws the button; it gets what opens and closes the menu.
+  final Widget Function(VoidCallback toggle) builder;
+
+  @override
+  State<_ChoiceMenu> createState() => _ChoiceMenuState();
+}
+
+class _ChoiceMenuState extends State<_ChoiceMenu> {
+  final _controller = MenuController();
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return MenuAnchor(
+      controller: _controller,
+      alignmentOffset: const Offset(0, 8),
+      style: MenuStyle(
+        backgroundColor: WidgetStatePropertyAll(AppColors.surfaceRaised),
+        shape: WidgetStatePropertyAll(
+          RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(16),
+            side: BorderSide(color: AppColors.outline),
+          ),
+        ),
+        padding: const WidgetStatePropertyAll(EdgeInsets.all(6)),
+      ),
+      menuChildren: [
+        for (final choice in widget.choices)
+          MenuItemButton(
+            key: choice.key,
+            onPressed: choice.onTap,
+            style: ButtonStyle(
+              padding: const WidgetStatePropertyAll(
+                EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+              ),
+              shape: WidgetStatePropertyAll(
+                RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+              ),
+            ),
+            leadingIcon: Container(
+              width: 36,
+              height: 36,
+              alignment: Alignment.center,
+              decoration: BoxDecoration(
+                color: AppColors.accentGlow.withValues(alpha: .14),
+                borderRadius: BorderRadius.circular(10),
+              ),
+              child: Icon(choice.icon, size: 18, color: AppColors.accentGlow),
+            ),
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 220),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(
+                    choice.title,
+                    style: theme.textTheme.titleSmall?.copyWith(
+                      color: AppColors.textPrimary,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                  const SizedBox(height: 2),
+                  Text(
+                    choice.subtitle,
+                    style: theme.textTheme.bodySmall?.copyWith(
+                      color: AppColors.textMuted,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+      ],
+      builder: (context, controller, _) => widget.builder(
+        () => controller.isOpen ? controller.close() : controller.open(),
+      ),
     );
   }
 }

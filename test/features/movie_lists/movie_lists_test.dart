@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:bootstrap_icons/bootstrap_icons.dart';
 
 import 'package:film_wise_mobile/core/theme/app_theme.dart';
+import 'package:film_wise_mobile/core/widgets/game_button.dart';
 import 'package:film_wise_mobile/features/find/data/api_client.dart';
 import 'package:film_wise_mobile/features/film_reviews/presentation/widgets/comment_thread.dart';
 import 'package:film_wise_mobile/features/find/data/find_repository.dart';
@@ -266,7 +267,8 @@ void main() {
     );
   });
 
-  testWidgets('making a list: name it, pick films, post it', (tester) async {
+  testWidgets('making a list: pick films, then name it and post it',
+      (tester) async {
     final repo = FakeMovieListRepository();
     MovieList? posted;
     await tester.pumpWidget(MaterialApp(
@@ -289,10 +291,12 @@ void main() {
     await tester.tap(find.text('open'));
     await tester.pumpAndSettle();
 
-    final post = find.byKey(const Key('list-post'));
-    expect(tester.widget<FilledButton>(post).onPressed, isNull);
+    // Films first: Next waits for one.
+    final next = find.byKey(const Key('list-next'));
+    expect(tester.widget<GameButton>(next).onPressed, isNull);
+    expect(find.text(_en.listMissingFilms), findsOneWidget);
+    expect(find.byKey(const Key('list-name')), findsNothing);
 
-    await tester.enterText(find.byKey(const Key('list-name')), 'Heist films');
     await tester.enterText(find.byKey(const Key('list-search')), 'heist');
     await tester.pump(const Duration(milliseconds: 400));
     await tester.pumpAndSettle();
@@ -304,14 +308,66 @@ void main() {
     // Taking one back out.
     await tester.tap(find.byKey(const Key('list-picked-remove-tt0122690')));
     await tester.pump();
-    expect(find.text(_en.listPicked(1)), findsOneWidget);
+    expect(
+      tester.widget<Text>(find.byKey(const ValueKey('list-picked-count'))).data,
+      _en.listPicked(1),
+    );
 
+    // Then the name: Post waits for it.
+    await tester.tap(next);
+    await tester.pumpAndSettle();
+    final post = find.byKey(const Key('list-post'));
+    expect(tester.widget<GameButton>(post).onPressed, isNull);
+    expect(find.text(_en.listMissingName), findsOneWidget);
+    await tester.enterText(find.byKey(const Key('list-name')), 'Heist films');
+    await tester.pump();
     await tester.tap(post);
     await tester.pumpAndSettle();
 
     expect(posted?.name, 'Heist films');
     expect(posted?.films.map((f) => f.title), ['Heat']);
     expect((await repo.fetchMine()).single.name, 'Heist films');
+  });
+
+  testWidgets('wide windows draw the list card beside the sheet',
+      (tester) async {
+    tester.view.physicalSize = const Size(1300, 900);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(MaterialApp(
+      theme: AppTheme.dark(),
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      supportedLocales: AppLocalizations.supportedLocales,
+      home: CreateMovieListScreen(
+        repository: FakeMovieListRepository(),
+        find: _search(),
+        ownerName: 'me',
+      ),
+    ));
+    await tester.pumpAndSettle();
+
+    final preview = find.byKey(const ValueKey('list-preview'));
+    expect(preview, findsOneWidget);
+    expect(
+      tester.getCenter(find.byKey(const ValueKey('list-sheet'))).dx,
+      greaterThan(tester.getCenter(preview).dx),
+    );
+    expect(find.text(_en.listPreviewUntitled), findsOneWidget);
+
+    await tester.enterText(find.byKey(const Key('list-search')), 'heist');
+    await tester.pump(const Duration(milliseconds: 400));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('list-result-tt0113277')));
+    await tester.pumpAndSettle();
+    expect(
+      find.descendant(of: preview, matching: find.textContaining('1')),
+      findsWidgets,
+    );
+
+    // A started list asks before it is thrown away.
+    await tester.tap(find.byKey(const ValueKey('list-close')));
+    await tester.pumpAndSettle();
+    expect(find.text(_en.listDiscardTitle), findsOneWidget);
   });
 
   testWidgets('a friend\'s list can get a heart and a comment', (tester) async {
@@ -735,8 +791,14 @@ void main() {
 
     // The edit screen starts from the list as it is.
     expect(find.text(_en.listEditTitle), findsOneWidget);
-    expect(find.text(_en.listPicked(2)), findsOneWidget);
+    expect(
+      tester.widget<Text>(find.byKey(const ValueKey('list-picked-count'))).data,
+      _en.listPicked(2),
+    );
+    await tester.tap(find.byKey(const Key('list-next')));
+    await tester.pumpAndSettle();
     await tester.enterText(find.byKey(const Key('list-name')), 'Night drives');
+    await tester.pump();
     await tester.tap(find.byKey(const Key('list-post')));
     await tester.pumpAndSettle();
 

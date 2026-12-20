@@ -9,6 +9,161 @@ class AppLocalizationsEn extends AppLocalizations {
   AppLocalizationsEn([String locale = 'en']) : super(locale);
 
   @override
+  String get listStepFilms => 'Films';
+
+  @override
+  String get listStepName => 'Name';
+
+  @override
+  String get listFilmsLead => 'What goes in your list?';
+
+  @override
+  String get listFilmsSub =>
+      'Search films and add them. The order you see is the order people get.';
+
+  @override
+  String get listSearchPrompt => 'Search for a film to add it';
+
+  @override
+  String get listSearchMore =>
+      'Search for more films, or go on to name your list';
+
+  @override
+  String get listDragToReorder => 'Drag to reorder';
+
+  @override
+  String get listNameLead => 'Name your list';
+
+  @override
+  String get listNameSub => 'A short name people will recognise.';
+
+  @override
+  String get listEditFilms => 'Edit films';
+
+  @override
+  String get listMissingFilms => 'Add at least one film';
+
+  @override
+  String get listMissingName => 'Name your list to post it';
+
+  @override
+  String get listPreviewUntitled => 'Untitled list';
+
+  @override
+  String get listDiscardTitle => 'Discard this list?';
+
+  @override
+  String get listDiscardEditTitle => 'Discard your changes?';
+
+  @override
+  String get navCreate => 'Create';
+
+  @override
+  String get navCreateTake => 'Take';
+
+  @override
+  String get navCreateTakeHint => 'A take, question, poll or scene';
+
+  @override
+  String get navCreateList => 'List';
+
+  @override
+  String get navCreateListHint => 'Films you pick, in one collection';
+
+  @override
+  String get createStepFilm => 'Film';
+
+  @override
+  String get createStepWrite => 'Write';
+
+  @override
+  String get createStepStyle => 'Style';
+
+  @override
+  String get createFilmLead => 'Which film is it about?';
+
+  @override
+  String get createFilmSub =>
+      'Every post is about a film or a photo. Polls stand on their own.';
+
+  @override
+  String get createStartPoll => 'Start a poll instead';
+
+  @override
+  String get createWriteSub =>
+      'Choose a format, then say it in 280 characters.';
+
+  @override
+  String get createWritePollSub =>
+      'Ask one question and give people 2 to 4 choices.';
+
+  @override
+  String get createStyleLead => 'Last touches';
+
+  @override
+  String get createStyleSub => 'Hide spoilers and choose how the card looks.';
+
+  @override
+  String get createSpoilerOnHint =>
+      'Readers see it blurred until they tap to reveal.';
+
+  @override
+  String get createSpoilerOffHint => 'Everyone sees it straight away.';
+
+  @override
+  String get createLivePreview => 'Live preview';
+
+  @override
+  String get createSummaryNoFilm => 'No film: a poll';
+
+  @override
+  String get createSummarySpoiler => 'Hidden behind a spoiler warning';
+
+  @override
+  String get createSummaryVisible => 'Visible to everyone straight away';
+
+  @override
+  String get createMissingFilm => 'Pick a film to continue';
+
+  @override
+  String get createMissingPhoto => 'Choose a photo to continue';
+
+  @override
+  String get createMissingText => 'Write something to continue';
+
+  @override
+  String get createMissingScene => 'Name the scene to continue';
+
+  @override
+  String get createMissingFeeling => 'Pick how it made you feel';
+
+  @override
+  String get createMissingOptions => 'Add at least two choices';
+
+  @override
+  String get createBack => 'Back';
+
+  @override
+  String get createDiscardTitle => 'Discard this post?';
+
+  @override
+  String get createDiscardBody => 'What you wrote won’t be saved.';
+
+  @override
+  String get createDiscard => 'Discard';
+
+  @override
+  String get createKeepEditing => 'Keep editing';
+
+  @override
+  String get createPosted => 'Posted';
+
+  @override
+  String createStepOf(int number, int total, String name) {
+    return 'Step $number of $total: $name';
+  }
+
+  @override
   String homePointsLabel(int points) {
     return '$points Points';
   }
@@ -4262,4 +4417,236 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get pricingFinePrint =>
       'Prices in US dollars, before any sales tax. Plans renew at the price shown. Cancel any time before your next billing date.';
+
+  @override
+  String get profileTabStats => 'Stats';
+
+  @override
+  String profileStatsWeekTakes(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'You posted $count takes this week.',
+      one: 'You posted 1 take this week.',
+      zero: 'No takes this week.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String profileStatsWeekReactions(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count reactions on them so far.',
+      one: '1 reaction on it so far.',
+      zero: 'No reactions on them yet.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get profileStatsWeekEmpty => 'Post a take and see how people react.';
+
+  @override
+  String profileStatsLastWeek(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count the week before.',
+      one: '1 the week before.',
+      zero: 'None the week before.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get profileStatsTakesTitle => 'Your takes';
+
+  @override
+  String get profileStatsReactions => 'Reactions';
+
+  @override
+  String get profileStatsComments => 'Comments';
+
+  @override
+  String get profileStatsMostReacted => 'Your most reacted take';
+
+  @override
+  String profileStatsReactionCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count reactions',
+      one: '1 reaction',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get profileStatsNoTakes =>
+      'Your takes and how people react to them will show here.';
+
+  @override
+  String get profileStatsCollectionsTitle => 'Your collections';
+
+  @override
+  String get profileStatsCollections => 'Collections';
+
+  @override
+  String get profileStatsFilms => 'Films';
+
+  @override
+  String get profileStatsLikesAndSaves => 'Likes and saves';
+
+  @override
+  String get profileStatsTrendingTop =>
+      'Most popular right now in your collections';
+
+  @override
+  String profileStatsAddsThisWeek(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Added $count times this week',
+      one: 'Added once this week',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String profileStatsInCollection(String name) {
+    return 'In $name';
+  }
+
+  @override
+  String get profileStatsTrendingMore => 'Also trending in your collections';
+
+  @override
+  String get profileStatsTrendingNone =>
+      'None of your collection films are popular this week.';
+
+  @override
+  String get profileStatsMostCollected => 'In the most of your collections';
+
+  @override
+  String profileStatsInCollections(int count) {
+    return 'In $count of your collections';
+  }
+
+  @override
+  String get profileStatsTopCollection => 'Your most liked collection';
+
+  @override
+  String profileStatsLikesSaves(int likes, int saves) {
+    return '$likes likes, $saves saves';
+  }
+
+  @override
+  String get profileStatsNoCollections =>
+      'Make a collection to see which of its films are trending.';
+
+  @override
+  String get profileStatsInboxTitle => 'Inbox';
+
+  @override
+  String get profileStatsInboxBody =>
+      'Who you talk to most, how fast you reply and which suggestions landed.';
+
+  @override
+  String get profileStatsInboxSoon => 'Not available yet.';
+
+  @override
+  String get profileStatsInboxRequest => 'Request early access';
+
+  @override
+  String get profileStatsInboxRequested =>
+      'You\'re on the list. We\'ll tell you when it opens.';
+
+  @override
+  String get profileStatsLoadFailed => 'Couldn\'t load your stats.';
+
+  @override
+  String get profileStatsWatchingTitle => 'Watching';
+
+  @override
+  String get profileStatsWatchingCaption =>
+      'What you watched and what\'s waiting.';
+
+  @override
+  String get profileStatsWatched => 'Watched';
+
+  @override
+  String get profileStatsThisWeek => 'This week';
+
+  @override
+  String get profileStatsLast30Days => 'Last 30 days';
+
+  @override
+  String profileStatsWatchlistBalance(int watched, int waiting) {
+    return '$watched watched, $waiting waiting on your watchlist';
+  }
+
+  @override
+  String profileStatsWatchlistAddedThisWeek(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count films added to your watchlist this week.',
+      one: '1 film added to your watchlist this week.',
+      zero: 'Nothing added to your watchlist this week.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get profileStatsLastWatched => 'Last watched';
+
+  @override
+  String profileStatsWatchedOn(String date) {
+    return 'Watched $date';
+  }
+
+  @override
+  String get profileStatsWaitingLongest => 'Waiting longest on your watchlist';
+
+  @override
+  String profileStatsAddedOn(String date) {
+    return 'Added $date';
+  }
+
+  @override
+  String get profileStatsNoWatching =>
+      'Mark films as watched or add them to your watchlist to see this.';
+
+  @override
+  String get profileStatsTakesCaption =>
+      'What you wrote and how people answered.';
+
+  @override
+  String get profileStatsFavouritesTitle => 'Favourites and collections';
+
+  @override
+  String get profileStatsFavouritesCaption =>
+      'Your top 5 and the lists you made.';
+
+  @override
+  String get profileStatsTop5 => 'Your top 5';
+
+  @override
+  String get profileStatsBiggestCollection => 'Your biggest collection';
+
+  @override
+  String profileStatsFilmCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count films',
+      one: '1 film',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get profileStatsInboxCaption => 'Messages and suggestions.';
 }

@@ -232,8 +232,9 @@ void main() {
     await tester.tap(find.byKey(const ValueKey('explore-composer-poll')));
     await tester.pumpAndSettle();
     expect(find.text(_en.createPostTitle), findsOneWidget);
-    expect(
-        find.byKey(const ValueKey('create-section-options')), findsOneWidget);
+    // A poll has no film: it opens straight on Write with its choices.
+    expect(find.byKey(const ValueKey('create-step-write')), findsOneWidget);
+    expect(find.text(_en.createPollOptionsTitle), findsOneWidget);
   });
 
   testWidgets('Explore keeps its header and shows a flat full-width feed',
@@ -512,7 +513,13 @@ void main() {
     // The poster sits in the text column beside the avatar, not edge to edge.
     expect(poster.left, author.left);
     expect(poster.right, lessThan(tester.getRect(post).right));
-    expect(body.left, author.left);
+    // The text sits on the cover's blurred upper part, inset from its edge.
+    final cover =
+        tester.getRect(find.byKey(const ValueKey('explore-post-cover')));
+    expect(cover.left, author.left);
+    expect(cover.bottom, poster.bottom);
+    expect(body.left, author.left + 16);
+    expect(body.top, greaterThanOrEqualTo(cover.top));
     expect(body.top, greaterThanOrEqualTo(author.bottom));
     expect(poster.top, greaterThanOrEqualTo(body.bottom));
     expect(heart.top, greaterThanOrEqualTo(poster.bottom));

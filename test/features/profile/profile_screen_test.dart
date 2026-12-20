@@ -120,12 +120,13 @@ Future<void> _scrollTo(WidgetTester tester, String text) {
   );
 }
 
-/// Rewards (collected frames) is the last tab on both kinds of profile.
+/// Rewards (collected frames) is the third tab on both kinds of profile;
+/// your own adds Stats after it.
 Future<void> _openRewards(WidgetTester tester) async {
   final tab = find
       .descendant(
           of: find.byType(ProfileTabBar), matching: find.byType(InkWell))
-      .last;
+      .at(2);
   await tester.ensureVisible(tab);
   await tester.tap(tab);
   await tester.pumpAndSettle();
@@ -183,12 +184,14 @@ void main() {
     expect(find.text(_en.profileEditAction), findsNothing);
     expect(find.byType(ProfileTabBar), findsOneWidget);
 
-    // Takes, Saved and Rewards: your own collections aren't on the profile.
+    // Takes, Saved, Rewards and Stats: your own collections aren't on the
+    // profile.
     final bar = tester.widget<ProfileTabBar>(find.byType(ProfileTabBar));
     expect(bar.labels, [
       _en.profileStatReviews,
       _en.profileSavedTitle,
       _en.profileStatRewards,
+      _en.profileTabStats,
     ]);
     expect(bar.selected, 0);
     // The photo wears the equipped frame.

@@ -17,7 +17,17 @@ import 'section_status.dart';
 
 /// This week's most discussed questions and discussions, across all films.
 class TrendingTopicsSection extends StatefulWidget {
-  const TrendingTopicsSection({super.key, this.reviews});
+  const TrendingTopicsSection({
+    super.key,
+    this.reviews,
+    this.stacked = false,
+    this.maxStacked = 3,
+  });
+
+  /// One card under another at full width (a narrow side column) instead
+  /// of a sideways carousel; shows the first [maxStacked].
+  final bool stacked;
+  final int maxStacked;
 
   final ReviewRepository? reviews;
 
@@ -81,6 +91,30 @@ class _TrendingTopicsSectionState extends State<TrendingTopicsSection> {
               return SectionStatusCard(
                 message: l10n.homeTrendingEmpty,
                 actionIcon: BootstrapIcons.chat_square_text,
+              );
+            }
+            if (widget.stacked) {
+              return LayoutBuilder(
+                builder: (context, constraints) => Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    for (final item in items.take(widget.maxStacked))
+                      Padding(
+                        padding: EdgeInsets.only(bottom: tokens.spaceSm),
+                        // The card's spacer needs a definite height, as in
+                        // the carousel.
+                        child: IntrinsicHeight(
+                          child: _TopicCard(
+                            key: ValueKey(item.take.id),
+                            width: constraints.maxWidth,
+                            item: _latest(item),
+                            reviews: widget.reviews,
+                            onTakeChanged: _remember,
+                          ),
+                        ),
+                      ),
+                  ],
+                ),
               );
             }
             return LayoutBuilder(

@@ -9,7 +9,7 @@ import '../../../core/widgets/game_button.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../home/data/home_models.dart';
 import '../../home/data/home_repository.dart';
-import '../../overview/views/movie_overview_screen.dart';
+import '../../home/views/home_navigation.dart' show filmPage;
 import '../data/challenge_repository.dart';
 import '../data/profile_models.dart';
 import '../data/profile_repository.dart';
@@ -225,8 +225,8 @@ class _ChallengesScreenState extends State<ChallengesScreen> {
   Future<void> _continue(String key, ChallengeFilm film) async {
     await Navigator.of(context).push<void>(
       MaterialPageRoute<void>(
-        builder: (_) => MovieOverviewScreen(
-          film: Film(
+        builder: (_) => filmPage(
+          Film(
             imdbId: film.filmId,
             title: film.title,
             posterUrl: film.posterUrl,
@@ -517,8 +517,8 @@ class _Header extends StatelessWidget {
           borderSide:
               BorderSide(color: AppColors.textPrimary.withValues(alpha: .12)),
         ),
-        focusedBorder: const UnderlineInputBorder(
-          borderSide: BorderSide(color: Color(0xFF4F7CFF), width: 1.5),
+        focusedBorder: UnderlineInputBorder(
+          borderSide: BorderSide(color: AppColors.textPrimary, width: 1.5),
         ),
       ),
     );

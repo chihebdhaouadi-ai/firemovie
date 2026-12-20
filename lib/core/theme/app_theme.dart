@@ -104,7 +104,7 @@ class AppTokens extends ThemeExtension<AppTokens> {
     radiusLg: 16,
     glowShadow: [
       BoxShadow(
-        color: Color(0x6635B6FF),
+        color: Color(0x33FFFFFF),
         blurRadius: 16,
         spreadRadius: 1,
       ),
@@ -223,7 +223,7 @@ abstract final class AppTheme {
   static ThemeData forPalette(AppPalette p) {
     final scheme = p.isDark
         ? ColorScheme.dark(
-            primary: p.accent,
+            primary: p.primaryButton,
             onPrimary: p.onPrimaryButton,
             secondary: p.accentGlow,
             onSecondary: p.background,
@@ -331,7 +331,24 @@ abstract final class AppTheme {
       ),
       extensions: [AppTokens.light, p],
     );
-    if (p.isDark) return theme;
+    if (p.isDark) {
+      // Dark: white filled buttons with black labels.
+      return theme.copyWith(
+        filledButtonTheme: FilledButtonThemeData(
+          style: FilledButton.styleFrom(
+            backgroundColor: p.primaryButton,
+            foregroundColor: p.onPrimaryButton,
+          ),
+        ),
+        elevatedButtonTheme: ElevatedButtonThemeData(
+          style: ElevatedButton.styleFrom(
+            backgroundColor: p.primaryButton,
+            foregroundColor: p.onPrimaryButton,
+            elevation: 0,
+          ),
+        ),
+      );
+    }
 
     // Light only: black filled buttons with white labels, ink-coloured text
     // buttons, warm surfaces for sheets and dialogs, soft hairlines.

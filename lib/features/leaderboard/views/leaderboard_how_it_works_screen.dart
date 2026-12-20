@@ -211,7 +211,7 @@ class _Step extends StatelessWidget {
               child: Text(
                 '$number',
                 style: theme.textTheme.labelLarge?.copyWith(
-                  color: Colors.white,
+                  color: AppColors.onPrimaryButton,
                   fontWeight: FontWeight.w600,
                 ),
               ),

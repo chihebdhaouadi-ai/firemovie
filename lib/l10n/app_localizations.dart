@@ -102,6 +102,300 @@ abstract class AppLocalizations {
     Locale('ru')
   ];
 
+  /// No description provided for @listStepFilms.
+  ///
+  /// In en, this message translates to:
+  /// **'Films'**
+  String get listStepFilms;
+
+  /// No description provided for @listStepName.
+  ///
+  /// In en, this message translates to:
+  /// **'Name'**
+  String get listStepName;
+
+  /// No description provided for @listFilmsLead.
+  ///
+  /// In en, this message translates to:
+  /// **'What goes in your list?'**
+  String get listFilmsLead;
+
+  /// No description provided for @listFilmsSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Search films and add them. The order you see is the order people get.'**
+  String get listFilmsSub;
+
+  /// No description provided for @listSearchPrompt.
+  ///
+  /// In en, this message translates to:
+  /// **'Search for a film to add it'**
+  String get listSearchPrompt;
+
+  /// No description provided for @listSearchMore.
+  ///
+  /// In en, this message translates to:
+  /// **'Search for more films, or go on to name your list'**
+  String get listSearchMore;
+
+  /// No description provided for @listDragToReorder.
+  ///
+  /// In en, this message translates to:
+  /// **'Drag to reorder'**
+  String get listDragToReorder;
+
+  /// No description provided for @listNameLead.
+  ///
+  /// In en, this message translates to:
+  /// **'Name your list'**
+  String get listNameLead;
+
+  /// No description provided for @listNameSub.
+  ///
+  /// In en, this message translates to:
+  /// **'A short name people will recognise.'**
+  String get listNameSub;
+
+  /// No description provided for @listEditFilms.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit films'**
+  String get listEditFilms;
+
+  /// No description provided for @listMissingFilms.
+  ///
+  /// In en, this message translates to:
+  /// **'Add at least one film'**
+  String get listMissingFilms;
+
+  /// No description provided for @listMissingName.
+  ///
+  /// In en, this message translates to:
+  /// **'Name your list to post it'**
+  String get listMissingName;
+
+  /// No description provided for @listPreviewUntitled.
+  ///
+  /// In en, this message translates to:
+  /// **'Untitled list'**
+  String get listPreviewUntitled;
+
+  /// No description provided for @listDiscardTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Discard this list?'**
+  String get listDiscardTitle;
+
+  /// No description provided for @listDiscardEditTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Discard your changes?'**
+  String get listDiscardEditTitle;
+
+  /// No description provided for @navCreate.
+  ///
+  /// In en, this message translates to:
+  /// **'Create'**
+  String get navCreate;
+
+  /// No description provided for @navCreateTake.
+  ///
+  /// In en, this message translates to:
+  /// **'Take'**
+  String get navCreateTake;
+
+  /// No description provided for @navCreateTakeHint.
+  ///
+  /// In en, this message translates to:
+  /// **'A take, question, poll or scene'**
+  String get navCreateTakeHint;
+
+  /// No description provided for @navCreateList.
+  ///
+  /// In en, this message translates to:
+  /// **'List'**
+  String get navCreateList;
+
+  /// No description provided for @navCreateListHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Films you pick, in one collection'**
+  String get navCreateListHint;
+
+  /// No description provided for @createStepFilm.
+  ///
+  /// In en, this message translates to:
+  /// **'Film'**
+  String get createStepFilm;
+
+  /// No description provided for @createStepWrite.
+  ///
+  /// In en, this message translates to:
+  /// **'Write'**
+  String get createStepWrite;
+
+  /// No description provided for @createStepStyle.
+  ///
+  /// In en, this message translates to:
+  /// **'Style'**
+  String get createStepStyle;
+
+  /// No description provided for @createFilmLead.
+  ///
+  /// In en, this message translates to:
+  /// **'Which film is it about?'**
+  String get createFilmLead;
+
+  /// No description provided for @createFilmSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Every post is about a film or a photo. Polls stand on their own.'**
+  String get createFilmSub;
+
+  /// No description provided for @createStartPoll.
+  ///
+  /// In en, this message translates to:
+  /// **'Start a poll instead'**
+  String get createStartPoll;
+
+  /// No description provided for @createWriteSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a format, then say it in 280 characters.'**
+  String get createWriteSub;
+
+  /// No description provided for @createWritePollSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask one question and give people 2 to 4 choices.'**
+  String get createWritePollSub;
+
+  /// No description provided for @createStyleLead.
+  ///
+  /// In en, this message translates to:
+  /// **'Last touches'**
+  String get createStyleLead;
+
+  /// No description provided for @createStyleSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide spoilers and choose how the card looks.'**
+  String get createStyleSub;
+
+  /// No description provided for @createSpoilerOnHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Readers see it blurred until they tap to reveal.'**
+  String get createSpoilerOnHint;
+
+  /// No description provided for @createSpoilerOffHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Everyone sees it straight away.'**
+  String get createSpoilerOffHint;
+
+  /// No description provided for @createLivePreview.
+  ///
+  /// In en, this message translates to:
+  /// **'Live preview'**
+  String get createLivePreview;
+
+  /// No description provided for @createSummaryNoFilm.
+  ///
+  /// In en, this message translates to:
+  /// **'No film: a poll'**
+  String get createSummaryNoFilm;
+
+  /// No description provided for @createSummarySpoiler.
+  ///
+  /// In en, this message translates to:
+  /// **'Hidden behind a spoiler warning'**
+  String get createSummarySpoiler;
+
+  /// No description provided for @createSummaryVisible.
+  ///
+  /// In en, this message translates to:
+  /// **'Visible to everyone straight away'**
+  String get createSummaryVisible;
+
+  /// No description provided for @createMissingFilm.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick a film to continue'**
+  String get createMissingFilm;
+
+  /// No description provided for @createMissingPhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a photo to continue'**
+  String get createMissingPhoto;
+
+  /// No description provided for @createMissingText.
+  ///
+  /// In en, this message translates to:
+  /// **'Write something to continue'**
+  String get createMissingText;
+
+  /// No description provided for @createMissingScene.
+  ///
+  /// In en, this message translates to:
+  /// **'Name the scene to continue'**
+  String get createMissingScene;
+
+  /// No description provided for @createMissingFeeling.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick how it made you feel'**
+  String get createMissingFeeling;
+
+  /// No description provided for @createMissingOptions.
+  ///
+  /// In en, this message translates to:
+  /// **'Add at least two choices'**
+  String get createMissingOptions;
+
+  /// No description provided for @createBack.
+  ///
+  /// In en, this message translates to:
+  /// **'Back'**
+  String get createBack;
+
+  /// No description provided for @createDiscardTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Discard this post?'**
+  String get createDiscardTitle;
+
+  /// No description provided for @createDiscardBody.
+  ///
+  /// In en, this message translates to:
+  /// **'What you wrote won’t be saved.'**
+  String get createDiscardBody;
+
+  /// No description provided for @createDiscard.
+  ///
+  /// In en, this message translates to:
+  /// **'Discard'**
+  String get createDiscard;
+
+  /// No description provided for @createKeepEditing.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep editing'**
+  String get createKeepEditing;
+
+  /// No description provided for @createPosted.
+  ///
+  /// In en, this message translates to:
+  /// **'Posted'**
+  String get createPosted;
+
+  /// Screen-reader label of a step in the post composer's step bar.
+  ///
+  /// In en, this message translates to:
+  /// **'Step {number} of {total}: {name}'**
+  String createStepOf(int number, int total, String name);
+
   /// No description provided for @homePointsLabel.
   ///
   /// In en, this message translates to:
@@ -7272,6 +7566,306 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Prices in US dollars, before any sales tax. Plans renew at the price shown. Cancel any time before your next billing date.'**
   String get pricingFinePrint;
+
+  /// No description provided for @profileTabStats.
+  ///
+  /// In en, this message translates to:
+  /// **'Stats'**
+  String get profileTabStats;
+
+  /// No description provided for @profileStatsWeekTakes.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{No takes this week.} =1{You posted 1 take this week.} other{You posted {count} takes this week.}}'**
+  String profileStatsWeekTakes(int count);
+
+  /// No description provided for @profileStatsWeekReactions.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{No reactions on them yet.} =1{1 reaction on it so far.} other{{count} reactions on them so far.}}'**
+  String profileStatsWeekReactions(int count);
+
+  /// No description provided for @profileStatsWeekEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Post a take and see how people react.'**
+  String get profileStatsWeekEmpty;
+
+  /// No description provided for @profileStatsLastWeek.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{None the week before.} =1{1 the week before.} other{{count} the week before.}}'**
+  String profileStatsLastWeek(int count);
+
+  /// No description provided for @profileStatsTakesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your takes'**
+  String get profileStatsTakesTitle;
+
+  /// No description provided for @profileStatsReactions.
+  ///
+  /// In en, this message translates to:
+  /// **'Reactions'**
+  String get profileStatsReactions;
+
+  /// No description provided for @profileStatsComments.
+  ///
+  /// In en, this message translates to:
+  /// **'Comments'**
+  String get profileStatsComments;
+
+  /// No description provided for @profileStatsMostReacted.
+  ///
+  /// In en, this message translates to:
+  /// **'Your most reacted take'**
+  String get profileStatsMostReacted;
+
+  /// No description provided for @profileStatsReactionCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 reaction} other{{count} reactions}}'**
+  String profileStatsReactionCount(int count);
+
+  /// No description provided for @profileStatsNoTakes.
+  ///
+  /// In en, this message translates to:
+  /// **'Your takes and how people react to them will show here.'**
+  String get profileStatsNoTakes;
+
+  /// No description provided for @profileStatsCollectionsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your collections'**
+  String get profileStatsCollectionsTitle;
+
+  /// No description provided for @profileStatsCollections.
+  ///
+  /// In en, this message translates to:
+  /// **'Collections'**
+  String get profileStatsCollections;
+
+  /// No description provided for @profileStatsFilms.
+  ///
+  /// In en, this message translates to:
+  /// **'Films'**
+  String get profileStatsFilms;
+
+  /// No description provided for @profileStatsLikesAndSaves.
+  ///
+  /// In en, this message translates to:
+  /// **'Likes and saves'**
+  String get profileStatsLikesAndSaves;
+
+  /// No description provided for @profileStatsTrendingTop.
+  ///
+  /// In en, this message translates to:
+  /// **'Most popular right now in your collections'**
+  String get profileStatsTrendingTop;
+
+  /// No description provided for @profileStatsAddsThisWeek.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Added once this week} other{Added {count} times this week}}'**
+  String profileStatsAddsThisWeek(int count);
+
+  /// No description provided for @profileStatsInCollection.
+  ///
+  /// In en, this message translates to:
+  /// **'In {name}'**
+  String profileStatsInCollection(String name);
+
+  /// No description provided for @profileStatsTrendingMore.
+  ///
+  /// In en, this message translates to:
+  /// **'Also trending in your collections'**
+  String get profileStatsTrendingMore;
+
+  /// No description provided for @profileStatsTrendingNone.
+  ///
+  /// In en, this message translates to:
+  /// **'None of your collection films are popular this week.'**
+  String get profileStatsTrendingNone;
+
+  /// No description provided for @profileStatsMostCollected.
+  ///
+  /// In en, this message translates to:
+  /// **'In the most of your collections'**
+  String get profileStatsMostCollected;
+
+  /// No description provided for @profileStatsInCollections.
+  ///
+  /// In en, this message translates to:
+  /// **'In {count} of your collections'**
+  String profileStatsInCollections(int count);
+
+  /// No description provided for @profileStatsTopCollection.
+  ///
+  /// In en, this message translates to:
+  /// **'Your most liked collection'**
+  String get profileStatsTopCollection;
+
+  /// No description provided for @profileStatsLikesSaves.
+  ///
+  /// In en, this message translates to:
+  /// **'{likes} likes, {saves} saves'**
+  String profileStatsLikesSaves(int likes, int saves);
+
+  /// No description provided for @profileStatsNoCollections.
+  ///
+  /// In en, this message translates to:
+  /// **'Make a collection to see which of its films are trending.'**
+  String get profileStatsNoCollections;
+
+  /// No description provided for @profileStatsInboxTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Inbox'**
+  String get profileStatsInboxTitle;
+
+  /// No description provided for @profileStatsInboxBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Who you talk to most, how fast you reply and which suggestions landed.'**
+  String get profileStatsInboxBody;
+
+  /// No description provided for @profileStatsInboxSoon.
+  ///
+  /// In en, this message translates to:
+  /// **'Not available yet.'**
+  String get profileStatsInboxSoon;
+
+  /// No description provided for @profileStatsInboxRequest.
+  ///
+  /// In en, this message translates to:
+  /// **'Request early access'**
+  String get profileStatsInboxRequest;
+
+  /// No description provided for @profileStatsInboxRequested.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'re on the list. We\'ll tell you when it opens.'**
+  String get profileStatsInboxRequested;
+
+  /// No description provided for @profileStatsLoadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t load your stats.'**
+  String get profileStatsLoadFailed;
+
+  /// No description provided for @profileStatsWatchingTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Watching'**
+  String get profileStatsWatchingTitle;
+
+  /// No description provided for @profileStatsWatchingCaption.
+  ///
+  /// In en, this message translates to:
+  /// **'What you watched and what\'s waiting.'**
+  String get profileStatsWatchingCaption;
+
+  /// No description provided for @profileStatsWatched.
+  ///
+  /// In en, this message translates to:
+  /// **'Watched'**
+  String get profileStatsWatched;
+
+  /// No description provided for @profileStatsThisWeek.
+  ///
+  /// In en, this message translates to:
+  /// **'This week'**
+  String get profileStatsThisWeek;
+
+  /// No description provided for @profileStatsLast30Days.
+  ///
+  /// In en, this message translates to:
+  /// **'Last 30 days'**
+  String get profileStatsLast30Days;
+
+  /// No description provided for @profileStatsWatchlistBalance.
+  ///
+  /// In en, this message translates to:
+  /// **'{watched} watched, {waiting} waiting on your watchlist'**
+  String profileStatsWatchlistBalance(int watched, int waiting);
+
+  /// No description provided for @profileStatsWatchlistAddedThisWeek.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{Nothing added to your watchlist this week.} =1{1 film added to your watchlist this week.} other{{count} films added to your watchlist this week.}}'**
+  String profileStatsWatchlistAddedThisWeek(int count);
+
+  /// No description provided for @profileStatsLastWatched.
+  ///
+  /// In en, this message translates to:
+  /// **'Last watched'**
+  String get profileStatsLastWatched;
+
+  /// No description provided for @profileStatsWatchedOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Watched {date}'**
+  String profileStatsWatchedOn(String date);
+
+  /// No description provided for @profileStatsWaitingLongest.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting longest on your watchlist'**
+  String get profileStatsWaitingLongest;
+
+  /// No description provided for @profileStatsAddedOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Added {date}'**
+  String profileStatsAddedOn(String date);
+
+  /// No description provided for @profileStatsNoWatching.
+  ///
+  /// In en, this message translates to:
+  /// **'Mark films as watched or add them to your watchlist to see this.'**
+  String get profileStatsNoWatching;
+
+  /// No description provided for @profileStatsTakesCaption.
+  ///
+  /// In en, this message translates to:
+  /// **'What you wrote and how people answered.'**
+  String get profileStatsTakesCaption;
+
+  /// No description provided for @profileStatsFavouritesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Favourites and collections'**
+  String get profileStatsFavouritesTitle;
+
+  /// No description provided for @profileStatsFavouritesCaption.
+  ///
+  /// In en, this message translates to:
+  /// **'Your top 5 and the lists you made.'**
+  String get profileStatsFavouritesCaption;
+
+  /// No description provided for @profileStatsTop5.
+  ///
+  /// In en, this message translates to:
+  /// **'Your top 5'**
+  String get profileStatsTop5;
+
+  /// No description provided for @profileStatsBiggestCollection.
+  ///
+  /// In en, this message translates to:
+  /// **'Your biggest collection'**
+  String get profileStatsBiggestCollection;
+
+  /// No description provided for @profileStatsFilmCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 film} other{{count} films}}'**
+  String profileStatsFilmCount(int count);
+
+  /// No description provided for @profileStatsInboxCaption.
+  ///
+  /// In en, this message translates to:
+  /// **'Messages and suggestions.'**
+  String get profileStatsInboxCaption;
 }
 
 class _AppLocalizationsDelegate

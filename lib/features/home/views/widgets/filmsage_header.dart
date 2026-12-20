@@ -74,10 +74,12 @@ class FilmsageHeaderDelegate extends SliverPersistentHeaderDelegate {
   /// plus the story circles.
   double get _topExpanded => stories.isEmpty
       ? (showTopRow ? _kBarHeight : 0)
-      : _kTitleRowHeight + storyStripHeight;
+      : (showTopRow ? _kTitleRowHeight : 0) + storyStripHeight;
 
-  double get _topCollapsed =>
-      stories.isEmpty && !showTopRow ? 0 : _kBarHeightCollapsed;
+  double get _topCollapsed => stories.isEmpty && !showTopRow
+      ? 0
+      // Without the title row (wide windows) the header doesn't collapse.
+      : (showTopRow ? _kBarHeightCollapsed : storyStripHeight);
 
   /// Builds the tab bar for a collapse progress (0 = expanded, 1 = collapsed).
   final Widget Function(double progress) tabBarBuilder;
@@ -135,6 +137,7 @@ class FilmsageHeaderDelegate extends SliverPersistentHeaderDelegate {
           onOpenNotifications: onOpenNotifications,
           notificationsLabel: notificationsLabel,
           stories: stories,
+          showTitle: showTopRow,
           topExpanded: _topExpanded,
           topCollapsed: _topCollapsed,
           isStorySeen: isStorySeen ?? (_) => false,
@@ -144,7 +147,9 @@ class FilmsageHeaderDelegate extends SliverPersistentHeaderDelegate {
     );
     // Without scroll effects (web), content would show through the see-through
     // header, so it gets the page's colour there.
-    if (!enableScrollEffects) {
+    // A header that can't collapse (wide windows: stories only, no title
+    // row) is a solid band too, so the feed doesn't show through it.
+    if (!enableScrollEffects || range <= 0) {
       return ColoredBox(color: GameColors.background, child: header);
     }
     // Once the page scrolls, the header turns into a solid top bar: the
@@ -176,6 +181,7 @@ class FilmsageHeader extends StatefulWidget {
     required this.onOpenNotifications,
     required this.notificationsLabel,
     this.stories = const [],
+    this.showTitle = true,
     this.topExpanded = _kBarHeight,
     this.topCollapsed = _kBarHeightCollapsed,
     this.isStorySeen = _neverSeen,
@@ -186,6 +192,10 @@ class FilmsageHeader extends StatefulWidget {
   static void _ignoreStory(int index) {}
 
   final List<FriendStory> stories;
+
+  /// The FILMSAGE title and bell above the story circles. Wide windows leave
+  /// them out: the side navigation has both.
+  final bool showTitle;
 
   /// Height of the top area (title and story circles) when expanded.
   final double topExpanded;
@@ -338,6 +348,14 @@ class _FilmsageHeaderState extends State<FilmsageHeader>
   /// fade away, and the wordmark slides in right after the stack.
   Widget _buildStoryTop(double p) {
     final stories = widget.stories;
+    if (!widget.showTitle) {
+      return StoryStrip(
+        stories: stories,
+        isSeen: widget.isStorySeen,
+        onOpen: widget.onOpenStory,
+        collapse: 0,
+      );
+    }
     final kept = math.min(stories.length, _kStackKept);
     final stackWidth = _kStackRing + (kept - 1) * _kStackStep;
     final firstNew = stories.indexWhere((s) => !widget.isStorySeen(s));

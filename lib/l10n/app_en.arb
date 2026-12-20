@@ -1,5 +1,62 @@
 {
   "@@locale": "en",
+  "listStepFilms": "Films",
+  "listStepName": "Name",
+  "listFilmsLead": "What goes in your list?",
+  "listFilmsSub": "Search films and add them. The order you see is the order people get.",
+  "listSearchPrompt": "Search for a film to add it",
+  "listSearchMore": "Search for more films, or go on to name your list",
+  "listDragToReorder": "Drag to reorder",
+  "listNameLead": "Name your list",
+  "listNameSub": "A short name people will recognise.",
+  "listEditFilms": "Edit films",
+  "listMissingFilms": "Add at least one film",
+  "listMissingName": "Name your list to post it",
+  "listPreviewUntitled": "Untitled list",
+  "listDiscardTitle": "Discard this list?",
+  "listDiscardEditTitle": "Discard your changes?",
+  "navCreate": "Create",
+  "navCreateTake": "Take",
+  "navCreateTakeHint": "A take, question, poll or scene",
+  "navCreateList": "List",
+  "navCreateListHint": "Films you pick, in one collection",
+  "createStepFilm": "Film",
+  "createStepWrite": "Write",
+  "createStepStyle": "Style",
+  "createFilmLead": "Which film is it about?",
+  "createFilmSub": "Every post is about a film or a photo. Polls stand on their own.",
+  "createStartPoll": "Start a poll instead",
+  "createWriteSub": "Choose a format, then say it in 280 characters.",
+  "createWritePollSub": "Ask one question and give people 2 to 4 choices.",
+  "createStyleLead": "Last touches",
+  "createStyleSub": "Hide spoilers and choose how the card looks.",
+  "createSpoilerOnHint": "Readers see it blurred until they tap to reveal.",
+  "createSpoilerOffHint": "Everyone sees it straight away.",
+  "createLivePreview": "Live preview",
+  "createSummaryNoFilm": "No film: a poll",
+  "createSummarySpoiler": "Hidden behind a spoiler warning",
+  "createSummaryVisible": "Visible to everyone straight away",
+  "createMissingFilm": "Pick a film to continue",
+  "createMissingPhoto": "Choose a photo to continue",
+  "createMissingText": "Write something to continue",
+  "createMissingScene": "Name the scene to continue",
+  "createMissingFeeling": "Pick how it made you feel",
+  "createMissingOptions": "Add at least two choices",
+  "createBack": "Back",
+  "createDiscardTitle": "Discard this post?",
+  "createDiscardBody": "What you wrote won’t be saved.",
+  "createDiscard": "Discard",
+  "createKeepEditing": "Keep editing",
+  "createPosted": "Posted",
+  "createStepOf": "Step {number} of {total}: {name}",
+  "@createStepOf": {
+    "description": "Screen-reader label of a step in the post composer's step bar.",
+    "placeholders": {
+      "number": {"type": "int"},
+      "total": {"type": "int"},
+      "name": {"type": "String"}
+    }
+  },
   "homePointsLabel": "{points} Points",
   "@homePointsLabel": {
     "placeholders": {
@@ -2981,5 +3038,152 @@
       }
     }
   },
-  "pricingFinePrint": "Prices in US dollars, before any sales tax. Plans renew at the price shown. Cancel any time before your next billing date."
+  "pricingFinePrint": "Prices in US dollars, before any sales tax. Plans renew at the price shown. Cancel any time before your next billing date.",
+  "profileTabStats": "Stats",
+  "profileStatsWeekTakes": "{count, plural, =0{No takes this week.} =1{You posted 1 take this week.} other{You posted {count} takes this week.}}",
+  "@profileStatsWeekTakes": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "profileStatsWeekReactions": "{count, plural, =0{No reactions on them yet.} =1{1 reaction on it so far.} other{{count} reactions on them so far.}}",
+  "@profileStatsWeekReactions": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "profileStatsWeekEmpty": "Post a take and see how people react.",
+  "profileStatsLastWeek": "{count, plural, =0{None the week before.} =1{1 the week before.} other{{count} the week before.}}",
+  "@profileStatsLastWeek": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "profileStatsTakesTitle": "Your takes",
+  "profileStatsReactions": "Reactions",
+  "profileStatsComments": "Comments",
+  "profileStatsMostReacted": "Your most reacted take",
+  "profileStatsReactionCount": "{count, plural, =1{1 reaction} other{{count} reactions}}",
+  "@profileStatsReactionCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "profileStatsNoTakes": "Your takes and how people react to them will show here.",
+  "profileStatsCollectionsTitle": "Your collections",
+  "profileStatsCollections": "Collections",
+  "profileStatsFilms": "Films",
+  "profileStatsLikesAndSaves": "Likes and saves",
+  "profileStatsTrendingTop": "Most popular right now in your collections",
+  "profileStatsAddsThisWeek": "{count, plural, =1{Added once this week} other{Added {count} times this week}}",
+  "@profileStatsAddsThisWeek": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "profileStatsInCollection": "In {name}",
+  "@profileStatsInCollection": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "profileStatsTrendingMore": "Also trending in your collections",
+  "profileStatsTrendingNone": "None of your collection films are popular this week.",
+  "profileStatsMostCollected": "In the most of your collections",
+  "profileStatsInCollections": "In {count} of your collections",
+  "@profileStatsInCollections": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "profileStatsTopCollection": "Your most liked collection",
+  "profileStatsLikesSaves": "{likes} likes, {saves} saves",
+  "@profileStatsLikesSaves": {
+    "placeholders": {
+      "likes": {
+        "type": "int"
+      },
+      "saves": {
+        "type": "int"
+      }
+    }
+  },
+  "profileStatsNoCollections": "Make a collection to see which of its films are trending.",
+  "profileStatsInboxTitle": "Inbox",
+  "profileStatsInboxBody": "Who you talk to most, how fast you reply and which suggestions landed.",
+  "profileStatsInboxSoon": "Not available yet.",
+  "profileStatsInboxRequest": "Request early access",
+  "profileStatsInboxRequested": "You're on the list. We'll tell you when it opens.",
+  "profileStatsLoadFailed": "Couldn't load your stats.",
+  "profileStatsWatchingTitle": "Watching",
+  "profileStatsWatchingCaption": "What you watched and what's waiting.",
+  "profileStatsWatched": "Watched",
+  "profileStatsThisWeek": "This week",
+  "profileStatsLast30Days": "Last 30 days",
+  "profileStatsWatchlistBalance": "{watched} watched, {waiting} waiting on your watchlist",
+  "@profileStatsWatchlistBalance": {
+    "placeholders": {
+      "watched": {
+        "type": "int"
+      },
+      "waiting": {
+        "type": "int"
+      }
+    }
+  },
+  "profileStatsWatchlistAddedThisWeek": "{count, plural, =0{Nothing added to your watchlist this week.} =1{1 film added to your watchlist this week.} other{{count} films added to your watchlist this week.}}",
+  "@profileStatsWatchlistAddedThisWeek": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "profileStatsLastWatched": "Last watched",
+  "profileStatsWatchedOn": "Watched {date}",
+  "@profileStatsWatchedOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "profileStatsWaitingLongest": "Waiting longest on your watchlist",
+  "profileStatsAddedOn": "Added {date}",
+  "@profileStatsAddedOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "profileStatsNoWatching": "Mark films as watched or add them to your watchlist to see this.",
+  "profileStatsTakesCaption": "What you wrote and how people answered.",
+  "profileStatsFavouritesTitle": "Favourites and collections",
+  "profileStatsFavouritesCaption": "Your top 5 and the lists you made.",
+  "profileStatsTop5": "Your top 5",
+  "profileStatsBiggestCollection": "Your biggest collection",
+  "profileStatsFilmCount": "{count, plural, =1{1 film} other{{count} films}}",
+  "@profileStatsFilmCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "profileStatsInboxCaption": "Messages and suggestions."
 }

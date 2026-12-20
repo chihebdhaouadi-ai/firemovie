@@ -12,7 +12,7 @@ import '../../../../core/widgets/avatar_frame.dart';
 import '../../../../core/widgets/game_button.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../home/data/home_models.dart';
-import '../../../overview/views/movie_overview_screen.dart';
+import '../../../home/views/home_navigation.dart' show filmPage;
 import '../../data/challenge_repository.dart';
 import 'challenge_theme.dart';
 
@@ -826,8 +826,8 @@ class _ChallengeSheetState extends State<_ChallengeSheet>
   Future<void> _openFilm(ChallengeFilm film) async {
     await Navigator.of(context).push<void>(
       MaterialPageRoute<void>(
-        builder: (_) => MovieOverviewScreen(
-          film: Film(
+        builder: (_) => filmPage(
+          Film(
             imdbId: film.filmId,
             title: film.title,
             posterUrl: film.posterUrl,
