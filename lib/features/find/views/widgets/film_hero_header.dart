@@ -4,11 +4,11 @@ import 'dart:async';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_svg/flutter_svg.dart';
 
 import '../../../../core/l10n_context.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../data/movie.dart';
+import '../../../../core/theme/app_icons.dart';
 
 const _headerHeight = 260.0;
 const _posterWidth = 112.0;
@@ -102,11 +102,7 @@ class _FilmHeroHeaderState extends State<FilmHeroHeader> {
                         backgroundColor: Colors.black45,
                         foregroundColor: Colors.white,
                       ),
-                      icon: SvgPicture.asset(
-                        'assets/svg/back.svg',
-                        width: 24,
-                        height: 24,
-                      ),
+                      icon: Icon(AppIcons.backFor(context), size: 22),
                     ),
                   ),
                 ),

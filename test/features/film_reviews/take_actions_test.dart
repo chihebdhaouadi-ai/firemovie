@@ -308,6 +308,8 @@ void main() {
     await tester.pumpAndSettle();
     await tester.enterText(find.byType(TextField), 'A slower burn.');
     await tester.pump();
+    await tester.ensureVisible(find.text('Save'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Save'));
     await tester.pumpAndSettle();
 
@@ -328,6 +330,8 @@ void main() {
     // The preview now shows how readers will see it.
     expect(find.byKey(const Key('spoiler-reveal')), findsOneWidget);
     await tester.ensureVisible(find.text('Save'));
+    await tester.ensureVisible(find.text('Save'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Save'));
     await tester.pumpAndSettle();
 

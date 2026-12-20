@@ -16,6 +16,8 @@ import 'take_photo.dart';
 import 'translatable_text.dart';
 import '../reaction_labels.dart';
 import '../state/movie_reviews_cubit.dart';
+import 'take_actions.dart';
+import 'take_text_block.dart';
 
 class TakeCard extends StatefulWidget {
   const TakeCard({
@@ -220,6 +222,20 @@ class _TakeCardState extends State<TakeCard> {
                       ? takeBadgeLabel(l10n, take)
                       : reactionLabel(l10n, take.reaction!),
                 ),
+                const Spacer(),
+                SizedBox(
+                  width: 32,
+                  height: 32,
+                  child: TakeTopActions(
+                    key: ValueKey('take-card-menu-${take.id}'),
+                    take: take,
+                    vertical: true,
+                    reviews: context.read<MovieReviewsCubit>().repository,
+                    onSaved: context.read<MovieReviewsCubit>().takeChanged,
+                    onEdited: context.read<MovieReviewsCubit>().takeEdited,
+                    onDeleted: context.read<MovieReviewsCubit>().takeDeleted,
+                  ),
+                ),
               ],
             ),
             SizedBox(height: tokens.spaceSm),
@@ -227,26 +243,36 @@ class _TakeCardState extends State<TakeCard> {
               TakePhoto(url: take.imageUrl!),
               SizedBox(height: tokens.spaceSm),
             ],
-            Container(
-              width: double.infinity,
-              padding: EdgeInsetsDirectional.only(
-                start: tokens.spaceMd,
-                top: tokens.spaceXs,
-                bottom: tokens.spaceXs,
+            TakeTextBlock(
+              take: take,
+              titleStyle: theme.textTheme.titleMedium?.copyWith(
+                color: AppColors.textPrimary,
+                fontWeight: FontWeight.w700,
               ),
-              decoration: BoxDecoration(
-                border: BorderDirectional(
-                  start: BorderSide(color: AppColors.accentGlow, width: 2),
+              plainWrapper: (child) => Container(
+                width: double.infinity,
+                padding: EdgeInsetsDirectional.only(
+                  start: tokens.spaceMd,
+                  top: tokens.spaceXs,
+                  bottom: tokens.spaceXs,
                 ),
-              ),
-              child: TranslatableText(
-                text: take.body,
-                format: l10n.reviewQuote,
-                style: theme.textTheme.bodyLarge?.copyWith(
-                  color: AppColors.textPrimary,
-                  height: 1.4,
+                decoration: BoxDecoration(
+                  border: BorderDirectional(
+                    start: BorderSide(color: AppColors.accentGlow, width: 2),
+                  ),
                 ),
+                child: child,
               ),
+              body: take.body.trim().isEmpty
+                  ? null
+                  : TranslatableText(
+                      text: take.body,
+                      format: l10n.reviewQuote,
+                      style: theme.textTheme.bodyLarge?.copyWith(
+                        color: AppColors.textPrimary,
+                        height: 1.4,
+                      ),
+                    ),
             ),
             SizedBox(height: tokens.spaceSm),
           ],

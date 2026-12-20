@@ -10,7 +10,12 @@ import 'package:film_wise_mobile/features/movie_lists/data/movie_list.dart';
 import 'package:film_wise_mobile/features/movie_lists/data/movie_list_repository.dart';
 import 'package:film_wise_mobile/features/movie_lists/presentation/create_movie_list_screen.dart';
 import 'package:film_wise_mobile/features/movie_lists/presentation/movie_list_screen.dart';
+import 'package:film_wise_mobile/features/movie_lists/presentation/widgets/movie_list_card.dart';
 import 'package:film_wise_mobile/features/movie_lists/presentation/widgets/movie_lists_section.dart';
+import 'package:film_wise_mobile/features/profile/data/profile_models.dart';
+import 'package:film_wise_mobile/features/profile/data/profile_repository.dart';
+import 'package:film_wise_mobile/features/profile/views/profile_screen.dart';
+import 'package:film_wise_mobile/features/social/data/social_models.dart';
 import 'package:film_wise_mobile/features/social/data/social_repository.dart';
 import 'package:film_wise_mobile/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
@@ -38,12 +43,85 @@ MovieList _list(int id, String name,
       ],
     );
 
-Widget _screen(MovieList list, MovieListRepository repo) => MaterialApp(
+UserProfile _userProfile(
+  int id, {
+  String? username,
+  Friendship friendship = Friendship.none,
+  int? friendRequestId,
+}) =>
+    UserProfile(
+      id: id,
+      username: username ?? 'user$id',
+      watched: 0,
+      watchlist: 0,
+      reviews: 0,
+      friendship: friendship,
+      friendRequestId: friendRequestId,
+    );
+
+Widget _screen(
+  MovieList list,
+  MovieListRepository repo, {
+  ProfileRepository? profiles,
+  SocialRepository? social,
+}) =>
+    MaterialApp(
       theme: AppTheme.dark(),
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,
-      home: MovieListScreen(list: list, repository: repo),
+      home: MovieListScreen(
+        list: list,
+        repository: repo,
+        profileRepository: profiles ?? _TestProfileRepository(),
+        social: social ?? _TestSocialRepository(),
+      ),
     );
+
+class _TestProfileRepository extends ProfileRepository {
+  _TestProfileRepository({Map<int, UserProfile> profiles = const {}})
+      : _profiles = profiles;
+
+  final Map<int, UserProfile> _profiles;
+
+  @override
+  Future<UserProfile> fetchUser(int userId) async =>
+      _profiles[userId] ?? _userProfile(userId);
+}
+
+class _TestSocialRepository extends SocialRepository {
+  final sentFriendRequests = <int>[];
+  final canceledFriendRequests = <int>[];
+  final acceptedFriendRequests = <int>[];
+  final declinedFriendRequests = <int>[];
+
+  @override
+  Future<Connections> connections() async => const Connections(
+        following: [],
+        followers: [],
+        friends: [],
+      );
+
+  @override
+  Future<int> sendFriendRequest(int userId) async {
+    sentFriendRequests.add(userId);
+    return 17;
+  }
+
+  @override
+  Future<void> cancelFriendRequest(int requestId) async {
+    canceledFriendRequests.add(requestId);
+  }
+
+  @override
+  Future<void> acceptFriendRequest(int requestId) async {
+    acceptedFriendRequests.add(requestId);
+  }
+
+  @override
+  Future<void> declineFriendRequest(int requestId) async {
+    declinedFriendRequests.add(requestId);
+  }
+}
 
 /// The text field of the comment box at the bottom of a list.
 Finder _commentField() => find.descendant(
@@ -77,6 +155,39 @@ FindRepository _search() => FindRepository(
     );
 
 void main() {
+  test('Explore list repository reads the dedicated endpoint', () async {
+    final requests = <http.Request>[];
+    final repository = ApiMovieListRepository(
+      client: ApiClient(
+        httpClient: MockClient((request) async {
+          requests.add(request);
+          return http.Response(
+            jsonEncode({
+              'data': [
+                {
+                  'id': 42,
+                  'name': 'Community picks',
+                  'owner': {'id': 2, 'username': 'ana'},
+                  'is_mine': false,
+                  'film_count': 1,
+                  'created_at': '2025-01-02T00:00:00Z',
+                },
+              ],
+            }),
+            200,
+            headers: {'content-type': 'application/json'},
+          );
+        }),
+      ),
+    );
+
+    final lists = await repository.fetchExplore();
+
+    expect(requests.single.url.path, '/api/movie-lists/explore/');
+    expect(lists.map((list) => list.name), ['Community picks']);
+    expect(lists.single.createdAt, DateTime.utc(2025, 1, 2));
+  });
+
   testWidgets('My lists offers a new list and shows posted ones',
       (tester) async {
     final repo = FakeMovieListRepository(
@@ -92,7 +203,8 @@ void main() {
 
     expect(find.text(_en.myListsTitle), findsOneWidget);
     expect(find.byKey(const Key('new-movie-list')), findsOneWidget);
-    expect(find.text('Heist films'), findsOneWidget);
+    expect(
+        find.textContaining('Heist films', findRichText: true), findsOneWidget);
   });
 
   testWidgets('Friends\' lists hide until a friend posts one', (tester) async {
@@ -110,7 +222,48 @@ void main() {
     )));
     await tester.pumpAndSettle();
     expect(find.text(_en.friendsListsTitle), findsOneWidget);
-    expect(find.text('Ana picks'), findsOneWidget);
+    expect(
+        find.textContaining('Ana picks', findRichText: true), findsOneWidget);
+  });
+
+  testWidgets(
+      'Friends\' lists clip to their viewport and still scroll sideways',
+      (tester) async {
+    await tester.pumpWidget(_app(
+      SizedBox(
+        width: 300,
+        child: MovieListsSection(
+          owner: MovieListsOwner.friends,
+          repository: FakeMovieListRepository(
+            friends: [
+              _list(5, 'Ana picks'),
+              _list(6, 'Action films'),
+              _list(7, 'Comfort films'),
+            ],
+          ),
+        ),
+      ),
+    ));
+    await tester.pumpAndSettle();
+
+    final listView = find.descendant(
+      of: find.byKey(const Key('friends-lists')),
+      matching: find.byType(ListView),
+    );
+    expect(tester.widget<ListView>(listView).clipBehavior, Clip.hardEdge);
+
+    final scrollable = find.descendant(
+      of: listView,
+      matching: find.byType(Scrollable),
+    );
+    final initialOffset =
+        tester.state<ScrollableState>(scrollable).position.pixels;
+    await tester.drag(find.byType(MovieListCard).first, const Offset(-180, 0));
+    await tester.pumpAndSettle();
+    expect(
+      tester.state<ScrollableState>(scrollable).position.pixels,
+      greaterThan(initialOffset),
+    );
   });
 
   testWidgets('making a list: name it, pick films, post it', (tester) async {
@@ -163,12 +316,7 @@ void main() {
 
   testWidgets('a friend\'s list can get a heart and a comment', (tester) async {
     final repo = FakeMovieListRepository(friends: [_list(5, 'Ana picks')]);
-    await tester.pumpWidget(MaterialApp(
-      theme: AppTheme.dark(),
-      localizationsDelegates: AppLocalizations.localizationsDelegates,
-      supportedLocales: AppLocalizations.supportedLocales,
-      home: MovieListScreen(list: _list(5, 'Ana picks'), repository: repo),
-    ));
+    await tester.pumpWidget(_screen(_list(5, 'Ana picks'), repo));
     await tester.pumpAndSettle();
 
     expect(find.text(_en.listBy('ana')), findsOneWidget);
@@ -191,6 +339,117 @@ void main() {
     expect(find.text('Great picks!'), findsOneWidget);
     expect((await repo.fetchList(5)).comments, 2);
     expect(find.text(_en.topicCommentsHeading(1)), findsOneWidget);
+  });
+
+  testWidgets('Follow uses the existing friend-request lifecycle',
+      (tester) async {
+    final repo = FakeMovieListRepository(friends: [_list(5, 'Ana picks')]);
+    final social = _TestSocialRepository();
+    await tester.pumpWidget(_screen(
+      _list(5, 'Ana picks'),
+      repo,
+      profiles: _TestProfileRepository(
+        profiles: {2: _userProfile(2, username: 'ana')},
+      ),
+      social: social,
+    ));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text(_en.listFollowAction));
+    await tester.pumpAndSettle();
+
+    expect(social.sentFriendRequests, [2]);
+    expect(find.text(_en.friendCancelRequest), findsOneWidget);
+    expect(find.text(_en.friendRequestSent), findsOneWidget);
+
+    await tester.tap(find.text(_en.friendCancelRequest));
+    await tester.pumpAndSettle();
+    expect(social.canceledFriendRequests, [17]);
+    expect(find.text(_en.listFollowAction), findsOneWidget);
+  });
+
+  testWidgets('tapping the list owner opens their profile', (tester) async {
+    final repo = FakeMovieListRepository(friends: [_list(5, 'Ana picks')]);
+    final listWithoutOwnerId = _list(
+      5,
+      'Ana picks',
+      owner: const ListPerson(id: 0, username: 'ana'),
+    );
+    await tester.pumpWidget(_screen(
+      listWithoutOwnerId,
+      repo,
+      profiles: _TestProfileRepository(
+        profiles: {2: _userProfile(2, username: 'ana')},
+      ),
+    ));
+    await tester.pumpAndSettle();
+
+    expect(find.text(_en.listFollowAction), findsOneWidget);
+    await tester.tap(find.byKey(const Key('list-owner-profile')));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 500));
+
+    expect(find.byType(ProfileScreen), findsOneWidget);
+    expect(find.text('ana'), findsOneWidget);
+  });
+
+  testWidgets(
+      'comments preview the first reply and View all expands the thread',
+      (tester) async {
+    final repo = FakeMovieListRepository(friends: [_list(5, 'Ana picks')]);
+    final root = await repo.postComment(5, body: 'Root comment');
+    await repo.postComment(5, body: 'First reply', parentId: root.id);
+    await repo.postComment(5, body: 'Second reply', parentId: root.id);
+    await tester.pumpWidget(_screen(_list(5, 'Ana picks'), repo));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('list-comment-button')));
+    await tester.pumpAndSettle();
+
+    expect(find.text('First reply'), findsOneWidget);
+    expect(find.text('Second reply'), findsNothing);
+    expect(find.text(_en.reviewViewAllReplies), findsOneWidget);
+
+    await tester.drag(find.byType(CustomScrollView), const Offset(0, -180));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(_en.reviewViewAllReplies));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Second reply'), findsOneWidget);
+  });
+
+  testWidgets('tapping a comment or reply author opens their profile',
+      (tester) async {
+    final repo = FakeMovieListRepository(friends: [_list(5, 'Ana picks')]);
+    final root = await repo.postComment(5, body: 'Root comment');
+    await repo.postComment(5, body: 'Reply', parentId: root.id);
+    await tester.pumpWidget(_screen(_list(5, 'Ana picks'), repo));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('list-comment-button')));
+    await tester.pumpAndSettle();
+
+    await tester.drag(find.byType(CustomScrollView), const Offset(0, -180));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('comment-profile-1001')));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 500));
+
+    expect(find.byType(ProfileScreen), findsOneWidget);
+    expect(find.text('user1'), findsOneWidget);
+  });
+
+  testWidgets('the collection action bar saves a friend list directly',
+      (tester) async {
+    final repo = FakeMovieListRepository(friends: [_list(5, 'Ana picks')]);
+    await tester.pumpWidget(_screen(_list(5, 'Ana picks'), repo));
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(const Key('list-save')), findsOneWidget);
+    await tester.tap(find.byKey(const Key('list-save')));
+    await tester.pumpAndSettle();
+
+    expect((await repo.fetchList(5)).saved, isTrue);
+    expect(find.byIcon(BootstrapIcons.bookmark_fill), findsOneWidget);
+    expect(find.text(_en.listSavedToast), findsOneWidget);
   });
 
   testWidgets('the owner can heart their own list too', (tester) async {
@@ -317,6 +576,69 @@ void main() {
     expect(find.byKey(const Key('list-comments-open')), findsOneWidget);
   });
 
+  testWidgets(
+      'the comments expand under the first row of posters and collapse back',
+      (tester) async {
+    final repo = FakeMovieListRepository(friends: [_list(5, 'Ana picks')]);
+    await tester.pumpWidget(_screen(_list(5, 'Ana picks'), repo));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Heat'), findsOneWidget);
+    expect(find.byKey(const Key('list-heart')), findsOneWidget);
+    await tester.drag(find.byType(CustomScrollView), const Offset(0, -600));
+    await tester.pumpAndSettle();
+    expect(find.byTooltip(_en.listCommentsExpand), findsOneWidget);
+
+    await tester.tap(find.byKey(const Key('list-comments-expand')));
+    await tester.pumpAndSettle();
+
+    // The comments take the whole page: no owner row, no posters.
+    expect(find.text('Heat'), findsNothing);
+    expect(find.byKey(const Key('list-heart')), findsNothing);
+    expect(find.byTooltip(_en.listCommentsCollapse), findsOneWidget);
+
+    await tester.tap(find.byKey(const Key('list-comments-expand')));
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(const Key('list-pinned-films')), findsOneWidget);
+    await tester.drag(find.byType(CustomScrollView), const Offset(0, 600));
+    await tester.pumpAndSettle();
+    expect(find.text('Heat'), findsOneWidget);
+    expect(find.byKey(const Key('list-heart')), findsOneWidget);
+  });
+
+  testWidgets('the last row of posters and the comments heading stay pinned',
+      (tester) async {
+    final long = MovieList(
+      id: 8,
+      name: 'Everything',
+      owner: _ana,
+      isMine: false,
+      filmCount: 30,
+      likes: 0,
+      comments: 0,
+      films: [
+        for (var i = 0; i < 30; i++)
+          ListFilm(filmId: 'tt${2000000 + i}', title: 'Film $i'),
+      ],
+    );
+    final repo = FakeMovieListRepository(friends: [long]);
+    await tester.pumpWidget(_screen(long, repo));
+    await tester.pumpAndSettle();
+
+    await tester.drag(find.byType(CustomScrollView), const Offset(0, -3000));
+    await tester.pumpAndSettle();
+
+    expect(find.text(_en.listCommentsEmpty), findsOneWidget);
+    expect(find.byKey(const Key('list-pinned-films')), findsOneWidget);
+    // 30 films in rows of 6 (800px test screen): the last row is 24 to 29.
+    expect(find.text('Film 29').hitTestable(), findsOneWidget);
+    expect(find.text('Film 0').hitTestable(), findsNothing);
+    // The comments heading with its expand button stays in place too.
+    expect(find.byKey(const Key('list-comments-expand')).hitTestable(),
+        findsOneWidget);
+  });
+
   testWidgets('the comment count up top focuses the comment box',
       (tester) async {
     final repo = FakeMovieListRepository(friends: [_list(5, 'Ana picks')]);
@@ -334,12 +656,7 @@ void main() {
       'someone else\'s list: the menu offers Share and Save, and a saved list shows under Saved lists',
       (tester) async {
     final repo = FakeMovieListRepository(friends: [_list(5, 'Ana picks')]);
-    await tester.pumpWidget(MaterialApp(
-      theme: AppTheme.dark(),
-      localizationsDelegates: AppLocalizations.localizationsDelegates,
-      supportedLocales: AppLocalizations.supportedLocales,
-      home: MovieListScreen(list: _list(5, 'Ana picks'), repository: repo),
-    ));
+    await tester.pumpWidget(_screen(_list(5, 'Ana picks'), repo));
     await tester.pumpAndSettle();
 
     await tester.tap(find.byKey(const Key('list-menu')));
@@ -364,14 +681,21 @@ void main() {
       ),
       findsOneWidget,
     );
-    expect(find.text(_en.listUnsave), findsOneWidget);
+    expect(
+      find.descendant(
+        of: find.byKey(const Key('list-menu-save')),
+        matching: find.text(_en.listUnsave),
+      ),
+      findsOneWidget,
+    );
 
     await tester.pumpWidget(_app(
       MovieListsSection(owner: MovieListsOwner.saved, repository: repo),
     ));
     await tester.pumpAndSettle();
     expect(find.text(_en.savedListsTitle), findsOneWidget);
-    expect(find.text('Ana picks'), findsOneWidget);
+    expect(
+        find.textContaining('Ana picks', findRichText: true), findsOneWidget);
   });
 
   testWidgets('Saved lists hide until you save one', (tester) async {
@@ -417,7 +741,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.byType(CreateMovieListScreen), findsNothing);
-    expect(find.text('Night drives'), findsOneWidget);
+    expect(find.text('Night drives'), findsNWidgets(2));
     expect((await repo.fetchMine()).single.name, 'Night drives');
   });
 

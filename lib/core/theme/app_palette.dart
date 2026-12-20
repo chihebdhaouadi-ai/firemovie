@@ -136,7 +136,8 @@ class AppPalette extends ThemeExtension<AppPalette> {
     accentGlow: Color(0xFF1C5FB0),
     primaryButton: Color(0xFF1A1814),
     onPrimaryButton: Color(0xFFFFFFFF),
-    outline: Color(0xFF9A9385),
+    // Control borders: at least 3:1 on background, surface and raised.
+    outline: Color(0xFF807969),
     panelBorder: Color(0xFFCFC8BA),
     star: Color(0xFF9A6D00),
     error: Color(0xFFB3261E),

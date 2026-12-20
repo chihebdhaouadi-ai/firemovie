@@ -1,52 +1,37 @@
 import 'package:bootstrap_icons/bootstrap_icons.dart';
-import 'dart:math' as math;
-
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
 import '../../../../core/l10n_context.dart';
 import '../../../../core/theme/app_theme.dart';
-import '../../../../l10n/app_localizations.dart';
+import '../../../../core/widgets/luxe_palette.dart';
 import '../../../film_reviews/data/api_review_repository.dart';
 import '../../../film_reviews/data/review_repository.dart';
-import '../../../film_reviews/domain/take_tag.dart';
+import '../../../movie_lists/data/movie_list.dart';
+import '../../../movie_lists/data/movie_list_repository.dart';
+import '../../../movie_lists/presentation/movie_list_screen.dart';
 import '../../data/home_models.dart';
 import '../widgets/explore_thread_sheet.dart';
+import '../widgets/explore_movie_list_card.dart';
 import '../widgets/explore_take_card.dart';
 
-/// Which kinds of post the feed shows. Filtering happens on the loaded list.
-enum ExploreFilter {
-  all,
-  conversations,
-  polls,
-  scenes,
-  questions,
-  reviews;
-
-  bool matches(TakeTag tag) => switch (this) {
-        ExploreFilter.all => true,
-        ExploreFilter.conversations =>
-          tag == TakeTag.discussion || tag == TakeTag.hotTake,
-        ExploreFilter.polls => tag == TakeTag.poll,
-        ExploreFilter.scenes => tag == TakeTag.scene,
-        ExploreFilter.questions => tag == TakeTag.question,
-        ExploreFilter.reviews => tag == TakeTag.review,
-      };
-
-  String label(AppLocalizations l10n) => switch (this) {
-        ExploreFilter.all => l10n.exploreFilterAll,
-        ExploreFilter.conversations => l10n.exploreFilterConversations,
-        ExploreFilter.polls => l10n.exploreFilterPolls,
-        ExploreFilter.scenes => l10n.exploreFilterScenes,
-        ExploreFilter.questions => l10n.exploreFilterQuestions,
-        ExploreFilter.reviews => l10n.exploreFilterReviews,
-      };
-}
-
 class ExploreTab extends StatefulWidget {
-  const ExploreTab({super.key, this.reviews});
+  const ExploreTab({
+    super.key,
+    this.reviews,
+    this.movieLists,
+    this.refreshRevision = 0,
+    this.showCommunityLists = false,
+    this.bottomPadding = 0,
+  });
 
   final ReviewRepository? reviews;
+  final MovieListRepository? movieLists;
+  final int refreshRevision;
+  final bool showCommunityLists;
+
+  /// Space under the last post so it can scroll clear of the nav bar.
+  final double bottomPadding;
 
   @override
   State<ExploreTab> createState() => _ExploreTabState();
@@ -55,10 +40,42 @@ class ExploreTab extends StatefulWidget {
 class _ExploreTabState extends State<ExploreTab> {
   late final ReviewRepository _repository =
       widget.reviews ?? ApiReviewRepository();
-  late Future<List<FeedItem>> _items = _loadItems();
-  ExploreFilter _filter = ExploreFilter.all;
+  late final MovieListRepository _movieListsRepository =
+      widget.movieLists ?? ApiMovieListRepository();
+  late Future<_ExploreData> _items = _loadItems();
 
-  Future<List<FeedItem>> _loadItems() => _repository.fetchExploreFeed();
+  @override
+  void didUpdateWidget(covariant ExploreTab oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.refreshRevision != widget.refreshRevision ||
+        oldWidget.showCommunityLists != widget.showCommunityLists) {
+      _items = _loadItems();
+    }
+  }
+
+  Future<_ExploreData> _loadItems() async {
+    final takesFuture = _repository.fetchExploreFeed();
+    final listsFuture = _loadCommunityLists();
+    final takes = await takesFuture;
+    final lists = await listsFuture;
+    var order = 0;
+    final entries = <_ExploreEntry>[
+      for (final item in takes) _TakeExploreEntry(item, order++),
+      for (final list in lists.items) _MovieListExploreEntry(list, order++),
+    ]..sort(_compareEntries);
+    return _ExploreData(entries: entries, listsFailed: lists.failed);
+  }
+
+  Future<_CommunityListsResult> _loadCommunityLists() async {
+    if (!widget.showCommunityLists) return const _CommunityListsResult();
+    try {
+      return _CommunityListsResult(
+        items: await _movieListsRepository.fetchExplore(),
+      );
+    } catch (_) {
+      return const _CommunityListsResult(failed: true);
+    }
+  }
 
   void _retry() {
     setState(() {
@@ -69,7 +86,7 @@ class _ExploreTabState extends State<ExploreTab> {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    return FutureBuilder<List<FeedItem>>(
+    return FutureBuilder<_ExploreData>(
       future: _items,
       builder: (context, snapshot) {
         if (snapshot.hasError) {
@@ -86,137 +103,63 @@ class _ExploreTabState extends State<ExploreTab> {
             ),
           );
         }
-        final items = snapshot.data;
-        if (items == null) {
+        final data = snapshot.data;
+        if (data == null) {
           return const Center(child: CircularProgressIndicator());
         }
-        final visible = [
-          for (final item in items)
-            if (_filter.matches(item.take.tag)) item,
-        ];
-        return Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            if (items.isNotEmpty)
-              _ExploreFilterChips(
-                selected: _filter,
-                onSelected: (filter) => setState(() => _filter = filter),
-              ),
-            Expanded(
-              child: _ExploreCarousel(
-                items: visible,
-                repository: _repository,
-                onThreadClosed: _retry,
-              ),
-            ),
-          ],
+        return _ExploreFeed(
+          entries: data.entries,
+          listsFailed: data.listsFailed,
+          repository: _repository,
+          movieListsRepository: _movieListsRepository,
+          onReload: _retry,
+          bottomPadding: widget.bottomPadding,
         );
       },
     );
   }
 }
 
-class _ExploreFilterChips extends StatelessWidget {
-  const _ExploreFilterChips({
-    required this.selected,
-    required this.onSelected,
-  });
-
-  final ExploreFilter selected;
-  final ValueChanged<ExploreFilter> onSelected;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = context.l10n;
-    final tokens = context.tokens;
-    final theme = Theme.of(context);
-    return SizedBox(
-      height: tokens.minTouchTarget,
-      child: ListView(
-        scrollDirection: Axis.horizontal,
-        padding: EdgeInsets.symmetric(horizontal: tokens.spaceXs),
-        children: [
-          for (final filter in ExploreFilter.values)
-            Padding(
-              padding: EdgeInsetsDirectional.only(end: tokens.spaceXs),
-              child: ChoiceChip(
-                label: Text(filter.label(l10n)),
-                selected: filter == selected,
-                showCheckmark: false,
-                onSelected: (_) => onSelected(filter),
-                labelStyle: theme.textTheme.labelMedium?.copyWith(
-                  color: filter == selected
-                      ? AppColors.textPrimary
-                      : AppColors.textMuted,
-                  fontWeight: FontWeight.w700,
-                ),
-                backgroundColor: AppColors.surface,
-                selectedColor: AppColors.accent.withValues(alpha: .18),
-                side: BorderSide(
-                  color: filter == selected
-                      ? AppColors.accent
-                      : AppColors.surfaceRaised,
-                ),
-                shape: const StadiumBorder(),
-              ),
-            ),
-        ],
-      ),
-    );
-  }
-}
-
-class _ExploreCarousel extends StatefulWidget {
-  const _ExploreCarousel({
-    required this.items,
+/// Takes and community lists in one chronological feed.
+class _ExploreFeed extends StatefulWidget {
+  const _ExploreFeed({
+    required this.entries,
+    required this.listsFailed,
     required this.repository,
-    required this.onThreadClosed,
+    required this.movieListsRepository,
+    required this.onReload,
+    required this.bottomPadding,
   });
 
-  final List<FeedItem> items;
+  final List<_ExploreEntry> entries;
+  final bool listsFailed;
   final ReviewRepository repository;
-  final VoidCallback onThreadClosed;
+  final MovieListRepository movieListsRepository;
+  final VoidCallback onReload;
+  final double bottomPadding;
 
   @override
-  State<_ExploreCarousel> createState() => _ExploreCarouselState();
+  State<_ExploreFeed> createState() => _ExploreFeedState();
 }
 
-class _ExploreCarouselState extends State<_ExploreCarousel> {
-  static const _sideScale = .82;
-
-  PageController? _controller;
-  int _activeIndex = 0;
+class _ExploreFeedState extends State<_ExploreFeed> {
+  final _scroll = ScrollController();
   int _threadRevision = 0;
 
   @override
-  void didUpdateWidget(_ExploreCarousel oldWidget) {
+  void didUpdateWidget(_ExploreFeed oldWidget) {
     super.didUpdateWidget(oldWidget);
-    final oldIds = oldWidget.items.map((item) => item.take.id).toList();
-    final newIds = widget.items.map((item) => item.take.id).toList();
-    if (!listEquals(oldIds, newIds)) {
-      _activeIndex = 0;
-      if (_controller?.hasClients ?? false) _controller!.jumpToPage(0);
+    final oldKeys = [for (final entry in oldWidget.entries) entry.key];
+    final newKeys = [for (final entry in widget.entries) entry.key];
+    if (!listEquals(oldKeys, newKeys) && _scroll.hasClients) {
+      _scroll.jumpTo(0);
     }
   }
 
   @override
   void dispose() {
-    _controller?.dispose();
+    _scroll.dispose();
     super.dispose();
-  }
-
-  void _select(int index) {
-    final controller = _controller;
-    if (controller == null || !controller.hasClients || index == _activeIndex) {
-      return;
-    }
-    controller.animateToPage(
-      index,
-      duration: MediaQuery.disableAnimationsOf(context)
-          ? Duration.zero
-          : const Duration(milliseconds: 320),
-      curve: Curves.easeOutCubic,
-    );
   }
 
   Future<void> _openThread(FeedItem item) async {
@@ -227,100 +170,177 @@ class _ExploreCarouselState extends State<_ExploreCarousel> {
     );
     if (!mounted) return;
     setState(() => _threadRevision++);
-    widget.onThreadClosed();
+    widget.onReload();
+  }
+
+  Future<void> _openList(MovieList list) async {
+    await Navigator.of(context).push<void>(
+      MaterialPageRoute(
+        builder: (_) => MovieListScreen(
+          list: list,
+          repository: widget.movieListsRepository,
+        ),
+      ),
+    );
+    if (!mounted) return;
+    widget.onReload();
+  }
+
+  Widget _listLoadError(BuildContext context) {
+    final l10n = context.l10n;
+    return Padding(
+      padding: EdgeInsets.all(context.tokens.spaceLg),
+      child: Row(
+        children: [
+          Expanded(
+            child: Text(
+              l10n.listLoadFailed,
+              style: TextStyle(color: LuxeColors.muted),
+            ),
+          ),
+          TextButton(
+            onPressed: widget.onReload,
+            child: Text(l10n.homeSectionErrorRetry),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _entry(BuildContext context, _ExploreEntry entry) => switch (entry) {
+        _TakeExploreEntry(:final item) => ExploreTakeCard(
+            key: ValueKey('explore-card-${item.take.id}'),
+            item: item,
+            repository: widget.repository,
+            threadRevision: _threadRevision,
+            onOpenThread: () => _openThread(item),
+            onRemoved: widget.onReload,
+          ),
+        _MovieListExploreEntry(:final list) => ExploreMovieListCard(
+            list: list,
+            repository: widget.movieListsRepository,
+            onOpenList: () => _openList(list),
+          ),
+      };
+
+  Widget _emptyState(BuildContext context) {
+    final l10n = context.l10n;
+    final tokens = context.tokens;
+    return Center(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(
+            BootstrapIcons.check_all,
+            size: tokens.iconLarge,
+            color: AppColors.textMuted,
+          ),
+          SizedBox(height: tokens.spaceMd),
+          Text(
+            l10n.exploreCaughtUp,
+            textAlign: TextAlign.center,
+            style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                  color: AppColors.textMuted,
+                ),
+          ),
+        ],
+      ),
+    );
   }
 
   @override
   Widget build(BuildContext context) {
-    final l10n = context.l10n;
-    final tokens = context.tokens;
-
-    if (widget.items.isEmpty) {
-      return Center(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(
-              BootstrapIcons.check_all,
-              size: tokens.iconLarge,
-              color: AppColors.textMuted,
-            ),
-            SizedBox(height: tokens.spaceMd),
-            Text(
-              l10n.exploreCaughtUp,
-              textAlign: TextAlign.center,
-              style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                    color: AppColors.textMuted,
-                  ),
-            ),
-          ],
-        ),
-      );
+    if (widget.entries.isEmpty) {
+      return widget.listsFailed
+          ? Center(child: _listLoadError(context))
+          : _emptyState(context);
     }
 
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        final controller = _controller ??= _createController(
-          constraints.maxWidth,
-          MediaQuery.sizeOf(context).width,
-          tokens.spaceMd,
-        );
-        return PageView.builder(
-          controller: controller,
-          itemCount: widget.items.length,
-          // PageView pads both ends so the first and last cards can be centered.
-          padEnds: true,
-          onPageChanged: (index) => setState(() => _activeIndex = index),
-          itemBuilder: (context, index) {
-            final item = widget.items[index];
-            return AnimatedBuilder(
-              animation: controller,
-              child: Padding(
-                padding: EdgeInsets.symmetric(
-                  horizontal: tokens.spaceMd,
-                  vertical: tokens.spaceMd,
-                ),
-                child: ExploreTakeCard(
-                  key: ValueKey('explore-card-${item.take.id}'),
-                  item: item,
-                  repository: widget.repository,
-                  threadRevision: _threadRevision,
-                  isActive: index == _activeIndex,
-                  onSelect: () => _select(index),
-                  onOpenThread: () async {
-                    if (index != _activeIndex) {
-                      _select(index);
-                    } else {
-                      await _openThread(item);
-                    }
-                  },
-                ),
-              ),
-              builder: (context, child) {
-                final page = controller.hasClients
-                    ? controller.page ?? _activeIndex.toDouble()
-                    : _activeIndex.toDouble();
-                final pageDelta = (page - index).clamp(-1.0, 1.0).toDouble();
-                final distance = pageDelta.abs();
-                final scale = 1 - (1 - _sideScale) * distance;
-                return Transform.scale(scale: scale, child: child);
-              },
-            );
-          },
+    return ListView.separated(
+      key: const ValueKey('explore-feed'),
+      controller: _scroll,
+      padding: EdgeInsets.only(bottom: widget.bottomPadding),
+      itemCount: widget.entries.length + (widget.listsFailed ? 1 : 0),
+      separatorBuilder: (_, __) => const _PostGap(),
+      itemBuilder: (context, index) {
+        if (widget.listsFailed && index == 0) {
+          return _listLoadError(context);
+        }
+        return _entry(
+          context,
+          widget.entries[index - (widget.listsFailed ? 1 : 0)],
         );
       },
     );
   }
+}
 
-  PageController _createController(
-    double viewportWidth,
-    double screenWidth,
-    double horizontalInset,
-  ) {
-    final cardWidth = math.min(screenWidth * .72, 300.0);
-    final fraction = ((cardWidth + horizontalInset * 2) / viewportWidth)
-        .clamp(.01, 1.0)
-        .toDouble();
-    return PageController(viewportFraction: fraction);
-  }
+class _ExploreData {
+  const _ExploreData({required this.entries, required this.listsFailed});
+
+  final List<_ExploreEntry> entries;
+  final bool listsFailed;
+}
+
+class _CommunityListsResult {
+  const _CommunityListsResult({
+    this.items = const [],
+    this.failed = false,
+  });
+
+  final List<MovieList> items;
+  final bool failed;
+}
+
+sealed class _ExploreEntry {
+  const _ExploreEntry(this.createdAt, this.order);
+
+  final DateTime? createdAt;
+  final int order;
+  String get key;
+}
+
+class _TakeExploreEntry extends _ExploreEntry {
+  _TakeExploreEntry(this.item, int order) : super(item.take.createdAt, order);
+
+  final FeedItem item;
+
+  @override
+  String get key => 'take-${item.take.id}';
+}
+
+class _MovieListExploreEntry extends _ExploreEntry {
+  _MovieListExploreEntry(this.list, int order) : super(list.createdAt, order);
+
+  final MovieList list;
+
+  @override
+  String get key => 'list-${list.id}';
+}
+
+int _compareEntries(_ExploreEntry a, _ExploreEntry b) {
+  final aDate =
+      a.createdAt ?? DateTime.fromMillisecondsSinceEpoch(0, isUtc: true);
+  final bDate =
+      b.createdAt ?? DateTime.fromMillisecondsSinceEpoch(0, isUtc: true);
+  final byDate = bDate.compareTo(aDate);
+  return byDate != 0 ? byDate : a.order.compareTo(b.order);
+}
+
+/// The space between two posts: a band a shade darker than the page, edged
+/// by hairlines, so every post reads as its own block.
+class _PostGap extends StatelessWidget {
+  const _PostGap();
+
+  @override
+  Widget build(BuildContext context) => Container(
+        key: const ValueKey('explore-post-gap'),
+        height: 12,
+        decoration: BoxDecoration(
+          color: themed(const Color(0xFF08090B), const Color(0xFFDCD4C6)),
+          border: Border.symmetric(
+            horizontal: BorderSide(color: LuxeColors.hair),
+          ),
+        ),
+      );
 }

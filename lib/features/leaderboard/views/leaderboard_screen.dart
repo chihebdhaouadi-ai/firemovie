@@ -357,129 +357,134 @@ class _PodiumColumn extends StatelessWidget {
     final duration =
         reduceMotion ? Duration.zero : const Duration(milliseconds: 900);
 
-    return GestureDetector(
-      onTap: () => onOpen(entry.userId),
-      behavior: HitTestBehavior.opaque,
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.end,
-        children: [
-          Stack(
-            clipBehavior: Clip.none,
-            alignment: Alignment.center,
+    return Semantics(
+        container: true,
+        button: true,
+        child: GestureDetector(
+          onTap: () => onOpen(entry.userId),
+          behavior: HitTestBehavior.opaque,
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.end,
             children: [
-              AvatarFrame(
-                size: slot.avatar,
-                frame: entry.equippedFrame,
-                avatarUrl: entry.avatarUrl,
-                initial: entry.username,
-                backgroundColor: _colorFor(entry.userId),
-                animate: !reduceMotion,
-              ),
-              PositionedDirectional(
-                end: -4,
-                top: -2,
-                child: Container(
-                  width: 24,
-                  height: 24,
-                  alignment: Alignment.center,
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    color: slot.star,
-                    border: Border.all(color: AppColors.background, width: 2),
+              Stack(
+                clipBehavior: Clip.none,
+                alignment: Alignment.center,
+                children: [
+                  AvatarFrame(
+                    size: slot.avatar,
+                    frame: entry.equippedFrame,
+                    avatarUrl: entry.avatarUrl,
+                    initial: entry.username,
+                    backgroundColor: _colorFor(entry.userId),
+                    animate: !reduceMotion,
                   ),
-                  child: const Text(
-                    '★',
-                    style: TextStyle(fontSize: 12, color: Color(0xFF1A1A1A)),
+                  PositionedDirectional(
+                    end: -4,
+                    top: -2,
+                    child: Container(
+                      width: 24,
+                      height: 24,
+                      alignment: Alignment.center,
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        color: slot.star,
+                        border:
+                            Border.all(color: AppColors.background, width: 2),
+                      ),
+                      child: const Text(
+                        '★',
+                        style:
+                            TextStyle(fontSize: 12, color: Color(0xFF1A1A1A)),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+              SizedBox(height: tokens.spaceMd),
+              Text(
+                entry.username,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                textAlign: TextAlign.center,
+                style: theme.textTheme.labelLarge?.copyWith(
+                  color: AppColors.textPrimary,
+                ),
+              ),
+              SizedBox(height: tokens.spaceXs),
+              DecoratedBox(
+                decoration: BoxDecoration(
+                  color: AppColors.surface,
+                  borderRadius: BorderRadius.circular(tokens.radiusLg),
+                ),
+                child: Padding(
+                  padding: EdgeInsets.symmetric(
+                    horizontal: tokens.spaceSm,
+                    vertical: tokens.spaceXs,
+                  ),
+                  child: TweenAnimationBuilder<double>(
+                    tween: Tween(begin: 0, end: entry.reactions.toDouble()),
+                    duration: duration,
+                    curve: Curves.easeOutCubic,
+                    builder: (context, value, _) => Text.rich(
+                      TextSpan(
+                        children: [
+                          TextSpan(
+                            text: formatCount(value.round()),
+                            style: TextStyle(
+                              color: AppColors.textPrimary,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                          TextSpan(
+                            text:
+                                ' ${l10n.leaderboardReactionsWord(entry.reactions)}',
+                          ),
+                        ],
+                      ),
+                      style: theme.textTheme.labelSmall?.copyWith(
+                        color: AppColors.textMuted,
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+              SizedBox(height: tokens.spaceSm),
+              TweenAnimationBuilder<double>(
+                tween: Tween(begin: 0, end: slot.step),
+                duration: duration,
+                curve: Curves.easeOutBack,
+                builder: (context, height, _) => Container(
+                  width: double.infinity,
+                  height: height,
+                  margin: EdgeInsets.symmetric(horizontal: tokens.spaceXs),
+                  alignment: Alignment.topCenter,
+                  padding: EdgeInsets.only(top: tokens.spaceXs),
+                  decoration: BoxDecoration(
+                    gradient: const LinearGradient(
+                      begin: Alignment.topCenter,
+                      end: Alignment.bottomCenter,
+                      colors: [Color(0xFF1F2430), Color(0xFF16181D)],
+                    ),
+                    border: Border(
+                      top: BorderSide(color: AppColors.accent, width: 8),
+                    ),
+                    borderRadius: const BorderRadius.vertical(
+                      top: Radius.circular(10),
+                    ),
+                  ),
+                  child: Text(
+                    '${slot.rank}',
+                    style: theme.textTheme.displaySmall?.copyWith(
+                      color: AppColors.accent.withValues(alpha: 0.25),
+                      fontWeight: FontWeight.w600,
+                      height: 1,
+                    ),
                   ),
                 ),
               ),
             ],
           ),
-          SizedBox(height: tokens.spaceMd),
-          Text(
-            entry.username,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            textAlign: TextAlign.center,
-            style: theme.textTheme.labelLarge?.copyWith(
-              color: AppColors.textPrimary,
-            ),
-          ),
-          SizedBox(height: tokens.spaceXs),
-          DecoratedBox(
-            decoration: BoxDecoration(
-              color: AppColors.surface,
-              borderRadius: BorderRadius.circular(tokens.radiusLg),
-            ),
-            child: Padding(
-              padding: EdgeInsets.symmetric(
-                horizontal: tokens.spaceSm,
-                vertical: tokens.spaceXs,
-              ),
-              child: TweenAnimationBuilder<double>(
-                tween: Tween(begin: 0, end: entry.reactions.toDouble()),
-                duration: duration,
-                curve: Curves.easeOutCubic,
-                builder: (context, value, _) => Text.rich(
-                  TextSpan(
-                    children: [
-                      TextSpan(
-                        text: formatCount(value.round()),
-                        style: TextStyle(
-                          color: AppColors.textPrimary,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                      TextSpan(
-                        text:
-                            ' ${l10n.leaderboardReactionsWord(entry.reactions)}',
-                      ),
-                    ],
-                  ),
-                  style: theme.textTheme.labelSmall?.copyWith(
-                    color: AppColors.textMuted,
-                  ),
-                ),
-              ),
-            ),
-          ),
-          SizedBox(height: tokens.spaceSm),
-          TweenAnimationBuilder<double>(
-            tween: Tween(begin: 0, end: slot.step),
-            duration: duration,
-            curve: Curves.easeOutBack,
-            builder: (context, height, _) => Container(
-              width: double.infinity,
-              height: height,
-              margin: EdgeInsets.symmetric(horizontal: tokens.spaceXs),
-              alignment: Alignment.topCenter,
-              padding: EdgeInsets.only(top: tokens.spaceXs),
-              decoration: BoxDecoration(
-                gradient: const LinearGradient(
-                  begin: Alignment.topCenter,
-                  end: Alignment.bottomCenter,
-                  colors: [Color(0xFF1F2430), Color(0xFF16181D)],
-                ),
-                border: Border(
-                  top: BorderSide(color: AppColors.accent, width: 8),
-                ),
-                borderRadius: const BorderRadius.vertical(
-                  top: Radius.circular(10),
-                ),
-              ),
-              child: Text(
-                '${slot.rank}',
-                style: theme.textTheme.displaySmall?.copyWith(
-                  color: AppColors.accent.withValues(alpha: 0.25),
-                  fontWeight: FontWeight.w600,
-                  height: 1,
-                ),
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
+        ));
   }
 }
 

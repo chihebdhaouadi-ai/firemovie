@@ -8,6 +8,7 @@ import 'package:film_wise_mobile/features/find/data/movie.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 /// Lets the fire-and-forget store clear in [AuthCubit] finish.
 Future<void> _settle() => Future<void>.delayed(Duration.zero);
@@ -27,6 +28,20 @@ void main() {
   tearDown(Session.clear);
 
   group('restore', () {
+    test('a shared-preferences session restores into a new cubit', () async {
+      SharedPreferences.setMockInitialValues({});
+      final first = AuthCubit(store: SharedPrefsAuthTokenStore());
+      await first.signIn('saved-token');
+      await first.close();
+
+      final restored = AuthCubit(store: SharedPrefsAuthTokenStore());
+      addTearDown(restored.close);
+      await restored.restore();
+
+      expect(restored.state, const AuthAuthenticated('saved-token'));
+      expect(Session.token, 'saved-token');
+    });
+
     blocTest<AuthCubit, AuthState>(
       'with no stored token becomes guest and leaves Session empty',
       build: () => AuthCubit(store: store),

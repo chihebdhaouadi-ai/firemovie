@@ -434,10 +434,13 @@ void main() {
       await tester.pumpAndSettle();
 
       await tester.tap(find.byTooltip(_en.homeRemoveFilm('Dune')));
-      await tester.pumpAndSettle();
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 300));
 
       expect(_filmLabel(_dune, _en.homeTop5Title), findsNothing);
-      expect(find.text(_en.homeRemovedSnackbar('Dune')), findsOneWidget);
+      expect(find.text(_en.collectionToastRemovedLabel), findsOneWidget);
+      expect(find.text('Dune'), findsOneWidget);
+      expect(find.text(_en.homeTop5Title), findsOneWidget);
 
       await tester.tap(find.text(_en.homeUndo));
       await tester.pumpAndSettle();

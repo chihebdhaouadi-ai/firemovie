@@ -27,7 +27,8 @@ class ShelfPosterCard extends StatelessWidget {
 
   /// Height of a shelf row: poster and two lines of title, with just
   /// enough room left for the poster's lip and shadow.
-  static const rowHeight = 106.0;
+  // 11 pt titles: the smallest readable size under a 54 pt poster.
+  static const rowHeight = 116.0;
 
   // 40% smaller than the original 90 px covers.
   static const _posterWidth = 54.0;
@@ -122,7 +123,8 @@ class ShelfPosterCard extends StatelessWidget {
               overflow: TextOverflow.ellipsis,
               style: TextStyle(
                 fontFamily: AppFonts.brand,
-                fontSize: 8,
+                fontSize: 11,
+                height: 1.15,
                 fontWeight: FontWeight.w400,
                 color: themed(const Color.fromARGB(191, 255, 255, 255),
                     const Color(0xFF36322B)),

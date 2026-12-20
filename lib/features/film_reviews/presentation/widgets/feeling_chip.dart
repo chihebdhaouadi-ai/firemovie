@@ -89,34 +89,46 @@ class FeelingChip extends StatelessWidget {
                   horizontal: tag ? 10 : (fill ? 10 : 16),
                   vertical: tag ? 5 : 10,
                 ),
-                child: Row(
-                  mainAxisSize: fill ? MainAxisSize.max : MainAxisSize.min,
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    FeelingIcon(
-                      feeling: feeling,
-                      size: tag ? 13 : (compact ? 18 : 22),
-                      animate: selected && animate,
-                      color: selected ? foreground : null,
+                child: Builder(builder: (context) {
+                  // Three chips share a row: the icon goes above the label so
+                  // the words get the whole width instead of being cut off.
+                  final stacked = compact && fill && !tag;
+                  final icon = FeelingIcon(
+                    feeling: feeling,
+                    size: tag ? 13 : (compact ? 18 : 22),
+                    animate: selected && animate,
+                    color: selected ? foreground : null,
+                  );
+                  final text = Text(
+                    label,
+                    textAlign: fill ? TextAlign.center : TextAlign.start,
+                    maxLines: fill ? 2 : null,
+                    overflow: fill ? TextOverflow.ellipsis : null,
+                    style: TextStyle(
+                      color: foreground,
+                      // Text stops at 11.5 so the label stays readable.
+                      fontSize: tag ? 11.5 : (compact ? 13 : 15),
+                      height: 1.2,
+                      fontWeight: selected ? FontWeight.w600 : FontWeight.w400,
                     ),
-                    SizedBox(width: tag ? 4 : (compact ? 6 : 8)),
-                    Flexible(
-                      child: Text(
-                        label,
-                        textAlign: fill ? TextAlign.center : TextAlign.start,
-                        maxLines: fill ? 2 : null,
-                        style: TextStyle(
-                          color: foreground,
-                          // Text stops at 11.5 so the label stays readable.
-                          fontSize: tag ? 11.5 : (compact ? 13 : 15),
-                          height: 1.2,
-                          fontWeight:
-                              selected ? FontWeight.w600 : FontWeight.w400,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
+                  );
+                  if (stacked) {
+                    return Column(
+                      mainAxisSize: MainAxisSize.min,
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [icon, const SizedBox(height: 4), text],
+                    );
+                  }
+                  return Row(
+                    mainAxisSize: fill ? MainAxisSize.max : MainAxisSize.min,
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      icon,
+                      SizedBox(width: tag ? 4 : (compact ? 6 : 8)),
+                      Flexible(child: text),
+                    ],
+                  );
+                }),
               ),
             ),
           ),

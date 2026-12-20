@@ -380,6 +380,8 @@ class _PickedPoster extends StatelessWidget {
           child: Semantics(
             button: true,
             label: context.l10n.listRemoveFilm(film.title),
+            // The tap area is excluded below; keep its action for screen readers.
+            onTap: onRemove,
             excludeSemantics: true,
             child: GestureDetector(
               key: Key('list-picked-remove-${film.filmId}'),
@@ -389,7 +391,8 @@ class _PickedPoster extends StatelessWidget {
                 height: 22,
                 decoration: BoxDecoration(
                     color: LuxeColors.text, shape: BoxShape.circle),
-                child: Icon(BootstrapIcons.x, size: 14, color: LuxeColors.bg),
+                child:
+                    Icon(BootstrapIcons.x_lg, size: 12, color: LuxeColors.bg),
               ),
             ),
           ),

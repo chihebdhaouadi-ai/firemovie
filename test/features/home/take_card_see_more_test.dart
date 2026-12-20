@@ -7,7 +7,7 @@ import 'package:film_wise_mobile/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-Take _take(int id, String body) => Take(
+Take _take(int id, String body, {int comments = 0}) => Take(
       id: id,
       authorId: 7,
       authorName: 'maya',
@@ -16,7 +16,7 @@ Take _take(int id, String body) => Take(
       body: body,
       votes: const {},
       myVotes: const {},
-      commentCount: 0,
+      commentCount: comments,
       isMostHelpful: false,
       tag: TakeTag.review,
     );
@@ -52,5 +52,20 @@ void main() {
     await tester.pump();
 
     expect(find.byKey(const Key('take-see-more-2')), findsNothing);
+  });
+
+  testWidgets(
+      'the card shows the comment count beside the heart, which opens it',
+      (tester) async {
+    var opened = 0;
+    await _pump(tester, _take(3, 'So good', comments: 12), () => opened++);
+    await tester.pump();
+
+    final comments = find.byKey(const Key('take-comments-3'));
+    expect(comments, findsOneWidget);
+    expect(find.descendant(of: comments, matching: find.text('12')),
+        findsOneWidget);
+    await tester.tap(comments);
+    expect(opened, 1);
   });
 }

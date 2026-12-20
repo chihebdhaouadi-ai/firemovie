@@ -419,6 +419,8 @@ class _TabButton extends StatelessWidget {
       button: true,
       label:
           count > 0 ? '$label, ${l10n.notificationsUnreadCount(count)}' : label,
+      // The tap area is excluded below; keep its action for screen readers.
+      onTap: onTap,
       excludeSemantics: true,
       child: InkWell(
         onTap: onTap,

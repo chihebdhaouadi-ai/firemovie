@@ -23,7 +23,7 @@ class RecentSearches extends StatelessWidget {
     final l10n = context.l10n;
 
     if (terms.isEmpty) {
-      return _EmptyRow(title: l10n.findRecentEmpty);
+      return const SizedBox.shrink();
     }
 
     return Column(
@@ -73,33 +73,6 @@ class RecentSearches extends StatelessWidget {
           ),
         ),
       ],
-    );
-  }
-}
-
-class _EmptyRow extends StatelessWidget {
-  const _EmptyRow({required this.title});
-
-  final String title;
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: EdgeInsetsDirectional.symmetric(
-        vertical: context.tokens.spaceLg,
-      ),
-      child: Row(
-        children: [
-          Icon(BootstrapIcons.search, color: AppColors.textMuted),
-          SizedBox(width: context.tokens.spaceSm),
-          Text(
-            title,
-            style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                  color: AppColors.textMuted,
-                ),
-          ),
-        ],
-      ),
     );
   }
 }

@@ -1,81 +1,101 @@
+import 'dart:math' as math;
 import 'dart:ui' show ImageFilter;
 
+import 'package:bootstrap_icons/bootstrap_icons.dart';
 import 'package:flutter/material.dart';
 
 import '../../../../core/l10n_context.dart';
-import '../../../../core/theme/app_palette.dart';
+import '../../../../core/motion.dart';
+import '../../../../core/theme/app_theme.dart';
+import '../../../../core/widgets/luxe_palette.dart';
 import '../../../film_reviews/data/review_repository.dart';
+import '../../../film_reviews/data/take_actions_repository.dart';
 import '../../../film_reviews/domain/take.dart';
 import '../../../film_reviews/domain/take_tag.dart';
 import '../../../film_reviews/domain/topic_vote.dart';
-import '../../../film_reviews/presentation/widgets/take_heart.dart';
+import '../../../film_reviews/domain/take_skin.dart';
 import '../../../film_reviews/presentation/reaction_labels.dart';
+import '../../../film_reviews/presentation/widgets/take_actions.dart';
+import '../../../film_reviews/presentation/widgets/take_skin_background.dart';
+import '../../../profile/views/profile_screen.dart';
+import '../../../social/data/social_repository.dart';
 import '../../data/home_models.dart';
+import 'explore_action_row.dart';
 import 'film_tile.dart';
 import 'take_summary_card.dart';
 
-const _cardRadius = 22.0;
-Color get _cardSurface =>
-    themed(const Color(0xFF1B1D23), const Color(0xFFE9E4DA));
-Color get _cardLine => themed(const Color(0xFF2A2D36), const Color(0xFFD6CFC2));
-Color get _fieldSurface =>
-    themed(const Color(0xFF14151A), const Color(0xFFF2EEE6));
-Color get _text => themed(const Color(0xFFE8E9EE), const Color(0xFF1A1814));
-Color get _mute => themed(const Color(0xFF8D919D), const Color(0xFF615B50));
-Color get _blue => themed(const Color(0xFF4A86D8), const Color(0xFF1C5FB0));
-Color get _gold => themed(const Color(0xFFE0B15E), const Color(0xFF7A5600));
+/// Side gutter of every post.
+const double _gutter = 16;
+
+/// Author avatar size; the thread rail runs down from its centre.
+const double _avatarSize = 40;
+
+/// Space between the avatar column and the text column.
+const double _columnGap = 12;
+
+/// Space above the author row.
+const double _topPad = 16;
+
+/// Where the text column starts, measured from the post's edge.
+const double _contentStart = _gutter + _avatarSize + _columnGap;
+
+/// Poster frame of a take: wider than tall, like a feed photo.
+const double _posterAspect = 16 / 10;
+
+/// Tallest a poster gets. On a phone the 16:10 frame stays under it; on a
+/// wide column the poster becomes a banner instead of filling the screen.
+const double _posterMaxHeight = 300;
+
+/// Agree / disagree colours of the hot-take bar. The palette has no role for
+/// them, so they stay one-off themed values.
 Color get _agreeGreen =>
     themed(const Color(0xFF4AA66D), const Color(0xFF276B40));
 Color get _disagreeRed =>
     themed(const Color(0xFFC75050), const Color(0xFFA83A3A));
-Color get _voteFill => themed(const Color(0xFF1F3250), const Color(0xFFD5DFEC));
-Color get _stripConversation =>
-    themed(const Color(0xFF1F3A5C), const Color(0xFFD6E1EE));
-Color get _stripHotTake =>
-    themed(const Color(0xFF5C2A2A), const Color(0xFFEED6D2));
-Color get _stripQuestion =>
-    themed(const Color(0xFF2D5A45), const Color(0xFFD3E6DA));
-Color get _stripPoll =>
-    themed(const Color(0xFF4A4020), const Color(0xFFECE2C4));
-Color get _stripScene =>
-    themed(const Color(0xFF5A3A24), const Color(0xFFEEDCCB));
-const _answerChips = [
-  Color(0xFF8A5A8C),
-  Color(0xFF2C6F8F),
-  Color(0xFFB5762F),
-  Color(0xFF4A8A5C),
-];
 
-TextStyle get _stripStyle => TextStyle(
-      color: _text,
-      fontSize: 11,
-      fontWeight: FontWeight.w700,
-      letterSpacing: .9,
-    );
+TextStyle get _mutedSmall => TextStyle(color: LuxeColors.muted, fontSize: 13);
 
-TextStyle get _muteSmall => TextStyle(color: _mute, fontSize: 12);
-
-/// A card for the explore carousel. Each tag gets the layout from the
-/// explore prototype, backed by the real take and its replies.
+/// One post in the Explore feed, laid out as a thread: the author's avatar
+/// on the left, the text, pills and media in the column beside it, then the
+/// [ExploreActionRow] and the reply previews, joined to the avatar by a
+/// rail. Takes and scenes show the poster as a rounded photo; questions,
+/// conversations and hot takes show their film as a pill; polls show their
+/// option bars. Posts are flat and split by hairlines drawn by the list.
 class ExploreTakeCard extends StatefulWidget {
   const ExploreTakeCard({
     super.key,
     required this.item,
     required this.repository,
-    this.threadRevision = 0,
-    required this.onSelect,
     required this.onOpenThread,
-    this.isActive = true,
+    this.threadRevision = 0,
+    this.showReplyPreview = true,
+    this.overlayForegroundColor,
+    this.actions,
+    this.social,
+    this.onRemoved,
   });
 
   final FeedItem item;
+
+  /// Called when the viewer deleted this post from its ⋮ menu.
+  final VoidCallback? onRemoved;
   final ReviewRepository repository;
-  final int threadRevision;
-  final VoidCallback onSelect;
+
+  /// Opens the replies sheet.
   final VoidCallback onOpenThread;
 
-  /// False for cards beside the centred one; their taps only move the carousel.
-  final bool isActive;
+  /// Bumped after the replies sheet closes so the preview reloads.
+  final int threadRevision;
+  final bool showReplyPreview;
+
+  /// Foreground color for metadata and actions painted over a dark overlay.
+  final Color? overlayForegroundColor;
+
+  /// Where shares go; the real API when left out.
+  final TakeActionsRepository? actions;
+
+  /// Where the friends list for sharing comes from.
+  final SocialRepository? social;
 
   @override
   State<ExploreTakeCard> createState() => _ExploreTakeCardState();
@@ -85,10 +105,10 @@ class _ExploreTakeCardState extends State<ExploreTakeCard> {
   late Future<List<TakeComment>> _comments =
       widget.repository.fetchComments(widget.item.take.id);
 
-  /// The take as shown. Poll votes change it here before the server answers.
+  /// The take as shown. Hearts, saves and poll votes change it here.
   late Take _take = widget.item.take;
 
-  /// Spoiler cards hide their body until the reader taps. Not persisted.
+  /// Spoiler posts hide their text until the reader taps. Not persisted.
   bool _spoilerRevealed = false;
 
   @override
@@ -103,13 +123,7 @@ class _ExploreTakeCardState extends State<ExploreTakeCard> {
     }
   }
 
-  void _revealSpoiler() {
-    if (widget.isActive) {
-      setState(() => _spoilerRevealed = true);
-    } else {
-      widget.onSelect();
-    }
-  }
+  void _revealSpoiler() => setState(() => _spoilerRevealed = true);
 
   /// Moves the viewer's poll choice to [optionId]. The bars move at once and
   /// go back if the server rejects the vote. Choosing again does nothing.
@@ -147,15 +161,6 @@ class _ExploreTakeCardState extends State<ExploreTakeCard> {
     return best;
   }
 
-  String? _lastReplyTime(BuildContext context, List<TakeComment> comments) {
-    DateTime? latest;
-    for (final comment in comments) {
-      final at = comment.createdAt;
-      if (at != null && (latest == null || at.isAfter(latest))) latest = at;
-    }
-    return latest == null ? null : relativeTakeTime(context, latest);
-  }
-
   @override
   Widget build(BuildContext context) {
     return FutureBuilder<List<TakeComment>>(
@@ -165,190 +170,385 @@ class _ExploreTakeCardState extends State<ExploreTakeCard> {
         final take = _take;
         final replyCount =
             snapshot.hasData ? comments.length : take.commentCount;
-        return Align(
-          alignment: Alignment.center,
-          child: _buildCard(context, take, comments, replyCount),
+        final topLevel = [
+          for (final comment in comments)
+            if (comment.parentId == null) comment,
+        ];
+        final post = _PostData(
+          take: take,
+          film: widget.item.film,
+          topLevel: topLevel,
+          replyCount: replyCount,
         );
+        return switch (take.tag) {
+          TakeTag.review || TakeTag.scene => _posterPost(context, post),
+          TakeTag.question => _questionPost(context, post),
+          TakeTag.poll => _pollPost(context, post),
+          TakeTag.discussion => _conversationPost(context, post),
+          TakeTag.hotTake => _hotTakePost(context, post),
+        };
       },
     );
   }
 
-  Widget _buildCard(
+  /// The thread frame every post type shares: the author's avatar on the
+  /// left, everything else in the column beside it, the action row under
+  /// that and the reply previews last. When there are replies to preview, a
+  /// line runs down from the avatar to them.
+  Widget _thread(
     BuildContext context,
-    Take take,
-    List<TakeComment> comments,
-    int replyCount,
-  ) {
-    final topLevel = [
-      for (final comment in comments)
-        if (comment.parentId == null) comment,
-    ];
-    final first = topLevel.isEmpty ? null : topLevel.first;
-    final replies = first == null
-        ? const <TakeComment>[]
-        : [
-            for (final comment in comments)
-              if (comment.parentId == first.id) comment,
-          ].take(2).toList();
-
-    return switch (take.tag) {
-      TakeTag.review => _reviewCard(context, take, first, replyCount),
-      TakeTag.discussion => _conversationCard(
-          context,
-          take,
-          comments,
-          first,
-          replies,
-          replyCount,
+    _PostData post, {
+    required String kind,
+    required List<Widget> content,
+    List<Widget> replies = const [],
+    bool hasReply = false,
+  }) {
+    final take = post.take;
+    final createdAt = take.createdAt;
+    return _Post(
+      takeId: take.id,
+      children: [
+        Stack(
+          children: [
+            if (widget.showReplyPreview && hasReply)
+              PositionedDirectional(
+                start: _gutter + _avatarSize / 2 - 1,
+                top: _topPad + _avatarSize + 6,
+                bottom: 0,
+                child: Container(
+                  key: const ValueKey('explore-reply-rail'),
+                  width: 2,
+                  decoration: BoxDecoration(
+                    color: LuxeColors.hair,
+                    borderRadius: BorderRadius.circular(1),
+                  ),
+                ),
+              ),
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Padding(
+                  padding: const EdgeInsetsDirectional.fromSTEB(
+                      _gutter, _topPad, _gutter, 0),
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      _ProfileLink(
+                        key: Key('explore-author-avatar-${take.id}'),
+                        name: take.authorName,
+                        userId: take.authorId,
+                        mine: take.isMine,
+                        child: TakeAvatar(
+                          name: take.authorName,
+                          url: take.authorAvatarUrl,
+                          frame: take.authorFrame,
+                          size: _avatarSize,
+                        ),
+                      ),
+                      const SizedBox(width: _columnGap),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            _ThreadHeader(
+                              name: take.authorName,
+                              userId: take.authorId,
+                              mine: take.isMine,
+                              kind: kind,
+                              foregroundColor: widget.overlayForegroundColor,
+                              time: createdAt == null
+                                  ? null
+                                  : relativeTakeTime(context, createdAt),
+                              menu: SizedBox(
+                                width: 32,
+                                height: 32,
+                                child: TakeTopActions(
+                                  key: ValueKey('explore-menu-${take.id}'),
+                                  take: take,
+                                  vertical: true,
+                                  iconColor: widget.overlayForegroundColor,
+                                  actions: widget.actions,
+                                  social: widget.social,
+                                  reviews: widget.repository,
+                                  onSaved: (updated) =>
+                                      setState(() => _take = updated),
+                                  onEdited: (updated) =>
+                                      setState(() => _take = updated),
+                                  onDeleted: () => widget.onRemoved?.call(),
+                                ),
+                              ),
+                            ),
+                            ...content,
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 4),
+                Padding(
+                  padding: const EdgeInsetsDirectional.fromSTEB(
+                      _contentStart - 6, 0, _gutter - 6, 0),
+                  child: ExploreActionRow(
+                    take: take,
+                    commentCount: post.replyCount,
+                    reviews: widget.repository,
+                    actions: widget.actions,
+                    social: widget.social,
+                    foregroundColor: widget.overlayForegroundColor,
+                    onComment: widget.onOpenThread,
+                    onChanged: (updated) => setState(() => _take = updated),
+                  ),
+                ),
+              ],
+            ),
+          ],
         ),
-      TakeTag.hotTake => _hotTakeCard(context, take, comments, replyCount),
-      TakeTag.question =>
-        _questionCard(context, take, topLevel, first, replyCount),
-      TakeTag.poll => _pollCard(context, take, first, replyCount),
-      TakeTag.scene => _sceneCard(context, take, first, replyCount),
-    };
+        if (widget.showReplyPreview)
+          Padding(
+            padding:
+                const EdgeInsetsDirectional.fromSTEB(_gutter, 0, _gutter, 14),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              mainAxisSize: MainAxisSize.min,
+              children: replies,
+            ),
+          ),
+      ],
+    );
   }
 
-  Widget _reviewCard(
-    BuildContext context,
-    Take take,
-    TakeComment? first,
-    int replyCount,
-  ) {
-    final l10n = context.l10n;
-    final theme = Theme.of(context);
-    return _CardShell(
-      spoiler: take.spoiler && !_spoilerRevealed,
-      onReveal: _revealSpoiler,
-      onTap: widget.onSelect,
-      header: _PosterHeader(
-        film: widget.item.film,
-        title: widget.item.film.displayTitle,
-      ),
-      body: [
-        _WhoRow(
-          name: take.authorName,
-          avatarUrl: take.authorAvatarUrl,
-          sub: take.createdAt == null
-              ? ''
-              : relativeTakeTime(context, take.createdAt!),
-          trailing: _Pill(label: takeBadgeLabel(l10n, take)),
-        ),
-        const SizedBox(height: 12),
-        Container(
-          padding: const EdgeInsetsDirectional.only(start: 10),
-          decoration: BoxDecoration(
-            border:
-                BorderDirectional(start: BorderSide(color: _blue, width: 3)),
+  Widget _spoiler(Widget child) => _SpoilerVeil(
+        hidden: _take.spoiler && !_spoilerRevealed,
+        onReveal: _revealSpoiler,
+        child: child,
+      );
+
+  /// The post's headline (topics only, when it has one) and its own text,
+  /// folded to a few lines with "See more", drawn on the skin its author
+  /// picked.
+  Widget _body(Take take, {bool topic = false}) {
+    final title = take.title.trim();
+    final body = take.body.trim();
+    final text = Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        if (title.isNotEmpty)
+          Padding(
+            padding: EdgeInsets.only(bottom: body.isEmpty ? 0 : 6),
+            child: Text(
+              title,
+              key: ValueKey('explore-title-${take.id}'),
+              style: TextStyle(
+                color: LuxeColors.text,
+                fontSize: 18,
+                fontWeight: FontWeight.w700,
+                height: 1.3,
+              ),
+            ),
           ),
-          child: Text(
-            take.body,
-            maxLines: 5,
-            overflow: TextOverflow.ellipsis,
-            style: theme.textTheme.bodyMedium?.copyWith(
-              color: _text,
-              fontSize: 15,
+        if (body.isNotEmpty)
+          _ExpandableText(
+            key: ValueKey('explore-body-${take.id}'),
+            text: body,
+            maxLines: topic ? 4 : 5,
+            style: TextStyle(
+              color: LuxeColors.text,
+              fontSize: 16,
+              fontWeight:
+                  topic && title.isEmpty ? FontWeight.w500 : FontWeight.w400,
               height: 1.4,
             ),
           ),
-        ),
-        const SizedBox(height: 12),
-        // The one reaction on takes: a heart.
-        Align(
-          alignment: AlignmentDirectional.centerStart,
-          child: TakeHeart(
-            take: take,
-            reviews: widget.repository,
-            onChanged: (updated) => setState(() => _take = updated),
-          ),
-        ),
-        const SizedBox(height: 10),
-        _PeekBox(
-          first: first,
-          replyCount: replyCount,
-          onTap: widget.onOpenThread,
-        ),
       ],
     );
+    final skinned = take.skin == TakeSkin.normal
+        ? text
+        : Padding(
+            padding: const EdgeInsets.only(top: 6, bottom: 2),
+            child: TakeSkinBackground(
+              key: ValueKey('explore-skin-${take.id}'),
+              skin: take.skin,
+              padding: const EdgeInsets.fromLTRB(14, 12, 14, 14),
+              borderRadius: const BorderRadius.all(Radius.circular(16)),
+              child: SizedBox(width: double.infinity, child: text),
+            ),
+          );
+    return _spoiler(skinned);
   }
 
-  Widget _conversationCard(
-    BuildContext context,
-    Take take,
-    List<TakeComment> comments,
-    TakeComment? first,
-    List<TakeComment> replies,
-    int replyCount,
-  ) {
-    final l10n = context.l10n;
-    final people = {
-      take.authorName,
-      for (final comment in comments) comment.authorName,
-    }.length;
-    final last = _lastReplyTime(context, comments);
-    final sub = last == null
-        ? l10n.explorePeopleTalking(people)
-        : '${l10n.explorePeopleTalking(people)} · ${l10n.exploreLastReply(last)}';
-    return _CardShell(
-      spoiler: take.spoiler && !_spoilerRevealed,
-      onReveal: _revealSpoiler,
-      onTap: widget.onSelect,
-      header: _StripHeader(
-        label: l10n.exploreStripConversation,
-        trailing: l10n.exploreRepliesShort(replyCount),
-        color: _stripConversation,
+  /// The film as a soft pill under a text-led post.
+  List<Widget> _filmPill(Film film) => film.displayTitle.trim().isEmpty
+      // Polls and questions can be about no film in particular.
+      ? const []
+      : [
+          const SizedBox(height: 12),
+          _FilmPill(film: film),
+        ];
+
+  /// The first reply beside the rail, or an invitation to reply.
+  List<Widget> _replies(_PostData post) {
+    final preview = post.preview;
+    if (preview == null) {
+      return [
+        _ReplyInvite(
+          text:
+              '${context.l10n.exploreNoRepliesYet} · ${context.l10n.exploreBeFirstRespond}',
+          onTap: widget.onOpenThread,
+        ),
+      ];
+    }
+    return [
+      _ThreadReply(comment: preview, onTap: widget.onOpenThread),
+      _ReplyInvite(
+        text: context.l10n.exploreViewReplies(post.replyCount),
+        onTap: widget.onOpenThread,
+        strong: true,
       ),
-      body: [
-        _MovieHead(film: widget.item.film, sub: sub),
-        _TopicText(text: take.body),
-        if (first != null) _ThreadView(comment: first, replies: replies),
-        _PeekBox(
-          first: first,
-          replyCount: replyCount,
-          onTap: widget.onOpenThread,
+    ];
+  }
+
+  /// Takes and scenes: the text first, then the poster as a rounded photo
+  /// with the film's title and a badge.
+  Widget _posterPost(BuildContext context, _PostData post) {
+    final l10n = context.l10n;
+    final take = post.take;
+    final isScene = take.tag == TakeTag.scene;
+    final reaction = take.reaction;
+    // Text only: the reaction emoji has no glyph in the bundled fonts.
+    final badge = isScene
+        ? l10n.topicTagScene
+        : reaction == null
+            ? topicTagLabel(l10n, take.tag)
+            : reactionLabel(l10n, reaction);
+    return _thread(
+      context,
+      post,
+      kind: isScene ? l10n.topicTagScene : l10n.topicTagReview,
+      hasReply: post.preview != null,
+      content: [
+        if (take.body.trim().isNotEmpty || take.title.trim().isNotEmpty)
+          _body(take),
+        if (isScene && (take.scene.isNotEmpty || take.timecode.isNotEmpty))
+          Padding(
+            padding: const EdgeInsets.only(top: 12),
+            child: Wrap(
+              spacing: 6,
+              runSpacing: 6,
+              children: [
+                if (take.scene.isNotEmpty)
+                  _InfoPill(icon: BootstrapIcons.film, text: take.scene),
+                if (take.timecode.isNotEmpty)
+                  _InfoPill(icon: BootstrapIcons.clock, text: take.timecode),
+              ],
+            ),
+          ),
+        const SizedBox(height: 12),
+        _MediaPoster(film: post.film, badge: badge),
+      ],
+      replies: _replies(post),
+    );
+  }
+
+  /// Questions: the question, the film, then the first reply.
+  Widget _questionPost(BuildContext context, _PostData post) => _thread(
+        context,
+        post,
+        kind: context.l10n.topicTagQuestion,
+        hasReply: post.preview != null,
+        content: [
+          _body(post.take, topic: true),
+          ..._filmPill(post.film),
+        ],
+        replies: _replies(post),
+      );
+
+  /// Polls: option bars filled by vote share, the viewer's vote outlined.
+  Widget _pollPost(BuildContext context, _PostData post) {
+    final l10n = context.l10n;
+    final take = post.take;
+    final total = take.totalPollVotes;
+    final voted = take.myPollOptionId != null;
+    return _thread(
+      context,
+      post,
+      kind: l10n.topicTagPoll,
+      content: [
+        _body(take, topic: true),
+        ..._filmPill(post.film),
+        const SizedBox(height: 6),
+        for (final option in take.pollOptions)
+          Padding(
+            padding: const EdgeInsets.only(top: 8),
+            child: _PollOption(
+              key: ValueKey('explore-poll-option-${option.id}'),
+              label: option.label,
+              share: total == 0 ? 0 : option.votes / total,
+              showShare: voted,
+              selected: take.myPollOptionId == option.id,
+              onTap: () => _votePoll(option.id),
+            ),
+          ),
+        const SizedBox(height: 10),
+        Text(
+          '${l10n.pollVoteCount(total)} · '
+          '${voted ? l10n.exploreThanksVoting : l10n.pollVoteHint}',
+          style: _mutedSmall,
         ),
       ],
     );
   }
 
-  Widget _hotTakeCard(
-    BuildContext context,
-    Take take,
-    List<TakeComment> comments,
-    int replyCount,
-  ) {
+  /// Conversations: the opening line, the film, then the first reply.
+  Widget _conversationPost(BuildContext context, _PostData post) => _thread(
+        context,
+        post,
+        kind: context.l10n.topicTagDiscussion,
+        hasReply: post.preview != null,
+        content: [
+          _body(post.take, topic: true),
+          ..._filmPill(post.film),
+        ],
+        replies: _replies(post),
+      );
+
+  /// Hot takes: the claim, the agree / disagree split from topic votes, and
+  /// the best reply on each side.
+  Widget _hotTakePost(BuildContext context, _PostData post) {
     final l10n = context.l10n;
+    final take = post.take;
     final likes = take.topicVotesOf(TopicVote.like);
     final dislikes = take.topicVotesOf(TopicVote.dislike);
     final total = likes + dislikes;
     final fresh = total == 0;
     final agree = fresh ? 50 : (likes * 100 / total).round();
-    final topLevel = [
-      for (final comment in comments)
-        if (comment.parentId == null) comment,
-    ];
-    final bestLiked = _mostVoted(topLevel, TopicVote.like);
-    final bestDisliked = _mostVoted(topLevel, TopicVote.dislike);
-    return _CardShell(
-      spoiler: take.spoiler && !_spoilerRevealed,
-      onReveal: _revealSpoiler,
-      onTap: widget.onSelect,
-      header: _StripHeader(
-        label: l10n.topicTagHotTake,
-        trailing: l10n.exploreRepliesShort(replyCount),
-        color: _stripHotTake,
-      ),
-      body: [
-        _TopicText(text: take.body),
+    final bestLiked = _mostVoted(post.topLevel, TopicVote.like);
+    final bestDisliked = _mostVoted(post.topLevel, TopicVote.dislike);
+    Widget side(TakeComment? best, String label) => best == null
+        ? _ReplyInvite(
+            text: '$label · ${l10n.exploreBeFirstArgue(label)}',
+            onTap: widget.onOpenThread,
+          )
+        : _ThreadReply(comment: best, label: label, onTap: widget.onOpenThread);
+    return _thread(
+      context,
+      post,
+      kind: l10n.topicTagHotTake,
+      hasReply: bestLiked != null || bestDisliked != null,
+      content: [
+        _body(take, topic: true),
+        ..._filmPill(post.film),
+        const SizedBox(height: 14),
         ClipRRect(
           borderRadius: BorderRadius.circular(99),
           child: SizedBox(
-            height: 10,
+            height: 8,
             child: Row(
               children: fresh
-                  ? [
-                      Expanded(child: ColoredBox(color: _cardLine)),
-                    ]
+                  ? [Expanded(child: ColoredBox(color: LuxeColors.surface2))]
                   : [
                       Expanded(
                         flex: agree.clamp(1, 99).toInt(),
@@ -362,580 +562,363 @@ class _ExploreTakeCardState extends State<ExploreTakeCard> {
             ),
           ),
         ),
-        Padding(
-          padding: const EdgeInsets.symmetric(vertical: 6),
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: fresh
-                ? [Text(l10n.exploreNoVotesYet, style: _muteSmall)]
-                : [
-                    Text(
+        const SizedBox(height: 6),
+        Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: fresh
+              ? [
+                  Flexible(
+                    child: Text(
+                      l10n.exploreNoVotesYet,
+                      style: _mutedSmall,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ),
+                ]
+              : [
+                  // Long translations shrink instead of pushing past the edge.
+                  Flexible(
+                    child: Text(
                       l10n.exploreAgreePercent(agree),
-                      style: _muteSmall,
+                      style: _mutedSmall,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
                     ),
-                    Text(
+                  ),
+                  const SizedBox(width: 8),
+                  Flexible(
+                    child: Text(
                       l10n.exploreDisagreePercent(100 - agree),
-                      style: _muteSmall,
+                      style: _mutedSmall,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      textAlign: TextAlign.end,
                     ),
-                  ],
-          ),
-        ),
-        _SideReply(label: l10n.exploreFor, comment: bestLiked),
-        _SideReply(label: l10n.exploreAgainst, comment: bestDisliked),
-        _PeekBox(
-          first: topLevel.isEmpty ? null : topLevel.first,
-          replyCount: replyCount,
-          onTap: widget.onOpenThread,
-        ),
-      ],
-    );
-  }
-
-  Widget _questionCard(
-    BuildContext context,
-    Take take,
-    List<TakeComment> topLevel,
-    TakeComment? first,
-    int replyCount,
-  ) {
-    final l10n = context.l10n;
-    final answers = topLevel.take(4).toList();
-    return _CardShell(
-      spoiler: take.spoiler && !_spoilerRevealed,
-      onReveal: _revealSpoiler,
-      onTap: widget.onSelect,
-      header: _StripHeader(
-        label: l10n.topicTagQuestion,
-        trailing: l10n.exploreRepliesShort(replyCount),
-        color: _stripQuestion,
-      ),
-      body: [
-        _WhoRow(
-          name: take.authorName,
-          avatarUrl: take.authorAvatarUrl,
-          sub: '',
-        ),
-        const SizedBox(height: 10),
-        _TopicText(text: take.body),
-        if (answers.isNotEmpty)
-          Padding(
-            padding: const EdgeInsets.only(bottom: 12),
-            child: Wrap(
-              spacing: 6,
-              runSpacing: 6,
-              children: [
-                for (var i = 0; i < answers.length; i++)
-                  _AnswerChip(
-                    text: answers[i].body,
-                    color: _answerChips[i % _answerChips.length],
                   ),
-              ],
-            ),
-          ),
-        _PeekBox(
-          first: first,
-          replyCount: replyCount,
-          onTap: widget.onOpenThread,
+                ],
         ),
       ],
-    );
-  }
-
-  Widget _pollCard(
-    BuildContext context,
-    Take take,
-    TakeComment? first,
-    int replyCount,
-  ) {
-    final l10n = context.l10n;
-    final total = take.totalPollVotes;
-    final voted = take.myPollOptionId != null;
-    return _CardShell(
-      spoiler: take.spoiler && !_spoilerRevealed,
-      onReveal: _revealSpoiler,
-      onTap: widget.onSelect,
-      header: _StripHeader(
-        label: l10n.topicTagPoll,
-        trailing: l10n.pollVoteCount(total),
-        color: _stripPoll,
-      ),
-      body: [
-        _TopicText(text: take.body),
-        for (final option in take.pollOptions)
-          Padding(
-            padding: const EdgeInsets.only(bottom: 8),
-            child: _PollOption(
-              label: option.label,
-              share: total == 0 ? 0 : option.votes / total,
-              showShare: voted,
-              selected: take.myPollOptionId == option.id,
-              onTap: widget.isActive
-                  ? () => _votePoll(option.id)
-                  : widget.onSelect,
-            ),
-          ),
-        Padding(
-          padding: const EdgeInsets.only(bottom: 10),
-          child: Text(
-            voted ? l10n.exploreThanksVoting : l10n.pollVoteHint,
-            style: _muteSmall,
-          ),
-        ),
-        _PeekBox(
-          first: first,
-          replyCount: replyCount,
-          onTap: widget.onOpenThread,
-        ),
-      ],
-    );
-  }
-
-  Widget _sceneCard(
-    BuildContext context,
-    Take take,
-    TakeComment? first,
-    int replyCount,
-  ) {
-    final l10n = context.l10n;
-    return _CardShell(
-      spoiler: take.spoiler && !_spoilerRevealed,
-      onReveal: _revealSpoiler,
-      onTap: widget.onSelect,
-      header: _StripHeader(
-        label: l10n.topicTagScene,
-        trailing: l10n.exploreRepliesShort(replyCount),
-        color: _stripScene,
-      ),
-      body: [
-        _MovieHead(
-          film: widget.item.film,
-          sub: l10n.explorePickedBy(take.authorName),
-        ),
-        if (take.scene.isNotEmpty || take.timecode.isNotEmpty)
-          Padding(
-            padding: const EdgeInsets.only(bottom: 2),
-            child: Wrap(
-              children: [
-                if (take.scene.isNotEmpty) _OutlineTag(text: take.scene),
-                if (take.timecode.isNotEmpty) _OutlineTag(text: take.timecode),
-              ],
-            ),
-          ),
-        Padding(
-          padding: const EdgeInsets.symmetric(vertical: 10),
-          child: Text(
-            take.body,
-            maxLines: 5,
-            overflow: TextOverflow.ellipsis,
-            style: TextStyle(color: _text, fontSize: 15, height: 1.45),
-          ),
-        ),
-        _PeekBox(
-          first: first,
-          replyCount: replyCount,
-          onTap: widget.onOpenThread,
-        ),
+      replies: [
+        side(bestLiked, l10n.exploreFor),
+        side(bestDisliked, l10n.exploreAgainst),
       ],
     );
   }
 }
 
-class _CardShell extends StatelessWidget {
-  const _CardShell({
-    required this.header,
-    required this.body,
-    required this.spoiler,
-    required this.onReveal,
-    required this.onTap,
-  });
-
-  final Widget header;
-  final List<Widget> body;
-  final bool spoiler;
-  final VoidCallback onReveal;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = context.l10n;
-    Widget content = Padding(
-      padding: const EdgeInsets.all(14),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        mainAxisSize: MainAxisSize.min,
-        children: body,
-      ),
-    );
-    if (spoiler) {
-      content = Stack(
-        children: [
-          ImageFiltered(
-            imageFilter: ImageFilter.blur(sigmaX: 7, sigmaY: 7),
-            child: content,
-          ),
-          Positioned.fill(
-            child: GestureDetector(
-              behavior: HitTestBehavior.opaque,
-              onTap: onReveal,
-              child: ColoredBox(
-                color: themed(const Color(0x991B1D23), const Color(0x99E9E4DA)),
-                child: Center(
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Text(
-                        l10n.topicSpoilerLabel,
-                        textAlign: TextAlign.center,
-                        style: TextStyle(
-                          color: _text,
-                          fontWeight: FontWeight.w700,
-                        ),
-                      ),
-                      const SizedBox(height: 2),
-                      Text(
-                        l10n.exploreSpoilerReveal,
-                        textAlign: TextAlign.center,
-                        style: _muteSmall,
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-            ),
-          ),
-        ],
-      );
-    }
-    return Material(
-      color: _cardSurface,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(_cardRadius),
-        side: BorderSide(color: _cardLine),
-      ),
-      clipBehavior: Clip.antiAlias,
-      child: InkWell(
-        onTap: onTap,
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            header,
-            Flexible(
-              child: SingleChildScrollView(child: content),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class _PosterHeader extends StatelessWidget {
-  const _PosterHeader({required this.film, required this.title});
-
-  final Film film;
-  final String title;
-
-  @override
-  Widget build(BuildContext context) {
-    return SizedBox(
-      height: 200,
-      child: LayoutBuilder(
-        builder: (context, constraints) => Stack(
-          fit: StackFit.expand,
-          children: [
-            FilmPoster(
-              film: film,
-              width: constraints.maxWidth,
-              height: 200,
-              radius: 0,
-            ),
-            const DecoratedBox(
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  begin: Alignment.topCenter,
-                  end: Alignment.bottomCenter,
-                  colors: [Color(0x00000000), Color(0xC9000000)],
-                ),
-              ),
-            ),
-            Align(
-              alignment: AlignmentDirectional.bottomStart,
-              child: Padding(
-                padding: const EdgeInsets.all(14),
-                child: Text(
-                  title,
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                    color: Colors.white,
-                    fontSize: 20,
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class _StripHeader extends StatelessWidget {
-  const _StripHeader({
-    required this.label,
-    required this.trailing,
-    required this.color,
-  });
-
-  final String label;
-  final String trailing;
-  final Color color;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-      decoration: BoxDecoration(
-        gradient: LinearGradient(colors: [color, _cardSurface]),
-      ),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: [
-          Flexible(
-            child: Text(
-              label.toUpperCase(),
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: _stripStyle,
-            ),
-          ),
-          const SizedBox(width: 8),
-          Text(trailing.toUpperCase(), style: _stripStyle),
-        ],
-      ),
-    );
-  }
-}
-
-class _PeekBox extends StatelessWidget {
-  const _PeekBox({
-    required this.first,
+/// What every post layout reads, worked out once per build.
+class _PostData {
+  const _PostData({
+    required this.take,
+    required this.film,
+    required this.topLevel,
     required this.replyCount,
-    required this.onTap,
   });
 
-  final TakeComment? first;
-  final int replyCount;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = context.l10n;
-    final comment = first;
-    return InkWell(
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(12),
-      child: Container(
-        width: double.infinity,
-        padding: const EdgeInsets.all(10),
-        decoration: BoxDecoration(
-          color: _fieldSurface,
-          borderRadius: BorderRadius.circular(12),
-          border: Border.all(color: _cardLine),
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            if (comment == null)
-              Text(
-                l10n.exploreNoRepliesYet,
-                style: TextStyle(
-                  color: _text,
-                  fontWeight: FontWeight.w600,
-                  fontSize: 13,
-                ),
-              )
-            else
-              Text.rich(
-                TextSpan(
-                  children: [
-                    TextSpan(
-                      text: '${comment.authorName} ',
-                      style: const TextStyle(fontWeight: FontWeight.w600),
-                    ),
-                    TextSpan(text: comment.body),
-                  ],
-                ),
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-                style: TextStyle(
-                  color: _text,
-                  fontSize: 13,
-                  height: 1.3,
-                ),
-              ),
-            const SizedBox(height: 2),
-            Text(
-              comment == null
-                  ? l10n.exploreBeFirstRespond
-                  : l10n.exploreRepliesButton(replyCount),
-              style: _muteSmall,
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class _MovieHead extends StatelessWidget {
-  const _MovieHead({required this.film, required this.sub});
-
+  final Take take;
   final Film film;
-  final String sub;
+  final List<TakeComment> topLevel;
+  final int replyCount;
+
+  /// The reply to preview: the first with text, since a photo-only reply
+  /// would show as an empty line.
+  TakeComment? get preview {
+    for (final comment in topLevel) {
+      if (comment.body.trim().isNotEmpty) return comment;
+    }
+    return topLevel.isEmpty ? null : topLevel.first;
+  }
+}
+
+/// The flat post frame: no card, no shadow, just the column.
+class _Post extends StatelessWidget {
+  const _Post({required this.takeId, required this.children});
+
+  final int takeId;
+  final List<Widget> children;
 
   @override
   Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 12),
-      child: Row(
-        children: [
-          FilmPoster(film: film, width: 34, height: 48, radius: 6),
-          const SizedBox(width: 10),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Text(
-                  film.displayTitle,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                    color: _text,
-                    fontWeight: FontWeight.w600,
-                    fontSize: 14,
-                  ),
-                ),
-                Text(
-                  sub,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: _muteSmall,
-                ),
-              ],
-            ),
-          ),
-        ],
-      ),
+    return Column(
+      key: ValueKey('explore-post-$takeId'),
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      mainAxisSize: MainAxisSize.min,
+      children: children,
     );
   }
 }
 
-class _WhoRow extends StatelessWidget {
-  const _WhoRow({
+/// "name · [Question] · 3d", level with the avatar's middle.
+class _ThreadHeader extends StatelessWidget {
+  const _ThreadHeader({
     required this.name,
-    required this.sub,
-    this.avatarUrl,
-    this.trailing,
+    required this.userId,
+    required this.mine,
+    required this.kind,
+    this.foregroundColor,
+    this.time,
+    this.menu,
   });
 
   final String name;
-  final String sub;
-  final String? avatarUrl;
-  final Widget? trailing;
+
+  /// The author, whose profile the name opens.
+  final int userId;
+  final bool mine;
+  final String kind;
+  final Color? foregroundColor;
+  final String? time;
+
+  /// The post's ⋮ options, pinned to the end of the row.
+  final Widget? menu;
 
   @override
   Widget build(BuildContext context) {
-    final trailingWidget = trailing;
-    return Row(
-      children: [
-        TakeAvatar(name: name, url: avatarUrl, size: 38),
-        const SizedBox(width: 10),
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Text(
-                name,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: TextStyle(
-                  color: _text,
-                  fontWeight: FontWeight.w600,
-                  fontSize: 15,
+    final time = this.time;
+    final mutedForeground =
+        foregroundColor?.withValues(alpha: .78) ?? LuxeColors.muted;
+    return ConstrainedBox(
+      constraints: const BoxConstraints(minHeight: _avatarSize),
+      child: Row(
+        children: [
+          Expanded(
+            child: Row(
+              children: [
+                Flexible(
+                  child: _ProfileLink(
+                    name: name,
+                    userId: userId,
+                    mine: mine,
+                    child: Text(
+                      name,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        color: foregroundColor ?? LuxeColors.text,
+                        fontWeight: FontWeight.w600,
+                        fontSize: 15,
+                      ),
+                    ),
+                  ),
                 ),
-              ),
-              if (sub.isNotEmpty)
-                Text(
-                  sub,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: _muteSmall,
+                const SizedBox(width: 8),
+                Container(
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(6),
+                    border: Border.all(
+                      color: foregroundColor?.withValues(alpha: .35) ??
+                          LuxeColors.hair,
+                    ),
+                  ),
+                  child: Text(
+                    kind,
+                    maxLines: 1,
+                    style: TextStyle(
+                      color: mutedForeground,
+                      fontSize: 11,
+                      fontWeight: FontWeight.w700,
+                      letterSpacing: .4,
+                    ),
+                  ),
                 ),
-            ],
+                if (time != null) ...[
+                  const SizedBox(width: 6),
+                  Text(
+                    '·',
+                    style: _mutedSmall.copyWith(color: mutedForeground),
+                  ),
+                  const SizedBox(width: 6),
+                  Flexible(
+                    child: Text(
+                      time,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: _mutedSmall.copyWith(color: mutedForeground),
+                    ),
+                  ),
+                ],
+              ],
+            ),
           ),
-        ),
-        if (trailingWidget != null) ...[
-          const SizedBox(width: 8),
-          ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 122),
-            child: trailingWidget,
-          ),
+          if (menu case final menu?) menu,
         ],
-      ],
-    );
-  }
-}
-
-class _TopicText extends StatelessWidget {
-  const _TopicText({required this.text});
-
-  final String text;
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 12),
-      child: Text(
-        text,
-        maxLines: 4,
-        overflow: TextOverflow.ellipsis,
-        style: TextStyle(
-          color: _text,
-          fontSize: 16,
-          fontWeight: FontWeight.w600,
-          height: 1.3,
-        ),
       ),
     );
   }
 }
 
-class _Pill extends StatelessWidget {
-  const _Pill({required this.label});
+/// Text cut to [maxLines] with a "See more" link that opens it in place.
+class _ExpandableText extends StatefulWidget {
+  const _ExpandableText({
+    super.key,
+    required this.text,
+    required this.maxLines,
+    required this.style,
+  });
+
+  final String text;
+  final int maxLines;
+  final TextStyle style;
+
+  @override
+  State<_ExpandableText> createState() => _ExpandableTextState();
+}
+
+class _ExpandableTextState extends State<_ExpandableText> {
+  bool _expanded = false;
+
+  @override
+  Widget build(BuildContext context) {
+    if (_expanded) return Text(widget.text, style: widget.style);
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final painter = TextPainter(
+          text: TextSpan(
+            text: widget.text,
+            style: DefaultTextStyle.of(context).style.merge(widget.style),
+          ),
+          maxLines: widget.maxLines,
+          textDirection: Directionality.of(context),
+          textScaler: MediaQuery.textScalerOf(context),
+        )..layout(maxWidth: constraints.maxWidth);
+        final overflows = painter.didExceedMaxLines;
+        painter.dispose();
+        final text = Text(
+          widget.text,
+          maxLines: widget.maxLines,
+          overflow: TextOverflow.ellipsis,
+          style: widget.style,
+        );
+        if (!overflows) return text;
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            text,
+            Semantics(
+              button: true,
+              child: InkWell(
+                onTap: () => setState(() => _expanded = true),
+                borderRadius: BorderRadius.circular(6),
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(minHeight: 32),
+                  child: Align(
+                    alignment: AlignmentDirectional.centerStart,
+                    widthFactor: 1,
+                    child: Text(
+                      context.l10n.topicSeeMore,
+                      style: TextStyle(
+                        color: LuxeColors.text,
+                        fontSize: 15,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ],
+        );
+      },
+    );
+  }
+}
+
+/// The film's poster as a rounded photo inside the text column, with a
+/// dark gradient, the title at the bottom and the badge in the top corner.
+class _MediaPoster extends StatelessWidget {
+  const _MediaPoster({required this.film, required this.badge});
+
+  final Film film;
+  final String badge;
+
+  @override
+  Widget build(BuildContext context) {
+    final scrim = AppPalette.current.scrim;
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final width = constraints.maxWidth;
+        final height = math.min(width / _posterAspect, _posterMaxHeight);
+        return ClipRRect(
+          key: const ValueKey('explore-post-poster'),
+          borderRadius: BorderRadius.circular(14),
+          child: SizedBox(
+            width: width,
+            height: height,
+            child: Stack(
+              fit: StackFit.expand,
+              children: [
+                FilmPoster(
+                  film: film,
+                  width: width,
+                  height: height,
+                  radius: 0,
+                  // A banner crop keeps the upper part of the poster, where
+                  // faces and titles usually are.
+                  alignment: const Alignment(0, -0.35),
+                ),
+                DecoratedBox(
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      begin: Alignment.topCenter,
+                      end: Alignment.bottomCenter,
+                      stops: const [.45, 1],
+                      colors: [scrim.withValues(alpha: 0), scrim],
+                    ),
+                  ),
+                ),
+                PositionedDirectional(
+                  top: 10,
+                  end: 10,
+                  child: _Badge(label: badge),
+                ),
+                PositionedDirectional(
+                  start: 14,
+                  end: 14,
+                  bottom: 12,
+                  child: Text(
+                    film.displayTitle,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                          // Light text on the scrim in both themes.
+                          color: AppPalette.dark.textPrimary,
+                          fontWeight: FontWeight.w700,
+                        ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        );
+      },
+    );
+  }
+}
+
+class _Badge extends StatelessWidget {
+  const _Badge({required this.label});
 
   final String label;
 
   @override
   Widget build(BuildContext context) {
     return Container(
+      constraints: const BoxConstraints(maxWidth: 200),
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
       decoration: BoxDecoration(
-        color: _fieldSurface,
-        borderRadius: BorderRadius.circular(999),
-        border: Border.all(color: _cardLine),
+        color: LuxeColors.bg.withValues(alpha: .92),
+        borderRadius: BorderRadius.circular(99),
       ),
       child: Text(
         label,
         maxLines: 1,
         overflow: TextOverflow.ellipsis,
         style: TextStyle(
-          color: _text,
+          color: LuxeColors.text,
           fontSize: 12,
           fontWeight: FontWeight.w600,
         ),
@@ -944,171 +927,264 @@ class _Pill extends StatelessWidget {
   }
 }
 
-class _OutlineTag extends StatelessWidget {
-  const _OutlineTag({required this.text});
+/// The film a text-led post is about: a soft pill with a tiny poster.
+class _FilmPill extends StatelessWidget {
+  const _FilmPill({required this.film});
 
-  final String text;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      margin: const EdgeInsetsDirectional.only(end: 6, bottom: 6),
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(999),
-        border: Border.all(color: _cardLine),
-      ),
-      child: Text(
-        text,
-        maxLines: 1,
-        overflow: TextOverflow.ellipsis,
-        style: TextStyle(color: _text, fontSize: 12),
-      ),
-    );
-  }
-}
-
-class _AnswerChip extends StatelessWidget {
-  const _AnswerChip({required this.text, required this.color});
-
-  final String text;
-  final Color color;
+  final Film film;
 
   @override
   Widget build(BuildContext context) {
     return Container(
-      constraints: const BoxConstraints(maxWidth: 160),
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+      padding: const EdgeInsetsDirectional.fromSTEB(5, 5, 14, 5),
       decoration: BoxDecoration(
-        color: color,
+        color: LuxeColors.surface,
         borderRadius: BorderRadius.circular(99),
       ),
-      child: Text(
-        text,
-        maxLines: 1,
-        overflow: TextOverflow.ellipsis,
-        style: const TextStyle(color: Colors.white, fontSize: 12),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          ClipOval(
+            child: FilmPoster(film: film, width: 26, height: 26, radius: 0),
+          ),
+          const SizedBox(width: 8),
+          Flexible(
+            child: Text(
+              film.displayTitle,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(
+                color: LuxeColors.text,
+                fontWeight: FontWeight.w600,
+                fontSize: 14,
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }
 }
 
-class _ThreadView extends StatelessWidget {
-  const _ThreadView({required this.comment, required this.replies});
+/// A scene's name or timecode as a soft pill with an icon.
+class _InfoPill extends StatelessWidget {
+  const _InfoPill({required this.icon, required this.text});
+
+  final IconData icon;
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+      decoration: BoxDecoration(
+        color: LuxeColors.surface,
+        borderRadius: BorderRadius.circular(99),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          ExcludeSemantics(
+            child: Icon(icon, size: 13, color: LuxeColors.muted),
+          ),
+          const SizedBox(width: 6),
+          Flexible(
+            child: Text(
+              text,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(
+                color: LuxeColors.text,
+                fontSize: 13,
+                fontWeight: FontWeight.w500,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// One reply under the post: its avatar on the rail, the reply beside it.
+class _ThreadReply extends StatelessWidget {
+  const _ThreadReply({required this.comment, required this.onTap, this.label});
 
   final TakeComment comment;
-  final List<TakeComment> replies;
+  final VoidCallback onTap;
+
+  /// Shown before the author's name, e.g. "For".
+  final String? label;
+
+  @override
+  Widget build(BuildContext context) {
+    final label = this.label;
+    return Semantics(
+      button: true,
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(8),
+        child: Padding(
+          padding: const EdgeInsets.only(top: 6, bottom: 4),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              SizedBox(
+                width: _avatarSize,
+                child: Center(
+                  child: _ProfileLink(
+                    name: comment.authorName,
+                    userId: comment.authorId,
+                    mine: comment.isMine,
+                    child: TakeAvatar(
+                      name: comment.authorName,
+                      url: comment.authorAvatarUrl,
+                      frame: comment.authorFrame,
+                      size: 32,
+                    ),
+                  ),
+                ),
+              ),
+              const SizedBox(width: _columnGap),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    _ProfileLink(
+                      name: comment.authorName,
+                      userId: comment.authorId,
+                      mine: comment.isMine,
+                      child: Text(
+                        label == null
+                            ? comment.authorName
+                            : '$label · ${comment.authorName}',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          color: LuxeColors.text,
+                          fontWeight: FontWeight.w600,
+                          fontSize: 14,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 3),
+                    Text(
+                      comment.body,
+                      maxLines: 3,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        color: LuxeColors.text,
+                        fontSize: 15,
+                        height: 1.4,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// A muted line in the reply column: "View all 3 replies", or an invitation
+/// to reply when there is nothing to preview.
+class _ReplyInvite extends StatelessWidget {
+  const _ReplyInvite({
+    required this.text,
+    required this.onTap,
+    this.strong = false,
+  });
+
+  final String text;
+  final VoidCallback onTap;
+  final bool strong;
 
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.only(bottom: 12),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          _ThreadLine(comment: comment, emphasis: true),
-          for (final reply in replies)
-            Padding(
-              padding: const EdgeInsetsDirectional.only(start: 14),
-              child: _ThreadLine(comment: reply, emphasis: false),
-            ),
-        ],
-      ),
-    );
-  }
-}
-
-class _ThreadLine extends StatelessWidget {
-  const _ThreadLine({required this.comment, required this.emphasis});
-
-  final TakeComment comment;
-  final bool emphasis;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      margin: const EdgeInsets.only(bottom: 6),
-      padding: const EdgeInsetsDirectional.only(start: 8),
-      decoration: BoxDecoration(
-        border: BorderDirectional(
-          start: BorderSide(
-            color: emphasis ? _blue : _cardLine,
-            width: emphasis ? 3 : 2,
-          ),
-        ),
-      ),
-      child: Text.rich(
-        TextSpan(
-          children: [
-            TextSpan(
-              text: '${comment.authorName} ',
-              style: TextStyle(
-                color: _text,
-                fontWeight: FontWeight.w600,
+      padding: const EdgeInsetsDirectional.only(start: _contentStart - _gutter),
+      child: Semantics(
+        button: true,
+        child: InkWell(
+          onTap: onTap,
+          borderRadius: BorderRadius.circular(8),
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: 44),
+            child: Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: Text(
+                text,
+                style: TextStyle(
+                  color: LuxeColors.muted,
+                  fontSize: strong ? 14 : 13,
+                  fontWeight: strong ? FontWeight.w600 : FontWeight.w400,
+                ),
               ),
             ),
-            TextSpan(text: comment.body),
-          ],
-        ),
-        maxLines: 2,
-        overflow: TextOverflow.ellipsis,
-        style: TextStyle(
-          color: themed(const Color(0xFFD9D9D9), const Color(0xFF36322B)),
-          fontSize: 13,
-          height: 1.35,
+          ),
         ),
       ),
     );
   }
 }
 
-class _SideReply extends StatelessWidget {
-  const _SideReply({required this.label, required this.comment});
+/// Blurs [child] behind a "Spoiler · Tap to reveal" veil until tapped.
+class _SpoilerVeil extends StatelessWidget {
+  const _SpoilerVeil({
+    required this.hidden,
+    required this.onReveal,
+    required this.child,
+  });
 
-  final String label;
-  final TakeComment? comment;
+  final bool hidden;
+  final VoidCallback onReveal;
+  final Widget child;
 
   @override
   Widget build(BuildContext context) {
+    if (!hidden) return child;
     final l10n = context.l10n;
-    final reply = comment;
-    return Container(
-      width: double.infinity,
-      margin: const EdgeInsets.only(bottom: 8),
-      padding: const EdgeInsets.all(10),
-      decoration: BoxDecoration(
-        color: _fieldSurface,
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: _cardLine),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Text(
-            reply == null
-                ? l10n.exploreNoRepliesYet
-                : '$label · ${reply.authorName}',
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: TextStyle(
-              color: _text,
-              fontWeight: FontWeight.w600,
-              fontSize: 12,
+    return Semantics(
+      button: true,
+      label: '${l10n.topicSpoilerLabel}, ${l10n.exploreSpoilerReveal}',
+      // The tap area is excluded below; keep its action for screen readers.
+      onTap: onReveal,
+      excludeSemantics: true,
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: onReveal,
+        child: Stack(
+          children: [
+            ImageFiltered(
+              imageFilter: ImageFilter.blur(sigmaX: 7, sigmaY: 7),
+              child: child,
             ),
-          ),
-          Text(
-            reply?.body ?? l10n.exploreBeFirstArgue(label),
-            maxLines: 2,
-            overflow: TextOverflow.ellipsis,
-            style: TextStyle(
-              color: reply == null ? _mute : _text,
-              fontSize: 12,
-              height: 1.3,
+            Positioned.fill(
+              child: Center(
+                child: Container(
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                  decoration: BoxDecoration(
+                    color: LuxeColors.surface,
+                    borderRadius: BorderRadius.circular(99),
+                  ),
+                  child: Text(
+                    '${l10n.topicSpoilerLabel} · ${l10n.exploreSpoilerReveal}',
+                    style: TextStyle(
+                      color: LuxeColors.text,
+                      fontSize: 12,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ),
+              ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
@@ -1116,6 +1192,7 @@ class _SideReply extends StatelessWidget {
 
 class _PollOption extends StatelessWidget {
   const _PollOption({
+    super.key,
     required this.label,
     required this.share,
     required this.showShare,
@@ -1132,51 +1209,114 @@ class _PollOption extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final percent = (share * 100).round();
-    return Material(
-      color: _fieldSurface,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(10),
-        side: BorderSide(color: selected ? _blue : _cardLine),
-      ),
-      clipBehavior: Clip.antiAlias,
-      child: InkWell(
-        onTap: onTap,
-        child: Stack(
-          children: [
-            Positioned.fill(
-              child: AnimatedFractionallySizedBox(
-                duration: const Duration(milliseconds: 500),
-                alignment: AlignmentDirectional.centerStart,
-                widthFactor: showShare ? share.clamp(0.0, 1.0) : 0,
-                child: ColoredBox(color: _voteFill),
-              ),
-            ),
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 11),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: Text(
-                      label,
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(color: _text, fontSize: 14),
+    final highlight = AppColors.reactionCount;
+    return Semantics(
+      button: true,
+      selected: selected,
+      child: Material(
+        color: LuxeColors.surface,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(12),
+          side: selected
+              ? BorderSide(color: highlight, width: 1.5)
+              : BorderSide.none,
+        ),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: onTap,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: 44),
+            child: Stack(
+              children: [
+                Positioned.fill(
+                  child: AnimatedFractionallySizedBox(
+                    duration: motionDuration(
+                        context, const Duration(milliseconds: 500)),
+                    alignment: AlignmentDirectional.centerStart,
+                    widthFactor: showShare ? share.clamp(0.0, 1.0) : 0,
+                    child: ColoredBox(
+                      color: highlight.withValues(alpha: .18),
                     ),
                   ),
-                  if (showShare) ...[
-                    const SizedBox(width: 8),
-                    Text(
-                      '$percent%',
-                      style: TextStyle(
-                        color: _gold,
-                        fontWeight: FontWeight.w700,
+                ),
+                Padding(
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          label,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style:
+                              TextStyle(color: LuxeColors.text, fontSize: 15),
+                        ),
                       ),
-                    ),
-                  ],
-                ],
-              ),
+                      if (showShare) ...[
+                        const SizedBox(width: 8),
+                        Text(
+                          '$percent%',
+                          style: TextStyle(
+                            color: LuxeColors.text,
+                            fontWeight: FontWeight.w700,
+                            fontFeatures: const [FontFeature.tabularFigures()],
+                          ),
+                        ),
+                      ],
+                    ],
+                  ),
+                ),
+              ],
             ),
-          ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Opens [userId]'s profile: yours when [mine]. On wide windows it opens in
+/// the centre column, since this sits inside it.
+void _openProfile(BuildContext context,
+    {required int userId, required bool mine}) {
+  Navigator.of(context).push<void>(
+    MaterialPageRoute<void>(
+      builder: (_) => ProfileScreen(userId: mine ? null : userId),
+    ),
+  );
+}
+
+/// An author's photo or name that opens their profile. A link cursor on the
+/// web; one button with their name for screen readers.
+class _ProfileLink extends StatelessWidget {
+  const _ProfileLink({
+    super.key,
+    required this.name,
+    required this.userId,
+    required this.mine,
+    required this.child,
+  });
+
+  final String name;
+  final int userId;
+  final bool mine;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    void open() => _openProfile(context, userId: userId, mine: mine);
+    return Semantics(
+      button: true,
+      label: context.l10n.exploreOpenProfile(name),
+      excludeSemantics: true,
+      onTap: open,
+      child: MouseRegion(
+        cursor: SystemMouseCursors.click,
+        child: GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onTap: open,
+          child: child,
         ),
       ),
     );

@@ -14,7 +14,8 @@ import '../../domain/topic_vote.dart';
 import '../../domain/vote_kind.dart';
 
 /// The heart's red, a little deeper on the light theme.
-Color get heartColor => themed(const Color(0xFFFF5C7A), const Color(0xFFD6334F));
+Color get heartColor =>
+    themed(const Color(0xFFFF5C7A), const Color(0xFFD6334F));
 
 /// Reviews keep their hearts as "up" votes, topics as "like" votes, so the
 /// server and old counts stay as they are.
@@ -41,6 +42,7 @@ class TakeHeart extends StatefulWidget {
     this.reviews,
     this.onChanged,
     this.size = 18,
+    this.foregroundColor,
   });
 
   final Take take;
@@ -49,6 +51,7 @@ class TakeHeart extends StatefulWidget {
 
   /// The heart icon's size; the count scales with it.
   final double size;
+  final Color? foregroundColor;
 
   @override
   State<TakeHeart> createState() => _TakeHeartState();
@@ -109,7 +112,7 @@ class _TakeHeartState extends State<TakeHeart> {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final canTap = !widget.take.isMine;
-    final color = _liked ? heartColor : LuxeColors.muted;
+    final color = _liked ? heartColor : widget.foregroundColor ?? LuxeColors.muted;
 
     return Tooltip(
       message: l10n.takeHeartLike,
@@ -118,6 +121,8 @@ class _TakeHeartState extends State<TakeHeart> {
         enabled: canTap,
         selected: _liked,
         label: '${l10n.takeHeartLike}, ${l10n.takeHeartCount(_count)}',
+        // The tap area is excluded below; keep its action for screen readers.
+        onTap: canTap ? _toggle : null,
         excludeSemantics: true,
         child: InkResponse(
           key: Key('take-heart-${widget.take.id}'),
@@ -153,7 +158,9 @@ class _TakeHeartState extends State<TakeHeart> {
                   Text(
                     '$_count',
                     style: TextStyle(
-                      color: _liked ? heartColor : LuxeColors.text,
+                      color: _liked
+                          ? heartColor
+                          : widget.foregroundColor ?? LuxeColors.text,
                       fontSize: widget.size * .76,
                       fontWeight: FontWeight.w700,
                       fontFeatures: const [FontFeature.tabularFigures()],

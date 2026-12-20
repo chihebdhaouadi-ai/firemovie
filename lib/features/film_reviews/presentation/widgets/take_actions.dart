@@ -1,7 +1,9 @@
 import 'package:bootstrap_icons/bootstrap_icons.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
+import '../../../../core/api_config.dart';
 import '../../../../core/l10n_context.dart';
 import '../../../../core/theme/app_palette.dart';
 import '../../../../core/widgets/luxe_palette.dart';
@@ -18,6 +20,7 @@ import '../../domain/take_skin.dart';
 import '../../domain/take_tag.dart';
 import 'spoiler_shield.dart';
 import 'take_skin_background.dart';
+import '../../../../core/theme/app_icons.dart';
 
 /// Reviews run long; topics keep the short limit they were posted with.
 const _maxReviewLength = 1500;
@@ -42,9 +45,13 @@ class TakeMenuButton extends StatelessWidget {
     required this.onDeleted,
     this.actions,
     this.social,
+    this.vertical = false,
   });
 
   final Take take;
+
+  /// Shows the dots stacked (⋮) instead of in a row (⋯).
+  final bool vertical;
 
   /// Called with the saved take after the author edits it.
   final ValueChanged<Take> onEdited;
@@ -69,6 +76,19 @@ class TakeMenuButton extends StatelessWidget {
               label: l10n.takeActionShare,
               value: _TakeAction.share,
             ),
+            _ActionTile(
+              key: const Key('take-menu-copy-link'),
+              icon: BootstrapIcons.link_45deg,
+              label: l10n.takeActionCopyLink,
+              value: _TakeAction.copyLink,
+            ),
+            if (take.body.trim().isNotEmpty || take.title.trim().isNotEmpty)
+              _ActionTile(
+                key: const Key('take-menu-copy-text'),
+                icon: BootstrapIcons.clipboard,
+                label: l10n.chatCopy,
+                value: _TakeAction.copyText,
+              ),
             if (take.isMine) ...[
               _ActionTile(
                 icon: BootstrapIcons.pencil,
@@ -110,12 +130,19 @@ class TakeMenuButton extends StatelessWidget {
     return IconButton(
       tooltip: context.l10n.takeMenuTooltip,
       onPressed: () => _open(context),
-      icon: Icon(BootstrapIcons.three_dots, color: LuxeColors.muted),
+      icon: Icon(
+        AppIcons.more,
+        size: vertical ? null : 22,
+        color: LuxeColors.muted,
+      ),
     );
   }
 }
 
-enum _TakeAction { share, save, edit, delete, report }
+enum _TakeAction { share, save, edit, delete, report, copyLink, copyText }
+
+/// The address a take can be opened at from outside the app.
+String takeShareLink(Take take) => '${ApiConfig.baseUrl}/t/${take.id}/';
 
 /// Runs one take action: the same whether it comes from the ⋯ sheet on a
 /// review or the ⋯ options in the top right of a take's page. Save is handled
@@ -156,6 +183,20 @@ Future<void> _runTakeAction(
       if (deleted) onDeleted();
     case _TakeAction.report:
       await showReportTakeSheet(context, take: take, actions: repository);
+    case _TakeAction.copyLink:
+      final messenger = ScaffoldMessenger.maybeOf(context);
+      final copied = context.l10n.takeLinkCopied;
+      await Clipboard.setData(ClipboardData(text: takeShareLink(take)));
+      _snack(messenger, copied);
+    case _TakeAction.copyText:
+      final messenger = ScaffoldMessenger.maybeOf(context);
+      final copied = context.l10n.chatCopied;
+      final text = [
+        if (take.title.trim().isNotEmpty) take.title.trim(),
+        take.body.trim(),
+      ].where((part) => part.isNotEmpty).join('\n\n');
+      await Clipboard.setData(ClipboardData(text: text));
+      _snack(messenger, copied);
   }
 }
 
@@ -172,9 +213,14 @@ class TakeTopActions extends StatefulWidget {
     this.social,
     this.reviews,
     this.onSaved,
+    this.vertical = false,
+    this.iconColor,
   });
 
   final Take take;
+
+  /// Shows a quieter ⋮ (for feed posts) instead of the page's ⋯.
+  final bool vertical;
   final ValueChanged<Take> onEdited;
   final VoidCallback onDeleted;
   final TakeActionsRepository? actions;
@@ -185,6 +231,7 @@ class TakeTopActions extends StatefulWidget {
 
   /// Called with the take once a save or unsave went through.
   final ValueChanged<Take>? onSaved;
+  final Color? iconColor;
 
   @override
   State<TakeTopActions> createState() => _TakeTopActionsState();
@@ -254,6 +301,19 @@ class _TakeTopActionsState extends State<TakeTopActions> {
               label: l10n.takeActionShare,
               value: _TakeAction.share,
             ),
+            _ActionTile(
+              key: const Key('take-top-copy-link'),
+              icon: BootstrapIcons.link_45deg,
+              label: l10n.takeActionCopyLink,
+              value: _TakeAction.copyLink,
+            ),
+            if (take.body.trim().isNotEmpty || take.title.trim().isNotEmpty)
+              _ActionTile(
+                key: const Key('take-top-copy-text'),
+                icon: BootstrapIcons.clipboard,
+                label: l10n.chatCopy,
+                value: _TakeAction.copyText,
+              ),
             if (take.isMine) ...[
               _ActionTile(
                 key: const Key('take-top-edit'),
@@ -312,7 +372,10 @@ class _TakeTopActionsState extends State<TakeTopActions> {
       key: const Key('take-top-menu'),
       tooltip: context.l10n.takeMenuTooltip,
       onPressed: _open,
-      icon: Icon(BootstrapIcons.three_dots, color: LuxeColors.text, size: 22),
+      icon: widget.vertical
+          ? Icon(BootstrapIcons.three_dots_vertical,
+              color: widget.iconColor ?? LuxeColors.muted, size: 18)
+          : Icon(AppIcons.more, color: widget.iconColor ?? LuxeColors.text, size: 22),
     );
   }
 }

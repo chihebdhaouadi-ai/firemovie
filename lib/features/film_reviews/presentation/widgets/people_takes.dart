@@ -22,6 +22,7 @@ import 'take_photo.dart';
 import 'take_heart.dart';
 import 'take_film_cover.dart';
 import 'spoiler_shield.dart';
+import 'take_actions.dart';
 import 'take_skin_background.dart';
 import 'translatable_text.dart';
 
@@ -331,66 +332,106 @@ class _ThreadTake extends StatelessWidget {
           child: InkWell(
             onTap: () => _openDetail(context),
             borderRadius: _cardRadius,
-            child: Padding(
-              padding: const EdgeInsets.symmetric(vertical: 2),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  if (showMeta) ...[
-                    _TakeMeta(take: take),
-                    const SizedBox(height: 6),
-                  ],
-                  SpoilerShield(
-                    hidden: take.spoiler,
-                    borderRadius: const BorderRadius.all(Radius.circular(10)),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        if (take.imageUrl != null) ...[
-                          TakePhoto(url: take.imageUrl!),
-                          const SizedBox(height: 8),
-                        ],
-                        ConstrainedBox(
-                          // Room for the spoiler veil on one-line takes.
-                          constraints: BoxConstraints(
-                            minHeight: take.spoiler ? 72 : 0,
-                          ),
-                          child: TranslatableText(
-                            text: take.body,
-                            format: l10n.reviewQuote,
-                            style: TextStyle(
-                              color: LuxeColors.text,
-                              fontSize: 15,
-                              height: 1.5,
-                            ),
-                            // Long takes (up to 1500 characters) fold to 8
-                            // lines.
-                            collapsedMaxLines: 8,
-                            linkStyle: TextStyle(
-                              color: LuxeColors.muted,
-                              fontSize: 12.5,
-                            ),
-                          ),
-                        ),
+            child: Stack(
+              children: [
+                Padding(
+                  // Room at the top end for the ⋮ button.
+                  padding: const EdgeInsetsDirectional.only(
+                      top: 2, bottom: 2, end: 26),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      if (showMeta) ...[
+                        _TakeMeta(take: take),
+                        const SizedBox(height: 6),
                       ],
-                    ),
+                      SpoilerShield(
+                        hidden: take.spoiler,
+                        borderRadius:
+                            const BorderRadius.all(Radius.circular(10)),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            if (take.imageUrl != null) ...[
+                              TakePhoto(url: take.imageUrl!),
+                              const SizedBox(height: 8),
+                            ],
+                            if (take.title.trim().isNotEmpty) ...[
+                              Text(
+                                take.title.trim(),
+                                key: ValueKey('take-title-${take.id}'),
+                                style: TextStyle(
+                                  color: LuxeColors.text,
+                                  fontSize: 17,
+                                  height: 1.3,
+                                  fontWeight: FontWeight.w700,
+                                ),
+                              ),
+                              const SizedBox(height: 4),
+                            ],
+                            ConstrainedBox(
+                              // Room for the spoiler veil on one-line takes.
+                              constraints: BoxConstraints(
+                                minHeight: take.spoiler ? 72 : 0,
+                              ),
+                              child: TranslatableText(
+                                text: take.body,
+                                format: l10n.reviewQuote,
+                                style: TextStyle(
+                                  color: LuxeColors.text,
+                                  fontSize: 15,
+                                  height: 1.5,
+                                ),
+                                // Long takes (up to 1500 characters) fold to 8
+                                // lines.
+                                collapsedMaxLines: 8,
+                                linkStyle: TextStyle(
+                                  color: LuxeColors.muted,
+                                  fontSize: 12.5,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(height: 10),
+                      // The one reaction on takes: a heart.
+                      Align(
+                        alignment: AlignmentDirectional.centerStart,
+                        child: Builder(builder: (context) {
+                          // The film page's state, when this list sits on it.
+                          final cubit = context.read<MovieReviewsCubit?>();
+                          return TakeHeart(
+                            take: take,
+                            reviews: repository ?? cubit?.repository,
+                            onChanged: cubit?.takeChanged,
+                          );
+                        }),
+                      ),
+                    ],
                   ),
-                  const SizedBox(height: 10),
-                  // The one reaction on takes: a heart.
-                  Align(
-                    alignment: AlignmentDirectional.centerStart,
-                    child: Builder(builder: (context) {
-                      // The film page's state, when this list sits on it.
-                      final cubit = context.read<MovieReviewsCubit?>();
-                      return TakeHeart(
+                ),
+                PositionedDirectional(
+                  top: -4,
+                  end: -6,
+                  child: Builder(builder: (context) {
+                    final cubit = context.read<MovieReviewsCubit?>();
+                    return SizedBox(
+                      width: 32,
+                      height: 32,
+                      child: TakeTopActions(
+                        key: ValueKey('people-take-menu-${take.id}'),
                         take: take,
+                        vertical: true,
                         reviews: repository ?? cubit?.repository,
-                        onChanged: cubit?.takeChanged,
-                      );
-                    }),
-                  ),
-                ],
-              ),
+                        onSaved: (updated) => cubit?.takeChanged(updated),
+                        onEdited: (updated) => cubit?.takeEdited(updated),
+                        onDeleted: () => cubit?.takeDeleted(),
+                      ),
+                    );
+                  }),
+                ),
+              ],
             ),
           ),
         ),
@@ -450,7 +491,7 @@ class _TakeMeta extends StatelessWidget {
               l10n.filmTopTake,
               style: TextStyle(
                 color: LuxeColors.accentHi,
-                fontSize: 10.5,
+                fontSize: 11,
                 fontWeight: FontWeight.w700,
                 letterSpacing: .6,
               ),

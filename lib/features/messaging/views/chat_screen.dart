@@ -810,9 +810,11 @@ class _ChatScreenState extends State<ChatScreen> {
         const SizedBox(width: 10),
         Expanded(
           child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
+                key: const Key('chat-pane-title'),
                 convo.title,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
@@ -908,8 +910,9 @@ class _ChatScreenState extends State<ChatScreen> {
                 ),
               )
             : SingleChildScrollView(
+                key: const Key('chat-message-list'),
                 controller: _scroll,
-                padding: const EdgeInsets.fromLTRB(10, 8, 10, 12),
+                padding: const EdgeInsets.fromLTRB(10, 8, 10, 80),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
@@ -987,26 +990,22 @@ class _ChatScreenState extends State<ChatScreen> {
       return DecoratedBox(
         decoration: BoxDecoration(
           color: LuxeColors.bg,
-          borderRadius: BorderRadius.circular(22),
-          border: Border.all(color: LuxeColors.hair),
         ),
-        child: ClipRRect(
-          borderRadius: BorderRadius.circular(22),
-          child: Column(
-            children: [
-              Padding(
-                padding: const EdgeInsets.fromLTRB(16, 12, 8, 12),
+        child: Column(
+          children: [
+            SizedBox(
+              key: const Key('chat-pane-header'),
+              height: 72,
+              child: Padding(
+                padding: const EdgeInsetsDirectional.fromSTEB(16, 0, 8, 0),
                 child: Row(
-                  children: [
-                    Expanded(child: titleRow),
-                    menu,
-                  ],
+                  children: [Expanded(child: titleRow), menu],
                 ),
               ),
-              Divider(height: 1, color: LuxeColors.hair),
-              Expanded(child: body),
-            ],
-          ),
+            ),
+            Divider(height: 1, color: LuxeColors.hair),
+            Expanded(child: body),
+          ],
         ),
       );
     }

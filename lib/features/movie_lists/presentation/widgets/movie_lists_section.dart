@@ -7,6 +7,7 @@ import '../../../../core/l10n_context.dart';
 import '../../../../core/widgets/luxe_palette.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../home/views/widgets/section_header.dart';
+import '../../../profile/views/widgets/profile_tile_overlay.dart';
 import '../../data/movie_list.dart';
 import '../../data/movie_list_repository.dart';
 import '../create_movie_list_screen.dart';
@@ -25,6 +26,7 @@ class MovieListsSection extends StatefulWidget {
     required this.owner,
     this.repository,
     this.bottomGap = 0,
+    this.profileGrid = false,
   });
 
   final MovieListsOwner owner;
@@ -33,6 +35,9 @@ class MovieListsSection extends StatefulWidget {
   /// Space under the section, only while it shows (Friends' lists hides
   /// itself when empty, and takes its gap with it).
   final double bottomGap;
+
+  /// Uses the compact poster mosaic shown on profile collection tabs.
+  final bool profileGrid;
 
   @override
   State<MovieListsSection> createState() => _MovieListsSectionState();
@@ -103,6 +108,49 @@ class _MovieListsSectionState extends State<MovieListsSection> {
   }
 
   Widget _content(AppLocalizations l10n, List<MovieList>? lists) {
+    if (widget.profileGrid) {
+      final itemCount = (lists?.length ?? 0) + (_mine ? 1 : 0);
+      return KeyedSubtree(
+        key: Key(switch (widget.owner) {
+          MovieListsOwner.mine => 'my-lists',
+          MovieListsOwner.friends => 'friends-lists',
+          MovieListsOwner.saved => 'saved-lists',
+        }),
+        child: _failed
+            ? Text(l10n.listLoadFailed,
+                style: TextStyle(color: LuxeColors.muted))
+            : LayoutBuilder(
+                builder: (context, _) {
+                  return GridView.builder(
+                    shrinkWrap: true,
+                    physics: const NeverScrollableScrollPhysics(),
+                    itemCount: itemCount,
+                    gridDelegate:
+                        const SliverGridDelegateWithFixedCrossAxisCount(
+                      crossAxisCount: 3,
+                      crossAxisSpacing: 4,
+                      mainAxisSpacing: 4,
+                      childAspectRatio: 2 / 3,
+                    ),
+                    itemBuilder: (context, index) {
+                      if (_mine && index == 0) {
+                        return _ProfileNewListTile(
+                          onTap: _create,
+                          showHint: lists != null && lists.isEmpty,
+                        );
+                      }
+                      final list = lists![_mine ? index - 1 : index];
+                      return ProfileListTile(
+                        list: list,
+                        onTap: () => _open(list),
+                      );
+                    },
+                  );
+                },
+              ),
+      );
+    }
+
     return Column(
       key: Key(switch (widget.owner) {
         MovieListsOwner.mine => 'my-lists',
@@ -128,10 +176,10 @@ class _MovieListsSectionState extends State<MovieListsSection> {
           Text(l10n.listLoadFailed, style: TextStyle(color: LuxeColors.muted))
         else
           SizedBox(
-            height: 236,
+            height: movieListCardHeight,
             child: ListView.separated(
               scrollDirection: Axis.horizontal,
-              clipBehavior: Clip.none,
+              clipBehavior: Clip.hardEdge,
               itemCount: (lists?.length ?? 0) + (_mine ? 1 : 0),
               separatorBuilder: (_, __) => const SizedBox(width: 16),
               itemBuilder: (context, i) {
@@ -142,11 +190,158 @@ class _MovieListsSectionState extends State<MovieListsSection> {
                   );
                 }
                 final list = lists![_mine ? i - 1 : i];
-                return MovieListCard(list: list, onTap: () => _open(list));
+                return MovieListCard(
+                  list: list,
+                  repository: _repository,
+                  onTap: () => _open(list),
+                );
               },
             ),
           ),
       ],
+    );
+  }
+}
+
+class ProfileListTile extends StatelessWidget {
+  const ProfileListTile({super.key, required this.list, required this.onTap});
+
+  final MovieList list;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      button: true,
+      label: '${list.name}, ${context.l10n.listFilmCount(list.filmCount)}',
+      onTap: onTap,
+      excludeSemantics: true,
+      child: InkWell(
+        key: Key('profile-list-${list.id}'),
+        onTap: onTap,
+        child: LayoutBuilder(
+          builder: (context, constraints) => ProfileTileOverlay(
+              likes: list.likes,
+              comments: list.comments,
+              child: Stack(
+                fit: StackFit.expand,
+                children: [
+                  MovieListPosterGrid(
+                    posters: list.posters,
+                    filmCount: list.filmCount,
+                    height: constraints.maxHeight,
+                  ),
+                  const DecoratedBox(
+                    decoration: BoxDecoration(
+                      gradient: LinearGradient(
+                        begin: Alignment.topCenter,
+                        end: Alignment.bottomCenter,
+                        colors: [Colors.transparent, Color(0xE6000000)],
+                        stops: [.48, 1],
+                      ),
+                    ),
+                  ),
+                  Padding(
+                    padding: const EdgeInsets.all(9),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisAlignment: MainAxisAlignment.end,
+                      children: [
+                        Text(
+                          list.name,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(
+                            color: Colors.white,
+                            fontSize: 13,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                        const SizedBox(height: 2),
+                        Text(
+                          context.l10n.listFilmCount(list.filmCount),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(
+                            color: Color(0xFFD8D8D8),
+                            fontSize: 11,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              )),
+        ),
+      ),
+    );
+  }
+}
+
+class _ProfileNewListTile extends StatelessWidget {
+  const _ProfileNewListTile({required this.onTap, required this.showHint});
+
+  final VoidCallback onTap;
+  final bool showHint;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    return Semantics(
+      button: true,
+      label: l10n.listNew,
+      onTap: onTap,
+      excludeSemantics: true,
+      child: Material(
+        color: Colors.transparent,
+        child: InkWell(
+          key: const Key('new-movie-list'),
+          onTap: onTap,
+          child: Container(
+            decoration: BoxDecoration(
+              border: Border.all(color: LuxeColors.hair, width: 1.5),
+            ),
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Icon(BootstrapIcons.plus_lg, size: 30, color: LuxeColors.muted),
+                const SizedBox(height: 8),
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 4),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(
+                        l10n.listNew,
+                        textAlign: TextAlign.center,
+                        maxLines: 2,
+                        style: TextStyle(
+                          color: LuxeColors.muted,
+                          fontSize: 12,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                      if (showHint) ...[
+                        const SizedBox(height: 4),
+                        Text(
+                          l10n.listsEmptyMine,
+                          maxLines: 3,
+                          overflow: TextOverflow.ellipsis,
+                          textAlign: TextAlign.center,
+                          style: TextStyle(
+                            color: LuxeColors.muted,
+                            fontSize: 10,
+                          ),
+                        ),
+                      ],
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
     );
   }
 }
@@ -163,6 +358,8 @@ class _NewListCard extends StatelessWidget {
     return Semantics(
       button: true,
       label: l10n.listNew,
+      // The tap area is excluded below; keep its action for screen readers.
+      onTap: onTap,
       excludeSemantics: true,
       child: GestureDetector(
         key: const Key('new-movie-list'),
@@ -173,7 +370,7 @@ class _NewListCard extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Container(
-                height: 170,
+                height: movieListArtworkHeight,
                 width: double.infinity,
                 padding: const EdgeInsets.all(14),
                 decoration: BoxDecoration(

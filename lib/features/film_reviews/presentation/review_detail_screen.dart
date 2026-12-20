@@ -14,7 +14,6 @@ import '../../social/data/social_repository.dart';
 import '../data/review_repository.dart';
 import '../data/take_actions_repository.dart';
 import '../domain/take.dart';
-import '../domain/take_skin.dart';
 import '../domain/topic_vote.dart';
 import 'reaction_labels.dart';
 import 'state/movie_reviews_cubit.dart';
@@ -29,8 +28,8 @@ import 'widgets/take_heart.dart';
 import 'widgets/spoiler_shield.dart';
 import 'widgets/take_actions.dart';
 import 'widgets/take_film_cover.dart';
-import 'widgets/take_skin_background.dart';
 import 'widgets/translatable_text.dart';
+import 'widgets/take_text_block.dart';
 
 /// A review on its own page, laid out like a topic: the review leads in a
 /// card (author, feelings, the take on its skin, the film and the three
@@ -513,7 +512,6 @@ class _ReviewHeader extends StatelessWidget {
     final l10n = context.l10n;
     final createdAt = take.createdAt;
     final feelings = take.authorFeelings;
-    final plain = take.skin == TakeSkin.normal;
 
     final quote = TranslatableText(
       text: take.body,
@@ -548,17 +546,12 @@ class _ReviewHeader extends StatelessWidget {
           children: [
             Row(
               children: [
-                Container(
-                  padding: const EdgeInsets.all(2),
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    color: LuxeColors.accent,
-                  ),
-                  child: TakeAvatar(
-                    name: take.authorName,
-                    url: take.authorAvatarUrl,
-                    size: 36,
-                  ),
+                // The author wears their profile frame here, as in the feeds.
+                TakeAvatar(
+                  name: take.authorName,
+                  url: take.authorAvatarUrl,
+                  frame: take.authorFrame,
+                  size: 40,
                 ),
                 const SizedBox(width: 10),
                 Expanded(
@@ -617,8 +610,18 @@ class _ReviewHeader extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    if (plain)
-                      Container(
+                    TakeTextBlock(
+                      take: take,
+                      gap: 8,
+                      skinPadding: const EdgeInsets.all(16),
+                      skinRadius: const BorderRadius.all(Radius.circular(14)),
+                      titleStyle: TextStyle(
+                        color: LuxeColors.text,
+                        fontSize: 21,
+                        height: 1.3,
+                        fontWeight: FontWeight.w700,
+                      ),
+                      plainWrapper: (child) => Container(
                         padding: const EdgeInsetsDirectional.only(start: 14),
                         decoration: BoxDecoration(
                           border: BorderDirectional(
@@ -626,14 +629,10 @@ class _ReviewHeader extends StatelessWidget {
                                 BorderSide(color: LuxeColors.accent, width: 3),
                           ),
                         ),
-                        child: quote,
-                      )
-                    else
-                      TakeSkinBackground(
-                        skin: take.skin,
-                        padding: const EdgeInsets.all(16),
-                        child: quote,
+                        child: child,
                       ),
+                      body: take.body.trim().isEmpty ? null : quote,
+                    ),
                     if (take.imageUrl != null) ...[
                       const SizedBox(height: 12),
                       ClipRRect(

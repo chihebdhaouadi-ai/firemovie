@@ -9,6 +9,7 @@ import 'package:film_wise_mobile/core/l10n_context.dart';
 import 'package:film_wise_mobile/core/motion.dart';
 import 'package:film_wise_mobile/core/session.dart';
 import 'package:film_wise_mobile/core/theme/app_theme.dart';
+import 'package:film_wise_mobile/core/web_phone_frame.dart';
 import 'package:film_wise_mobile/core/widgets/paper_grain.dart';
 import 'package:film_wise_mobile/features/angel_bird/angel_bird_host.dart';
 import 'package:film_wise_mobile/features/find/views/find_film_screen.dart';
@@ -24,6 +25,7 @@ import 'package:film_wise_mobile/features/stories/data/story_repository.dart';
 import 'package:film_wise_mobile/l10n/app_localizations.dart';
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import 'account/views/pages/login.dart';
 
@@ -106,9 +108,10 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
         builder: (context, locale, child) => MaterialApp(
           locale: locale,
           onGenerateTitle: (context) => context.l10n.appWindowTitle,
+          debugShowCheckedModeBanner: false,
           navigatorKey: navigatorKey,
-          // Opens on the login page. A successful sign-in replaces it with Home.
-          initialRoute: loginRouteName,
+          // A restored session starts at Home, even if the browser opened /login.
+          initialRoute: authInitialRoute(widget.auth.state),
           // Web shows pages without a slide; see core/motion.dart.
           theme: kIsWeb
               ? AppTheme.forPalette(palette).copyWith(
@@ -124,15 +127,25 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
           builder: (context, child) => MediaQuery(
             // Web runs with reduced motion, so widgets that already honour
             // the OS setting also go still there.
-            data: MediaQuery.of(context).copyWith(
+            // Inside the web iPhone frame it also gets the phone's safe area.
+            data: withWebPhoneFrameInsets(MediaQuery.of(context), isWeb: kIsWeb)
+                .copyWith(
               disableAnimations:
                   kIsWeb || MediaQuery.of(context).disableAnimations,
             ),
-            child: PaperGrain(
-              color: palette.grain,
-              child: AngelBirdHost(
-                navigatorKey: navigatorKey,
-                child: child!,
+            // Default status-bar style for the theme. Screens that draw under
+            // the status bar (the profile cover) set their own; this one
+            // applies everywhere else, so their style never sticks.
+            child: AnnotatedRegion<SystemUiOverlayStyle>(
+              value: palette.isDark
+                  ? SystemUiOverlayStyle.light
+                  : SystemUiOverlayStyle.dark,
+              child: PaperGrain(
+                color: palette.grain,
+                child: AngelBirdHost(
+                  navigatorKey: navigatorKey,
+                  child: child!,
+                ),
               ),
             ),
           ),
@@ -140,13 +153,18 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
             // Home is the front door for guests and members alike.
             '/': _homeRoute,
             '/home': _homeRoute,
-            loginRouteName: (context) => RepositoryProvider<LoginRepo>(
-                  create: (context) => LoginRepo(),
-                  child: BlocProvider<LoginBLoc>(
-                    create: (context) => LoginBLoc(context.read<LoginRepo>()),
-                    child: const Login(),
-                  ),
+            loginRouteName: (context) {
+              if (authInitialRoute(widget.auth.state) == '/') {
+                return _homeRoute(context);
+              }
+              return RepositoryProvider<LoginRepo>(
+                create: (context) => LoginRepo(),
+                child: BlocProvider<LoginBLoc>(
+                  create: (context) => LoginBLoc(context.read<LoginRepo>()),
+                  child: const Login(),
                 ),
+              );
+            },
             onboardingRouteName: (context) => const OnboardingScreen(),
             '/find': (context) => const FindFilmScreen(),
           },

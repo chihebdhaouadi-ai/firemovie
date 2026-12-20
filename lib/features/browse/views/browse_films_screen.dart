@@ -193,17 +193,20 @@ class _PosterTile extends StatelessWidget {
     final poster = film.posterUrl;
     final year = film.year;
 
+    void open() => Navigator.of(context).push<void>(
+          MaterialPageRoute<void>(
+            builder: (_) => FilmDetailScreen(movie: film, heroTag: heroTag),
+          ),
+        );
     return Semantics(
       button: true,
       label: year == null ? film.title : '${film.title}, $year',
+      // The tap area is excluded below; keep its action for screen readers.
+      onTap: open,
       child: ExcludeSemantics(
         child: InkWell(
           borderRadius: BorderRadius.circular(tokens.radiusMd),
-          onTap: () => Navigator.of(context).push<void>(
-            MaterialPageRoute<void>(
-              builder: (_) => FilmDetailScreen(movie: film, heroTag: heroTag),
-            ),
-          ),
+          onTap: open,
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [

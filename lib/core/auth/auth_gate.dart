@@ -2,12 +2,24 @@ import 'package:flutter/widgets.dart';
 
 import '../../features/find/data/movie.dart';
 import '../session.dart';
+import 'auth_state.dart';
 
 /// Named route of the login page.
 const loginRouteName = '/login';
 
 /// Named route of the onboarding flow shown after a new account is created.
 const onboardingRouteName = '/onboarding';
+
+/// Picks the route to show after restoring the session.
+String authInitialRoute(
+  AuthState state, {
+  String requestedRoute = loginRouteName,
+}) {
+  if (state is AuthAuthenticated && requestedRoute == loginRouteName) {
+    return '/';
+  }
+  return requestedRoute;
+}
 
 /// Arguments for [loginRouteName]. [reason] is the context line shown above
 /// the form, for example "Log in to search and add films".

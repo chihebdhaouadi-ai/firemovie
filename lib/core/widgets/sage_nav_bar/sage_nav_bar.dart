@@ -320,6 +320,9 @@ class _BarTabState extends State<_BarTab> with SingleTickerProviderStateMixin {
                 button: true,
                 selected: entry.selected,
                 label: entry.semanticsLabel,
+                // The tap area below is excluded with the glyph, so the tab
+                // carries its own tap action for screen readers.
+                onTap: _handleTap,
                 child: ExcludeSemantics(
                   child: Stack(
                     clipBehavior: Clip.none,

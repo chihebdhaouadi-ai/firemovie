@@ -13,6 +13,8 @@ import 'emoji_panel.dart';
 import 'list_card.dart';
 import '../../../core/stable_image_key.dart';
 import '../../film_reviews/presentation/open_take.dart';
+import '../../film_reviews/domain/take_skin.dart';
+import '../../film_reviews/presentation/widgets/take_skin_background.dart';
 
 /// "14:05": the message time on the clock.
 String clockTime(DateTime time) {
@@ -147,15 +149,8 @@ class MessageTile extends StatelessWidget {
     final m = message;
     final mine = m.sender.id == meId;
     final content = <Widget>[
-      if (!grouped && mine)
-        Text(
-          clockTime(m.createdAt),
-          style: TextStyle(color: LuxeColors.muted, fontSize: 12),
-        ),
       if (!grouped && !mine)
         Row(
-          crossAxisAlignment: CrossAxisAlignment.baseline,
-          textBaseline: TextBaseline.alphabetic,
           children: [
             Flexible(
               child: Text(
@@ -168,11 +163,6 @@ class MessageTile extends StatelessWidget {
                   fontSize: 15,
                 ),
               ),
-            ),
-            const SizedBox(width: 8),
-            Text(
-              clockTime(m.createdAt),
-              style: TextStyle(color: LuxeColors.muted, fontSize: 12),
             ),
           ],
         ),
@@ -247,6 +237,13 @@ class MessageTile extends StatelessWidget {
             ],
           ),
         ),
+      Padding(
+        padding: const EdgeInsets.only(top: 4),
+        child: Text(
+          clockTime(m.createdAt),
+          style: TextStyle(color: LuxeColors.muted, fontSize: 11),
+        ),
+      ),
     ];
 
     return GestureDetector(
@@ -467,32 +464,35 @@ class _ReplyQuote extends StatelessWidget {
             MessageKind.video => l10n.chatVideo,
             _ => '',
           };
-    return GestureDetector(
-      key: Key('reply-quote-${reply.id}'),
-      onTap: onTap,
-      child: Container(
-        margin: const EdgeInsets.only(top: 2, bottom: 4),
-        padding: const EdgeInsetsDirectional.only(start: 8),
-        decoration: BoxDecoration(
-          border: BorderDirectional(
-            start: BorderSide(color: LuxeColors.hair, width: 3),
-          ),
-        ),
-        child: Text.rich(
-          TextSpan(children: [
-            const TextSpan(text: '↳ '),
-            TextSpan(
-              text: '${reply.sender} ',
-              style: const TextStyle(fontWeight: FontWeight.w700),
+    return Semantics(
+        container: true,
+        button: true,
+        child: GestureDetector(
+          key: Key('reply-quote-${reply.id}'),
+          onTap: onTap,
+          child: Container(
+            margin: const EdgeInsets.only(top: 2, bottom: 4),
+            padding: const EdgeInsetsDirectional.only(start: 8),
+            decoration: BoxDecoration(
+              border: BorderDirectional(
+                start: BorderSide(color: LuxeColors.hair, width: 3),
+              ),
             ),
-            TextSpan(text: snippet),
-          ]),
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-          style: TextStyle(color: LuxeColors.muted, fontSize: 13),
-        ),
-      ),
-    );
+            child: Text.rich(
+              TextSpan(children: [
+                const TextSpan(text: '↳ '),
+                TextSpan(
+                  text: '${reply.sender} ',
+                  style: const TextStyle(fontWeight: FontWeight.w700),
+                ),
+                TextSpan(text: snippet),
+              ]),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(color: LuxeColors.muted, fontSize: 13),
+            ),
+          ),
+        ));
   }
 }
 
@@ -542,22 +542,28 @@ class _PhotoView extends StatelessWidget {
       child: Icon(BootstrapIcons.image, color: LuxeColors.muted),
     );
     final url = this.url;
-    return GestureDetector(
-      onTap: onTap,
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(16),
-        child: url == null || !url.startsWith('http')
-            ? placeholder
-            : CachedNetworkImage(
-                imageUrl: url,
-                cacheKey: stableImageKey(url),
-                width: 240,
-                fit: BoxFit.cover,
-                placeholder: (_, __) => placeholder,
-                errorWidget: (_, __, ___) => placeholder,
-              ),
-      ),
-    );
+    return Semantics(
+        button: true,
+        image: true,
+        label: context.l10n.chatPhoto,
+        excludeSemantics: true,
+        onTap: onTap,
+        child: GestureDetector(
+          onTap: onTap,
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(16),
+            child: url == null || !url.startsWith('http')
+                ? placeholder
+                : CachedNetworkImage(
+                    imageUrl: url,
+                    cacheKey: stableImageKey(url),
+                    width: 240,
+                    fit: BoxFit.cover,
+                    placeholder: (_, __) => placeholder,
+                    errorWidget: (_, __, ___) => placeholder,
+                  ),
+          ),
+        ));
   }
 }
 
@@ -661,17 +667,18 @@ class TakeCard extends StatelessWidget {
     return Semantics(
       button: true,
       child: Material(
-        color: LuxeColors.surface2,
+        color: mine ? LuxeColors.surface : LuxeColors.surface2,
         borderRadius: BorderRadius.circular(16),
         clipBehavior: Clip.antiAlias,
         child: InkWell(
+          hoverColor: LuxeColors.text.withValues(alpha: .07),
           onTap: () => openTakeById(
             context,
             take.takeId,
             replyToCommentId: take.commentId,
           ),
           child: SizedBox(
-            width: 260,
+            width: 360,
             child: Padding(
               padding: const EdgeInsets.fromLTRB(12, 11, 12, 12),
               child: Column(
@@ -694,7 +701,7 @@ class TakeCard extends StatelessWidget {
                           overflow: TextOverflow.ellipsis,
                           style: TextStyle(
                             color: LuxeColors.muted,
-                            fontSize: 11.5,
+                            fontSize: 14,
                             fontWeight: FontWeight.w500,
                           ),
                         ),
@@ -709,36 +716,42 @@ class TakeCard extends StatelessWidget {
                       take.author,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: TextStyle(color: LuxeColors.muted, fontSize: 12),
+                      style: TextStyle(color: LuxeColors.muted, fontSize: 14),
                     ),
                   ],
-                  if (headline.isNotEmpty) ...[
-                    const SizedBox(height: 2),
-                    Text(
-                      headline,
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
-                        color: LuxeColors.text,
-                        fontSize: 14,
-                        height: 1.3,
-                        fontWeight: FontWeight.w500,
-                      ),
+                  if (headline.isNotEmpty || subline.isNotEmpty)
+                    _SkinnedTakeText(
+                      skin: take.skin,
+                      children: [
+                        if (headline.isNotEmpty) ...[
+                          const SizedBox(height: 2),
+                          Text(
+                            headline,
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              color: LuxeColors.text,
+                              fontSize: 14,
+                              height: 1.3,
+                              fontWeight: FontWeight.w500,
+                            ),
+                          ),
+                        ],
+                        if (subline.isNotEmpty) ...[
+                          const SizedBox(height: 3),
+                          Text(
+                            subline,
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              color: LuxeColors.muted,
+                              fontSize: 14,
+                              height: 1.35,
+                            ),
+                          ),
+                        ],
+                      ],
                     ),
-                  ],
-                  if (subline.isNotEmpty) ...[
-                    const SizedBox(height: 3),
-                    Text(
-                      subline,
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
-                        color: LuxeColors.muted,
-                        fontSize: 12.5,
-                        height: 1.35,
-                      ),
-                    ),
-                  ],
                   if (comment != null && comment.isNotEmpty) ...[
                     const SizedBox(height: 10),
                     Container(
@@ -754,7 +767,7 @@ class TakeCard extends StatelessWidget {
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(
                           color: LuxeColors.text,
-                          fontSize: 13,
+                          fontSize: 14,
                           height: 1.35,
                         ),
                       ),
@@ -769,11 +782,11 @@ class TakeCard extends StatelessWidget {
                             borderRadius: BorderRadius.circular(4),
                             child: CachedNetworkImage(
                               imageUrl: poster,
-                              width: 20,
-                              height: 30,
+                              width: 36,
+                              height: 52,
                               fit: BoxFit.cover,
                               errorWidget: (_, __, ___) =>
-                                  const SizedBox(width: 20, height: 30),
+                                  const SizedBox(width: 36, height: 52),
                             ),
                           ),
                           const SizedBox(width: 8),
@@ -785,7 +798,7 @@ class TakeCard extends StatelessWidget {
                             overflow: TextOverflow.ellipsis,
                             style: TextStyle(
                               color: LuxeColors.muted,
-                              fontSize: 12,
+                              fontSize: 14,
                             ),
                           ),
                         ),
@@ -1216,4 +1229,32 @@ class _PillButton extends StatelessWidget {
           ),
         ),
       );
+}
+
+/// The shared take's words, on the card skin its author picked.
+class _SkinnedTakeText extends StatelessWidget {
+  const _SkinnedTakeText({required this.skin, required this.children});
+
+  final TakeSkin skin;
+  final List<Widget> children;
+
+  @override
+  Widget build(BuildContext context) {
+    final text = Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisSize: MainAxisSize.min,
+      children: children,
+    );
+    if (skin == TakeSkin.normal) return text;
+    return Padding(
+      padding: const EdgeInsets.only(top: 8),
+      child: TakeSkinBackground(
+        skin: skin,
+        sceneInset: false,
+        padding: const EdgeInsets.fromLTRB(10, 6, 10, 10),
+        borderRadius: const BorderRadius.all(Radius.circular(12)),
+        child: SizedBox(width: double.infinity, child: text),
+      ),
+    );
+  }
 }

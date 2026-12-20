@@ -1,6 +1,8 @@
 import 'package:bootstrap_icons/bootstrap_icons.dart';
 import 'package:flutter/material.dart';
 
+import '../../../../core/layout/center_navigator.dart';
+
 import '../../../../core/l10n_context.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../find/data/movie.dart';
@@ -30,7 +32,12 @@ class _PopularThisWeekSectionState extends State<PopularThisWeekSection> {
   Future<List<PopularFilm>> _load() =>
       (widget.repository ?? ApiPopularRepository()).fetchThisWeek();
 
-  void _retry() => setState(() => _films = _load());
+  void _retry() {
+    final future = _load();
+    setState(() {
+      _films = future;
+    });
+  }
 
   // Tracks horizontal scroll so each card can shrink as it nears the left edge.
   final _scroll = ScrollController();
@@ -125,7 +132,8 @@ class _PopularFilmCard extends StatelessWidget {
       posterUrl: film.posterUrl,
       index: index,
       scrollController: scrollController,
-      onTap: () => Navigator.of(context).push(
+      // From the right rail too, the film opens in the centre column.
+      onTap: () => CenterNavigatorScope.of(context).push(
         MaterialPageRoute(
           builder: (_) => FilmDetailScreen(
             movie: Movie(

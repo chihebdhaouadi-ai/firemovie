@@ -117,6 +117,8 @@ class UserProfile {
     required this.reviews,
     this.bio = '',
     this.avatarUrl,
+    this.coverUrl,
+    this.joinedAt,
     this.followers = 0,
     this.following = 0,
     this.friendship = Friendship.none,
@@ -136,6 +138,8 @@ class UserProfile {
       reviews: stats['reviews'] as int,
       bio: (json['bio'] as String?) ?? '',
       avatarUrl: json['avatar'] as String?,
+      coverUrl: json['cover'] as String?,
+      joinedAt: DateTime.tryParse(json['date_joined'] as String? ?? ''),
       followers: json['followers'] as int? ?? 0,
       following: json['following'] as int? ?? 0,
       friendship: _friendshipFrom(json['friendship'] as String?),
@@ -154,6 +158,11 @@ class UserProfile {
   final int reviews;
   final String bio;
   final String? avatarUrl;
+
+  /// The profile's cover picture; the header falls back to the blurred
+  /// avatar when there is none.
+  final String? coverUrl;
+  final DateTime? joinedAt;
   final int followers;
   final int following;
   final Friendship friendship;
@@ -170,6 +179,8 @@ class UserProfile {
       reviews: reviews,
       bio: bio,
       avatarUrl: avatarUrl,
+      coverUrl: coverUrl,
+      joinedAt: joinedAt,
       followers: followers,
       following: following,
       friendship: state,
@@ -188,6 +199,8 @@ class UserProfile {
       reviews: reviews,
       bio: bio,
       avatarUrl: avatarUrl,
+      coverUrl: coverUrl,
+      joinedAt: joinedAt,
       followers: followers,
       following: following,
       friendship: friendship,

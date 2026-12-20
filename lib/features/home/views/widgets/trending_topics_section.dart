@@ -31,7 +31,12 @@ class _TrendingTopicsSectionState extends State<TrendingTopicsSection> {
   Future<List<FeedItem>> _load() =>
       (widget.reviews ?? ApiReviewRepository()).fetchTrendingTopics();
 
-  void _retry() => setState(() => _topics = _load());
+  void _retry() {
+    final future = _load();
+    setState(() {
+      _topics = future;
+    });
+  }
 
   /// Latest version of each topic changed on its page (say, a new reply),
   /// so the card shows it on the way back.

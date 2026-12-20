@@ -8,7 +8,7 @@ import '../../../film_reviews/data/api_review_repository.dart';
 import '../../../film_reviews/data/review_repository.dart';
 import '../../../home/data/home_models.dart';
 import '../../../home/views/feed_list_screen.dart';
-import '../../../home/views/widgets/feed_take_card.dart';
+import 'profile_take_grid.dart';
 
 /// How many saved topics show on the profile before "See all".
 const int savedTakesPreview = 3;
@@ -16,9 +16,12 @@ const int savedTakesPreview = 3;
 /// The topics you saved, newest first, on your own profile. Each opens its
 /// page; "See all" lists every one.
 class SavedTakesSection extends StatefulWidget {
-  const SavedTakesSection({super.key, this.reviews});
+  const SavedTakesSection({super.key, this.reviews, this.showTitle = true});
 
   final ReviewRepository? reviews;
+
+  /// Whether to draw the heading (off inside the profile's Collections tab).
+  final bool showTitle;
 
   @override
   State<SavedTakesSection> createState() => _SavedTakesSectionState();
@@ -57,16 +60,18 @@ class _SavedTakesSectionState extends State<SavedTakesSection> {
       key: const Key('profile-saved'),
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Padding(
-          padding: EdgeInsets.only(top: tokens.spaceXl, bottom: tokens.spaceMd),
-          child: Text(
-            l10n.profileSavedTitle,
-            style: theme.textTheme.titleMedium?.copyWith(
-              color: AppColors.textPrimary,
-              fontWeight: FontWeight.w600,
+        if (widget.showTitle)
+          Padding(
+            padding:
+                EdgeInsets.only(top: tokens.spaceXl, bottom: tokens.spaceMd),
+            child: Text(
+              l10n.profileSavedTitle,
+              style: theme.textTheme.titleMedium?.copyWith(
+                color: AppColors.textPrimary,
+                fontWeight: FontWeight.w600,
+              ),
             ),
           ),
-        ),
         if (items.isEmpty)
           Text(
             l10n.profileSavedEmpty,
@@ -74,16 +79,11 @@ class _SavedTakesSectionState extends State<SavedTakesSection> {
                 ?.copyWith(color: AppColors.textMuted),
           )
         else ...[
-          for (final item in items.take(savedTakesPreview))
-            Padding(
-              padding: EdgeInsets.only(bottom: tokens.spaceSm),
-              child: FeedTakeCard(
-                key: ValueKey('saved-${item.take.id}'),
-                item: item,
-                heroScope: 'profile-saved',
-                reviews: _reviews,
-              ),
-            ),
+          ProfileTakeGrid(
+            items: items.take(savedTakesPreview).toList(),
+            reviews: _reviews,
+            keyPrefix: 'saved',
+          ),
           if (items.length > savedTakesPreview)
             Align(
               alignment: AlignmentDirectional.centerStart,

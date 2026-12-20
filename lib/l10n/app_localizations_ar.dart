@@ -215,6 +215,17 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String exploreViewReplies(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'عرض الردود وعددها $count',
+      one: 'عرض الرد',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get exploreStripConversation => 'محادثة';
 
   @override
@@ -233,6 +244,30 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get exploreBeFirstRespond => 'كن أول من يرد';
+
+  @override
+  String exploreReplyCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count رد',
+      many: '$count ردًا',
+      few: '$count ردود',
+      two: 'ردان',
+      one: 'رد واحد',
+      zero: 'الردود',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get exploreSortTop => 'الأعلى';
+
+  @override
+  String get exploreSortNewest => 'الأحدث';
+
+  @override
+  String get exploreWriteReply => 'اكتب ردًا…';
 
   @override
   String explorePeopleTalking(int count) {
@@ -493,6 +528,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String findRemovedSnackbar(String target) {
     return 'تمت الإزالة من $target';
   }
+
+  @override
+  String get collectionToastRemovedLabel => 'تمت الإزالة';
 
   @override
   String get findMovedToWatched => 'تم النقل إلى المشاهَدة';
@@ -804,6 +842,9 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String get reviewViewAllReplies => 'عرض كل الردود';
+
+  @override
   String get reviewHideReplies => 'إخفاء الردود';
 
   @override
@@ -923,6 +964,17 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get profileStatReviews => 'الآراء';
+
+  @override
+  String profileTakesWord(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'آراء',
+      one: 'رأي',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get profileStatRewards => 'المكافآت';
@@ -1118,6 +1170,9 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get searchPeopleTitle => 'ابحث عن أشخاص';
+
+  @override
+  String get searchPeopleResults => 'النتائج';
 
   @override
   String get searchPeopleHint => 'ابحث باسم المستخدم';
@@ -1419,7 +1474,54 @@ class AppLocalizationsAr extends AppLocalizations {
       'تعذّر الوصول إلى الخادم. تحقّق من اتصالك وحاول مرة أخرى.';
 
   @override
-  String get appWindowTitle => 'تطبيقي';
+  String get appWindowTitle => 'FilmSage';
+
+  @override
+  String get navHome => 'الرئيسية';
+
+  @override
+  String get navProfile => 'الملف الشخصي';
+
+  @override
+  String get navChallenges => 'التحديات';
+
+  @override
+  String youHeroFriendsWatched(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'شاهده $count أصدقاء',
+      one: 'شاهده صديق واحد',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get youHeroSeeTakes => 'شاهد آراءهم';
+
+  @override
+  String get youTabForYou => 'لك';
+
+  @override
+  String get youTabTrending => 'الرائج';
+
+  @override
+  String exploreOpenProfile(String name) {
+    return 'فتح ملف $name';
+  }
+
+  @override
+  String get authDesktopHeadline => 'كل فيلم\nيستحق رأيًا.';
+
+  @override
+  String get authDesktopSubline =>
+      'قيّم ما تشاهده، وناقش المشاهد، وشارك القوائم مع أصدقائك.';
+
+  @override
+  String get authSlideshowPause => 'إيقاف الصور مؤقتًا';
+
+  @override
+  String get authSlideshowPlay => 'تشغيل الصور';
 
   @override
   String get findActionAdd => 'إضافة';
@@ -1446,6 +1548,26 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get topicCreateTitle => 'إنشاء موضوع';
+
+  @override
+  String get createPostTitle => 'إنشاء منشور';
+
+  @override
+  String get createYou => 'أنت';
+
+  @override
+  String get createAudience => 'عام · استكشاف';
+
+  @override
+  String get createPreviewTitle => 'معاينة';
+
+  @override
+  String exploreComposerHint(String name) {
+    return 'بماذا تفكر عن فيلم يا $name؟';
+  }
+
+  @override
+  String get exploreComposerHintGuest => 'بماذا تفكر عن فيلم؟';
 
   @override
   String get topicFindMovie => 'ابحث عن فيلم';
@@ -1828,6 +1950,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get authReasonProfile => 'Log in to open your profile';
 
   @override
+  String get authReasonChallenges => 'Log in to join watch challenges';
+
+  @override
   String get authReasonExplore => 'Log in to explore takes and topics';
 
   @override
@@ -2174,6 +2299,26 @@ class AppLocalizationsAr extends AppLocalizations {
   String get takeSkinElectricThunder => 'رعد كهربائي';
 
   @override
+  String get takeSkinWizardExpress => 'قطار السحرة';
+
+  @override
+  String takeSkinSeeMore(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'عرض $count مظاهر أخرى',
+      one: 'عرض مظهر آخر',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get takeSkinSeeLess => 'عرض أقل';
+
+  @override
+  String get createScrollDown => 'مرر للأسفل';
+
+  @override
   String get takeSkinPreview => 'معاينة';
 
   @override
@@ -2442,6 +2587,15 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get inboxAllChats => 'كل المحادثات';
+
+  @override
+  String get inboxAllFilter => 'الكل';
+
+  @override
+  String get inboxGroupsFilter => 'المجموعات';
+
+  @override
+  String get inboxTopicsFilter => 'المواضيع';
 
   @override
   String get inboxEmptyTitle => 'لا محادثات بعد';
@@ -3383,7 +3537,38 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String get exploreCollectionTag => 'مجموعة أفلام';
+
+  @override
+  String exploreCollectionBy(String name) {
+    return 'مجموعة من إعداد $name';
+  }
+
+  @override
+  String get exploreCollectionOpen => 'فتح المجموعة';
+
+  @override
+  String exploreCollectionViewComments(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'عرض $count تعليق',
+      many: 'عرض $count تعليقًا',
+      few: 'عرض $count تعليقات',
+      two: 'عرض تعليقين',
+      one: 'عرض تعليق واحد',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get listCommentsTitle => 'التعليقات';
+
+  @override
+  String get listCommentsExpand => 'توسيع التعليقات';
+
+  @override
+  String get listCommentsCollapse => 'تصغير التعليقات';
 
   @override
   String get listCommentHint => 'أضف تعليقًا';
@@ -3406,6 +3591,12 @@ class AppLocalizationsAr extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get listFollowAction => 'متابعة';
+
+  @override
+  String get listFollowStatusFailed => 'تعذّر تحميل حالة المتابعة.';
 
   @override
   String get listDelete => 'حذف القائمة';
@@ -3468,6 +3659,23 @@ class AppLocalizationsAr extends AppLocalizations {
   String get listShare => 'مشاركة القائمة';
 
   @override
+  String listFilmSeeAllTakes(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'عرض كل الآراء ($count)',
+      one: 'عرض الرأي',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get listFilmFirstTake => 'لا آراء بعد. كن أول من يشارك رأيه.';
+
+  @override
+  String get listFilmWriteTake => 'اكتب رأيك';
+
+  @override
   String listShareText(String name, String owner) {
     return '$name — قائمة من $owner على Film Wise';
   }
@@ -3477,6 +3685,18 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get listUnsave => 'إزالة من المحفوظات';
+
+  @override
+  String listSaveCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'حفظها $count أشخاص',
+      one: 'حفظها شخص واحد',
+      zero: 'لم يحفظها أحد بعد',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get listSavedToast => 'تم حفظ القائمة في ملفك الشخصي';
@@ -3577,4 +3797,464 @@ class AppLocalizationsAr extends AppLocalizations {
   String notificationsUnreadCount(int count) {
     return '$count غير مقروء';
   }
+
+  @override
+  String get profileFilterAll => 'الكل';
+
+  @override
+  String get profileFilterTakes => 'الآراء';
+
+  @override
+  String get profileFilterLists => 'القوائم';
+
+  @override
+  String get profileAddBio => 'أضف نبذة';
+
+  @override
+  String get profileSettingsTooltip => 'الإعدادات';
+
+  @override
+  String get profileFollowersLower => 'متابِعون';
+
+  @override
+  String get profileFollowingLower => 'يتابع';
+
+  @override
+  String profileBadgesEarned(int earned, int total) {
+    return '$earned من $total مكتسبة';
+  }
+
+  @override
+  String get challengesTitle => 'تحديات المشاهدة';
+
+  @override
+  String get profileNoFramesYet =>
+      'لم تجمع أي إطار بعد. أكمل تحديًا لتربح واحدًا.';
+
+  @override
+  String get challengesSubtitle =>
+      'شاهد كل أفلام المجموعة لتربح إطار الملف الشخصي.';
+
+  @override
+  String get challengesSearchHint => 'ابحث عن تحدٍّ أو فيلم';
+
+  @override
+  String get challengesClearSearch => 'مسح البحث';
+
+  @override
+  String get challengesLoadFailed => 'تعذّر تحميل التحديات.';
+
+  @override
+  String get challengesEmpty => 'لا توجد تحديات مطابقة.';
+
+  @override
+  String get challengesFilterAll => 'الكل';
+
+  @override
+  String get challengesFilterInProgress => 'قيد التقدّم';
+
+  @override
+  String get challengesFilterCompleted => 'مكتملة';
+
+  @override
+  String get challengesFilterNotStarted => 'لم تبدأ';
+
+  @override
+  String get challengesFilterTrending => 'رائجة';
+
+  @override
+  String challengesJoinedCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'انضم $count أشخاص',
+      one: 'انضم شخص واحد',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String challengesJoinedThisWeek(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'انضم $count هذا الأسبوع',
+      one: 'انضم واحد هذا الأسبوع',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get challengeBatmanTitle => 'سلسلة باتمان';
+
+  @override
+  String get challengeBatmanBlurb => 'شاهد كل أفلام باتمان لتربح إطار غوثام.';
+
+  @override
+  String challengeProgress(int watched, int total) {
+    return '$watched من $total تمت مشاهدتها';
+  }
+
+  @override
+  String get challengeStart => 'ابدأ التحدي';
+
+  @override
+  String challengeJoined(int count) {
+    return 'أُضيف $count فيلمًا إلى قائمة المشاهدة';
+  }
+
+  @override
+  String get challengeKeepGoing => 'تابع المشاهدة';
+
+  @override
+  String get challengeCompleted => 'اكتمل التحدي!';
+
+  @override
+  String get challengeEquip => 'استخدم الإطار';
+
+  @override
+  String get challengeEquipped => 'تم تجهيز الإطار';
+
+  @override
+  String get challengeReward => 'الجائزة';
+
+  @override
+  String get challengeWatched => 'تمت المشاهدة';
+
+  @override
+  String get challengeQueued => 'في قائمة المشاهدة';
+
+  @override
+  String get challengeTodo => 'لم تتم المشاهدة بعد';
+
+  @override
+  String get challengeLoadFailed => 'تعذّر تحميل التحدي.';
+
+  @override
+  String get challengeJoinFailed => 'تعذّر بدء التحدي. حاول مرة أخرى.';
+
+  @override
+  String get frameGothamTitle => 'غوثام';
+
+  @override
+  String frameGothamRequirement(int total) {
+    return 'شاهد أفلام باتمان الـ$total كلها';
+  }
+
+  @override
+  String get challengeWizardingTitle => 'عالم السحرة';
+
+  @override
+  String get challengeWizardingBlurb =>
+      'شاهد أفلام هاري بوتر الثمانية لتربح إطار السحرة.';
+
+  @override
+  String get frameWizardingTitle => 'السحرة';
+
+  @override
+  String frameWizardingRequirement(int total) {
+    return 'شاهد أفلام هاري بوتر الـ$total كلها';
+  }
+
+  @override
+  String get challengeHungerGamesTitle => 'مباريات الجوع';
+
+  @override
+  String get challengeHungerGamesBlurb =>
+      'انجُ من أفلام مباريات الجوع الخمسة لتربح إطار المُكرَّم.';
+
+  @override
+  String get frameTributeTitle => 'المُكرَّم';
+
+  @override
+  String frameTributeRequirement(int total) {
+    return 'شاهد أفلام مباريات الجوع الـ$total كلها';
+  }
+
+  @override
+  String get profileConnectionsSearch => 'ابحث باسم المستخدم';
+
+  @override
+  String get profileConnectionsNoMatch => 'لا يوجد اسم مطابق.';
+
+  @override
+  String get takeActionCopyLink => 'نسخ الرابط';
+
+  @override
+  String get takeLinkCopied => 'تم نسخ الرابط';
+
+  @override
+  String get profileEditAction => 'تعديل الملف الشخصي';
+
+  @override
+  String get profileRewardsAction => 'عرض المكافآت';
+
+  @override
+  String get profileJoined => 'انضم في';
+
+  @override
+  String get profileTopThree => 'أفضل 3';
+
+  @override
+  String get profileNothingSaved => 'لا توجد محفوظات بعد';
+
+  @override
+  String get profileSavedHint => 'تظهر هنا المواضيع والقوائم التي تحفظها.';
+
+  @override
+  String get profileTopFive => 'أفضل 5';
+
+  @override
+  String get profileTheirNoFrames => 'لم يجمع أي إطار بعد.';
+
+  @override
+  String get challengesIntro =>
+      'شاهد كل أفلام السلسلة لتربح إطارها للملف الشخصي. المس ملصقًا لتعليمه كمُشاهَد.';
+
+  @override
+  String get challengesGroupContinue => 'تابع';
+
+  @override
+  String get challengesGroupNew => 'ابدأ شيئًا جديدًا';
+
+  @override
+  String challengesContinueWith(String title) {
+    return 'تابع مع $title';
+  }
+
+  @override
+  String challengesEquipNamed(String frame) {
+    return 'استخدم إطار $frame';
+  }
+
+  @override
+  String get challengesEquippedAsYours => 'مُستخدَم كإطارك';
+
+  @override
+  String challengesToGo(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'تبقّى $count',
+      one: 'تبقّى فيلم واحد',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get challengesFrameUnlocked => 'تم فتح الإطار';
+
+  @override
+  String challengesFrameUnlockedNamed(String frame) {
+    return 'تم فتح إطار $frame';
+  }
+
+  @override
+  String challengesMarkedWatched(String title) {
+    return 'تم تعليم $title كمُشاهَد';
+  }
+
+  @override
+  String challengesUnmarkedWatched(String title) {
+    return 'تمت إزالة $title من المُشاهَدة';
+  }
+
+  @override
+  String get challengesMarkFailed =>
+      'تعذّر تحديث أفلامك المُشاهَدة. حاول مرة أخرى.';
+
+  @override
+  String get challengesUndo => 'تراجع';
+
+  @override
+  String challengesPosterLabel(String title, String status) {
+    return '$title، $status';
+  }
+
+  @override
+  String get challengesNoMatchHint =>
+      'لا توجد تحديات مطابقة. امسح البحث أو اختر فلترًا آخر.';
+
+  @override
+  String get proLabel => 'FilmSage Pro';
+
+  @override
+  String get proBadge => 'PRO';
+
+  @override
+  String get proTitle => 'احصل على FilmSage Pro.';
+
+  @override
+  String get proBody =>
+      'سجل مشاهداتك يستحق أكثر من قائمة. اكتشف ما يقوله ذوقك عنك.';
+
+  @override
+  String get proPerkStats => 'إحصاءات سنوية وشاملة';
+
+  @override
+  String get proPerkAlerts => 'تنبيهات قائمة المشاهدة';
+
+  @override
+  String get proPerkNoAds => 'بلا إعلانات أبدًا';
+
+  @override
+  String get proUpgrade => 'الترقية إلى Pro';
+
+  @override
+  String get proComingSoon => 'FilmSage Pro قادم قريبًا.';
+
+  @override
+  String get pricingTitleLead => 'توقّف عن التقييم.';
+
+  @override
+  String get pricingTitleAccent => 'ابدأ بالكلام.';
+
+  @override
+  String get pricingSubtitle =>
+      'لا نجوم ولا درجات من عشرة في أي خطة. اختر كم تريد أن تقول.';
+
+  @override
+  String get pricingYearlySaves => 'سنوي: شهران مجانًا';
+
+  @override
+  String get pricingBillingLabel => 'فترة الفوترة';
+
+  @override
+  String get pricingMonthly => 'شهري';
+
+  @override
+  String get pricingYearly => 'سنوي';
+
+  @override
+  String get pricingPlanLabel => 'الخطة';
+
+  @override
+  String get pricingPlanFree => 'مجاني';
+
+  @override
+  String get pricingPlanCritic => 'ناقد';
+
+  @override
+  String get pricingPlanAuteur => 'مؤلف';
+
+  @override
+  String get pricingTagFree => 'لتجد صوتك';
+
+  @override
+  String get pricingTagCritic => 'لمن يكتب كل أسبوع';
+
+  @override
+  String get pricingTagAuteur => 'للمقالات والنوادي والدوائر الكبيرة';
+
+  @override
+  String get pricingLeadFree => 'كل ما تحتاجه لتبدأ الحديث عن الأفلام.';
+
+  @override
+  String get pricingLeadCritic =>
+      'مساحة أكبر للكتابة، بلا إعلانات، وبيانات أعمق عن الأفلام.';
+
+  @override
+  String get pricingLeadAuteur =>
+      'مقالات طويلة، ودائرة كبيرة، وأرشيف الأفلام كاملًا.';
+
+  @override
+  String get pricingPerMonth => '/شهر';
+
+  @override
+  String get pricingPerYear => '/سنة';
+
+  @override
+  String get pricingBilledMonthly => 'يُدفع كل شهر';
+
+  @override
+  String get pricingBilledYearly => 'يُدفع كل سنة';
+
+  @override
+  String get pricingNoPayment => 'لا حاجة للدفع';
+
+  @override
+  String get pricingMostChosen => 'الأكثر اختيارًا';
+
+  @override
+  String pricingPanelTitle(String plan) {
+    return 'كن $plan';
+  }
+
+  @override
+  String get pricingPanelFreeTitle => 'FilmSage المجاني';
+
+  @override
+  String get pricingFeatNoStars => 'لا تقييم بالنجوم. أنت تتكلم.';
+
+  @override
+  String pricingFeatWords(String count) {
+    return 'آراء حتى $count كلمة';
+  }
+
+  @override
+  String pricingFeatReviews(String count) {
+    return '$count مراجعة شهريًا داخل التطبيق';
+  }
+
+  @override
+  String get pricingFeatNoAds => 'بلا إعلانات';
+
+  @override
+  String get pricingFeatTaggedAds => 'إعلانات، كل منها موسوم بـ «إعلان»';
+
+  @override
+  String get pricingFeatJoinChallenges => 'شارك في كل التحديات';
+
+  @override
+  String pricingFeatHostChallenges(String count) {
+    return 'شارك في كل التحديات، ونظّم $count شهريًا';
+  }
+
+  @override
+  String get pricingFeatDataEssential =>
+      'بيانات الفيلم: الملخص، الممثلون، أين تشاهده';
+
+  @override
+  String get pricingFeatDataDeep =>
+      'بيانات معمّقة: الطاقم كاملًا، الإيرادات، تواريخ العرض';
+
+  @override
+  String get pricingFeatDataArchive =>
+      'الأرشيف: الميزانيات، المهرجانات، الجوائز، التصدير';
+
+  @override
+  String pricingFeatFriends(String count) {
+    return 'حتى $count صديق';
+  }
+
+  @override
+  String get pricingFeatSearchBasic => 'البحث بالعنوان والأشخاص';
+
+  @override
+  String get pricingFeatSearchFilters =>
+      'البحث حسب المزاج والعقد واللغة والمنصة';
+
+  @override
+  String get pricingFeatSearchDescribe => 'بحث «صِفه» والبحث في آراء أصدقائك';
+
+  @override
+  String get pricingFeatSupportCommunity => 'مركز المساعدة والمجتمع';
+
+  @override
+  String get pricingFeatSupportEmail => 'دعم بالبريد خلال 48 ساعة';
+
+  @override
+  String get pricingFeatSupportPriority => 'دعم ذو أولوية خلال 12 ساعة';
+
+  @override
+  String get pricingCtaFree => 'تابع مجانًا';
+
+  @override
+  String pricingCtaUpgrade(String plan) {
+    return 'الترقية إلى $plan';
+  }
+
+  @override
+  String get pricingFinePrint =>
+      'الأسعار بالدولار الأمريكي قبل أي ضريبة مبيعات. تتجدد الخطط بالسعر المعروض. ألغِ في أي وقت قبل موعد الفوترة التالي.';
 }

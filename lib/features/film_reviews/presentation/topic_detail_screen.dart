@@ -29,6 +29,8 @@ import 'widgets/mention_suggestions.dart';
 import '../../social/data/social_models.dart';
 import 'widgets/spoiler_shield.dart';
 import 'widgets/take_photo.dart';
+import '../domain/take_skin.dart';
+import 'widgets/take_skin_background.dart';
 
 /// A question or discussion on its own page: the question leads, the movie
 /// (if any) sits under it, and the comments follow with like and dislike.
@@ -552,6 +554,16 @@ class _TopicHeader extends StatelessWidget {
         ],
       ],
     );
+    // The title and text sit on the card skin the author picked.
+    Widget skinned(Widget child) => take.skin == TakeSkin.normal
+        ? child
+        : TakeSkinBackground(
+            key: const Key('topic-skin'),
+            skin: take.skin,
+            padding: const EdgeInsets.fromLTRB(14, 12, 14, 14),
+            borderRadius: const BorderRadius.all(Radius.circular(16)),
+            child: SizedBox(width: double.infinity, child: child),
+          );
     // Folds [child] away by [collapse] pixels, fading as it goes, and reports
     // its natural height so the header knows how far it can fold.
     Widget collapsible(Widget child) => ClipRect(
@@ -579,17 +591,12 @@ class _TopicHeader extends StatelessWidget {
         children: [
           Row(
             children: [
-              Container(
-                padding: const EdgeInsets.all(2),
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  color: LuxeColors.accent,
-                ),
-                child: TakeAvatar(
-                  name: take.authorName,
-                  url: take.authorAvatarUrl,
-                  size: 36,
-                ),
+              // The author wears their profile frame here, as in the feeds.
+              TakeAvatar(
+                name: take.authorName,
+                url: take.authorAvatarUrl,
+                frame: take.authorFrame,
+                size: 40,
               ),
               const SizedBox(width: 10),
               Expanded(
@@ -656,17 +663,21 @@ class _TopicHeader extends StatelessWidget {
                 hidden: true,
                 child: ConstrainedBox(
                   constraints: const BoxConstraints(minHeight: 96),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [if (title != null) title, body],
+                  child: skinned(
+                    Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [if (title != null) title, body],
+                    ),
                   ),
                 ),
               ),
             )
           else
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [if (title != null) title, collapsible(body)],
+            skinned(
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [if (title != null) title, collapsible(body)],
+              ),
             ),
           if (film != null) ...[
             const SizedBox(height: 14),
@@ -956,6 +967,8 @@ class TopicFilmBlock extends StatelessWidget {
     return Semantics(
       button: true,
       label: '${l10n.topicAboutFilm}: ${film.displayTitle}',
+      // The tap area is excluded below; keep its action for screen readers.
+      onTap: onTap,
       excludeSemantics: true,
       child: GestureDetector(
         key: ValueKey('topic-film-${film.imdbId}'),

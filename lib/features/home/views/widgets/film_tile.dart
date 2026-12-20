@@ -8,6 +8,7 @@ import 'package:flutter/services.dart';
 import '../../../../core/l10n_context.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../data/home_models.dart';
+import '../../../../core/poster_url.dart';
 
 class FilmPoster extends StatelessWidget {
   const FilmPoster({
@@ -17,6 +18,7 @@ class FilmPoster extends StatelessWidget {
     this.height,
     this.radius,
     this.heroTag,
+    this.alignment = Alignment.center,
   });
 
   final Film film;
@@ -24,6 +26,9 @@ class FilmPoster extends StatelessWidget {
   final double? height;
   final double? radius;
   final Object? heroTag;
+
+  /// Which part of the poster stays visible when the frame crops it.
+  final Alignment alignment;
 
   @override
   Widget build(BuildContext context) {
@@ -39,7 +44,12 @@ class FilmPoster extends StatelessWidget {
         height: height,
         child: url == null
             ? const PosterPlaceholder()
-            : PosterImage(url: url, width: width, height: height),
+            : PosterImage(
+                url: url,
+                width: width,
+                height: height,
+                alignment: alignment,
+              ),
       ),
     );
 
@@ -56,11 +66,15 @@ class PosterImage extends StatefulWidget {
     required this.url,
     required this.width,
     required this.height,
+    this.alignment = Alignment.center,
   });
 
   final String url;
   final double width;
   final double height;
+
+  /// Which part of the image stays in view when it is cropped to fit.
+  final Alignment alignment;
 
   @override
   State<PosterImage> createState() => _PosterImageState();
@@ -111,17 +125,27 @@ class _PosterImageState extends State<PosterImage> {
 
   @override
   Widget build(BuildContext context) {
-    final devicePixelRatio = MediaQuery.devicePixelRatioOf(context);
-    final cacheKey = _attempt == 0 ? widget.url : '${widget.url}#$_attempt';
+    // Decode (and fetch) at the size the poster is really drawn: covering
+    // a tall or wide box crops it, so it can need more than the box width.
+    // Only the width is fixed, so the decode keeps the poster's shape.
+    final pixelWidth = posterCoverPixelWidth(
+      widget.width,
+      widget.height,
+      MediaQuery.devicePixelRatioOf(context),
+    );
+    final url = posterUrlForWidth(widget.url, pixelWidth);
+    final cacheKey = _attempt == 0 ? url : '$url#$_attempt';
 
     return CachedNetworkImage(
       key: ValueKey(_attempt),
-      imageUrl: widget.url,
+      imageUrl: url,
       cacheKey: cacheKey,
       fit: BoxFit.cover,
+      alignment: widget.alignment,
       filterQuality: FilterQuality.high,
-      memCacheWidth: (widget.width * devicePixelRatio).round(),
-      memCacheHeight: (widget.height * devicePixelRatio).round(),
+      memCacheWidth: pixelWidth.isFinite && pixelWidth > 0
+          ? pixelWidth.round()
+          : null,
       errorListener: _onError,
       placeholder: (context, url) => const PosterPlaceholder(),
       errorWidget: (context, url, error) => _failures <= _autoRetryLimit

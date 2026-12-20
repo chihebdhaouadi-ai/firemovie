@@ -104,43 +104,13 @@ Future<void> _pump(WidgetTester tester, _FeedRepository repository) async {
 }
 
 void main() {
-  testWidgets('filter chips keep only the chosen kind of post', (tester) async {
-    final repository = _FeedRepository([
-      _item(_take(id: 1, tag: TakeTag.review, body: 'Review body here')),
-      _item(_pollTake),
-    ]);
-    await _pump(tester, repository);
-
-    expect(find.text('Review body here'), findsOneWidget);
-    expect(find.text(_pollBody), findsOneWidget);
-
-    await tester.tap(find.text(_en.exploreFilterPolls));
-    await tester.pumpAndSettle();
-
-    expect(find.text('Review body here'), findsNothing);
-    expect(find.text(_pollBody), findsOneWidget);
-  });
-
-  testWidgets('a filter with no matches shows the caught-up state',
-      (tester) async {
-    final repository = _FeedRepository([
-      _item(_take(id: 1, tag: TakeTag.review, body: 'Review body here')),
-    ]);
-    await _pump(tester, repository);
-
-    await tester.tap(find.text(_en.exploreFilterScenes));
-    await tester.pumpAndSettle();
-
-    expect(find.text(_en.exploreCaughtUp), findsOneWidget);
-  });
-
   testWidgets('voting shows the new split at once and sends the vote',
       (tester) async {
     final repository = _FeedRepository([_item(_pollTake)]);
     await _pump(tester, repository);
 
     expect(find.text('%'), findsNothing);
-    expect(find.text(_en.pollVoteHint), findsOneWidget);
+    expect(find.textContaining(_en.pollVoteHint), findsOneWidget);
 
     await tester.tap(find.text('Inception'));
     await tester.pumpAndSettle();
@@ -148,7 +118,7 @@ void main() {
     expect(repository.pollVotes, [2]);
     // 7 of 11 votes after the viewer's own vote.
     expect(find.text('64%'), findsOneWidget);
-    expect(find.text(_en.exploreThanksVoting), findsOneWidget);
+    expect(find.textContaining(_en.exploreThanksVoting), findsOneWidget);
   });
 
   testWidgets('a refused poll vote rolls the split back and says so',
@@ -161,7 +131,7 @@ void main() {
 
     expect(find.text('%'), findsNothing);
     expect(find.text('64%'), findsNothing);
-    expect(find.text(_en.pollVoteHint), findsOneWidget);
+    expect(find.textContaining(_en.pollVoteHint), findsOneWidget);
     expect(find.text(_en.reviewVoteFailed), findsOneWidget);
   });
 
@@ -177,13 +147,14 @@ void main() {
     ]);
     await _pump(tester, repository);
 
-    expect(find.text(_en.topicSpoilerLabel), findsOneWidget);
-    expect(find.text(_en.exploreSpoilerReveal), findsOneWidget);
+    final veil =
+        find.text('${_en.topicSpoilerLabel} · ${_en.exploreSpoilerReveal}');
+    expect(veil, findsOneWidget);
 
-    await tester.tap(find.text(_en.topicSpoilerLabel));
+    await tester.tap(veil);
     await tester.pumpAndSettle();
 
-    expect(find.text(_en.topicSpoilerLabel), findsNothing);
+    expect(veil, findsNothing);
   });
 
   testWidgets('a scene shows its film, scene name and timecode',
@@ -203,7 +174,8 @@ void main() {
     await _pump(tester, repository);
 
     expect(find.text('The Dark Knight'), findsOneWidget);
-    expect(find.text(_en.topicTagScene.toUpperCase()), findsOneWidget);
+    // "Scene" on the poster badge and in the author line.
+    expect(find.text(_en.topicTagScene), findsNWidgets(2));
     expect(find.text('The interrogation room'), findsOneWidget);
     expect(find.text('1h 12m'), findsOneWidget);
     expect(find.text('Nothing moves but the talk.'), findsOneWidget);

@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 
 import '../../../../core/l10n_context.dart';
 import '../../../../core/theme/app_theme.dart';
+import '../../../../core/widgets/luxe_palette.dart';
 import '../../data/movie.dart';
 import 'add_button.dart';
 
@@ -63,8 +64,8 @@ class ResultTile extends StatelessWidget {
         borderRadius: BorderRadius.circular(tokens.radiusMd),
         child: Padding(
           padding: EdgeInsetsDirectional.symmetric(
-            vertical: tokens.spaceXs,
-            horizontal: tokens.spaceSm,
+            vertical: 8,
+            horizontal: tokens.spaceLg,
           ),
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.center,
@@ -82,6 +83,8 @@ class ResultTile extends StatelessWidget {
                       overflow: TextOverflow.ellipsis,
                       style: Theme.of(context).textTheme.titleSmall?.copyWith(
                             color: AppColors.textPrimary,
+                            fontSize: 16,
+                            fontWeight: FontWeight.w600,
                           ),
                     ),
                     SizedBox(height: tokens.spaceXs),
@@ -148,11 +151,11 @@ class _PosterThumb extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final tokens = context.tokens;
-    final width = 46.0;
+    final width = 52.0;
     final height = width / tokens.posterAspectRatio;
     final url = movie.posterUrl;
     final thumb = ClipRRect(
-      borderRadius: BorderRadius.circular(tokens.radiusSm),
+      borderRadius: BorderRadius.circular(10),
       child: SizedBox(
         width: width,
         height: height,
@@ -180,7 +183,7 @@ class _PosterThumbFallback extends StatelessWidget {
     return ColoredBox(
       color: AppColors.surfaceRaised,
       child: Center(
-        child: Icon(BootstrapIcons.film, color: AppColors.textMuted),
+        child: Icon(BootstrapIcons.film, size: 18, color: AppColors.textMuted),
       ),
     );
   }
@@ -196,8 +199,8 @@ class _GenreChip extends StatelessWidget {
     final tokens = context.tokens;
     return DecoratedBox(
       decoration: BoxDecoration(
-        color: AppColors.surfaceRaised,
-        borderRadius: BorderRadius.circular(tokens.radiusSm),
+        color: LuxeColors.surface2,
+        borderRadius: BorderRadius.circular(8),
       ),
       child: Padding(
         padding: EdgeInsetsDirectional.symmetric(
@@ -207,7 +210,8 @@ class _GenreChip extends StatelessWidget {
         child: Text(
           label,
           style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                color: AppColors.accentGlow,
+                color: LuxeColors.text,
+                fontWeight: FontWeight.w600,
               ),
         ),
       ),

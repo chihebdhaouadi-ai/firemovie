@@ -23,6 +23,7 @@ abstract interface class ReviewRepository {
     TakeTag tag = TakeTag.review,
     TakeSkin skin = TakeSkin.normal,
     bool spoiler = false,
+    String title = '',
   });
 
   /// Posts a question, discussion, hot take, poll or scene. [filmId] is

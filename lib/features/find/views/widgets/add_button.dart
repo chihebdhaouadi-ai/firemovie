@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 
 import '../../../../core/l10n_context.dart';
 import '../../../../core/theme/app_theme.dart';
+import '../../../../core/widgets/luxe_palette.dart';
 
 /// A circular trailing action that shows a "+" to add, or an animated "Added"
 /// check when the film is already present in the target.
@@ -32,9 +33,9 @@ class _AddButtonState extends State<AddButton> {
     final enabled = widget.onPressed != null;
     final added = widget.added;
 
-    final backgroundColor = added
-        ? AppColors.accent
-        : (enabled ? AppColors.primaryButton : AppColors.surfaceRaised);
+    // Outlined "+" until added; added fills with ink and shows a check.
+    final backgroundColor = added ? LuxeColors.text : LuxeColors.surface;
+    final foreground = added ? LuxeColors.bg : LuxeColors.text;
 
     return Semantics(
       button: enabled && !added,
@@ -50,7 +51,7 @@ class _AddButtonState extends State<AddButton> {
         decoration: BoxDecoration(
           color: backgroundColor,
           shape: BoxShape.circle,
-          boxShadow: added ? tokens.glowShadow : const [],
+          border: added ? null : Border.all(color: LuxeColors.hair),
         ),
         child: Material(
           color: Colors.transparent,
@@ -73,21 +74,21 @@ class _AddButtonState extends State<AddButton> {
                         height: 18,
                         child: CircularProgressIndicator(
                           strokeWidth: 2,
-                          color: AppColors.onPrimaryButton,
+                          color: foreground,
                         ),
                       )
                     : added
                         ? Icon(
                             BootstrapIcons.check_lg,
                             key: ValueKey('added'),
-                            size: 22,
-                            color: AppColors.onPrimaryButton,
+                            size: 18,
+                            color: foreground,
                           )
                         : Icon(
                             BootstrapIcons.plus_lg,
                             key: ValueKey('add'),
-                            size: 24,
-                            color: AppColors.onPrimaryButton,
+                            size: 18,
+                            color: enabled ? foreground : LuxeColors.muted,
                           ),
               ),
             ),

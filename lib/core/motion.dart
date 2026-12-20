@@ -5,15 +5,16 @@ import 'package:flutter/material.dart';
 ///
 /// The web build shows no motion: page changes, tab slides, tap bounces,
 /// looping glows and Lottie bursts are all skipped, so screens appear in
-/// their final state. Mobile keeps its animations unless the OS asks for
-/// reduced motion (`MediaQuery.disableAnimations`).
+/// their final state, except for take-skin Lottie scenes. Mobile keeps its
+/// animations unless the OS asks for reduced motion
+/// (`MediaQuery.disableAnimations`).
 bool motionEnabled(BuildContext context) =>
     !kIsWeb && !MediaQuery.disableAnimationsOf(context);
 
 /// Whether content reacts to scrolling (sections fading and narrowing under
-/// the header, the header collapsing, the inbox row shrinking). Off on web:
-/// with a mouse wheel these per-frame effects lag behind and the page stutters,
-/// so the web keeps a still, opaque header instead.
+/// the header, the header collapsing, the inbox row shrinking). Off by default
+/// on web because mouse-wheel-driven effects can stutter; the Home story header
+/// opts in at phone widths.
 const bool scrollEffectsEnabled = !kIsWeb;
 
 /// [duration] when motion is on, [Duration.zero] when it is off.

@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:lottie/lottie.dart';
 
 import '../../core/l10n_context.dart';
+import '../../core/motion.dart';
 import '../../core/session.dart';
 import '../../core/theme/app_theme.dart';
 import '../home/data/home_models.dart';
@@ -144,6 +145,9 @@ class _AngelBirdHostState extends State<AngelBirdHost>
       _request = request;
       _stage = _Stage.question;
     });
+    // Reduced motion: the bird appears in place instead of flying in.
+    _flight.duration =
+        motionDuration(context, const Duration(milliseconds: 700));
     _flight.forward(from: 0);
   }
 

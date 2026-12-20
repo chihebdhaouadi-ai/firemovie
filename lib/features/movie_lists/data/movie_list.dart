@@ -64,6 +64,8 @@ class MovieList extends Equatable {
     this.liked = false,
     this.comments = 0,
     this.saved = false,
+    this.saves = 0,
+    this.createdAt,
     this.films = const [],
   });
 
@@ -83,6 +85,8 @@ class MovieList extends Equatable {
         liked: json['liked'] as bool? ?? false,
         comments: json['comments'] as int? ?? 0,
         saved: json['saved'] as bool? ?? false,
+        saves: json['saves'] as int? ?? 0,
+        createdAt: DateTime.tryParse(json['created_at'] as String? ?? ''),
         films: [
           for (final film in json['films'] as List? ?? const [])
             if (film is Map) ListFilm.fromJson(film.cast<String, dynamic>()),
@@ -101,6 +105,10 @@ class MovieList extends Equatable {
 
   /// Whether you saved this list to your profile (only someone else's).
   final bool saved;
+
+  /// How many people saved this list (not who).
+  final int saves;
+  final DateTime? createdAt;
   final List<ListFilm> films;
 
   MovieList copyWith({
@@ -109,6 +117,7 @@ class MovieList extends Equatable {
     bool? liked,
     int? comments,
     bool? saved,
+    int? saves,
     List<ListFilm>? films,
   }) =>
       MovieList(
@@ -127,6 +136,8 @@ class MovieList extends Equatable {
         liked: liked ?? this.liked,
         comments: comments ?? this.comments,
         saved: saved ?? this.saved,
+        saves: saves ?? this.saves,
+        createdAt: createdAt,
         films: films ?? this.films,
       );
 
@@ -142,6 +153,8 @@ class MovieList extends Equatable {
         liked,
         comments,
         saved,
+        saves,
+        createdAt,
         films
       ];
 }

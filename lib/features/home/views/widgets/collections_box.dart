@@ -51,7 +51,12 @@ class _CollectionsBoxState extends State<CollectionsBox> {
 
     return DecoratedBox(
       decoration: BoxDecoration(
-        color: AppColors.surface,
+        // A clearly lighter panel than the page; in dark mode only a
+        // gentle lift so it doesn't turn grey.
+        color: themed(
+          Color.lerp(AppColors.surface, Colors.white, .06)!,
+          Color.lerp(AppColors.surface, Colors.white, .8)!,
+        ),
         borderRadius: BorderRadius.circular(tokens.radiusLg),
         border: Border.all(color: AppColors.panelBorder),
       ),

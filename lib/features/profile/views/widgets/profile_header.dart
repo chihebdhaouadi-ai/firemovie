@@ -1,13 +1,10 @@
 import 'package:bootstrap_icons/bootstrap_icons.dart';
-import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 
 import '../../../../core/l10n_context.dart';
 import '../../../../core/theme/app_theme.dart';
-import '../../../social/data/social_models.dart';
 import '../../data/profile_models.dart';
 import '../../../../core/widgets/game_button.dart';
-import 'profile_game_kit.dart';
 
 class FriendActionRow extends StatelessWidget {
   const FriendActionRow({
@@ -19,6 +16,7 @@ class FriendActionRow extends StatelessWidget {
     required this.onAccept,
     required this.onDecline,
     this.onSuggest,
+    this.addLabel,
   });
 
   final Friendship state;
@@ -28,6 +26,7 @@ class FriendActionRow extends StatelessWidget {
   final VoidCallback onAccept;
   final VoidCallback onDecline;
   final VoidCallback? onSuggest;
+  final String? addLabel;
 
   @override
   Widget build(BuildContext context) {
@@ -41,7 +40,7 @@ class FriendActionRow extends StatelessWidget {
           child: GameButton(
             onPressed: busy ? null : onAdd,
             icon: BootstrapIcons.person_plus,
-            label: l10n.friendAdd,
+            label: addLabel ?? l10n.friendAdd,
             style: GameButtonStyle.blue,
           ),
         ),
@@ -99,95 +98,5 @@ class FriendActionRow extends StatelessWidget {
           ),
         ),
     };
-  }
-}
-
-class ConnectionsSection extends StatelessWidget {
-  const ConnectionsSection({
-    super.key,
-    required this.following,
-    required this.followers,
-    required this.onOpen,
-  });
-
-  final List<SocialUser> following;
-  final List<SocialUser> followers;
-  final ValueChanged<SocialUser> onOpen;
-
-  @override
-  Widget build(BuildContext context) {
-    final tokens = context.tokens;
-    final l10n = context.l10n;
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        _ConnectionGroup(
-          title: l10n.profileFollowing,
-          users: following,
-          onOpen: onOpen,
-        ),
-        SizedBox(height: tokens.spaceLg),
-        _ConnectionGroup(
-          title: l10n.profileFollowers,
-          users: followers,
-          onOpen: onOpen,
-        ),
-      ],
-    );
-  }
-}
-
-class _ConnectionGroup extends StatelessWidget {
-  const _ConnectionGroup({
-    required this.title,
-    required this.users,
-    required this.onOpen,
-  });
-
-  final String title;
-  final List<SocialUser> users;
-  final ValueChanged<SocialUser> onOpen;
-
-  @override
-  Widget build(BuildContext context) {
-    final tokens = context.tokens;
-    final l10n = context.l10n;
-    final theme = Theme.of(context);
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          title,
-          style: theme.textTheme.titleSmall?.copyWith(
-            color: AppColors.textPrimary,
-          ),
-        ),
-        SizedBox(height: tokens.spaceSm),
-        if (users.isEmpty)
-          Text(
-            l10n.profileNoConnections,
-            style: theme.textTheme.bodyMedium?.copyWith(
-              color: AppColors.textMuted,
-            ),
-          )
-        else
-          Wrap(
-            spacing: tokens.spaceSm,
-            runSpacing: tokens.spaceSm,
-            children: [
-              for (final user in users)
-                GameChip(
-                  avatar: user.avatarUrl == null
-                      ? null
-                      : CachedNetworkImageProvider(user.avatarUrl!),
-                  label: user.username,
-                  onTap: () => onOpen(user),
-                ),
-            ],
-          ),
-      ],
-    );
   }
 }

@@ -1,11 +1,11 @@
 import 'package:bootstrap_icons/bootstrap_icons.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:flutter_svg/flutter_svg.dart';
 
 import '../../../core/auth/auth_gate.dart';
 import '../../../core/l10n_context.dart';
 import '../../../core/theme/app_theme.dart';
+import '../../../core/widgets/collection_action_snackbar.dart';
 import '../../browse/data/browse_repository.dart';
 import '../../browse/views/browse_menu.dart';
 import '../../../l10n/app_localizations.dart';
@@ -26,6 +26,7 @@ import 'widgets/result_tile.dart';
 import 'widgets/search_field.dart';
 import 'widgets/skeletons.dart';
 import '../../../core/widgets/game_button.dart';
+import '../../../core/theme/app_icons.dart';
 
 /// The Find a film screen.
 ///
@@ -137,8 +138,8 @@ class _FindFilmViewState extends State<_FindFilmView> {
                   onPressed: () => Navigator.of(context).pop(
                     const FindFilmResult(),
                   ),
-                  icon: SvgPicture.asset('assets/svg/back.svg',
-                      width: 24, height: 24, colorFilter: inkIconFilter),
+                  icon: Icon(AppIcons.backFor(context),
+                      size: 22, color: AppColors.textPrimary),
                 ),
               ),
               SliverToBoxAdapter(
@@ -222,8 +223,10 @@ class _FindFilmViewState extends State<_FindFilmView> {
       label,
       maxLines: 1,
       overflow: TextOverflow.ellipsis,
-      style: Theme.of(context).textTheme.titleMedium?.copyWith(
+      style: Theme.of(context).textTheme.titleLarge?.copyWith(
             color: AppColors.textPrimary,
+            fontSize: 22,
+            fontWeight: FontWeight.w700,
           ),
     );
   }
@@ -247,8 +250,10 @@ class _FindFilmViewState extends State<_FindFilmView> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            _recentWidget(context, recent),
-            SizedBox(height: context.tokens.spaceLg),
+            if (recent.isNotEmpty) ...[
+              _recentWidget(context, recent),
+              SizedBox(height: context.tokens.spaceLg),
+            ],
             // Browse options until the user starts typing.
             BrowseMenu(repository: widget.browseRepository),
           ],
@@ -503,19 +508,20 @@ class _FindFilmViewState extends State<_FindFilmView> {
     final bloc = context.read<FindFilmBloc>();
     final message = movedFromWatchlist
         ? l10n.findMovedToWatched
-        : l10n.findAddedSnackbar(ResultActions.labelFor(context, target));
+        : l10n.findAddedSnackbar(_collectionName(context, target));
 
     // For a fixed target, after a successful add we pop with the result.
     final raw = ModalRoute.of(context)?.settings.arguments;
     final FindFilmRouteArgs? fixedArgs = raw is FindFilmRouteArgs ? raw : null;
 
-    return SnackBar(
-      content: Text(message),
-      action: SnackBarAction(
-        label: l10n.findUndo,
-        onPressed: () => bloc.add(const UndoRequested()),
-      ),
-      duration: const Duration(seconds: 4),
+    return collectionActionSnackBar(
+      context: context,
+      statusLabel: message,
+      title: film.displayTitle,
+      subtitle: film.year?.toString(),
+      posterUrl: film.posterUrl,
+      undoLabel: l10n.findUndo,
+      onUndo: () => bloc.add(const UndoRequested()),
       onVisible: () {
         if (fixedArgs == null || fixedArgs.target == null || _resultPopped) {
           return;
@@ -537,15 +543,24 @@ class _FindFilmViewState extends State<_FindFilmView> {
       BuildContext context, Movie film, AddTarget target) {
     final l10n = context.l10n;
     final bloc = context.read<FindFilmBloc>();
-    return SnackBar(
-      content: Text(
-        l10n.findRemovedSnackbar(ResultActions.labelFor(context, target)),
-      ),
-      action: SnackBarAction(
-        label: l10n.findUndo,
-        onPressed: () => bloc.add(const UndoRequested()),
-      ),
+    return collectionActionSnackBar(
+      context: context,
+      statusLabel: l10n.findRemovedSnackbar(_collectionName(context, target)),
+      title: film.displayTitle,
+      subtitle: film.year?.toString(),
+      posterUrl: film.posterUrl,
+      undoLabel: l10n.findUndo,
+      onUndo: () => bloc.add(const UndoRequested()),
     );
+  }
+
+  String _collectionName(BuildContext context, AddTarget target) {
+    final l10n = context.l10n;
+    return switch (target) {
+      AddTarget.top5 => l10n.homeTop5Title,
+      AddTarget.watched => l10n.homeWatchedTitle,
+      AddTarget.watchlist => l10n.homeWatchlistTitle,
+    };
   }
 }
 

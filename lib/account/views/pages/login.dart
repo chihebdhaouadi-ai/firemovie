@@ -15,12 +15,15 @@ import 'package:film_wise_mobile/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:lottie/lottie.dart';
+import '../../../core/layout/window_size.dart';
 import '../../../core/widgets/game_button.dart';
+import '../widgets/cinema_slideshow.dart';
 
 const _emailPattern = r'^[^@\s]+@[^@\s]+\.[^@\s]+$';
 final _emailRegExp = RegExp(_emailPattern);
 const _successColor = Color(0xFF31FC2A);
-TextStyle get _fieldTextStyle => TextStyle(color: AppColors.textPrimary, fontSize: 15);
+TextStyle get _fieldTextStyle =>
+    TextStyle(color: AppColors.textPrimary, fontSize: 15);
 const _backdropHeightRatio = 480 / 792;
 const _popupUrl =
     'https://lottie.host/2041a391-2eeb-4eac-bf8b-a9fc2a5d7b62/Ygg9wslNj9.json';
@@ -107,19 +110,26 @@ class _LoginState extends State<Login> with TickerProviderStateMixin {
   }
 
   void _goToPage(int page) {
+    final duration = context.motion(const Duration(milliseconds: 500));
+    // With motion off (always on the web, or the system setting) the
+    // duration is zero, and animateToPage asserts on a zero duration, so
+    // the switch never happened. Jump instead.
+    if (duration == Duration.zero) {
+      _pageController.jumpToPage(page);
+      return;
+    }
     _pageController.animateToPage(
       page,
-      duration: context.motion(const Duration(milliseconds: 500)),
+      duration: duration,
       curve: Curves.easeInOut,
     );
   }
 
-  void _handleAuthState(BuildContext context, LoginState state) {
+  Future<void> _handleAuthState(BuildContext context, LoginState state) async {
     switch (state) {
       case LoginSucceeded(:final token, :final isNewAccount):
-        // Sets Session.token synchronously, then persists it.
-        unawaited(context.read<AuthCubit>().signIn(token));
         final navigator = Navigator.of(context);
+        await context.read<AuthCubit>().signIn(token);
         if (navigator.canPop()) {
           // Opened by a gate: hand the result back so the caller resumes.
           navigator.pop(LoginOutcome(isNewAccount: isNewAccount));
@@ -143,6 +153,24 @@ class _LoginState extends State<Login> with TickerProviderStateMixin {
   @override
   Widget build(BuildContext context) {
     final height = MediaQuery.sizeOf(context).height * _backdropHeightRatio;
+    // Wide windows (web, desktop): film photos across the window, a headline
+    // on the start side and the forms in a card on the end side.
+    final wide = WindowSizeClass.of(context).hasSideNav;
+    final forms = PageView(
+      controller: _pageController,
+      children: [
+        _SignInForm(
+          entrance: _entrance,
+          accountCreated: _accountCreated,
+          reason: _reason,
+          onSwitchToSignUp: () => _goToPage(1),
+        ),
+        _SignUpForm(
+          entrance: _entrance,
+          onSwitchToSignIn: () => _goToPage(0),
+        ),
+      ],
+    );
 
     return Scaffold(
       backgroundColor: AppColors.background,
@@ -151,30 +179,19 @@ class _LoginState extends State<Login> with TickerProviderStateMixin {
         child: Stack(
           fit: StackFit.expand,
           children: [
-            Positioned(
-              top: 0,
-              left: 0,
-              right: 0,
-              child: _AuthBackdrop(
-                  pageController: _pageController, height: height),
-            ),
-            Positioned.fill(
-              child: PageView(
-                controller: _pageController,
-                children: [
-                  _SignInForm(
-                    entrance: _entrance,
-                    accountCreated: _accountCreated,
-                    reason: _reason,
-                    onSwitchToSignUp: () => _goToPage(1),
-                  ),
-                  _SignUpForm(
-                    entrance: _entrance,
-                    onSwitchToSignIn: () => _goToPage(0),
-                  ),
-                ],
+            if (wide) ...[
+              const Positioned.fill(child: CinemaSlideshow()),
+              Positioned.fill(child: _DesktopAuthLayout(forms: forms)),
+            ] else ...[
+              Positioned(
+                top: 0,
+                left: 0,
+                right: 0,
+                child: _AuthBackdrop(
+                    pageController: _pageController, height: height),
               ),
-            ),
+              Positioned.fill(child: forms),
+            ],
             if (_showPopup)
               Positioned.fill(
                 child: Center(
@@ -191,13 +208,162 @@ class _LoginState extends State<Login> with TickerProviderStateMixin {
                 child: SafeArea(
                   child: IconButton(
                     tooltip: context.l10n.authClose,
-                    icon:
-                        Icon(BootstrapIcons.x_lg, color: AppColors.textSecondary),
+                    icon: Icon(
+                      BootstrapIcons.x_lg,
+                      // White over the photos on wide windows.
+                      color: wide ? Colors.white : AppColors.textSecondary,
+                    ),
                     onPressed: () => Navigator.of(context).pop(),
                   ),
                 ),
               ),
           ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Wide-window sign-in, after Instagram's web login: the headline over the
+/// photos on the start side, the forms in a frosted card on the end side.
+class _DesktopAuthLayout extends StatelessWidget {
+  const _DesktopAuthLayout({required this.forms});
+
+  final Widget forms;
+
+  static const _cardWidth = 440.0;
+
+  @override
+  Widget build(BuildContext context) {
+    final tokens = context.tokens;
+    final size = MediaQuery.sizeOf(context);
+    final cardHeight = math.min(size.height - 96, 760.0);
+    return SafeArea(
+      child: Center(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 1240),
+          child: Padding(
+            padding: EdgeInsets.symmetric(horizontal: tokens.spaceXl * 2),
+            child: Row(
+              children: [
+                const Expanded(child: _DesktopHeadline()),
+                SizedBox(width: tokens.spaceXl * 2),
+                _FrostedCard(
+                  width: _cardWidth,
+                  height: cardHeight,
+                  // The forms size their top gap from the screen; inside the
+                  // card they should see the card instead.
+                  child: MediaQuery(
+                    data: MediaQuery.of(context).copyWith(
+                      size: Size(_cardWidth, cardHeight),
+                      padding: EdgeInsets.zero,
+                      viewPadding: EdgeInsets.zero,
+                    ),
+                    child: forms,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// The big line over the photos: the headline and one sentence. The logo
+/// stays in the card, as on Instagram's web login.
+class _DesktopHeadline extends StatelessWidget {
+  const _DesktopHeadline();
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final tokens = context.tokens;
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        // Large on a big screen, never cramped on a narrow one.
+        final fontSize = (constraints.maxWidth / 8.5).clamp(36.0, 76.0);
+        return Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Semantics(
+              header: true,
+              child: Text(
+                l10n.authDesktopHeadline,
+                style: TextStyle(
+                  fontFamily: AppFonts.display,
+                  color: Colors.white,
+                  fontSize: fontSize,
+                  height: 1.08,
+                  fontWeight: FontWeight.w700,
+                  shadows: const [
+                    Shadow(color: Color(0x66000000), blurRadius: 24),
+                  ],
+                ),
+              ),
+            ),
+            SizedBox(height: tokens.spaceLg),
+            ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 440),
+              child: Text(
+                l10n.authDesktopSubline,
+                style: const TextStyle(
+                  color: Color(0xE6FFFFFF),
+                  fontSize: 18,
+                  height: 1.45,
+                ),
+              ),
+            ),
+          ],
+        );
+      },
+    );
+  }
+}
+
+/// A rounded, nearly opaque card of the page colour over the photos.
+class _FrostedCard extends StatelessWidget {
+  const _FrostedCard({
+    required this.width,
+    required this.height,
+    required this.child,
+  });
+
+  final double width;
+  final double height;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final radius = BorderRadius.circular(28);
+    return Container(
+      key: const ValueKey('auth-card'),
+      width: width,
+      height: height,
+      decoration: BoxDecoration(
+        borderRadius: radius,
+        boxShadow: const [
+          BoxShadow(
+            color: Color(0x73000000),
+            blurRadius: 48,
+            offset: Offset(0, 24),
+          ),
+        ],
+      ),
+      // No BackdropFilter: on the web it can leave the fading-in form
+      // unpainted until something repaints. The photos behind are already
+      // blurred, so a nearly opaque card reads the same.
+      child: ClipRRect(
+        borderRadius: radius,
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            color: AppColors.background.withValues(alpha: .94),
+            borderRadius: radius,
+            border: Border.all(color: AppColors.panelBorder),
+          ),
+          child: child,
         ),
       ),
     );
@@ -334,38 +500,47 @@ class _AuthPage extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  Align(
-                    alignment: Alignment.centerLeft,
-                    child: Image.asset(
-                      'assets/LogoWise.png',
-                      height: tokens.logoHeight,
-                      excludeFromSemantics: true,
+                  // The same FILMSAGE wordmark as the Home header.
+                  Semantics(
+                    header: true,
+                    child: Text(
+                      'FILMSAGE',
+                      key: const ValueKey('auth-wordmark'),
+                      style: TextStyle(
+                        fontFamily: AppFonts.brand,
+                        fontSize: 24,
+                        fontWeight: FontWeight.w900,
+                        letterSpacing: 2,
+                        color: AppColors.textPrimary,
+                      ),
                     ),
                   ),
                   SizedBox(height: tokens.spaceLg),
                   Text(
                     context.l10n.authTagline,
-                    style: TextStyle(
-                      color: AppColors.accentGlow,
-                      fontSize: 11,
+                    style: theme.textTheme.labelSmall?.copyWith(
+                      color: AppColors.textMuted,
                       fontWeight: FontWeight.w600,
-                      letterSpacing: 1.6,
+                      letterSpacing: 1.2,
                     ),
                   ),
                   SizedBox(height: tokens.spaceXs),
+                  // Page title and subtitle styled like the app's own pages
+                  // (Explore, Profile): bold title, muted line under it.
                   Text(
                     title,
                     style: theme.textTheme.headlineSmall?.copyWith(
+                      color: AppColors.textPrimary,
                       fontSize: 28,
-                      fontWeight: FontWeight.w600,
+                      fontWeight: FontWeight.w700,
                     ),
                   ),
                   SizedBox(height: tokens.spaceXs),
                   Text(
                     subtitle,
-                    style: TextStyle(
-                      color: AppColors.textSecondary,
-                      fontSize: 14,
+                    style: theme.textTheme.bodyMedium?.copyWith(
+                      color: AppColors.textMuted,
+                      fontSize: 15,
                       height: 1.4,
                     ),
                   ),

@@ -421,6 +421,8 @@ class _FilmTile extends StatelessWidget {
                   child: Semantics(
                     button: true,
                     label: l10n.homeEditListRemove(name),
+                    // The tap area is excluded below; keep its action for screen readers.
+                    onTap: onRemove,
                     excludeSemantics: true,
                     child: GestureDetector(
                       key: Key('edit-list-remove-${film.imdbId}'),

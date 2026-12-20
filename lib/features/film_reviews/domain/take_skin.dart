@@ -1,10 +1,13 @@
-/// The background a take card is drawn with. Every user owns both skins.
+/// The background a take card is drawn with. Every user owns every skin.
 enum TakeSkin {
   /// The plain card background.
   normal('normal'),
 
   /// An animated lightning storm behind the take.
-  electricThunder('electric_thunder');
+  electricThunder('electric_thunder'),
+
+  /// A red steam train crossing a viaduct below a castle at dusk.
+  wizardExpress('wizard_express');
 
   const TakeSkin(this.apiValue);
 

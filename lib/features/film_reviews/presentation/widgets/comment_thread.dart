@@ -25,6 +25,9 @@ class CommentThread extends StatelessWidget {
     required this.comments,
     required this.onReply,
     this.onVote,
+    this.onOpenProfile,
+    this.previewFirstReply = false,
+    this.animateReplies = false,
     this.showReviewStance = false,
     this.highlightId,
     this.highlightKey,
@@ -37,6 +40,9 @@ class CommentThread extends StatelessWidget {
   final int? highlightId;
   final GlobalKey? highlightKey;
   final ValueChanged<TakeComment> onReply;
+  final ValueChanged<int>? onOpenProfile;
+  final bool previewFirstReply;
+  final bool animateReplies;
 
   /// Shows like and dislike on each comment when set.
   final void Function(TakeComment comment, TopicVote kind)? onVote;
@@ -45,21 +51,108 @@ class CommentThread extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final tree = _CommentTree(comments);
+    final animate = animateReplies && !MediaQuery.disableAnimationsOf(context);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        for (final root in tree.roots)
-          _CommentNode(
-            comment: root,
-            tree: tree,
-            depth: 0,
-            onReply: onReply,
-            onVote: onVote,
-            showReviewStance: showReviewStance,
-            highlightId: highlightId,
-            highlightKey: highlightKey,
+        for (var index = 0; index < tree.roots.length; index++)
+          _ReplyEntrance(
+            key: ValueKey('comment-entrance-${tree.roots[index].id}'),
+            index: index,
+            animate: animate,
+            child: _CommentNode(
+              comment: tree.roots[index],
+              tree: tree,
+              depth: 0,
+              onReply: onReply,
+              onOpenProfile: onOpenProfile,
+              previewFirstReply: previewFirstReply,
+              onVote: onVote,
+              showReviewStance: showReviewStance,
+              highlightId: highlightId,
+              highlightKey: highlightKey,
+              animateReplies: animate,
+            ),
           ),
       ],
+    );
+  }
+}
+
+class _ReplyEntrance extends StatefulWidget {
+  const _ReplyEntrance({
+    super.key,
+    required this.index,
+    required this.animate,
+    required this.child,
+  });
+
+  final int index;
+  final bool animate;
+  final Widget child;
+
+  @override
+  State<_ReplyEntrance> createState() => _ReplyEntranceState();
+}
+
+class _ReplyEntranceState extends State<_ReplyEntrance>
+    with TickerProviderStateMixin {
+  late AnimationController _controller;
+
+  @override
+  void initState() {
+    super.initState();
+    _createController();
+  }
+
+  @override
+  void didUpdateWidget(covariant _ReplyEntrance oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.animate != widget.animate ||
+        oldWidget.index != widget.index) {
+      _controller.dispose();
+      _createController();
+    }
+  }
+
+  void _createController() {
+    final delay = widget.index * 40;
+    _controller = AnimationController(
+      vsync: this,
+      duration: Duration(milliseconds: 260 + delay),
+      value: widget.animate ? 0 : 1,
+    );
+    if (widget.animate) _controller.forward();
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (!widget.animate) return widget.child;
+    final delay = widget.index * 40;
+    final progress = _controller.drive(
+      CurveTween(
+        curve: Interval(
+          delay / (260 + delay),
+          1,
+          curve: Curves.easeOutCubic,
+        ),
+      ),
+    );
+    return FadeTransition(
+      opacity: progress,
+      child: SlideTransition(
+        position: Tween<Offset>(
+          begin: const Offset(0, .04),
+          end: Offset.zero,
+        ).animate(progress),
+        child: widget.child,
+      ),
     );
   }
 }
@@ -97,8 +190,11 @@ class _CommentNode extends StatefulWidget {
     required this.tree,
     required this.depth,
     required this.onReply,
+    this.onOpenProfile,
+    this.previewFirstReply = false,
     this.onVote,
     required this.showReviewStance,
+    required this.animateReplies,
     this.highlightId,
     this.highlightKey,
   });
@@ -109,8 +205,11 @@ class _CommentNode extends StatefulWidget {
   final _CommentTree tree;
   final int depth;
   final ValueChanged<TakeComment> onReply;
+  final ValueChanged<int>? onOpenProfile;
+  final bool previewFirstReply;
   final void Function(TakeComment comment, TopicVote kind)? onVote;
   final bool showReviewStance;
+  final bool animateReplies;
 
   @override
   State<_CommentNode> createState() => _CommentNodeState();
@@ -118,6 +217,12 @@ class _CommentNode extends StatefulWidget {
 
 class _CommentNodeState extends State<_CommentNode> {
   bool _collapsed = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _collapsed = widget.previewFirstReply;
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -129,34 +234,47 @@ class _CommentNodeState extends State<_CommentNode> {
         comment.authorName.isEmpty ? '?' : comment.authorName[0].toUpperCase();
     final createdAt = comment.createdAt;
 
+    final openProfile = widget.onOpenProfile == null
+        ? null
+        : () => widget.onOpenProfile!(comment.authorId);
     final header = Row(
       children: [
         // The commenter's photo wearing their frame (the initial when
         // there is no photo).
-        SizedBox.square(
-          dimension: top ? 40 : 32,
-          child: Center(
-            child: AvatarFrame(
-              key: Key('comment-avatar-${comment.id}'),
-              size: top ? 30 : 24,
-              frame: comment.authorFrame,
-              avatarUrl: absoluteApiUrl(comment.authorAvatarUrl),
-              initial: initial,
-              backgroundColor: LuxeColors.surface2,
-              ringWidth: 0,
-              animate: false,
+        InkWell(
+          key: Key('comment-profile-avatar-${comment.id}'),
+          onTap: openProfile,
+          borderRadius: BorderRadius.circular(24),
+          child: SizedBox.square(
+            dimension: top ? 40 : 32,
+            child: Center(
+              child: AvatarFrame(
+                key: Key('comment-avatar-${comment.id}'),
+                size: top ? 30 : 24,
+                frame: comment.authorFrame,
+                avatarUrl: absoluteApiUrl(comment.authorAvatarUrl),
+                initial: initial,
+                backgroundColor: LuxeColors.surface2,
+                ringWidth: 0,
+                animate: false,
+              ),
             ),
           ),
         ),
         const SizedBox(width: 10),
         Flexible(
-          child: Text(
-            comment.authorName,
-            overflow: TextOverflow.ellipsis,
-            style: TextStyle(
-              color: LuxeColors.text,
-              fontSize: 14,
-              fontWeight: FontWeight.w600,
+          child: InkWell(
+            key: Key('comment-profile-${comment.id}'),
+            onTap: openProfile,
+            borderRadius: BorderRadius.circular(4),
+            child: Text(
+              comment.authorName,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(
+                color: LuxeColors.text,
+                fontSize: 14,
+                fontWeight: FontWeight.w600,
+              ),
             ),
           ),
         ),
@@ -203,6 +321,8 @@ class _CommentNodeState extends State<_CommentNode> {
       ],
     );
 
+    final canToggleReplies = children.isNotEmpty &&
+        (!widget.previewFirstReply || children.length > 1 || !_collapsed);
     final body = Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -242,13 +362,15 @@ class _CommentNodeState extends State<_CommentNode> {
           ),
         const SizedBox(height: 4),
         Transform.translate(offset: const Offset(-8, 0), child: actions),
-        if (children.isNotEmpty)
+        if (canToggleReplies)
           _RepliesToggle(
             open: !_collapsed,
             label: _collapsed
-                ? l10n.reviewShowReplies(
-                    widget.tree.descendantCount(comment.id),
-                  )
+                ? (widget.previewFirstReply
+                    ? l10n.reviewViewAllReplies
+                    : l10n.reviewShowReplies(
+                        widget.tree.descendantCount(comment.id),
+                      ))
                 : l10n.reviewHideReplies,
             onTap: () => setState(() => _collapsed = !_collapsed),
           ),
@@ -256,22 +378,34 @@ class _CommentNodeState extends State<_CommentNode> {
     );
 
     final Widget? repliesBlock;
-    if (children.isEmpty || _collapsed) {
+    if (children.isEmpty || (_collapsed && !widget.previewFirstReply)) {
       repliesBlock = null;
     } else {
+      final visibleReplies =
+          (widget.previewFirstReply && _collapsed ? children.take(1) : children)
+              .toList();
       final replies = Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          for (final child in children)
-            _CommentNode(
-              comment: child,
-              tree: widget.tree,
-              depth: widget.depth + 1,
-              onReply: widget.onReply,
-              onVote: widget.onVote,
-              showReviewStance: widget.showReviewStance,
-              highlightId: widget.highlightId,
-              highlightKey: widget.highlightKey,
+          for (var index = 0; index < visibleReplies.length; index++)
+            _ReplyEntrance(
+              key: ValueKey(
+                'comment-entrance-${visibleReplies[index].id}',
+              ),
+              index: index,
+              animate: widget.animateReplies,
+              child: _CommentNode(
+                comment: visibleReplies[index],
+                tree: widget.tree,
+                depth: widget.depth + 1,
+                onReply: widget.onReply,
+                onOpenProfile: widget.onOpenProfile,
+                onVote: widget.onVote,
+                showReviewStance: widget.showReviewStance,
+                highlightId: widget.highlightId,
+                highlightKey: widget.highlightKey,
+                animateReplies: widget.animateReplies,
+              ),
             ),
         ],
       );
@@ -388,7 +522,7 @@ class _WriterChip extends StatelessWidget {
         label.toUpperCase(),
         style: TextStyle(
           color: LuxeColors.accent,
-          fontSize: 10,
+          fontSize: 11,
           fontWeight: FontWeight.w700,
           letterSpacing: .6,
         ),
@@ -420,7 +554,7 @@ class _StanceChip extends StatelessWidget {
         overflow: TextOverflow.ellipsis,
         style: TextStyle(
           color: color,
-          fontSize: 10,
+          fontSize: 11,
           fontWeight: FontWeight.w700,
         ),
       ),
@@ -490,38 +624,44 @@ class _RepliesToggle extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Align(
-      alignment: AlignmentDirectional.centerStart,
-      child: GestureDetector(
-        onTap: onTap,
-        child: Container(
-          margin: const EdgeInsets.only(top: 6),
-          padding: const EdgeInsetsDirectional.fromSTEB(0, 5, 12, 5),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              AnimatedRotation(
-                turns: open ? .5 : 0,
-                duration: const Duration(milliseconds: 250),
-                child: Icon(
-                  BootstrapIcons.chevron_down,
-                  size: 18,
-                  color: LuxeColors.muted,
-                ),
+        alignment: AlignmentDirectional.centerStart,
+        child: Semantics(
+          container: true,
+          button: true,
+          expanded: open,
+          child: GestureDetector(
+            behavior: HitTestBehavior.opaque,
+            onTap: onTap,
+            child: Container(
+              margin: const EdgeInsets.only(top: 2),
+              constraints: const BoxConstraints(minHeight: 44),
+              padding: const EdgeInsetsDirectional.fromSTEB(0, 5, 12, 5),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  AnimatedRotation(
+                    turns: open ? .5 : 0,
+                    duration: const Duration(milliseconds: 250),
+                    child: Icon(
+                      BootstrapIcons.chevron_down,
+                      size: 18,
+                      color: LuxeColors.muted,
+                    ),
+                  ),
+                  const SizedBox(width: 4),
+                  Text(
+                    label,
+                    style: TextStyle(
+                      color: LuxeColors.muted,
+                      fontSize: 12.5,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ],
               ),
-              const SizedBox(width: 4),
-              Text(
-                label,
-                style: TextStyle(
-                  color: LuxeColors.muted,
-                  fontSize: 12.5,
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
-            ],
+            ),
           ),
-        ),
-      ),
-    );
+        ));
   }
 }
 
@@ -571,6 +711,10 @@ class CommentComposer extends StatelessWidget {
     this.onPickPhoto,
     this.photo,
     this.onRemovePhoto,
+    this.hintText,
+    this.sendButtonKey,
+    this.disableEmptySend = false,
+    this.sendEnabledColor,
   });
 
   /// Shows a photo button in the field when set.
@@ -579,6 +723,10 @@ class CommentComposer extends StatelessWidget {
   /// The chosen photo's bytes, previewed above the field until sent.
   final Uint8List? photo;
   final VoidCallback? onRemovePhoto;
+  final String? hintText;
+  final Key? sendButtonKey;
+  final bool disableEmptySend;
+  final Color? sendEnabledColor;
 
   final TextEditingController controller;
   final FocusNode focusNode;
@@ -696,7 +844,7 @@ class CommentComposer extends StatelessWidget {
                         required maxLength}) =>
                     null,
                 decoration: InputDecoration(
-                  hintText: l10n.reviewCommentHint,
+                  hintText: hintText ?? l10n.reviewCommentHint,
                   hintStyle: TextStyle(color: LuxeColors.muted),
                   prefixIcon: onPickPhoto == null
                       ? null
@@ -731,20 +879,36 @@ class CommentComposer extends StatelessWidget {
               ),
             ),
             const SizedBox(width: 8),
-            Container(
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                gradient: LuxeColors.accentGradient,
-              ),
-              child: IconButton(
-                tooltip: l10n.reviewSend,
-                onPressed: sending ? null : onSend,
-                icon: const Icon(
-                  BootstrapIcons.send_fill,
-                  size: 20,
-                  color: Colors.white,
-                ),
-              ),
+            ValueListenableBuilder<TextEditingValue>(
+              valueListenable: controller,
+              builder: (context, value, child) {
+                final enabled = !sending &&
+                    (!disableEmptySend || value.text.trim().isNotEmpty);
+                final color = sendEnabledColor;
+                return Container(
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    color: color == null
+                        ? null
+                        : enabled
+                            ? color
+                            : LuxeColors.surface2,
+                    gradient: color == null ? LuxeColors.accentGradient : null,
+                  ),
+                  child: IconButton(
+                    key: sendButtonKey,
+                    tooltip: l10n.reviewSend,
+                    onPressed: enabled ? onSend : null,
+                    icon: Icon(
+                      BootstrapIcons.send_fill,
+                      size: 20,
+                      color: color == null || enabled
+                          ? Colors.white
+                          : LuxeColors.muted,
+                    ),
+                  ),
+                );
+              },
             ),
           ],
         ),

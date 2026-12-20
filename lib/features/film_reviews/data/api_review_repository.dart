@@ -61,11 +61,13 @@ class ApiReviewRepository implements ReviewRepository {
     TakeTag tag = TakeTag.review,
     TakeSkin skin = TakeSkin.normal,
     bool spoiler = false,
+    String title = '',
   }) async {
     return ReviewParser.take(
       await _client.postJson(
         '/api/takes/films/$filmId/takes/',
         body: {
+          if (title.trim().isNotEmpty) 'title': title.trim(),
           'body': body,
           'tag': tag.apiValue,
           // Sent only when picked, so plain takes keep the same request.

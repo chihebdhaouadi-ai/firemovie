@@ -194,45 +194,52 @@ class GameFrameTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final edge = equipped ? _blueEdge : _edge;
-    return GestureDetector(
-      onTap: locked ? null : onTap,
-      child: Opacity(
-        opacity: locked ? .6 : 1,
-        child: AnimatedContainer(
-          duration: const Duration(milliseconds: 120),
-          width: 92,
-          height: 92,
-          margin:
-              EdgeInsets.only(top: equipped ? 3 : 0, bottom: equipped ? 2 : 5),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(18),
-            border: Border.all(color: edge, width: 2),
-            gradient: LinearGradient(
-              begin: Alignment.topCenter,
-              end: Alignment.bottomCenter,
-              colors: equipped
-                  ? const [_blue1, _blue2]
-                  : [
-                      themed(const Color(0xFF2A3142), const Color(0xFFEEEAE1)),
-                      themed(const Color(0xFF1B2030), const Color(0xFFE6E0D5))
-                    ],
+    return Semantics(
+        container: true,
+        button: true,
+        selected: equipped,
+        enabled: !locked && onTap != null,
+        child: GestureDetector(
+          onTap: locked ? null : onTap,
+          child: Opacity(
+            opacity: locked ? .6 : 1,
+            child: AnimatedContainer(
+              duration: const Duration(milliseconds: 120),
+              width: 92,
+              height: 92,
+              margin: EdgeInsets.only(
+                  top: equipped ? 3 : 0, bottom: equipped ? 2 : 5),
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(18),
+                border: Border.all(color: edge, width: 2),
+                gradient: LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: equipped
+                      ? const [_blue1, _blue2]
+                      : [
+                          themed(
+                              const Color(0xFF2A3142), const Color(0xFFEEEAE1)),
+                          themed(
+                              const Color(0xFF1B2030), const Color(0xFFE6E0D5))
+                        ],
+                ),
+                boxShadow: [
+                  BoxShadow(color: edge, offset: Offset(0, equipped ? 2 : 5))
+                ],
+              ),
+              child: Stack(alignment: Alignment.center, children: [
+                child,
+                if (locked)
+                  const Positioned(
+                      right: 6,
+                      bottom: 4,
+                      child: Icon(BootstrapIcons.lock_fill,
+                          size: 16, color: Colors.white70)),
+              ]),
             ),
-            boxShadow: [
-              BoxShadow(color: edge, offset: Offset(0, equipped ? 2 : 5))
-            ],
           ),
-          child: Stack(alignment: Alignment.center, children: [
-            child,
-            if (locked)
-              const Positioned(
-                  right: 6,
-                  bottom: 4,
-                  child: Icon(BootstrapIcons.lock_fill,
-                      size: 16, color: Colors.white70)),
-          ]),
-        ),
-      ),
-    );
+        ));
   }
 }
 

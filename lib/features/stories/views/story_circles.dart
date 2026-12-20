@@ -8,7 +8,7 @@ import '../data/friend_story.dart';
 /// Height of the row of story circles when the home header is expanded.
 const storyStripHeight = 84.0;
 
-const _ringSize = 56.0;
+const _ringSize = 46.0;
 const _stackSize = 28.0;
 const _stackOverlap = 12.0;
 const _stackMax = 3;
@@ -41,11 +41,14 @@ class StoryRing extends StatelessWidget {
             ? null
             : const SweepGradient(
                 colors: [
-                  Color(0xFFFF8A3D),
-                  Color(0xFFFF3D7F),
-                  Color(0xFF8A5CFF),
-                  Color(0xFF3DA9FF),
-                  Color(0xFFFF8A3D),
+                  Color(0xFF000080),
+                  Color(0xFF000080),
+                  Color(0xFF000080),
+                  Color(0xFF000080),
+                  Color(0xFF000080),
+                  Color(0xFF000080),
+                  Color.fromARGB(255, 253, 170, 253),
+                  Color(0xFF000080),
                 ],
               ),
         color: seen ? LuxeColors.hair : null,
@@ -87,7 +90,7 @@ class StoryStrip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final c = collapse.clamp(0.0, 1.0);
+    final c = collapse.clamp(0.0, 2.0);
     final size = _ringSize - (_ringSize - _stackSize) * c;
     final nameOpacity = (1 - c * 3).clamp(0.0, 1.0);
 
@@ -97,14 +100,16 @@ class StoryStrip extends StatelessWidget {
         height: storyStripHeight,
         child: ListView.separated(
           scrollDirection: Axis.horizontal,
-          padding: const EdgeInsets.only(top: 4),
+          padding: const EdgeInsets.only(top: 10),
           itemCount: stories.length,
-          separatorBuilder: (_, __) => const SizedBox(width: 12),
+          separatorBuilder: (_, __) => const SizedBox(width: 2),
           itemBuilder: (context, index) {
             final story = stories[index];
             return Semantics(
               button: true,
               label: l10n.storyRingLabel(story.username),
+              // The tap area is excluded below; keep its action for screen readers.
+              onTap: () => onOpen(index),
               excludeSemantics: true,
               child: GestureDetector(
                 key: Key('story-${story.userId}'),
@@ -182,6 +187,8 @@ class StoryStack extends StatelessWidget {
     return Semantics(
       button: true,
       label: l10n.storiesTitle,
+      // The tap area is excluded below; keep its action for screen readers.
+      onTap: () => onOpen(firstNew < 0 ? 0 : firstNew),
       excludeSemantics: true,
       child: GestureDetector(
         key: const Key('story-stack'),

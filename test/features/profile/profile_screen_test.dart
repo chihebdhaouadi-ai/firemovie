@@ -1,10 +1,19 @@
 import 'dart:convert';
 
 import 'package:film_wise_mobile/core/app_locale.dart';
+import 'package:film_wise_mobile/core/widgets/avatar_frame.dart';
+import 'package:film_wise_mobile/core/widgets/game_button.dart';
 import 'package:film_wise_mobile/core/theme/app_theme.dart';
+import 'package:film_wise_mobile/features/film_reviews/data/api_review_repository.dart';
 import 'package:film_wise_mobile/features/find/data/api_client.dart';
+import 'package:film_wise_mobile/features/movie_lists/data/movie_list_repository.dart';
+import 'package:film_wise_mobile/features/profile/data/challenge_repository.dart';
 import 'package:film_wise_mobile/features/profile/data/profile_repository.dart';
 import 'package:film_wise_mobile/features/profile/views/profile_screen.dart';
+import 'package:film_wise_mobile/features/profile/views/profile_settings_screen.dart';
+import 'package:film_wise_mobile/features/profile/views/widgets/profile_layout.dart';
+import 'package:film_wise_mobile/features/profile/views/widgets/profile_widgets.dart';
+import 'package:film_wise_mobile/features/profile/views/widgets/profile_take_grid.dart';
 import 'package:film_wise_mobile/features/social/data/social_repository.dart';
 import 'package:film_wise_mobile/features/social/views/movie_suggestion_screen.dart';
 import 'package:film_wise_mobile/l10n/app_localizations.dart';
@@ -73,6 +82,8 @@ final _otherBody = jsonEncode({
   'username': 'otheruser',
   'friendship': 'none',
   'stats': {'watched': 10, 'watchlist': 1, 'reviews': 0},
+  'equipped_frame': 'explorer',
+  'progress': _progress,
 });
 
 final _connectionsBody = jsonEncode({'following': [], 'followers': []});
@@ -94,6 +105,9 @@ Future<http.Response> _ownApi(http.Request request) async {
     case '/api/social/notifications':
       return http.Response(_notificationsBody, 200, headers: _json);
     default:
+      if (request.url.path.startsWith('/api/takes/me/takes')) {
+        return http.Response('[]', 200, headers: _json);
+      }
       return http.Response(_profileBody, 200, headers: _json);
   }
 }
@@ -106,6 +120,23 @@ Future<void> _scrollTo(WidgetTester tester, String text) {
   );
 }
 
+/// Rewards (collected frames) is the last tab on both kinds of profile.
+Future<void> _openRewards(WidgetTester tester) async {
+  final tab = find
+      .descendant(
+          of: find.byType(ProfileTabBar), matching: find.byType(InkWell))
+      .last;
+  await tester.ensureVisible(tab);
+  await tester.tap(tab);
+  await tester.pumpAndSettle();
+}
+
+/// Settings opens its own page.
+Future<void> _openSettings(WidgetTester tester) async {
+  await tester.tap(find.byTooltip(_en.profileSettingsTooltip));
+  await tester.pumpAndSettle();
+}
+
 Future<void> _pump(
   WidgetTester tester,
   http.Client client, {
@@ -116,39 +147,80 @@ Future<void> _pump(
       theme: AppTheme.dark(),
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,
+      builder: (context, child) => MediaQuery(
+        data: MediaQuery.of(context).copyWith(disableAnimations: true),
+        child: child!,
+      ),
       home: ProfileScreen(
         userId: userId,
         repository: _profiles(client),
         socialRepository: _social(client),
+        // Keep profile content on the injected test client.
+        reviews: ApiReviewRepository(client: ApiClient(httpClient: client)),
+        movieLists:
+            ApiMovieListRepository(client: ApiClient(httpClient: client)),
+        challenges: ChallengeRepository(
+          client: ApiClient(httpClient: client),
+        ),
       ),
     ),
   );
 }
 
 void main() {
-  testWidgets('own profile shows level, stats, badges, frames and achievements',
+  testWidgets('own profile shows supported metrics and profile tabs',
+      (tester) async {
+    final requests = <String>[];
+    final client = MockClient((request) async {
+      requests.add(request.url.path);
+      return _ownApi(request);
+    });
+    await _pump(tester, client);
+    await tester.pumpAndSettle();
+
+    expect(find.text('42'), findsOneWidget);
+    expect(find.text(_en.profileRewardsAction), findsNothing);
+    expect(find.text(_en.profileEditAction), findsNothing);
+    expect(find.byType(ProfileTabBar), findsOneWidget);
+
+    // Takes, Saved and Rewards: your own collections aren't on the profile.
+    final bar = tester.widget<ProfileTabBar>(find.byType(ProfileTabBar));
+    expect(bar.labels, [
+      _en.profileStatReviews,
+      _en.profileSavedTitle,
+      _en.profileStatRewards,
+    ]);
+    expect(bar.selected, 0);
+    // The photo wears the equipped frame.
+    expect(
+        find.byWidgetPredicate(
+            (w) => w is AvatarFrame && w.frame == 'explorer' && w.size > 60),
+        findsOneWidget);
+    expect(requests, contains('/api/takes/me/takes/'));
+    expect(find.text(_en.homeMyTakesEmpty), findsOneWidget);
+  });
+
+  testWidgets('Rewards shows only the frames already collected',
       (tester) async {
     final client = MockClient(_ownApi);
     await _pump(tester, client);
     await tester.pumpAndSettle();
 
     expect(find.text('cinephile'), findsOneWidget);
-    expect(find.text(_en.profileLevelLabel(12)), findsOneWidget);
-    expect(find.text('42'), findsOneWidget);
-    expect(find.text('1.2K'), findsOneWidget);
-    expect(find.text('7'), findsOneWidget);
-    await _scrollTo(tester, _en.achLocalCinemaTitle);
-    expect(find.text(_en.achFilmCriticTitle), findsOneWidget);
-    // The achievement and the Debater frame share a name.
-    expect(find.text(_en.achDebaterTitle), findsNWidgets(2));
-    expect(find.text(_en.achLocalCinemaTitle), findsOneWidget);
-    expect(find.text(_en.achComingSoon), findsOneWidget);
+    // No level or XP on the profile.
+    expect(find.textContaining('LEVEL'), findsNothing);
+    await _openRewards(tester);
     await _scrollTo(tester, _en.frameExplorerTitle);
+    expect(find.text(_en.frameExplorerTitle), findsOneWidget);
     expect(find.text(_en.frameEquipped), findsOneWidget);
-    expect(find.text(_en.frameLegendTitle), findsOneWidget);
+    // Locked frames, stats, badges and achievements are gone from Rewards.
+    expect(find.text(_en.frameDebaterTitle), findsNothing);
+    expect(find.text(_en.frameLegendTitle), findsNothing);
+    expect(find.text(_en.achFilmCriticTitle), findsNothing);
+    expect(find.text('1.2K'), findsNothing);
   });
 
-  testWidgets('tapping an unlocked frame equips it on the server',
+  testWidgets('tapping a collected frame equips it on the server',
       (tester) async {
     final bodies = <Map<String, dynamic>>[];
     Future<http.Response> api(http.Request request) async {
@@ -161,28 +233,31 @@ void main() {
 
     await _pump(tester, MockClient(api));
     await tester.pumpAndSettle();
-    // Frame tiles are the only InkWells here; achievements share titles.
+    await _openRewards(tester);
     final explorer = find.widgetWithText(InkWell, _en.frameExplorerTitle);
-    final debater = find.widgetWithText(InkWell, _en.frameDebaterTitle);
     await tester.scrollUntilVisible(
       explorer,
       200,
       scrollable: find.byType(Scrollable).first,
     );
     // Explorer is equipped already, so tapping it does nothing.
+    await tester.ensureVisible(explorer);
+    await tester.pumpAndSettle();
     await tester.tap(explorer);
     await tester.pumpAndSettle();
     expect(bodies, isEmpty);
 
-    await tester.scrollUntilVisible(
-      debater,
-      200,
-      scrollable: find.byType(Scrollable).first,
+    // Bronze is collected but not worn: tapping it equips it.
+    final tiles = find.descendant(
+      of: find.byType(ProfileFramesSection),
+      matching: find.byType(InkWell),
     );
-    // Debater is locked, so the tile is not interactive.
-    await tester.tap(debater);
+    expect(tiles, findsNWidgets(2));
+    await tester.tap(tiles.first);
     await tester.pumpAndSettle();
-    expect(bodies, isEmpty);
+    expect(bodies, [
+      {'equipped_frame': 'bronze'},
+    ]);
   });
 
   testWidgets('own profile offers edit controls and no friend or block actions',
@@ -195,8 +270,14 @@ void main() {
     expect(find.byTooltip(_en.profileEditBio), findsOneWidget);
     expect(find.byTooltip(_en.profileMoreTooltip), findsNothing);
     expect(find.text(_en.friendAdd), findsNothing);
-    await _scrollTo(tester, _en.suggestMovieAction);
+    expect(find.byTooltip(_en.profileBack), findsNothing);
+    expect(find.byTooltip(_en.profileSearchTooltip), findsNothing);
+    expect(find.byTooltip(_en.notificationsTitle), findsNothing);
+    expect(find.byTooltip(_en.profileSettingsTooltip), findsOneWidget);
+    await _openSettings(tester);
+    expect(find.byType(ProfileSettingsScreen), findsOneWidget);
     expect(find.text(_en.suggestMovieAction), findsOneWidget);
+    expect(find.text(_en.profileLogout), findsOneWidget);
   });
 
   testWidgets('own profile language picker selects a language', (tester) async {
@@ -206,7 +287,7 @@ void main() {
     await _pump(tester, client);
     await tester.pumpAndSettle();
 
-    await _scrollTo(tester, _en.profileLanguageButton);
+    await _openSettings(tester);
     await tester.tap(find.text(_en.profileLanguageButton));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Français'));
@@ -335,6 +416,53 @@ void main() {
     expect(find.text(_en.friendAdd), findsNothing);
   });
 
+  testWidgets('public profile renders film shelves and takes from its content',
+      (tester) async {
+    final client = MockClient((request) async {
+      if (request.url.path == '/api/account/users/9/content') {
+        return http.Response(
+            jsonEncode({
+              'shelves': {
+                'top_5': [
+                  {'film_id': 'tt1234567', 'title': 'First film'}
+                ],
+                'watched': [
+                  {'film_id': 'tt2345678', 'title': 'Watched film'}
+                ],
+                'watchlist': [],
+              },
+              'lists': [],
+              'takes': [
+                {
+                  'id': 42,
+                  'author_id': 9,
+                  'author_name': 'otheruser',
+                  'body': 'A memorable scene',
+                  'film': {'film_id': 'tt1234567', 'title': 'First film'},
+                }
+              ],
+            }),
+            200,
+            headers: _json);
+      }
+      return http.Response(_otherBody, 200, headers: _json);
+    });
+    await _pump(tester, client, userId: 9);
+    await tester.pumpAndSettle();
+    expect(find.textContaining(_en.profileTopThree), findsOneWidget);
+    expect(find.text('First film'), findsOneWidget);
+    expect(find.text('Watched film'), findsOneWidget);
+    // Collections, Takes, Rewards: Takes is the second tab.
+    final tab = find
+        .descendant(
+            of: find.byType(ProfileTabBar), matching: find.byType(InkWell))
+        .at(1);
+    await tester.ensureVisible(tab);
+    await tester.tap(tab);
+    await tester.pumpAndSettle();
+    expect(find.byType(ProfileTakeGrid), findsOneWidget);
+  });
+
   testWidgets('the more menu opens the block dialog and No closes it',
       (tester) async {
     final client = MockClient((request) async {
@@ -350,8 +478,8 @@ void main() {
     expect(find.text(_en.profileBlockReasonHint), findsOneWidget);
     expect(
       tester
-          .widget<FilledButton>(
-            find.widgetWithText(FilledButton, _en.profileBlockYes),
+          .widget<GameButton>(
+            find.widgetWithText(GameButton, _en.profileBlockYes),
           )
           .onPressed,
       isNull,
@@ -418,5 +546,47 @@ void main() {
           .value,
       isFalse,
     );
+  });
+
+  testWidgets(
+      'another user profile has the same layout plus Collections, read only',
+      (tester) async {
+    final patches = <String>[];
+    final client = MockClient((request) async {
+      if (request.method == 'PATCH') patches.add(request.url.path);
+      if (request.url.path == '/api/account/users/9/content') {
+        return http.Response(
+            jsonEncode({'shelves': {}, 'lists': [], 'takes': []}), 200,
+            headers: _json);
+      }
+      return http.Response(_otherBody, 200, headers: _json);
+    });
+    await _pump(tester, client, userId: 9);
+    await tester.pumpAndSettle();
+
+    final bar = tester.widget<ProfileTabBar>(find.byType(ProfileTabBar));
+    expect(bar.labels, [
+      _en.homeCollectionsTitle,
+      _en.profileStatReviews,
+      _en.profileStatRewards,
+    ]);
+    expect(bar.publicStyle, isFalse);
+    expect(
+        find.byWidgetPredicate(
+            (w) => w is AvatarFrame && w.frame == 'explorer' && w.size > 60),
+        findsOneWidget);
+    // Nothing to edit: no gear, no photo or bio editing, no cover.
+    expect(find.byTooltip(_en.profileSettingsTooltip), findsNothing);
+    expect(find.byTooltip(_en.profileEditBio), findsNothing);
+    expect(find.text(_en.profileAddBio), findsNothing);
+    expect(find.byKey(const ValueKey('profile-cover')), findsNothing);
+
+    // Their collected frames show, but tapping one equips nothing.
+    await _openRewards(tester);
+    await _scrollTo(tester, _en.frameExplorerTitle);
+    expect(find.text(_en.frameTapToEquip), findsNothing);
+    await tester.tap(find.text(_en.frameNewcomerTitle));
+    await tester.pumpAndSettle();
+    expect(patches, isEmpty);
   });
 }

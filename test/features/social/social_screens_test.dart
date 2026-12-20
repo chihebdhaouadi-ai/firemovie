@@ -172,12 +172,28 @@ void main() {
       await tester.pump(const Duration(milliseconds: 400));
       await tester.pumpAndSettle();
 
-      expect(find.text('alice'), findsOneWidget);
+      expect(find.text(_en.searchPeopleResults.toUpperCase()), findsOneWidget);
+      expect(find.text('alice', findRichText: true), findsOneWidget);
 
-      await tester.tap(find.text('alice'));
+      await tester.tap(find.text('alice', findRichText: true));
       await tester.pumpAndSettle();
 
       expect(opened.single.id, 9);
+    });
+
+    testWidgets('empty search results show the redesigned empty state',
+        (tester) async {
+      final client = MockClient((request) async {
+        return http.Response('[]', 200, headers: _json);
+      });
+      await pumpSearch(tester, client);
+
+      await tester.enterText(find.byType(TextField), 'nobody');
+      await tester.pump(const Duration(milliseconds: 400));
+      await tester.pumpAndSettle();
+
+      expect(find.text(_en.searchPeopleResults.toUpperCase()), findsOneWidget);
+      expect(find.text(_en.searchPeopleEmpty), findsOneWidget);
     });
   });
 

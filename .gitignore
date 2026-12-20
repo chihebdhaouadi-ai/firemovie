@@ -60,3 +60,6 @@ app.*.map.json
 .vscode/
 graphify-out/
 .climpire-worktrees/
+
+# Claude Code worktrees
+.claude/worktrees/

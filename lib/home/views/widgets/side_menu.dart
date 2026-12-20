@@ -194,7 +194,7 @@ class SideMenu extends StatelessWidget {
                                   ),
                                 )),
                           ),
-                                          trailing: Icon(BootstrapIcons.caret_down_fill),
+                                          trailing: Icon(BootstrapIcons.chevron_down),
                           children: [
 
                             Container(

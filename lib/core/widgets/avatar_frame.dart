@@ -6,8 +6,9 @@ import '../avatar_frames.dart';
 import '../theme/app_theme.dart';
 import '../stable_image_key.dart';
 
-/// Avatar wearing an animated cadre (frame). The frame ring is drawn at 180%
-/// of the avatar size, centred on it, the same way the design lays it out.
+/// Avatar wearing an animated cadre (frame). The artwork is sized and shifted
+/// from the frame's measured opening ([frameOpening]) so the ring always
+/// wraps the photo circle, whatever the avatar size.
 class AvatarFrame extends StatelessWidget {
   const AvatarFrame({
     super.key,
@@ -42,19 +43,17 @@ class AvatarFrame extends StatelessWidget {
   /// Ring colour; defaults to [AppColors.accentGlow].
   final Color? ringColor;
 
-  static const _ringScale = 1.8;
-
   @override
   Widget build(BuildContext context) {
-    final overlay = size * _ringScale;
     final frameKey = frameKeyOrDefault(frame);
+    final overlay = frameArtSize(frameKey, size);
 
     final face = _Face(
       size: size,
       avatarUrl: avatarUrl,
       initial: initial,
       backgroundColor: backgroundColor ?? AppColors.surfaceRaised,
-      ringWidth: ringWidth,
+      ringWidth: framed && framePaintsEdge(frameKey) ? 0 : ringWidth,
       ringColor: ringColor ?? AppColors.accentGlow,
     );
     if (!framed) return face;
@@ -68,16 +67,19 @@ class AvatarFrame extends StatelessWidget {
         children: [
           face,
           IgnorePointer(
-            child: OverflowBox(
-              maxWidth: overlay,
-              maxHeight: overlay,
-              child: Lottie.asset(
-                'assets/lottie/frame_$frameKey.json',
-                width: overlay,
-                height: overlay,
-                fit: BoxFit.contain,
-                repeat: animate,
-                animate: animate,
+            child: Transform.translate(
+              offset: frameArtShift(frameKey, size),
+              child: OverflowBox(
+                maxWidth: overlay,
+                maxHeight: overlay,
+                child: Lottie.asset(
+                  'assets/lottie/frame_$frameKey.json',
+                  width: overlay,
+                  height: overlay,
+                  fit: BoxFit.contain,
+                  repeat: animate,
+                  animate: animate,
+                ),
               ),
             ),
           ),

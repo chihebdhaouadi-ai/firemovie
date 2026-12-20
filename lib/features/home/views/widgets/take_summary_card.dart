@@ -1,7 +1,9 @@
+import 'package:bootstrap_icons/bootstrap_icons.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 
+import '../../../../core/widgets/avatar_frame.dart';
 import '../../../../core/api_config.dart';
 import '../../../../core/l10n_context.dart';
 import '../../../../core/theme/app_theme.dart';
@@ -12,6 +14,8 @@ import '../../../film_reviews/presentation/reaction_labels.dart';
 import '../../../film_reviews/presentation/widgets/take_heart.dart';
 import '../../data/home_models.dart';
 import 'film_tile.dart';
+import '../../../film_reviews/presentation/widgets/take_actions.dart';
+import '../../../film_reviews/presentation/widgets/take_text_block.dart';
 
 const _avatarSize = 30.0;
 const _avatarRing = 0.0;
@@ -22,7 +26,7 @@ const _posterHeight = _posterWidth * 3 / 2;
 /// no border or shadow. A quiet line with who and when (and their reaction
 /// as plain text), the take itself as the largest thing on the card, then a
 /// small poster and the film's title.
-class TakeSummaryCard extends StatelessWidget {
+class TakeSummaryCard extends StatefulWidget {
   const TakeSummaryCard({
     super.key,
     required this.take,
@@ -30,6 +34,7 @@ class TakeSummaryCard extends StatelessWidget {
     this.onTap,
     this.fillHeight = false,
     this.reviews,
+    this.onRemoved,
   });
 
   final Take take;
@@ -43,10 +48,34 @@ class TakeSummaryCard extends StatelessWidget {
   /// the bottom. Leave false where the height is unbounded (lists).
   final bool fillHeight;
 
+  /// Called after the viewer deleted this take from its ⋮ menu. The card
+  /// hides itself either way.
+  final VoidCallback? onRemoved;
+
+  @override
+  State<TakeSummaryCard> createState() => _TakeSummaryCardState();
+}
+
+class _TakeSummaryCardState extends State<TakeSummaryCard> {
+  /// The take as shown: edits and saves from the ⋮ menu change it here.
+  late Take _take = widget.take;
+  bool _removed = false;
+
+  @override
+  void didUpdateWidget(TakeSummaryCard oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.take != widget.take) _take = widget.take;
+  }
+
   @override
   Widget build(BuildContext context) {
+    if (_removed) return const SizedBox.shrink();
     final l10n = context.l10n;
-    final film = this.film;
+    final film = widget.film;
+    final take = _take;
+    final onTap = widget.onTap;
+    final reviews = widget.reviews;
+    final fillHeight = widget.fillHeight;
 
     return Material(
       // Same as the trending topic cards.
@@ -60,12 +89,42 @@ class TakeSummaryCard extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              _MetaLine(take: take),
+              _MetaLine(
+                take: take,
+                menu: SizedBox(
+                  width: 32,
+                  height: 32,
+                  child: TakeTopActions(
+                    key: ValueKey('take-card-menu-${take.id}'),
+                    take: take,
+                    vertical: true,
+                    reviews: reviews,
+                    onSaved: (updated) => setState(() => _take = updated),
+                    onEdited: (updated) => setState(() => _take = updated),
+                    onDeleted: () {
+                      setState(() => _removed = true);
+                      widget.onRemoved?.call();
+                    },
+                  ),
+                ),
+              ),
               const SizedBox(height: 12),
-              _SeeMoreText(
-                text: l10n.reviewQuote(take.body),
-                seeMoreKey: Key('take-see-more-${take.id}'),
-                onSeeMore: onTap,
+              TakeTextBlock(
+                take: take,
+                titleMaxLines: 2,
+                titleStyle: TextStyle(
+                  color: LuxeColors.text,
+                  fontSize: 17,
+                  fontWeight: FontWeight.w700,
+                  height: 1.3,
+                ),
+                body: take.body.trim().isEmpty
+                    ? null
+                    : _SeeMoreText(
+                        text: l10n.reviewQuote(take.body),
+                        seeMoreKey: Key('take-see-more-${take.id}'),
+                        onSeeMore: onTap,
+                      ),
               ),
               if (fillHeight) const Spacer(),
               const SizedBox(height: 14),
@@ -95,9 +154,62 @@ class TakeSummaryCard extends StatelessWidget {
                     const Spacer(),
                   // The one reaction on takes and topics.
                   TakeHeart(take: take, reviews: reviews, size: 16),
+                  _CommentCount(take: take, onTap: onTap),
                 ],
               ),
             ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// A speech bubble and how many comments the take has, beside the heart.
+/// Tapping it opens the take, where the comments are.
+class _CommentCount extends StatelessWidget {
+  const _CommentCount({required this.take, this.onTap});
+
+  final Take take;
+  final VoidCallback? onTap;
+
+  static const _size = 16.0;
+
+  @override
+  Widget build(BuildContext context) {
+    final count = take.commentCount;
+    return Semantics(
+      button: onTap != null,
+      label: context.l10n.filmTakeComments(count),
+      // The tap area is excluded below; keep its action for screen readers.
+      onTap: onTap,
+      excludeSemantics: true,
+      child: InkResponse(
+        key: Key('take-comments-${take.id}'),
+        onTap: onTap,
+        radius: _size + 6,
+        child: ConstrainedBox(
+          // A full finger's reach, like the heart.
+          constraints: const BoxConstraints(minHeight: 44, minWidth: 44),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 6),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Icon(BootstrapIcons.chat, size: _size, color: LuxeColors.muted),
+                const SizedBox(width: 6),
+                Text(
+                  '$count',
+                  style: TextStyle(
+                    color: LuxeColors.text,
+                    fontSize: _size * .76,
+                    fontWeight: FontWeight.w700,
+                    fontFeatures: const [FontFeature.tabularFigures()],
+                  ),
+                ),
+              ],
+            ),
           ),
         ),
       ),
@@ -180,9 +292,12 @@ class _SeeMoreTextState extends State<_SeeMoreText> {
 /// Avatar, then the name with a quiet second line: when, and the reaction
 /// or tag as plain text.
 class _MetaLine extends StatelessWidget {
-  const _MetaLine({required this.take});
+  const _MetaLine({required this.take, this.menu});
 
   final Take take;
+
+  /// The take's ⋮ options, at the end of the line.
+  final Widget? menu;
 
   @override
   Widget build(BuildContext context) {
@@ -196,6 +311,7 @@ class _MetaLine extends StatelessWidget {
         TakeAvatar(
           name: take.authorName,
           url: take.authorAvatarUrl,
+          frame: take.authorFrame,
           size: _avatarSize,
         ),
         const SizedBox(width: 10),
@@ -227,6 +343,7 @@ class _MetaLine extends StatelessWidget {
             ],
           ),
         ),
+        if (menu != null) menu!,
       ],
     );
   }
@@ -258,15 +375,45 @@ String? absoluteApiUrl(String? path) {
 }
 
 class TakeAvatar extends StatelessWidget {
-  const TakeAvatar(
-      {super.key, required this.name, required this.size, this.url});
+  const TakeAvatar({
+    super.key,
+    required this.name,
+    required this.size,
+    this.url,
+    this.frame,
+  });
 
   final String name;
+
+  /// The space the avatar takes. With a [frame], the photo is drawn smaller
+  /// inside it so the frame art fits around it in the same space.
   final double size;
   final String? url;
 
+  /// The author's equipped profile frame (as on their profile). Null draws
+  /// the plain avatar.
+  final String? frame;
+
   @override
   Widget build(BuildContext context) {
+    final frame = this.frame;
+    if (frame != null && frame.isNotEmpty) {
+      return SizedBox.square(
+        dimension: size,
+        child: Center(
+          child: AvatarFrame(
+            size: size * .75,
+            frame: frame,
+            avatarUrl: absoluteApiUrl(url),
+            initial: name.isEmpty ? '?' : name[0].toUpperCase(),
+            backgroundColor: AppColors.surfaceRaised,
+            ringWidth: 0,
+            // Feeds show many at once: a still frame, like comment threads.
+            animate: false,
+          ),
+        ),
+      );
+    }
     final theme = Theme.of(context);
     final devicePixelRatio = MediaQuery.devicePixelRatioOf(context);
     final initial = name.isEmpty ? '?' : name[0].toUpperCase();

@@ -510,6 +510,10 @@ class _GifTileState extends State<GifTile> with SingleTickerProviderStateMixin {
     );
     final onTap = widget.onTap;
     if (onTap == null) return tile;
-    return GestureDetector(onTap: onTap, child: tile);
+    return Semantics(
+      container: true,
+      button: true,
+      child: GestureDetector(onTap: onTap, child: tile),
+    );
   }
 }

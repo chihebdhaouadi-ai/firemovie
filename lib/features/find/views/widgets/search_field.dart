@@ -2,6 +2,7 @@ import 'package:bootstrap_icons/bootstrap_icons.dart';
 import 'package:flutter/material.dart';
 
 import '../../../../core/theme/app_theme.dart';
+import '../../../../core/widgets/luxe_palette.dart';
 
 /// Auto-focused search field with a clear button and a search-text keyboard.
 class SearchField extends StatefulWidget {
@@ -74,7 +75,10 @@ class _SearchFieldState extends State<SearchField> {
           hintStyle: Theme.of(context).textTheme.bodyLarge?.copyWith(
                 color: AppColors.textMuted,
               ),
-          prefixIcon: Icon(BootstrapIcons.search, color: AppColors.textMuted),
+          prefixIcon:
+              Icon(BootstrapIcons.search, size: 18, color: LuxeColors.muted),
+          prefixIconConstraints:
+              const BoxConstraints(minWidth: 48, minHeight: 48),
           suffixIcon: hasText
               ? IconButton(
                   tooltip: clearLabel,
@@ -82,22 +86,27 @@ class _SearchFieldState extends State<SearchField> {
                     widget.controller.clear();
                     _update('');
                   },
-                  icon: Icon(BootstrapIcons.x_lg, color: AppColors.textPrimary),
+                  icon: Icon(BootstrapIcons.x_circle_fill,
+                      size: 18, color: LuxeColors.muted),
                 )
               : null,
           filled: true,
-          fillColor: AppColors.surface,
+          fillColor: LuxeColors.surface,
           contentPadding: EdgeInsetsDirectional.symmetric(
-            vertical: tokens.spaceMd,
+            vertical: 15,
             horizontal: tokens.spaceMd,
           ),
           border: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(tokens.radiusLg),
-            borderSide: BorderSide.none,
+            borderRadius: BorderRadius.circular(16),
+            borderSide: BorderSide(color: LuxeColors.hair),
+          ),
+          enabledBorder: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(16),
+            borderSide: BorderSide(color: LuxeColors.hair),
           ),
           focusedBorder: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(tokens.radiusLg),
-            borderSide: BorderSide(color: AppColors.accent, width: 1.5),
+            borderRadius: BorderRadius.circular(16),
+            borderSide: BorderSide(color: LuxeColors.muted),
           ),
         ),
         onChanged: _update,

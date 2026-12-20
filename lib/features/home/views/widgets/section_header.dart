@@ -122,6 +122,8 @@ class SectionHeader extends StatelessWidget {
             Semantics(
               button: true,
               label: editLabel,
+              // The tap area is excluded below; keep its action for screen readers.
+              onTap: edit,
               excludeSemantics: true,
               child: GestureDetector(
                 key: const Key('section-edit'),

@@ -36,7 +36,12 @@ class _TakeListSectionState extends State<TakeListSection> {
   Future<List<FeedItem>> _load() =>
       widget.load(widget.reviews ?? ApiReviewRepository());
 
-  void _retry() => setState(() => _items = _load());
+  void _retry() {
+    final future = _load();
+    setState(() {
+      _items = future;
+    });
+  }
 
   @override
   Widget build(BuildContext context) {

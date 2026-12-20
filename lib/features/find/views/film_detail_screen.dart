@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:bootstrap_icons/bootstrap_icons.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/foundation.dart';
@@ -38,6 +40,7 @@ import '../../person/views/person_screen.dart';
 import '../data/movie.dart';
 import 'widgets/streaming_provider_logo.dart';
 import 'widgets/trailer_player_dialog.dart';
+import '../../../core/theme/app_icons.dart';
 
 // Same palette as Home (LuxeColors): matte surfaces, hairlines, one blue accent.
 Color get _pageBackground => LuxeColors.bg;
@@ -70,9 +73,14 @@ class FilmDetailScreen extends StatefulWidget {
     this.reviewRepository,
     this.reactionsRepository,
     this.socialRepository,
+    this.start = FilmPageStart.top,
   });
 
   final Movie movie;
+
+  /// Where the page opens: at the top, at its takes, or with the take
+  /// composer open (from the collection film pop-up).
+  final FilmPageStart start;
   final FindRepository? repository;
   final Object? heroTag;
   final Widget? footer;
@@ -120,6 +128,35 @@ class _FilmDetailScreenState extends State<FilmDetailScreen> {
     )..load();
     _detailLoad = _load();
     _loadStills();
+    switch (widget.start) {
+      case FilmPageStart.top:
+        break;
+      case FilmPageStart.writeTake:
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (mounted) unawaited(_openTakeComposer());
+        });
+      case FilmPageStart.takes:
+        unawaited(_scrollToTakes());
+    }
+  }
+
+  /// Brings the takes section into view once the page has laid it out.
+  Future<void> _scrollToTakes() async {
+    await _detailLoad.catchError((Object _) {});
+    for (var attempt = 0; attempt < 5 && mounted; attempt++) {
+      await Future<void>.delayed(const Duration(milliseconds: 120));
+      final target = _takesKey.currentContext;
+      if (target != null && target.mounted) {
+        await Scrollable.ensureVisible(
+          target,
+          duration: MediaQuery.disableAnimationsOf(target)
+              ? Duration.zero
+              : const Duration(milliseconds: 420),
+          curve: Curves.easeOutCubic,
+        );
+        return;
+      }
+    }
   }
 
   @override
@@ -396,7 +433,7 @@ class _FilmDetailScreenState extends State<FilmDetailScreen> {
             child: IconButton(
               tooltip: l10n.overviewBack,
               icon: Icon(
-                BootstrapIcons.arrow_left,
+                AppIcons.backFor(context),
                 color: Colors.white,
                 size: 24,
               ),
@@ -1031,8 +1068,8 @@ class _FilmDetailScreenState extends State<FilmDetailScreen> {
               title,
               style: Theme.of(context).textTheme.titleLarge?.copyWith(
                     color: LuxeColors.text,
-                    fontSize: 22,
-                    fontWeight: FontWeight.w600,
+                    fontSize: 20,
+                    fontWeight: FontWeight.w700,
                   ),
             ),
           ),
@@ -1278,6 +1315,8 @@ class _ActionPill extends StatelessWidget {
         button: true,
         selected: active,
         label: label,
+        // The tap area is excluded below; keep its action for screen readers.
+        onTap: busy ? null : onTap,
         excludeSemantics: true,
         child: InkWell(
           borderRadius: BorderRadius.circular(21),
@@ -1505,13 +1544,22 @@ class _GradientButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final gradient = LuxeColors.accentGradient;
+    // The accent is light in dark mode and dark in light mode, so the label
+    // takes whichever ink contrasts with the gradient.
+    final shade = gradient.colors
+            .map((c) => c.computeLuminance())
+            .reduce((a, b) => a + b) /
+        gradient.colors.length;
+    final ink = shade > .4 ? const Color(0xFF14110D) : Colors.white;
+
     return Semantics(
       button: true,
       label: label,
       excludeSemantics: true,
       child: DecoratedBox(
         decoration: BoxDecoration(
-          gradient: LuxeColors.accentGradient,
+          gradient: gradient,
           borderRadius: _radius,
           boxShadow: [
             BoxShadow(
@@ -1538,7 +1586,7 @@ class _GradientButton extends StatelessWidget {
                     label,
                     textAlign: TextAlign.center,
                     style: TextStyle(
-                      color: _pageInk,
+                      color: ink,
                       fontSize: 16,
                       fontWeight: FontWeight.w600,
                     ),
@@ -1860,3 +1908,6 @@ class _RetryRow extends StatelessWidget {
     );
   }
 }
+
+/// Where a film page opens.
+enum FilmPageStart { top, takes, writeTake }

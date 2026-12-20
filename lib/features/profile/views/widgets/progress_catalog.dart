@@ -87,6 +87,18 @@ ProgressInfo frameInfo(AppLocalizations l10n, String key, int target) {
         title: l10n.frameLegendTitle,
         description: achievementInfo(l10n, 'local_cinema', target).description,
       ),
+    'wizarding' => ProgressInfo(
+        title: l10n.frameWizardingTitle,
+        description: l10n.frameWizardingRequirement(target),
+      ),
+    'tribute' => ProgressInfo(
+        title: l10n.frameTributeTitle,
+        description: l10n.frameTributeRequirement(target),
+      ),
+    'gotham' => ProgressInfo(
+        title: l10n.frameGothamTitle,
+        description: l10n.frameGothamRequirement(target),
+      ),
     _ => ProgressInfo(
         title: l10n.frameNewcomerTitle,
         description: l10n.frameAlwaysUnlocked,

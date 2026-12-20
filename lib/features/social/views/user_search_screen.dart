@@ -1,11 +1,14 @@
-import 'package:bootstrap_icons/bootstrap_icons.dart';
 import 'dart:async';
 
+import 'package:bootstrap_icons/bootstrap_icons.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 
 import '../../../core/l10n_context.dart';
+import '../../../core/theme/app_icons.dart';
 import '../../../core/theme/app_theme.dart';
+import '../../../core/widgets/luxe_palette.dart';
+import '../../find/views/widgets/search_field.dart';
 import '../data/social_models.dart';
 import '../data/social_repository.dart';
 
@@ -55,15 +58,30 @@ class _UserSearchScreenState extends State<UserSearchScreen> {
       });
       return;
     }
-    _timer = Timer(_debounce, () => _search(query));
-  }
 
-  Future<void> _search(String query) async {
     final sequence = ++_sequence;
     setState(() {
       _query = query;
       _loading = true;
       _failed = false;
+      _results = const [];
+    });
+    _timer = Timer(_debounce, () => _search(query, sequence: sequence));
+  }
+
+  void _onSubmitted(String value) {
+    _timer?.cancel();
+    final query = value.trim();
+    if (query.length < _minQueryLength) return;
+    unawaited(_search(query, sequence: ++_sequence));
+  }
+
+  Future<void> _search(String query, {required int sequence}) async {
+    setState(() {
+      _query = query;
+      _loading = true;
+      _failed = false;
+      _results = const [];
     });
     try {
       final results = await widget.repository.searchUsers(query);
@@ -89,100 +107,297 @@ class _UserSearchScreenState extends State<UserSearchScreen> {
 
     return Scaffold(
       backgroundColor: AppColors.background,
-      appBar: AppBar(
-        backgroundColor: AppColors.background,
-        elevation: 0,
-        scrolledUnderElevation: 0,
-        title: Text(l10n.searchPeopleTitle),
-      ),
       body: SafeArea(
-        top: false,
-        child: Center(
-          child: ConstrainedBox(
-            constraints: BoxConstraints(maxWidth: tokens.maxContentWidth),
-            child: Column(
-              children: [
-                Padding(
-                  padding: EdgeInsets.fromLTRB(
-                    tokens.spaceLg,
-                    0,
-                    tokens.spaceLg,
-                    tokens.spaceMd,
-                  ),
-                  child: TextField(
-                    controller: _controller,
-                    autofocus: true,
-                    textInputAction: TextInputAction.search,
-                    onChanged: _onChanged,
-                    decoration: InputDecoration(
-                      hintText: l10n.searchPeopleHint,
-                      prefixIcon: const Icon(BootstrapIcons.search),
-                    ),
-                  ),
+        child: CustomScrollView(
+          slivers: [
+            SliverAppBar(
+              pinned: true,
+              backgroundColor: AppColors.background,
+              elevation: 0,
+              scrolledUnderElevation: 0,
+              leading: IconButton(
+                tooltip: l10n.overviewBack,
+                onPressed: () => Navigator.of(context).maybePop(),
+                icon: Icon(
+                  AppIcons.backFor(context),
+                  size: 22,
+                  color: AppColors.textPrimary,
                 ),
-                if (_loading)
-                  LinearProgressIndicator(
-                    color: AppColors.accentGlow,
-                    backgroundColor: AppColors.surfaceRaised,
-                  ),
-                Expanded(child: _buildBody(context)),
-              ],
+              ),
+              title: Text(
+                l10n.searchPeopleTitle,
+                style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                      color: AppColors.textPrimary,
+                      fontSize: 22,
+                      fontWeight: FontWeight.w700,
+                    ),
+              ),
             ),
+            SliverToBoxAdapter(
+              child: _centered(
+                context,
+                padding: EdgeInsetsDirectional.fromSTEB(
+                  tokens.spaceLg,
+                  tokens.spaceSm,
+                  tokens.spaceLg,
+                  tokens.spaceMd,
+                ),
+                child: SearchField(
+                  controller: _controller,
+                  hint: l10n.searchPeopleHint,
+                  onChanged: _onChanged,
+                  onSubmitted: _onSubmitted,
+                  clearLabel: l10n.findSearchClear,
+                ),
+              ),
+            ),
+            ..._contentSlivers(context),
+            SliverToBoxAdapter(
+              child: SizedBox(height: tokens.spaceLg),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  List<Widget> _contentSlivers(BuildContext context) {
+    final tokens = context.tokens;
+    final l10n = context.l10n;
+    final header = _query.isEmpty ? <Widget>[] : [_resultsHeader(context)];
+
+    if (_loading) {
+      return [
+        ...header,
+        SliverFillRemaining(
+          hasScrollBody: false,
+          child: Center(
+            child: SizedBox(
+              width: 30,
+              height: 30,
+              child: CircularProgressIndicator(
+                strokeWidth: 2.5,
+                color: AppColors.accentGlow,
+              ),
+            ),
+          ),
+        ),
+      ];
+    }
+
+    if (_failed || _query.isEmpty || _results.isEmpty) {
+      final message = _failed
+          ? l10n.searchPeopleFailed
+          : _query.isEmpty
+              ? l10n.searchPeopleMinChars
+              : l10n.searchPeopleEmpty;
+      final icon = _failed
+          ? BootstrapIcons.exclamation_circle
+          : _query.isEmpty
+              ? BootstrapIcons.search
+              : BootstrapIcons.person;
+      return [
+        ...header,
+        SliverFillRemaining(
+          hasScrollBody: false,
+          child: _centered(
+            context,
+            padding: EdgeInsets.all(tokens.spaceLg),
+            child: _SearchStateCard(message: message, icon: icon),
+          ),
+        ),
+      ];
+    }
+
+    return [
+      ...header,
+      SliverList.separated(
+        itemCount: _results.length,
+        separatorBuilder: (_, __) => SizedBox(height: tokens.spaceSm),
+        itemBuilder: (context, index) {
+          final user = _results[index];
+          return _centered(
+            context,
+            padding: EdgeInsetsDirectional.symmetric(
+              horizontal: tokens.spaceLg,
+            ),
+            child: _UserRow(
+              user: user,
+              query: _query,
+              onTap: () => widget.onOpenUser(user),
+            ),
+          );
+        },
+      ),
+    ];
+  }
+
+  Widget _resultsHeader(BuildContext context) {
+    final tokens = context.tokens;
+    return SliverToBoxAdapter(
+      child: _centered(
+        context,
+        padding: EdgeInsetsDirectional.fromSTEB(
+          tokens.spaceLg,
+          tokens.spaceSm,
+          tokens.spaceLg,
+          tokens.spaceMd,
+        ),
+        child: Align(
+          alignment: AlignmentDirectional.centerStart,
+          child: Text(
+            context.l10n.searchPeopleResults.toUpperCase(),
+            style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                  color: AppColors.textMuted,
+                  fontWeight: FontWeight.w700,
+                  letterSpacing: 1.2,
+                ),
           ),
         ),
       ),
     );
   }
 
-  Widget _buildBody(BuildContext context) {
-    final l10n = context.l10n;
+  Widget _centered(
+    BuildContext context, {
+    required EdgeInsetsGeometry padding,
+    required Widget child,
+  }) {
+    return Center(
+      child: ConstrainedBox(
+        constraints: BoxConstraints(maxWidth: context.tokens.maxContentWidth),
+        child: Padding(padding: padding, child: child),
+      ),
+    );
+  }
+}
+
+class _SearchStateCard extends StatelessWidget {
+  const _SearchStateCard({required this.message, required this.icon});
+
+  final String message;
+  final IconData icon;
+
+  @override
+  Widget build(BuildContext context) {
     final tokens = context.tokens;
-    final theme = Theme.of(context);
+    return Container(
+      width: double.infinity,
+      padding: EdgeInsets.all(tokens.spaceLg),
+      decoration: BoxDecoration(
+        color: LuxeColors.surface,
+        border: Border.all(color: LuxeColors.hair),
+        borderRadius: BorderRadius.circular(20),
+      ),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Container(
+            width: 56,
+            height: 56,
+            decoration: BoxDecoration(
+              color: AppColors.surfaceRaised,
+              shape: BoxShape.circle,
+              border: Border.all(color: LuxeColors.hair),
+            ),
+            child: Icon(icon, size: 22, color: AppColors.accentGlow),
+          ),
+          SizedBox(height: tokens.spaceMd),
+          Text(
+            message,
+            textAlign: TextAlign.center,
+            style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                  color: AppColors.textMuted,
+                  height: 1.4,
+                ),
+          ),
+        ],
+      ),
+    );
+  }
+}
 
-    String? message;
-    if (_failed) {
-      message = l10n.searchPeopleFailed;
-    } else if (_query.isEmpty) {
-      message = l10n.searchPeopleMinChars;
-    } else if (!_loading && _results.isEmpty) {
-      message = l10n.searchPeopleEmpty;
-    }
+class _UserRow extends StatelessWidget {
+  const _UserRow({
+    required this.user,
+    required this.query,
+    required this.onTap,
+  });
 
-    if (message != null) {
-      return Padding(
-        padding: EdgeInsets.all(tokens.spaceLg),
-        child: Text(
-          message,
-          style: theme.textTheme.bodyMedium?.copyWith(
-            color: AppColors.textMuted,
+  final SocialUser user;
+  final String query;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final tokens = context.tokens;
+    final textStyle = Theme.of(context).textTheme.titleSmall?.copyWith(
+          color: AppColors.textPrimary,
+          fontWeight: FontWeight.w700,
+        );
+    final match = user.username.toLowerCase().indexOf(query.toLowerCase());
+    final username = TextSpan(
+      style: textStyle,
+      children: match < 0
+          ? [TextSpan(text: user.username)]
+          : [
+              TextSpan(text: user.username.substring(0, match)),
+              TextSpan(
+                text: user.username.substring(match, match + query.length),
+                style: textStyle?.copyWith(
+                  color: AppColors.accentGlow,
+                  fontWeight: FontWeight.w800,
+                ),
+              ),
+              TextSpan(text: user.username.substring(match + query.length)),
+            ],
+    );
+
+    return Material(
+      color: LuxeColors.surface,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(18),
+        side: BorderSide(color: LuxeColors.hair),
+      ),
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(18),
+        child: Padding(
+          padding: EdgeInsetsDirectional.fromSTEB(
+            tokens.spaceMd,
+            tokens.spaceSm,
+            tokens.spaceMd,
+            tokens.spaceSm,
+          ),
+          child: Row(
+            children: [
+              _UserAvatar(user: user),
+              SizedBox(width: tokens.spaceMd),
+              Expanded(
+                child: Text.rich(
+                  username,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ),
+              SizedBox(width: tokens.spaceSm),
+              Container(
+                width: 34,
+                height: 34,
+                decoration: BoxDecoration(
+                  color: AppColors.surfaceRaised,
+                  shape: BoxShape.circle,
+                ),
+                child: Icon(
+                  AppIcons.forwardFor(context),
+                  size: 14,
+                  color: AppColors.textSecondary,
+                ),
+              ),
+            ],
           ),
         ),
-      );
-    }
-
-    return ListView.separated(
-      padding: EdgeInsets.symmetric(horizontal: tokens.spaceLg),
-      itemCount: _results.length,
-      separatorBuilder: (_, __) => SizedBox(height: tokens.spaceSm),
-      itemBuilder: (context, index) {
-        final user = _results[index];
-        return ListTile(
-          minTileHeight: tokens.minTouchTarget,
-          tileColor: AppColors.surfaceRaised,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(tokens.radiusMd),
-          ),
-          leading: _UserAvatar(user: user),
-          title: Text(
-            user.username,
-            style: theme.textTheme.bodyLarge?.copyWith(
-              color: AppColors.textPrimary,
-            ),
-          ),
-          trailing: const Icon(BootstrapIcons.chevron_right),
-          onTap: () => widget.onOpenUser(user),
-        );
-      },
+      ),
     );
   }
 }
@@ -198,19 +413,47 @@ class _UserAvatar extends StatelessWidget {
     final initial = user.username.isEmpty
         ? ''
         : user.username.substring(0, 1).toUpperCase();
+    return Container(
+      width: 50,
+      height: 50,
+      padding: const EdgeInsets.all(2),
+      decoration: BoxDecoration(
+        color: LuxeColors.surface,
+        shape: BoxShape.circle,
+        border: Border.all(color: LuxeColors.hair),
+      ),
+      child: ClipOval(
+        child: avatar == null
+            ? _fallback(context, initial)
+            : CachedNetworkImage(
+                imageUrl: avatar,
+                fit: BoxFit.cover,
+                memCacheWidth: 120,
+                placeholder: (_, __) => _fallback(context, initial),
+                errorWidget: (_, __, ___) => _fallback(context, initial),
+              ),
+      ),
+    );
+  }
 
-    return CircleAvatar(
-      backgroundColor: AppColors.background,
-      backgroundImage:
-          avatar == null ? null : CachedNetworkImageProvider(avatar),
-      child: avatar == null
-          ? Text(
-              initial,
-              style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                    color: AppColors.accentGlow,
-                  ),
-            )
-          : null,
+  Widget _fallback(BuildContext context, String initial) {
+    return ColoredBox(
+      color: AppColors.surfaceRaised,
+      child: Center(
+        child: initial.isEmpty
+            ? Icon(
+                BootstrapIcons.person_fill,
+                size: 20,
+                color: AppColors.textMuted,
+              )
+            : Text(
+                initial,
+                style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                      color: AppColors.accentGlow,
+                      fontWeight: FontWeight.w700,
+                    ),
+              ),
+      ),
     );
   }
 }

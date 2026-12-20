@@ -43,13 +43,11 @@ void main() {
 
   test('the leading reaction picks the fire color', () {
     expect(
-      fireColorFor(
-          _take(const {VoteKind.draw: 5, VoteKind.up: 2})),
+      fireColorFor(_take(const {VoteKind.draw: 5, VoteKind.up: 2})),
       const Color(0xFFFFC53D),
     );
     expect(
-      fireColorFor(_take(
-          const {VoteKind.up: 4, VoteKind.down: 1})),
+      fireColorFor(_take(const {VoteKind.up: 4, VoteKind.down: 1})),
       const Color(0xFF4ADE80),
     );
     expect(

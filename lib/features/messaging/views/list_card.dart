@@ -45,13 +45,14 @@ class ListCard extends StatelessWidget {
     return Semantics(
       button: true,
       child: Material(
-        color: LuxeColors.surface2,
+        color: mine ? LuxeColors.surface : LuxeColors.surface2,
         borderRadius: BorderRadius.circular(16),
         clipBehavior: Clip.antiAlias,
         child: InkWell(
+          hoverColor: LuxeColors.text.withValues(alpha: .07),
           onTap: () => _open(context),
           child: SizedBox(
-            width: 260,
+            width: 360,
             child: Padding(
               padding: const EdgeInsets.fromLTRB(12, 11, 12, 12),
               child: Column(
@@ -69,7 +70,7 @@ class ListCard extends StatelessWidget {
                           overflow: TextOverflow.ellipsis,
                           style: TextStyle(
                             color: LuxeColors.muted,
-                            fontSize: 11.5,
+                            fontSize: 14,
                             fontWeight: FontWeight.w500,
                           ),
                         ),
@@ -123,7 +124,7 @@ class ListCard extends StatelessWidget {
                     ].join(' · '),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: TextStyle(color: LuxeColors.muted, fontSize: 12),
+                    style: TextStyle(color: LuxeColors.muted, fontSize: 14),
                   ),
                 ],
               ),

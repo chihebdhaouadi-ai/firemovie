@@ -106,6 +106,15 @@
       }
     }
   },
+  "exploreViewReplies": "{count, plural, =1{View 1 reply} other{View all {count} replies}}",
+  "@exploreViewReplies": {
+    "description": "Link under an Explore post's reply preview that opens all replies.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "exploreStripConversation": "Conversation",
   "exploreRepliesShort": "{count, plural, =1{1 reply} other{{count} replies}}",
   "@exploreRepliesShort": {
@@ -117,6 +126,17 @@
   },
   "exploreNoRepliesYet": "No replies yet",
   "exploreBeFirstRespond": "Be the first to respond",
+  "exploreReplyCount": "{count, plural, =0{Replies} =1{1 reply} other{{count} replies}}",
+  "@exploreReplyCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "exploreSortTop": "Top",
+  "exploreSortNewest": "Newest",
+  "exploreWriteReply": "Write a reply…",
   "explorePeopleTalking": "{count, plural, =1{1 person talking} other{{count} people talking}}",
   "@explorePeopleTalking": {
     "placeholders": {
@@ -315,6 +335,7 @@
   },
   "findUndo": "Undo",
   "findRemovedSnackbar": "Removed from {target}",
+  "collectionToastRemovedLabel": "Removed",
   "@findRemovedSnackbar": {
     "placeholders": {
       "target": {
@@ -502,6 +523,7 @@
       }
     }
   },
+  "reviewViewAllReplies": "View all replies",
   "reviewHideReplies": "Hide replies",
   "reviewTimeJustNow": "Just now",
   "reviewTimeMinutes": "{count}m ago",
@@ -575,6 +597,15 @@
   "profileStatWatched": "Watched",
   "profileStatWatchlist": "Watchlist",
   "profileStatReviews": "Takes",
+  "profileTakesWord": "{count, plural, =1{take} other{takes}}",
+  "@profileTakesWord": {
+    "description": "Word after the takes count in the profile header.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "profileStatRewards": "Rewards",
   "profileBlockTitle": "You want to block this user?",
   "profileBlockReasonHint": "Why?…",
@@ -674,6 +705,7 @@
   "friendRequestGone": "This request is no longer available.",
   "friendAlreadyConnected": "You're already friends or have a pending request.",
   "searchPeopleTitle": "Find people",
+  "searchPeopleResults": "Results",
   "searchPeopleHint": "Search by username",
   "searchPeopleMinChars": "Type at least 2 characters.",
   "searchPeopleEmpty": "No users found.",
@@ -861,7 +893,65 @@
   "authErrorInvalidCredentials": "Incorrect email or password. Please try again.",
   "authErrorRegisterFailed": "Could not create your account. Please try again.",
   "authErrorNetwork": "Could not reach the server. Check your connection and try again.",
-  "appWindowTitle": "My App",
+  "appWindowTitle": "FilmSage",
+  "@appWindowTitle": {
+    "description": "Browser tab and window title."
+  },
+  "navHome": "Home",
+  "@navHome": {
+    "description": "Side navigation on wide screens: the home feed."
+  },
+  "navProfile": "Profile",
+  "navChallenges": "Challenges",
+  "youHeroFriendsWatched": "{count, plural, =1{1 friend watched} other{{count} friends watched}}",
+  "@youHeroFriendsWatched": {
+    "description": "Small caps line on the wide Home banner: how many friends took this film.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "youHeroSeeTakes": "See their takes",
+  "@youHeroSeeTakes": {
+    "description": "Button on the wide Home banner: shows friends' takes."
+  },
+  "youTabForYou": "For you",
+  "@youTabForYou": {
+    "description": "Wide Home tab: popular takes picked for you."
+  },
+  "youTabTrending": "Trending",
+  "@youTabTrending": {
+    "description": "Wide Home tab: the most hearted and discussed takes."
+  },
+  "exploreOpenProfile": "Open {name}'s profile",
+  "@exploreOpenProfile": {
+    "description": "Screen reader label for an author's photo or name in Explore; opens their profile.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "authDesktopHeadline": "Every film\ndeserves a take.",
+  "@authDesktopHeadline": {
+    "description": "Large headline over the film photos beside the sign-in card on wide windows. Keep the line break."
+  },
+  "authDesktopSubline": "Rate what you watch, argue about scenes and share lists with friends.",
+  "@authDesktopSubline": {
+    "description": "One line under the sign-in headline on wide windows."
+  },
+  "authSlideshowPause": "Pause the photos",
+  "@authSlideshowPause": {
+    "description": "Button over the changing film photos on the wide sign-in page: stops them changing."
+  },
+  "authSlideshowPlay": "Play the photos",
+  "@authSlideshowPlay": {
+    "description": "Same button once paused: the photos change again."
+  },
+  "@navProfile": {
+    "description": "Side navigation on wide screens: your profile."
+  },
   "findActionAdd": "Add",
   "findActionAdded": "Added",
   "reviewTranslate": "Translate",
@@ -877,6 +967,19 @@
   },
   "exploreCreateButton": "Create",
   "topicCreateTitle": "Create topic",
+  "createPostTitle": "Create post",
+  "createYou": "You",
+  "createAudience": "Public · Explore",
+  "createPreviewTitle": "Preview",
+  "exploreComposerHint": "What's on your mind about a film, {name}?",
+  "@exploreComposerHint": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "exploreComposerHintGuest": "What's on your mind about a film?",
   "topicFindMovie": "Find a movie",
   "topicSearchHint": "Search movies",
   "topicNoResults": "No movies found",
@@ -1089,6 +1192,7 @@
   "authClose": "Close",
   "authReasonSearch": "Log in to search and add films",
   "authReasonProfile": "Log in to open your profile",
+  "authReasonChallenges": "Log in to join watch challenges",
   "authReasonExplore": "Log in to explore takes and topics",
   "authReasonNotifications": "Log in to see your notifications",
   "authReasonFilm": "Log in to open film details",
@@ -1273,6 +1377,18 @@
   "takeSkinTitle": "Card skin",
   "takeSkinNormal": "Normal",
   "takeSkinElectricThunder": "Electric thunder",
+  "takeSkinWizardExpress": "Wizard Express",
+  "takeSkinSeeMore": "{count, plural, =1{See 1 more skin} other{See {count} more skins}}",
+  "@takeSkinSeeMore": {
+    "description": "Button under the card skin picker that reveals the hidden skins.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "takeSkinSeeLess": "See less",
+  "createScrollDown": "Scroll down",
   "takeSkinPreview": "Preview",
   "takeSkinPreviewEmpty": "Your take will appear here.",
   "takeSkinWriteTitle": "Write your take",
@@ -1458,6 +1574,9 @@
   "inboxNoTopics": "No topics yet. Start one with friends.",
   "inboxNewTopic": "New private topic",
   "inboxAllChats": "All chats",
+  "inboxAllFilter": "All",
+  "inboxGroupsFilter": "Groups",
+  "inboxTopicsFilter": "Topics",
   "inboxEmptyTitle": "No conversations yet",
   "inboxEmptyBody": "Message a friend to start chatting.",
   "inboxNoResults": "No conversations found",
@@ -2220,9 +2339,43 @@
       }
     }
   },
+  "exploreCollectionTag": "Collection",
+  "@exploreCollectionTag": {
+    "description": "Tag identifying a movie-list post in Explore"
+  },
+  "exploreCollectionBy": "A collection by {name}",
+  "@exploreCollectionBy": {
+    "description": "Explore movie-list owner byline",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "exploreCollectionOpen": "Open collection",
+  "@exploreCollectionOpen": {
+    "description": "Explore movie-list overflow action"
+  },
+  "exploreCollectionViewComments": "{count, plural, =1{View 1 comment} other{View all {count} comments}}",
+  "@exploreCollectionViewComments": {
+    "description": "Explore movie-list link to its comments",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "listCommentsTitle": "Comments",
   "@listCommentsTitle": {
     "description": "Movie lists: listCommentsTitle"
+  },
+  "listCommentsExpand": "Expand comments",
+  "@listCommentsExpand": {
+    "description": "Tooltip of the button that makes a list's comments fill the screen."
+  },
+  "listCommentsCollapse": "Collapse comments",
+  "@listCommentsCollapse": {
+    "description": "Tooltip of the button that puts a list's comments back to their normal size."
   },
   "listCommentHint": "Add a comment",
   "@listCommentHint": {
@@ -2240,6 +2393,14 @@
         "type": "int"
       }
     }
+  },
+  "listFollowAction": "Follow",
+  "@listFollowAction": {
+    "description": "Follow the owner of a movie list."
+  },
+  "listFollowStatusFailed": "Couldn't load follow status.",
+  "@listFollowStatusFailed": {
+    "description": "Error shown when a list owner's relationship status cannot load."
   },
   "listDelete": "Delete list",
   "@listDelete": {
@@ -2307,6 +2468,16 @@
     "description": "Empty state of the saved topics section."
   },
   "listShare": "Share list",
+  "listFilmSeeAllTakes": "{count, plural, =1{See the take} other{See all {count} takes}}",
+  "@listFilmSeeAllTakes": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "listFilmFirstTake": "No takes yet. Be the first to give it a take.",
+  "listFilmWriteTake": "Write a take",
   "@listShare": {
     "description": "Top-right button on a list page: share it."
   },
@@ -2329,6 +2500,15 @@
   "listUnsave": "Remove from saved",
   "@listUnsave": {
     "description": "Tooltip of the Save button once the list is saved."
+  },
+  "listSaveCount": "{count, plural, =0{No saves yet} =1{Saved by 1 person} other{Saved by {count} people}}",
+  "@listSaveCount": {
+    "description": "Screen-reader label for the save count on your own list card.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
   },
   "listSavedToast": "List saved to your profile",
   "@listSavedToast": {
@@ -2474,5 +2654,332 @@
         "type": "int"
       }
     }
-  }
+  },
+  "profileFilterAll": "All",
+  "profileFilterTakes": "Takes",
+  "profileFilterLists": "Lists",
+  "profileAddBio": "Add a bio",
+  "profileSettingsTooltip": "Settings",
+  "profileFollowersLower": "followers",
+  "profileFollowingLower": "following",
+  "profileBadgesEarned": "{earned} of {total} earned",
+  "@profileBadgesEarned": {
+    "placeholders": {
+      "earned": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "challengesTitle": "Watch challenges",
+  "profileNoFramesYet": "No frames collected yet. Finish a challenge to win one.",
+  "challengesSubtitle": "Watch every film in a set to win its profile frame.",
+  "challengesSearchHint": "Search challenges or films",
+  "challengesClearSearch": "Clear search",
+  "challengesLoadFailed": "Couldn't load challenges.",
+  "challengesEmpty": "No challenges match.",
+  "challengesFilterAll": "All",
+  "challengesFilterInProgress": "In progress",
+  "challengesFilterCompleted": "Completed",
+  "challengesFilterNotStarted": "Not started",
+  "challengesFilterTrending": "Trending",
+  "challengesJoinedCount": "{count, plural, =1{1 person joined} other{{count} people joined}}",
+  "@challengesJoinedCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "challengesJoinedThisWeek": "{count, plural, =1{1 joined this week} other{{count} joined this week}}",
+  "@challengesJoinedThisWeek": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "challengeBatmanTitle": "The Batman Saga",
+  "challengeBatmanBlurb": "Watch every Batman film to earn the Gotham frame.",
+  "challengeProgress": "{watched} of {total} watched",
+  "@challengeProgress": {
+    "placeholders": {
+      "watched": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "challengeStart": "Start challenge",
+  "challengeJoined": "Added {count} films to your watchlist",
+  "@challengeJoined": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "challengeKeepGoing": "Keep watching",
+  "challengeCompleted": "Challenge complete!",
+  "challengeEquip": "Equip frame",
+  "challengeEquipped": "Frame equipped",
+  "challengeReward": "Reward",
+  "challengeWatched": "Watched",
+  "challengeQueued": "On your watchlist",
+  "challengeTodo": "Not watched yet",
+  "challengeLoadFailed": "Couldn't load the challenge.",
+  "challengeJoinFailed": "Couldn't start the challenge. Try again.",
+  "frameGothamTitle": "Gotham",
+  "frameGothamRequirement": "Watch all {total} Batman films",
+  "@frameGothamRequirement": {
+    "placeholders": {
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "challengeWizardingTitle": "Wizarding World",
+  "challengeWizardingBlurb": "Watch all 8 Harry Potter films to earn the Wizarding frame.",
+  "frameWizardingTitle": "Wizarding",
+  "frameWizardingRequirement": "Watch all {total} Harry Potter films",
+  "@frameWizardingRequirement": {
+    "placeholders": {
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "challengeHungerGamesTitle": "The Hunger Games",
+  "challengeHungerGamesBlurb": "Survive all 5 Hunger Games films to earn the Tribute frame.",
+  "frameTributeTitle": "Tribute",
+  "frameTributeRequirement": "Watch all {total} Hunger Games films",
+  "@frameTributeRequirement": {
+    "placeholders": {
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "profileConnectionsSearch": "Search by username",
+  "profileConnectionsNoMatch": "No one matches that name.",
+  "@profileConnectionsSearch": {
+    "description": "Hint in the followers/following sheet search bar."
+  },
+  "@profileConnectionsNoMatch": {
+    "description": "Shown when no follower or following matches the search."
+  },
+  "takeActionCopyLink": "Copy link",
+  "takeLinkCopied": "Link copied",
+  "@takeActionCopyLink": {
+    "description": "Post menu action that copies a link to the post."
+  },
+  "@takeLinkCopied": {
+    "description": "Snackbar after the post link is copied."
+  },
+  "profileEditAction": "Edit profile",
+  "profileRewardsAction": "View rewards",
+  "profileJoined": "Joined",
+  "profileTopThree": "Top 3",
+  "profileNothingSaved": "Nothing saved yet",
+  "profileSavedHint": "Topics and lists you save show up here.",
+  "profileTopFive": "Top 5",
+  "profileTheirNoFrames": "No frames collected yet.",
+  "@profileTheirNoFrames": {
+    "description": "Rewards tab on someone else's profile when they have no frames."
+  },
+  "challengesIntro": "Watch every film in a set to win its profile frame. Tap a poster to mark it watched.",
+  "challengesGroupContinue": "Continue",
+  "challengesGroupNew": "Start something new",
+  "challengesContinueWith": "Continue with {title}",
+  "@challengesContinueWith": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "challengesEquipNamed": "Equip {frame} frame",
+  "@challengesEquipNamed": {
+    "placeholders": {
+      "frame": {
+        "type": "String"
+      }
+    }
+  },
+  "challengesEquippedAsYours": "Equipped as your frame",
+  "challengesToGo": "{count, plural, =1{1 to go} other{{count} to go}}",
+  "@challengesToGo": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "challengesFrameUnlocked": "Frame unlocked",
+  "challengesFrameUnlockedNamed": "{frame} frame unlocked",
+  "@challengesFrameUnlockedNamed": {
+    "placeholders": {
+      "frame": {
+        "type": "String"
+      }
+    }
+  },
+  "challengesMarkedWatched": "Marked {title} as watched",
+  "@challengesMarkedWatched": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "challengesUnmarkedWatched": "Removed {title} from watched",
+  "@challengesUnmarkedWatched": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "challengesMarkFailed": "Couldn't update your watched films. Try again.",
+  "challengesUndo": "Undo",
+  "challengesPosterLabel": "{title}, {status}",
+  "@challengesPosterLabel": {
+    "description": "Screen reader label for a challenge poster: film title and whether it is watched.",
+    "placeholders": {
+      "title": {
+        "type": "String"
+      },
+      "status": {
+        "type": "String"
+      }
+    }
+  },
+  "challengesNoMatchHint": "No challenges match. Clear the search or pick another filter.",
+  "proLabel": "FilmSage Pro",
+  "proBadge": "PRO",
+  "proTitle": "Get FilmSage Pro.",
+  "proBody": "Your watch history deserves more than a list. See what your taste says about you.",
+  "proPerkStats": "Annual & all-time stats",
+  "proPerkAlerts": "Watchlist alerts",
+  "proPerkNoAds": "No ads, ever",
+  "proUpgrade": "Upgrade to Pro",
+  "proComingSoon": "FilmSage Pro is coming soon.",
+  "@proComingSoon": {
+    "description": "Shown when Upgrade to Pro is tapped; there is no Pro purchase yet."
+  },
+  "pricingTitleLead": "Stop rating.",
+  "@pricingTitleLead": {
+    "description": "First line of the pricing screen headline."
+  },
+  "pricingTitleAccent": "Start speaking.",
+  "@pricingTitleAccent": {
+    "description": "Second, gold line of the pricing screen headline."
+  },
+  "pricingSubtitle": "No stars and no scores out of ten, on any plan. Pick how much you want to say.",
+  "pricingYearlySaves": "Yearly: 2 months free",
+  "pricingBillingLabel": "Billing period",
+  "pricingMonthly": "Monthly",
+  "pricingYearly": "Yearly",
+  "pricingPlanLabel": "Plan",
+  "pricingPlanFree": "Free",
+  "pricingPlanCritic": "Critic",
+  "pricingPlanAuteur": "Auteur",
+  "pricingTagFree": "For finding your voice",
+  "pricingTagCritic": "For people who write every week",
+  "pricingTagAuteur": "For essays, clubs and big circles",
+  "pricingLeadFree": "Everything you need to start talking about film.",
+  "pricingLeadCritic": "More room to write, no ads and deeper film data.",
+  "pricingLeadAuteur": "Long essays, a big circle and the whole film archive.",
+  "pricingPerMonth": "/mo",
+  "@pricingPerMonth": {
+    "description": "Suffix after a monthly price, e.g. $4.99/mo."
+  },
+  "pricingPerYear": "/yr",
+  "@pricingPerYear": {
+    "description": "Suffix after a yearly price, e.g. $49.90/yr."
+  },
+  "pricingBilledMonthly": "billed every month",
+  "pricingBilledYearly": "billed every year",
+  "pricingNoPayment": "no payment needed",
+  "pricingMostChosen": "MOST CHOSEN",
+  "pricingPanelTitle": "Become a {plan}",
+  "@pricingPanelTitle": {
+    "description": "Heading of the selected plan's panel on the pricing screen.",
+    "placeholders": {
+      "plan": {
+        "type": "String",
+        "example": "Critic"
+      }
+    }
+  },
+  "pricingPanelFreeTitle": "FilmSage Free",
+  "pricingFeatNoStars": "No star ratings. You speak.",
+  "pricingFeatWords": "Takes up to {count} words",
+  "@pricingFeatWords": {
+    "description": "Plan feature: longest take you can write.",
+    "placeholders": {
+      "count": {
+        "type": "String",
+        "example": "3,000"
+      }
+    }
+  },
+  "pricingFeatReviews": "{count} in-app reviews a month",
+  "@pricingFeatReviews": {
+    "description": "Plan feature: in-app reviews a month.",
+    "placeholders": {
+      "count": {
+        "type": "String",
+        "example": "60"
+      }
+    }
+  },
+  "pricingFeatNoAds": "No ads",
+  "pricingFeatTaggedAds": "Ads, each one tagged “Ad”",
+  "pricingFeatJoinChallenges": "Join every challenge",
+  "pricingFeatHostChallenges": "Join every challenge, host {count} a month",
+  "@pricingFeatHostChallenges": {
+    "description": "Plan feature: challenges you can host each month.",
+    "placeholders": {
+      "count": {
+        "type": "String",
+        "example": "3"
+      }
+    }
+  },
+  "pricingFeatDataEssential": "Film data: synopsis, cast, where to stream",
+  "pricingFeatDataDeep": "Deep film data: full crew, box office, release history",
+  "pricingFeatDataArchive": "Archive data: budgets, festivals, awards, export",
+  "pricingFeatFriends": "Up to {count} friends",
+  "@pricingFeatFriends": {
+    "description": "Plan feature: friend limit.",
+    "placeholders": {
+      "count": {
+        "type": "String",
+        "example": "500"
+      }
+    }
+  },
+  "pricingFeatSearchBasic": "Search by title and people",
+  "pricingFeatSearchFilters": "Search by mood, decade, language and service",
+  "pricingFeatSearchDescribe": "“Describe it” search, and search in friends’ takes",
+  "pricingFeatSupportCommunity": "Help center and community",
+  "pricingFeatSupportEmail": "Email support within 48 hours",
+  "pricingFeatSupportPriority": "Priority support within 12 hours",
+  "pricingCtaFree": "Keep using Free",
+  "pricingCtaUpgrade": "Upgrade to {plan}",
+  "@pricingCtaUpgrade": {
+    "description": "Upgrade button on the pricing screen.",
+    "placeholders": {
+      "plan": {
+        "type": "String",
+        "example": "Critic"
+      }
+    }
+  },
+  "pricingFinePrint": "Prices in US dollars, before any sales tax. Plans renew at the price shown. Cancel any time before your next billing date."
 }

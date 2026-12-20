@@ -128,14 +128,17 @@ class _OptionRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final tokens = context.tokens;
     final image = option.imageUrl;
+    void open() => Navigator.of(context).push<void>(
+          MaterialPageRoute<void>(builder: (_) => option.screen()),
+        );
     return Semantics(
       button: true,
       label: option.label,
+      // The tap area is excluded below; keep its action for screen readers.
+      onTap: open,
       excludeSemantics: true,
       child: InkWell(
-        onTap: () => Navigator.of(context).push<void>(
-          MaterialPageRoute<void>(builder: (_) => option.screen()),
-        ),
+        onTap: open,
         child: ConstrainedBox(
           constraints: BoxConstraints(minHeight: tokens.minTouchTarget + 4),
           child: Padding(

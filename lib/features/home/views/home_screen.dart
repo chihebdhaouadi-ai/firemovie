@@ -7,8 +7,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../core/auth/auth_gate.dart';
+import '../../../core/layout/center_navigator.dart';
+import '../../../core/layout/window_size.dart';
 import '../../../core/l10n_context.dart';
+import '../../../core/motion.dart';
 import '../../../core/theme/app_theme.dart';
+import '../../../core/widgets/collection_action_snackbar.dart';
 import '../../../core/widgets/game_parts.dart';
 import '../../../core/widgets/sage_nav_bar/sage_nav_bar.dart';
 import '../../../core/widgets/sage_nav_bar/sage_nav_models.dart';
@@ -27,6 +31,8 @@ import 'tabs/friends_tab.dart';
 import 'tabs/you_tab.dart';
 import '../../articles/data/article_repository.dart';
 import '../../news/views/news_ticker_section.dart';
+import 'widgets/desktop_right_rail.dart';
+import 'widgets/desktop_side_nav.dart';
 import 'widgets/filmsage_header.dart';
 import 'widgets/home_tab_bar.dart';
 import '../../profile/views/profile_screen.dart';
@@ -92,9 +98,9 @@ class _HomeScreenState extends State<HomeScreen> {
   HomeTab _tab = HomeTab.you;
   bool _exploring = false;
 
-  /// Explore is kept alive once opened, so coming back to it (or to Home)
-  /// shows the same content instead of loading it again.
+  /// Explore is kept alive once opened; its timeline refreshes when reopened.
   bool _exploreOpened = false;
+  int _exploreRevision = 0;
 
   /// Tabs opened so far; they stay built (hidden) so switching back is
   /// instant and nothing reloads.
@@ -113,6 +119,48 @@ class _HomeScreenState extends State<HomeScreen> {
   /// Hands the inbox's search / add friend row to the pinned bar under the
   /// tabs.
   final InboxActionsController _inboxActions = InboxActionsController();
+  final GlobalKey _inboxTabKey = GlobalKey();
+
+  /// Wide windows: the centre column's own navigator, so pages (film,
+  /// profile, notifications, search) open between the side nav and the
+  /// right rail instead of covering them.
+  final GlobalKey<NavigatorState> _centerNav = GlobalKey<NavigatorState>();
+
+  /// Where pages opened from Home go: the centre column on wide windows,
+  /// the whole screen on phones.
+  BuildContext get _navContext => _centerNav.currentContext ?? context;
+
+  /// Back to the centre column's first page (Home or Explore).
+  void _popCenterToRoot() =>
+      _centerNav.currentState?.popUntil((route) => route.isFirst);
+
+  /// Pages open on top of the centre column's first page, and which side
+  /// nav item opened the last one, so the side nav highlights it.
+  late final _centerObserver = _CenterPagesObserver(
+    onDepthChanged: (depth) {
+      if (!mounted || depth == _centerDepth) return;
+      setState(() {
+        _centerDepth = depth;
+        if (depth == 0) _navPage = null;
+      });
+    },
+  );
+  int _centerDepth = 0;
+  _NavPage? _navPage;
+
+  /// The wide You page shows, with its own side column.
+  bool get _youHasOwnSide =>
+      widget.signedIn &&
+      !_exploring &&
+      _tab == HomeTab.you &&
+      _centerDepth == 0;
+
+  /// Opens a side nav page in the centre column and highlights its item.
+  void _openFromNav(_NavPage page, void Function(BuildContext) open) {
+    _popCenterToRoot();
+    setState(() => _navPage = page);
+    open(_navContext);
+  }
 
   @override
   void initState() {
@@ -163,7 +211,7 @@ class _HomeScreenState extends State<HomeScreen> {
   Future<void> _openStory(int index) async {
     final stories = _stories;
     if (index < 0 || index >= stories.length) return;
-    await Navigator.of(context).push<void>(
+    await Navigator.of(_navContext).push<void>(
       MaterialPageRoute<void>(
         fullscreenDialog: true,
         builder: (_) => StoryViewerScreen(
@@ -200,7 +248,7 @@ class _HomeScreenState extends State<HomeScreen> {
   Future<void> _openChat(Conversation chat) async {
     final messaging = widget.messaging;
     if (messaging == null) return;
-    await Navigator.of(context).push<void>(
+    await Navigator.of(_navContext).push<void>(
       MaterialPageRoute<void>(
         builder: (_) => ChatScreen(
           conversation: chat,
@@ -242,6 +290,7 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   void _selectTab(HomeTab tab) {
+    _popCenterToRoot();
     setState(() {
       _tab = tab;
       _visitedTabs.add(tab);
@@ -255,10 +304,12 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   void _openExplore() {
+    _popCenterToRoot();
     // Browsing reviews and takes is open to guests.
     setState(() {
       _exploring = true;
       _exploreOpened = true;
+      _exploreRevision++;
     });
   }
 
@@ -272,11 +323,13 @@ class _HomeScreenState extends State<HomeScreen> {
       reason: context.l10n.authReasonNotifications,
       action: () async {
         if (!mounted) return;
-        await Navigator.of(context).push<void>(
+        _popCenterToRoot();
+        final nav = Navigator.of(_navContext);
+        await nav.push<void>(
           MaterialPageRoute<void>(
             builder: (_) => NotificationsScreen(
               repository: social,
-              onOpenUser: (user) => Navigator.of(context).push<void>(
+              onOpenUser: (user) => nav.push<void>(
                 MaterialPageRoute<void>(
                   builder: (_) => ProfileScreen(
                     userId: user.id,
@@ -292,171 +345,304 @@ class _HomeScreenState extends State<HomeScreen> {
     ));
   }
 
+  /// Wide-window navigation: the same destinations as the bottom bar and its
+  /// SAGE menu, plus Inbox, Collections and Notifications, each one click.
+  Widget _sideNav(WindowSizeClass size, String? avatarUrl) {
+    final l10n = context.l10n;
+    // With a page open in the centre, the item that opened it is selected.
+    final page = _centerDepth > 0 ? _navPage : null;
+    final onRoot = _centerDepth == 0;
+    final onHome = !_exploring && onRoot;
+    return DesktopSideNav(
+      showLabels: size.hasNavLabels,
+      onLogoTap: () => _selectTab(HomeTab.you),
+      items: [
+        DesktopNavItem(
+          icon: BootstrapIcons.house,
+          selectedIcon: BootstrapIcons.house_fill,
+          label: l10n.navHome,
+          selected: onHome && _tab == HomeTab.you,
+          onTap: () => _selectTab(HomeTab.you),
+        ),
+        DesktopNavItem(
+          icon: BootstrapIcons.compass,
+          selectedIcon: BootstrapIcons.compass_fill,
+          label: l10n.homeTabExplore,
+          selected: _exploring && onRoot,
+          onTap: _openExplore,
+        ),
+        DesktopNavItem(
+          icon: BootstrapIcons.search,
+          label: l10n.homeQuickActionSearch,
+          selected: page == _NavPage.search,
+          onTap: () => _openFromNav(_NavPage.search, openFind),
+        ),
+        if (widget.signedIn)
+          DesktopNavItem(
+            icon: BootstrapIcons.chat,
+            selectedIcon: BootstrapIcons.chat_fill,
+            label: l10n.homeInboxTitle,
+            selected: onHome && _tab == HomeTab.friends,
+            dot: _unreadMessages > 0,
+            onTap: () => _selectTab(HomeTab.friends),
+          ),
+        DesktopNavItem(
+          icon: BootstrapIcons.collection,
+          selectedIcon: BootstrapIcons.collection_fill,
+          label: l10n.homeCollectionsTitle,
+          selected: onHome && _tab == HomeTab.films,
+          onTap: () => _selectTab(HomeTab.films),
+        ),
+        if (widget.signedIn)
+          DesktopNavItem(
+            icon: BootstrapIcons.trophy,
+            selectedIcon: BootstrapIcons.trophy_fill,
+            label: l10n.navChallenges,
+            selected: page == _NavPage.challenges,
+            onTap: () => _openFromNav(_NavPage.challenges, openChallenges),
+          ),
+        DesktopNavItem(
+          icon: BootstrapIcons.bell,
+          selectedIcon: BootstrapIcons.bell_fill,
+          label: l10n.notificationsTitle,
+          selected: page == _NavPage.notifications,
+          badge: _unreadCount,
+          onTap: () {
+            setState(() => _navPage = _NavPage.notifications);
+            _openNotifications();
+          },
+        ),
+        DesktopNavItem(
+          icon: BootstrapIcons.plus_square,
+          label: l10n.homeQuickActionAddFilm,
+          selected: page == _NavPage.addFilm,
+          onTap: () => _openFromNav(_NavPage.addFilm, openFind),
+        ),
+      ],
+      footer: [
+        DesktopNavItem(
+          icon: BootstrapIcons.person,
+          label: l10n.navProfile,
+          avatarUrl: avatarUrl,
+          selected: page == _NavPage.profile,
+          onTap: () => _openFromNav(_NavPage.profile, openProfile),
+        ),
+      ],
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final avatarUrl = _avatarUrl;
+    // One place picks the chrome from the window width: bottom bar on
+    // phones, side navigation on wide windows (see WindowSizeClass).
+    final size = WindowSizeClass.of(context);
+    final center = BlocListener<HomeBloc, HomeScreenState>(
+      listenWhen: (previous, current) =>
+          _noticeId(previous) != _noticeId(current),
+      listener: (context, state) {
+        if (state case HomeLoaded(notice: final notice?)) {
+          _showNotice(context, notice);
+        }
+      },
+      child: BlocBuilder<HomeBloc, HomeScreenState>(
+        builder: (context, state) {
+          final loaded = switch (state) {
+            HomeLoading() => _loadingState,
+            HomeLoaded loaded => loaded,
+          };
+          // Home and Explore both stay alive; only the visible one
+          // paints and ticks.
+          final home = _HomeBody(
+            inboxTabKey: _inboxTabKey,
+            inboxActions: _inboxActions,
+            visitedTabs: _visitedTabs,
+            refreshGeneration: _refreshGeneration,
+            onPullRefresh: () => setState(() => _refreshGeneration++),
+            state: loaded,
+            reviews: widget.reviews,
+            articles: widget.articles,
+            signedIn: widget.signedIn,
+            tab: _tab,
+            onTabSelected: _selectTab,
+            friendsHasUnread: _unreadMessages > 0,
+            notificationCount: _unreadCount,
+            messaging: widget.messaging,
+            social: widget.social,
+            meId: _myId,
+            onUnreadMessagesChanged: (count) {
+              if (count != _unreadMessages) {
+                setState(() => _unreadMessages = count);
+              }
+            },
+            onConversationsChanged: (chats) {
+              final groups =
+                  chats.where((c) => c.kind == ConversationKind.group).toList();
+              if (!listEquals(groups, _groups)) {
+                setState(() => _groups = groups);
+              }
+            },
+            onOpenNotifications: _openNotifications,
+            stories: _stories,
+            isStorySeen: _seenStories.isSeen,
+            onOpenStory: _openStory,
+            onRefreshStories: _loadNavData,
+          );
+          return Stack(
+            fit: StackFit.expand,
+            children: [
+              _KeptAlive(visible: !_exploring, child: home),
+              if (_exploreOpened)
+                _KeptAlive(
+                  visible: _exploring,
+                  child: ExplorePage(
+                    reviews: widget.reviews,
+                    refreshRevision: _exploreRevision,
+                    showCommunityLists: widget.signedIn,
+                    onBack: _closeExplore,
+                  ),
+                ),
+            ],
+          );
+        },
+      ),
+    );
     return Scaffold(
       backgroundColor: GameColors.background,
       extendBody: true,
       body: SafeArea(
         bottom: false,
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            // Group chats down the side of the whole page, on the Inbox
-            // tab only; it folds away on the others.
-            if (widget.messaging != null && widget.signedIn)
-              GroupRail(
-                visible: _tab == HomeTab.friends && !_exploring,
-                groups: _groups,
-                onOpen: _openChat,
-                onAll: () => _selectTab(HomeTab.friends),
-              ),
-            Expanded(
-              child: BlocListener<HomeBloc, HomeScreenState>(
-                listenWhen: (previous, current) =>
-                    _noticeId(previous) != _noticeId(current),
-                listener: (context, state) {
-                  if (state case HomeLoaded(notice: final notice?)) {
-                    _showNotice(context, notice);
-                  }
-                },
-                child: BlocBuilder<HomeBloc, HomeScreenState>(
-                  builder: (context, state) {
-                    final loaded = switch (state) {
-                      HomeLoading() => _loadingState,
-                      HomeLoaded loaded => loaded,
-                    };
-                    // Home and Explore both stay alive; only the visible one
-                    // paints and ticks.
-                    final home = _HomeBody(
-                      inboxActions: _inboxActions,
-                      visitedTabs: _visitedTabs,
-                      refreshGeneration: _refreshGeneration,
-                      onPullRefresh: () => setState(() => _refreshGeneration++),
-                      state: loaded,
-                      reviews: widget.reviews,
-                      articles: widget.articles,
-                      signedIn: widget.signedIn,
-                      tab: _tab,
-                      onTabSelected: _selectTab,
-                      friendsHasUnread: _unreadMessages > 0,
-                      notificationCount: _unreadCount,
-                      messaging: widget.messaging,
-                      social: widget.social,
-                      meId: _myId,
-                      onUnreadMessagesChanged: (count) {
-                        if (count != _unreadMessages) {
-                          setState(() => _unreadMessages = count);
-                        }
-                      },
-                      onConversationsChanged: (chats) {
-                        final groups = chats
-                            .where((c) => c.kind == ConversationKind.group)
-                            .toList();
-                        if (!listEquals(groups, _groups)) {
-                          setState(() => _groups = groups);
-                        }
-                      },
-                      onOpenNotifications: _openNotifications,
-                      stories: _stories,
-                      isStorySeen: _seenStories.isSeen,
-                      onOpenStory: _openStory,
-                      onRefreshStories: _loadNavData,
-                    );
-                    return Stack(
-                      fit: StackFit.expand,
-                      children: [
-                        _KeptAlive(visible: !_exploring, child: home),
-                        if (_exploreOpened)
-                          _KeptAlive(
-                            visible: _exploring,
-                            child: ExplorePage(
-                              reviews: widget.reviews,
-                              onBack: _closeExplore,
-                            ),
-                          ),
-                      ],
-                    );
-                  },
+        child: CenterNavigatorScope(
+          navigatorKey: _centerNav,
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              if (size.hasSideNav) _sideNav(size, avatarUrl),
+              // Group chats down the side of the whole page, on the Inbox
+              // tab only; it folds away on the others.
+              if (widget.messaging != null && widget.signedIn)
+                GroupRail(
+                  visible: _tab == HomeTab.friends && !_exploring,
+                  groups: _groups,
+                  onOpen: _openChat,
+                  onAll: () => _selectTab(HomeTab.friends),
+                  width: size.hasSideNav ? 76 : 54,
                 ),
+              Expanded(
+                child: size.hasSideNav
+                    // Wide windows: the centre column has its own navigator,
+                    // so pages open here, between the side nav and the rail.
+                    ? Navigator(
+                        key: _centerNav,
+                        pages: [
+                          MaterialPage<void>(
+                            key: const ValueKey('home-center-root'),
+                            child: center,
+                          ),
+                        ],
+                        onDidRemovePage: (_) {},
+                        observers: [_centerObserver],
+                      )
+                    : center,
               ),
-            ),
-          ],
+              // Wide windows: films popular this week and upcoming releases,
+              // beside every page but the signed-in You page, which has its
+              // own side column (trending, friends' lists, articles).
+              if (size.hasRightRail &&
+                  !_youHasOwnSide &&
+                  _tab != HomeTab.friends)
+                DesktopRightRail(
+                  signedIn: widget.signedIn,
+                  showPro: _exploring && _centerDepth == 0,
+                ),
+            ],
+          ),
         ),
       ),
       // No SafeArea here: SageNavBar paints its own background down through the
       // bottom inset so nothing scrolls visibly underneath it.
-      bottomNavigationBar: SageNavBar(
-        leading: [
-          SageNavEntry(
-            item: const SageNavItem(
-              icon: BootstrapIcons.house,
-              label: '',
+      bottomNavigationBar: size.hasSideNav
+          ? null
+          : SageNavBar(
+              leading: [
+                SageNavEntry(
+                  item: const SageNavItem(
+                    icon: BootstrapIcons.house,
+                    label: '',
+                  ),
+                  semanticsLabel: l10n.homeTabYou,
+                  selected: !_exploring,
+                  onTap: () => _selectTab(HomeTab.you),
+                ),
+                SageNavEntry(
+                  item: const SageNavItem(
+                    icon: BootstrapIcons.compass,
+                    label: '',
+                  ),
+                  semanticsLabel: l10n.homeTabExplore,
+                  selected: _exploring,
+                  onTap: _openExplore,
+                ),
+              ],
+              trailing: [
+                SageNavEntry(
+                  item: const SageNavItem(
+                    icon: BootstrapIcons.search,
+                    label: '',
+                  ),
+                  semanticsLabel: l10n.homeQuickActionSearch,
+                  onTap: () => openFind(context),
+                ),
+                SageNavEntry(
+                  item: SageNavItem(
+                    icon: BootstrapIcons.person,
+                    label: '',
+                    avatar: avatarUrl == null || avatarUrl.isEmpty
+                        ? null
+                        : CachedNetworkImageProvider(avatarUrl),
+                    svgAsset: 'assets/svg/profile.svg',
+                  ),
+                  semanticsLabel: l10n.homeOpenProfile,
+                  onTap: () => openProfile(context),
+                ),
+              ],
+              centerSemanticsLabel: l10n.homeQuickActionsLabel,
+              closeLabel: l10n.sageNavCloseMenu,
+              centerActions: [
+                SageQuickAction(
+                  label: l10n.homeQuickActionAddFilm,
+                  svgAsset: 'assets/svg/add.svg',
+                  onTap: () => openFind(context),
+                ),
+                SageQuickAction(
+                  label: l10n.homeTabExplore,
+                  icon: BootstrapIcons.compass,
+                  onTap: _openExplore,
+                ),
+                SageQuickAction(
+                  label: l10n.homeCollectionsTitle,
+                  icon: BootstrapIcons.film,
+                  onTap: () => _selectTab(HomeTab.films),
+                ),
+                // Tablets and wide-ish windows (600 pt up) get Challenges
+                // here; from 840 pt it sits in the side bar instead.
+                if (size.index >= WindowSizeClass.medium.index &&
+                    widget.signedIn)
+                  SageQuickAction(
+                    label: l10n.navChallenges,
+                    icon: BootstrapIcons.trophy,
+                    onTap: () => openChallenges(context),
+                  ),
+              ],
             ),
-            semanticsLabel: l10n.homeTabYou,
-            selected: !_exploring,
-            onTap: () => _selectTab(HomeTab.you),
-          ),
-          SageNavEntry(
-            item: const SageNavItem(
-              icon: BootstrapIcons.compass,
-              label: '',
-            ),
-            semanticsLabel: l10n.homeTabExplore,
-            selected: _exploring,
-            onTap: _openExplore,
-          ),
-        ],
-        trailing: [
-          SageNavEntry(
-            item: const SageNavItem(
-              icon: BootstrapIcons.search,
-              label: '',
-            ),
-            semanticsLabel: l10n.homeQuickActionSearch,
-            onTap: () => openFind(context),
-          ),
-          SageNavEntry(
-            item: SageNavItem(
-              icon: BootstrapIcons.person,
-              label: '',
-              avatar: avatarUrl == null || avatarUrl.isEmpty
-                  ? null
-                  : CachedNetworkImageProvider(avatarUrl),
-              svgAsset: 'assets/svg/profile.svg',
-            ),
-            semanticsLabel: l10n.homeOpenProfile,
-            onTap: () => openProfile(context),
-          ),
-        ],
-        centerSemanticsLabel: l10n.homeQuickActionsLabel,
-        closeLabel: l10n.sageNavCloseMenu,
-        centerActions: [
-          SageQuickAction(
-            label: l10n.homeQuickActionAddFilm,
-            svgAsset: 'assets/svg/add.svg',
-            onTap: () => openFind(context),
-          ),
-          SageQuickAction(
-            label: l10n.homeTabExplore,
-            icon: BootstrapIcons.compass,
-            onTap: _openExplore,
-          ),
-          SageQuickAction(
-            label: l10n.homeCollectionsTitle,
-            icon: BootstrapIcons.film,
-            onTap: () => _selectTab(HomeTab.films),
-          ),
-        ],
-      ),
     );
   }
 }
 
 class _HomeBody extends StatelessWidget {
   const _HomeBody({
+    required this.inboxTabKey,
     required this.state,
     required this.tab,
     required this.onTabSelected,
@@ -480,6 +666,8 @@ class _HomeBody extends StatelessWidget {
     this.onPullRefresh,
     this.inboxActions,
   });
+
+  final GlobalKey inboxTabKey;
 
   /// The inbox's action row, pinned under the tabs on the Inbox tab.
   final InboxActionsController? inboxActions;
@@ -541,6 +729,11 @@ class _HomeBody extends StatelessWidget {
       stories: stories,
       isStorySeen: isStorySeen,
       onOpenStory: onOpenStory,
+      showTopRow: !WindowSizeClass.of(context).hasSideNav,
+      showTabBar: !WindowSizeClass.of(context).hasSideNav,
+      enableScrollEffects: scrollEffectsEnabled ||
+          (stories.isNotEmpty &&
+              WindowSizeClass.of(context) == WindowSizeClass.compact),
     );
     // Content starts to fade and narrow 20 px below the You / Friends /
     // Films bar, so the effect is already under way as it reaches the bar.
@@ -564,6 +757,22 @@ class _HomeBody extends StatelessWidget {
       final tabBarBottom = header.tabBarBottomAt(pixels);
       if (!pinInboxActions || inboxBar == null) return tabBarBottom + 20;
       return tabBarBottom + header.tabBarVerticalPadding + inboxBar.maxExtent;
+    }
+
+    final fullHeightInbox = WindowSizeClass.of(context).hasSideNav &&
+        tab == HomeTab.friends &&
+        messaging != null &&
+        signedIn;
+    if (fullHeightInbox) {
+      return SizedBox.expand(
+        child: _tabBody(
+          tab,
+          exitInset,
+          messaging,
+          header.tabBarBottomAt,
+          fullHeightInbox: true,
+        ),
+      );
     }
 
     return Center(
@@ -626,7 +835,11 @@ class _HomeBody extends StatelessWidget {
                   pinInboxActions ? tokens.spaceSm : tokens.spaceXl,
                   tokens.spaceLg,
                   tokens.spaceLg +
-                      SageNavBar.height +
+                      // Room under the last section for the bottom bar,
+                      // which wide windows don't have.
+                      (WindowSizeClass.of(context).hasSideNav
+                          ? 0
+                          : SageNavBar.height) +
                       MediaQuery.paddingOf(context).bottom,
                 ),
                 sliver: SliverToBoxAdapter(
@@ -642,7 +855,16 @@ class _HomeBody extends StatelessWidget {
                             inFlow: true,
                             child: KeyedSubtree(
                               key: ValueKey('tab-${t.name}-$refreshGeneration'),
-                              child: _tabBody(t, exitInset, messaging),
+                              child: _tabBody(
+                                t,
+                                exitInset,
+                                messaging,
+                                header.tabBarBottomAt,
+                                fullHeightInbox: t == HomeTab.friends &&
+                                    WindowSizeClass.of(context).hasSideNav &&
+                                    messaging != null &&
+                                    signedIn,
+                              ),
                             ),
                           ),
                     ],
@@ -656,21 +878,21 @@ class _HomeBody extends StatelessWidget {
     );
   }
 
-  Widget _tabBody(
-    HomeTab tab,
-    ExitInset exitInset,
-    MessagingRepository? messaging,
-  ) {
+  Widget _tabBody(HomeTab tab, ExitInset exitInset,
+      MessagingRepository? messaging, ExitInset headerBottom,
+      {bool fullHeightInbox = false}) {
     return switch (tab) {
       HomeTab.you => YouTab(
           state: state,
           exitInset: exitInset,
+          headerBottom: headerBottom,
           reviews: reviews,
           signedIn: signedIn,
         ),
       HomeTab.friends => messaging == null
           ? FriendsTab(exitInset: exitInset)
           : InboxTab(
+              key: inboxTabKey,
               exitInset: exitInset,
               repository: messaging,
               social: social,
@@ -679,7 +901,11 @@ class _HomeBody extends StatelessWidget {
               active: this.tab == HomeTab.friends,
               onUnreadChanged: onUnreadMessagesChanged,
               onConversationsChanged: onConversationsChanged,
-              actionsController: inboxActions,
+              actionsController: fullHeightInbox ? null : inboxActions,
+              fullHeight: fullHeightInbox,
+              stories: fullHeightInbox ? stories : const [],
+              isStorySeen: isStorySeen,
+              onOpenStory: onOpenStory,
             ),
       HomeTab.films => FilmsTab(
           state: state,
@@ -769,22 +995,60 @@ void _showNotice(BuildContext context, HomeNotice notice) {
   final l10n = context.l10n;
   final bloc = context.read<HomeBloc>();
 
-  final message = switch (notice) {
-    FilmRemovedNotice(:final film) =>
-      l10n.homeRemovedSnackbar(film.displayTitle),
-    Top5FullNotice() => l10n.homeTop5FullSnackbar,
-    ActionFailedNotice() => l10n.homeGenericErrorSnackbar,
-  };
-
-  final action = switch (notice) {
-    FilmRemovedNotice(:final list, :final film, :final index) => SnackBarAction(
-        label: l10n.homeUndo,
-        onPressed: () => bloc.add(HomeFilmRestored(list, film, index)),
+  final snackbar = switch (notice) {
+    FilmRemovedNotice(:final list, :final film, :final index) =>
+      collectionActionSnackBar(
+        context: context,
+        statusLabel: l10n.collectionToastRemovedLabel,
+        title: film.displayTitle,
+        subtitle: switch (list) {
+          HomeList.top5 => l10n.homeTop5Title,
+          HomeList.watched => l10n.homeWatchedTitle,
+          HomeList.watchlist => l10n.homeWatchlistTitle,
+          HomeList.popular => l10n.homePopularTitle,
+        },
+        posterUrl: film.posterUrl,
+        undoLabel: l10n.homeUndo,
+        onUndo: () => bloc.add(HomeFilmRestored(list, film, index)),
       ),
-    _ => null,
+    Top5FullNotice() => SnackBar(content: Text(l10n.homeTop5FullSnackbar)),
+    ActionFailedNotice() =>
+      SnackBar(content: Text(l10n.homeGenericErrorSnackbar)),
   };
 
   ScaffoldMessenger.of(context)
     ..hideCurrentSnackBar()
-    ..showSnackBar(SnackBar(content: Text(message), action: action));
+    ..showSnackBar(snackbar);
+}
+
+/// Side nav items that open a page in the centre column.
+enum _NavPage { search, notifications, addFilm, challenges, profile }
+
+/// Reports how many pages sit on top of the centre column's first page.
+class _CenterPagesObserver extends NavigatorObserver {
+  _CenterPagesObserver({required this.onDepthChanged});
+
+  final ValueChanged<int> onDepthChanged;
+  int _depth = 0;
+
+  void _set(int depth) {
+    _depth = depth < 0 ? 0 : depth;
+    // Navigator callbacks run during a frame; report after it.
+    WidgetsBinding.instance.addPostFrameCallback((_) => onDepthChanged(_depth));
+  }
+
+  @override
+  void didPush(Route<dynamic> route, Route<dynamic>? previousRoute) {
+    if (previousRoute != null && route is PageRoute) _set(_depth + 1);
+  }
+
+  @override
+  void didPop(Route<dynamic> route, Route<dynamic>? previousRoute) {
+    if (route is PageRoute) _set(_depth - 1);
+  }
+
+  @override
+  void didRemove(Route<dynamic> route, Route<dynamic>? previousRoute) {
+    if (route is PageRoute) _set(_depth - 1);
+  }
 }

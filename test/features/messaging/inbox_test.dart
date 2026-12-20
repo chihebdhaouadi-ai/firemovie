@@ -81,10 +81,34 @@ void main() {
 
     expect(find.text('Seen Heat yet?'), findsOneWidget);
     expect(find.text('You: see you at 6'), findsOneWidget);
-    expect(find.text('Private topics'), findsOneWidget);
+    expect(find.byKey(const Key('private-topics')), findsOneWidget);
     // The topic is only in the card, not the list.
     expect(find.byKey(const ValueKey('conversation-12')), findsNothing);
     expect(unread, 3);
+  });
+
+  testWidgets('category filters switch between friends, groups and topics',
+      (tester) async {
+    await _pumpInbox(tester, _repo());
+
+    await tester.tap(find.byKey(const Key('inbox-filter-groups')));
+    await tester.pump();
+    expect(find.byKey(const ValueKey('conversation-11')), findsOneWidget);
+    expect(find.byKey(const ValueKey('conversation-10')), findsNothing);
+    expect(find.byKey(const Key('private-topics')), findsNothing);
+
+    await tester.tap(find.byKey(const Key('inbox-filter-friends')));
+    await tester.pump();
+    expect(find.byKey(const ValueKey('conversation-10')), findsOneWidget);
+    expect(find.byKey(const ValueKey('conversation-11')), findsNothing);
+
+    final topicsFilter = find.byKey(const Key('inbox-filter-topics'));
+    await tester.ensureVisible(topicsFilter);
+    await tester.pumpAndSettle();
+    await tester.tap(topicsFilter);
+    await tester.pump();
+    expect(find.byKey(const ValueKey('conversation-12')), findsOneWidget);
+    expect(find.byKey(const ValueKey('conversation-10')), findsNothing);
   });
 
   testWidgets('the rail shows groups and folds away when hidden',

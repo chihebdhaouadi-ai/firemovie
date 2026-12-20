@@ -190,6 +190,11 @@ class MovieReviewsCubit extends Cubit<MovieReviewsState> {
   /// Shows the author's edited take in place of the old one.
   void takeEdited(Take updated) => _replaceTake(updated);
 
+  /// Reloads the list after the author deleted one of their takes.
+  Future<void> takeDeleted() async {
+    if (!isClosed) await _loadTakes();
+  }
+
   Take? _findTake(int takeId) {
     final current = state.takes;
     if (current is! AsyncReady<List<Take>>) return null;

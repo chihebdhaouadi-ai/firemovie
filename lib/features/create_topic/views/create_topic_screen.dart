@@ -1,6 +1,8 @@
-import 'package:bootstrap_icons/bootstrap_icons.dart';
 import 'dart:async';
 import 'dart:io';
+import 'dart:math' as math;
+
+import 'package:bootstrap_icons/bootstrap_icons.dart';
 
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
@@ -11,6 +13,8 @@ import '../../../l10n/app_localizations.dart';
 import '../../film_reviews/data/api_review_repository.dart';
 import '../../film_reviews/data/review_repository.dart';
 import '../../film_reviews/domain/film_reaction.dart';
+import '../../film_reviews/domain/poll_option.dart';
+import '../../film_reviews/domain/take.dart';
 import '../../film_reviews/domain/take_skin.dart';
 import '../../film_reviews/domain/take_tag.dart';
 import '../../film_reviews/presentation/widgets/reaction_button.dart';
@@ -19,18 +23,26 @@ import '../../film_reviews/presentation/widgets/take_skin_background.dart';
 import '../../find/data/find_repository.dart';
 import '../../find/data/movie.dart';
 import '../../home/data/home_models.dart';
+import '../../home/views/widgets/explore_take_card.dart';
 import '../../home/views/widgets/film_tile.dart';
+import '../../home/views/widgets/take_summary_card.dart' show TakeAvatar;
 import '../../../core/widgets/game_button.dart';
+import '../../../core/theme/app_icons.dart';
 
-/// Steps of the create flow. Reviews go type → write → movie → feeling;
-/// questions and discussions go type → write → movie or photo.
-/// Pops with `true` once the post is saved.
+/// The post composer, on one page: type chips at the top, then everything
+/// that type needs (text, film or photo, feeling, poll choices, scene),
+/// and a Post button pinned at the bottom. Wide windows show a live preview
+/// of the Explore card beside it. Pops with `true` once the post is saved.
 class CreateTopicScreen extends StatefulWidget {
   const CreateTopicScreen({
     super.key,
     this.reviews,
     this.finder,
     this.pickPhoto,
+    this.initialTag = TakeTag.review,
+    this.startWithPhoto = false,
+    this.authorName,
+    this.authorAvatarUrl,
   });
 
   final ReviewRepository? reviews;
@@ -39,16 +51,38 @@ class CreateTopicScreen extends StatefulWidget {
   /// Overrides the photo picker, for tests.
   final Future<XFile?> Function()? pickPhoto;
 
-  static Route<bool> route({ReviewRepository? reviews}) =>
+  /// The type selected when the composer opens.
+  final TakeTag initialTag;
+
+  /// Opens on a photo subject (questions, discussions, hot takes).
+  final bool startWithPhoto;
+
+  /// Who is posting, for the header and the preview.
+  final String? authorName;
+  final String? authorAvatarUrl;
+
+  static Route<bool> route({
+    ReviewRepository? reviews,
+    TakeTag initialTag = TakeTag.review,
+    bool startWithPhoto = false,
+    String? authorName,
+    String? authorAvatarUrl,
+  }) =>
       MaterialPageRoute<bool>(
-        builder: (_) => CreateTopicScreen(reviews: reviews),
+        builder: (_) => CreateTopicScreen(
+          reviews: reviews,
+          initialTag: initialTag,
+          startWithPhoto: startWithPhoto,
+          authorName: authorName,
+          authorAvatarUrl: authorAvatarUrl,
+        ),
       );
 
   @override
   State<CreateTopicScreen> createState() => _CreateTopicScreenState();
 }
 
-enum _Step { type, write, movie, feeling, subject, options, scene }
+enum _Step { write, movie, feeling, subject, options, scene }
 
 enum _Subject { movie, photo }
 
@@ -77,11 +111,11 @@ class _CreateTopicScreenState extends State<CreateTopicScreen> {
   bool _searching = false;
   bool _searchFailed = false;
 
-  int _stepIndex = 0;
-  TakeTag? _tag;
+  late TakeTag _tag = widget.initialTag;
   Movie? _film;
   FilmReaction? _reaction;
-  _Subject _subject = _Subject.movie;
+  late _Subject _subject =
+      widget.startWithPhoto ? _Subject.photo : _Subject.movie;
   XFile? _photo;
 
   /// The author's answer to "Does it have spoilers?"; null until picked.
@@ -98,24 +132,13 @@ class _CreateTopicScreenState extends State<CreateTopicScreen> {
           if (option.text.trim().isNotEmpty) option.text.trim(),
       ];
 
-  List<_Step> get _steps {
-    final tag = _tag;
-    if (tag == null) return const [_Step.type];
-    if (tag == TakeTag.review) {
-      return const [_Step.type, _Step.write, _Step.movie, _Step.feeling];
-    }
-    if (tag == TakeTag.poll) {
-      return const [_Step.type, _Step.write, _Step.options];
-    }
-    if (tag == TakeTag.scene) {
-      return const [_Step.type, _Step.movie, _Step.scene];
-    }
-    return const [_Step.type, _Step.write, _Step.subject];
-  }
-
-  _Step get _currentStep => _steps[_stepIndex];
-
-  bool get _isLastStep => _stepIndex == _steps.length - 1;
+  /// The sections the chosen type shows, top to bottom.
+  List<_Step> get _sections => switch (_tag) {
+        TakeTag.review => const [_Step.write, _Step.movie, _Step.feeling],
+        TakeTag.poll => const [_Step.write, _Step.options],
+        TakeTag.scene => const [_Step.movie, _Step.scene],
+        _ => const [_Step.write, _Step.subject],
+      };
 
   @override
   void dispose() {
@@ -133,9 +156,11 @@ class _CreateTopicScreenState extends State<CreateTopicScreen> {
 
   bool get _bodyFilled => _body.text.trim().isNotEmpty;
 
-  /// Whether the current step has what it needs to move on.
-  bool get _stepComplete => switch (_currentStep) {
-        _Step.type => _tag != null,
+  /// Whether every section has what the post needs.
+  bool get _ready => _sections.every(_complete);
+
+  /// Whether [step] has what it needs.
+  bool _complete(_Step step) => switch (step) {
         _Step.write => _bodyFilled && _spoiler != null,
         _Step.movie => _film != null,
         _Step.feeling => _reaction != null,
@@ -147,10 +172,11 @@ class _CreateTopicScreenState extends State<CreateTopicScreen> {
       };
 
   void _chooseTag(TakeTag tag) {
+    if (tag == _tag) return;
+    _debounce?.cancel();
     setState(() {
       _tag = tag;
       _spoiler = null;
-      _stepIndex = 1;
     });
   }
 
@@ -165,19 +191,6 @@ class _CreateTopicScreenState extends State<CreateTopicScreen> {
     setState(() {});
     // Dispose once the field that used it has left the tree.
     WidgetsBinding.instance.addPostFrameCallback((_) => removed.dispose());
-  }
-
-  void _next() {
-    if (!_stepComplete || _isLastStep) return;
-    _debounce?.cancel();
-    setState(() => _stepIndex++);
-  }
-
-  void _back() {
-    _debounce?.cancel();
-    setState(() {
-      _stepIndex = _stepIndex > 0 ? _stepIndex - 1 : 0;
-    });
   }
 
   void _onQueryChanged(String value) {
@@ -263,7 +276,7 @@ class _CreateTopicScreenState extends State<CreateTopicScreen> {
 
   Future<void> _post() async {
     final tag = _tag;
-    if (tag == null || !_stepComplete || _posting) return;
+    if (!_ready || _posting) return;
     setState(() => _posting = true);
     try {
       switch (tag) {
@@ -277,6 +290,7 @@ class _CreateTopicScreenState extends State<CreateTopicScreen> {
             tag: TakeTag.review,
             skin: _skin,
             spoiler: _spoiler ?? false,
+            title: _title.text.trim(),
           );
         case TakeTag.scene:
           final timecode = _timecode.text.trim();
@@ -288,6 +302,7 @@ class _CreateTopicScreenState extends State<CreateTopicScreen> {
             timecode: timecode.isEmpty ? null : timecode,
             spoiler: _spoiler ?? false,
             skin: _skin,
+            title: _title.text.trim(),
           );
         case TakeTag.poll:
           await _reviews.postTopic(
@@ -333,12 +348,48 @@ class _CreateTopicScreenState extends State<CreateTopicScreen> {
         _ => l10n.createWriteReviewTitle,
       };
 
+  /// The draft as the Explore card will show it.
+  FeedItem _previewItem(AppLocalizations l10n) {
+    final film = _film;
+    final usesFilm = _sections.contains(_Step.movie) ||
+        (_sections.contains(_Step.subject) && _subject == _Subject.movie);
+    return FeedItem(
+      film: Film(
+        imdbId: usesFilm ? film?.id ?? '' : '',
+        title: usesFilm ? film?.title : null,
+        posterUrl: usesFilm ? film?.posterUrl : null,
+      ),
+      take: Take(
+        id: -1,
+        authorId: 0,
+        authorName: widget.authorName ?? l10n.createYou,
+        authorAvatarUrl: widget.authorAvatarUrl,
+        isMine: true,
+        reaction: _tag == TakeTag.review ? _reaction : null,
+        body: _body.text.trim(),
+        votes: const {},
+        myVotes: const {},
+        commentCount: 0,
+        isMostHelpful: false,
+        createdAt: DateTime.now(),
+        tag: _tag,
+        title: _tag == TakeTag.poll ? '' : _title.text.trim(),
+        spoiler: false,
+        scene: _sceneName.text.trim(),
+        timecode: _timecode.text.trim(),
+        pollOptions: [
+          for (final (i, label) in _pollOptions.indexed)
+            PollOption(id: i, label: label, votes: 0),
+        ],
+        skin: _skin,
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final tokens = context.tokens;
-    final steps = _steps;
-    final isLast = _isLastStep;
 
     return Scaffold(
       backgroundColor: AppColors.background,
@@ -346,67 +397,122 @@ class _CreateTopicScreenState extends State<CreateTopicScreen> {
         backgroundColor: AppColors.background,
         elevation: 0,
         scrolledUnderElevation: 0,
-        title: Text(l10n.topicCreateTitle),
-        leading: _stepIndex == 0
-            ? null
-            : BackButton(onPressed: _posting ? null : _back),
+        title: Text(l10n.createPostTitle),
       ),
       body: SafeArea(
-        child: Center(
-          child: ConstrainedBox(
-            constraints: BoxConstraints(maxWidth: tokens.maxContentWidth),
-            child: Column(
+        child: LayoutBuilder(
+          builder: (context, constraints) {
+            final wide = constraints.maxWidth >= _previewBreakpoint;
+            final composer = _composer(l10n, tokens, wide: wide);
+            if (!wide) {
+              return Center(
+                child: ConstrainedBox(
+                  constraints: BoxConstraints(maxWidth: tokens.maxContentWidth),
+                  child: composer,
+                ),
+              );
+            }
+            return Row(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                if (steps.length > 1)
-                  LinearProgressIndicator(
-                    value: (_stepIndex + 1) / steps.length,
-                    color: AppColors.accentGlow,
-                    backgroundColor: AppColors.surfaceRaised,
-                  ),
-                Expanded(
-                  child: SingleChildScrollView(
-                    padding: EdgeInsets.all(tokens.spaceLg),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [_buildStep(l10n, tokens)],
+                SizedBox(
+                  width: math.min(560, constraints.maxWidth * .5),
+                  child: DecoratedBox(
+                    decoration: BoxDecoration(
+                      border: BorderDirectional(
+                        end: BorderSide(color: AppColors.outline),
+                      ),
                     ),
+                    child: composer,
                   ),
                 ),
-                if (_currentStep != _Step.type)
-                  Padding(
-                    padding: EdgeInsets.fromLTRB(
-                      tokens.spaceLg,
-                      0,
-                      tokens.spaceLg,
-                      tokens.spaceLg,
-                    ),
-                    child: GameButton(
-                      onPressed: !_stepComplete || _posting
-                          ? null
-                          : (isLast ? _post : _next),
-                      style: GameButtonStyle.blue,
-                      label: isLast ? l10n.topicPostButton : l10n.createNext,
-                      child: _posting
-                          ? const SizedBox(
-                              width: 20,
-                              height: 20,
-                              child: CircularProgressIndicator(strokeWidth: 2),
-                            )
-                          : null,
-                    ),
+                Expanded(
+                  child: _PreviewPane(
+                    item: _previewItem(l10n),
+                    repository: const _PreviewReviews(),
                   ),
+                ),
               ],
-            ),
-          ),
+            );
+          },
         ),
       ),
     );
   }
 
-  Widget _buildStep(AppLocalizations l10n, AppTokens tokens) {
-    return switch (_currentStep) {
-      _Step.type => _TypeStep(onChoose: _chooseTag),
+  /// Header, type chips, the chosen type's sections and the Post button.
+  Widget _composer(
+    AppLocalizations l10n,
+    AppTokens tokens, {
+    required bool wide,
+  }) {
+    final sections = _sections;
+    return Column(
+      children: [
+        Expanded(
+          child: _ScrollWithMoreHint(
+            padding: EdgeInsets.all(tokens.spaceLg),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                _ComposerHeader(
+                  name: widget.authorName ?? l10n.createYou,
+                  avatarUrl: widget.authorAvatarUrl,
+                ),
+                SizedBox(height: tokens.spaceLg),
+                _TypeChips(selected: _tag, onChanged: _chooseTag),
+                for (final (i, step) in sections.indexed) ...[
+                  Padding(
+                    padding: EdgeInsets.symmetric(
+                      vertical: i == 0 ? tokens.spaceMd : tokens.spaceLg,
+                    ),
+                    child: i == 0
+                        ? const SizedBox.shrink()
+                        : Divider(height: 1, color: AppColors.outline),
+                  ),
+                  KeyedSubtree(
+                    key: ValueKey('create-section-${step.name}'),
+                    child: _buildStep(step, l10n, tokens, wide: wide),
+                  ),
+                ],
+              ],
+            ),
+          ),
+        ),
+        Divider(height: 1, color: AppColors.outline),
+        Padding(
+          padding: EdgeInsets.all(tokens.spaceLg),
+          child: SizedBox(
+            width: double.infinity,
+            child: GameButton(
+              key: const ValueKey('create-post-button'),
+              onPressed: !_ready || _posting ? null : _post,
+              style: GameButtonStyle.blue,
+              label: l10n.topicPostButton,
+              child: _posting
+                  ? const SizedBox(
+                      width: 20,
+                      height: 20,
+                      child: CircularProgressIndicator(strokeWidth: 2),
+                    )
+                  : null,
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildStep(
+    _Step step,
+    AppLocalizations l10n,
+    AppTokens tokens, {
+    required bool wide,
+  }) {
+    return switch (step) {
       _Step.write => _WriteStep(
+          // The side preview shows the skin on wide windows.
+          showSkinPreview: !wide,
           title: _writeTitle(l10n),
           // Polls are their own question; the other topics may add a title.
           titleController: _tag == TakeTag.poll ? null : _title,
@@ -490,129 +596,121 @@ class _CreateTopicScreenState extends State<CreateTopicScreen> {
 }
 
 /// Step 1: what kind of post this is.
-class _TypeStep extends StatelessWidget {
-  const _TypeStep({required this.onChoose});
+/// A scroll view that shows a small down arrow at the bottom end while there
+/// is more content below. Tapping the arrow scrolls down a screenful.
+class _ScrollWithMoreHint extends StatefulWidget {
+  const _ScrollWithMoreHint({required this.padding, required this.child});
 
-  final ValueChanged<TakeTag> onChoose;
+  final EdgeInsetsGeometry padding;
+  final Widget child;
+
+  @override
+  State<_ScrollWithMoreHint> createState() => _ScrollWithMoreHintState();
+}
+
+class _ScrollWithMoreHintState extends State<_ScrollWithMoreHint> {
+  final _controller = ScrollController();
+  bool _hasMore = false;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) => _update());
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  void _update() {
+    if (!mounted || !_controller.hasClients) return;
+    final hasMore = _controller.position.extentAfter > 24;
+    if (hasMore != _hasMore) setState(() => _hasMore = hasMore);
+  }
+
+  void _scrollDown() {
+    final position = _controller.position;
+    final target = (position.pixels + position.viewportDimension * 0.8)
+        .clamp(0.0, position.maxScrollExtent);
+    if (MediaQuery.disableAnimationsOf(context)) {
+      _controller.jumpTo(target);
+    } else {
+      _controller.animateTo(
+        target,
+        duration: const Duration(milliseconds: 350),
+        curve: Curves.easeOutCubic,
+      );
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final tokens = context.tokens;
-    final theme = Theme.of(context);
+    final reduceMotion = MediaQuery.disableAnimationsOf(context);
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
+    return Stack(
       children: [
-        Text(l10n.topicTypeLabel, style: theme.textTheme.titleMedium),
-        SizedBox(height: tokens.spaceXs),
-        Text(
-          l10n.createTypeTitle,
-          style:
-              theme.textTheme.bodySmall?.copyWith(color: AppColors.textMuted),
-        ),
-        SizedBox(height: tokens.spaceLg),
-        _TypeCard(
-          icon: BootstrapIcons.pencil_square,
-          title: l10n.topicTagReview,
-          subtitle: l10n.createTypeReviewSubtitle,
-          onTap: () => onChoose(TakeTag.review),
-        ),
-        SizedBox(height: tokens.spaceMd),
-        _TypeCard(
-          icon: BootstrapIcons.question_circle,
-          title: l10n.topicTagQuestion,
-          subtitle: l10n.createTypeQuestionSubtitle,
-          onTap: () => onChoose(TakeTag.question),
-        ),
-        SizedBox(height: tokens.spaceMd),
-        _TypeCard(
-          icon: BootstrapIcons.chat_square_text,
-          title: l10n.topicTagDiscussion,
-          subtitle: l10n.createTypeDiscussionSubtitle,
-          onTap: () => onChoose(TakeTag.discussion),
-        ),
-        SizedBox(height: tokens.spaceMd),
-        _TypeCard(
-          icon: BootstrapIcons.fire,
-          title: l10n.topicTagHotTake,
-          subtitle: l10n.createTypeHotTakeSubtitle,
-          onTap: () => onChoose(TakeTag.hotTake),
-        ),
-        SizedBox(height: tokens.spaceMd),
-        _TypeCard(
-          icon: BootstrapIcons.bar_chart,
-          title: l10n.topicTagPoll,
-          subtitle: l10n.createTypePollSubtitle,
-          onTap: () => onChoose(TakeTag.poll),
-        ),
-        SizedBox(height: tokens.spaceMd),
-        _TypeCard(
-          icon: BootstrapIcons.film,
-          title: l10n.topicTagScene,
-          subtitle: l10n.createTypeSceneSubtitle,
-          onTap: () => onChoose(TakeTag.scene),
-        ),
-      ],
-    );
-  }
-}
-
-class _TypeCard extends StatelessWidget {
-  const _TypeCard({
-    required this.icon,
-    required this.title,
-    required this.subtitle,
-    required this.onTap,
-  });
-
-  final IconData icon;
-  final String title;
-  final String subtitle;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final tokens = context.tokens;
-    final theme = Theme.of(context);
-
-    return Material(
-      color: AppColors.surfaceRaised,
-      borderRadius: BorderRadius.circular(tokens.radiusLg),
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(tokens.radiusLg),
-        child: Padding(
-          padding: EdgeInsets.all(tokens.spaceLg),
-          child: Row(
-            children: [
-              Icon(icon, color: AppColors.accentGlow, size: tokens.iconLarge),
-              SizedBox(width: tokens.spaceMd),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      title,
-                      style: theme.textTheme.titleSmall?.copyWith(
-                        color: AppColors.textPrimary,
-                      ),
-                    ),
-                    SizedBox(height: tokens.spaceXs),
-                    Text(
-                      subtitle,
-                      style: theme.textTheme.bodySmall?.copyWith(
-                        color: AppColors.textMuted,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              Icon(BootstrapIcons.chevron_right, color: AppColors.textMuted),
-            ],
+        NotificationListener<ScrollMetricsNotification>(
+          onNotification: (_) {
+            _update();
+            return false;
+          },
+          child: NotificationListener<ScrollNotification>(
+            onNotification: (_) {
+              _update();
+              return false;
+            },
+            child: SingleChildScrollView(
+              controller: _controller,
+              padding: widget.padding,
+              child: widget.child,
+            ),
           ),
         ),
-      ),
+        PositionedDirectional(
+          end: 16,
+          bottom: 12,
+          child: IgnorePointer(
+            ignoring: !_hasMore,
+            child: AnimatedOpacity(
+              opacity: _hasMore ? 1 : 0,
+              duration: reduceMotion
+                  ? Duration.zero
+                  : const Duration(milliseconds: 200),
+              child: Semantics(
+                button: true,
+                label: l10n.createScrollDown,
+                child: ExcludeSemantics(
+                  child: Material(
+                    key: const Key('create-topic-scroll-hint'),
+                    color: AppColors.surfaceRaised,
+                    shape: CircleBorder(
+                      side: BorderSide(color: AppColors.panelBorder),
+                    ),
+                    elevation: 3,
+                    shadowColor: Colors.black26,
+                    child: InkWell(
+                      customBorder: const CircleBorder(),
+                      onTap: _scrollDown,
+                      child: SizedBox(
+                        width: 44,
+                        height: 44,
+                        child: Icon(
+                          AppIcons.expand,
+                          size: 18,
+                          color: AppColors.textPrimary,
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ],
     );
   }
 }
@@ -633,9 +731,13 @@ class _WriteStep extends StatelessWidget {
     this.onSpoilerChanged,
     this.skin = TakeSkin.normal,
     this.onSkinChanged,
+    this.showSkinPreview = true,
   });
 
   final String title;
+
+  /// Draws the skin under its picker; off when a side preview shows it.
+  final bool showSkinPreview;
 
   /// The topic's optional title field; null hides it.
   final TextEditingController? titleController;
@@ -660,20 +762,6 @@ class _WriteStep extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        if (onSkinChanged case final onSkinChanged?) ...[
-          Text(context.l10n.takeSkinTitle, style: theme.textTheme.titleSmall),
-          SizedBox(height: tokens.spaceSm),
-          TakeSkinPicker(selected: skin, onChanged: onSkinChanged),
-          SizedBox(height: tokens.spaceMd),
-          Text(context.l10n.takeSkinPreview, style: theme.textTheme.titleSmall),
-          SizedBox(height: tokens.spaceSm),
-          SpoilerShield(
-            key: ValueKey(spoiler),
-            hidden: spoiler == true,
-            child: TakeSkinPreview(skin: skin, text: controller.text),
-          ),
-          SizedBox(height: tokens.spaceLg),
-        ],
         Text(title, style: theme.textTheme.titleMedium),
         SizedBox(height: tokens.spaceMd),
         if (titleController case final titleController?) ...[
@@ -695,6 +783,7 @@ class _WriteStep extends StatelessWidget {
           SizedBox(height: tokens.spaceSm),
         ],
         TextField(
+          key: const Key('topic-body-field'),
           controller: controller,
           autofocus: titleController == null,
           minLines: 4,
@@ -711,6 +800,23 @@ class _WriteStep extends StatelessWidget {
         if (onSpoilerChanged case final onSpoilerChanged?) ...[
           SizedBox(height: tokens.spaceSm),
           SpoilerChoice(value: spoiler, onChanged: onSpoilerChanged),
+        ],
+        if (onSkinChanged case final onSkinChanged?) ...[
+          SizedBox(height: tokens.spaceLg),
+          Text(context.l10n.takeSkinTitle, style: theme.textTheme.titleSmall),
+          SizedBox(height: tokens.spaceSm),
+          TakeSkinPicker(selected: skin, onChanged: onSkinChanged),
+          if (showSkinPreview) ...[
+            SizedBox(height: tokens.spaceMd),
+            Text(context.l10n.takeSkinPreview,
+                style: theme.textTheme.titleSmall),
+            SizedBox(height: tokens.spaceSm),
+            SpoilerShield(
+              key: ValueKey(spoiler),
+              hidden: spoiler == true,
+              child: TakeSkinPreview(skin: skin, text: controller.text),
+            ),
+          ],
         ],
       ],
     );
@@ -763,6 +869,7 @@ class _OptionsStep extends StatelessWidget {
               children: [
                 Expanded(
                   child: TextField(
+                    key: Key('poll-option-$i'),
                     controller: options[i],
                     maxLength: maxLength,
                     onChanged: (_) => onChanged(),
@@ -842,6 +949,7 @@ class _SceneStep extends StatelessWidget {
         Text(title, style: theme.textTheme.titleMedium),
         SizedBox(height: tokens.spaceMd),
         TextField(
+          key: const Key('scene-name-field'),
           controller: sceneName,
           maxLength: 120,
           onChanged: (_) => onChanged(),
@@ -852,6 +960,7 @@ class _SceneStep extends StatelessWidget {
         ),
         SizedBox(height: tokens.spaceSm),
         TextField(
+          key: const Key('scene-timecode-field'),
           controller: timecode,
           maxLength: 20,
           decoration: decoration(
@@ -861,6 +970,7 @@ class _SceneStep extends StatelessWidget {
         ),
         SizedBox(height: tokens.spaceSm),
         TextField(
+          key: const Key('scene-body-field'),
           controller: body,
           minLines: 4,
           maxLines: 8,
@@ -1178,6 +1288,7 @@ class _MovieSearch extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         TextField(
+          key: const Key('film-search-field'),
           controller: controller,
           autofocus: true,
           textInputAction: TextInputAction.search,
@@ -1351,4 +1462,205 @@ class _Poster extends StatelessWidget {
       ),
     );
   }
+}
+
+/// From this width the composer shows its live preview beside the form.
+const double _previewBreakpoint = 980;
+
+/// Who is posting and where it goes.
+class _ComposerHeader extends StatelessWidget {
+  const _ComposerHeader({required this.name, this.avatarUrl});
+
+  final String name;
+  final String? avatarUrl;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Row(
+      children: [
+        TakeAvatar(name: name, url: avatarUrl, size: 44),
+        const SizedBox(width: 12),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                name,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: theme.textTheme.titleMedium?.copyWith(
+                  color: AppColors.textPrimary,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+              const SizedBox(height: 2),
+              Row(
+                children: [
+                  Icon(BootstrapIcons.globe2,
+                      size: 12, color: AppColors.textMuted),
+                  const SizedBox(width: 5),
+                  Text(
+                    context.l10n.createAudience,
+                    style: theme.textTheme.bodySmall?.copyWith(
+                      color: AppColors.textMuted,
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+/// The post types as outlined pills; the chosen one is filled.
+class _TypeChips extends StatelessWidget {
+  const _TypeChips({required this.selected, required this.onChanged});
+
+  final TakeTag selected;
+  final ValueChanged<TakeTag> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final types = [
+      (TakeTag.review, BootstrapIcons.pencil_square, l10n.topicTagReview),
+      (TakeTag.question, BootstrapIcons.question_circle, l10n.topicTagQuestion),
+      (
+        TakeTag.discussion,
+        BootstrapIcons.chat_square_text,
+        l10n.topicTagDiscussion
+      ),
+      (TakeTag.hotTake, BootstrapIcons.fire, l10n.topicTagHotTake),
+      (TakeTag.poll, BootstrapIcons.bar_chart, l10n.topicTagPoll),
+      (TakeTag.scene, BootstrapIcons.film, l10n.topicTagScene),
+    ];
+    return Wrap(
+      spacing: 8,
+      runSpacing: 8,
+      children: [
+        for (final (tag, icon, label) in types)
+          Semantics(
+            selected: tag == selected,
+            button: true,
+            child: Material(
+              color: tag == selected
+                  ? AppColors.accentGlow.withValues(alpha: .18)
+                  : Colors.transparent,
+              shape: StadiumBorder(
+                side: BorderSide(
+                  color: tag == selected
+                      ? AppColors.accentGlow
+                      : AppColors.outline,
+                ),
+              ),
+              child: InkWell(
+                key: ValueKey('create-type-${tag.name}'),
+                customBorder: const StadiumBorder(),
+                onTap: () => onChanged(tag),
+                child: Padding(
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(
+                        icon,
+                        size: 15,
+                        color: tag == selected
+                            ? AppColors.accentGlow
+                            : AppColors.textSecondary,
+                      ),
+                      const SizedBox(width: 7),
+                      Text(
+                        label,
+                        style: TextStyle(
+                          color: AppColors.textPrimary,
+                          fontWeight: tag == selected
+                              ? FontWeight.w700
+                              : FontWeight.w500,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ),
+      ],
+    );
+  }
+}
+
+/// The draft drawn as its Explore card, updating as you type. Not
+/// interactive: it only shows the result.
+class _PreviewPane extends StatelessWidget {
+  const _PreviewPane({required this.item, required this.repository});
+
+  final FeedItem item;
+  final ReviewRepository repository;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return ColoredBox(
+      color: AppColors.surface,
+      child: Center(
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.all(32),
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 560),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Text(
+                  context.l10n.createPreviewTitle,
+                  style: theme.textTheme.titleMedium?.copyWith(
+                    color: AppColors.textPrimary,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+                const SizedBox(height: 12),
+                DecoratedBox(
+                  decoration: BoxDecoration(
+                    color: AppColors.background,
+                    borderRadius: BorderRadius.circular(18),
+                    border: Border.all(color: AppColors.outline),
+                  ),
+                  child: Padding(
+                    padding: const EdgeInsets.fromLTRB(4, 14, 14, 10),
+                    child: IgnorePointer(
+                      child: ExploreTakeCard(
+                        key: const ValueKey('create-preview'),
+                        item: item,
+                        repository: repository,
+                        onOpenThread: () {},
+                        showReplyPreview: false,
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// The preview card's data source: a draft has no comments and the card is
+/// not interactive, so nothing reaches the server.
+class _PreviewReviews implements ReviewRepository {
+  const _PreviewReviews();
+
+  @override
+  Future<List<TakeComment>> fetchComments(int takeId) async => const [];
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) =>
+      throw UnsupportedError('The post preview is read-only.');
 }

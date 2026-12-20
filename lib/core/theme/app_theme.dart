@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'app_palette.dart';
+import 'app_icons.dart';
 
 export 'app_palette.dart';
 
@@ -313,6 +314,7 @@ abstract final class AppTheme {
         displayColor: p.textPrimary,
       ),
       iconTheme: IconThemeData(color: p.textSecondary, size: 24),
+      actionIconTheme: appActionIconTheme,
       appBarTheme: AppBarTheme(
         backgroundColor: p.background,
         foregroundColor: p.textPrimary,

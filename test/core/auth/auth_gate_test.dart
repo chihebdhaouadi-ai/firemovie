@@ -179,6 +179,57 @@ void main() {
   setUp(Session.clear);
   tearDown(Session.clear);
 
+  group('startup route', () {
+    testWidgets('a restored session opens Home instead of the login path',
+        (tester) async {
+      await tester.pumpWidget(
+        MaterialApp(
+          initialRoute:
+              authInitialRoute(const AuthAuthenticated('stored-token')),
+          routes: {
+            '/': (_) => const Scaffold(body: Text('Home')),
+            loginRouteName: (_) => const Scaffold(body: Text('Login')),
+          },
+        ),
+      );
+
+      expect(find.text('Home'), findsOneWidget);
+      expect(find.text('Login'), findsNothing);
+    });
+
+    testWidgets('a guest still starts at login', (tester) async {
+      await tester.pumpWidget(
+        MaterialApp(
+          initialRoute: authInitialRoute(const AuthGuest()),
+          routes: {
+            '/': (_) => const Scaffold(body: Text('Home')),
+            loginRouteName: (_) => const Scaffold(body: Text('Login')),
+          },
+        ),
+      );
+
+      expect(find.text('Login'), findsOneWidget);
+      expect(find.text('Home'), findsNothing);
+    });
+
+    test('a restored session redirects only the direct login route', () {
+      const authenticated = AuthAuthenticated('stored-token');
+
+      expect(
+        authInitialRoute(authenticated, requestedRoute: loginRouteName),
+        '/',
+      );
+      expect(
+        authInitialRoute(const AuthGuest(), requestedRoute: loginRouteName),
+        loginRouteName,
+      );
+      expect(
+        authInitialRoute(authenticated, requestedRoute: '/find'),
+        '/find',
+      );
+    });
+  });
+
   group('guest taps a gated action', () {
     testWidgets('login opens with the reason for that action', (tester) async {
       final recorder = _RouteRecorder();

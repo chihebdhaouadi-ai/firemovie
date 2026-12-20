@@ -1,4 +1,5 @@
 import 'package:bootstrap_icons/bootstrap_icons.dart';
+import 'package:film_wise_mobile/core/session.dart';
 import 'package:film_wise_mobile/core/theme/app_theme.dart';
 import 'package:film_wise_mobile/features/find/data/find_repository.dart';
 import 'package:film_wise_mobile/features/find/data/in_memory_lists_repository.dart';
@@ -6,6 +7,7 @@ import 'package:film_wise_mobile/features/find/data/lists_repository.dart';
 import 'package:film_wise_mobile/features/find/data/movie.dart';
 import 'package:film_wise_mobile/features/find/data/recent_searches_store.dart';
 import 'package:film_wise_mobile/features/find/views/find_film_screen.dart';
+import 'package:film_wise_mobile/features/find/views/widgets/add_button.dart';
 import 'package:film_wise_mobile/features/find/views/widgets/empty_error_views.dart';
 import 'package:film_wise_mobile/features/find/views/widgets/result_tile.dart';
 import 'package:film_wise_mobile/features/find/views/widgets/skeletons.dart';
@@ -62,10 +64,17 @@ Future<void> pumpFind(
   FindRepository? repository,
   ListsRepository? lists,
   RecentSearchesStore? recent,
+  bool accessibleNavigation = false,
 }) async {
   await tester.pumpWidget(
     MaterialApp(
       theme: AppTheme.dark(),
+      builder: (context, child) => MediaQuery(
+        data: MediaQuery.of(context).copyWith(
+          accessibleNavigation: accessibleNavigation,
+        ),
+        child: child!,
+      ),
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,
       home: FindFilmScreen(
@@ -83,7 +92,7 @@ void main() {
       (tester) async {
     await pumpFind(tester, recent: _FakeRecentStore());
     await tester.pump();
-    expect(find.text(_en.findRecentEmpty), findsOneWidget);
+    expect(find.text(_en.findRecentEmpty), findsNothing);
   });
 
   testWidgets('typing fewer than 2 chars shows the minimum-characters prompt',
@@ -157,6 +166,52 @@ void main() {
     // The check icon (already added) is shown instead of a "+".
     expect(find.byIcon(BootstrapIcons.check_lg), findsWidgets);
     expect(find.byIcon(BootstrapIcons.plus_lg), findsNothing);
+  });
+
+  testWidgets('adding a film shows a poster toast with working Undo',
+      (tester) async {
+    final previousToken = Session.token;
+    Session.token = 'test-token';
+    addTearDown(() => Session.token = previousToken);
+    final lists = InMemoryListsRepository();
+    await pumpFind(
+      tester,
+      repository: _FakeFindRepository(results: [_pulp]),
+      lists: lists,
+      recent: _FakeRecentStore(),
+      accessibleNavigation: true,
+    );
+    await tester.enterText(find.byType(TextField), 'pulp');
+    await tester.pump(const Duration(milliseconds: 500));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byType(AddButton).first);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(_en.findAddToWatchlist));
+    await tester.pumpAndSettle();
+
+    final toast = find.byKey(const ValueKey('collection-action-toast'));
+    expect(
+      find.descendant(
+        of: toast,
+        matching: find.text(_en.findAddedSnackbar(_en.homeWatchlistTitle)),
+      ),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(of: toast, matching: find.text('Pulp Fiction')),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(of: toast, matching: find.text('1994')),
+      findsOneWidget,
+    );
+
+    await tester
+        .tap(find.descendant(of: toast, matching: find.text(_en.findUndo)));
+    await tester.pumpAndSettle();
+
+    expect(lists.hasWatchlist(_pulp.id), isFalse);
   });
 
   testWidgets('a failed search shows the error view with retry',

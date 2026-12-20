@@ -104,6 +104,8 @@ class _ServiceTile extends StatelessWidget {
     return Semantics(
       button: true,
       label: service.name,
+      // The tap area is excluded below; keep its action for screen readers.
+      onTap: onTap,
       child: ExcludeSemantics(
         child: Material(
           color: AppColors.surface,

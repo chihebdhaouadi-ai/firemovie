@@ -1,5 +1,6 @@
 import 'package:equatable/equatable.dart';
 import 'package:image_picker/image_picker.dart';
+import '../../film_reviews/domain/take_skin.dart';
 
 /// A person in a chat.
 class ChatUser extends Equatable {
@@ -168,6 +169,7 @@ class SharedTake extends Equatable {
     this.tag = '',
     this.title = '',
     this.body = '',
+    this.skin = TakeSkin.normal,
     this.author = '',
     this.authorAvatarUrl,
     this.filmTitle,
@@ -183,6 +185,9 @@ class SharedTake extends Equatable {
   final String tag;
   final String title;
   final String body;
+
+  /// The card skin the author picked for the take.
+  final TakeSkin skin;
   final String author;
   final String? authorAvatarUrl;
   final String? filmTitle;
@@ -205,6 +210,7 @@ class SharedTake extends Equatable {
       tag: take['tag'] as String? ?? '',
       title: take['title'] as String? ?? '',
       body: take['body'] as String? ?? '',
+      skin: TakeSkin.fromApi(take['skin'] as String?),
       author: take['author'] as String? ?? '',
       authorAvatarUrl: take['author_avatar'] as String?,
       filmTitle: take['film_title'] as String?,
@@ -221,6 +227,7 @@ class SharedTake extends Equatable {
         tag,
         title,
         body,
+        skin,
         author,
         authorAvatarUrl,
         filmTitle,

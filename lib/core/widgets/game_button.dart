@@ -1,6 +1,7 @@
 import 'package:bootstrap_icons/bootstrap_icons.dart';
 import 'package:flutter/material.dart';
 
+import '../motion.dart';
 import '../theme/app_palette.dart';
 import 'luxe_palette.dart';
 
@@ -92,37 +93,49 @@ class _GameButtonState extends State<GameButton> {
     final radius =
         BorderRadius.circular(widget.radius.clamp(10, 14).toDouble());
 
-    return Opacity(
-      opacity: widget.onPressed == null ? .45 : 1,
-      child: GestureDetector(
-        onTapDown: (_) => setState(() => _down = true),
-        onTapUp: (_) => setState(() => _down = false),
-        onTapCancel: () => setState(() => _down = false),
-        onTap: widget.onPressed,
-        child: AnimatedScale(
-          scale: _down ? .97 : 1,
-          duration: const Duration(milliseconds: 110),
-          child: DecoratedBox(
-            decoration: BoxDecoration(
-              borderRadius: radius,
-              color: quiet ? LuxeColors.surface2 : null,
-              gradient: quiet ? null : gradient,
-              border: quiet ? Border.all(color: LuxeColors.hair) : null,
-              boxShadow: quiet
-                  ? null
-                  : [
-                      BoxShadow(
-                        color: lightMode && identical(s, GameButtonStyle.blue)
-                            ? const Color(0x401A1814)
-                            : s.top.withValues(alpha: .35),
-                        blurRadius: 16,
-                        offset: const Offset(0, 4),
-                      ),
-                    ],
-            ),
-            child: Padding(
-              padding: widget.padding,
-              child: Center(widthFactor: 1, heightFactor: 1, child: content),
+    final enabled = widget.onPressed != null;
+    return Semantics(
+      button: true,
+      enabled: enabled,
+      child: Opacity(
+        opacity: enabled ? 1 : .45,
+        child: GestureDetector(
+          // Disabled: no press animation and no tap for screen readers.
+          onTapDown: enabled ? (_) => setState(() => _down = true) : null,
+          onTapUp: enabled ? (_) => setState(() => _down = false) : null,
+          onTapCancel: enabled ? () => setState(() => _down = false) : null,
+          onTap: widget.onPressed,
+          child: AnimatedScale(
+            scale: _down ? .97 : 1,
+            duration:
+                motionDuration(context, const Duration(milliseconds: 110)),
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                borderRadius: radius,
+                color: quiet ? LuxeColors.surface2 : null,
+                gradient: quiet ? null : gradient,
+                border: quiet ? Border.all(color: LuxeColors.hair) : null,
+                boxShadow: quiet
+                    ? null
+                    : [
+                        BoxShadow(
+                          color: lightMode && identical(s, GameButtonStyle.blue)
+                              ? const Color(0x401A1814)
+                              : s.top.withValues(alpha: .35),
+                          blurRadius: 16,
+                          offset: const Offset(0, 4),
+                        ),
+                      ],
+              ),
+              // 44 pt minimum touch target, whatever the padding.
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(minHeight: 44),
+                child: Padding(
+                  padding: widget.padding,
+                  child:
+                      Center(widthFactor: 1, heightFactor: 1, child: content),
+                ),
+              ),
             ),
           ),
         ),

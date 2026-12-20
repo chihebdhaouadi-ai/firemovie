@@ -2,6 +2,7 @@ import 'package:image_picker/image_picker.dart';
 
 import '../../find/data/api_client.dart';
 import 'profile_models.dart';
+import 'public_profile_content.dart';
 
 class ProfileRepository {
   ProfileRepository({ApiClient? client}) : _client = client ?? ApiClient();
@@ -18,6 +19,10 @@ class ProfileRepository {
     return UserProfile.fromJson(json);
   }
 
+  Future<PublicProfileContent> fetchContent(int userId) async =>
+      PublicProfileContent.fromJson(
+          await _client.getJson('/api/account/users/$userId/content'));
+
   Future<void> saveBio(String bio) async {
     await _client.patchJson('/api/account/profile', body: {'bio': bio});
   }
@@ -26,6 +31,15 @@ class ProfileRepository {
     await _client.patchMultipart(
       '/api/account/profile',
       fileField: 'avatar',
+      file: file,
+    );
+  }
+
+  /// Uploads a new cover picture for the profile header.
+  Future<void> uploadCover(XFile file) async {
+    await _client.patchMultipart(
+      '/api/account/profile',
+      fileField: 'cover',
       file: file,
     );
   }

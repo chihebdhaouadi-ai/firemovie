@@ -43,7 +43,13 @@ void main() {
       ),
     ));
 
-    expect(find.byType(IconButton), findsNothing);
+    // No layout switch; the only buttons are each card's ⋮ options.
+    expect(
+      find.byWidgetPredicate((widget) =>
+          widget is IconButton && widget.key != const Key('take-top-menu')),
+      findsNothing,
+    );
+    expect(find.byKey(const Key('take-top-menu')), findsNWidgets(2));
 
     final header = tester.getRect(find.byType(SectionHeader));
     final card = tester.getRect(find.byType(FeedTakeCard).first);

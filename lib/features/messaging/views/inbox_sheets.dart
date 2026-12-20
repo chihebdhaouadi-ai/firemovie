@@ -206,6 +206,8 @@ class _GroupSheetState extends State<_GroupSheet> {
                     Semantics(
                       button: true,
                       label: l10n.inboxGroupPhoto,
+                      // The tap area is excluded below; keep its action for screen readers.
+                      onTap: _choosePhoto,
                       excludeSemantics: true,
                       child: InkWell(
                         key: const Key('new-chat-photo'),

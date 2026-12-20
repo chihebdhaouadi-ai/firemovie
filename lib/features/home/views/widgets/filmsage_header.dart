@@ -45,9 +45,25 @@ class FilmsageHeaderDelegate extends SliverPersistentHeaderDelegate {
     this.stories = const [],
     this.isStorySeen,
     this.onOpenStory,
+    this.showTopRow = true,
+    this.showTabBar = true,
+    this.enableScrollEffects = scrollEffectsEnabled,
   });
 
+  /// Whether this header reacts to scrolling. Compact web layouts opt in when
+  /// stories are present; other web layouts stay still.
+  final bool enableScrollEffects;
+
+  /// The You / Inbox / Collections bar. Wide windows leave it out: those are
+  /// in the side navigation.
+  final bool showTabBar;
+
   final EdgeInsets padding;
+
+  /// The wordmark and bell row. Wide windows leave it out: the side
+  /// navigation already has both. Story circles still show when there are
+  /// any.
+  final bool showTopRow;
 
   /// Friends with something new to show, as story circles.
   final List<FriendStory> stories;
@@ -56,8 +72,12 @@ class FilmsageHeaderDelegate extends SliverPersistentHeaderDelegate {
 
   /// Height of the top area when expanded: a plain row, or the title row
   /// plus the story circles.
-  double get _topExpanded =>
-      stories.isEmpty ? _kBarHeight : _kTitleRowHeight + storyStripHeight;
+  double get _topExpanded => stories.isEmpty
+      ? (showTopRow ? _kBarHeight : 0)
+      : _kTitleRowHeight + storyStripHeight;
+
+  double get _topCollapsed =>
+      stories.isEmpty && !showTopRow ? 0 : _kBarHeightCollapsed;
 
   /// Builds the tab bar for a collapse progress (0 = expanded, 1 = collapsed).
   final Widget Function(double progress) tabBarBuilder;
@@ -66,23 +86,28 @@ class FilmsageHeaderDelegate extends SliverPersistentHeaderDelegate {
   final VoidCallback onOpenNotifications;
   final String notificationsLabel;
 
-  double get _padding => padding.vertical + tabBarVerticalPadding * 2;
+  double get _padding =>
+      padding.vertical + (showTabBar ? tabBarVerticalPadding * 2 : 0);
+
+  double get _tabBar => showTabBar ? _kTabBarHeight : 0;
+  double get _tabBarCollapsed => showTabBar ? _kTabBarHeightCollapsed : 0;
 
   /// Collapsed: the smaller top row and tab bar.
-  /// Collapsed: the smaller top row and tab bar. On web the header doesn't
-  /// collapse (no scroll effects there), so it keeps its full height.
+  /// Collapsed: the smaller top row and tab bar. Larger web layouts keep the
+  /// full height to avoid scroll-driven animation with a mouse wheel.
   @override
-  double get minExtent => scrollEffectsEnabled
-      ? _padding + _kBarHeightCollapsed + _kTabBarHeightCollapsed
+  double get minExtent => enableScrollEffects
+      ? _padding + _topCollapsed + _tabBarCollapsed
       : maxExtent;
 
   @override
-  double get maxExtent => _padding + _topExpanded + _kTabBarHeight;
+  double get maxExtent => _padding + _topExpanded + _tabBar;
 
   /// The tab bar's bottom edge, below the top of the header, at a scroll
   /// offset of [pixels]: content under it is behind the bar.
   double tabBarBottomAt(double pixels) =>
-      (maxExtent - pixels).clamp(minExtent, maxExtent) - tabBarVerticalPadding;
+      (maxExtent - pixels).clamp(minExtent, maxExtent) -
+      (showTabBar ? tabBarVerticalPadding : 0);
 
   // Always rebuild: the tab bar's selection and unread dot come from the parent.
   @override
@@ -104,13 +129,14 @@ class FilmsageHeaderDelegate extends SliverPersistentHeaderDelegate {
         padding: padding,
         child: FilmsageHeader(
           progress: progress,
-          tabBar: tabBarBuilder(progress),
+          tabBar: showTabBar ? tabBarBuilder(progress) : null,
           tabBarVerticalPadding: tabBarVerticalPadding,
           notificationCount: notificationCount,
           onOpenNotifications: onOpenNotifications,
           notificationsLabel: notificationsLabel,
           stories: stories,
           topExpanded: _topExpanded,
+          topCollapsed: _topCollapsed,
           isStorySeen: isStorySeen ?? (_) => false,
           onOpenStory: onOpenStory ?? (_) {},
         ),
@@ -118,9 +144,25 @@ class FilmsageHeaderDelegate extends SliverPersistentHeaderDelegate {
     );
     // Without scroll effects (web), content would show through the see-through
     // header, so it gets the page's colour there.
-    return scrollEffectsEnabled
-        ? header
-        : ColoredBox(color: GameColors.background, child: header);
+    if (!enableScrollEffects) {
+      return ColoredBox(color: GameColors.background, child: header);
+    }
+    // Once the page scrolls, the header turns into a solid top bar: the
+    // page colour and a hairline under it fade in as it collapses, so
+    // content no longer shows through behind the wordmark and the tabs.
+    final bar = shrinkOffset <= 0 ? 0.0 : math.max(progress, 0.6);
+    return DecoratedBox(
+      key: const Key('home-top-bar'),
+      decoration: BoxDecoration(
+        color: GameColors.background.withValues(alpha: bar),
+        border: Border(
+          bottom: BorderSide(
+            color: LuxeColors.hair.withValues(alpha: bar * LuxeColors.hair.a),
+          ),
+        ),
+      ),
+      child: header,
+    );
   }
 }
 
@@ -128,13 +170,14 @@ class FilmsageHeader extends StatefulWidget {
   const FilmsageHeader({
     super.key,
     required this.progress,
-    required this.tabBar,
+    this.tabBar,
     required this.tabBarVerticalPadding,
     required this.notificationCount,
     required this.onOpenNotifications,
     required this.notificationsLabel,
     this.stories = const [],
     this.topExpanded = _kBarHeight,
+    this.topCollapsed = _kBarHeightCollapsed,
     this.isStorySeen = _neverSeen,
     this.onOpenStory = _ignoreStory,
   });
@@ -146,12 +189,17 @@ class FilmsageHeader extends StatefulWidget {
 
   /// Height of the top area (title and story circles) when expanded.
   final double topExpanded;
+
+  /// Height of the top area when collapsed; 0 drops the row entirely.
+  final double topCollapsed;
   final bool Function(FriendStory story) isStorySeen;
   final ValueChanged<int> onOpenStory;
 
   /// 0 = fully expanded, 1 = fully collapsed.
   final double progress;
-  final Widget tabBar;
+
+  /// Left out on wide windows (see [FilmsageHeaderDelegate.showTabBar]).
+  final Widget? tabBar;
   final double tabBarVerticalPadding;
   final int notificationCount;
   final VoidCallback onOpenNotifications;
@@ -178,7 +226,9 @@ class _FilmsageHeaderState extends State<FilmsageHeader>
   }
 
   void _onNotificationsTap() {
-    _xpController.forward(from: 0);
+    if (motionEnabled(context) && _xpController.duration != null) {
+      _xpController.forward(from: 0);
+    }
     widget.onOpenNotifications();
   }
 
@@ -190,19 +240,22 @@ class _FilmsageHeaderState extends State<FilmsageHeader>
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          SizedBox(
-            height: _lerp(widget.topExpanded, _kBarHeightCollapsed, p),
-            child: widget.stories.isEmpty ? _buildTopRow(p) : _buildStoryTop(p),
-          ),
-          Padding(
-            padding: EdgeInsets.symmetric(
-              vertical: widget.tabBarVerticalPadding,
+          if (widget.stories.isNotEmpty || widget.topExpanded > 0)
+            SizedBox(
+              height: _lerp(widget.topExpanded, widget.topCollapsed, p),
+              child:
+                  widget.stories.isEmpty ? _buildTopRow(p) : _buildStoryTop(p),
             ),
-            child: SizedBox(
-              height: _lerp(_kTabBarHeight, _kTabBarHeightCollapsed, p),
-              child: widget.tabBar,
+          if (widget.tabBar case final tabBar?)
+            Padding(
+              padding: EdgeInsets.symmetric(
+                vertical: widget.tabBarVerticalPadding,
+              ),
+              child: SizedBox(
+                height: _lerp(_kTabBarHeight, _kTabBarHeightCollapsed, p),
+                child: tabBar,
+              ),
             ),
-          ),
         ],
       ),
     );
@@ -253,7 +306,7 @@ class _FilmsageHeaderState extends State<FilmsageHeader>
           label: Text('${widget.notificationCount}'),
           child: Icon(
             BootstrapIcons.bell,
-            size: 26,
+            size: 20,
             color: themed(Colors.white, const Color(0xFF1A1814)),
           ),
         ),
@@ -264,7 +317,7 @@ class _FilmsageHeaderState extends State<FilmsageHeader>
     if (!motionEnabled(context)) return const SizedBox.shrink();
     return Positioned(
       right: 6,
-      top: 2,
+      top: 3,
       width: 64,
       height: 64,
       child: IgnorePointer(
@@ -300,7 +353,7 @@ class _FilmsageHeaderState extends State<FilmsageHeader>
           maxLines: 1,
           style: TextStyle(
             fontFamily: AppFonts.brand,
-            fontSize: _lerp(17, 21, p),
+            fontSize: _lerp(22, 24, p),
             height: 1.2,
             fontWeight: FontWeight.w900,
             letterSpacing: _lerp(1.4, 2, p),
@@ -312,7 +365,7 @@ class _FilmsageHeaderState extends State<FilmsageHeader>
 
     final bell = PositionedDirectional(
       end: 0,
-      top: 0,
+      top: 3,
       height: _lerp(_kTitleRowHeight, _kBarHeightCollapsed, p),
       child: Center(child: _bell()),
     );

@@ -7,7 +7,7 @@ state management or data flow changes.
 
 ```
 Flutter app (this repo)  ──HTTPS / JSON, DRF token──►  Django REST API (firemovie-backend)
-                                                         ├─ PostgreSQL (Heroku) / SQLite (local)
+                                                         ├─ PostgreSQL (hosted) / SQLite (local)
                                                          ├─ S3 (Bucketeer) for uploaded media
                                                          └─ RapidAPI (online-movie-database, imdb232), OMDb,
                                                             OpenRouter (translation)
@@ -44,7 +44,8 @@ Follow the pattern already used inside the feature you touch.
 ## Networking
 
 - `ApiConfig.baseUrl` (`lib/core/api_config.dart`): `--dart-define=API_BASE_URL` wins;
-  debug falls back to `http://127.0.0.1:8000`, release to the Heroku URL.
+  debug falls back to `http://127.0.0.1:8000`, release to the Render URL
+  (`https://firemovie-backend-mpg1.onrender.com`).
 - `ApiClient` (`lib/features/find/data/api_client.dart`) wraps `package:http`, adds the
   `Authorization: Token <key>` header, and reports HTTP 401 to `Session.reportUnauthorized`
   so `AuthCubit` drops back to guest.
@@ -57,12 +58,35 @@ Follow the pattern already used inside the feature you touch.
 ## Navigation
 
 Named routes in `main.dart`: `/` and `/home` (home), login, onboarding and `/find`.
-Everything else is pushed imperatively with `MaterialPageRoute`. The app opens on the login
-route. Closing it (X) leaves a guest on Home. `AngelBirdHost` wraps every route through
-`MaterialApp.builder` so the hold-to-ask bird can appear anywhere.
+Everything else is pushed imperatively with `MaterialPageRoute`. `AuthCubit.restore()` runs
+before the first frame; signed-in users start at Home even when the browser opens `/login`,
+while guests start at login. Closing login (X) leaves a guest on Home. `AngelBirdHost` wraps
+every route through `MaterialApp.builder` so the hold-to-ask bird can appear anywhere.
 
 Bottom navigation (`lib/core/widgets/sage_nav_bar/`): Home, Explore, SAGE (radial menu:
 Explore, Films), Search (pushes the full-screen "All films" search) and Profile.
+
+### Adaptive layout (web and wide windows)
+
+The shell picks its chrome from the window width, never the platform
+(`lib/core/layout/window_size.dart`, Material 3 size classes):
+
+| Width | Class | Shell |
+|---|---|---|
+| < 600 | compact | Bottom bar (SageNavBar), wordmark header |
+| 600–840 | medium | Same as compact |
+| 840–1200 | expanded | Icon rail on the left (`DesktopSideNav`, 76 pt), no bottom bar; Home has no wordmark row or tab bar (You / Inbox / Collections are side nav items) |
+| ≥ 1200 | large / extra-large | Side nav with labels (244 pt) and a right rail beside every page (`DesktopRightRail`, 320 pt: popular this week, upcoming; the You page leaves those two out) |
+
+From 840 pt the centre column has its own `Navigator` (`HomeScreen._centerNav`): pages opened
+from Home, Explore, the side nav or the rail (film, profile, notifications, search, chats) open
+there, between the side nav and the rail. Code outside the column reaches it through
+`CenterNavigatorScope.of(context)` (`lib/core/layout/center_navigator.dart`); code inside
+uses `Navigator.of(context)` as usual. Named routes (`/`, login) need the root navigator
+(`rootNavigator: true`). A `NavigatorObserver` tells the side nav which page is open so it
+highlights the right item. Explore's feed takes 65% of its column, centred; other content keeps its readable width
+(`tokens.maxContentWidth`, the inbox panes). The web build fills the browser window
+(`web/index.html`); the old iPhone frame is gone.
 
 ## Persistence on device
 

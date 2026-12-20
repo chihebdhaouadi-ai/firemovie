@@ -88,6 +88,7 @@ class _FakeReviews implements ReviewRepository {
     TakeTag tag = TakeTag.review,
     TakeSkin skin = TakeSkin.normal,
     bool spoiler = false,
+    String title = '',
   }) =>
       throw UnimplementedError();
 

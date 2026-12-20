@@ -9,14 +9,20 @@ import 'package:film_wise_mobile/features/film_reviews/domain/take_tag.dart';
 import 'package:film_wise_mobile/features/find/data/movie.dart';
 import 'package:film_wise_mobile/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 final _en = lookupAppLocalizations(const Locale('en'));
 
-Future<void> _pump(WidgetTester tester, Widget child) async {
+Future<void> _pump(
+  WidgetTester tester,
+  Widget child, {
+  ThemeData? theme,
+}) async {
   await tester.pumpWidget(
     MaterialApp(
-      theme: AppTheme.dark(),
+      theme: theme ?? AppTheme.dark(),
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,
       home: Scaffold(body: SingleChildScrollView(child: child)),
@@ -35,6 +41,38 @@ void main() {
   setUp(() => Session.token = 'test-token');
   tearDown(() => Session.token = '');
 
+  test('all FilmSage browse SVGs are included in the asset bundle', () async {
+    const iconNames = [
+      'top-takes',
+      'popular-films',
+      'year',
+      'streaming',
+      'genre',
+      'country',
+      'language',
+      'polls',
+      'conversations',
+      'scenes',
+      'questions',
+      'hot-takes',
+      'new-here',
+      'social-media',
+      'follow-us',
+      'gifts',
+      'contact',
+      'terms',
+    ];
+
+    for (final theme in ['dark', 'light']) {
+      for (final iconName in iconNames) {
+        final svg = await rootBundle.loadString(
+          'assets/svg/filmsage-icons/$theme/$iconName.svg',
+        );
+        expect(svg, contains('<svg'));
+      }
+    }
+  });
+
   testWidgets('menu shows every browse option', (tester) async {
     await _pump(tester, BrowseMenu(repository: FakeBrowseRepository()));
     for (final label in [
@@ -45,7 +83,7 @@ void main() {
       _en.browseByGenre,
       _en.browseByCountry,
       _en.browseByLanguage,
-      _en.browseSectionTopics,
+      _en.browseSectionTopics.toUpperCase(),
       _en.browsePolls,
       _en.browseConversations,
       _en.browseScenes,
@@ -60,6 +98,28 @@ void main() {
     ]) {
       expect(find.text(label), findsOneWidget, reason: label);
     }
+  });
+
+  testWidgets('menu uses FilmSage SVG assets for the active theme',
+      (tester) async {
+    final menu = BrowseMenu(repository: FakeBrowseRepository());
+
+    await _pump(tester, menu, theme: AppTheme.dark());
+    expect(find.byType(SvgPicture), findsNWidgets(18));
+    expect(
+      find.byKey(const ValueKey(
+        'assets/svg/filmsage-icons/dark/top-takes.svg',
+      )),
+      findsOneWidget,
+    );
+
+    await _pump(tester, menu, theme: AppTheme.light());
+    expect(
+      find.byKey(const ValueKey(
+        'assets/svg/filmsage-icons/light/top-takes.svg',
+      )),
+      findsOneWidget,
+    );
   });
 
   testWidgets('a topic row opens takes filtered by its tag', (tester) async {
@@ -164,8 +224,7 @@ void main() {
     expect(repo.filmRequests.single.language, 'ko');
   });
 
-  testWidgets('a film list that fails to load offers a retry',
-      (tester) async {
+  testWidgets('a film list that fails to load offers a retry', (tester) async {
     final repo = FakeBrowseRepository(error: Exception('down'));
     await _pump(tester, BrowseMenu(repository: repo));
     await _tapText(tester, _en.browsePopularFilms);

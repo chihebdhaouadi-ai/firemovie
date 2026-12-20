@@ -474,6 +474,12 @@ abstract class AppLocalizations {
   /// **'View all {count} replies'**
   String exploreRepliesButton(int count);
 
+  /// Link under an Explore post's reply preview that opens all replies.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{View 1 reply} other{View all {count} replies}}'**
+  String exploreViewReplies(int count);
+
   /// No description provided for @exploreStripConversation.
   ///
   /// In en, this message translates to:
@@ -497,6 +503,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Be the first to respond'**
   String get exploreBeFirstRespond;
+
+  /// No description provided for @exploreReplyCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{Replies} =1{1 reply} other{{count} replies}}'**
+  String exploreReplyCount(int count);
+
+  /// No description provided for @exploreSortTop.
+  ///
+  /// In en, this message translates to:
+  /// **'Top'**
+  String get exploreSortTop;
+
+  /// No description provided for @exploreSortNewest.
+  ///
+  /// In en, this message translates to:
+  /// **'Newest'**
+  String get exploreSortNewest;
+
+  /// No description provided for @exploreWriteReply.
+  ///
+  /// In en, this message translates to:
+  /// **'Write a reply…'**
+  String get exploreWriteReply;
 
   /// No description provided for @explorePeopleTalking.
   ///
@@ -924,6 +954,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Removed from {target}'**
   String findRemovedSnackbar(String target);
+
+  /// No description provided for @collectionToastRemovedLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Removed'**
+  String get collectionToastRemovedLabel;
 
   /// No description provided for @findMovedToWatched.
   ///
@@ -1465,6 +1501,12 @@ abstract class AppLocalizations {
   /// **'{count, plural, =1{Show 1 reply} other{Show {count} replies}}'**
   String reviewShowReplies(int count);
 
+  /// No description provided for @reviewViewAllReplies.
+  ///
+  /// In en, this message translates to:
+  /// **'View all replies'**
+  String get reviewViewAllReplies;
+
   /// No description provided for @reviewHideReplies.
   ///
   /// In en, this message translates to:
@@ -1674,6 +1716,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Takes'**
   String get profileStatReviews;
+
+  /// Word after the takes count in the profile header.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{take} other{takes}}'**
+  String profileTakesWord(int count);
 
   /// No description provided for @profileStatRewards.
   ///
@@ -2034,6 +2082,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Find people'**
   String get searchPeopleTitle;
+
+  /// No description provided for @searchPeopleResults.
+  ///
+  /// In en, this message translates to:
+  /// **'Results'**
+  String get searchPeopleResults;
 
   /// No description provided for @searchPeopleHint.
   ///
@@ -2563,11 +2617,83 @@ abstract class AppLocalizations {
   /// **'Could not reach the server. Check your connection and try again.'**
   String get authErrorNetwork;
 
-  /// No description provided for @appWindowTitle.
+  /// Browser tab and window title.
   ///
   /// In en, this message translates to:
-  /// **'My App'**
+  /// **'FilmSage'**
   String get appWindowTitle;
+
+  /// Side navigation on wide screens: the home feed.
+  ///
+  /// In en, this message translates to:
+  /// **'Home'**
+  String get navHome;
+
+  /// Side navigation on wide screens: your profile.
+  ///
+  /// In en, this message translates to:
+  /// **'Profile'**
+  String get navProfile;
+
+  /// No description provided for @navChallenges.
+  ///
+  /// In en, this message translates to:
+  /// **'Challenges'**
+  String get navChallenges;
+
+  /// Small caps line on the wide Home banner: how many friends took this film.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 friend watched} other{{count} friends watched}}'**
+  String youHeroFriendsWatched(int count);
+
+  /// Button on the wide Home banner: shows friends' takes.
+  ///
+  /// In en, this message translates to:
+  /// **'See their takes'**
+  String get youHeroSeeTakes;
+
+  /// Wide Home tab: popular takes picked for you.
+  ///
+  /// In en, this message translates to:
+  /// **'For you'**
+  String get youTabForYou;
+
+  /// Wide Home tab: the most hearted and discussed takes.
+  ///
+  /// In en, this message translates to:
+  /// **'Trending'**
+  String get youTabTrending;
+
+  /// Screen reader label for an author's photo or name in Explore; opens their profile.
+  ///
+  /// In en, this message translates to:
+  /// **'Open {name}\'s profile'**
+  String exploreOpenProfile(String name);
+
+  /// Large headline over the film photos beside the sign-in card on wide windows. Keep the line break.
+  ///
+  /// In en, this message translates to:
+  /// **'Every film\ndeserves a take.'**
+  String get authDesktopHeadline;
+
+  /// One line under the sign-in headline on wide windows.
+  ///
+  /// In en, this message translates to:
+  /// **'Rate what you watch, argue about scenes and share lists with friends.'**
+  String get authDesktopSubline;
+
+  /// Button over the changing film photos on the wide sign-in page: stops them changing.
+  ///
+  /// In en, this message translates to:
+  /// **'Pause the photos'**
+  String get authSlideshowPause;
+
+  /// Same button once paused: the photos change again.
+  ///
+  /// In en, this message translates to:
+  /// **'Play the photos'**
+  String get authSlideshowPlay;
 
   /// No description provided for @findActionAdd.
   ///
@@ -2616,6 +2742,42 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Create topic'**
   String get topicCreateTitle;
+
+  /// No description provided for @createPostTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Create post'**
+  String get createPostTitle;
+
+  /// No description provided for @createYou.
+  ///
+  /// In en, this message translates to:
+  /// **'You'**
+  String get createYou;
+
+  /// No description provided for @createAudience.
+  ///
+  /// In en, this message translates to:
+  /// **'Public · Explore'**
+  String get createAudience;
+
+  /// No description provided for @createPreviewTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Preview'**
+  String get createPreviewTitle;
+
+  /// No description provided for @exploreComposerHint.
+  ///
+  /// In en, this message translates to:
+  /// **'What\'s on your mind about a film, {name}?'**
+  String exploreComposerHint(String name);
+
+  /// No description provided for @exploreComposerHintGuest.
+  ///
+  /// In en, this message translates to:
+  /// **'What\'s on your mind about a film?'**
+  String get exploreComposerHintGuest;
 
   /// No description provided for @topicFindMovie.
   ///
@@ -3265,6 +3427,12 @@ abstract class AppLocalizations {
   /// **'Log in to open your profile'**
   String get authReasonProfile;
 
+  /// No description provided for @authReasonChallenges.
+  ///
+  /// In en, this message translates to:
+  /// **'Log in to join watch challenges'**
+  String get authReasonChallenges;
+
   /// No description provided for @authReasonExplore.
   ///
   /// In en, this message translates to:
@@ -3859,6 +4027,30 @@ abstract class AppLocalizations {
   /// **'Electric thunder'**
   String get takeSkinElectricThunder;
 
+  /// No description provided for @takeSkinWizardExpress.
+  ///
+  /// In en, this message translates to:
+  /// **'Wizard Express'**
+  String get takeSkinWizardExpress;
+
+  /// Button under the card skin picker that reveals the hidden skins.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{See 1 more skin} other{See {count} more skins}}'**
+  String takeSkinSeeMore(int count);
+
+  /// No description provided for @takeSkinSeeLess.
+  ///
+  /// In en, this message translates to:
+  /// **'See less'**
+  String get takeSkinSeeLess;
+
+  /// No description provided for @createScrollDown.
+  ///
+  /// In en, this message translates to:
+  /// **'Scroll down'**
+  String get createScrollDown;
+
   /// No description provided for @takeSkinPreview.
   ///
   /// In en, this message translates to:
@@ -4320,6 +4512,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'All chats'**
   String get inboxAllChats;
+
+  /// No description provided for @inboxAllFilter.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get inboxAllFilter;
+
+  /// No description provided for @inboxGroupsFilter.
+  ///
+  /// In en, this message translates to:
+  /// **'Groups'**
+  String get inboxGroupsFilter;
+
+  /// No description provided for @inboxTopicsFilter.
+  ///
+  /// In en, this message translates to:
+  /// **'Topics'**
+  String get inboxTopicsFilter;
 
   /// No description provided for @inboxEmptyTitle.
   ///
@@ -5905,11 +6115,47 @@ abstract class AppLocalizations {
   /// **'By {name}'**
   String listBy(String name);
 
+  /// Tag identifying a movie-list post in Explore
+  ///
+  /// In en, this message translates to:
+  /// **'Collection'**
+  String get exploreCollectionTag;
+
+  /// Explore movie-list owner byline
+  ///
+  /// In en, this message translates to:
+  /// **'A collection by {name}'**
+  String exploreCollectionBy(String name);
+
+  /// Explore movie-list overflow action
+  ///
+  /// In en, this message translates to:
+  /// **'Open collection'**
+  String get exploreCollectionOpen;
+
+  /// Explore movie-list link to its comments
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{View 1 comment} other{View all {count} comments}}'**
+  String exploreCollectionViewComments(int count);
+
   /// Movie lists: listCommentsTitle
   ///
   /// In en, this message translates to:
   /// **'Comments'**
   String get listCommentsTitle;
+
+  /// Tooltip of the button that makes a list's comments fill the screen.
+  ///
+  /// In en, this message translates to:
+  /// **'Expand comments'**
+  String get listCommentsExpand;
+
+  /// Tooltip of the button that puts a list's comments back to their normal size.
+  ///
+  /// In en, this message translates to:
+  /// **'Collapse comments'**
+  String get listCommentsCollapse;
 
   /// Movie lists: listCommentHint
   ///
@@ -5928,6 +6174,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{count, plural, =0{No comments} =1{1 comment} other{{count} comments}}'**
   String listCommentCount(int count);
+
+  /// Follow the owner of a movie list.
+  ///
+  /// In en, this message translates to:
+  /// **'Follow'**
+  String get listFollowAction;
+
+  /// Error shown when a list owner's relationship status cannot load.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t load follow status.'**
+  String get listFollowStatusFailed;
 
   /// Movie lists: listDelete
   ///
@@ -6025,6 +6283,24 @@ abstract class AppLocalizations {
   /// **'Share list'**
   String get listShare;
 
+  /// No description provided for @listFilmSeeAllTakes.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{See the take} other{See all {count} takes}}'**
+  String listFilmSeeAllTakes(int count);
+
+  /// No description provided for @listFilmFirstTake.
+  ///
+  /// In en, this message translates to:
+  /// **'No takes yet. Be the first to give it a take.'**
+  String get listFilmFirstTake;
+
+  /// No description provided for @listFilmWriteTake.
+  ///
+  /// In en, this message translates to:
+  /// **'Write a take'**
+  String get listFilmWriteTake;
+
   /// First line of the shared text of a list; the films follow, one per line.
   ///
   /// In en, this message translates to:
@@ -6042,6 +6318,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Remove from saved'**
   String get listUnsave;
+
+  /// Screen-reader label for the save count on your own list card.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{No saves yet} =1{Saved by 1 person} other{Saved by {count} people}}'**
+  String listSaveCount(int count);
 
   /// Shown after saving a list.
   ///
@@ -6222,6 +6504,774 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{count} unread'**
   String notificationsUnreadCount(int count);
+
+  /// No description provided for @profileFilterAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get profileFilterAll;
+
+  /// No description provided for @profileFilterTakes.
+  ///
+  /// In en, this message translates to:
+  /// **'Takes'**
+  String get profileFilterTakes;
+
+  /// No description provided for @profileFilterLists.
+  ///
+  /// In en, this message translates to:
+  /// **'Lists'**
+  String get profileFilterLists;
+
+  /// No description provided for @profileAddBio.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a bio'**
+  String get profileAddBio;
+
+  /// No description provided for @profileSettingsTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Settings'**
+  String get profileSettingsTooltip;
+
+  /// No description provided for @profileFollowersLower.
+  ///
+  /// In en, this message translates to:
+  /// **'followers'**
+  String get profileFollowersLower;
+
+  /// No description provided for @profileFollowingLower.
+  ///
+  /// In en, this message translates to:
+  /// **'following'**
+  String get profileFollowingLower;
+
+  /// No description provided for @profileBadgesEarned.
+  ///
+  /// In en, this message translates to:
+  /// **'{earned} of {total} earned'**
+  String profileBadgesEarned(int earned, int total);
+
+  /// No description provided for @challengesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Watch challenges'**
+  String get challengesTitle;
+
+  /// No description provided for @profileNoFramesYet.
+  ///
+  /// In en, this message translates to:
+  /// **'No frames collected yet. Finish a challenge to win one.'**
+  String get profileNoFramesYet;
+
+  /// No description provided for @challengesSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Watch every film in a set to win its profile frame.'**
+  String get challengesSubtitle;
+
+  /// No description provided for @challengesSearchHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Search challenges or films'**
+  String get challengesSearchHint;
+
+  /// No description provided for @challengesClearSearch.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear search'**
+  String get challengesClearSearch;
+
+  /// No description provided for @challengesLoadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t load challenges.'**
+  String get challengesLoadFailed;
+
+  /// No description provided for @challengesEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No challenges match.'**
+  String get challengesEmpty;
+
+  /// No description provided for @challengesFilterAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get challengesFilterAll;
+
+  /// No description provided for @challengesFilterInProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'In progress'**
+  String get challengesFilterInProgress;
+
+  /// No description provided for @challengesFilterCompleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Completed'**
+  String get challengesFilterCompleted;
+
+  /// No description provided for @challengesFilterNotStarted.
+  ///
+  /// In en, this message translates to:
+  /// **'Not started'**
+  String get challengesFilterNotStarted;
+
+  /// No description provided for @challengesFilterTrending.
+  ///
+  /// In en, this message translates to:
+  /// **'Trending'**
+  String get challengesFilterTrending;
+
+  /// No description provided for @challengesJoinedCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 person joined} other{{count} people joined}}'**
+  String challengesJoinedCount(int count);
+
+  /// No description provided for @challengesJoinedThisWeek.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 joined this week} other{{count} joined this week}}'**
+  String challengesJoinedThisWeek(int count);
+
+  /// No description provided for @challengeBatmanTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'The Batman Saga'**
+  String get challengeBatmanTitle;
+
+  /// No description provided for @challengeBatmanBlurb.
+  ///
+  /// In en, this message translates to:
+  /// **'Watch every Batman film to earn the Gotham frame.'**
+  String get challengeBatmanBlurb;
+
+  /// No description provided for @challengeProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'{watched} of {total} watched'**
+  String challengeProgress(int watched, int total);
+
+  /// No description provided for @challengeStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Start challenge'**
+  String get challengeStart;
+
+  /// No description provided for @challengeJoined.
+  ///
+  /// In en, this message translates to:
+  /// **'Added {count} films to your watchlist'**
+  String challengeJoined(int count);
+
+  /// No description provided for @challengeKeepGoing.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep watching'**
+  String get challengeKeepGoing;
+
+  /// No description provided for @challengeCompleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Challenge complete!'**
+  String get challengeCompleted;
+
+  /// No description provided for @challengeEquip.
+  ///
+  /// In en, this message translates to:
+  /// **'Equip frame'**
+  String get challengeEquip;
+
+  /// No description provided for @challengeEquipped.
+  ///
+  /// In en, this message translates to:
+  /// **'Frame equipped'**
+  String get challengeEquipped;
+
+  /// No description provided for @challengeReward.
+  ///
+  /// In en, this message translates to:
+  /// **'Reward'**
+  String get challengeReward;
+
+  /// No description provided for @challengeWatched.
+  ///
+  /// In en, this message translates to:
+  /// **'Watched'**
+  String get challengeWatched;
+
+  /// No description provided for @challengeQueued.
+  ///
+  /// In en, this message translates to:
+  /// **'On your watchlist'**
+  String get challengeQueued;
+
+  /// No description provided for @challengeTodo.
+  ///
+  /// In en, this message translates to:
+  /// **'Not watched yet'**
+  String get challengeTodo;
+
+  /// No description provided for @challengeLoadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t load the challenge.'**
+  String get challengeLoadFailed;
+
+  /// No description provided for @challengeJoinFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t start the challenge. Try again.'**
+  String get challengeJoinFailed;
+
+  /// No description provided for @frameGothamTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Gotham'**
+  String get frameGothamTitle;
+
+  /// No description provided for @frameGothamRequirement.
+  ///
+  /// In en, this message translates to:
+  /// **'Watch all {total} Batman films'**
+  String frameGothamRequirement(int total);
+
+  /// No description provided for @challengeWizardingTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Wizarding World'**
+  String get challengeWizardingTitle;
+
+  /// No description provided for @challengeWizardingBlurb.
+  ///
+  /// In en, this message translates to:
+  /// **'Watch all 8 Harry Potter films to earn the Wizarding frame.'**
+  String get challengeWizardingBlurb;
+
+  /// No description provided for @frameWizardingTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Wizarding'**
+  String get frameWizardingTitle;
+
+  /// No description provided for @frameWizardingRequirement.
+  ///
+  /// In en, this message translates to:
+  /// **'Watch all {total} Harry Potter films'**
+  String frameWizardingRequirement(int total);
+
+  /// No description provided for @challengeHungerGamesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'The Hunger Games'**
+  String get challengeHungerGamesTitle;
+
+  /// No description provided for @challengeHungerGamesBlurb.
+  ///
+  /// In en, this message translates to:
+  /// **'Survive all 5 Hunger Games films to earn the Tribute frame.'**
+  String get challengeHungerGamesBlurb;
+
+  /// No description provided for @frameTributeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Tribute'**
+  String get frameTributeTitle;
+
+  /// No description provided for @frameTributeRequirement.
+  ///
+  /// In en, this message translates to:
+  /// **'Watch all {total} Hunger Games films'**
+  String frameTributeRequirement(int total);
+
+  /// Hint in the followers/following sheet search bar.
+  ///
+  /// In en, this message translates to:
+  /// **'Search by username'**
+  String get profileConnectionsSearch;
+
+  /// Shown when no follower or following matches the search.
+  ///
+  /// In en, this message translates to:
+  /// **'No one matches that name.'**
+  String get profileConnectionsNoMatch;
+
+  /// Post menu action that copies a link to the post.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy link'**
+  String get takeActionCopyLink;
+
+  /// Snackbar after the post link is copied.
+  ///
+  /// In en, this message translates to:
+  /// **'Link copied'**
+  String get takeLinkCopied;
+
+  /// No description provided for @profileEditAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit profile'**
+  String get profileEditAction;
+
+  /// No description provided for @profileRewardsAction.
+  ///
+  /// In en, this message translates to:
+  /// **'View rewards'**
+  String get profileRewardsAction;
+
+  /// No description provided for @profileJoined.
+  ///
+  /// In en, this message translates to:
+  /// **'Joined'**
+  String get profileJoined;
+
+  /// No description provided for @profileTopThree.
+  ///
+  /// In en, this message translates to:
+  /// **'Top 3'**
+  String get profileTopThree;
+
+  /// No description provided for @profileNothingSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing saved yet'**
+  String get profileNothingSaved;
+
+  /// No description provided for @profileSavedHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Topics and lists you save show up here.'**
+  String get profileSavedHint;
+
+  /// No description provided for @profileTopFive.
+  ///
+  /// In en, this message translates to:
+  /// **'Top 5'**
+  String get profileTopFive;
+
+  /// Rewards tab on someone else's profile when they have no frames.
+  ///
+  /// In en, this message translates to:
+  /// **'No frames collected yet.'**
+  String get profileTheirNoFrames;
+
+  /// No description provided for @challengesIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'Watch every film in a set to win its profile frame. Tap a poster to mark it watched.'**
+  String get challengesIntro;
+
+  /// No description provided for @challengesGroupContinue.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue'**
+  String get challengesGroupContinue;
+
+  /// No description provided for @challengesGroupNew.
+  ///
+  /// In en, this message translates to:
+  /// **'Start something new'**
+  String get challengesGroupNew;
+
+  /// No description provided for @challengesContinueWith.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue with {title}'**
+  String challengesContinueWith(String title);
+
+  /// No description provided for @challengesEquipNamed.
+  ///
+  /// In en, this message translates to:
+  /// **'Equip {frame} frame'**
+  String challengesEquipNamed(String frame);
+
+  /// No description provided for @challengesEquippedAsYours.
+  ///
+  /// In en, this message translates to:
+  /// **'Equipped as your frame'**
+  String get challengesEquippedAsYours;
+
+  /// No description provided for @challengesToGo.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 to go} other{{count} to go}}'**
+  String challengesToGo(int count);
+
+  /// No description provided for @challengesFrameUnlocked.
+  ///
+  /// In en, this message translates to:
+  /// **'Frame unlocked'**
+  String get challengesFrameUnlocked;
+
+  /// No description provided for @challengesFrameUnlockedNamed.
+  ///
+  /// In en, this message translates to:
+  /// **'{frame} frame unlocked'**
+  String challengesFrameUnlockedNamed(String frame);
+
+  /// No description provided for @challengesMarkedWatched.
+  ///
+  /// In en, this message translates to:
+  /// **'Marked {title} as watched'**
+  String challengesMarkedWatched(String title);
+
+  /// No description provided for @challengesUnmarkedWatched.
+  ///
+  /// In en, this message translates to:
+  /// **'Removed {title} from watched'**
+  String challengesUnmarkedWatched(String title);
+
+  /// No description provided for @challengesMarkFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t update your watched films. Try again.'**
+  String get challengesMarkFailed;
+
+  /// No description provided for @challengesUndo.
+  ///
+  /// In en, this message translates to:
+  /// **'Undo'**
+  String get challengesUndo;
+
+  /// Screen reader label for a challenge poster: film title and whether it is watched.
+  ///
+  /// In en, this message translates to:
+  /// **'{title}, {status}'**
+  String challengesPosterLabel(String title, String status);
+
+  /// No description provided for @challengesNoMatchHint.
+  ///
+  /// In en, this message translates to:
+  /// **'No challenges match. Clear the search or pick another filter.'**
+  String get challengesNoMatchHint;
+
+  /// No description provided for @proLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'FilmSage Pro'**
+  String get proLabel;
+
+  /// No description provided for @proBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'PRO'**
+  String get proBadge;
+
+  /// No description provided for @proTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Get FilmSage Pro.'**
+  String get proTitle;
+
+  /// No description provided for @proBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Your watch history deserves more than a list. See what your taste says about you.'**
+  String get proBody;
+
+  /// No description provided for @proPerkStats.
+  ///
+  /// In en, this message translates to:
+  /// **'Annual & all-time stats'**
+  String get proPerkStats;
+
+  /// No description provided for @proPerkAlerts.
+  ///
+  /// In en, this message translates to:
+  /// **'Watchlist alerts'**
+  String get proPerkAlerts;
+
+  /// No description provided for @proPerkNoAds.
+  ///
+  /// In en, this message translates to:
+  /// **'No ads, ever'**
+  String get proPerkNoAds;
+
+  /// No description provided for @proUpgrade.
+  ///
+  /// In en, this message translates to:
+  /// **'Upgrade to Pro'**
+  String get proUpgrade;
+
+  /// Shown when Upgrade to Pro is tapped; there is no Pro purchase yet.
+  ///
+  /// In en, this message translates to:
+  /// **'FilmSage Pro is coming soon.'**
+  String get proComingSoon;
+
+  /// First line of the pricing screen headline.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop rating.'**
+  String get pricingTitleLead;
+
+  /// Second, gold line of the pricing screen headline.
+  ///
+  /// In en, this message translates to:
+  /// **'Start speaking.'**
+  String get pricingTitleAccent;
+
+  /// No description provided for @pricingSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No stars and no scores out of ten, on any plan. Pick how much you want to say.'**
+  String get pricingSubtitle;
+
+  /// No description provided for @pricingYearlySaves.
+  ///
+  /// In en, this message translates to:
+  /// **'Yearly: 2 months free'**
+  String get pricingYearlySaves;
+
+  /// No description provided for @pricingBillingLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Billing period'**
+  String get pricingBillingLabel;
+
+  /// No description provided for @pricingMonthly.
+  ///
+  /// In en, this message translates to:
+  /// **'Monthly'**
+  String get pricingMonthly;
+
+  /// No description provided for @pricingYearly.
+  ///
+  /// In en, this message translates to:
+  /// **'Yearly'**
+  String get pricingYearly;
+
+  /// No description provided for @pricingPlanLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Plan'**
+  String get pricingPlanLabel;
+
+  /// No description provided for @pricingPlanFree.
+  ///
+  /// In en, this message translates to:
+  /// **'Free'**
+  String get pricingPlanFree;
+
+  /// No description provided for @pricingPlanCritic.
+  ///
+  /// In en, this message translates to:
+  /// **'Critic'**
+  String get pricingPlanCritic;
+
+  /// No description provided for @pricingPlanAuteur.
+  ///
+  /// In en, this message translates to:
+  /// **'Auteur'**
+  String get pricingPlanAuteur;
+
+  /// No description provided for @pricingTagFree.
+  ///
+  /// In en, this message translates to:
+  /// **'For finding your voice'**
+  String get pricingTagFree;
+
+  /// No description provided for @pricingTagCritic.
+  ///
+  /// In en, this message translates to:
+  /// **'For people who write every week'**
+  String get pricingTagCritic;
+
+  /// No description provided for @pricingTagAuteur.
+  ///
+  /// In en, this message translates to:
+  /// **'For essays, clubs and big circles'**
+  String get pricingTagAuteur;
+
+  /// No description provided for @pricingLeadFree.
+  ///
+  /// In en, this message translates to:
+  /// **'Everything you need to start talking about film.'**
+  String get pricingLeadFree;
+
+  /// No description provided for @pricingLeadCritic.
+  ///
+  /// In en, this message translates to:
+  /// **'More room to write, no ads and deeper film data.'**
+  String get pricingLeadCritic;
+
+  /// No description provided for @pricingLeadAuteur.
+  ///
+  /// In en, this message translates to:
+  /// **'Long essays, a big circle and the whole film archive.'**
+  String get pricingLeadAuteur;
+
+  /// Suffix after a monthly price, e.g. $4.99/mo.
+  ///
+  /// In en, this message translates to:
+  /// **'/mo'**
+  String get pricingPerMonth;
+
+  /// Suffix after a yearly price, e.g. $49.90/yr.
+  ///
+  /// In en, this message translates to:
+  /// **'/yr'**
+  String get pricingPerYear;
+
+  /// No description provided for @pricingBilledMonthly.
+  ///
+  /// In en, this message translates to:
+  /// **'billed every month'**
+  String get pricingBilledMonthly;
+
+  /// No description provided for @pricingBilledYearly.
+  ///
+  /// In en, this message translates to:
+  /// **'billed every year'**
+  String get pricingBilledYearly;
+
+  /// No description provided for @pricingNoPayment.
+  ///
+  /// In en, this message translates to:
+  /// **'no payment needed'**
+  String get pricingNoPayment;
+
+  /// No description provided for @pricingMostChosen.
+  ///
+  /// In en, this message translates to:
+  /// **'MOST CHOSEN'**
+  String get pricingMostChosen;
+
+  /// Heading of the selected plan's panel on the pricing screen.
+  ///
+  /// In en, this message translates to:
+  /// **'Become a {plan}'**
+  String pricingPanelTitle(String plan);
+
+  /// No description provided for @pricingPanelFreeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'FilmSage Free'**
+  String get pricingPanelFreeTitle;
+
+  /// No description provided for @pricingFeatNoStars.
+  ///
+  /// In en, this message translates to:
+  /// **'No star ratings. You speak.'**
+  String get pricingFeatNoStars;
+
+  /// Plan feature: longest take you can write.
+  ///
+  /// In en, this message translates to:
+  /// **'Takes up to {count} words'**
+  String pricingFeatWords(String count);
+
+  /// Plan feature: in-app reviews a month.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} in-app reviews a month'**
+  String pricingFeatReviews(String count);
+
+  /// No description provided for @pricingFeatNoAds.
+  ///
+  /// In en, this message translates to:
+  /// **'No ads'**
+  String get pricingFeatNoAds;
+
+  /// No description provided for @pricingFeatTaggedAds.
+  ///
+  /// In en, this message translates to:
+  /// **'Ads, each one tagged “Ad”'**
+  String get pricingFeatTaggedAds;
+
+  /// No description provided for @pricingFeatJoinChallenges.
+  ///
+  /// In en, this message translates to:
+  /// **'Join every challenge'**
+  String get pricingFeatJoinChallenges;
+
+  /// Plan feature: challenges you can host each month.
+  ///
+  /// In en, this message translates to:
+  /// **'Join every challenge, host {count} a month'**
+  String pricingFeatHostChallenges(String count);
+
+  /// No description provided for @pricingFeatDataEssential.
+  ///
+  /// In en, this message translates to:
+  /// **'Film data: synopsis, cast, where to stream'**
+  String get pricingFeatDataEssential;
+
+  /// No description provided for @pricingFeatDataDeep.
+  ///
+  /// In en, this message translates to:
+  /// **'Deep film data: full crew, box office, release history'**
+  String get pricingFeatDataDeep;
+
+  /// No description provided for @pricingFeatDataArchive.
+  ///
+  /// In en, this message translates to:
+  /// **'Archive data: budgets, festivals, awards, export'**
+  String get pricingFeatDataArchive;
+
+  /// Plan feature: friend limit.
+  ///
+  /// In en, this message translates to:
+  /// **'Up to {count} friends'**
+  String pricingFeatFriends(String count);
+
+  /// No description provided for @pricingFeatSearchBasic.
+  ///
+  /// In en, this message translates to:
+  /// **'Search by title and people'**
+  String get pricingFeatSearchBasic;
+
+  /// No description provided for @pricingFeatSearchFilters.
+  ///
+  /// In en, this message translates to:
+  /// **'Search by mood, decade, language and service'**
+  String get pricingFeatSearchFilters;
+
+  /// No description provided for @pricingFeatSearchDescribe.
+  ///
+  /// In en, this message translates to:
+  /// **'“Describe it” search, and search in friends’ takes'**
+  String get pricingFeatSearchDescribe;
+
+  /// No description provided for @pricingFeatSupportCommunity.
+  ///
+  /// In en, this message translates to:
+  /// **'Help center and community'**
+  String get pricingFeatSupportCommunity;
+
+  /// No description provided for @pricingFeatSupportEmail.
+  ///
+  /// In en, this message translates to:
+  /// **'Email support within 48 hours'**
+  String get pricingFeatSupportEmail;
+
+  /// No description provided for @pricingFeatSupportPriority.
+  ///
+  /// In en, this message translates to:
+  /// **'Priority support within 12 hours'**
+  String get pricingFeatSupportPriority;
+
+  /// No description provided for @pricingCtaFree.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep using Free'**
+  String get pricingCtaFree;
+
+  /// Upgrade button on the pricing screen.
+  ///
+  /// In en, this message translates to:
+  /// **'Upgrade to {plan}'**
+  String pricingCtaUpgrade(String plan);
+
+  /// No description provided for @pricingFinePrint.
+  ///
+  /// In en, this message translates to:
+  /// **'Prices in US dollars, before any sales tax. Plans renew at the price shown. Cancel any time before your next billing date.'**
+  String get pricingFinePrint;
 }
 
 class _AppLocalizationsDelegate

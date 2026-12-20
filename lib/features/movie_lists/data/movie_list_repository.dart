@@ -8,6 +8,9 @@ import 'movie_list.dart';
 abstract class MovieListRepository {
   Future<List<MovieList>> fetchMine();
   Future<List<MovieList>> fetchFriends();
+
+  /// Recent public lists across the community, newest first.
+  Future<List<MovieList>> fetchExplore();
   Future<MovieList> fetchList(int id);
   Future<MovieList> create(String name, List<ListFilm> films);
 
@@ -54,6 +57,12 @@ class ApiMovieListRepository implements MovieListRepository {
   @override
   Future<List<MovieList>> fetchFriends() async =>
       _rows(await _client.getJson('${_base}friends/'))
+          .map(MovieList.fromJson)
+          .toList();
+
+  @override
+  Future<List<MovieList>> fetchExplore() async =>
+      _rows(await _client.getJson('${_base}explore/'))
           .map(MovieList.fromJson)
           .toList();
 
@@ -143,21 +152,24 @@ class FakeMovieListRepository implements MovieListRepository {
   FakeMovieListRepository({
     List<MovieList> mine = const [],
     List<MovieList> friends = const [],
+    List<MovieList> explore = const [],
     this.me = const ListPerson(id: 1, username: 'me'),
   })  : _mine = [...mine],
-        _friends = [...friends];
+        _friends = [...friends],
+        _explore = [...explore];
 
   final ListPerson me;
   final List<MovieList> _mine;
   final List<MovieList> _friends;
+  final List<MovieList> _explore;
   final Map<int, List<ListComment>> _comments = {};
   int _nextId = 1000;
 
   MovieList _find(int id) =>
-      [..._mine, ..._friends].firstWhere((list) => list.id == id);
+      [..._mine, ..._friends, ..._explore].firstWhere((list) => list.id == id);
 
   void _replace(MovieList list) {
-    for (final lists in [_mine, _friends]) {
+    for (final lists in [_mine, _friends, _explore]) {
       final i = lists.indexWhere((l) => l.id == list.id);
       if (i >= 0) lists[i] = list;
     }
@@ -168,6 +180,9 @@ class FakeMovieListRepository implements MovieListRepository {
 
   @override
   Future<List<MovieList>> fetchFriends() async => List.of(_friends);
+
+  @override
+  Future<List<MovieList>> fetchExplore() async => List.of(_explore);
 
   @override
   Future<MovieList> fetchList(int id) async => _find(id);

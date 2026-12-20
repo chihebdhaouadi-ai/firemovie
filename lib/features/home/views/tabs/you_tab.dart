@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+
+import '../../../../core/layout/window_size.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../core/auth/sign_in_prompt.dart';
@@ -20,6 +22,7 @@ import '../widgets/section_header.dart';
 import '../widgets/take_list_section.dart';
 import '../widgets/trending_topics_section.dart';
 import '../widgets/upcoming_films_section.dart';
+import 'you_tab_wide.dart';
 
 /// The same space between every section of the You tab.
 const _sectionGap = 6.0;
@@ -35,6 +38,7 @@ class YouTab extends StatelessWidget {
     super.key,
     required this.state,
     required this.exitInset,
+    this.headerBottom,
     this.reviews,
     this.signedIn = true,
   });
@@ -43,6 +47,10 @@ class YouTab extends StatelessWidget {
 
   /// Pinned header height; sections blur and narrow once they pass it.
   final ExitInset exitInset;
+
+  /// Bottom of the pinned header at a scroll offset; the wide page pins its
+  /// For you / Friends / Trending switch just under it.
+  final ExitInset? headerBottom;
   final ReviewRepository? reviews;
 
   /// Guests see the public sections (upcoming films, articles) and a sign-in
@@ -51,8 +59,19 @@ class YouTab extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // Wide windows, signed in: the social home with a banner, tabs over a
+    // card grid and its own side column.
+    if (signedIn && WindowSizeClass.of(context).hasSideNav) {
+      return YouTabWide(
+        state: state,
+        reviews: reviews,
+        headerBottom: headerBottom,
+      );
+    }
     final l10n = context.l10n;
     final bloc = context.read<HomeBloc>();
+    // Wide windows show these two in the right rail beside every page.
+    final inRail = WindowSizeClass.of(context).hasRightRail;
     Widget section(Widget child) =>
         ScrollExitEffect(exitInset: exitInset, child: child);
 
@@ -155,8 +174,11 @@ class YouTab extends StatelessWidget {
                   child: _column([
                     if (!signedIn) signInPrompt,
                     // Friends Activity opens the page.
-                    if (signedIn) ...[friendsActivity, popularThisWeek],
-                    upcoming,
+                    if (signedIn) ...[
+                      friendsActivity,
+                      if (!inRail) popularThisWeek,
+                    ],
+                    if (!inRail) upcoming,
                     if (signedIn) popularTakes,
                   ]),
                 ),
@@ -174,8 +196,11 @@ class YouTab extends StatelessWidget {
           return _column([
             if (!signedIn) signInPrompt,
             // Friends Activity opens the page.
-            if (signedIn) ...[friendsActivity, popularThisWeek],
-            upcoming,
+            if (signedIn) ...[
+              friendsActivity,
+              if (!inRail) popularThisWeek,
+            ],
+            if (!inRail) upcoming,
             if (signedIn) ...[
               trending,
               popularTakes,

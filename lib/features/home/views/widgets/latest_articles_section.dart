@@ -29,7 +29,12 @@ class _LatestArticlesSectionState extends State<LatestArticlesSection> {
   Future<List<LatestArticle>> _load() =>
       (widget.repository ?? ApiArticleRepository()).fetchLatest();
 
-  void _retry() => setState(() => _articles = _load());
+  void _retry() {
+    final future = _load();
+    setState(() {
+      _articles = future;
+    });
+  }
 
   @override
   Widget build(BuildContext context) {

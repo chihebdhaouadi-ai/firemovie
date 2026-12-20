@@ -30,7 +30,12 @@ class _UpcomingFilmsSectionState extends State<UpcomingFilmsSection> {
   Future<List<UpcomingFilm>> _load() =>
       (widget.repository ?? ApiUpcomingRepository()).fetchUpcoming();
 
-  void _retry() => setState(() => _films = _load());
+  void _retry() {
+    final future = _load();
+    setState(() {
+      _films = future;
+    });
+  }
 
   @override
   void dispose() {
@@ -227,7 +232,8 @@ class _UpcomingFilmCard extends StatelessWidget {
               overflow: TextOverflow.ellipsis,
               style: TextStyle(
                 fontFamily: AppFonts.brand,
-                fontSize: 8,
+                fontSize: 11,
+                height: 1.15,
                 fontWeight: FontWeight.w400,
                 color: themed(const Color.fromARGB(191, 255, 255, 255),
                     const Color(0xFF36322B)),

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:lottie/lottie.dart';
 
 import '../../../../core/l10n_context.dart';
+import '../../../../core/motion.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/widgets/avatar_frame.dart';
 import '../../data/profile_models.dart';
@@ -47,7 +48,7 @@ class _SectionHeader extends StatelessWidget {
             Text(
               trailing!,
               style: theme.textTheme.labelMedium?.copyWith(
-                color: AppColors.accentGlow,
+                color: AppColors.textMuted,
               ),
             ),
         ],
@@ -120,7 +121,15 @@ class ProfileBadgesSection extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        _SectionHeader(title: l10n.profileBadgesTitle),
+        _SectionHeader(
+          title: l10n.profileBadgesTitle,
+          trailing: badges.isEmpty
+              ? null
+              : l10n.profileBadgesEarned(
+                  badges.where((b) => b.unlocked).length,
+                  badges.length,
+                ),
+        ),
         SizedBox(
           height: 104,
           child: ListView.separated(
@@ -185,19 +194,22 @@ class ProfileFramesSection extends StatelessWidget {
   final List<ProgressItem> frames;
   final String equipped;
   final String initial;
-  final ValueChanged<String> onSelect;
+
+  /// Equips a frame; null on someone else's profile, where tiles only show.
+  final ValueChanged<String>? onSelect;
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final tokens = context.tokens;
+    final select = onSelect;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         _SectionHeader(
           title: l10n.profileFramesTitle,
-          trailing: l10n.frameTapToEquip,
+          trailing: select == null ? null : l10n.frameTapToEquip,
         ),
         SizedBox(
           height: 184,
@@ -218,8 +230,8 @@ class ProfileFramesSection extends StatelessWidget {
                 selected: isEquipped,
                 locked: !frame.unlocked,
                 initial: initial,
-                onTap: frame.unlocked && !isEquipped
-                    ? () => onSelect(frame.key)
+                onTap: select != null && frame.unlocked && !isEquipped
+                    ? () => select(frame.key)
                     : null,
               );
             },
@@ -280,6 +292,7 @@ class _FrameTile extends StatelessWidget {
                           size: 40,
                           frame: frameKey,
                           initial: initial,
+                          animate: motionEnabled(context),
                         ),
                       ),
                     ),

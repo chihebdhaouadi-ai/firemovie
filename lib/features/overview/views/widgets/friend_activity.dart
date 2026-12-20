@@ -323,6 +323,8 @@ class FriendStory extends StatelessWidget {
       label: fresh
           ? l10n.overviewFriendStoryNew(activity.username, feeling)
           : l10n.overviewFriendStorySeen(activity.username, feeling),
+      // The tap area is excluded below; keep its action for screen readers.
+      onTap: onTap,
       excludeSemantics: true,
       child: InkWell(
         onTap: onTap,

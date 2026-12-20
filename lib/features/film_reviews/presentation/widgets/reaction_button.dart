@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 
+import 'package:bootstrap_icons/bootstrap_icons.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -75,11 +76,13 @@ class ReactionButton extends StatelessWidget {
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
         child: Row(
           children: [
-            Text(
-              reaction == null ? '😊' : reactionEmoji(reaction),
-              textScaler: TextScaler.noScaling,
-              style: const TextStyle(fontSize: 24),
-            ),
+            reaction == null
+                ? Icon(
+                    BootstrapIcons.emoji_smile,
+                    size: 24,
+                    color: AppColors.textMuted,
+                  )
+                : reactionIcon(reaction, size: 24),
             SizedBox(width: tokens.spaceMd),
             Expanded(
               child: Text(
@@ -244,7 +247,6 @@ class _RadialPickerState extends State<_RadialPicker> {
     required Duration hoverDuration,
   }) {
     final l10n = context.l10n;
-    final theme = Theme.of(context);
     const half = _disc / 2;
     final theta =
         -math.pi / 2 + index * 2 * math.pi / FilmReaction.values.length;
@@ -267,31 +269,42 @@ class _RadialPickerState extends State<_RadialPicker> {
             button: true,
             selected: isSelected,
             label: reactionLabel(l10n, reaction),
+            // The tap area is excluded below; keep its action for screen readers.
+            onTap: () => Navigator.of(context).pop(reaction),
             child: ExcludeSemantics(
-              child: InkWell(
-                customBorder: const CircleBorder(),
-                onTapDown: (_) => _setActive(reaction, true),
-                onHover: (hovering) => _setActive(reaction, hovering),
-                onFocusChange: (focused) => _setActive(reaction, focused),
-                onTap: () => Navigator.of(context).pop(reaction),
-                child: Ink(
-                  width: _itemSize,
-                  height: _itemSize,
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    color:
-                        isSelected ? AppColors.accent : AppColors.surfaceRaised,
-                    border: Border.all(
-                      color:
-                          isActive ? AppColors.accentGlow : Colors.transparent,
-                      width: 2,
+              // Its own Material, so the Ink circle paints above the disc.
+              child: Material(
+                type: MaterialType.transparency,
+                child: InkWell(
+                  key: Key('reaction-option-${reaction.apiValue}'),
+                  customBorder: const CircleBorder(),
+                  onTapDown: (_) => _setActive(reaction, true),
+                  onHover: (hovering) => _setActive(reaction, hovering),
+                  onFocusChange: (focused) => _setActive(reaction, focused),
+                  onTap: () => Navigator.of(context).pop(reaction),
+                  child: Ink(
+                    width: _itemSize,
+                    height: _itemSize,
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      color: isSelected
+                          ? AppColors.accent
+                          : AppColors.surfaceRaised,
+                      border: Border.all(
+                        color: isActive
+                            ? AppColors.accentGlow
+                            : Colors.transparent,
+                        width: 2,
+                      ),
                     ),
-                  ),
-                  child: Center(
-                    child: Text(
-                      reactionEmoji(reaction),
-                      textScaler: TextScaler.noScaling,
-                      style: theme.textTheme.titleLarge,
+                    child: Center(
+                      child: isSelected
+                          ? Icon(
+                              reactionLook(reaction).$1,
+                              size: 24,
+                              color: Colors.white,
+                            )
+                          : reactionIcon(reaction, size: 24),
                     ),
                   ),
                 ),
@@ -331,10 +344,7 @@ class _ReactionList extends StatelessWidget {
               children: [
                 for (final reaction in FilmReaction.values)
                   ListTile(
-                    leading: Text(
-                      reactionEmoji(reaction),
-                      textScaler: TextScaler.noScaling,
-                    ),
+                    leading: reactionIcon(reaction, size: 22),
                     title: Text(reactionLabel(l10n, reaction)),
                     selected: selected == reaction,
                     onTap: () => Navigator.of(context).pop(reaction),

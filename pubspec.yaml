@@ -92,6 +92,14 @@ flutter:
   # Space Mono (labels/meta). Static instances generated from the OFL
   # variable fonts; see assets/fonts/OFL-*.txt for licenses.
   fonts:
+    - family: Outfit
+      fonts:
+        - asset: assets/fonts/Outfit-Regular.ttf
+          weight: 400
+        - asset: assets/fonts/Outfit-SemiBold.ttf
+          weight: 600
+        - asset: assets/fonts/Outfit-Bold.ttf
+          weight: 700
     - family: SpaceGrotesk
       fonts:
         - asset: assets/fonts/SpaceGrotesk-Regular.ttf
@@ -141,7 +149,12 @@ flutter:
   assets:
     - assets/
     - assets/lottie/
+    - assets/challenges/
     - assets/svg/
+    - assets/svg/filmsage-icons/dark/
+    - assets/svg/filmsage-icons/light/
+    - assets/login_slides/
+    - assets/promo/
   # An image asset can refer to one or more resolution-specific "variants", see
   # https://flutter.dev/assets-and-images/#resolution-aware
 
