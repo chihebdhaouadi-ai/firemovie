@@ -7,7 +7,6 @@ import '../domain/movie_review_summary.dart';
 import '../../home/data/home_models.dart';
 import '../domain/review_stance.dart';
 import '../domain/take.dart';
-import '../domain/take_skin.dart';
 import '../domain/take_tag.dart';
 import '../domain/topic_vote.dart';
 import '../domain/vote_kind.dart';
@@ -20,6 +19,13 @@ MediaType topicImageType(XFile file) {
   if (name.endsWith('.png')) return MediaType('image', 'png');
   if (name.endsWith('.webp')) return MediaType('image', 'webp');
   return MediaType('image', 'jpeg');
+}
+
+MediaType topicVideoType(XFile file) {
+  final name = file.name.toLowerCase();
+  if (name.endsWith('.webm')) return MediaType('video', 'webm');
+  if (name.endsWith('.mov')) return MediaType('video', 'quicktime');
+  return MediaType('video', 'mp4');
 }
 
 class ApiReviewRepository implements ReviewRepository {
@@ -59,7 +65,6 @@ class ApiReviewRepository implements ReviewRepository {
     String filmId, {
     required String body,
     TakeTag tag = TakeTag.review,
-    TakeSkin skin = TakeSkin.normal,
     bool spoiler = false,
     String title = '',
   }) async {
@@ -71,7 +76,6 @@ class ApiReviewRepository implements ReviewRepository {
           'body': body,
           'tag': tag.apiValue,
           // Sent only when picked, so plain takes keep the same request.
-          if (skin != TakeSkin.normal) 'skin': skin.apiValue,
           if (spoiler) 'spoiler': true,
         },
       ),
@@ -81,6 +85,8 @@ class ApiReviewRepository implements ReviewRepository {
   @override
   Future<Take> postTopic({
     String? filmId,
+    String? personId,
+    XFile? video,
     required String body,
     required TakeTag tag,
     XFile? image,
@@ -88,7 +94,6 @@ class ApiReviewRepository implements ReviewRepository {
     String? scene,
     String? timecode,
     bool spoiler = false,
-    TakeSkin skin = TakeSkin.normal,
     String title = '',
   }) async {
     return ReviewParser.take(
@@ -99,25 +104,37 @@ class ApiReviewRepository implements ReviewRepository {
           'body': body,
           'tag': tag.apiValue,
           if (filmId != null) 'film_id': filmId,
+          if (personId != null) 'person_id': personId,
           if (scene != null && scene.isNotEmpty) 'scene': scene,
           if (timecode != null && timecode.isNotEmpty) 'timecode': timecode,
           // Sent only when set, so ordinary topics keep the same request.
           if (spoiler) 'spoiler': 'true',
-          if (skin != TakeSkin.normal) 'skin': skin.apiValue,
         },
         fieldLists: {
           if (options.isNotEmpty) 'options': options,
         },
-        file: image,
-        fileType: image == null ? null : topicImageType(image),
+        file: video ?? image,
+        fileField: video == null ? 'image' : 'video',
+        fileType: video != null
+            ? topicVideoType(video)
+            : image == null
+                ? null
+                : topicImageType(image),
+        timeout: video == null ? null : _videoTimeout,
       ),
     );
   }
 
+  /// Long enough for a large video on a slow connection.
+  static const _videoTimeout = Duration(minutes: 10);
+
   @override
-  Future<List<FeedItem>> fetchExploreFeed() async {
+  Future<List<FeedItem>> fetchExploreFeed({int? before, TakeTag? tag}) async {
     return ReviewParser.exploreItems(
-      await _client.getList('/api/takes/explore/'),
+      await _client.getList('/api/takes/explore/', query: {
+        if (before != null) 'before': '$before',
+        if (tag != null) 'tag': tag.apiValue,
+      }),
     );
   }
 

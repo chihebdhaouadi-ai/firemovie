@@ -4,6 +4,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
+import '../../../core/widgets/brand.dart';
 import '../../../core/auth/sign_in_prompt.dart';
 import '../../../core/l10n_context.dart';
 import '../../../core/motion.dart' show scrollEffectsEnabled;
@@ -556,7 +557,7 @@ class _InboxTabState extends State<InboxTab> {
     if (_loading) {
       list = const Padding(
         padding: EdgeInsets.all(32),
-        child: Center(child: CircularProgressIndicator()),
+        child: Center(child: BeeLoader()),
       );
     } else if (_failed) {
       list = _Message(

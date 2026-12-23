@@ -57,16 +57,39 @@ Follow the pattern already used inside the feature you touch.
 
 ## Navigation
 
-Named routes in `main.dart`: `/` and `/home` (home), login, onboarding and `/find`.
-Everything else is pushed imperatively with `MaterialPageRoute`. `AuthCubit.restore()` runs
-before the first frame; signed-in users start at Home even when the browser opens `/login`,
-while guests start at login. Closing login (X) leaves a guest on Home. `AngelBirdHost` wraps
-every route through `MaterialApp.builder` so the hold-to-ask bird can appear anywhere.
+Pages are opened with `Navigator.push` and `MaterialPageRoute`, anywhere. `AppRouter`
+(`lib/core/routing/app_router.dart`) watches the navigators and keeps the browser's address and
+history in step, so Back, Forward, refresh and shared links work on the web:
+
+- Addresses live in `AppAddress`: `/`, `/explore`, `/inbox`, `/collections` (the shell's own
+  pages), `/search`, `/challenges`, `/challenge/<key>`, `/notifications`, `/profile`, `/film/<imdb id>`, `/take/<id>`,
+  `/list/<id>`, `/person/<id>`, `/user/<id>`.
+- **A new page gets an address by implementing `AddressedPage`** and being added to
+  `pageForAddress` (`linked_pages.dart`). Nothing changes where it is opened. The widget must be
+  what the route's `builder` returns. Pages without one still take one Back to leave.
+- Each history entry stores the open pages. Back closes pages, so the one underneath keeps its
+  scroll and input; Forward and direct links open them from `pageForAddress`.
+- `HomeScreen` is the `PageHost`: it reports its tab and, on wide windows, the centre column's
+  pages. Crossing 840 pt reopens the addressed pages in the other navigator.
+- Back closes an open dialog or sheet first, and respects `PopScope` (unsaved drafts).
+
+`AuthCubit.restore()` runs before the first frame. Signed-in people start at the address they
+opened; on the web guests start on Home or the link they followed (`AppRouter.guestsRead`), and sign in
+first only for account pages (`AppAddress.needsAccount`); native apps start at login. Closing login
+(X) leaves a guest on Home. `Session.isGuest` is set by `AuthCubit`; an action that needs an
+account starts with `if (Session.isGuest && !await signInFirst(context, reason)) return;`. Only login, onboarding and Home are named routes. `AngelBirdHost`
+wraps every route through `MaterialApp.builder` so the hold-to-ask bird can appear anywhere.
+
+The web build uses real paths (no `#`), so the host must serve `index.html` for unknown paths
+(`firebase.json` does). Take links use `ApiConfig.webUrl` (`--dart-define=WEB_BASE_URL`).
 
 Bottom navigation (`lib/core/widgets/sage_nav_bar/`): Home, Explore, SAGE (radial menu:
 Explore, Films), Search (pushes the full-screen "All films" search) and Profile.
 
 ### Adaptive layout (web and wide windows)
+
+From 840 pt there is no Home page: Explore is the front page (`/`), and `HomeScreen` never
+builds the You tab. Narrower windows keep Home and Explore apart (`/` and `/explore`).
 
 The shell picks its chrome from the window width, never the platform
 (`lib/core/layout/window_size.dart`, Material 3 size classes):
@@ -75,8 +98,8 @@ The shell picks its chrome from the window width, never the platform
 |---|---|---|
 | < 600 | compact | Bottom bar (SageNavBar), wordmark header |
 | 600–840 | medium | Same as compact |
-| 840–1200 | expanded | Icon rail on the left (`DesktopSideNav`, 76 pt), no bottom bar; Home has no wordmark row or tab bar (You / Inbox / Collections are side nav items) |
-| ≥ 1200 | large / extra-large | Side nav with labels (244 pt) and a right rail beside every page (`DesktopRightRail`, 320 pt: popular this week, upcoming; the You page leaves those two out) |
+| 840–1200 | expanded | Icon rail on the left (`DesktopSideNav`, 76 pt), no bottom bar; signed in, a top bar (`CalmTopBar`, 68 pt: search, light / dark, notifications, Post, profile) spans the window; Home has no wordmark row or tab bar (You / Inbox / Collections are side nav items) |
+| ≥ 1200 | large / extra-large | Side nav with labels (244 pt) and a right rail beside every page (`DesktopRightRail`, 320 pt: popular this week, upcoming, articles) but Explore, which brings its own side column (`ExploreSide`) |
 
 From 840 pt the centre column has its own `Navigator` (`HomeScreen._centerNav`): pages opened
 from Home, Explore, the side nav or the rail (film, profile, notifications, search, chats) open
@@ -84,7 +107,7 @@ there, between the side nav and the rail. Code outside the column reaches it thr
 `CenterNavigatorScope.of(context)` (`lib/core/layout/center_navigator.dart`); code inside
 uses `Navigator.of(context)` as usual. Named routes (`/`, login) need the root navigator
 (`rootNavigator: true`). A `NavigatorObserver` tells the side nav which page is open so it
-highlights the right item. Explore's feed takes 65% of its column, centred; other content keeps its readable width
+highlights the right item. Explore fills its column, so the mouse wheel works over the margins, and keeps its posts 620 pt wide, centred; other content keeps its readable width
 (`tokens.maxContentWidth`, the inbox panes). The web build fills the browser window
 (`web/index.html`); the old iPhone frame is gone.
 
@@ -100,10 +123,17 @@ Russian. All user-facing strings go through `context.l10n`.
 
 ## Theme and design system
 
+The wide signed-in Home and its shell use `HomeLook` (`lib/core/theme/home_look.dart`): warm
+white or true black, soft greys, one sage accent, Inter. It is separate from `AppPalette`
+until the look is approved for other screens. Its controls (`CalmTap`, `CalmPill` in
+`features/home/views/widgets/calm/`) draw hover and keyboard focus. Motion there goes through
+`calmMotion`, which runs on the web too and stops when the device asks for reduced motion.
+
 `lib/core/theme/app_theme.dart` defines a single dark theme. Shared "game-like" widgets
 live in `lib/core/widgets/` (`game_button`, `luxe_chip`, `avatar_frame`, `sage_nav_bar`).
-Fonts: Space Grotesk, Inter, Space Mono, Pangram Sans and Bebas Neue (bundled in
-`assets/fonts/`).
+Font: Inter everywhere (`AppFonts`, four weights declared in `pubspec.yaml`). It has Latin
+and Cyrillic; Arabic letters come from the device, or from Noto on the web. The older font
+files in `assets/fonts/` are not declared, so they do not ship.
 
 ## Animations
 
@@ -111,6 +141,20 @@ Fonts: Space Grotesk, Inter, Space Mono, Pangram Sans and Bebas Neue (bundled in
 `flamefire.json`, header sparkles/XP star/arrow, profile frames (`assets/lottie/frame_*.json`)
 and badges (`assets/lottie/badge_*.json`). `header_bell.json`, `header_pulse.json` and
 `assets/arrow.json` are bundled but not referenced from current code.
+
+## Google sign-in
+
+`lib/account/data/google_auth.dart` asks Google for an ID token (`google_sign_in`; Firebase Auth
+is not used), `LoginBLoc` sends it to `POST /api/account/google`, and the answer is the usual
+session token for `AuthCubit`. On the web only Google's own rendered button can start it.
+The OAuth clients live in the `firemovies-d3c6b` Google Cloud project:
+
+- **iOS**: client id in `google_auth.dart`, reversed as a URL scheme in `ios/Runner/Info.plist`.
+- **Web**: every origin must be listed under the web client's Authorized JavaScript origins
+  (`https://firemovies-d3c6b.web.app`; for local runs `http://localhost` and
+  `http://localhost:<port>`, with `flutter run --web-port <port>`).
+- **Android**: the SHA-1 of every signing key (debug, release, Play) must be added to the
+  Android app in Firebase. Without it Google closes the chooser as if it was cancelled.
 
 ## Firebase
 
@@ -123,3 +167,21 @@ graph to iOS builds. Tracked as tech debt.
 
 `lib/home/` (`HomeBLoc`, `Top_5_moviesState`, old pages) is not imported by anything
 outside itself, and is the source of most analyzer warnings. Do not extend it.
+
+## Brand
+
+People see **BFilm**; the code keeps older names (`film_wise_mobile`, `FilmsageHeader`, the
+Firebase project). `lib/core/widgets/brand.dart` has the name, the living logo and the bee
+loader, drawn from `assets/lottie/bfilm_*.json` (dark and light). `web/index.html` plays the
+same loader with `web/brand/lottie.min.js` until Flutter draws its first frame. Tests switch
+the motion off in `test/flutter_test_config.dart`, because a loop never settles.
+
+## Colours on wide windows
+
+From 840 pt `AppThemeMode.paletteFor(..., wide: true)` picks `AppPalette.calmDark` or
+`calmLight`, so everything that paints with `AppColors`, `LuxeColors`, `GameColors` or
+`ProfileColors` takes the calm look without knowing about it. `MyApp` swaps the palette when the
+window crosses that width. The values match `HomeLook`; change both together
+(`test/core/theme/app_palette_test.dart` checks it). `AppPalette.current.font` is the text font.
+Use `showAppSheet` instead of `showModalBottomSheet`: a bottom sheet on phones, a centred panel on
+wide windows, or with `menu: true` a small menu at the click.

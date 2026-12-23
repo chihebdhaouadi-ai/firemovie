@@ -5,7 +5,7 @@ import 'package:flutter/material.dart';
 ///
 /// The web build shows no motion: page changes, tab slides, tap bounces,
 /// looping glows and Lottie bursts are all skipped, so screens appear in
-/// their final state, except for take-skin Lottie scenes. Mobile keeps its
+/// their final state. Mobile keeps its
 /// animations unless the OS asks for reduced motion
 /// (`MediaQuery.disableAnimations`).
 bool motionEnabled(BuildContext context) =>
@@ -20,6 +20,15 @@ const bool scrollEffectsEnabled = !kIsWeb;
 /// [duration] when motion is on, [Duration.zero] when it is off.
 Duration motionDuration(BuildContext context, Duration duration) =>
     motionEnabled(context) ? duration : Duration.zero;
+
+/// [duration] for the calm wide Home, which moves on the web too: short,
+/// answers something the person did, and is off when their device or browser
+/// asks for reduced motion. Read from the platform because the app turns
+/// `MediaQuery.disableAnimations` on for the whole web build.
+Duration calmMotion(Duration duration) => WidgetsBinding
+        .instance.platformDispatcher.accessibilityFeatures.disableAnimations
+    ? Duration.zero
+    : duration;
 
 /// Route builder that shows the new page at once (used on web).
 class NoMotionPageTransitionsBuilder extends PageTransitionsBuilder {

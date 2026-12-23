@@ -1,6 +1,7 @@
 import 'package:bootstrap_icons/bootstrap_icons.dart';
 import 'package:flutter/material.dart';
 
+import '../../../../core/widgets/app_sheet.dart';
 import '../../../../core/l10n_context.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../data/movie.dart';
@@ -44,7 +45,8 @@ class ResultActions {
     required Movie movie,
   }) {
     final tokens = context.tokens;
-    return showModalBottomSheet<AddTarget>(
+    return showAppSheet<AddTarget>(
+      menu: true,
       context: context,
       backgroundColor: AppColors.surface,
       shape: const RoundedRectangleBorder(

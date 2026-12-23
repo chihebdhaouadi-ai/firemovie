@@ -119,7 +119,6 @@ String topicTagLabel(AppLocalizations l10n, TakeTag tag) {
     TakeTag.review => l10n.topicTagReview,
     TakeTag.question => l10n.topicTagQuestion,
     TakeTag.discussion => l10n.topicTagDiscussion,
-    TakeTag.hotTake => l10n.topicTagHotTake,
     TakeTag.poll => l10n.topicTagPoll,
     TakeTag.scene => l10n.topicTagScene,
   };

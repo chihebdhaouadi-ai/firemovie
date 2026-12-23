@@ -6,6 +6,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 
+import '../../../core/widgets/app_sheet.dart';
 import '../../../core/l10n_context.dart';
 import '../../../core/widgets/avatar_frame.dart';
 import '../../../core/widgets/luxe_palette.dart';
@@ -23,7 +24,7 @@ Future<T?> showChatSheet<T>(BuildContext context, WidgetBuilder builder) =>
     _sheet<T>(context, builder);
 
 Future<T?> _sheet<T>(BuildContext context, WidgetBuilder builder) =>
-    showModalBottomSheet<T>(
+    showAppSheet<T>(
       context: context,
       isScrollControlled: true,
       backgroundColor: LuxeColors.bg,

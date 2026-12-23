@@ -4,6 +4,7 @@ import 'package:bootstrap_icons/bootstrap_icons.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../../../core/widgets/brand.dart';
 import '../../../core/l10n_context.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/composer_sheet.dart';
@@ -528,7 +529,7 @@ class _CreateMovieListScreenState extends State<CreateMovieListScreen> {
           const SliverToBoxAdapter(
             child: Padding(
               padding: EdgeInsets.all(24),
-              child: Center(child: CircularProgressIndicator()),
+              child: Center(child: BeeLoader()),
             ),
           )
         else if (query.length < 2)

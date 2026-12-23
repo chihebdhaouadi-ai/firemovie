@@ -2,6 +2,7 @@ import 'package:bootstrap_icons/bootstrap_icons.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 
+import '../../../../core/theme/app_palette.dart';
 import '../../../../core/l10n_context.dart';
 import '../../../../core/widgets/luxe_palette.dart';
 import '../../../../core/motion.dart';
@@ -9,24 +10,29 @@ import '../../../../core/widgets/avatar_frame.dart';
 
 /// Colours used by the profile references in both brightness modes.
 abstract final class ProfileColors {
-  static Color background(BuildContext context) =>
-      Theme.of(context).brightness == Brightness.dark
+  static Color background(BuildContext context) => AppPalette.current.calm
+      ? AppPalette.current.background
+      : Theme.of(context).brightness == Brightness.dark
           ? const Color(0xFF0E0F13)
           : const Color(0xFFF1EEE7);
-  static Color card(BuildContext context) =>
-      Theme.of(context).brightness == Brightness.dark
+  static Color card(BuildContext context) => AppPalette.current.calm
+      ? AppPalette.current.surface
+      : Theme.of(context).brightness == Brightness.dark
           ? const Color(0xFF17181D)
           : const Color(0xFFE8E4DA);
-  static Color line(BuildContext context) =>
-      Theme.of(context).brightness == Brightness.dark
+  static Color line(BuildContext context) => AppPalette.current.calm
+      ? AppPalette.current.panelBorder
+      : Theme.of(context).brightness == Brightness.dark
           ? const Color(0xFF2A2B31)
           : const Color(0xFFD3CEBF);
-  static Color ink(BuildContext context) =>
-      Theme.of(context).brightness == Brightness.dark
+  static Color ink(BuildContext context) => AppPalette.current.calm
+      ? AppPalette.current.textPrimary
+      : Theme.of(context).brightness == Brightness.dark
           ? Colors.white
           : const Color(0xFF1D1B19);
-  static Color muted(BuildContext context) =>
-      Theme.of(context).brightness == Brightness.dark
+  static Color muted(BuildContext context) => AppPalette.current.calm
+      ? AppPalette.current.textMuted
+      : Theme.of(context).brightness == Brightness.dark
           ? const Color(0xFFA6A8B2)
           : const Color(0xFF6F6B63);
 

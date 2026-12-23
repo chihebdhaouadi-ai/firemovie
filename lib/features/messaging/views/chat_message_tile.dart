@@ -13,8 +13,6 @@ import 'emoji_panel.dart';
 import 'list_card.dart';
 import '../../../core/stable_image_key.dart';
 import '../../film_reviews/presentation/open_take.dart';
-import '../../film_reviews/domain/take_skin.dart';
-import '../../film_reviews/presentation/widgets/take_skin_background.dart';
 
 /// "14:05": the message time on the clock.
 String clockTime(DateTime time) {
@@ -59,6 +57,7 @@ String messageSnippet(AppLocalizations l10n, ChatMessage m,
     MessageKind.poll => '${l10n.chatPoll}: ${m.poll?.question ?? ''}',
     MessageKind.take => takeCardSnippet(l10n, m.sharedTake, mine: mine),
     MessageKind.list => m.sharedList?.name ?? l10n.chatListShared,
+    MessageKind.challenge => m.sharedChallenge?.name ?? l10n.chatChallengeShared,
     _ => '',
   };
 }
@@ -374,6 +373,16 @@ class MessageTile extends StatelessWidget {
             spaced(ListCard(
               key: Key('list-card-${m.id}'),
               list: list,
+              mine: m.sender.id == meId,
+            )),
+        ];
+      case MessageKind.challenge:
+        final challenge = m.sharedChallenge;
+        return [
+          if (challenge != null)
+            spaced(ChallengeChatCard(
+              key: Key('challenge-card-${m.id}'),
+              challenge: challenge,
               mine: m.sender.id == meId,
             )),
         ];
@@ -720,8 +729,9 @@ class TakeCard extends StatelessWidget {
                     ),
                   ],
                   if (headline.isNotEmpty || subline.isNotEmpty)
-                    _SkinnedTakeText(
-                      skin: take.skin,
+                    Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisSize: MainAxisSize.min,
                       children: [
                         if (headline.isNotEmpty) ...[
                           const SizedBox(height: 2),
@@ -1229,32 +1239,4 @@ class _PillButton extends StatelessWidget {
           ),
         ),
       );
-}
-
-/// The shared take's words, on the card skin its author picked.
-class _SkinnedTakeText extends StatelessWidget {
-  const _SkinnedTakeText({required this.skin, required this.children});
-
-  final TakeSkin skin;
-  final List<Widget> children;
-
-  @override
-  Widget build(BuildContext context) {
-    final text = Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      mainAxisSize: MainAxisSize.min,
-      children: children,
-    );
-    if (skin == TakeSkin.normal) return text;
-    return Padding(
-      padding: const EdgeInsets.only(top: 8),
-      child: TakeSkinBackground(
-        skin: skin,
-        sceneInset: false,
-        padding: const EdgeInsets.fromLTRB(10, 6, 10, 10),
-        borderRadius: const BorderRadius.all(Radius.circular(12)),
-        child: SizedBox(width: double.infinity, child: text),
-      ),
-    );
-  }
 }

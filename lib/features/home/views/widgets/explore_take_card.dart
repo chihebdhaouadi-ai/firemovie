@@ -4,6 +4,8 @@ import 'dart:ui' show ImageFilter;
 import 'package:bootstrap_icons/bootstrap_icons.dart';
 import 'package:flutter/material.dart';
 
+import '../../../../core/session.dart';
+import '../../../../core/auth/auth_gate.dart';
 import '../../../../core/l10n_context.dart';
 import '../../../../core/motion.dart';
 import '../../../../core/theme/app_theme.dart';
@@ -12,15 +14,15 @@ import '../../../film_reviews/data/review_repository.dart';
 import '../../../film_reviews/data/take_actions_repository.dart';
 import '../../../film_reviews/domain/take.dart';
 import '../../../film_reviews/domain/take_tag.dart';
-import '../../../film_reviews/domain/topic_vote.dart';
-import '../../../film_reviews/domain/take_skin.dart';
+import '../../../film_reviews/domain/topic_person.dart';
 import '../../../film_reviews/presentation/reaction_labels.dart';
 import '../../../film_reviews/presentation/widgets/take_actions.dart';
-import '../../../film_reviews/presentation/widgets/take_skin_background.dart';
+import '../../../film_reviews/presentation/widgets/topic_video.dart';
 import '../../../profile/views/profile_screen.dart';
 import '../../../social/data/social_repository.dart';
 import '../../data/home_models.dart';
 import 'explore_action_row.dart';
+import 'calm/subject_search.dart';
 import 'film_tile.dart';
 import 'take_summary_card.dart';
 
@@ -46,20 +48,13 @@ const double _posterAspect = 16 / 10;
 /// wide column the poster becomes a banner instead of filling the screen.
 const double _posterMaxHeight = 300;
 
-/// Agree / disagree colours of the hot-take bar. The palette has no role for
-/// them, so they stay one-off themed values.
-Color get _agreeGreen =>
-    themed(const Color(0xFF4AA66D), const Color(0xFF276B40));
-Color get _disagreeRed =>
-    themed(const Color(0xFFC75050), const Color(0xFFA83A3A));
-
 TextStyle get _mutedSmall => TextStyle(color: LuxeColors.muted, fontSize: 13);
 
 /// One post in the Explore feed, laid out as a thread: the author's avatar
 /// on the left, the text, pills and media in the column beside it, then the
 /// [ExploreActionRow] and the reply previews, joined to the avatar by a
 /// rail. Takes and scenes show the poster as a rounded photo; questions,
-/// conversations and hot takes show their film as a pill; polls show their
+/// conversations show their film as a pill; polls show their
 /// option bars. Posts are flat and split by hairlines drawn by the list.
 class ExploreTakeCard extends StatefulWidget {
   const ExploreTakeCard({
@@ -69,7 +64,6 @@ class ExploreTakeCard extends StatefulWidget {
     required this.onOpenThread,
     this.threadRevision = 0,
     this.showReplyPreview = true,
-    this.overlayForegroundColor,
     this.actions,
     this.social,
     this.onRemoved,
@@ -87,9 +81,6 @@ class ExploreTakeCard extends StatefulWidget {
   /// Bumped after the replies sheet closes so the preview reloads.
   final int threadRevision;
   final bool showReplyPreview;
-
-  /// Foreground color for metadata and actions painted over a dark overlay.
-  final Color? overlayForegroundColor;
 
   /// Where shares go; the real API when left out.
   final TakeActionsRepository? actions;
@@ -128,6 +119,11 @@ class _ExploreTakeCardState extends State<ExploreTakeCard> {
   /// Moves the viewer's poll choice to [optionId]. The bars move at once and
   /// go back if the server rejects the vote. Choosing again does nothing.
   Future<void> _votePoll(int optionId) async {
+    if (Session.isGuest &&
+        !await signInFirst(context, context.l10n.authReasonReact)) {
+      return;
+    }
+    if (!mounted) return;
     final current = _take;
     if (current.myPollOptionId == optionId) return;
     final optimistic = current.withPollVote(optionId);
@@ -146,19 +142,6 @@ class _ExploreTakeCardState extends State<ExploreTakeCard> {
         SnackBar(content: Text(context.l10n.reviewVoteFailed)),
       );
     }
-  }
-
-  TakeComment? _mostVoted(List<TakeComment> comments, TopicVote vote) {
-    TakeComment? best;
-    var bestCount = 0;
-    for (final comment in comments) {
-      final count = comment.votesOf(vote);
-      if (count > bestCount) {
-        best = comment;
-        bestCount = count;
-      }
-    }
-    return best;
   }
 
   @override
@@ -185,7 +168,6 @@ class _ExploreTakeCardState extends State<ExploreTakeCard> {
           TakeTag.question => _questionPost(context, post),
           TakeTag.poll => _pollPost(context, post),
           TakeTag.discussion => _conversationPost(context, post),
-          TakeTag.hotTake => _hotTakePost(context, post),
         };
       },
     );
@@ -257,7 +239,6 @@ class _ExploreTakeCardState extends State<ExploreTakeCard> {
                               userId: take.authorId,
                               mine: take.isMine,
                               kind: kind,
-                              foregroundColor: widget.overlayForegroundColor,
                               time: createdAt == null
                                   ? null
                                   : relativeTakeTime(context, createdAt),
@@ -268,7 +249,6 @@ class _ExploreTakeCardState extends State<ExploreTakeCard> {
                                   key: ValueKey('explore-menu-${take.id}'),
                                   take: take,
                                   vertical: true,
-                                  iconColor: widget.overlayForegroundColor,
                                   actions: widget.actions,
                                   social: widget.social,
                                   reviews: widget.repository,
@@ -297,7 +277,6 @@ class _ExploreTakeCardState extends State<ExploreTakeCard> {
                     reviews: widget.repository,
                     actions: widget.actions,
                     social: widget.social,
-                    foregroundColor: widget.overlayForegroundColor,
                     onComment: widget.onOpenThread,
                     onChanged: (updated) => setState(() => _take = updated),
                   ),
@@ -327,8 +306,7 @@ class _ExploreTakeCardState extends State<ExploreTakeCard> {
       );
 
   /// The post's headline (topics only, when it has one) and its own text,
-  /// folded to a few lines with "See more", drawn on the skin its author
-  /// picked.
+  /// folded to a few lines with "See more".
   Widget _body(Take take, {bool topic = false}) {
     final title = take.title.trim();
     final body = take.body.trim();
@@ -363,31 +341,24 @@ class _ExploreTakeCardState extends State<ExploreTakeCard> {
               height: 1.4,
             ),
           ),
+        if (take.videoUrl case final url?) ...[
+          const SizedBox(height: 12),
+          TopicVideo(url: url, maxHeight: 420),
+        ],
       ],
     );
-    final skinned = take.skin == TakeSkin.normal
-        ? text
-        : Padding(
-            padding: const EdgeInsets.only(top: 6, bottom: 2),
-            child: TakeSkinBackground(
-              key: ValueKey('explore-skin-${take.id}'),
-              skin: take.skin,
-              padding: const EdgeInsets.fromLTRB(14, 12, 14, 14),
-              borderRadius: const BorderRadius.all(Radius.circular(16)),
-              child: SizedBox(width: double.infinity, child: text),
-            ),
-          );
-    return _spoiler(skinned);
+    return _spoiler(text);
   }
 
   /// The film as a soft pill under a text-led post.
-  List<Widget> _filmPill(Film film) => film.displayTitle.trim().isEmpty
-      // Polls and questions can be about no film in particular.
-      ? const []
-      : [
-          const SizedBox(height: 12),
-          _FilmPill(film: film),
-        ];
+  List<Widget> _subjectPill(_PostData post) =>
+      post.take.person == null && post.film.displayTitle.trim().isEmpty
+          // Polls and questions can be about no film in particular.
+          ? const []
+          : [
+              const SizedBox(height: 12),
+              _FilmPill(film: post.film, person: post.take.person),
+            ];
 
   /// The first reply beside the rail, or an invitation to reply.
   List<Widget> _replies(_PostData post) {
@@ -467,7 +438,7 @@ class _ExploreTakeCardState extends State<ExploreTakeCard> {
         hasReply: post.preview != null,
         content: [
           _body(post.take, topic: true),
-          ..._filmPill(post.film),
+          ..._subjectPill(post),
         ],
         replies: _replies(post),
       );
@@ -484,7 +455,7 @@ class _ExploreTakeCardState extends State<ExploreTakeCard> {
       kind: l10n.topicTagPoll,
       content: [
         _body(take, topic: true),
-        ..._filmPill(post.film),
+        ..._subjectPill(post),
         const SizedBox(height: 6),
         for (final option in take.pollOptions)
           Padding(
@@ -516,101 +487,10 @@ class _ExploreTakeCardState extends State<ExploreTakeCard> {
         hasReply: post.preview != null,
         content: [
           _body(post.take, topic: true),
-          ..._filmPill(post.film),
+          ..._subjectPill(post),
         ],
         replies: _replies(post),
       );
-
-  /// Hot takes: the claim, the agree / disagree split from topic votes, and
-  /// the best reply on each side.
-  Widget _hotTakePost(BuildContext context, _PostData post) {
-    final l10n = context.l10n;
-    final take = post.take;
-    final likes = take.topicVotesOf(TopicVote.like);
-    final dislikes = take.topicVotesOf(TopicVote.dislike);
-    final total = likes + dislikes;
-    final fresh = total == 0;
-    final agree = fresh ? 50 : (likes * 100 / total).round();
-    final bestLiked = _mostVoted(post.topLevel, TopicVote.like);
-    final bestDisliked = _mostVoted(post.topLevel, TopicVote.dislike);
-    Widget side(TakeComment? best, String label) => best == null
-        ? _ReplyInvite(
-            text: '$label · ${l10n.exploreBeFirstArgue(label)}',
-            onTap: widget.onOpenThread,
-          )
-        : _ThreadReply(comment: best, label: label, onTap: widget.onOpenThread);
-    return _thread(
-      context,
-      post,
-      kind: l10n.topicTagHotTake,
-      hasReply: bestLiked != null || bestDisliked != null,
-      content: [
-        _body(take, topic: true),
-        ..._filmPill(post.film),
-        const SizedBox(height: 14),
-        ClipRRect(
-          borderRadius: BorderRadius.circular(99),
-          child: SizedBox(
-            height: 8,
-            child: Row(
-              children: fresh
-                  ? [Expanded(child: ColoredBox(color: LuxeColors.surface2))]
-                  : [
-                      Expanded(
-                        flex: agree.clamp(1, 99).toInt(),
-                        child: ColoredBox(color: _agreeGreen),
-                      ),
-                      Expanded(
-                        flex: (100 - agree).clamp(1, 99).toInt(),
-                        child: ColoredBox(color: _disagreeRed),
-                      ),
-                    ],
-            ),
-          ),
-        ),
-        const SizedBox(height: 6),
-        Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: fresh
-              ? [
-                  Flexible(
-                    child: Text(
-                      l10n.exploreNoVotesYet,
-                      style: _mutedSmall,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                  ),
-                ]
-              : [
-                  // Long translations shrink instead of pushing past the edge.
-                  Flexible(
-                    child: Text(
-                      l10n.exploreAgreePercent(agree),
-                      style: _mutedSmall,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                  ),
-                  const SizedBox(width: 8),
-                  Flexible(
-                    child: Text(
-                      l10n.exploreDisagreePercent(100 - agree),
-                      style: _mutedSmall,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      textAlign: TextAlign.end,
-                    ),
-                  ),
-                ],
-        ),
-      ],
-      replies: [
-        side(bestLiked, l10n.exploreFor),
-        side(bestDisliked, l10n.exploreAgainst),
-      ],
-    );
-  }
 }
 
 /// What every post layout reads, worked out once per build.
@@ -662,7 +542,6 @@ class _ThreadHeader extends StatelessWidget {
     required this.userId,
     required this.mine,
     required this.kind,
-    this.foregroundColor,
     this.time,
     this.menu,
   });
@@ -673,7 +552,6 @@ class _ThreadHeader extends StatelessWidget {
   final int userId;
   final bool mine;
   final String kind;
-  final Color? foregroundColor;
   final String? time;
 
   /// The post's ⋮ options, pinned to the end of the row.
@@ -682,8 +560,7 @@ class _ThreadHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final time = this.time;
-    final mutedForeground =
-        foregroundColor?.withValues(alpha: .78) ?? LuxeColors.muted;
+    final mutedForeground = LuxeColors.muted;
     return ConstrainedBox(
       constraints: const BoxConstraints(minHeight: _avatarSize),
       child: Row(
@@ -701,7 +578,7 @@ class _ThreadHeader extends StatelessWidget {
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(
-                        color: foregroundColor ?? LuxeColors.text,
+                        color: LuxeColors.text,
                         fontWeight: FontWeight.w600,
                         fontSize: 15,
                       ),
@@ -715,8 +592,7 @@ class _ThreadHeader extends StatelessWidget {
                   decoration: BoxDecoration(
                     borderRadius: BorderRadius.circular(6),
                     border: Border.all(
-                      color: foregroundColor?.withValues(alpha: .35) ??
-                          LuxeColors.hair,
+                      color: LuxeColors.hair,
                     ),
                   ),
                   child: Text(
@@ -1053,9 +929,12 @@ class _Badge extends StatelessWidget {
 
 /// The film a text-led post is about: a soft pill with a tiny poster.
 class _FilmPill extends StatelessWidget {
-  const _FilmPill({required this.film});
+  const _FilmPill({required this.film, this.person});
 
   final Film film;
+
+  /// Shown instead of the film when the topic is about someone.
+  final TopicPerson? person;
 
   @override
   Widget build(BuildContext context) {
@@ -1069,12 +948,16 @@ class _FilmPill extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           ClipOval(
-            child: FilmPoster(film: film, width: 26, height: 26, radius: 0),
+            child: switch (person) {
+              final person? =>
+                PersonPhoto(person: person, width: 26, height: 26, radius: 13),
+              null => FilmPoster(film: film, width: 26, height: 26, radius: 0),
+            },
           ),
           const SizedBox(width: 8),
           Flexible(
             child: Text(
-              film.displayTitle,
+              person?.name ?? film.displayTitle,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: TextStyle(
@@ -1132,17 +1015,13 @@ class _InfoPill extends StatelessWidget {
 
 /// One reply under the post: its avatar on the rail, the reply beside it.
 class _ThreadReply extends StatelessWidget {
-  const _ThreadReply({required this.comment, required this.onTap, this.label});
+  const _ThreadReply({required this.comment, required this.onTap});
 
   final TakeComment comment;
   final VoidCallback onTap;
 
-  /// Shown before the author's name, e.g. "For".
-  final String? label;
-
   @override
   Widget build(BuildContext context) {
-    final label = this.label;
     return Semantics(
       button: true,
       child: InkWell(
@@ -1180,9 +1059,7 @@ class _ThreadReply extends StatelessWidget {
                       userId: comment.authorId,
                       mine: comment.isMine,
                       child: Text(
-                        label == null
-                            ? comment.authorName
-                            : '$label · ${comment.authorName}',
+                        comment.authorName,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(

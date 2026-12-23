@@ -4,6 +4,9 @@ import 'package:cached_network_image/cached_network_image.dart';
 import 'package:bootstrap_icons/bootstrap_icons.dart';
 import 'package:flutter/material.dart';
 
+import '../../../../core/widgets/brand.dart';
+import '../../../home/views/widgets/calm/calm_controls.dart';
+import '../../../../core/widgets/app_sheet.dart';
 import '../../../../core/avatar_frames.dart';
 import '../../../../core/l10n_context.dart';
 import '../../../../core/widgets/luxe_palette.dart';
@@ -195,13 +198,8 @@ class ProfileIdentityRow extends StatelessWidget {
                                       shape: BoxShape.circle,
                                       color: Color(0x73000000),
                                     ),
-                                    child: const SizedBox.square(
-                                      dimension: 22,
-                                      child: CircularProgressIndicator(
-                                        strokeWidth: 2.5,
-                                        color: Colors.white,
-                                      ),
-                                    ),
+                                    child:
+                                        const BeeLoader(size: 48, dark: true),
                                   ),
                               ],
                             ),
@@ -840,7 +838,16 @@ class _BioLine extends StatelessWidget {
   }
 }
 
-/// Icon-led profile tab strip with a clear underline for the active section.
+/// "CAST & CREW" as "Cast & crew": some labels were written for the
+/// all-capitals strip on phones.
+String _sentence(String label) {
+  if (label.isEmpty || label != label.toUpperCase()) return label;
+  final lower = label.toLowerCase();
+  return lower[0].toUpperCase() + lower.substring(1);
+}
+
+/// Icon-led profile tab strip with a clear underline for the active section;
+/// plain words on wide windows.
 class ProfileTabBar extends StatelessWidget {
   const ProfileTabBar({
     super.key,
@@ -875,6 +882,26 @@ class ProfileTabBar extends StatelessWidget {
           BootstrapIcons.bookmark,
           BootstrapIcons.trophy,
         ];
+
+    // Wide windows: the same quiet words as Explore and search.
+    if (AppPalette.current.calm) {
+      return SizedBox(
+        height: 54,
+        child: Align(
+          alignment: AlignmentDirectional.centerStart,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 20),
+            child: CalmTabs<int>(
+              values: [for (var i = 0; i < labels.length; i++) i],
+              selected: selected,
+              label: (i) => _sentence(labels[i]),
+              keyOf: (i) => 'page-tab-$i',
+              onSelected: onChanged,
+            ),
+          ),
+        ),
+      );
+    }
 
     if (publicStyle) {
       return Row(children: [
@@ -1065,7 +1092,8 @@ Future<void> showProfileSettingsSheet(
   BuildContext context,
   List<ProfileSettingsAction> actions,
 ) {
-  return showModalBottomSheet<void>(
+  return showAppSheet<void>(
+    menu: true,
     context: context,
     backgroundColor: AppColors.background,
     showDragHandle: true,

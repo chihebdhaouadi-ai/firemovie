@@ -1,4 +1,4 @@
-/// FilmSage plans and the public formula that prices them.
+/// BFilm plans and the public formula that prices them.
 ///
 /// Every price comes from [PricingFormula]: each thing that costs money to
 /// run has a weight, a plan's monthly price is the weighted sum of what it

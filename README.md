@@ -1,6 +1,6 @@
-# FilmSage — mobile app
+# BFilm — mobile app
 
-FilmSage is a social film app. People keep a Top 5, a watched list and a watchlist, post
+BFilm is a social film app. People keep a Top 5, a watched list and a watchlist, post
 "takes" (reviews, discussions, polls, scene and spoiler posts) about films, react and vote,
 follow friends, suggest films to each other and climb a reputation leaderboard.
 
@@ -8,7 +8,7 @@ This repository is the **Flutter client** (iOS, Android, web, macOS). The Django
 backend lives in [firemovie-backend](https://github.com/chihebdhaouadi-ai/firemovie-backend).
 
 > The Dart package is still called `film_wise_mobile` and the repository `firemovie`.
-> Both are historical names for FilmSage. Do not rename them without a dedicated issue.
+> Both are historical names for BFilm. Do not rename them without a dedicated issue.
 
 ## Status
 

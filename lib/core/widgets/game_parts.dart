@@ -5,22 +5,27 @@ import 'game_button.dart';
 
 /// SAGE game palette used by the home screen cards and chips.
 abstract final class GameColors {
-  static Color get background =>
-      themed(const Color(0xFF121214), const Color(0xFFF2EEE6));
-  static Color get panel =>
-      themed(const Color(0xFF1A1C22), const Color(0xFFE9E4DA));
-  static Color get edge =>
-      themed(const Color(0xFF10141D), const Color(0xFFD6CFC2));
-  static Color get deep =>
-      themed(const Color(0xFF0B0E14), const Color(0xFFCFC8BA));
+  static Color get background => AppPalette.current.calm
+      ? AppPalette.current.background
+      : themed(const Color(0xFF121214), const Color(0xFFF2EEE6));
+  static Color get panel => AppPalette.current.calm
+      ? AppPalette.current.surface
+      : themed(const Color(0xFF1A1C22), const Color(0xFFE9E4DA));
+  static Color get edge => AppPalette.current.calm
+      ? AppPalette.current.panelBorder
+      : themed(const Color(0xFF10141D), const Color(0xFFD6CFC2));
+  static Color get deep => AppPalette.current.calm
+      ? AppPalette.current.surfaceRaised
+      : themed(const Color(0xFF0B0E14), const Color(0xFFCFC8BA));
   static const blue1 = Color(0xFF4A8CF0);
   static const blue2 = Color(0xFF1D4CB5);
   static const blueEdge = Color(0xFF12306F);
   static const hotTop = Color(0xFFFF8A4A);
   static const hotBottom = Color(0xFFD83A1C);
   static const hotEdge = Color(0xFF6B1A0A);
-  static Color get muted =>
-      themed(const Color(0xFF9A9CA6), const Color(0xFF615B50));
+  static Color get muted => AppPalette.current.calm
+      ? AppPalette.current.textMuted
+      : themed(const Color(0xFF9A9CA6), const Color(0xFF615B50));
   static const goldText = Color(0xFF3A2600);
   static const gold = GameButtonStyle(
     Color(0xFFFFD75E),

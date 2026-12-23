@@ -2,6 +2,11 @@ import 'package:bootstrap_icons/bootstrap_icons.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 
+import '../../../core/widgets/brand.dart';
+import '../../../features/home/views/explore_link.dart';
+import '../../../features/home/views/widgets/calm/calm_controls.dart';
+import '../../../core/layout/window_size.dart';
+import '../../../core/routing/app_address.dart';
 import '../../../core/l10n_context.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/game_button.dart';
@@ -20,7 +25,10 @@ enum _Tab { all, takes, mentions, requests }
 /// earlier. Unread rows carry a dot; opening one marks it read, and Mark all
 /// read clears them all. Friend requests are answered in place: Accept turns
 /// the row into "You're now friends", Decline removes it with an Undo.
-class NotificationsScreen extends StatefulWidget {
+class NotificationsScreen extends StatefulWidget implements AddressedPage {
+  @override
+  String? get address => AppAddress.notifications;
+
   const NotificationsScreen({
     super.key,
     required this.repository,
@@ -220,15 +228,17 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
         scrolledUnderElevation: 0,
         centerTitle: false,
         titleSpacing: 0,
-        title: Text(
-          l10n.notificationsTitle,
-          style: TextStyle(
-            color: LuxeColors.text,
-            fontSize: 24,
-            fontWeight: FontWeight.w600,
-            letterSpacing: -.2,
-          ),
-        ),
+        title: WindowSizeClass.of(context).hasSideNav
+            ? CalmPageTitle(l10n.notificationsTitle)
+            : Text(
+                l10n.notificationsTitle,
+                style: TextStyle(
+                  color: LuxeColors.text,
+                  fontSize: 24,
+                  fontWeight: FontWeight.w600,
+                  letterSpacing: -.2,
+                ),
+              ),
         actions: [
           TextButton(
             key: const Key('notifications-mark-all'),
@@ -271,7 +281,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
     final l10n = context.l10n;
 
     if (_loading) {
-      return Center(child: CircularProgressIndicator(color: LuxeColors.accent));
+      return const Center(child: BeeLoader());
     }
 
     if (_failed) {
@@ -297,7 +307,14 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
     }
 
     if (_items.isEmpty) {
-      return _Empty(text: l10n.notificationsEmpty);
+      if (!WindowSizeClass.of(context).hasSideNav) {
+        return _Empty(text: l10n.notificationsEmpty);
+      }
+      return CalmEmpty(
+        text: l10n.notificationsEmptyHint,
+        action: l10n.homeSeeDiscussions,
+        onAction: () => openExplore(context),
+      );
     }
 
     final shown = _items.where((item) => _matches(item, _tab)).toList();

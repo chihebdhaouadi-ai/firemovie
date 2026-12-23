@@ -1,4 +1,5 @@
 import 'package:film_wise_mobile/account/blocs/login_bloc.dart';
+import 'package:film_wise_mobile/account/data/google_auth.dart';
 import 'package:film_wise_mobile/account/data/login_repo.dart';
 import 'package:film_wise_mobile/core/app_locale.dart';
 import 'package:film_wise_mobile/core/auth/auth_cubit.dart';
@@ -6,13 +7,17 @@ import 'package:film_wise_mobile/core/auth/auth_gate.dart';
 import 'package:film_wise_mobile/core/auth/auth_state.dart';
 import 'package:film_wise_mobile/core/auth/auth_token_store.dart';
 import 'package:film_wise_mobile/core/l10n_context.dart';
+import 'package:film_wise_mobile/core/layout/window_size.dart';
 import 'package:film_wise_mobile/core/motion.dart';
+import 'package:film_wise_mobile/core/routing/app_address.dart';
+import 'package:film_wise_mobile/core/routing/app_router.dart';
+import 'package:film_wise_mobile/core/routing/linked_pages.dart';
 import 'package:film_wise_mobile/core/session.dart';
 import 'package:film_wise_mobile/core/theme/app_theme.dart';
 import 'package:film_wise_mobile/core/web_phone_frame.dart';
+import 'package:film_wise_mobile/core/widgets/app_sheet.dart';
 import 'package:film_wise_mobile/core/widgets/paper_grain.dart';
 import 'package:film_wise_mobile/features/angel_bird/angel_bird_host.dart';
-import 'package:film_wise_mobile/features/find/views/find_film_screen.dart';
 import 'package:film_wise_mobile/features/home/bloc/home_bloc.dart';
 import 'package:film_wise_mobile/features/home/bloc/home_screen_event.dart';
 import 'package:film_wise_mobile/features/home/data/home_repository.dart';
@@ -30,10 +35,15 @@ import 'package:flutter/services.dart';
 import 'account/views/pages/login.dart';
 
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_web_plugins/url_strategy.dart';
 
 void main() async {
+  // Addresses like /film/tt0110912, without a #. Does nothing off the web.
+  usePathUrlStrategy();
   WidgetsFlutterBinding
       .ensureInitialized(); // Ensure Flutter binding is initialized
+
+  LastClick.listen();
 
   await AppLocale.load();
   await AppThemeMode.load();
@@ -60,6 +70,51 @@ class MyApp extends StatefulWidget {
 class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
   static final navigatorKey = MyApp.navigatorKey;
 
+  /// Pages and the browser's address bar and history, kept in step.
+  late final AppRouter _router = AppRouter(
+    navigatorKey: navigatorKey,
+    isSignedIn: () => Session.isLoggedIn,
+    onGenerateRoute: _namedRoute,
+    pageFor: pageForAddress,
+    // On the web people arrive from links and search engines; let them read.
+    guestsRead: kIsWeb,
+  );
+  late final RouterConfig<Object> _routerConfig = RouterConfig<PageTrail>(
+    routerDelegate: _router,
+    routeInformationParser: const PageTrailParser(),
+    routeInformationProvider: PageTrailProvider(router: _router),
+    backButtonDispatcher: RootBackButtonDispatcher(),
+  );
+
+  Route<dynamic>? _namedRoute(RouteSettings settings) {
+    final WidgetBuilder? builder = switch (settings.name) {
+      // Home is the front door for guests and members alike.
+      AppAddress.home || '/home' => _homeRoute,
+      // Decided when the route opens, not when it rebuilds: signing in must
+      // not turn the closing login page into a second Home.
+      loginRouteName =>
+        authInitialRoute(widget.auth.state) == '/' ? _homeRoute : _loginRoute,
+      onboardingRouteName => (_) => const OnboardingScreen(),
+      _ => null,
+    };
+    return builder == null
+        ? null
+        : MaterialPageRoute<dynamic>(builder: builder, settings: settings);
+  }
+
+  Widget _loginRoute(BuildContext context) {
+    return RepositoryProvider<LoginRepo>(
+      create: (context) => LoginRepo(),
+      child: BlocProvider<LoginBLoc>(
+        create: (context) => LoginBLoc(
+          context.read<LoginRepo>(),
+          google: const GoogleSignInAuth(),
+        ),
+        child: const Login(),
+      ),
+    );
+  }
+
   @override
   void initState() {
     super.initState();
@@ -78,10 +133,22 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
   @override
   void didChangePlatformBrightness() => _applyPalette();
 
+  @override
+  void didChangeMetrics() => _applyPalette();
+
   AppPalette _resolvePalette() => AppThemeMode.paletteFor(
         AppThemeMode.current.value,
         WidgetsBinding.instance.platformDispatcher.platformBrightness,
+        wide: _isWide,
       );
+
+  /// Wide windows have their own colours and font; see [WindowSizeClass].
+  bool get _isWide {
+    final view = WidgetsBinding.instance.platformDispatcher.views.first;
+    return WindowSizeClass.forWidth(
+      view.physicalSize.width / view.devicePixelRatio,
+    ).hasSideNav;
+  }
 
   /// Swaps the palette and rebuilds every widget, keeping their state, since
   /// most of them read [AppColors] directly rather than through the theme.
@@ -105,13 +172,11 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
       value: widget.auth,
       child: ValueListenableBuilder<Locale?>(
         valueListenable: AppLocale.current,
-        builder: (context, locale, child) => MaterialApp(
+        builder: (context, locale, child) => MaterialApp.router(
+          routerConfig: _routerConfig,
           locale: locale,
           onGenerateTitle: (context) => context.l10n.appWindowTitle,
           debugShowCheckedModeBanner: false,
-          navigatorKey: navigatorKey,
-          // A restored session starts at Home, even if the browser opened /login.
-          initialRoute: authInitialRoute(widget.auth.state),
           // Web shows pages without a slide; see core/motion.dart.
           theme: kIsWeb
               ? AppTheme.forPalette(palette).copyWith(
@@ -149,25 +214,6 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
               ),
             ),
           ),
-          routes: {
-            // Home is the front door for guests and members alike.
-            '/': _homeRoute,
-            '/home': _homeRoute,
-            loginRouteName: (context) {
-              if (authInitialRoute(widget.auth.state) == '/') {
-                return _homeRoute(context);
-              }
-              return RepositoryProvider<LoginRepo>(
-                create: (context) => LoginRepo(),
-                child: BlocProvider<LoginBLoc>(
-                  create: (context) => LoginBLoc(context.read<LoginRepo>()),
-                  child: const Login(),
-                ),
-              );
-            },
-            onboardingRouteName: (context) => const OnboardingScreen(),
-            '/find': (context) => const FindFilmScreen(),
-          },
         ),
       ),
     );

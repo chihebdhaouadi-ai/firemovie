@@ -1,11 +1,7 @@
-import 'package:bootstrap_icons/bootstrap_icons.dart';
 import 'package:film_wise_mobile/core/session.dart';
 import 'package:film_wise_mobile/core/theme/app_theme.dart';
-import 'package:film_wise_mobile/features/profile/views/widgets/profile_layout.dart'
-    show ProfileTabBar;
 import 'package:film_wise_mobile/features/film_reviews/data/reactions_repository.dart';
 import 'package:film_wise_mobile/features/film_reviews/domain/film_reaction.dart';
-import 'package:film_wise_mobile/features/film_reviews/presentation/widgets/feeling_chip.dart';
 import 'package:film_wise_mobile/features/find/data/find_repository.dart';
 import 'package:film_wise_mobile/features/find/data/in_memory_lists_repository.dart';
 import 'package:film_wise_mobile/features/find/data/lists_repository.dart';
@@ -58,6 +54,7 @@ Future<void> _pump(
   ListsRepository? lists,
   ReactionsRepository? reactions,
   Size size = const Size(800, 2400),
+  Locale? locale,
 }) async {
   tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1;
@@ -65,6 +62,7 @@ Future<void> _pump(
   addTearDown(tester.view.resetDevicePixelRatio);
   await tester.pumpWidget(
     MaterialApp(
+      locale: locale,
       theme: AppTheme.dark(),
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,
@@ -86,15 +84,11 @@ Future<void> _pump(
   await tester.pumpAndSettle();
 }
 
-/// Taps [text] inside the open bottom sheet (picked labels also show behind).
-Future<void> _tapInSheet(WidgetTester tester, String text) async {
-  final target = find.descendant(
-    of: find.byType(BottomSheet),
-    matching: find.text(text),
-  );
+Future<void> _tapFeeling(WidgetTester tester, FilmReaction feeling) async {
+  final target = find.byKey(ValueKey('feeling-${feeling.name}'));
   await tester.ensureVisible(target);
   await tester.tap(target);
-  await tester.pumpAndSettle();
+  await tester.pump();
 }
 
 Future<void> _tapText(WidgetTester tester, String text) async {
@@ -116,15 +110,14 @@ void main() {
       ),
     );
 
-    expect(find.text('Pulp Fiction'), findsOneWidget);
-    expect(find.textContaining('Quentin Tarantino'), findsOneWidget);
+    expect(find.byKey(const ValueKey('film-title')), findsOneWidget);
+    // Beside the title, and in the credits.
+    expect(find.textContaining('Quentin Tarantino'), findsNWidgets(2));
     expect(find.text('DEMO'), findsNothing);
     expect(find.text('ARTICLES'), findsNothing);
-    // Audience comes from the summary: 6 people, shown as a colour bar only.
-    expect(find.text('71%'), findsNothing);
-    expect(find.text(_en.filmAudiencePeople(6)), findsOneWidget);
+    // Audience comes from the summary: 6 people.
+    expect(find.textContaining(_en.filmFeltBy(6)), findsOneWidget);
     expect(find.textContaining('A real test take'), findsOneWidget);
-    expect(find.text(_en.filmFeelingsEmpty), findsOneWidget);
     expect(find.text(_en.filmShareYourTake), findsOneWidget);
   });
 
@@ -150,54 +143,57 @@ void main() {
     expect(find.text(_en.filmListFailed), findsOneWidget);
   });
 
-  testWidgets('up to three feelings are picked and saved together',
+  testWidgets('feelings are tapped on the page and saved together',
       (tester) async {
     final reactions = FakeReactionsRepository();
     await _pump(tester, reviewApi: ReviewApi(), reactions: reactions);
 
-    // The card opens a sheet of tiles; nothing is saved until it closes.
-    await _tapText(tester, _en.filmFeelingsEmpty);
-    await _tapInSheet(tester, _en.reviewReactionLoved);
-    await _tapInSheet(tester, _en.reviewReactionMadeThink);
-    await _tapInSheet(tester, _en.reviewReactionShocked);
-    // A fourth is ignored: the limit is three.
-    await _tapInSheet(tester, _en.reviewReactionBored);
-    expect(find.text(_en.filmFeelingsCount('3')), findsOneWidget);
+    for (final feeling in [
+      FilmReaction.loved,
+      FilmReaction.madeThink,
+      FilmReaction.shocked,
+      // A fourth is ignored: the limit is three.
+      FilmReaction.bored,
+    ]) {
+      await _tapFeeling(tester, feeling);
+    }
+    expect(find.textContaining(_en.filmFeelingsCount('3')), findsOneWidget);
     expect(reactions.saves, isEmpty);
 
-    await _tapInSheet(tester, _en.filmFeelingsDone);
-
+    await tester.pump(const Duration(seconds: 1));
+    await tester.pumpAndSettle();
     expect(reactions.saves.single, [
       FilmReaction.loved,
       FilmReaction.madeThink,
       FilmReaction.shocked,
     ]);
-    expect(find.byType(BottomSheet), findsNothing);
-    expect(find.text(_en.reviewReactionChange), findsOneWidget);
-    // Like the audience bar: three picked feelings share the row equally.
-    List<double> chipWidths() => [
-          for (final element in find.byType(FeelingChip).evaluate())
-            element.size!.width,
-        ];
-    final three = chipWidths();
-    expect(three, hasLength(3));
-    expect(three.toSet(), hasLength(1));
 
-    // Change reopens the sheet; dropping one saves the rest.
-    await _tapText(tester, _en.reviewReactionChange);
-    await _tapInSheet(tester, _en.reviewReactionMadeThink);
-    await _tapInSheet(tester, _en.filmFeelingsDone);
+    // Tapping again takes one back.
+    await _tapFeeling(tester, FilmReaction.madeThink);
+    await tester.pump(const Duration(seconds: 1));
+    await tester.pumpAndSettle();
     expect(reactions.saves.last, [FilmReaction.loved, FilmReaction.shocked]);
-    final two = chipWidths();
-    expect(two, hasLength(2));
-    expect(two.first, two.last);
-    expect(two.first, greaterThan(three.first));
   });
 
-  testWidgets('the audience bar shows each feeling\'s share', (tester) async {
-    await _pump(tester, reviewApi: ReviewApi());
+  testWidgets('leaving right after a tap still saves the feeling',
+      (tester) async {
+    final reactions = FakeReactionsRepository();
+    await _pump(tester, reviewApi: ReviewApi(), reactions: reactions);
+    await _tapFeeling(tester, FilmReaction.loved);
 
-    expect(find.byType(AudienceBar), findsOneWidget);
+    await tester.pumpWidget(const SizedBox());
+    await tester.pumpAndSettle();
+    expect(reactions.saves.single, [FilmReaction.loved]);
+  });
+
+  testWidgets('writing a take waits for a feeling just tapped', (tester) async {
+    final reactions = FakeReactionsRepository();
+    await _pump(tester, reviewApi: ReviewApi(), reactions: reactions);
+    await _tapFeeling(tester, FilmReaction.loved);
+
+    await _tapText(tester, _en.filmShareYourTake);
+    expect(reactions.saves.single, [FilmReaction.loved]);
+    expect(find.byType(BottomSheet), findsOneWidget);
   });
 
   testWidgets('sharing a take posts it and hides the box', (tester) async {
@@ -205,6 +201,7 @@ void main() {
     await _pump(tester, reviewApi: reviewApi);
 
     await _tapText(tester, _en.filmShareYourTake);
+    await _tapText(tester, _en.takeSpoilerNo);
     await tester.enterText(find.byType(TextField), 'Dialogue for days.');
     await tester.tap(find.byTooltip(_en.reviewShare));
     await tester.pumpAndSettle();
@@ -253,29 +250,70 @@ void main() {
     expect(find.byType(BottomSheet), findsOneWidget);
   });
 
-  testWidgets('the back arrow and the profile-style tabs stay pinned',
+  testWidgets('phones keep back and the title at the top while scrolling',
       (tester) async {
     await _pump(tester, reviewApi: ReviewApi(), size: const Size(390, 844));
-    expect(find.byType(ProfileTabBar), findsOneWidget);
+    double shown() => tester
+        .widget<AnimatedOpacity>(find.descendant(
+          of: find.byKey(const ValueKey('film-detail-header')),
+          matching: find.byType(AnimatedOpacity),
+        ))
+        .opacity;
+    expect(shown(), 0);
 
     await tester.drag(find.byType(CustomScrollView), const Offset(0, -900));
     await tester.pumpAndSettle();
 
     expect(find.byTooltip(_en.overviewBack).hitTestable(), findsOneWidget);
-    expect(find.byType(ProfileTabBar).hitTestable(), findsOneWidget);
+    expect(shown(), 1);
   });
 
-  testWidgets('cast & crew tab lists people from the details', (tester) async {
+  testWidgets('the credits and where to watch need no tabs', (tester) async {
     await _pump(tester, reviewApi: ReviewApi());
-
-    // The strip is icon-only at phone widths, like the profile's.
-    await tester.tap(find.descendant(
-        of: find.byType(ProfileTabBar),
-        matching: find.byIcon(BootstrapIcons.people)));
-    await tester.pumpAndSettle();
 
     expect(find.text('Uma Thurman'), findsOneWidget);
     expect(find.text('Mia Wallace'), findsOneWidget);
     expect(find.text('Director, Writer'), findsOneWidget);
+    expect(find.text(_en.overviewNoStreaming), findsOneWidget);
   });
+
+  testWidgets('wide windows: poster beside the title, actions together',
+      (tester) async {
+    final lists = InMemoryListsRepository();
+    await _pump(tester,
+        reviewApi: ReviewApi(), lists: lists, size: const Size(1280, 1600));
+    expect(tester.takeException(), isNull);
+    expect(find.byKey(const ValueKey('film-detail-header')), findsNothing);
+    final title = tester.getTopLeft(find.byKey(const ValueKey('film-title')));
+    for (final key in ['watchlist', 'watched', 'suggest', 'trailer']) {
+      expect(find.byKey(ValueKey('film-$key')), findsOneWidget, reason: key);
+    }
+    expect(tester.getTopLeft(find.byKey(const ValueKey('film-watchlist'))).dx,
+        title.dx);
+    // What people felt, with the facts beside it.
+    final felt = tester.getRect(find.byKey(const ValueKey('film-felt')));
+    final watch = tester.getRect(find.text(_en.overviewWhereToWatch));
+    expect(watch.left, greaterThan(felt.right));
+    expect((watch.top - felt.top).abs(), lessThan(24));
+    await tester.tap(find.byKey(const ValueKey('film-watched')));
+    await tester.pumpAndSettle();
+    expect((await lists.fetchAll()).watched, isNotEmpty);
+  });
+
+  for (final locale in AppLocalizations.supportedLocales) {
+    for (final width in const [320.0, 900.0, 1280.0]) {
+      testWidgets('fits ${width.round()} px in ${locale.languageCode}',
+          (tester) async {
+        await _pump(
+          tester,
+          reviewApi: ReviewApi(takes: [takeJson(body: 'A take')]),
+          size: Size(width, 900),
+          locale: locale,
+        );
+        await tester.drag(find.byType(CustomScrollView), const Offset(0, -900));
+        await tester.pumpAndSettle();
+        expect(tester.takeException(), isNull);
+      });
+    }
+  }
 }

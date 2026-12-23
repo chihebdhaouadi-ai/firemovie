@@ -15,6 +15,10 @@ class PaperGrain extends StatelessWidget {
   final Color color;
   final Widget child;
 
+  /// Lifts the grain while a page with a clean surface (the wide Home feed)
+  /// is on screen.
+  static final ValueNotifier<bool> hidden = ValueNotifier(false);
+
   @override
   Widget build(BuildContext context) {
     if (color.a == 0) return child;
@@ -23,10 +27,15 @@ class PaperGrain extends StatelessWidget {
       children: [
         child,
         Positioned.fill(
-          child: IgnorePointer(
-            child: ExcludeSemantics(
-              child: RepaintBoundary(
-                child: CustomPaint(painter: _GrainPainter(color)),
+          child: ValueListenableBuilder<bool>(
+            valueListenable: hidden,
+            builder: (context, hidden, grain) =>
+                hidden ? const SizedBox.shrink() : grain!,
+            child: IgnorePointer(
+              child: ExcludeSemantics(
+                child: RepaintBoundary(
+                  child: CustomPaint(painter: _GrainPainter(color)),
+                ),
               ),
             ),
           ),

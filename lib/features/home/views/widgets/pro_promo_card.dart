@@ -4,7 +4,7 @@ import 'package:flutter/material.dart';
 import '../../../../core/l10n_context.dart';
 import '../../../pro/views/pro_pricing_screen.dart';
 
-/// FilmSage Pro banner for the Explore page's right column: a film still
+/// BFilm Pro banner for the Explore page's right column: a film still
 /// fading into the card, a PRO badge, a headline, three perks and an
 /// Upgrade button.
 ///

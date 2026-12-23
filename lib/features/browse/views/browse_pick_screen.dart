@@ -2,6 +2,7 @@ import 'package:bootstrap_icons/bootstrap_icons.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 
+import '../../../core/widgets/brand.dart';
 import '../../../core/l10n_context.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../find/views/widgets/empty_error_views.dart';
@@ -68,7 +69,7 @@ class _BrowsePickScreenState extends State<BrowsePickScreen> {
             if (snapshot.hasError) return SearchError(onRetry: _retry);
             final options = snapshot.data;
             if (options == null) {
-              return const Center(child: CircularProgressIndicator());
+              return const Center(child: BeeLoader());
             }
             if (options.isEmpty) {
               return FindMessageView(

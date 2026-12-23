@@ -16,7 +16,6 @@ Audited 2026-11-16. Each item should have a GitHub issue; link it here when it e
 
 - Debate feature calls `/api/debates/invites/`, `/api/debates/<id>/` and
   `/api/debates/<id>/questions/`, which the backend does not provide.
-- Google, Apple and Reddit sign-in buttons do nothing.
 - `FakePointsGateway` is wired in production (`main.dart`), so points are always 0.
 
 ## Code health
@@ -49,3 +48,8 @@ Audited 2026-11-16. Each item should have a GitHub issue; link it here when it e
 ## UX
 
 See "Visual issues seen in the run" in `docs/screens.md`.
+- Unused since the film page, sign-in, collections and challenges redesigns (#26 to #29), kept until the owner agrees to
+  delete them: `challenge_list_widgets.dart`, `WatchChallengesSection` and `showWatchChallengeSheet` (only `challengeCopy` in that file is used),
+  `StreamingProviderLogo`, `AudienceBar`, `FeelingTileGrid`, `FeelingsEmptyInvite`,
+  `Top5Row`, `FilmSection`,
+  `CinemaSlideshow` with `assets/login_slides/`, `assets/loginbg.png` and `assets/createbg.png`.

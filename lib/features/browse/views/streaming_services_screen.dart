@@ -2,6 +2,7 @@ import 'package:bootstrap_icons/bootstrap_icons.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 
+import '../../../core/widgets/brand.dart';
 import '../../../core/l10n_context.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../find/views/widgets/empty_error_views.dart';
@@ -49,7 +50,7 @@ class _StreamingServicesScreenState extends State<StreamingServicesScreen> {
             if (snapshot.hasError) return SearchError(onRetry: _retry);
             final services = snapshot.data;
             if (services == null) {
-              return const Center(child: CircularProgressIndicator());
+              return const Center(child: BeeLoader());
             }
             if (services.isEmpty) {
               return FindMessageView(

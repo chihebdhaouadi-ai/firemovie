@@ -2,9 +2,12 @@ import 'package:bootstrap_icons/bootstrap_icons.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 
+import '../../../../core/widgets/brand.dart';
 import '../../../../core/motion.dart';
 import '../../../../core/theme/app_theme.dart';
+import '../../../../core/theme/home_look.dart';
 import '../../../../core/widgets/luxe_palette.dart';
+import 'calm/calm_controls.dart';
 
 /// One destination in [DesktopSideNav].
 class DesktopNavItem {
@@ -51,7 +54,12 @@ class DesktopSideNav extends StatelessWidget {
     required this.showLabels,
     this.onLogoTap,
     this.action,
+    this.calm = false,
   });
+
+  /// The look beside the calm top bar, which carries the wordmark, Post and
+  /// the profile: destinations only, on Home's colours.
+  final bool calm;
 
   /// A call to action under the destinations (New take), when given.
   final DesktopNavAction? action;
@@ -74,10 +82,12 @@ class DesktopSideNav extends StatelessWidget {
       key: const ValueKey('desktop-side-nav'),
       width: showLabels ? labelledWidth : railWidth,
       decoration: BoxDecoration(
-        color: AppColors.background,
-        border: BorderDirectional(
-          end: BorderSide(color: LuxeColors.hair),
-        ),
+        color: calm ? HomeLook.background : AppColors.background,
+        border: calm
+            ? null
+            : BorderDirectional(
+                end: BorderSide(color: LuxeColors.hair),
+              ),
       ),
       child: SafeArea(
         child: Padding(
@@ -88,10 +98,14 @@ class DesktopSideNav extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              _Wordmark(compact: !showLabels, onTap: onLogoTap),
-              SizedBox(height: tokens.spaceLg + tokens.spaceSm),
+              if (!calm) ...[
+                _Wordmark(compact: !showLabels, onTap: onLogoTap),
+                SizedBox(height: tokens.spaceLg + tokens.spaceSm),
+              ],
               for (final item in items)
-                _NavRow(item: item, showLabel: showLabels),
+                calm
+                    ? _CalmNavRow(item: item, showLabel: showLabels)
+                    : _NavRow(item: item, showLabel: showLabels),
               if (action case final action?) ...[
                 SizedBox(height: tokens.spaceMd),
                 _ActionButton(action: action, showLabel: showLabels),
@@ -99,6 +113,69 @@ class DesktopSideNav extends StatelessWidget {
               const Spacer(),
               for (final item in footer)
                 _NavRow(item: item, showLabel: showLabels),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _CalmNavRow extends StatelessWidget {
+  const _CalmNavRow({required this.item, required this.showLabel});
+
+  final DesktopNavItem item;
+  final bool showLabel;
+
+  @override
+  Widget build(BuildContext context) {
+    final selected = item.selected;
+    final ink = selected ? HomeLook.ink : HomeLook.muted;
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 4),
+      child: CalmTap(
+        onTap: item.onTap,
+        selected: selected,
+        label: item.label,
+        tooltip: showLabel ? null : item.label,
+        builder: (context, hovered) => AnimatedContainer(
+          duration: calmMotion(HomeLook.hover),
+          height: 48,
+          padding: EdgeInsets.symmetric(horizontal: showLabel ? 14 : 0),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(12),
+            color: selected || hovered
+                ? HomeLook.soft
+                : HomeLook.soft.withValues(alpha: 0),
+          ),
+          child: Row(
+            mainAxisAlignment:
+                showLabel ? MainAxisAlignment.start : MainAxisAlignment.center,
+            children: [
+              Icon(selected ? (item.selectedIcon ?? item.icon) : item.icon,
+                  size: 20, color: ink),
+              if (showLabel) ...[
+                const SizedBox(width: 14),
+                Expanded(
+                  child: Text(
+                    item.label,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: HomeLook.text(15,
+                        weight: selected ? FontWeight.w600 : FontWeight.w500,
+                        color: ink),
+                  ),
+                ),
+              ],
+              // Unread messages.
+              if (item.dot)
+                Container(
+                  width: 8,
+                  height: 8,
+                  margin: const EdgeInsetsDirectional.only(start: 6),
+                  decoration: BoxDecoration(
+                      color: HomeLook.accent, shape: BoxShape.circle),
+                ),
             ],
           ),
         ),
@@ -115,13 +192,6 @@ class _Wordmark extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final style = TextStyle(
-      fontFamily: AppFonts.brand,
-      fontWeight: FontWeight.w900,
-      letterSpacing: compact ? 0 : 2,
-      fontSize: compact ? 24 : 22,
-      color: AppColors.textPrimary,
-    );
     return Semantics(
       header: true,
       button: onTap != null,
@@ -136,7 +206,7 @@ class _Wordmark extends StatelessWidget {
                 compact ? Alignment.center : AlignmentDirectional.centerStart,
             child: Padding(
               padding: EdgeInsetsDirectional.only(start: compact ? 0 : 12),
-              child: Text(compact ? 'F' : 'FILMSAGE', style: style),
+              child: BrandLogo(nameless: compact),
             ),
           ),
         ),

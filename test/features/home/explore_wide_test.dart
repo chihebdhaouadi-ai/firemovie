@@ -1,0 +1,735 @@
+import 'package:film_wise_mobile/core/api_config.dart';
+import 'package:film_wise_mobile/core/theme/app_theme.dart';
+import 'package:film_wise_mobile/features/film_reviews/data/review_repository.dart';
+import 'package:film_wise_mobile/features/film_reviews/domain/film_reaction.dart';
+import 'package:film_wise_mobile/features/film_reviews/domain/topic_person.dart';
+import 'package:film_wise_mobile/features/film_reviews/domain/movie_review_summary.dart';
+import 'package:film_wise_mobile/features/film_reviews/domain/poll_option.dart';
+import 'package:film_wise_mobile/features/film_reviews/domain/take.dart';
+import 'package:film_wise_mobile/features/film_reviews/domain/take_tag.dart';
+import 'package:film_wise_mobile/features/film_reviews/presentation/reaction_labels.dart';
+import 'package:film_wise_mobile/features/film_reviews/presentation/widgets/topic_video.dart';
+import 'package:film_wise_mobile/features/find/data/find_repository.dart';
+import 'package:film_wise_mobile/features/find/data/movie.dart';
+import 'package:film_wise_mobile/features/find/data/suggestion.dart';
+import 'package:film_wise_mobile/features/home/bloc/home_bloc.dart';
+import 'package:film_wise_mobile/features/home/bloc/home_screen_event.dart';
+import 'package:film_wise_mobile/features/home/data/home_models.dart';
+import 'package:film_wise_mobile/features/home/data/home_repository.dart';
+import 'package:film_wise_mobile/features/home/views/explore_page.dart';
+import 'package:film_wise_mobile/features/home/views/widgets/calm/calm_posts.dart';
+import 'package:film_wise_mobile/features/home/views/widgets/calm/explore_side.dart';
+import 'package:film_wise_mobile/features/home/views/widgets/pro_promo_card.dart';
+import 'package:film_wise_mobile/features/movie_lists/data/movie_list.dart';
+import 'package:film_wise_mobile/features/movie_lists/data/movie_list_repository.dart';
+import 'package:film_wise_mobile/l10n/app_localizations.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:image_picker/image_picker.dart';
+
+import '../../support/fake_videos.dart';
+
+final _en = lookupAppLocalizations(const Locale('en'));
+
+FeedItem _item(
+  int id,
+  String film,
+  String body, {
+  int author = 20,
+  int comments = 0,
+  TakeTag tag = TakeTag.discussion,
+  bool spoiler = false,
+  bool mine = false,
+  List<PollOption> options = const [],
+  FilmReaction? reaction,
+  TopicPerson? person,
+  String? video,
+}) =>
+    FeedItem(
+      film: Film(imdbId: film.isEmpty ? '' : 'tt$film', title: film),
+      take: Take(
+        id: id,
+        authorId: author,
+        authorName: 'person$author',
+        isMine: mine,
+        reaction: reaction,
+        person: person,
+        videoUrl: video,
+        body: body,
+        votes: const {},
+        myVotes: const {},
+        commentCount: comments,
+        isMostHelpful: false,
+        tag: tag,
+        spoiler: spoiler,
+        pollOptions: options,
+      ),
+    );
+
+class _Reviews implements ReviewRepository {
+  _Reviews({
+    this.explore = const [],
+    this.failExplore = false,
+  });
+
+  List<FeedItem> explore;
+  bool failExplore;
+  Exception? postError;
+
+  /// What was sent, in order.
+  final sent = <String>[];
+
+  @override
+  Future<List<FeedItem>> fetchExploreFeed({int? before, TakeTag? tag}) async =>
+      failExplore
+          ? throw Exception('offline')
+          : [
+              for (final item in explore)
+                if (before == null && (tag == null || item.take.tag == tag))
+                  item,
+            ];
+
+  @override
+  Future<List<TakeComment>> fetchComments(int takeId) async => const [];
+
+  @override
+  Future<List<Take>> fetchTakes(String filmId) async => const [];
+
+  @override
+  Future<MovieReviewSummary> setReaction(
+      String filmId, FilmReaction? reaction) async {
+    sent.add('reaction $filmId ${reaction?.apiValue}');
+    return const MovieReviewSummary(
+      myReaction: null,
+      mostFelt: [],
+      everyonePercent: null,
+      trustedPercent: null,
+    );
+  }
+
+  @override
+  Future<Take> postTake(
+    String filmId, {
+    required String body,
+    TakeTag tag = TakeTag.review,
+    bool spoiler = false,
+    String title = '',
+  }) async {
+    sent.add('take $filmId $body spoiler=$spoiler');
+    if (postError case final error?) throw error;
+    return _item(900, filmId, body, tag: tag, mine: true).take;
+  }
+
+  @override
+  Future<Take> postTopic({
+    String? filmId,
+    String? personId,
+    XFile? video,
+    required String body,
+    required TakeTag tag,
+    XFile? image,
+    List<String> options = const [],
+    String? scene,
+    String? timecode,
+    bool spoiler = false,
+    String title = '',
+  }) async {
+    final words = [
+      title,
+      body,
+      scene ?? '',
+      options.join('|'),
+      if (video != null) 'video ${video.name}',
+    ].where((part) => part.isNotEmpty).join(' ');
+    sent.add('${tag.apiValue} '
+        '${personId == null ? filmId : 'person $personId'} $words');
+    if (postError case final error?) throw error;
+    final item = _item(901, filmId ?? '', title, tag: tag, mine: true);
+    explore = [item, ...explore];
+    return item.take;
+  }
+
+  @override
+  Future<Take> setPollVote(int takeId, int optionId) async {
+    sent.add('vote $takeId $optionId');
+    return explore
+        .firstWhere((item) => item.take.id == takeId)
+        .take
+        .withPollVote(optionId);
+  }
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
+class _Finder extends FindRepository {
+  final asked = <String>[];
+  bool fail = false;
+
+  static const _all = <Suggestion>[
+    FilmSuggestion(Movie(id: 'ttParasite', title: 'Parasite', year: 2019)),
+    FilmSuggestion(Movie(id: 'ttParadise', title: 'Paradise', year: 2023)),
+    PersonSuggestion(
+        TopicPerson(id: 'nm1', name: 'Bong Joon Ho', job: 'Director')),
+  ];
+
+  @override
+  Future<List<Suggestion>> suggest(
+    String query, {
+    SuggestionKind? kind,
+  }) async {
+    asked.add('$query${kind == null ? '' : ' (${kind.name}s)'}');
+    if (fail) throw Exception('offline');
+    return [
+      for (final row in _all)
+        if (row.name.toLowerCase().contains(query) &&
+            (kind == null || row is FilmSuggestion))
+          row,
+    ];
+  }
+}
+
+Future<void> _pump(
+  WidgetTester tester,
+  _Reviews reviews, {
+  double width = 1240,
+  List<MovieList> lists = const [],
+  List<Film> watchlist = const [],
+  bool composing = false,
+  bool guest = false,
+  XFile? video,
+  VoidCallback? onClose,
+  _Finder? finder,
+}) async {
+  tester.view.physicalSize = Size(width, 3200);
+  tester.view.devicePixelRatio = 1;
+  addTearDown(tester.view.reset);
+  final bloc = HomeBloc(
+    repository: FakeHomeRepository(seed: {
+      HomeList.watchlist: [...watchlist],
+    }),
+    gateway: FakePointsGateway(),
+  )..add(const HomeStarted());
+  addTearDown(bloc.close);
+  await tester.pumpWidget(MaterialApp(
+    theme: AppTheme.dark(),
+    localizationsDelegates: AppLocalizations.localizationsDelegates,
+    supportedLocales: AppLocalizations.supportedLocales,
+    home: BlocProvider.value(
+      value: bloc,
+      child: Scaffold(
+        body: ExplorePage(
+          reviews: reviews,
+          finder: finder ?? _Finder(),
+          movieLists: _Lists(lists),
+          shell: ExploreShell(
+            composing: composing,
+            guest: guest,
+            pickVideo: video == null ? null : () async => video,
+            onCloseComposer: onClose ?? () {},
+          ),
+        ),
+      ),
+    ),
+  ));
+  await _settle(tester);
+}
+
+class _Lists extends FakeMovieListRepository {
+  _Lists(this.lists);
+
+  final List<MovieList> lists;
+
+  @override
+  Future<List<MovieList>> fetchExplore({int? before}) async =>
+      before == null ? lists : const [];
+}
+
+/// A few frames: long enough for fakes and short motion.
+Future<void> _settle(WidgetTester tester) async {
+  await tester.pump();
+  await tester.pump(const Duration(milliseconds: 300));
+  await tester.pump(const Duration(milliseconds: 300));
+}
+
+Finder _key(String key) => find.byKey(ValueKey(key));
+
+Future<void> _tap(WidgetTester tester, String key) async {
+  await tester.tap(_key(key));
+  await _settle(tester);
+}
+
+Future<void> _type(WidgetTester tester, String text) async {
+  await tester.enterText(_key('subject-search'), text);
+  await tester.pump(const Duration(milliseconds: 300));
+  await _settle(tester);
+}
+
+Future<void> _pickParasite(WidgetTester tester) async {
+  await _type(tester, 'para');
+  await _tap(tester, 'subject-ttParasite');
+}
+
+/// A title, and the details every topic needs.
+Future<void> _title(WidgetTester tester, String text,
+    {String details = 'Why.'}) async {
+  await tester.enterText(_key('calm-composer-title'), text);
+  await tester.enterText(_key('calm-composer-body'), details);
+  await tester.pump();
+}
+
+void main() {
+  group('the two cards', () {
+    testWidgets('a take leads with the film and how it felt', (tester) async {
+      await _pump(
+        tester,
+        _Reviews(explore: [
+          _item(1, 'Heat', 'Mann shoots LA like nobody.',
+              tag: TakeTag.review, reaction: FilmReaction.loved),
+        ]),
+      );
+      final card = _key('calm-take-1');
+      expect(card, findsOneWidget);
+      expect(find.byType(CalmTopicCard), findsNothing);
+      final film = tester.getRect(_key('calm-take-film-1'));
+      final feeling =
+          tester.getRect(find.text(reactionLabel(_en, FilmReaction.loved)));
+      final words = tester.getRect(find.text('Mann shoots LA like nobody.'));
+      final author = tester.getRect(find.text('person20'));
+      expect(film.top, lessThan(feeling.top));
+      expect(feeling.top, lessThan(words.top));
+      expect(words.top, lessThan(author.top));
+    });
+
+    testWidgets('a topic leads with the person, its kind and the words',
+        (tester) async {
+      await _pump(
+        tester,
+        _Reviews(explore: [
+          _item(1, 'Heat', 'Best heist?', tag: TakeTag.question, comments: 4),
+        ]),
+      );
+      expect(_key('calm-topic-1'), findsOneWidget);
+      expect(find.byType(CalmTakeCard), findsNothing);
+      expect(tester.widget<Text>(_key('calm-topic-kind-1')).data,
+          topicTagLabel(_en, TakeTag.question));
+      final author = tester.getRect(find.text('person20'));
+      final kind = tester.getRect(_key('calm-topic-kind-1'));
+      final words = tester.getRect(find.text('Best heist?').first);
+      expect(author.top, lessThan(kind.top));
+      expect(kind.top, lessThan(words.top));
+      expect(
+          find.descendant(
+              of: _key('calm-topic-1'),
+              matching: find.text(_en.homeReplies(4))),
+          findsOneWidget);
+    });
+
+    testWidgets('both fit the narrowest wide window', (tester) async {
+      await _pump(
+        tester,
+        _Reviews(explore: [
+          _item(1, 'A film with quite a long name indeed', 'Hi',
+              tag: TakeTag.review, reaction: FilmReaction.loved),
+          _item(2, 'Heat', 'Best heist?', tag: TakeTag.question),
+        ]),
+        width: 840,
+      );
+      expect(_key('calm-take-1'), findsOneWidget);
+      expect(_key('calm-topic-2'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+  });
+
+  group('filters', () {
+    testWidgets('takes, topics, then the kinds of topic', (tester) async {
+      await _pump(
+        tester,
+        _Reviews(explore: [
+          _item(1, 'Heat', 'A verdict', tag: TakeTag.review),
+          _item(2, 'Heat', 'A question', tag: TakeTag.question),
+          _item(3, 'Heat', 'A chat'),
+        ]),
+      );
+      expect(_key('explore-topic-kinds'), findsNothing);
+      await _tap(tester, 'explore-filter-takes');
+      expect(_key('calm-take-1'), findsOneWidget);
+      expect(find.byType(CalmTopicCard), findsNothing);
+
+      await _tap(tester, 'explore-filter-topics');
+      expect(find.byType(CalmTakeCard), findsNothing);
+      expect(find.byType(CalmTopicCard), findsNWidgets(2));
+      await _tap(tester, 'explore-topic-questions');
+      expect(_key('calm-topic-2'), findsOneWidget);
+      expect(_key('calm-topic-3'), findsNothing);
+      // Back to every topic.
+      await _tap(tester, 'explore-topic-topics');
+      expect(find.byType(CalmTopicCard), findsNWidgets(2));
+    });
+  });
+
+  testWidgets('offers a retry when nothing could load', (tester) async {
+    final reviews =
+        _Reviews(explore: [_item(1, 'Heat', 'Hi')], failExplore: true);
+    await _pump(tester, reviews);
+    reviews.failExplore = false;
+    await tester.tap(find.text(_en.homeSectionErrorRetry));
+    await _settle(tester);
+    expect(_key('calm-topic-1'), findsOneWidget);
+  });
+
+  testWidgets('a spoiler stays covered until asked for', (tester) async {
+    await _pump(
+      tester,
+      _Reviews(explore: [_item(1, 'Se7en', 'It is in the box', spoiler: true)]),
+    );
+    expect(find.text('It is in the box'), findsNothing);
+    expect(find.text(_en.homeSpoilerNotice('Se7en')), findsOneWidget);
+    await _tap(tester, 'calm-spoiler');
+    expect(find.text('It is in the box'), findsOneWidget);
+  });
+
+  testWidgets('a poll shows results only after voting', (tester) async {
+    final reviews = _Reviews(explore: [
+      _item(1, '', 'Cinema or streaming?', tag: TakeTag.poll, options: const [
+        PollOption(id: 11, label: 'Cinema', votes: 2),
+        PollOption(id: 12, label: 'Streaming', votes: 1),
+      ]),
+    ]);
+    await _pump(tester, reviews);
+    expect(find.text('75%'), findsNothing);
+    await _tap(tester, 'calm-poll-11');
+    expect(reviews.sent, ['vote 1 11']);
+    expect(find.text('75%'), findsOneWidget);
+  });
+
+  testWidgets('one click puts a film on the watchlist, another takes it off',
+      (tester) async {
+    await _pump(tester, _Reviews(explore: [_item(1, 'Heat', 'Hi')]));
+    await _tap(tester, 'calm-watchlist-ttHeat');
+    expect(
+      find.descendant(
+        of: _key('calm-watchlist-ttHeat'),
+        matching: find.text(_en.homeOnWatchlist),
+      ),
+      findsOneWidget,
+    );
+    await _tap(tester, 'calm-watchlist-ttHeat');
+    expect(find.text(_en.homeAddWatchlist), findsOneWidget);
+  });
+
+  testWidgets('the side column: people are talking, watchlist, a Pro link',
+      (tester) async {
+    final reviews = _Reviews(explore: [
+      _item(1, 'Pulp', 'Few answers', comments: 1),
+      _item(2, 'Heat', 'Lively', comments: 9),
+      _item(3, 'Se7en', 'The ending', comments: 20, spoiler: true),
+      _item(4, 'Heat', 'A verdict', comments: 30, tag: TakeTag.review),
+      _item(5, 'Heat', 'Silent'),
+    ]);
+    await _pump(tester, reviews,
+        watchlist: const [Film(imdbId: 'ttNo', title: 'No Country')]);
+    final side = _key('explore-side');
+    Finder inSide(String text) =>
+        find.descendant(of: side, matching: find.text(text));
+    expect(inSide(_en.homePeopleTalking), findsOneWidget);
+    expect(
+        [for (final item in ExploreSide.talking(reviews.explore)) item.take.id],
+        [2, 1]);
+    expect(inSide('Lively'), findsOneWidget);
+    expect(inSide('The ending'), findsNothing);
+    expect(inSide('No Country'), findsOneWidget);
+    expect(inSide(_en.homeAboutPro), findsOneWidget);
+    expect(find.byType(ProPromoCard), findsNothing);
+    // Beside the posts, not over them.
+    expect(tester.getRect(_key('calm-topic-1')).right,
+        lessThan(tester.getRect(side).left));
+
+    await _pump(tester, reviews, width: 850);
+    expect(side, findsNothing);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('guests get a welcome above the posts', (tester) async {
+    await _pump(tester, _Reviews(explore: [_item(1, 'Heat', 'Hi')]),
+        guest: true);
+    expect(tester.getRect(_key('guest-welcome')).bottom,
+        lessThan(tester.getRect(_key('calm-topic-1')).top));
+  });
+
+  group('posting', () {
+    testWidgets('a topic needs a title, details and a subject', (tester) async {
+      final reviews = _Reviews(explore: [_item(1, 'Heat', 'Hi')]);
+      var closed = 0;
+      await _pump(tester, reviews, composing: true, onClose: () => closed++);
+      // Takes are not written here, and hot takes are gone.
+      expect(_key('calm-composer-kind-review'), findsNothing);
+      expect(_key('calm-composer-kind-hot_take'), findsNothing);
+      expect(_key('calm-composer-skin'), findsNothing);
+      await tester.enterText(_key('calm-composer-body'), 'Say why');
+      await tester.pump();
+      expect(find.text(_en.composerMissingTitle), findsOneWidget);
+      await _title(tester, 'Best final shot?', details: '');
+      expect(find.text(_en.composerMissingDetails), findsOneWidget);
+      await _title(tester, 'Best final shot?', details: 'Mine is this.');
+      expect(find.text(_en.composerMissingSubject), findsOneWidget);
+      await _tap(tester, 'calm-composer-post');
+      expect(reviews.sent, isEmpty);
+      await _pickParasite(tester);
+      await _tap(tester, 'calm-composer-post');
+      expect(reviews.sent,
+          ['discussion ttParasite Best final shot? Mine is this.']);
+      expect(closed, 1);
+      expect(_key('calm-topic-901'), findsOneWidget);
+    });
+
+    group('with a video', () {
+      late FakeVideos videos;
+      setUp(() => videos = FakeVideos.install());
+
+      XFile file(String name, [int size = 10]) =>
+          XFile.fromData(Uint8List(size), name: name, path: name, length: size);
+
+      testWidgets('the video can be the topic', (tester) async {
+        final reviews = _Reviews();
+        await _pump(tester, reviews, composing: true, video: file('clip.mp4'));
+        await _title(tester, 'Watch the light');
+        await _tap(tester, 'calm-composer-video');
+        await _settle(tester);
+        expect(_key('topic-video-play'), findsOneWidget);
+        // It replaces the need for a film or person.
+        expect(find.text(_en.composerSubjectOptional), findsOneWidget);
+        await _tap(tester, 'calm-composer-post');
+        expect(reviews.sent,
+            ['discussion null Watch the light Why. video clip.mp4']);
+      });
+
+      testWidgets('other files and large videos are refused at once',
+          (tester) async {
+        await _pump(tester, _Reviews(), composing: true, video: file('a.avi'));
+        await _tap(tester, 'calm-composer-video');
+        expect(find.text(_en.composerVideoKind), findsOneWidget);
+        await tester.pumpWidget(const SizedBox());
+        await _pump(tester, _Reviews(),
+            composing: true, video: file('a.mp4', 50 * 1000 * 1000 + 1));
+        await _tap(tester, 'calm-composer-video');
+        expect(find.text(_en.composerVideoTooLarge), findsOneWidget);
+      });
+
+      testWidgets('a video that cannot play here is not kept', (tester) async {
+        videos.broken = true;
+        await _pump(tester, _Reviews(), composing: true, video: file('a.mov'));
+        await _tap(tester, 'calm-composer-video');
+        await _settle(tester);
+        expect(find.text(_en.composerVideoUnplayable), findsOneWidget);
+        expect(_key('calm-composer-remove-video'), findsNothing);
+      });
+
+      testWidgets('taking it out asks for a subject again', (tester) async {
+        await _pump(tester, _Reviews(), composing: true, video: file('a.mp4'));
+        await _title(tester, 'Watch the light');
+        await _tap(tester, 'calm-composer-video');
+        await _settle(tester);
+        await _tap(tester, 'calm-composer-remove-video');
+        expect(find.text(_en.composerMissingSubject), findsOneWidget);
+      });
+    });
+
+    testWidgets('a topic can be about a person', (tester) async {
+      final reviews = _Reviews();
+      await _pump(tester, reviews, composing: true);
+      await _title(tester, 'His best film?');
+      await _type(tester, 'bong');
+      expect(find.text(_en.jobDirector), findsOneWidget);
+      await _tap(tester, 'subject-nm1');
+      expect(_key('calm-composer-subject'), findsOneWidget);
+      await _tap(tester, 'calm-composer-post');
+      expect(reviews.sent, ['discussion person nm1 His best film? Why.']);
+    });
+
+    testWidgets('a scene takes a film only, and its name', (tester) async {
+      final reviews = _Reviews();
+      final finder = _Finder();
+      await _pump(tester, reviews, composing: true, finder: finder);
+      await _title(tester, 'That stairwell');
+      await _type(tester, 'bong');
+      await _tap(tester, 'subject-nm1');
+      await _tap(tester, 'calm-composer-kind-scene');
+      expect(_key('calm-composer-subject'), findsNothing);
+      expect(find.text(_en.createMissingFilm), findsOneWidget);
+      await _type(tester, 'para');
+      expect(finder.asked.last, 'para (films)');
+      await _tap(tester, 'subject-ttParasite');
+      expect(find.text(_en.createMissingScene), findsOneWidget);
+      await tester.enterText(_key('calm-composer-scene'), 'The stairs');
+      await tester.pump();
+      await _tap(tester, 'calm-composer-post');
+      expect(reviews.sent, ['scene ttParasite That stairwell Why. The stairs']);
+    });
+
+    testWidgets('a poll needs two choices and no subject', (tester) async {
+      final reviews = _Reviews();
+      await _pump(tester, reviews, composing: true);
+      await _tap(tester, 'calm-composer-kind-poll');
+      await _title(tester, 'Which?');
+      await tester.enterText(_key('calm-composer-option-0'), 'A');
+      await tester.pump();
+      await _tap(tester, 'calm-composer-post');
+      expect(reviews.sent, isEmpty);
+      await tester.enterText(_key('calm-composer-option-1'), 'B');
+      await tester.pump();
+      await _tap(tester, 'calm-composer-post');
+      expect(reviews.sent, ['poll null Which? Why. A|B']);
+    });
+
+    testWidgets('a failure shows beside Post and keeps the words',
+        (tester) async {
+      final reviews = _Reviews()..postError = Exception('offline');
+      await _pump(tester, reviews, composing: true);
+      await _title(tester, 'Do not lose me');
+      await _pickParasite(tester);
+      await _tap(tester, 'calm-composer-post');
+      expect(_key('calm-composer-error'), findsOneWidget);
+      expect(find.text(_en.topicPostFailed), findsOneWidget);
+      expect(find.text('Do not lose me'), findsOneWidget);
+    });
+
+    testWidgets('Ctrl or Cmd with Enter posts from the text field',
+        (tester) async {
+      for (final modifier in [
+        LogicalKeyboardKey.controlLeft,
+        LogicalKeyboardKey.metaLeft,
+      ]) {
+        final reviews = _Reviews();
+        await _pump(tester, reviews, composing: true);
+        await _pickParasite(tester);
+        await _title(tester, 'Quick');
+        await tester.sendKeyDownEvent(modifier);
+        await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+        await tester.sendKeyUpEvent(modifier);
+        await _settle(tester);
+        expect(reviews.sent, ['discussion ttParasite Quick Why.']);
+        await tester.pumpWidget(const SizedBox());
+      }
+    });
+
+    testWidgets('a narrower window keeps the draft', (tester) async {
+      await _pump(tester, _Reviews(), composing: true);
+      await _title(tester, 'Still here');
+      tester.view.physicalSize = const Size(850, 3200);
+      await _settle(tester);
+      expect(_key('explore-side'), findsNothing);
+      expect(find.text('Still here'), findsOneWidget);
+    });
+
+    testWidgets('Escape closes, asking first once something is written',
+        (tester) async {
+      var closed = 0;
+      await _pump(tester, _Reviews(), composing: true, onClose: () => closed++);
+      await _title(tester, 'Draft');
+      await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+      await _settle(tester);
+      expect(closed, 0);
+      await _tap(tester, 'calm-composer-discard');
+      expect(closed, 1);
+    });
+  });
+
+  group('suggestions', () {
+    testWidgets('arrows move, Enter picks', (tester) async {
+      await _pump(tester, _Reviews(), composing: true);
+      await _type(tester, 'par');
+      await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
+      await tester.pump();
+      await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+      await _settle(tester);
+      expect(
+        find.descendant(
+            of: _key('calm-composer-subject'), matching: find.text('Paradise')),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('one question per pause, and none for words asked before',
+        (tester) async {
+      final finder = _Finder();
+      await _pump(tester, _Reviews(), composing: true, finder: finder);
+      await tester.enterText(_key('subject-search'), 'p');
+      await tester.enterText(_key('subject-search'), 'pa');
+      await tester.pump(const Duration(milliseconds: 100));
+      await _type(tester, 'para');
+      expect(finder.asked, ['para']);
+      // What still matches stays on screen while the answer is on its way.
+      await tester.enterText(_key('subject-search'), 'paras');
+      await tester.pump();
+      expect(_key('subject-ttParasite'), findsOneWidget);
+      expect(_key('subject-ttParadise'), findsNothing);
+      await _type(tester, 'para');
+      expect(finder.asked, ['para']);
+    });
+
+    testWidgets('says when nothing matches or the search fails',
+        (tester) async {
+      final finder = _Finder();
+      await _pump(tester, _Reviews(), composing: true, finder: finder);
+      await _type(tester, 'zzz');
+      expect(find.text(_en.composerNothingFound('zzz')), findsOneWidget);
+      finder.fail = true;
+      await _type(tester, 'yyy');
+      expect(find.text(_en.topicSearchFailed), findsOneWidget);
+      // Escape empties the field first; the composer stays.
+      await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+      await _settle(tester);
+      expect(_key('subject-none'), findsNothing);
+      expect(_key('calm-composer'), findsOneWidget);
+    });
+  });
+
+  testWidgets('a covered spoiler keeps its video back too', (tester) async {
+    FakeVideos.install();
+    await _pump(
+      tester,
+      _Reviews(explore: [
+        _item(1, 'Se7en', 'The box',
+            spoiler: true, video: 'https://x.test/a.mp4'),
+      ]),
+    );
+    expect(find.byType(TopicVideo), findsNothing);
+    await _tap(tester, 'calm-spoiler');
+    expect(find.byType(TopicVideo), findsOneWidget);
+  });
+
+  testWidgets('a photo kept on our own server gets its address',
+      (tester) async {
+    await _pump(
+      tester,
+      _Reviews(explore: [
+        _item(1, '', 'Who?',
+            person: const TopicPerson(
+                id: 'nm1',
+                name: 'Bong',
+                photoUrl: '/api/films/people/photo/a')),
+      ]),
+    );
+    final image = tester.widget<Image>(find.descendant(
+        of: _key('calm-person-nm1'), matching: find.byType(Image)));
+    expect((image.image as NetworkImage).url,
+        '${ApiConfig.baseUrl}/api/films/people/photo/a');
+  });
+
+  testWidgets('a topic about a person shows who, instead of a poster',
+      (tester) async {
+    await _pump(
+      tester,
+      _Reviews(explore: [
+        _item(1, '', 'His best decade?',
+            person: const TopicPerson(id: 'nm1', name: 'Bong Joon Ho')),
+      ]),
+    );
+    expect(_key('calm-person-nm1'), findsOneWidget);
+    expect(find.textContaining('Bong Joon Ho'), findsOneWidget);
+    expect(find.text(_en.homeAddWatchlist), findsNothing);
+  });
+}

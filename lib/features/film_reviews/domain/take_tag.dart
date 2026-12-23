@@ -3,7 +3,6 @@ enum TakeTag {
   review('review'),
   question('question'),
   discussion('discussion'),
-  hotTake('hot_take'),
   poll('poll'),
   scene('scene');
 
@@ -12,6 +11,8 @@ enum TakeTag {
   final String apiValue;
 
   static TakeTag fromApi(String? value) {
+    // Hot takes were a kind of their own once.
+    if (value == 'hot_take') return discussion;
     for (final tag in TakeTag.values) {
       if (tag.apiValue == value) return tag;
     }

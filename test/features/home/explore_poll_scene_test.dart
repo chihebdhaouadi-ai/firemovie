@@ -67,7 +67,8 @@ class _FeedRepository implements ReviewRepository {
   bool failPollVote = false;
 
   @override
-  Future<List<FeedItem>> fetchExploreFeed() async => items;
+  Future<List<FeedItem>> fetchExploreFeed({int? before, TakeTag? tag}) async =>
+      items;
 
   @override
   Future<List<TakeComment>> fetchComments(int takeId) async => const [];
@@ -140,7 +141,7 @@ void main() {
     final repository = _FeedRepository([
       _item(_take(
         id: 3,
-        tag: TakeTag.hotTake,
+        tag: TakeTag.discussion,
         body: 'He was the ghost all along',
         spoiler: true,
       )),

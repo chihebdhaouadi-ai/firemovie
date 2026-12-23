@@ -1,6 +1,7 @@
 import 'package:bootstrap_icons/bootstrap_icons.dart';
 import 'package:flutter/material.dart';
 
+import '../../../../core/widgets/app_sheet.dart';
 import '../../../../core/l10n_context.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/widgets/avatar_frame.dart';
@@ -18,7 +19,7 @@ Future<void> showConnectionsSheet(
   required ConnectionsTab initial,
   required ValueChanged<SocialUser> onOpen,
 }) {
-  return showModalBottomSheet<void>(
+  return showAppSheet<void>(
     context: context,
     isScrollControlled: true,
     showDragHandle: true,

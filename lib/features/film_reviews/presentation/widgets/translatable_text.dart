@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../../core/l10n_context.dart';
+import '../../../../core/session.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../data/translation_repository.dart';
 
@@ -126,7 +127,8 @@ class _TranslatableTextState extends State<TranslatableText> {
           )
         else
           Text(display, style: widget.style),
-        if (!_sameLanguage)
+        // The translation service is for members.
+        if (!_sameLanguage && !Session.isGuest)
           Wrap(
             crossAxisAlignment: WrapCrossAlignment.center,
             spacing: 8,

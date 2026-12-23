@@ -7,6 +7,14 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../../../features/home/views/widgets/calm/calm_controls.dart';
+import '../../../core/motion.dart';
+import '../../../core/theme/home_look.dart';
+import '../../../core/widgets/brand.dart';
+import '../../../core/layout/window_size.dart';
+import '../../../core/widgets/app_sheet.dart';
+import '../../../core/session.dart';
+import '../../../core/routing/app_address.dart';
 import '../../../core/auth/auth_gate.dart';
 import '../../../core/l10n_context.dart';
 import '../../../core/theme/app_theme.dart';
@@ -18,17 +26,13 @@ import '../../film_reviews/data/review_repository.dart';
 import '../../film_reviews/domain/film_reaction.dart';
 import '../../film_reviews/domain/movie_review_summary.dart';
 import '../../film_reviews/domain/take.dart';
-import '../../film_reviews/domain/take_skin.dart';
 import '../../film_reviews/domain/take_tag.dart';
 import '../../film_reviews/presentation/state/movie_reviews_cubit.dart';
 import '../../film_reviews/presentation/state/movie_reviews_state.dart';
-import '../../film_reviews/presentation/widgets/feeling_chip.dart';
-import '../../film_reviews/presentation/widgets/feeling_motion.dart';
 import '../../film_reviews/presentation/widgets/people_takes.dart';
 import '../../film_reviews/presentation/widgets/take_film_cover.dart';
 import '../../home/data/home_models.dart' show Film;
 import '../../film_reviews/presentation/widgets/spoiler_shield.dart';
-import '../../film_reviews/presentation/widgets/take_skin_background.dart';
 import '../../overview/views/widgets/friend_activity.dart';
 import '../../social/data/social_repository.dart';
 import '../../social/views/movie_suggestion_screen.dart';
@@ -36,9 +40,9 @@ import '../data/api_lists_repository.dart';
 import '../data/find_repository.dart';
 import '../data/lists_repository.dart';
 import '../../person/views/person_screen.dart';
-import '../../profile/views/widgets/profile_layout.dart' show ProfileTabBar;
 import '../data/movie.dart';
-import 'widgets/streaming_provider_logo.dart';
+import 'widgets/film/film_facts.dart';
+import 'widgets/film/film_feelings.dart';
 import 'widgets/trailer_player_dialog.dart';
 import '../../../core/theme/app_icons.dart';
 
@@ -48,21 +52,23 @@ Color get _pageCard => LuxeColors.surface;
 Color get _pageChip => LuxeColors.surface2;
 Color get _pageBlue => LuxeColors.accent;
 Color get _pageMuted => LuxeColors.muted;
-Color get _pageLine => LuxeColors.hair;
 
 /// Page text: white in dark mode, near-black ink in light mode.
-Color get _pageInk => themed(Colors.white, LuxeColors.text);
+Color get _pageInk => AppPalette.current.calm
+    ? LuxeColors.text
+    : themed(Colors.white, LuxeColors.text);
 
-/// Secondary page text: white70 in dark mode, warm dark grey in light mode.
-Color get _pageInkSoft => themed(Colors.white70, const Color(0xFF4A453C));
 const _cardRadius = 28.0;
 
 /// Longest take the backend accepts (`MAX_TAKE_LENGTH`).
 const _maxTakeLength = 1500;
 
-/// The film page: hero with trailer, overview (lists, suggest, feelings,
-/// audience, friends, takes), cast & crew, and where to watch.
-class FilmDetailScreen extends StatefulWidget {
+/// The film page: the poster and what the film is, what it did to people,
+/// where to watch it, friends, takes and the credits, all on one page.
+class FilmDetailScreen extends StatefulWidget implements AddressedPage {
+  @override
+  String? get address => movie.id.isEmpty ? null : AppAddress.film(movie.id);
+
   const FilmDetailScreen({
     super.key,
     required this.movie,
@@ -99,17 +105,20 @@ class _FilmDetailScreenState extends State<FilmDetailScreen> {
   late final MovieReviewsCubit _reviews;
   Movie? _detail;
   late final Future<void> _detailLoad;
-  List<String> _stills = const [];
-  int _selectedTab = 0;
   bool _overviewExpanded = false;
 
   final _takesKey = GlobalKey();
+
+  /// Whether the title has scrolled away, so the phone's top bar shows it.
+  final _title = ValueNotifier(false);
   bool _shareButtonVisible = false;
   bool _shareCheckPending = false;
 
   /// Feelings tapped but not yet saved; saves run one at a time.
   List<FilmReaction>? _draftFeelings;
   bool _savingFeelings = false;
+  Timer? _feelingsWait;
+  static const _feelingsPause = Duration(milliseconds: 700);
 
   /// The viewer's lists for this film once changed here; null means "use the
   /// film's own membership flags".
@@ -127,7 +136,7 @@ class _FilmDetailScreenState extends State<FilmDetailScreen> {
       reactions: widget.reactionsRepository,
     )..load();
     _detailLoad = _load();
-    _loadStills();
+    Session.signIns.addListener(_onSignedIn);
     switch (widget.start) {
       case FilmPageStart.top:
         break;
@@ -159,8 +168,21 @@ class _FilmDetailScreenState extends State<FilmDetailScreen> {
     }
   }
 
+  /// A guest signed in while reading: their lists and feelings load.
+  void _onSignedIn() {
+    unawaited(_load());
+    unawaited(_reviews.load());
+  }
+
   @override
   void dispose() {
+    Session.signIns.removeListener(_onSignedIn);
+    if (_feelingsWait?.isActive ?? false) {
+      // Leaving right after a tap still keeps it.
+      _feelingsWait!.cancel();
+      unawaited(_reviews.setFeelings(_draftFeelings!));
+    }
+    _title.dispose();
     _reviews.close();
     super.dispose();
   }
@@ -171,15 +193,6 @@ class _FilmDetailScreenState extends State<FilmDetailScreen> {
       if (mounted) setState(() => _detail = detail);
     } catch (error, stackTrace) {
       debugPrint('Could not load film details: $error\n$stackTrace');
-    }
-  }
-
-  Future<void> _loadStills() async {
-    try {
-      final stills = await _repository.fetchStills(widget.movie.id);
-      if (mounted) setState(() => _stills = stills);
-    } catch (error, stackTrace) {
-      debugPrint('Could not load film stills: $error\n$stackTrace');
     }
   }
 
@@ -252,30 +265,38 @@ class _FilmDetailScreenState extends State<FilmDetailScreen> {
     );
   }
 
-  /// Opens the feelings sheet. Picks show on the card behind it straight
-  /// away; they are saved once, when the sheet closes, if they changed.
-  Future<void> _openFeelingsSheet(List<FilmReaction> saved) async {
-    final start = List.of(_draftFeelings ?? saved);
-    await showModalBottomSheet<void>(
-      context: context,
-      backgroundColor: _pageCard,
-      isScrollControlled: true,
-      constraints: const BoxConstraints(maxWidth: 560),
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(_cardRadius)),
-      ),
-      builder: (_) => _FeelingsSheet(
-        initial: start,
-        onChanged: (picked) => setState(() => _draftFeelings = picked),
-      ),
-    );
-    if (!mounted) return;
-    final draft = _draftFeelings;
-    if (draft == null) return;
-    if (listEquals(draft, saved) && !_savingFeelings) {
-      setState(() => _draftFeelings = null);
-      return;
+  /// The viewer's saved feelings, once they are known.
+  List<FilmReaction>? get _savedFeelings => switch (_reviews.state.summary) {
+        AsyncReady(:final value) => value.feelings,
+        _ => null,
+      };
+
+  /// Adds or removes one of the viewer's feelings. It shows at once; taps in
+  /// a row are saved together a moment later.
+  Future<void> _toggleFeeling(FilmReaction feeling) async {
+    if (Session.isGuest) {
+      if (!await signInFirst(context, context.l10n.authReasonReact)) return;
+      // Saving replaces what is there, so start from the member's own
+      // feelings, not from a guest's none.
+      await _reviews.load();
+      if (!mounted) return;
     }
+    final saved = _savedFeelings;
+    if (saved == null) return;
+    final next = List.of(_draftFeelings ?? saved);
+    if (!next.remove(feeling)) {
+      if (next.length >= MovieReviewSummary.maxFeelings) return;
+      next.add(feeling);
+    }
+    setState(() => _draftFeelings = next);
+    _feelingsWait?.cancel();
+    _feelingsWait = Timer(_feelingsPause, _saveFeelings);
+  }
+
+  /// Saves what was tapped without waiting any longer.
+  Future<void> _flushFeelings() async {
+    if (!(_feelingsWait?.isActive ?? false)) return;
+    _feelingsWait!.cancel();
     await _saveFeelings();
   }
 
@@ -302,8 +323,17 @@ class _FilmDetailScreenState extends State<FilmDetailScreen> {
   }
 
   Future<void> _openTakeComposer() async {
+    // A take needs a feeling: one just tapped must be there first.
+    await _flushFeelings();
+    if (!mounted) return;
+    if (Session.isGuest) {
+      if (!await signInFirst(context, context.l10n.authReasonPost)) return;
+      // They may have shared a take on this film already.
+      await _reviews.load();
+      if (!mounted || !_canShare(_reviews.state)) return;
+    }
     final l10n = context.l10n;
-    final outcome = await showModalBottomSheet<ShareTakeOutcome>(
+    final outcome = await showAppSheet<ShareTakeOutcome>(
       context: context,
       backgroundColor: _pageCard,
       isScrollControlled: true,
@@ -332,16 +362,43 @@ class _FilmDetailScreenState extends State<FilmDetailScreen> {
         backgroundColor: _pageBackground,
         body: BlocBuilder<MovieReviewsCubit, MovieReviewsState>(
           builder: (context, state) {
-            final canShare = _selectedTab == 0 && _canShare(state);
+            // Wide windows have the button beside the section's title.
+            final canShare = !_isWide && _canShare(state);
             _scheduleShareCheck();
             return Stack(
               children: [
                 NotificationListener<ScrollNotification>(
-                  onNotification: (_) {
+                  onNotification: (note) {
+                    if (note.metrics.axis == Axis.vertical) {
+                      _title.value = note.metrics.pixels > 90;
+                    }
                     _scheduleShareCheck();
                     return false;
                   },
-                  child: _page(context, movie, l10n, canShare),
+                  child: CustomScrollView(
+                    slivers: [
+                      if (!_isWide) _topBar(movie, l10n),
+                      SliverToBoxAdapter(
+                        child: Center(
+                          child: ConstrainedBox(
+                            constraints: const BoxConstraints(maxWidth: 1080),
+                            child: Padding(
+                              padding: EdgeInsets.fromLTRB(20, _isWide ? 16 : 4,
+                                  20, canShare ? 110 : 56),
+                              child: LayoutBuilder(
+                                builder: (context, constraints) => _content(
+                                  movie,
+                                  l10n,
+                                  state,
+                                  constraints.maxWidth,
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
                 if (canShare)
                   PositionedDirectional(
@@ -362,172 +419,476 @@ class _FilmDetailScreenState extends State<FilmDetailScreen> {
     );
   }
 
-  Widget _page(
-    BuildContext context,
-    Movie movie,
-    AppLocalizations l10n,
-    bool canShare,
-  ) {
-    final labels = [
-      l10n.findDetailsOverview,
-      '${l10n.overviewTabCast} & ${l10n.overviewTabCrew}',
-      l10n.overviewWhereToWatch,
-    ];
-
-    return CustomScrollView(
-      slivers: [
-        _hero(context, movie, l10n),
-        // The tabs stick under the collapsed header.
-        SliverPersistentHeader(
-          pinned: true,
-          delegate: _TabsHeader(
-            labels: labels,
-            selected: _selectedTab,
-            onSelected: (index) => setState(() => _selectedTab = index),
-            maxWidth: context.tokens.maxContentWidth,
+  /// Phones: back, and the film's title once its own has scrolled away.
+  Widget _topBar(Movie movie, AppLocalizations l10n) => SliverAppBar(
+        key: const ValueKey('film-detail-header'),
+        pinned: true,
+        backgroundColor: _pageBackground,
+        surfaceTintColor: Colors.transparent,
+        scrolledUnderElevation: 0,
+        automaticallyImplyLeading: false,
+        titleSpacing: 0,
+        leading: IconButton(
+          tooltip: l10n.overviewBack,
+          icon: Icon(AppIcons.backFor(context), color: HomeLook.ink, size: 24),
+          onPressed: () => Navigator.maybePop(context),
+        ),
+        title: ValueListenableBuilder<bool>(
+          valueListenable: _title,
+          builder: (context, shown, title) => ExcludeSemantics(
+            child: AnimatedOpacity(
+              duration: calmMotion(HomeLook.hover),
+              opacity: shown ? 1 : 0,
+              child: title,
+            ),
+          ),
+          child: Text(
+            movie.title,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: HomeLook.heading,
           ),
         ),
-        SliverList.list(
-          children: [
-            if (_selectedTab == 0) _overview(context, movie, l10n),
-            if (_selectedTab == 1) _castAndCrew(context, movie, l10n),
-            if (_selectedTab == 2) _watchProviders(context, movie, l10n),
-            if (_selectedTab == 0 && widget.footer != null)
-              _constrained(
-                context,
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
-                  child: widget.footer!,
+      );
+
+  static const _sideWidth = 280.0;
+
+  Widget _content(
+    Movie movie,
+    AppLocalizations l10n,
+    MovieReviewsState state,
+    double width,
+  ) {
+    final header = _header(movie, l10n, width);
+    final feelings = _feelings(l10n, state.summary);
+    final friends = Session.isGuest
+        ? null
+        : Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              FilmHeading(l10n.overviewActivityTitle),
+              FriendActivity(
+                movieId: movie.id,
+                repository: widget.reviewRepository,
+                embedded: true,
+              ),
+            ],
+          );
+    final takes = _takesSection(l10n, state);
+    final footer = widget.footer;
+    const gap = SizedBox(height: 48);
+
+    // Wide windows: what people think in the middle, the facts beside it.
+    if (width >= 860) {
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          header,
+          gap,
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    feelings,
+                    if (friends != null) ...[gap, friends],
+                    gap,
+                    takes,
+                    if (footer != null) ...[gap, footer],
+                  ],
                 ),
               ),
-            // Room for the floating button so it never covers the last take.
-            SizedBox(height: canShare ? 110 : 40),
-          ],
-        ),
+              const SizedBox(width: 56),
+              SizedBox(
+                width: _sideWidth,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    _watch(movie),
+                    const SizedBox(height: 40),
+                    ..._credits(movie, l10n),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ],
+      );
+    }
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        header,
+        const SizedBox(height: 40),
+        feelings,
+        gap,
+        // Short here, so the takes are not far away.
+        _watch(movie, limit: 3),
+        if (friends != null) ...[gap, friends],
+        gap,
+        takes,
+        gap,
+        ..._credits(movie, l10n),
+        if (footer != null) ...[gap, footer],
       ],
     );
   }
 
-  /// Backdrop with the trailer button. It collapses into a slim bar as the
-  /// page scrolls; the back arrow stays, and the title fades in once small.
-  Widget _hero(BuildContext context, Movie movie, AppLocalizations l10n) {
-    final backdrop = _stills.isNotEmpty
-        ? _stills.first
-        : movie.backdropUrl ?? movie.posterUrl;
-    const expanded = 260.0;
+  /// The poster, what the film is, and everything to do with it.
+  Widget _header(Movie movie, AppLocalizations l10n, double width) {
+    final roomy = width >= 640;
+    final overview = movie.overview?.trim() ?? '';
+    // Opened from a link there is only an id until the details arrive.
+    final known = movie.title.isNotEmpty;
+    final facts = [
+      if (movie.year != null) '${movie.year}',
+      if (movie.runtime case final minutes?) l10n.findDetailsRuntime(minutes),
+      ...movie.genres,
+    ].join(', ');
 
-    return SliverAppBar(
-      key: const ValueKey('film-detail-header'),
-      pinned: true,
-      expandedHeight: expanded,
-      backgroundColor: _pageBackground,
-      surfaceTintColor: Colors.transparent,
-      scrolledUnderElevation: 0,
-      automaticallyImplyLeading: false,
-      leading: Padding(
-        padding: const EdgeInsetsDirectional.only(start: 8),
-        child: Center(
-          child: Material(
-            color: Colors.black.withValues(alpha: .35),
-            shape: const CircleBorder(),
-            child: IconButton(
-              tooltip: l10n.overviewBack,
-              icon: Icon(
-                AppIcons.backFor(context),
-                color: Colors.white,
-                size: 24,
+    final name = Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        if (known)
+          Semantics(
+            header: true,
+            child: Text(
+              movie.title,
+              key: const ValueKey('film-title'),
+              style: HomeLook.text(
+                roomy
+                    ? (movie.title.length > 28 ? 38 : 52)
+                    : (movie.title.length > 24 ? 24 : 30),
+                weight: FontWeight.w700,
+                color: HomeLook.ink,
+                height: 1.08,
+                tracking: -.035,
               ),
-              onPressed: () => Navigator.maybePop(context),
             ),
+          )
+        else
+          // Holds the title's place.
+          Container(
+            width: roomy ? 280 : 150,
+            height: roomy ? 52 : 32,
+            decoration: BoxDecoration(
+              color: HomeLook.soft,
+              borderRadius: BorderRadius.circular(10),
+            ),
+          ),
+        if (facts.isNotEmpty) ...[
+          SizedBox(height: roomy ? 14 : 10),
+          Text(facts,
+              style: HomeLook.text(15, color: HomeLook.muted, height: 1.4)),
+        ],
+        if (movie.director case final director?) ...[
+          const SizedBox(height: 4),
+          Text.rich(
+            TextSpan(
+              text: '${l10n.findDirectedBy} ',
+              children: [
+                TextSpan(
+                  text: director,
+                  style: TextStyle(
+                    color: HomeLook.ink,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ],
+            ),
+            style: HomeLook.text(15, color: HomeLook.muted, height: 1.4),
+          ),
+        ],
+      ],
+    );
+    final story = !known
+        ? const <Widget>[]
+        : [
+            Text(
+              overview.isEmpty ? l10n.homeComingSoon : overview,
+              maxLines: _overviewExpanded ? null : 4,
+              overflow: _overviewExpanded
+                  ? TextOverflow.visible
+                  : TextOverflow.ellipsis,
+              style: HomeLook.text(16, height: 1.55),
+            ),
+            if (overview.length > (roomy ? 260 : 170))
+              CalmTap(
+                key: const ValueKey('film-overview-more'),
+                radius: 6,
+                onTap: () =>
+                    setState(() => _overviewExpanded = !_overviewExpanded),
+                builder: (context, hovered) => Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 8),
+                  child: Text(
+                    _overviewExpanded
+                        ? l10n.overviewShowLess
+                        : l10n.overviewShowMore,
+                    style: HomeLook.text(15,
+                        weight: FontWeight.w600, color: HomeLook.accent),
+                  ),
+                ),
+              ),
+          ];
+    final actions = _actions(movie, l10n, twoByTwo: !roomy);
+
+    if (roomy) {
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          if (_isWide) _back(l10n),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              _poster(movie, known, const Size(240, 360)),
+              const SizedBox(width: 40),
+              Expanded(
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(minHeight: 360),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      name,
+                      const SizedBox(height: 18),
+                      ConstrainedBox(
+                        constraints: const BoxConstraints(maxWidth: 620),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: story,
+                        ),
+                      ),
+                      const SizedBox(height: 22),
+                      actions,
+                    ],
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ],
+      );
+    }
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        if (_isWide) _back(l10n),
+        Row(
+          children: [
+            _poster(movie, known, const Size(128, 192)),
+            const SizedBox(width: 18),
+            Expanded(child: name),
+          ],
+        ),
+        const SizedBox(height: 20),
+        actions,
+        const SizedBox(height: 20),
+        ...story,
+      ],
+    );
+  }
+
+  Widget _back(AppLocalizations l10n) => Padding(
+        padding: const EdgeInsets.only(bottom: 12),
+        child: Align(
+          alignment: AlignmentDirectional.centerStart,
+          child: CalmPill(
+            key: const ValueKey('film-back'),
+            icon: AppIcons.backFor(context),
+            label: l10n.overviewBack,
+            tooltip: l10n.overviewBack,
+            onTap: () => Navigator.maybePop(context),
+          ),
+        ),
+      );
+
+  Widget _poster(Movie movie, bool known, Size size) {
+    final radius = BorderRadius.circular(16);
+    final url = movie.posterUrl;
+    final noPoster = Container(
+      color: HomeLook.soft,
+      alignment: Alignment.center,
+      padding: const EdgeInsets.all(12),
+      child: Text(
+        known ? movie.title : '',
+        maxLines: 5,
+        overflow: TextOverflow.ellipsis,
+        textAlign: TextAlign.center,
+        style:
+            HomeLook.text(15, weight: FontWeight.w600, color: HomeLook.muted),
+      ),
+    );
+    // The title is right beside it.
+    return ExcludeSemantics(
+      child: Hero(
+        tag: widget.heroTag ?? 'detail-${movie.id}',
+        child: ClipRRect(
+          borderRadius: radius,
+          child: Container(
+            width: size.width,
+            height: size.height,
+            foregroundDecoration: BoxDecoration(
+              borderRadius: radius,
+              border: Border.all(color: HomeLook.line),
+            ),
+            child: url == null || url.isEmpty
+                ? noPoster
+                : CachedNetworkImage(
+                    imageUrl: url,
+                    fit: BoxFit.cover,
+                    placeholder: (_, __) => ColoredBox(color: HomeLook.soft),
+                    errorWidget: (_, __, ___) => noPoster,
+                  ),
           ),
         ),
       ),
-      leadingWidth: 64,
-      flexibleSpace: LayoutBuilder(
-        builder: (context, box) {
-          final top = MediaQuery.paddingOf(context).top;
-          final collapsed = kToolbarHeight + top;
-          // 0 when fully open, 1 once collapsed into the bar.
-          final t =
-              ((expanded + top - box.maxHeight) / (expanded - kToolbarHeight))
-                  .clamp(0.0, 1.0);
-          return Stack(
-            fit: StackFit.expand,
-            children: [
-              Opacity(
-                opacity: 1 - t,
-                child: Hero(
-                  tag: widget.heroTag ?? 'detail-${movie.id}',
-                  child: _coverImage(backdrop),
-                ),
-              ),
-              DecoratedBox(
-                decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    begin: Alignment.topCenter,
-                    end: Alignment.bottomCenter,
-                    colors: [
-                      // Light mode fades the top shade out as the bar
-                      // collapses, so the pinned bar is plain paper.
-                      themed(
-                        const Color(0x66000000),
-                        Color.fromRGBO(0, 0, 0, .4 * (1 - t)),
-                      ),
-                      // Transparent paper, not transparent black, so the
-                      // fade into the page has no grey band.
-                      themed(const Color(0x00000000), const Color(0x00F2EEE6)),
-                      _pageBackground
-                    ],
-                    stops: [0, .45, 1],
-                  ),
-                ),
-              ),
-              if (t < .6)
-                Center(
-                  child: Opacity(
-                    opacity: (1 - t / .6).clamp(0.0, 1.0),
-                    child: IconButton(
-                      tooltip: l10n.overviewPlayTrailer,
-                      iconSize: 60,
-                      onPressed: () => _openTrailer(movie),
-                      icon: const Icon(
-                        BootstrapIcons.play_circle,
-                        color: Colors.white70,
-                      ),
-                    ),
-                  ),
-                ),
-              if (t > .7)
-                PositionedDirectional(
-                  start: 72,
-                  end: 20,
-                  top: top,
-                  height: collapsed - top,
-                  child: IgnorePointer(
-                    child: Opacity(
-                      opacity: ((t - .7) / .3).clamp(0.0, 1.0),
-                      child: Align(
-                        alignment: AlignmentDirectional.centerStart,
-                        child: Text(
-                          movie.displayTitle,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: TextStyle(
-                            color: _pageInk,
-                            fontSize: 18,
-                            fontWeight: FontWeight.w600,
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
-            ],
-          );
-        },
-      ),
     );
   }
+
+  Widget _actions(
+    Movie movie,
+    AppLocalizations l10n, {
+    required bool twoByTwo,
+  }) {
+    final membership = _membership(movie);
+    final watched = membership.contains('watched');
+    final watchlist = membership.contains('watchlist');
+    CalmPill action(
+      String key,
+      IconData icon,
+      String text,
+      VoidCallback? onTap, {
+      bool on = false,
+    }) =>
+        CalmPill(
+          key: ValueKey('film-$key'),
+          icon: icon,
+          text: text,
+          tone: on ? CalmPillTone.accent : CalmPillTone.soft,
+          selected: on,
+          expand: twoByTwo,
+          onTap: onTap,
+        );
+    VoidCallback? toggle(FilmListId list) =>
+        _listBusy.contains(list) ? null : () => _toggleList(movie, list);
+
+    final buttons = [
+      action(
+        'watchlist',
+        watchlist ? BootstrapIcons.bookmark_fill : BootstrapIcons.bookmark,
+        l10n.homeWatchlistTitle,
+        toggle(FilmListId.watchlist),
+        on: watchlist,
+      ),
+      action(
+        'watched',
+        watched ? BootstrapIcons.eye_fill : BootstrapIcons.eye,
+        l10n.homeWatchedTitle,
+        toggle(FilmListId.watched),
+        on: watched,
+      ),
+      action('trailer', BootstrapIcons.play, l10n.overviewPlayTrailer,
+          () => _openTrailer(movie)),
+      action('suggest', BootstrapIcons.send, l10n.filmSuggest,
+          () => _openSuggest(movie)),
+    ];
+    if (!twoByTwo) return Wrap(spacing: 8, runSpacing: 8, children: buttons);
+    return Column(
+      children: [
+        for (var i = 0; i < buttons.length; i += 2) ...[
+          if (i > 0) const SizedBox(height: 8),
+          Row(
+            children: [
+              Expanded(child: buttons[i]),
+              const SizedBox(width: 8),
+              Expanded(child: buttons[i + 1]),
+            ],
+          ),
+        ],
+      ],
+    );
+  }
+
+  Widget _feelings(
+    AppLocalizations l10n,
+    AsyncView<MovieReviewSummary> summary,
+  ) =>
+      switch (summary) {
+        AsyncLoading() => const Padding(
+            padding: EdgeInsets.symmetric(vertical: 40),
+            child: Center(child: BeeLoader(size: 64)),
+          ),
+        AsyncFailed() => _RetryRow(
+            message: l10n.reviewSummaryFailed,
+            label: l10n.reviewRetry,
+            onRetry: _reviews.load,
+          ),
+        AsyncReady(:final value) => FilmFeelings(
+            summary: value,
+            mine: _draftFeelings ?? value.feelings,
+            onToggle: _toggleFeeling,
+          ),
+      };
+
+  Widget _watch(Movie movie, {int limit = 5}) => _detail == null
+      ? const SizedBox.shrink()
+      : FilmWatch(
+          providers: movie.watchProviders?.available ?? const [],
+          limit: limit,
+        );
+
+  List<Widget> _credits(Movie movie, AppLocalizations l10n) {
+    void open(FilmCredit person) => Navigator.of(context).push<void>(
+          MaterialPageRoute<void>(
+            builder: (_) => PersonScreen(
+              personId: person.personId!,
+              name: person.name,
+              subtitle: person.role,
+            ),
+          ),
+        );
+    if (movie.cast.isEmpty && movie.crew.isEmpty) {
+      return [
+        if (_detail != null)
+          Text(l10n.overviewNoCastCrew,
+              style: HomeLook.text(15, color: HomeLook.muted)),
+      ];
+    }
+    return [
+      if (movie.cast.isNotEmpty)
+        FilmCredits(
+          title: l10n.filmCast,
+          onOpen: open,
+          people: [
+            for (final member in movie.cast)
+              FilmCredit(
+                name: member.name,
+                role: member.role,
+                personId: member.personId,
+              ),
+          ],
+        ),
+      if (movie.cast.isNotEmpty && movie.crew.isNotEmpty)
+        const SizedBox(height: 40),
+      if (movie.crew.isNotEmpty)
+        FilmCredits(
+          title: l10n.filmCrew,
+          onOpen: open,
+          people: [
+            for (final member in movie.crew)
+              FilmCredit(
+                name: member.name,
+                role: member.job,
+                personId: member.personId,
+              ),
+          ],
+        ),
+    ];
+  }
+
+  bool get _isWide => WindowSizeClass.of(context).hasSideNav;
 
   /// Plays the trailer in the in-app pop-up player. Without a known YouTube
   /// video, falls back to the trailer link or a YouTube search in the browser.
@@ -562,351 +923,6 @@ class _FilmDetailScreenState extends State<FilmDetailScreen> {
     }
   }
 
-  Widget _coverImage(String? url) {
-    if (url == null || url.isEmpty) return _backdropPlaceholder();
-    return CachedNetworkImage(
-      imageUrl: url,
-      fit: BoxFit.cover,
-      placeholder: (_, __) => _backdropPlaceholder(),
-      errorWidget: (_, __, ___) => _backdropPlaceholder(),
-    );
-  }
-
-  Widget _backdropPlaceholder() {
-    return const DecoratedBox(
-      decoration: BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment.topCenter,
-          end: Alignment.bottomCenter,
-          colors: [Color(0xFF3A3F4D), Color(0xFF1A1C22)],
-        ),
-      ),
-    );
-  }
-
-  Widget _overview(BuildContext context, Movie movie, AppLocalizations l10n) {
-    final membership = _membership(movie);
-    final watched = membership.contains('watched');
-    final watchlist = membership.contains('watchlist');
-
-    return _constrained(
-      context,
-      Padding(
-        padding: const EdgeInsets.fromLTRB(20, 8, 20, 0),
-        child: BlocBuilder<MovieReviewsCubit, MovieReviewsState>(
-          builder: (context, state) => Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              _movieSummary(context, movie, l10n),
-              const SizedBox(height: 16),
-              Row(
-                children: [
-                  _ActionPill(
-                    icon:
-                        watched ? BootstrapIcons.eye_fill : BootstrapIcons.eye,
-                    label: l10n.homeWatchedTitle,
-                    active: watched,
-                    busy: _listBusy.contains(FilmListId.watched),
-                    onTap: () => _toggleList(movie, FilmListId.watched),
-                  ),
-                  const SizedBox(width: 8),
-                  _ActionPill(
-                    icon: watchlist
-                        ? BootstrapIcons.bookmark_fill
-                        : BootstrapIcons.bookmark,
-                    label: l10n.homeWatchlistTitle,
-                    active: watchlist,
-                    busy: _listBusy.contains(FilmListId.watchlist),
-                    onTap: () => _toggleList(movie, FilmListId.watchlist),
-                  ),
-                  const SizedBox(width: 8),
-                  _ActionPill(
-                    icon: BootstrapIcons.send,
-                    label: l10n.filmSuggest,
-                    onTap: () => _openSuggest(movie),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 26),
-              _feelings(context, l10n, state.summary),
-              const SizedBox(height: 26),
-              _audience(context, l10n, state.summary),
-              const SizedBox(height: 26),
-              _section(
-                context,
-                l10n.overviewActivityTitle,
-                FriendActivity(
-                  movieId: movie.id,
-                  repository: widget.reviewRepository,
-                  embedded: true,
-                ),
-              ),
-              const SizedBox(height: 26),
-              _takesSection(context, l10n, state),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-
-  Widget _movieSummary(
-    BuildContext context,
-    Movie movie,
-    AppLocalizations l10n,
-  ) {
-    final runtime = movie.runtime;
-    final overview = movie.overview?.trim();
-
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        _poster(movie),
-        const SizedBox(width: 14),
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Wrap(
-                spacing: 8,
-                runSpacing: 2,
-                crossAxisAlignment: WrapCrossAlignment.center,
-                children: [
-                  Text(
-                    movie.displayTitle,
-                    style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                          color: _pageInk,
-                          fontWeight: FontWeight.w700,
-                        ),
-                  ),
-                  if (movie.year != null) _metadata(movie.year.toString()),
-                  if (runtime != null)
-                    _metadata(l10n.findDetailsRuntime(runtime)),
-                  if (movie.voteAverage != null)
-                    _metadata(
-                      l10n.findDetailsVote(
-                        movie.voteAverage!.toStringAsFixed(1),
-                      ),
-                    ),
-                ],
-              ),
-              if (movie.genres.isNotEmpty) ...[
-                const SizedBox(height: 5),
-                Wrap(
-                  spacing: 6,
-                  runSpacing: 4,
-                  children: [
-                    for (final genre in movie.genres)
-                      Text(
-                        genre,
-                        style: TextStyle(
-                          color: _pageBlue,
-                          fontSize: 12,
-                        ),
-                      ),
-                  ],
-                ),
-              ],
-              if (movie.director != null) ...[
-                const SizedBox(height: 6),
-                Text.rich(
-                  TextSpan(
-                    children: [
-                      TextSpan(
-                        text: '${l10n.findDirectedBy} ',
-                        style: TextStyle(color: _pageInkSoft),
-                      ),
-                      TextSpan(
-                        text: movie.director,
-                        style: TextStyle(
-                          color: _pageInk,
-                          fontWeight: FontWeight.w700,
-                        ),
-                      ),
-                    ],
-                  ),
-                  style: const TextStyle(fontSize: 12),
-                ),
-              ],
-              const SizedBox(height: 7),
-              Text(
-                overview == null || overview.isEmpty
-                    ? l10n.homeComingSoon
-                    : overview,
-                maxLines: _overviewExpanded ? null : 4,
-                overflow: _overviewExpanded
-                    ? TextOverflow.visible
-                    : TextOverflow.ellipsis,
-                style: TextStyle(
-                  color: _pageInkSoft,
-                  fontSize: 12,
-                  height: 1.35,
-                ),
-              ),
-              if (overview != null && overview.length > 180)
-                TextButton(
-                  onPressed: () => setState(
-                    () => _overviewExpanded = !_overviewExpanded,
-                  ),
-                  style: TextButton.styleFrom(
-                    padding: EdgeInsets.zero,
-                    minimumSize: Size.zero,
-                    tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                  ),
-                  child: Text(
-                    _overviewExpanded
-                        ? l10n.overviewShowLess
-                        : l10n.overviewShowMore,
-                    style: TextStyle(color: _pageBlue, fontSize: 11),
-                  ),
-                ),
-            ],
-          ),
-        ),
-      ],
-    );
-  }
-
-  Widget _poster(Movie movie) {
-    final url = movie.posterUrl;
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(8),
-      child: SizedBox(
-        width: 100,
-        height: 148,
-        child: url == null || url.isEmpty
-            ? _posterPlaceholder(movie)
-            : CachedNetworkImage(
-                imageUrl: url,
-                fit: BoxFit.cover,
-                placeholder: (_, __) => _posterPlaceholder(movie),
-                errorWidget: (_, __, ___) => _posterPlaceholder(movie),
-              ),
-      ),
-    );
-  }
-
-  Widget _posterPlaceholder(Movie movie) {
-    return DecoratedBox(
-      decoration: const BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment.topCenter,
-          end: Alignment.bottomCenter,
-          colors: [Color(0xFF2B2E38), Color(0xFF542B32)],
-        ),
-      ),
-      child: Center(
-        child: Padding(
-          padding: const EdgeInsets.all(8),
-          child: Text(
-            movie.displayTitle.toUpperCase(),
-            maxLines: 4,
-            overflow: TextOverflow.ellipsis,
-            textAlign: TextAlign.center,
-            style: const TextStyle(
-              color: Colors.white,
-              fontWeight: FontWeight.w900,
-              fontSize: 13,
-              letterSpacing: 1,
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-
-  Widget _metadata(String value) {
-    return Text(
-      value,
-      style: TextStyle(color: _pageInkSoft, fontSize: 11),
-    );
-  }
-
-  Widget _feelings(
-    BuildContext context,
-    AppLocalizations l10n,
-    AsyncView<MovieReviewSummary> summary,
-  ) {
-    final saved = switch (summary) {
-      AsyncReady(:final value) => value.feelings,
-      _ => const <FilmReaction>[],
-    };
-    final feelings = _draftFeelings ?? saved;
-    final ready = summary is AsyncReady<MovieReviewSummary>;
-
-    return _section(
-      context,
-      l10n.reviewReactionTitle,
-      onTap: ready ? () => _openFeelingsSheet(saved) : null,
-      trailing: ready && feelings.isNotEmpty
-          ? _SectionLink(
-              icon: BootstrapIcons.pencil,
-              label: l10n.reviewReactionChange,
-              onTap: () => _openFeelingsSheet(saved),
-            )
-          : null,
-      switch (summary) {
-        AsyncLoading() => LinearProgressIndicator(
-            color: _pageBlue,
-            backgroundColor: _pageChip,
-          ),
-        AsyncFailed() => _RetryRow(
-            message: l10n.reviewSummaryFailed,
-            label: l10n.reviewRetry,
-            onRetry: _reviews.load,
-          ),
-        AsyncReady() when feelings.isEmpty =>
-          FeelingsEmptyInvite(label: l10n.filmFeelingsEmpty),
-        // Like the audience bar: one feeling fills the row, two or three
-        // share it equally.
-        AsyncReady() => IntrinsicHeight(
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                for (var i = 0; i < feelings.length; i++) ...[
-                  if (i > 0) const SizedBox(width: 8),
-                  Expanded(
-                    child: FeelingChip(
-                      feeling: feelings[i],
-                      selected: true,
-                      animate: true,
-                      fill: true,
-                      compact: feelings.length == 3,
-                    ),
-                  ),
-                ],
-              ],
-            ),
-          ),
-      },
-    );
-  }
-
-  Widget _audience(
-    BuildContext context,
-    AppLocalizations l10n,
-    AsyncView<MovieReviewSummary> summary,
-  ) {
-    if (summary is! AsyncReady<MovieReviewSummary>) {
-      return const SizedBox.shrink();
-    }
-    final value = summary.value;
-    final hasCounts = value.allCounts.any((item) => item.count > 0);
-
-    return _section(
-      context,
-      l10n.filmAudienceTitle,
-      trailingText:
-          value.total == 0 ? null : l10n.filmAudiencePeople(value.total),
-      value.total == 0 || !hasCounts
-          ? Text(
-              l10n.filmAudienceEmpty,
-              style: TextStyle(color: _pageMuted, fontSize: 14),
-            )
-          : AudienceBar(counts: value.allCounts),
-    );
-  }
-
   /// One review per person: once the viewer has shared theirs, sharing goes.
   static bool _canShare(MovieReviewsState state) {
     final takes = state.takes;
@@ -931,7 +947,7 @@ class _FilmDetailScreenState extends State<FilmDetailScreen> {
   void _updateShareButton() {
     final box = _takesKey.currentContext?.findRenderObject() as RenderBox?;
     var visible = false;
-    if (_selectedTab == 0 && box != null && box.attached && box.hasSize) {
+    if (box != null && box.attached && box.hasSize) {
       final top = box.localToGlobal(Offset.zero).dy;
       final bottom = top + box.size.height;
       final screen = MediaQuery.sizeOf(context).height;
@@ -943,531 +959,59 @@ class _FilmDetailScreenState extends State<FilmDetailScreen> {
     }
   }
 
-  Widget _takesSection(
-    BuildContext context,
-    AppLocalizations l10n,
-    MovieReviewsState state,
-  ) {
-    final takes = state.takes;
-    final canShare = _canShare(state);
-
+  Widget _takesSection(AppLocalizations l10n, MovieReviewsState state) {
+    final movie = _detail ?? widget.movie;
     return Column(
       key: _takesKey,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        _section(
-          context,
+        FilmHeading(
           l10n.reviewTakesTitle,
-          hint: l10n.reviewTakesHint,
-          trailing: canShare
-              ? _SectionLink(
-                  icon: BootstrapIcons.pencil,
-                  label: l10n.filmAddTake,
+          trailing: _isWide && _canShare(state)
+              ? CalmPill(
+                  key: const ValueKey('film-add-take'),
+                  text: l10n.filmShareYourTake,
+                  tone: CalmPillTone.accent,
                   onTap: _openTakeComposer,
                 )
               : null,
-          switch (takes) {
-            AsyncLoading() => LinearProgressIndicator(
-                color: _pageBlue,
-                backgroundColor: _pageChip,
-              ),
-            AsyncFailed() => _RetryRow(
-                message: l10n.reviewTakesFailed,
-                label: l10n.reviewRetry,
-                onRetry: _reviews.load,
-              ),
-            AsyncReady(:final value) when value.isEmpty => Text(
-                l10n.reviewTakesEmpty,
-                style: TextStyle(color: _pageMuted, fontSize: 14),
-              ),
-            AsyncReady(:final value) => PeopleTakes(
-                takes: value,
-                movieId: widget.movie.id,
-                repository: widget.reviewRepository,
-                cover: TakeCoverInfo(
-                  film: Film(
-                    imdbId: widget.movie.id,
-                    title: widget.movie.title,
-                    posterUrl: widget.movie.posterUrl,
-                  ),
-                  backdropUrl: widget.movie.backdropUrl,
-                  year: widget.movie.year,
-                ),
-              ),
-          },
         ),
+        switch (state.takes) {
+          AsyncLoading() => const Padding(
+              padding: EdgeInsets.symmetric(vertical: 24),
+              child: Center(child: BeeLoader(size: 64)),
+            ),
+          AsyncFailed() => _RetryRow(
+              message: l10n.reviewTakesFailed,
+              label: l10n.reviewRetry,
+              onRetry: _reviews.load,
+            ),
+          AsyncReady(:final value) when value.isEmpty => Text(
+              l10n.reviewTakesEmpty,
+              style: HomeLook.text(16, color: HomeLook.muted),
+            ),
+          AsyncReady(:final value) => PeopleTakes(
+              takes: value,
+              movieId: widget.movie.id,
+              repository: widget.reviewRepository,
+              cover: TakeCoverInfo(
+                film: Film(
+                  imdbId: widget.movie.id,
+                  title: movie.title,
+                  posterUrl: movie.posterUrl,
+                ),
+                backdropUrl: movie.backdropUrl,
+                year: movie.year,
+              ),
+            ),
+        },
       ],
-    );
-  }
-
-  /// One section pattern: title (and optional link or note) outside a dark
-  /// rounded card that fills the width.
-  Widget _section(
-    BuildContext context,
-    String title,
-    Widget child, {
-    String? hint,
-    Widget? trailing,
-    String? trailingText,
-    VoidCallback? onTap,
-  }) {
-    final radius = BorderRadius.circular(_cardRadius);
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        _sectionHeading(
-          context,
-          title,
-          trailing: trailing ??
-              (trailingText == null
-                  ? null
-                  : Text(
-                      trailingText,
-                      style: TextStyle(color: _pageMuted, fontSize: 14),
-                    )),
-        ),
-        if (hint != null)
-          Padding(
-            padding: const EdgeInsetsDirectional.fromSTEB(6, 0, 6, 12),
-            child: Text(
-              hint,
-              style: TextStyle(color: _pageMuted, fontSize: 14),
-            ),
-          ),
-        Material(
-          color: _pageCard,
-          shape: RoundedRectangleBorder(
-            borderRadius: radius,
-            side: BorderSide(color: _pageLine),
-          ),
-          clipBehavior: Clip.antiAlias,
-          child: InkWell(
-            onTap: onTap,
-            child: Container(
-              width: double.infinity,
-              padding: const EdgeInsets.all(16),
-              child: child,
-            ),
-          ),
-        ),
-      ],
-    );
-  }
-
-  Widget _sectionHeading(
-    BuildContext context,
-    String title, {
-    Widget? trailing,
-  }) {
-    return Padding(
-      padding: const EdgeInsetsDirectional.fromSTEB(6, 0, 6, 12),
-      child: Row(
-        children: [
-          Expanded(
-            child: Text(
-              title,
-              style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                    color: LuxeColors.text,
-                    fontSize: 20,
-                    fontWeight: FontWeight.w700,
-                  ),
-            ),
-          ),
-          if (trailing != null) ...[const SizedBox(width: 12), trailing],
-        ],
-      ),
-    );
-  }
-
-  Widget _castAndCrew(
-    BuildContext context,
-    Movie movie,
-    AppLocalizations l10n,
-  ) {
-    Widget person(String name, String detail, String? personId) {
-      final row = Padding(
-        padding: const EdgeInsets.symmetric(vertical: 8),
-        child: Row(
-          children: [
-            CircleAvatar(
-              radius: 18,
-              backgroundColor: _pageChip,
-              child: Text(
-                name.characters.first.toUpperCase(),
-                style: TextStyle(
-                  color: _pageBlue,
-                  fontWeight: FontWeight.w700,
-                ),
-              ),
-            ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    name,
-                    style: TextStyle(
-                      color: _pageInk,
-                      fontSize: 15,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-                  if (detail.isNotEmpty)
-                    Text(
-                      detail,
-                      style: TextStyle(color: _pageMuted, fontSize: 13),
-                    ),
-                ],
-              ),
-            ),
-            if (personId != null)
-              Icon(
-                BootstrapIcons.chevron_right,
-                color: _pageMuted,
-                size: 20,
-              ),
-          ],
-        ),
-      );
-      if (personId == null) return row;
-      return InkWell(
-        borderRadius: BorderRadius.circular(12),
-        onTap: () => Navigator.of(context).push<void>(
-          MaterialPageRoute<void>(
-            builder: (_) => PersonScreen(
-              personId: personId,
-              name: name,
-              subtitle: detail,
-            ),
-          ),
-        ),
-        child: row,
-      );
-    }
-
-    final empty = movie.cast.isEmpty && movie.crew.isEmpty;
-    return _constrained(
-      context,
-      Padding(
-        padding: const EdgeInsets.fromLTRB(20, 22, 20, 0),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            if (empty)
-              _section(
-                context,
-                '${l10n.overviewTabCast} & ${l10n.overviewTabCrew}',
-                Text(
-                  _detail == null
-                      ? l10n.overviewLoading
-                      : l10n.overviewNoCastCrew,
-                  style: TextStyle(color: _pageMuted, fontSize: 13),
-                ),
-              ),
-            if (movie.cast.isNotEmpty) ...[
-              _section(
-                context,
-                l10n.overviewTabCast,
-                Column(
-                  children: [
-                    for (final member in movie.cast)
-                      person(member.name, member.role, member.personId),
-                  ],
-                ),
-              ),
-              const SizedBox(height: 18),
-            ],
-            if (movie.crew.isNotEmpty)
-              _section(
-                context,
-                l10n.overviewTabCrew,
-                Column(
-                  children: [
-                    for (final member in movie.crew)
-                      person(member.name, member.job, member.personId),
-                  ],
-                ),
-              ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  String _offerLabel(AppLocalizations l10n, ProviderOffer? offer) =>
-      switch (offer) {
-        ProviderOffer.subscription => l10n.overviewOfferStream,
-        ProviderOffer.free => l10n.overviewOfferFree,
-        ProviderOffer.tvProvider => l10n.overviewOfferTvProvider,
-        ProviderOffer.rent => l10n.overviewOfferRent,
-        ProviderOffer.buy => l10n.overviewOfferBuy,
-        null => l10n.overviewWhereToWatch,
-      };
-
-  Widget _watchProviders(
-    BuildContext context,
-    Movie movie,
-    AppLocalizations l10n,
-  ) {
-    final providers = movie.watchProviders;
-    final available = providers?.available ?? const <StreamingProvider>[];
-    final groups = <ProviderOffer?, List<StreamingProvider>>{};
-    for (final provider in available) {
-      groups.putIfAbsent(provider.offer, () => []).add(provider);
-    }
-
-    return _constrained(
-      context,
-      Padding(
-        padding: const EdgeInsets.fromLTRB(20, 22, 20, 0),
-        child: _section(
-          context,
-          l10n.overviewWhereToWatch,
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              if (available.isEmpty)
-                Text(
-                  l10n.overviewNoStreaming,
-                  style: TextStyle(color: _pageMuted, fontSize: 13),
-                )
-              else
-                for (final entry in groups.entries) ...[
-                  if (entry.key != groups.keys.first)
-                    const SizedBox(height: 16),
-                  Text(
-                    _offerLabel(l10n, entry.key),
-                    style: TextStyle(
-                      color: _pageMuted,
-                      fontSize: 13,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-                  const SizedBox(height: 8),
-                  LayoutBuilder(
-                    builder: (context, constraints) {
-                      final width = (constraints.maxWidth - 8) / 2;
-                      return Wrap(
-                        spacing: 8,
-                        runSpacing: 8,
-                        children: [
-                          for (final provider in entry.value)
-                            SizedBox(
-                              width: width,
-                              child: StreamingProviderLogo(provider: provider),
-                            ),
-                        ],
-                      );
-                    },
-                  ),
-                ],
-              if (providers?.link case final link?) ...[
-                const SizedBox(height: 12),
-                SelectableText(
-                  link,
-                  style: TextStyle(color: _pageBlue, fontSize: 12),
-                ),
-              ],
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-
-  Widget _constrained(BuildContext context, Widget child) {
-    return Center(
-      child: ConstrainedBox(
-        constraints: BoxConstraints(maxWidth: context.tokens.maxContentWidth),
-        child: child,
-      ),
     );
   }
 }
 
 extension on Set<String> {
   void toggle(String value, bool add) => add ? this.add(value) : remove(value);
-}
-
-class _ActionPill extends StatelessWidget {
-  const _ActionPill({
-    required this.icon,
-    required this.label,
-    required this.onTap,
-    this.active = false,
-    this.busy = false,
-  });
-
-  final IconData icon;
-  final String label;
-  final bool active;
-  final bool busy;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    // On: white on the accent pill (black in light mode). Off: page ink.
-    final color = active ? LuxeColors.onAccent : _pageInk;
-    // Three equal buttons on one row, so they never wrap on a phone.
-    return Expanded(
-      child: Semantics(
-        button: true,
-        selected: active,
-        label: label,
-        // The tap area is excluded below; keep its action for screen readers.
-        onTap: busy ? null : onTap,
-        excludeSemantics: true,
-        child: InkWell(
-          borderRadius: BorderRadius.circular(21),
-          onTap: busy ? null : onTap,
-          child: AnimatedContainer(
-            duration: const Duration(milliseconds: 180),
-            height: 44,
-            padding: const EdgeInsets.symmetric(horizontal: 8),
-            // Same look as the Home tabs: blue gradient pill when on, matte
-            // surface with a hairline when off.
-            decoration: BoxDecoration(
-              color: active ? null : LuxeColors.surface2,
-              gradient: active ? LuxeColors.accentGradient : null,
-              border: active ? null : Border.all(color: LuxeColors.hair),
-              borderRadius: BorderRadius.circular(12),
-              boxShadow: active
-                  ? [
-                      BoxShadow(
-                        color: LuxeColors.accent.withValues(alpha: .35),
-                        blurRadius: 16,
-                        offset: const Offset(0, 4),
-                      ),
-                    ]
-                  : null,
-            ),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                if (busy)
-                  SizedBox.square(
-                    dimension: 16,
-                    child: CircularProgressIndicator(
-                      strokeWidth: 2,
-                      color: color,
-                    ),
-                  )
-                else
-                  Icon(icon, size: 18, color: color),
-                const SizedBox(width: 6),
-                Flexible(
-                  child: Text(
-                    label,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(color: color, fontSize: 13),
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-/// Blue text link on the right of a section title ("Clear", "Add take").
-class _SectionLink extends StatelessWidget {
-  const _SectionLink({required this.label, required this.onTap, this.icon});
-
-  final String label;
-  final IconData? icon;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final icon = this.icon;
-    return TextButton(
-      onPressed: onTap,
-      style: TextButton.styleFrom(
-        foregroundColor: _pageBlue,
-        minimumSize: const Size(44, 44),
-        padding: const EdgeInsets.symmetric(horizontal: 4),
-        textStyle: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          if (icon != null) ...[
-            Icon(icon, size: 16),
-            const SizedBox(width: 4),
-          ],
-          Text(label),
-        ],
-      ),
-    );
-  }
-}
-
-/// Overview / Cast & crew / Where to watch, pinned under the collapsed
-/// header. Same icon-led strip as the profile's Takes / Saved / Rewards;
-/// it gains a backdrop line once it sticks.
-class _TabsHeader extends SliverPersistentHeaderDelegate {
-  _TabsHeader({
-    required this.labels,
-    required this.selected,
-    required this.onSelected,
-    required this.maxWidth,
-  });
-
-  final List<String> labels;
-  final int selected;
-  final ValueChanged<int> onSelected;
-  final double maxWidth;
-
-  // ProfileTabBar is 54 tall plus its 1px top rule.
-  static const _extent = 55.0;
-
-  @override
-  double get maxExtent => _extent;
-
-  @override
-  double get minExtent => _extent;
-
-  @override
-  Widget build(BuildContext context, double shrinkOffset, bool overlaps) {
-    final stuck = overlaps || shrinkOffset > 0;
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        color: _pageBackground,
-        border: Border(
-          bottom: BorderSide(
-            color: stuck ? _pageLine : Colors.transparent,
-          ),
-        ),
-      ),
-      child: Center(
-        child: ConstrainedBox(
-          constraints: BoxConstraints(maxWidth: maxWidth),
-          child: ProfileTabBar(
-            key: const ValueKey('film-detail-tabs'),
-            labels: labels,
-            icons: const [
-              BootstrapIcons.info_circle,
-              BootstrapIcons.people,
-              BootstrapIcons.tv,
-            ],
-            selected: selected,
-            onChanged: onSelected,
-            alwaysShowLabels: true,
-          ),
-        ),
-      ),
-    );
-  }
-
-  @override
-  bool shouldRebuild(_TabsHeader old) =>
-      old.selected != selected ||
-      old.maxWidth != maxWidth ||
-      old.labels.join() != labels.join();
 }
 
 /// "Share your take", floating over the bottom of the page while "What
@@ -1521,96 +1065,12 @@ class _FloatingShareButton extends StatelessWidget {
                   ),
                   child: Padding(
                     padding: const EdgeInsets.fromLTRB(20, 24, 20, 0),
-                    child: _GradientButton(label: label, onTap: onTap),
-                  ),
-                ),
-              ),
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-/// Full-width gradient call to action ("Share your take", "Done").
-class _GradientButton extends StatelessWidget {
-  const _GradientButton({required this.label, required this.onTap});
-
-  final String label;
-  final VoidCallback onTap;
-
-  static const _radius = BorderRadius.all(Radius.circular(20));
-
-  /// Dark mode: near-pure white, lit from the top.
-  static const _white = LinearGradient(
-    begin: Alignment.topCenter,
-    end: Alignment.bottomCenter,
-    colors: [Color(0xFFFFFFFF), Color(0xFFF3F4F7)],
-  );
-
-  @override
-  Widget build(BuildContext context) {
-    final dark = Theme.of(context).brightness == Brightness.dark;
-    final gradient = dark ? _white : LuxeColors.accentGradient;
-    // The accent is light in dark mode and dark in light mode, so the label
-    // takes whichever ink contrasts with the gradient.
-    final shade = gradient.colors
-            .map((c) => c.computeLuminance())
-            .reduce((a, b) => a + b) /
-        gradient.colors.length;
-    final ink = shade > .4 ? const Color(0xFF14110D) : Colors.white;
-    final glow = dark
-        // A soft white halo, close and faint, so the button seems lit.
-        ? [
-            BoxShadow(
-              color: Colors.white.withValues(alpha: .22),
-              blurRadius: 22,
-            ),
-            BoxShadow(
-              color: Colors.white.withValues(alpha: .10),
-              blurRadius: 48,
-              spreadRadius: 2,
-            ),
-          ]
-        : [
-            BoxShadow(
-              color: LuxeColors.accent.withValues(alpha: .35),
-              blurRadius: 24,
-              offset: const Offset(0, 8),
-            ),
-          ];
-
-    return Semantics(
-      button: true,
-      label: label,
-      excludeSemantics: true,
-      child: DecoratedBox(
-        decoration: BoxDecoration(
-          gradient: gradient,
-          borderRadius: _radius,
-          boxShadow: glow,
-        ),
-        child: Material(
-          type: MaterialType.transparency,
-          child: InkWell(
-            borderRadius: _radius,
-            onTap: onTap,
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(minHeight: 54),
-              child: Center(
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 16,
-                    vertical: 12,
-                  ),
-                  child: Text(
-                    label,
-                    textAlign: TextAlign.center,
-                    style: TextStyle(
-                      color: ink,
-                      fontSize: 16,
-                      fontWeight: FontWeight.w600,
+                    child: CalmPill(
+                      text: label,
+                      tone: CalmPillTone.accent,
+                      height: 52,
+                      expand: true,
+                      onTap: onTap,
                     ),
                   ),
                 ),
@@ -1623,96 +1083,7 @@ class _GradientButton extends StatelessWidget {
   }
 }
 
-/// Bottom sheet to pick up to three feelings as big tiles. Every change is
-/// reported through [onChanged]; the page saves when the sheet closes.
-class _FeelingsSheet extends StatefulWidget {
-  const _FeelingsSheet({required this.initial, required this.onChanged});
-
-  final List<FilmReaction> initial;
-  final ValueChanged<List<FilmReaction>> onChanged;
-
-  @override
-  State<_FeelingsSheet> createState() => _FeelingsSheetState();
-}
-
-class _FeelingsSheetState extends State<_FeelingsSheet> {
-  late List<FilmReaction> _picked = List.of(widget.initial);
-
-  void _toggle(FilmReaction feeling) {
-    final next = List.of(_picked);
-    if (!next.remove(feeling)) {
-      if (next.length >= MovieReviewSummary.maxFeelings) return;
-      next.add(feeling);
-    }
-    setState(() => _picked = next);
-    widget.onChanged(List.unmodifiable(next));
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = context.l10n;
-
-    return SafeArea(
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(18, 10, 18, 18),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Center(
-              child: Container(
-                width: 40,
-                height: 5,
-                margin: const EdgeInsets.only(bottom: 16),
-                decoration: BoxDecoration(
-                  color:
-                      themed(const Color(0xFF262A34), const Color(0xFFCFC8BA)),
-                  borderRadius: BorderRadius.all(Radius.circular(3)),
-                ),
-              ),
-            ),
-            Text(
-              l10n.reviewReactionTitle,
-              style: TextStyle(
-                color: _pageInk,
-                fontSize: 22,
-                fontWeight: FontWeight.w600,
-              ),
-            ),
-            const SizedBox(height: 4),
-            Text(
-              _picked.isEmpty
-                  ? l10n.filmFeelingsHint
-                  : l10n.filmFeelingsCount('${_picked.length}'),
-              style: TextStyle(
-                color: _picked.length == MovieReviewSummary.maxFeelings
-                    ? _pageBlue
-                    : _pageMuted,
-                fontSize: 15,
-              ),
-            ),
-            const SizedBox(height: 18),
-            // Scrolls on short screens so Done always stays visible.
-            Flexible(
-              child: SingleChildScrollView(
-                clipBehavior: Clip.none,
-                child: FeelingTileGrid(picked: _picked, onToggle: _toggle),
-              ),
-            ),
-            const SizedBox(height: 16),
-            _GradientButton(
-              label: l10n.filmFeelingsDone,
-              onTap: () => Navigator.of(context).pop(),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-/// Bottom sheet to share a take: pick a card skin (with a live preview of
-/// the card), then write the take (up to [_maxTakeLength] characters). Pops
+/// Bottom sheet to share a take (up to [_maxTakeLength] characters). Pops
 /// how sharing ended, or null when dismissed. When the viewer still has to
 /// pick a feeling, the sheet stays open with the draft and says so.
 class _TakeComposerSheet extends StatefulWidget {
@@ -1720,7 +1091,6 @@ class _TakeComposerSheet extends StatefulWidget {
 
   final Future<ShareTakeOutcome> Function(
     String body, {
-    TakeSkin skin,
     bool spoiler,
   }) onShare;
 
@@ -1730,7 +1100,6 @@ class _TakeComposerSheet extends StatefulWidget {
 
 class _TakeComposerSheetState extends State<_TakeComposerSheet> {
   final _controller = TextEditingController();
-  TakeSkin _skin = TakeSkin.normal;
 
   /// The author's answer to "Does it have spoilers?"; null until picked.
   bool? _spoiler;
@@ -1756,7 +1125,7 @@ class _TakeComposerSheetState extends State<_TakeComposerSheet> {
       _sending = true;
       _needsFeeling = false;
     });
-    final outcome = await widget.onShare(body, skin: _skin, spoiler: spoiler);
+    final outcome = await widget.onShare(body, spoiler: spoiler);
     if (!mounted) return;
     if (outcome == ShareTakeOutcome.needsFeeling) {
       // Keep the draft: the feeling is picked on the page, then share again.
@@ -1773,12 +1142,6 @@ class _TakeComposerSheetState extends State<_TakeComposerSheet> {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final insets = MediaQuery.viewInsetsOf(context).bottom;
-    final label = TextStyle(
-      color: _pageMuted,
-      fontSize: 13,
-      fontWeight: FontWeight.w600,
-      letterSpacing: .3,
-    );
 
     return Padding(
       padding: EdgeInsets.only(bottom: insets),
@@ -1795,26 +1158,6 @@ class _TakeComposerSheetState extends State<_TakeComposerSheet> {
                   color: _pageInk,
                   fontSize: 20,
                   fontWeight: FontWeight.w600,
-                ),
-              ),
-              const SizedBox(height: 16),
-              Text(l10n.takeSkinTitle, style: label),
-              const SizedBox(height: 8),
-              TakeSkinPicker(
-                selected: _skin,
-                enabled: !_sending,
-                onChanged: (skin) => setState(() => _skin = skin),
-              ),
-              const SizedBox(height: 16),
-              Text(l10n.takeSkinPreview, style: label),
-              const SizedBox(height: 8),
-              ValueListenableBuilder<TextEditingValue>(
-                valueListenable: _controller,
-                builder: (context, value, _) => SpoilerShield(
-                  // Re-blurs whenever the answer changes to "spoilers".
-                  key: ValueKey(_spoiler),
-                  hidden: _spoiler == true,
-                  child: TakeSkinPreview(skin: _skin, text: value.text),
                 ),
               ),
               const SizedBox(height: 16),
@@ -1855,8 +1198,6 @@ class _TakeComposerSheetState extends State<_TakeComposerSheet> {
                 ),
               ],
               const SizedBox(height: 16),
-              Text(l10n.takeSkinWriteTitle, style: label),
-              const SizedBox(height: 8),
               TextField(
                 controller: _controller,
                 enabled: !_sending,

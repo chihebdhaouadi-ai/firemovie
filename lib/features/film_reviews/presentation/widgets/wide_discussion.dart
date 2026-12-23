@@ -1,0 +1,1011 @@
+import 'package:bootstrap_icons/bootstrap_icons.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+
+import '../../../../core/l10n_context.dart';
+import '../../../../core/motion.dart';
+import '../../../../core/theme/home_look.dart';
+import '../../../../l10n/app_localizations.dart';
+import '../../../home/data/home_models.dart';
+import '../../../home/views/home_navigation.dart' show openProfile;
+import '../../../home/views/widgets/calm/calm_controls.dart';
+import '../../../home/views/widgets/calm/calm_posts.dart';
+import '../../../home/views/widgets/calm/subject_search.dart';
+import '../../../home/views/widgets/take_summary_card.dart'
+    show TakeAvatar, relativeTakeTime;
+import '../../../profile/views/profile_screen.dart';
+import '../../data/review_repository.dart';
+import '../../data/take_actions_repository.dart';
+import '../../domain/film_reaction.dart';
+import '../../domain/review_stance.dart';
+import '../../domain/take.dart';
+import '../../domain/take_tag.dart';
+import '../../domain/topic_vote.dart';
+import '../../../social/data/social_repository.dart';
+import '../reaction_labels.dart';
+import 'take_actions.dart';
+import 'take_heart.dart';
+import 'take_photo.dart';
+import 'take_text_block.dart';
+import 'topic_video.dart';
+import 'translatable_text.dart';
+
+/// One reply as the page lists it: how deep it answers, and how many
+/// answers it has under it.
+class ReplyRow {
+  const ReplyRow(this.comment, this.depth, this.answers);
+
+  final TakeComment comment;
+  final int depth;
+  final int answers;
+}
+
+/// The replies in reading order. Conversations are ordered by [byTop] (best
+/// liked first) or newest first; inside one, answers stay in the order they
+/// were given so it reads as it happened. Answers under a [folded] reply are
+/// left out.
+List<ReplyRow> replyRows(
+  List<TakeComment> comments, {
+  required bool byTop,
+  Set<int> folded = const {},
+}) {
+  final ids = {for (final comment in comments) comment.id};
+  final roots = <TakeComment>[];
+  final answers = <int, List<TakeComment>>{};
+  for (final comment in comments) {
+    final parent = comment.parentId;
+    if (parent != null && parent != comment.id && ids.contains(parent)) {
+      (answers[parent] ??= []).add(comment);
+    } else {
+      roots.add(comment);
+    }
+  }
+  int byAge(TakeComment a, TakeComment b) {
+    final (first, second) = (a.createdAt, b.createdAt);
+    if (first == null || second == null) return a.id.compareTo(b.id);
+    final order = first.compareTo(second);
+    return order != 0 ? order : a.id.compareTo(b.id);
+  }
+
+  roots.sort((a, b) {
+    if (byTop) {
+      final order = (b.likes - b.dislikes).compareTo(a.likes - a.dislikes);
+      if (order != 0) return order;
+    }
+    return byAge(b, a);
+  });
+  for (final group in answers.values) {
+    group.sort(byAge);
+  }
+  int below(int id) => (answers[id] ?? const [])
+      .fold(0, (sum, answer) => sum + 1 + below(answer.id));
+
+  final rows = <ReplyRow>[];
+  void add(TakeComment comment, int depth) {
+    rows.add(ReplyRow(comment, depth, below(comment.id)));
+    if (folded.contains(comment.id)) return;
+    for (final answer in answers[comment.id] ?? const <TakeComment>[]) {
+      add(answer, depth + 1);
+    }
+  }
+
+  for (final root in roots) {
+    add(root, 0);
+  }
+  return rows;
+}
+
+/// A take's page on wide windows: the post in large type beside its whole
+/// poster, then the conversation, with the reply box always at hand below.
+///
+/// J and K step through the replies, R answers the current one (or the post),
+/// and Escape leaves the reply box.
+class WideDiscussion extends StatefulWidget {
+  const WideDiscussion({
+    super.key,
+    required this.item,
+    required this.reviews,
+    required this.comments,
+    required this.loading,
+    required this.composer,
+    required this.composerFocus,
+    required this.onReply,
+    required this.onVote,
+    required this.onRetry,
+    required this.onTakeChanged,
+    required this.onDeleted,
+    this.replyingTo,
+    this.onCancelReply,
+    this.focusCommentId,
+    this.actions,
+    this.social,
+  });
+
+  final FeedItem item;
+  final ReviewRepository reviews;
+
+  /// Null when they could not be loaded.
+  final List<TakeComment>? comments;
+  final bool loading;
+
+  /// The reply box, and the focus node of its field.
+  final Widget composer;
+  final FocusNode composerFocus;
+
+  /// Answers a reply; null answers the post itself.
+  final ValueChanged<TakeComment?> onReply;
+  final void Function(TakeComment comment, TopicVote kind) onVote;
+  final VoidCallback onRetry;
+  final ValueChanged<Take> onTakeChanged;
+  final VoidCallback onDeleted;
+  final TakeComment? replyingTo;
+  final VoidCallback? onCancelReply;
+
+  /// A reply to open at (from a mention).
+  final int? focusCommentId;
+  final TakeActionsRepository? actions;
+  final SocialRepository? social;
+
+  @override
+  State<WideDiscussion> createState() => _WideDiscussionState();
+}
+
+class _WideDiscussionState extends State<WideDiscussion> {
+  static const _width = 780.0;
+
+  final _scroll = ScrollController();
+  final Map<int, GlobalKey> _keys = {};
+  final Set<int> _folded = {};
+  bool _byTop = true;
+  bool _spoilerShown = false;
+
+  /// The reply J and K are on.
+  int? _current;
+
+  Take get _take => widget.item.take;
+
+  @override
+  void initState() {
+    super.initState();
+    HardwareKeyboard.instance.addHandler(_onKey);
+    _openAtFocus();
+  }
+
+  @override
+  void didUpdateWidget(WideDiscussion old) {
+    super.didUpdateWidget(old);
+    final before = old.comments;
+    final now = widget.comments;
+    if (identical(before, now) || now == null) return;
+    if (before == null) {
+      _openAtFocus();
+      return;
+    }
+    final known = {for (final comment in before) comment.id};
+    final added = now.where((comment) => !known.contains(comment.id));
+    // Something just sent: show it where it landed.
+    if (added.length == 1) _goTo(added.single.id);
+  }
+
+  @override
+  void dispose() {
+    HardwareKeyboard.instance.removeHandler(_onKey);
+    _scroll.dispose();
+    super.dispose();
+  }
+
+  void _openAtFocus() {
+    final id = widget.focusCommentId;
+    if (id != null && (widget.comments?.any((c) => c.id == id) ?? false)) {
+      _goTo(id);
+    }
+  }
+
+  List<ReplyRow> get _rows => replyRows(
+        widget.comments ?? const [],
+        byTop: _byTop,
+        folded: _folded,
+      );
+
+  /// Makes [id] the current reply, unfolding what hides it, and brings it
+  /// into view.
+  void _goTo(int id) {
+    final byId = {
+      for (final comment in widget.comments ?? const <TakeComment>[])
+        comment.id: comment,
+    };
+    var parent = byId[id]?.parentId;
+    final seen = <int>{};
+    while (parent != null && seen.add(parent)) {
+      _folded.remove(parent);
+      parent = byId[parent]?.parentId;
+    }
+    setState(() => _current = id);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final target = _keys[id]?.currentContext;
+      if (!mounted || target == null || !target.mounted) return;
+      Scrollable.ensureVisible(
+        target,
+        alignment: .25,
+        duration: calmMotion(HomeLook.open),
+        curve: Curves.easeOut,
+      );
+    });
+  }
+
+  void _step(int by) {
+    final rows = _rows;
+    if (rows.isEmpty) return;
+    final at = rows.indexWhere((row) => row.comment.id == _current);
+    final next = at < 0 ? (by > 0 ? 0 : rows.length - 1) : at + by;
+    if (next < 0 || next >= rows.length) return;
+    _goTo(rows[next].comment.id);
+  }
+
+  void _answerCurrent() {
+    final current = _current;
+    final comments = widget.comments ?? const <TakeComment>[];
+    widget.onReply(
+      comments.where((comment) => comment.id == current).firstOrNull,
+    );
+  }
+
+  /// Whether nothing covers this page: no dialog, sheet or other page, in
+  /// this navigator or one around it.
+  bool get _onTop {
+    for (BuildContext? at = context;
+        at != null;
+        at = at.findAncestorStateOfType<NavigatorState>()?.context) {
+      if (!(ModalRoute.of(at)?.isCurrent ?? true)) return false;
+    }
+    return true;
+  }
+
+  bool _onKey(KeyEvent event) {
+    if (event is! KeyDownEvent && event is! KeyRepeatEvent) return false;
+    final keys = HardwareKeyboard.instance;
+    // Leave the browser's own shortcuts alone (Cmd + R).
+    if (keys.isControlPressed || keys.isMetaPressed || keys.isAltPressed) {
+      return false;
+    }
+    final action = switch (event.logicalKey) {
+      LogicalKeyboardKey.keyJ => () => _step(1),
+      LogicalKeyboardKey.keyK => () => _step(-1),
+      LogicalKeyboardKey.keyR => _answerCurrent,
+      _ => null,
+    };
+    if (action == null || !mounted || !_onTop) return false;
+    final focused = FocusManager.instance.primaryFocus?.context;
+    if (focused != null &&
+        (focused.widget is EditableText ||
+            focused.findAncestorWidgetOfExactType<EditableText>() != null)) {
+      return false;
+    }
+    action();
+    return true;
+  }
+
+  void _leaveComposer() {
+    widget.composerFocus.unfocus();
+    widget.onCancelReply?.call();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Material(
+      color: HomeLook.background,
+      child: Column(
+        children: [
+          Expanded(
+            child: Focus(
+              autofocus: true,
+              child: Scrollbar(
+                controller: _scroll,
+                child: SingleChildScrollView(
+                  key: const ValueKey('discussion-scroll'),
+                  controller: _scroll,
+                  child: Align(
+                    alignment: Alignment.topCenter,
+                    child: ConstrainedBox(
+                      constraints: const BoxConstraints(maxWidth: _width),
+                      child: Padding(
+                        padding: const EdgeInsets.fromLTRB(32, 12, 32, 56),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            _topRow(),
+                            const SizedBox(height: 16),
+                            _post(),
+                            const SizedBox(height: 40),
+                            _repliesHeader(),
+                            const SizedBox(height: 12),
+                            _replies(),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+          _composer(),
+        ],
+      ),
+    );
+  }
+
+  Widget _topRow() {
+    final l10n = context.l10n;
+    return Row(
+      children: [
+        // Lines the arrow up with the text below it.
+        Transform.translate(
+          offset: const Offset(-10, 0),
+          child: CalmPill(
+            key: const ValueKey('discussion-back'),
+            icon: Directionality.of(context) == TextDirection.rtl
+                ? BootstrapIcons.arrow_right
+                : BootstrapIcons.arrow_left,
+            label: l10n.overviewBack,
+            tooltip: l10n.overviewBack,
+            onTap: () => Navigator.of(context).maybePop(),
+          ),
+        ),
+        const Spacer(),
+        SizedBox.square(
+          dimension: 44,
+          child: TakeTopActions(
+            take: _take,
+            vertical: true,
+            actions: widget.actions,
+            social: widget.social,
+            reviews: widget.reviews,
+            iconColor: HomeLook.muted,
+            onSaved: widget.onTakeChanged,
+            onEdited: widget.onTakeChanged,
+            onDeleted: widget.onDeleted,
+          ),
+        ),
+      ],
+    );
+  }
+
+  // --- The post ----------------------------------------------------------
+
+  Widget _post() {
+    final item = widget.item;
+    final film = item.film;
+    return LayoutBuilder(builder: (context, constraints) {
+      final narrow = constraints.maxWidth < 560;
+      // A video takes the whole width, under the words and the poster.
+      final video = _take.videoUrl;
+      Widget withVideo(Widget top) => video == null
+          ? top
+          : Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                top,
+                if (!_take.spoiler || _take.isMine || _spoilerShown) ...[
+                  const SizedBox(height: 24),
+                  TopicVideo(url: video, maxHeight: 620),
+                ],
+                const SizedBox(height: 18),
+                _postActions(),
+              ],
+            );
+      final words = Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          _author(),
+          const SizedBox(height: 22),
+          _words(narrow),
+          if (video == null) ...[
+            const SizedBox(height: 18),
+            _postActions(),
+          ],
+        ],
+      );
+      final person = _take.person;
+      if (person == null && !hasFilm(item)) return withVideo(words);
+      final posterWidth = narrow ? 120.0 : 172.0;
+      return withVideo(Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Expanded(child: words),
+          SizedBox(width: narrow ? 20 : 36),
+          SizedBox(
+            width: posterWidth,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                if (person != null) ...[
+                  CalmPortrait(person: person, width: posterWidth),
+                  const SizedBox(height: 12),
+                  Text(person.name,
+                      style: HomeLook.text(16,
+                          weight: FontWeight.w600, color: HomeLook.ink)),
+                  Text(personJob(context.l10n, person),
+                      style: HomeLook.text(14, color: HomeLook.muted)),
+                ] else ...[
+                  CalmPoster(film: film, width: posterWidth),
+                  const SizedBox(height: 12),
+                  CalmWatchlistButton(film: film, prominent: true),
+                ],
+              ],
+            ),
+          ),
+        ],
+      ));
+    });
+  }
+
+  Widget _author() {
+    final l10n = context.l10n;
+    final take = _take;
+    final details = postDetails(context, widget.item);
+    return _Person(
+      name: take.authorName,
+      avatarUrl: take.authorAvatarUrl,
+      frame: take.authorFrame,
+      size: 44,
+      onTap: () => _openPerson(take.authorId, isMe: take.isMine),
+      detail: take.edited ? '$details, ${l10n.takeEdited}' : details,
+    );
+  }
+
+  void _openPerson(int id, {required bool isMe}) {
+    if (isMe) {
+      openProfile(context);
+      return;
+    }
+    Navigator.of(context).push<void>(
+      MaterialPageRoute<void>(builder: (_) => ProfileScreen(userId: id)),
+    );
+  }
+
+  Widget _words(bool narrow) {
+    final l10n = context.l10n;
+    final take = _take;
+    if (take.spoiler && !take.isMine && !_spoilerShown) {
+      return CalmSpoilerCover(
+        film: hasFilm(widget.item) ? widget.item.film : null,
+        onShow: () => setState(() => _spoilerShown = true),
+      );
+    }
+    final title = take.title.trim();
+    final body = take.body.trim();
+    // The whole text is here, so long ones step down to reading size.
+    final headline = title.isEmpty && body.length <= 160;
+    final scene = [
+      if (take.scene.isNotEmpty) take.scene,
+      if (take.timecode.isNotEmpty) take.timecode,
+    ].join(', ');
+    final feelings = take.tag == TakeTag.review
+        ? take.authorFeelings
+        : const <FilmReaction>[];
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        if (scene.isNotEmpty) ...[
+          Text(scene,
+              style: HomeLook.text(14,
+                  weight: FontWeight.w600, color: HomeLook.muted)),
+          const SizedBox(height: 8),
+        ],
+        Semantics(
+          header: true,
+          child: TakeTextBlock(
+            take: take,
+            gap: 14,
+            titleStyle: HomeLook.headline(title.length, narrow: narrow),
+            body: body.isEmpty
+                ? null
+                : SelectableText(
+                    body,
+                    key: const ValueKey('discussion-body'),
+                    style: headline
+                        ? HomeLook.headline(body.length, narrow: narrow)
+                        : HomeLook.text(18, color: HomeLook.body, height: 1.6),
+                  ),
+          ),
+        ),
+        // More than one feeling: the line under the name shows only one.
+        if (feelings.length > 1) ...[
+          const SizedBox(height: 14),
+          Text(
+            [
+              for (final feeling in feelings) reactionLabel(l10n, feeling),
+            ].join(', '),
+            style: HomeLook.text(14, color: HomeLook.muted),
+          ),
+        ],
+        if (take.imageUrl case final url? when url.isNotEmpty) ...[
+          const SizedBox(height: 20),
+          TakePhoto(url: url),
+        ],
+        if (take.tag == TakeTag.poll) ...[
+          const SizedBox(height: 22),
+          CalmPoll(
+            take: take,
+            reviews: widget.reviews,
+            onChanged: widget.onTakeChanged,
+          ),
+        ],
+      ],
+    );
+  }
+
+  Widget _postActions() {
+    final l10n = context.l10n;
+    return Wrap(
+      spacing: 6,
+      runSpacing: 6,
+      crossAxisAlignment: WrapCrossAlignment.center,
+      children: [
+        CalmPill(
+          key: const ValueKey('discussion-write'),
+          text: l10n.discussionWrite,
+          tone: CalmPillTone.accent,
+          onTap: () => widget.onReply(null),
+        ),
+        TakeHeart(
+          take: _take,
+          reviews: widget.reviews,
+          size: 19,
+          foregroundColor: HomeLook.muted,
+          activeColor: HomeLook.accent,
+          onChanged: widget.onTakeChanged,
+        ),
+        CalmPill(
+          key: const ValueKey('discussion-send'),
+          icon: BootstrapIcons.send,
+          label: l10n.takeActionShare,
+          tooltip: l10n.takeActionShare,
+          onTap: () => showShareTakeSheet(
+            context,
+            take: _take,
+            actions: widget.actions ?? ApiTakeActionsRepository(),
+            social: widget.social ?? SocialRepository(),
+          ),
+        ),
+        CalmPill(
+          key: const ValueKey('discussion-copy-link'),
+          icon: BootstrapIcons.link_45deg,
+          label: l10n.takeActionCopyLink,
+          tooltip: l10n.takeActionCopyLink,
+          onTap: _copyLink,
+        ),
+      ],
+    );
+  }
+
+  Future<void> _copyLink() async {
+    final messenger = ScaffoldMessenger.maybeOf(context);
+    final copied = context.l10n.takeLinkCopied;
+    await Clipboard.setData(ClipboardData(text: takeShareLink(_take)));
+    messenger
+      ?..hideCurrentSnackBar()
+      ..showSnackBar(SnackBar(content: Text(copied)));
+  }
+
+  // --- The replies -------------------------------------------------------
+
+  Widget _repliesHeader() {
+    final l10n = context.l10n;
+    final count = widget.comments?.length ?? _take.commentCount;
+    Widget order(String text, {required bool byTop}) => CalmTap(
+          key: ValueKey('discussion-sort-${byTop ? 'top' : 'newest'}'),
+          onTap: () => setState(() => _byTop = byTop),
+          radius: 8,
+          selected: _byTop == byTop,
+          builder: (context, hovered) => SizedBox(
+            height: 44,
+            child: Align(
+              widthFactor: 1,
+              child: Text(
+                text,
+                style: HomeLook.text(15,
+                    weight: FontWeight.w600,
+                    color: _byTop == byTop || hovered
+                        ? HomeLook.ink
+                        : HomeLook.muted),
+              ),
+            ),
+          ),
+        );
+    return Container(
+      padding: const EdgeInsets.only(top: 20),
+      decoration: BoxDecoration(
+        border: Border(top: BorderSide(color: HomeLook.line)),
+      ),
+      child: Wrap(
+        alignment: WrapAlignment.spaceBetween,
+        crossAxisAlignment: WrapCrossAlignment.center,
+        spacing: 24,
+        children: [
+          Semantics(
+            header: true,
+            child: Text(
+              l10n.exploreReplyCount(count),
+              style: HomeLook.text(22,
+                  weight: FontWeight.w600, color: HomeLook.ink, tracking: -.02),
+            ),
+          ),
+          if (count > 1)
+            Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                order(l10n.exploreSortTop, byTop: true),
+                const SizedBox(width: 20),
+                order(l10n.exploreSortNewest, byTop: false),
+              ],
+            ),
+        ],
+      ),
+    );
+  }
+
+  Widget _replies() {
+    final l10n = context.l10n;
+    if (widget.loading) {
+      return Padding(
+        padding: const EdgeInsets.symmetric(vertical: 24),
+        child: LinearProgressIndicator(
+          minHeight: 2,
+          color: HomeLook.accent,
+          backgroundColor: HomeLook.soft,
+        ),
+      );
+    }
+    if (widget.comments == null) {
+      return Padding(
+        padding: const EdgeInsets.symmetric(vertical: 20),
+        child: Row(
+          children: [
+            Expanded(
+              child: Text(l10n.reviewCommentsFailed,
+                  style: HomeLook.text(17, color: HomeLook.ink)),
+            ),
+            CalmPill(
+              text: l10n.homeSectionErrorRetry,
+              tone: CalmPillTone.soft,
+              onTap: widget.onRetry,
+            ),
+          ],
+        ),
+      );
+    }
+    final rows = _rows;
+    if (rows.isEmpty) {
+      return Padding(
+        padding: const EdgeInsets.symmetric(vertical: 20),
+        child: Text(l10n.topicBeFirst,
+            style: HomeLook.text(17, color: HomeLook.muted)),
+      );
+    }
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        for (final row in rows)
+          _Reply(
+            key: _keys.putIfAbsent(row.comment.id, GlobalKey.new),
+            row: row,
+            showStance: _take.tag == TakeTag.review,
+            current: row.comment.id == _current,
+            folded: _folded.contains(row.comment.id),
+            onFold: () => setState(() {
+              if (!_folded.remove(row.comment.id)) _folded.add(row.comment.id);
+            }),
+            onReply: () {
+              setState(() => _current = row.comment.id);
+              widget.onReply(row.comment);
+            },
+            onVote: (kind) => widget.onVote(row.comment, kind),
+            onOpenAuthor: () =>
+                _openPerson(row.comment.authorId, isMe: row.comment.isMine),
+          ),
+        if (rows.length > 1)
+          Padding(
+            padding: const EdgeInsets.only(top: 24),
+            child: Text(
+              l10n.discussionKeys,
+              key: const ValueKey('discussion-keys'),
+              style: HomeLook.text(13, color: HomeLook.muted),
+            ),
+          ),
+      ],
+    );
+  }
+
+  Widget _composer() => CallbackShortcuts(
+        bindings: {
+          const SingleActivator(LogicalKeyboardKey.escape): _leaveComposer,
+        },
+        child: Container(
+          decoration: BoxDecoration(
+            color: HomeLook.background,
+            border: Border(top: BorderSide(color: HomeLook.line)),
+          ),
+          child: SafeArea(
+            top: false,
+            child: Center(
+              heightFactor: 1,
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: _width),
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(32, 14, 32, 16),
+                  child: widget.composer,
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+}
+
+/// A name with a photo beside it, opening that person's profile.
+class _Person extends StatelessWidget {
+  const _Person({
+    required this.name,
+    required this.size,
+    required this.onTap,
+    this.avatarUrl,
+    this.frame,
+    this.detail,
+  });
+
+  final String name;
+  final double size;
+  final VoidCallback onTap;
+  final String? avatarUrl;
+  final String? frame;
+  final String? detail;
+
+  @override
+  Widget build(BuildContext context) => Align(
+        alignment: AlignmentDirectional.centerStart,
+        child: CalmTap(
+          onTap: onTap,
+          builder: (context, hovered) => Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              TakeAvatar(name: name, url: avatarUrl, frame: frame, size: size),
+              const SizedBox(width: 12),
+              Flexible(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      name,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: HomeLook.text(15,
+                              weight: FontWeight.w600,
+                              color: HomeLook.ink,
+                              height: 1.35)
+                          .copyWith(
+                              decoration:
+                                  hovered ? TextDecoration.underline : null),
+                    ),
+                    if (detail case final detail?)
+                      Text(
+                        detail,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: HomeLook.text(13,
+                            color: HomeLook.muted, height: 1.35),
+                      ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+      );
+}
+
+/// One reply: who, what they said and what to do with it. Answers are set in
+/// under the reply they answer, joined by a line.
+class _Reply extends StatelessWidget {
+  const _Reply({
+    super.key,
+    required this.row,
+    required this.showStance,
+    required this.current,
+    required this.folded,
+    required this.onFold,
+    required this.onReply,
+    required this.onVote,
+    required this.onOpenAuthor,
+  });
+
+  final ReplyRow row;
+  final bool showStance;
+  final bool current;
+  final bool folded;
+  final VoidCallback onFold;
+  final VoidCallback onReply;
+  final ValueChanged<TopicVote> onVote;
+  final VoidCallback onOpenAuthor;
+
+  static const _indent = 34.0;
+
+  /// Deeper answers stay at this level, so lines never get too short.
+  static const _maxDepth = 4;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final comment = row.comment;
+    final depth = row.depth.clamp(0, _maxDepth);
+    final createdAt = comment.createdAt;
+    final notes = [
+      if (comment.isWriter) l10n.reviewWriterBadge,
+      if (createdAt != null) relativeTakeTime(context, createdAt),
+    ].join(', ');
+    return Stack(
+      children: [
+        for (var level = 0; level < depth; level++)
+          PositionedDirectional(
+            start: level * _indent + 17,
+            top: 0,
+            bottom: 0,
+            width: 1,
+            child: ColoredBox(color: HomeLook.line),
+          ),
+        Padding(
+          padding: EdgeInsetsDirectional.only(start: depth * _indent),
+          child: AnimatedContainer(
+            key: ValueKey('discussion-reply-${comment.id}'),
+            duration: calmMotion(HomeLook.hover),
+            margin: const EdgeInsets.symmetric(vertical: 4),
+            padding: const EdgeInsets.fromLTRB(12, 12, 12, 6),
+            decoration: BoxDecoration(
+              color:
+                  current ? HomeLook.soft : HomeLook.soft.withValues(alpha: 0),
+              borderRadius: BorderRadius.circular(16),
+            ),
+            child: Semantics(
+              container: true,
+              selected: current,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Row(
+                    children: [
+                      Flexible(
+                        child: _Person(
+                          name: comment.authorName,
+                          avatarUrl: comment.authorAvatarUrl,
+                          frame: comment.authorFrame,
+                          size: 36,
+                          detail: notes.isEmpty ? null : notes,
+                          onTap: onOpenAuthor,
+                        ),
+                      ),
+                      if (showStance && comment.stance != null)
+                        Padding(
+                          padding: const EdgeInsetsDirectional.only(start: 12),
+                          child: Text(
+                            _stance(l10n, comment.stance!),
+                            style: HomeLook.text(13,
+                                weight: FontWeight.w600,
+                                color: HomeLook.accent),
+                          ),
+                        ),
+                    ],
+                  ),
+                  Padding(
+                    padding: const EdgeInsetsDirectional.only(start: 48),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        if (comment.body.isNotEmpty) ...[
+                          const SizedBox(height: 6),
+                          TranslatableText(
+                            text: comment.body,
+                            style: HomeLook.text(16,
+                                color: HomeLook.body, height: 1.6),
+                            linkStyle: HomeLook.text(13, color: HomeLook.muted),
+                          ),
+                        ],
+                        if (comment.imageUrl case final url?) ...[
+                          const SizedBox(height: 8),
+                          _Photo(url: url),
+                        ],
+                        _actions(l10n),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
+  static String _stance(AppLocalizations l10n, ReviewStance stance) =>
+      switch (stance) {
+        ReviewStance.changedMyMind => l10n.reviewVoteChangedMyMind,
+        ReviewStance.disagreeButFair => l10n.reviewVoteDisagreeFair,
+      };
+
+  Widget _actions(AppLocalizations l10n) {
+    final comment = row.comment;
+    Widget vote(TopicVote kind, IconData icon, String label) {
+      final count = comment.votesOf(kind);
+      return CalmPill(
+        key: ValueKey('discussion-${kind.name}-${comment.id}'),
+        icon: icon,
+        text: count == 0 ? null : '$count',
+        label: '$label, $count',
+        tooltip: label,
+        selected: comment.myVote == kind,
+        // Nobody votes on their own reply.
+        onTap: comment.isMine ? null : () => onVote(kind),
+      );
+    }
+
+    return Transform.translate(
+      // Lines the first icon up with the text.
+      offset: const Offset(-10, 0),
+      child: Wrap(
+        crossAxisAlignment: WrapCrossAlignment.center,
+        children: [
+          vote(TopicVote.like, BootstrapIcons.hand_thumbs_up,
+              l10n.discussionLike),
+          vote(TopicVote.dislike, BootstrapIcons.hand_thumbs_down,
+              l10n.discussionDislike),
+          CalmPill(
+            key: ValueKey('discussion-answer-${comment.id}'),
+            text: l10n.reviewReply,
+            onTap: onReply,
+          ),
+          if (row.answers > 0)
+            CalmPill(
+              key: ValueKey('discussion-fold-${comment.id}'),
+              icon: folded
+                  ? BootstrapIcons.chevron_down
+                  : BootstrapIcons.chevron_up,
+              text: folded
+                  ? l10n.reviewShowReplies(row.answers)
+                  : l10n.reviewHideReplies,
+              onTap: onFold,
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+/// A reply's photo, opening large.
+class _Photo extends StatelessWidget {
+  const _Photo({required this.url});
+
+  final String url;
+
+  @override
+  Widget build(BuildContext context) => Align(
+        alignment: AlignmentDirectional.centerStart,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 320),
+          child: CalmTap(
+            label: context.l10n.discussionPhoto,
+            radius: 14,
+            onTap: () => showDialog<void>(
+              context: context,
+              builder: (context) => GestureDetector(
+                onTap: () => Navigator.of(context).pop(),
+                child: InteractiveViewer(
+                  child: Center(child: TakePhoto(url: url)),
+                ),
+              ),
+            ),
+            builder: (context, _) => TakePhoto(url: url),
+          ),
+        ),
+      );
+}

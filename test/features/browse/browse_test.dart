@@ -54,7 +54,6 @@ void main() {
       'conversations',
       'scenes',
       'questions',
-      'hot-takes',
       'new-here',
       'social-media',
       'follow-us',
@@ -88,16 +87,12 @@ void main() {
       _en.browseConversations,
       _en.browseScenes,
       _en.browseQuestions,
-      _en.browseHotTakes,
-      _en.browseNewHere,
-      _en.browseSocialMedia,
-      _en.browseFollowUs,
-      _en.browseGifts,
-      _en.browseContact,
-      _en.browseTerms,
     ]) {
       expect(find.text(label), findsOneWidget, reason: label);
     }
+    // Pages that only say "Coming soon" stay out of the menu.
+    expect(find.text(_en.browseContact), findsNothing);
+    expect(find.text(_en.browseTerms), findsNothing);
   });
 
   testWidgets('menu uses FilmSage SVG assets for the active theme',
@@ -105,7 +100,7 @@ void main() {
     final menu = BrowseMenu(repository: FakeBrowseRepository());
 
     await _pump(tester, menu, theme: AppTheme.dark());
-    expect(find.byType(SvgPicture), findsNWidgets(18));
+    expect(find.byType(SvgPicture), findsNWidgets(11));
     expect(
       find.byKey(const ValueKey(
         'assets/svg/filmsage-icons/dark/top-takes.svg',
@@ -234,11 +229,5 @@ void main() {
     await tester.tap(find.text(_en.findErrorRetry));
     await tester.pumpAndSettle();
     expect(repo.filmRequests, hasLength(2));
-  });
-
-  testWidgets('info rows open a coming soon page', (tester) async {
-    await _pump(tester, BrowseMenu(repository: FakeBrowseRepository()));
-    await _tapText(tester, _en.browseContact);
-    expect(find.text(_en.browseComingSoonTitle), findsOneWidget);
   });
 }

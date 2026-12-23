@@ -2,6 +2,9 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
+import '../../../../core/layout/window_size.dart';
+import '../../../../features/find/views/find_film_screen.dart';
+import '../../../../features/home/views/widgets/calm/calm_controls.dart';
 import '../../../../core/l10n_context.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../film_reviews/data/api_review_repository.dart';
@@ -85,11 +88,19 @@ class _MyTakesSectionState extends State<MyTakesSection> {
               ),
             ],
           )
-        else if (items!.isEmpty)
+        else if (items!.isEmpty && !WindowSizeClass.of(context).hasSideNav)
           Text(
             l10n.homeMyTakesEmpty,
             style: theme.textTheme.bodyMedium
                 ?.copyWith(color: AppColors.textMuted),
+          )
+        else if (items.isEmpty)
+          CalmEmpty(
+            text: l10n.homeMyTakesEmpty,
+            action: l10n.profileFindFilm,
+            onAction: () => Navigator.of(context).push<void>(
+              MaterialPageRoute<void>(builder: (_) => const FindFilmScreen()),
+            ),
           )
         else
           ProfileTakeGrid(

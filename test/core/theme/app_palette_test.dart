@@ -1,4 +1,5 @@
 import 'package:film_wise_mobile/core/theme/app_theme.dart';
+import 'package:film_wise_mobile/core/theme/home_look.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -65,5 +66,56 @@ void main() {
     AppThemeMode.current.value = ThemeMode.dark;
     await AppThemeMode.load();
     expect(AppThemeMode.current.value, ThemeMode.light);
+  });
+
+  group('wide windows', () {
+    tearDown(() => AppPalette.current = AppPalette.dark);
+
+    test('have their own palette in each mode', () {
+      AppPalette pick(ThemeMode mode, {bool wide = true}) =>
+          AppThemeMode.paletteFor(mode, Brightness.light, wide: wide);
+      expect(pick(ThemeMode.light), same(AppPalette.calmLight));
+      expect(pick(ThemeMode.dark), same(AppPalette.calmDark));
+      expect(pick(ThemeMode.system), same(AppPalette.calmLight));
+      expect(pick(ThemeMode.dark, wide: false), same(AppPalette.dark));
+    });
+
+    for (final palette in [AppPalette.calmLight, AppPalette.calmDark]) {
+      test('${palette.brightness.name} matches HomeLook and stays readable',
+          () {
+        AppPalette.current = palette;
+        expect(palette.background, HomeLook.background);
+        expect(palette.surface, HomeLook.card);
+        expect(palette.surfaceRaised, HomeLook.soft);
+        expect(palette.luxeHair, HomeLook.line);
+        expect(palette.textPrimary, HomeLook.ink);
+        expect(palette.textSecondary, HomeLook.body);
+        expect(palette.textMuted, HomeLook.muted);
+        expect(palette.accent, HomeLook.accent);
+        double contrast(Color a, Color b) {
+          final (x, y) = (a.computeLuminance(), b.computeLuminance());
+          return ((x > y ? x : y) + .05) / ((x > y ? y : x) + .05);
+        }
+
+        for (final text in [
+          palette.textPrimary,
+          palette.textSecondary,
+          palette.textMuted,
+          palette.accent,
+          palette.error,
+        ]) {
+          for (final behind in [
+            palette.background,
+            palette.surface,
+            palette.surfaceRaised,
+          ]) {
+            expect(contrast(text, behind), greaterThanOrEqualTo(4.5),
+                reason: '$text on $behind');
+          }
+        }
+        expect(contrast(palette.outline, palette.surface),
+            greaterThanOrEqualTo(3));
+      });
+    }
   });
 }

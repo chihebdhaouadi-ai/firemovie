@@ -1,9 +1,15 @@
+import 'dart:async';
+
 import 'package:bootstrap_icons/bootstrap_icons.dart';
 import 'package:flutter/material.dart';
 
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:image_picker/image_picker.dart';
 
+import '../../../account/views/widgets/auth_shell.dart' show languageNames;
+import '../../../core/auth/sign_in_prompt.dart';
+import '../../../core/session.dart';
+import '../../../core/routing/app_address.dart';
 import '../../../core/app_locale.dart';
 import '../../../core/auth/auth_cubit.dart';
 import '../../../core/avatar_frames.dart';
@@ -37,7 +43,13 @@ import 'widgets/public_profile_panels.dart';
 import 'widgets/profile_widgets.dart';
 import '../../../core/theme/app_icons.dart';
 
-class ProfileScreen extends StatefulWidget {
+class ProfileScreen extends StatefulWidget implements AddressedPage {
+  @override
+  String? get address => switch (userId) {
+        final id? => AppAddress.user(id),
+        null => AppAddress.profile,
+      };
+
   const ProfileScreen({
     super.key,
     this.userId,
@@ -115,6 +127,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
       _isOwn ? _repository.fetchMe() : _repository.fetchUser(widget.userId!);
 
   Future<void> _load() async {
+    // Profiles are for members; guests get a way to become one.
+    if (Session.isGuest) return;
     try {
       final profile = await _fetchProfile();
       if (!mounted) return;
@@ -485,10 +499,40 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
     final theme = Theme.of(context);
     final background = ProfileColors.background(context);
+    final font = AppPalette.current.font;
+    if (Session.isGuest) {
+      return Scaffold(
+        backgroundColor: background,
+        appBar: AppBar(
+          backgroundColor: background,
+          elevation: 0,
+          scrolledUnderElevation: 0,
+        ),
+        body: Align(
+          alignment: const Alignment(0, -.4),
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.all(24),
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 480),
+              child: SignInPrompt(
+                title: l10n.authProfilesTitle,
+                body: l10n.authProfilesBody,
+                reason: l10n.authReasonPeople,
+                onSignedIn: () {
+                  if (!mounted) return;
+                  setState(() {});
+                  unawaited(_load());
+                },
+              ),
+            ),
+          ),
+        ),
+      );
+    }
     return Theme(
         data: theme.copyWith(
-          textTheme: theme.textTheme.apply(fontFamily: 'Outfit'),
-          primaryTextTheme: theme.primaryTextTheme.apply(fontFamily: 'Outfit'),
+          textTheme: theme.textTheme.apply(fontFamily: font),
+          primaryTextTheme: theme.primaryTextTheme.apply(fontFamily: font),
         ),
         child: Scaffold(
           backgroundColor: background,
@@ -793,13 +837,6 @@ class _BioEditorState extends State<_BioEditor> {
   }
 }
 
-const _languageNames = {
-  'en': 'English',
-  'fr': 'Français',
-  'ar': 'العربية',
-  'ru': 'Русский',
-};
-
 class _LanguagePicker extends StatelessWidget {
   const _LanguagePicker();
 
@@ -809,7 +846,7 @@ class _LanguagePicker extends StatelessWidget {
     final options = <(Locale?, String)>[
       (null, l10n.profileLanguageSystem),
       for (final locale in AppLocalizations.supportedLocales)
-        (locale, _languageNames[locale.languageCode] ?? locale.languageCode),
+        (locale, languageNames[locale.languageCode] ?? locale.languageCode),
     ];
 
     return ValueListenableBuilder<Locale?>(

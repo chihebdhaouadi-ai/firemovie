@@ -52,4 +52,41 @@ void main() {
     expect(find.text('${_en.listBy('ana')} · ${_en.listFilmCount(3)}'),
         findsOneWidget);
   });
+
+  testWidgets('a challenge card names curated ones in your language',
+      (tester) async {
+    final message = ChatMessage.fromJson({
+      'id': 9,
+      'kind': 'challenge',
+      'body': '',
+      'sender': {'id': 1, 'username': 'me'},
+      'created_at': '2026-12-20T03:00:00Z',
+      'payload': {
+        'event': 'shared',
+        'challenge': {'key': 'c4', 'name': 'Heists', 'film_count': 3},
+      },
+    });
+    expect(message.kind, MessageKind.challenge);
+
+    await tester.pumpWidget(MaterialApp(
+      theme: AppTheme.dark(),
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      supportedLocales: AppLocalizations.supportedLocales,
+      home: Scaffold(
+        body: Column(
+          children: [
+            ChallengeChatCard(challenge: message.sharedChallenge!),
+            const ChallengeChatCard(
+              mine: true,
+              challenge: SharedChallenge(key: 'batman', name: 'La saga Batman'),
+            ),
+          ],
+        ),
+      ),
+    ));
+    expect(find.text('Heists'), findsOneWidget);
+    expect(find.text(_en.challengeBatmanTitle), findsOneWidget);
+    expect(find.text(_en.chatChallengeShared), findsOneWidget);
+    expect(find.text(_en.chatYouSharedChallenge), findsOneWidget);
+  });
 }

@@ -77,7 +77,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get createStepWrite => 'Write';
 
   @override
-  String get createStepStyle => 'Style';
+  String get createStepStyle => 'Check';
 
   @override
   String get createFilmLead => 'Which film is it about?';
@@ -101,7 +101,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get createStyleLead => 'Last touches';
 
   @override
-  String get createStyleSub => 'Hide spoilers and choose how the card looks.';
+  String get createStyleSub => 'Hide spoilers and check your post.';
 
   @override
   String get createSpoilerOnHint =>
@@ -170,9 +170,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get homeTop5Title => 'Your Top 5';
-
-  @override
-  String get homeTop5Hint => 'Pick five films you love';
 
   @override
   String get homeTop5AddLabel => 'Add a film to your Top 5';
@@ -437,30 +434,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String exploreLastReply(String time) {
     return 'last reply $time';
-  }
-
-  @override
-  String get exploreNoVotesYet => 'No votes yet';
-
-  @override
-  String exploreAgreePercent(int percent) {
-    return '$percent% agree';
-  }
-
-  @override
-  String exploreDisagreePercent(int percent) {
-    return '$percent% disagree';
-  }
-
-  @override
-  String get exploreFor => 'For';
-
-  @override
-  String get exploreAgainst => 'Against';
-
-  @override
-  String exploreBeFirstArgue(String side) {
-    return 'Be the first to argue $side';
   }
 
   @override
@@ -781,7 +754,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String overviewRatingsCount(int count) {
-    return 'Ratings: $count filmwiser';
+    return 'Ratings: $count BFilm';
   }
 
   @override
@@ -797,12 +770,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get overviewTabGenres => 'GENRES';
-
-  @override
-  String get overviewTabCast => 'CAST';
-
-  @override
-  String get overviewTabCrew => 'CREW';
 
   @override
   String get overviewTabProd => 'PROD';
@@ -1177,9 +1144,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get profileThemeDark => 'Dark';
 
   @override
-  String get onboardingFinishLater => 'Finish later';
-
-  @override
   String onboardingStepCounter(int current, int total) {
     return 'Step $current of $total';
   }
@@ -1188,48 +1152,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get onboardingContinue => 'Continue';
 
   @override
-  String get onboardingFinish => 'Finish';
-
-  @override
   String get onboardingSkip => 'Skip for now';
 
   @override
   String get onboardingSaveFailed =>
       'Couldn\'t save that. Check your connection and try again.';
-
-  @override
-  String get onboardingAvatarTitle => 'Add a profile photo';
-
-  @override
-  String get onboardingAvatarBody =>
-      'Pick a picture so people can recognise you. JPG, PNG or WebP, up to 5 MB.';
-
-  @override
-  String get onboardingChoosePhoto => 'Choose photo';
-
-  @override
-  String get onboardingPhotoSaved => 'Profile photo saved';
-
-  @override
-  String get onboardingCoverTitle => 'Add a cover photo';
-
-  @override
-  String get onboardingCoverBody => 'A wide image behind your profile header.';
-
-  @override
-  String get onboardingChooseCover => 'Choose cover';
-
-  @override
-  String get onboardingCoverSaved => 'Cover saved';
-
-  @override
-  String get onboardingBioTitle => 'Write a short bio';
-
-  @override
-  String get onboardingBioBody => 'Tell people what kind of films you love.';
-
-  @override
-  String get onboardingBioHint => 'A few words about your taste in film';
 
   @override
   String get onboardingTop5Title => 'Choose your top 5 movies';
@@ -1242,33 +1169,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String onboardingTop5Progress(int count) {
     return '$count of 5 chosen';
   }
-
-  @override
-  String get onboardingWatchedTitle => 'Add movies you\'ve watched';
-
-  @override
-  String get onboardingWatchedBody => 'Log the films you have already seen.';
-
-  @override
-  String get onboardingWatchlistTitle => 'Add movies to watch';
-
-  @override
-  String get onboardingWatchlistBody =>
-      'Save the films you plan to watch next.';
-
-  @override
-  String onboardingFilmsAdded(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count films added',
-      one: '1 film added',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String get onboardingSearchFilms => 'Search films';
 
   @override
   String get profileNotificationsTooltip => 'Notifications';
@@ -1426,7 +1326,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get angelBirdQuestion =>
-      'Want to join a debate about one of your top 5 movies? The Sage community would love to hear your opinion.';
+      'Want to join a debate about one of your top 5 movies? The BFilm community would love to hear your opinion.';
 
   @override
   String get angelBirdYes => 'Yes, let\'s debate';
@@ -1522,16 +1422,13 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String debateSagePointsWon(int points) {
-    return '+$points Sage points';
+    return '+$points BFilm points';
   }
 
   @override
   String debateSagePointsLost(int points, String name) {
-    return '$points Sage points go to $name.';
+    return '$points BFilm points go to $name.';
   }
-
-  @override
-  String get authTagline => 'UNLOCK YOUR INNER FILM BUFF';
 
   @override
   String get authSignIn => 'Sign in';
@@ -1552,16 +1449,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get authSignUp => 'Sign up';
 
   @override
-  String get authPasswordsMismatch => 'Passwords do not match';
-
-  @override
   String get authCreateAccount => 'Create account';
 
   @override
   String get authUsername => 'Username';
-
-  @override
-  String get authRepeatPassword => 'Repeat password';
 
   @override
   String get authHaveAccountPrompt => 'Already have an account?';
@@ -1589,10 +1480,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get authShowPassword => 'Show password';
-
-  @override
-  String get authAccountCreated =>
-      'Account created successfully. Sign in to continue.';
 
   @override
   String get authOr => 'or';
@@ -1632,7 +1519,24 @@ class AppLocalizationsEn extends AppLocalizations {
       'Could not reach the server. Check your connection and try again.';
 
   @override
-  String get appWindowTitle => 'FilmSage';
+  String get authErrorGoogle =>
+      'Could not sign in with Google. Please try again.';
+
+  @override
+  String get authErrorWrongPassword => 'Wrong password. Please try again.';
+
+  @override
+  String get authConnectGoogleTitle => 'Connect Google';
+
+  @override
+  String get authConnectGoogleBody =>
+      'You already have a BFilm account with this email. Enter its password once to sign in with Google from now on.';
+
+  @override
+  String get authConnectGoogleAction => 'Connect';
+
+  @override
+  String get appWindowTitle => 'BFilm';
 
   @override
   String get navHome => 'Home';
@@ -1667,13 +1571,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String exploreOpenProfile(String name) {
     return 'Open $name\'s profile';
   }
-
-  @override
-  String get authDesktopHeadline => 'Every film\ndeserves a take.';
-
-  @override
-  String get authDesktopSubline =>
-      'Rate what you watch, argue about scenes and share lists with friends.';
 
   @override
   String get authSlideshowPause => 'Pause the photos';
@@ -1752,9 +1649,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get topicTagDiscussion => 'Discussion';
 
   @override
-  String get topicTagHotTake => 'Hot Take';
-
-  @override
   String get topicReviewHint =>
       'Takes are about one movie and need how it made you feel.';
 
@@ -1786,9 +1680,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'Start a conversation about a movie or a photo.';
 
   @override
-  String get createTypeHotTakeSubtitle => 'Share a bold take about a film.';
-
-  @override
   String get createWriteReviewTitle => 'Write your take';
 
   @override
@@ -1796,9 +1687,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get createWriteDiscussionTitle => 'Start the discussion';
-
-  @override
-  String get createWriteHotTakeTitle => 'Write your hot take';
 
   @override
   String get createReviewMovieTitle => 'Which movie is it about?';
@@ -2107,25 +1995,25 @@ class AppLocalizationsEn extends AppLocalizations {
   String get authClose => 'Close';
 
   @override
-  String get authReasonSearch => 'Log in to search and add films';
+  String get authReasonSearch => 'Sign in to search and add films';
 
   @override
-  String get authReasonProfile => 'Log in to open your profile';
+  String get authReasonProfile => 'Sign in to open your profile';
 
   @override
-  String get authReasonChallenges => 'Log in to join watch challenges';
+  String get authReasonChallenges => 'Sign in to join watch challenges';
 
   @override
-  String get authReasonExplore => 'Log in to explore takes and topics';
+  String get authReasonExplore => 'Sign in to explore takes and topics';
 
   @override
-  String get authReasonNotifications => 'Log in to see your notifications';
+  String get authReasonNotifications => 'Sign in to see your notifications';
 
   @override
-  String get authReasonFilm => 'Log in to open film details';
+  String get authReasonFilm => 'Sign in to open film details';
 
   @override
-  String get authReasonHome => 'Log in to see your films, friends and takes';
+  String get authReasonHome => 'Sign in to see your films, friends and takes';
 
   @override
   String get authGuestPromptTitle => 'Sign in to see your films and friends';
@@ -2165,10 +2053,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get browseQuestions => 'Questions';
 
   @override
-  String get browseHotTakes => 'Hot takes';
-
-  @override
-  String get browseSectionFilmSage => 'FilmSage';
+  String get browseSectionFilmSage => 'BFilm';
 
   @override
   String get browseNewHere => 'New here?';
@@ -2323,9 +2208,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get filmListFailed => 'Couldn\'t update your list. Try again.';
 
   @override
-  String get filmFeelingsEmpty => 'Tap to say how it made you feel';
-
-  @override
   String get filmFeelingsHint => 'Pick up to 3 feelings.';
 
   @override
@@ -2340,25 +2222,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get filmFeelingsClear => 'Clear';
 
   @override
-  String get filmAudienceTitle => 'The audience';
-
-  @override
-  String get filmAudienceEmpty =>
-      'No reactions yet. Be the first to say how it made you feel.';
-
-  @override
   String get filmAudiencePositive => 'enjoyed it';
-
-  @override
-  String filmAudiencePeople(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count people reacted',
-      one: '1 person reacted',
-    );
-    return '$_temp0';
-  }
 
   @override
   String get filmYourTakeTitle => 'Your take';
@@ -2425,9 +2289,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get filmFeelingsDone => 'Done';
-
-  @override
   String get personBiography => 'Biography';
 
   @override
@@ -2454,42 +2315,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get takeSkinTitle => 'Card skin';
-
-  @override
-  String get takeSkinNormal => 'Normal';
-
-  @override
-  String get takeSkinElectricThunder => 'Electric thunder';
-
-  @override
-  String get takeSkinWizardExpress => 'Wizard Express';
-
-  @override
-  String takeSkinSeeMore(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: 'See $count more skins',
-      one: 'See 1 more skin',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String get takeSkinSeeLess => 'See less';
-
-  @override
   String get createScrollDown => 'Scroll down';
-
-  @override
-  String get takeSkinPreview => 'Preview';
-
-  @override
-  String get takeSkinPreviewEmpty => 'Your take will appear here.';
-
-  @override
-  String get takeSkinWriteTitle => 'Write your take';
 
   @override
   String get reviewAlreadyShared => 'You already shared a take for this film.';
@@ -2677,11 +2503,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String storyDiscussion(String film) {
     return 'Started a discussion on $film';
-  }
-
-  @override
-  String storyHotTake(String film) {
-    return 'Dropped a hot take on $film';
   }
 
   @override
@@ -3596,12 +3417,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'Your Top 5 is full. Remove a film to add another.';
 
   @override
-  String get homeWatchedHint => 'Films you\'ve already seen';
-
-  @override
-  String get homeWatchlistHint => 'Films you want to watch';
-
-  @override
   String get homeLensHint => 'Drag your finger over the covers';
 
   @override
@@ -3623,7 +3438,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String homeListShareText(String list) {
-    return 'My $list on FilmSage:';
+    return 'My $list on BFilm:';
   }
 
   @override
@@ -3725,12 +3540,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get listCommentsTitle => 'Comments';
-
-  @override
-  String get listCommentsExpand => 'Expand comments';
-
-  @override
-  String get listCommentsCollapse => 'Collapse comments';
 
   @override
   String get listCommentHint => 'Add a comment';
@@ -4234,13 +4043,13 @@ class AppLocalizationsEn extends AppLocalizations {
       'No challenges match. Clear the search or pick another filter.';
 
   @override
-  String get proLabel => 'FilmSage Pro';
+  String get proLabel => 'BFilm Pro';
 
   @override
   String get proBadge => 'PRO';
 
   @override
-  String get proTitle => 'Get FilmSage Pro.';
+  String get proTitle => 'Get BFilm Pro.';
 
   @override
   String get proBody =>
@@ -4259,7 +4068,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get proUpgrade => 'Upgrade to Pro';
 
   @override
-  String get proComingSoon => 'FilmSage Pro is coming soon.';
+  String get proComingSoon => 'BFilm Pro is coming soon.';
 
   @override
   String get pricingTitleLead => 'Stop rating.';
@@ -4340,7 +4149,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get pricingPanelFreeTitle => 'FilmSage Free';
+  String get pricingPanelFreeTitle => 'BFilm Free';
 
   @override
   String get pricingFeatNoStars => 'No star ratings. You speak.';
@@ -4649,4 +4458,793 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get profileStatsInboxCaption => 'Messages and suggestions.';
+
+  @override
+  String get homePost => 'Post';
+
+  @override
+  String get homeSearchHint => 'Search films';
+
+  @override
+  String get homeThemeSwitch => 'Switch between light and dark';
+
+  @override
+  String homeReadReplies(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Read all $count replies',
+      one: 'Read the reply',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String homeReplies(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count replies',
+      one: '1 reply',
+      zero: 'Reply',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get homeAddWatchlist => 'Add to watchlist';
+
+  @override
+  String get homeOnWatchlist => 'On your watchlist';
+
+  @override
+  String get homePeopleTalking => 'People are talking';
+
+  @override
+  String get homeSeeWhereToWatch => 'See where to watch';
+
+  @override
+  String get homeAboutPro => 'About BFilm Pro';
+
+  @override
+  String homeSpoilerNotice(String film) {
+    return 'This gives away part of $film';
+  }
+
+  @override
+  String get homeSpoilerShow => 'Show it';
+
+  @override
+  String homeKindOnFilm(String kind, String film) {
+    return '$kind on $film';
+  }
+
+  @override
+  String homeFilmFeeling(String film, String feeling) {
+    return '$film: $feeling';
+  }
+
+  @override
+  String homeListDetails(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'List of $count films',
+      one: 'List of 1 film',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get homeEmptySeePopular => 'See what people are talking about';
+
+  @override
+  String get homeFeedQuiet => 'No posts yet. Write the first one.';
+
+  @override
+  String get homeComposerPollHint => 'Ask a question';
+
+  @override
+  String homeComposerChoice(int number) {
+    return 'Choice $number';
+  }
+
+  @override
+  String get homeComposerAddChoice => 'Add a choice';
+
+  @override
+  String get homeComposerSpoilers => 'Hide spoilers';
+
+  @override
+  String get homeComposerNewList => 'Make a list';
+
+  @override
+  String get homeComposerCancel => 'Cancel';
+
+  @override
+  String get homeComposerPosting => 'Posting';
+
+  @override
+  String get linkGone => 'This page isn’t here anymore, or the link is wrong.';
+
+  @override
+  String get discussionWrite => 'Write a reply';
+
+  @override
+  String get discussionKeys =>
+      'Keys: J and K move between replies, R answers, Esc leaves the reply box.';
+
+  @override
+  String get discussionLike => 'Like';
+
+  @override
+  String get discussionDislike => 'Dislike';
+
+  @override
+  String get discussionPhoto => 'Open photo';
+
+  @override
+  String get exploreFilterLists => 'Lists';
+
+  @override
+  String get exploreFilterEmpty => 'Nothing here yet.';
+
+  @override
+  String get exploreMoreFailed => 'Couldn\'t load older posts.';
+
+  @override
+  String get searchAllHint => 'Search films and people';
+
+  @override
+  String get searchTabFilms => 'Films';
+
+  @override
+  String get searchTabPeople => 'People';
+
+  @override
+  String get searchSeeAllPeople => 'See all people';
+
+  @override
+  String searchNoFilms(String query) {
+    return 'No films found for “$query”';
+  }
+
+  @override
+  String get authReasonReact => 'Sign in to like and vote';
+
+  @override
+  String get authReasonReply => 'Sign in to reply';
+
+  @override
+  String get authReasonSave => 'Sign in to save this for later';
+
+  @override
+  String get authReasonShare => 'Sign in to send this to a friend';
+
+  @override
+  String get authReasonReport => 'Sign in to report this';
+
+  @override
+  String get authReasonPost => 'Sign in to share your take';
+
+  @override
+  String get authReasonPeople => 'Sign in to see people\'s profiles';
+
+  @override
+  String get authProfilesTitle => 'Profiles are for members';
+
+  @override
+  String get authProfilesBody =>
+      'Sign in to see what people watch, their lists and their takes.';
+
+  @override
+  String get authUsernameNotEmail =>
+      'Everyone sees your username, so don\'t use your email address';
+
+  @override
+  String get guestIntroTitle => 'Read what people say about films';
+
+  @override
+  String get guestIntroBody =>
+      'Reading is free and open. Join to reply, keep a watchlist and share your own takes.';
+
+  @override
+  String get homeSeeDiscussions => 'See what people discuss';
+
+  @override
+  String get notificationsEmptyHint =>
+      'Nothing yet. When someone answers, mentions you or sends you a film, it shows up here.';
+
+  @override
+  String get profileFindFilm => 'Find a film to talk about';
+
+  @override
+  String get challengesShowAll => 'Show all challenges';
+
+  @override
+  String get exploreFilterTopics => 'Topics';
+
+  @override
+  String get exploreFilterDiscussions => 'Discussions';
+
+  @override
+  String get exploreTopicsAll => 'All topics';
+
+  @override
+  String get postKindTopic => 'Topic';
+
+  @override
+  String get composerTitle => 'Title';
+
+  @override
+  String get composerSubject => 'Which film or person is it about?';
+
+  @override
+  String get composerSubjectOptional => 'Film or person (optional)';
+
+  @override
+  String get composerSceneFilm => 'Which film is the scene from?';
+
+  @override
+  String get composerSceneName => 'Name of the scene';
+
+  @override
+  String composerNothingFound(String query) {
+    return 'Nothing found for “$query”';
+  }
+
+  @override
+  String get composerMissingTitle => 'Add a title';
+
+  @override
+  String get composerRemoveSubject => 'Choose something else';
+
+  @override
+  String get composerRemovePhoto => 'Remove photo';
+
+  @override
+  String get createSubjectPhotoShort => 'Photo';
+
+  @override
+  String get jobDirector => 'Director';
+
+  @override
+  String get jobActor => 'Actor';
+
+  @override
+  String get jobWriter => 'Writer';
+
+  @override
+  String get jobProducer => 'Producer';
+
+  @override
+  String get jobCrew => 'Film crew';
+
+  @override
+  String get topicAboutPerson => 'About this person';
+
+  @override
+  String get composerDetails => 'Details';
+
+  @override
+  String get composerMissingDetails => 'Add details';
+
+  @override
+  String get composerMissingSubject =>
+      'Choose a film or a person, or add a video';
+
+  @override
+  String get composerVideoChecking => 'Checking the video';
+
+  @override
+  String get composerVideoKind => 'Use an MP4, MOV or WebM video.';
+
+  @override
+  String get composerVideoTooLarge => 'Videos can be up to 50 MB.';
+
+  @override
+  String get composerVideoOpenFailed =>
+      'Could not open your videos. Please try again.';
+
+  @override
+  String get composerVideoUnplayable =>
+      'This video can\'t be played here, so others may not see it. Try an MP4.';
+
+  @override
+  String get composerRemoveVideo => 'Remove video';
+
+  @override
+  String get composerVideoUploading =>
+      'Uploading your video. Keep this page open.';
+
+  @override
+  String get topicVideoFailed => 'This video could not be loaded.';
+
+  @override
+  String get topicVideoMute => 'Mute';
+
+  @override
+  String get topicVideoUnmute => 'Unmute';
+
+  @override
+  String get topicVideoExitFull => 'Leave full screen';
+
+  @override
+  String get searchTabCrew => 'Cast and crew';
+
+  @override
+  String get searchTabMembers => 'Members';
+
+  @override
+  String get searchRecent => 'Recent';
+
+  @override
+  String get searchClearRecent => 'Clear';
+
+  @override
+  String get searchBrowseFilms => 'Browse films';
+
+  @override
+  String get searchPopular => 'Most popular';
+
+  @override
+  String get searchByYear => 'By year';
+
+  @override
+  String get searchByGenre => 'By genre';
+
+  @override
+  String get searchByStreaming => 'By streaming service';
+
+  @override
+  String get searchByCountry => 'By country';
+
+  @override
+  String get searchByLanguage => 'By language';
+
+  @override
+  String searchSeeAll(String query) {
+    return 'See all results for “$query”';
+  }
+
+  @override
+  String get authYourAccount => 'Your account';
+
+  @override
+  String get authChooseUsername => 'Choose your username';
+
+  @override
+  String get authChooseUsernameBody =>
+      'People see this name next to your takes.';
+
+  @override
+  String get authEmailHint => 'Enter your email address';
+
+  @override
+  String get authPasswordHint => 'Enter your password';
+
+  @override
+  String get authNewPasswordHint => 'Choose a password';
+
+  @override
+  String get authUsernameHint => 'For example noir_fan';
+
+  @override
+  String get authEmailTaken =>
+      'This email already has an account. Sign in, or use another email.';
+
+  @override
+  String get authUsernameTaken =>
+      'Someone already uses this name. Try another one.';
+
+  @override
+  String get authNext => 'Next';
+
+  @override
+  String get onboardingFaceTitle => 'Give your profile a face';
+
+  @override
+  String get onboardingFaceBody => 'Dress up your own bee, or upload a photo.';
+
+  @override
+  String get onboardingUploadPhoto => 'Upload a photo';
+
+  @override
+  String get onboardingUseBee => 'Make a bee instead';
+
+  @override
+  String get onboardingBeeColor => 'Colour';
+
+  @override
+  String get onboardingBeeProp => 'What it wears';
+
+  @override
+  String get onboardingGenresTitle => 'What do you love to watch?';
+
+  @override
+  String get onboardingGenresBody =>
+      'Pick at least one. We use it to show films for your top 5.';
+
+  @override
+  String get onboardingFindFilm => 'Search any film';
+
+  @override
+  String get onboardingNoFilms => 'No film found. Check the spelling.';
+
+  @override
+  String get onboardingPeopleTitle => 'Find people to follow';
+
+  @override
+  String get onboardingPeopleBody =>
+      'Their takes get the most hearts. They receive a friend request from you.';
+
+  @override
+  String get onboardingRequested => 'Requested';
+
+  @override
+  String get onboardingPeopleEmpty =>
+      'You are one of the first here. Add people later from their profile.';
+
+  @override
+  String get onboardingLoadFailed =>
+      'Couldn\'t load this. Check your connection.';
+
+  @override
+  String get onboardingDoneTitle => 'You\'re in';
+
+  @override
+  String get onboardingDoneBody =>
+      'There are two ways to talk about films here.';
+
+  @override
+  String get onboardingTakeName => 'Take';
+
+  @override
+  String get onboardingTakeBody => 'How one film made you feel.';
+
+  @override
+  String get onboardingTakeSample => 'I still think about that last shot.';
+
+  @override
+  String get onboardingTopicName => 'Topic';
+
+  @override
+  String get onboardingTopicBody =>
+      'A question or a debate that others answer.';
+
+  @override
+  String get onboardingTopicSample =>
+      'Which film would you watch again for the first time?';
+
+  @override
+  String get onboardingStart => 'Start exploring';
+
+  @override
+  String onboardingTakes(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count takes',
+      one: '1 take',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String beePropName(String prop) {
+    String _temp0 = intl.Intl.selectLogic(
+      prop,
+      {
+        'none': 'Nothing',
+        'glasses3d': '3D glasses',
+        'shades': 'Sunglasses',
+        'patch': 'Eye patch',
+        'beret': 'Beret',
+        'crown': 'Crown',
+        'headphones': 'Headphones',
+        'bowTie': 'Bow tie',
+        'other': '$prop',
+      },
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String beeColorName(String color) {
+    String _temp0 = intl.Intl.selectLogic(
+      color,
+      {
+        'sage': 'Sage',
+        'night': 'Night blue',
+        'velvet': 'Velvet red',
+        'amber': 'Amber',
+        'plum': 'Plum',
+        'ink': 'Black',
+        'other': '$color',
+      },
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String genreName(String genre, String fallback) {
+    String _temp0 = intl.Intl.selectLogic(
+      genre,
+      {
+        'g1': 'Action',
+        'g2': 'Adventure',
+        'g3': 'Animation',
+        'g33': 'Anime',
+        'g31': 'Biography',
+        'g4': 'Comedy',
+        'g5': 'Crime',
+        'g6': 'Documentary',
+        'g7': 'Drama',
+        'g8': 'Family',
+        'g9': 'Fantasy',
+        'g10': 'History',
+        'g11': 'Horror',
+        'g12': 'Music',
+        'g32': 'Musical',
+        'g13': 'Mystery',
+        'g14': 'Romance',
+        'g15': 'Science fiction',
+        'g29': 'Sports',
+        'g17': 'Thriller',
+        'g18': 'War',
+        'g19': 'Western',
+        'other': '$fallback',
+      },
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get filmCast => 'Cast';
+
+  @override
+  String get filmCrew => 'Crew';
+
+  @override
+  String get filmWatchCountry => 'Services and prices in the United States.';
+
+  @override
+  String filmShowAll(int count) {
+    return 'Show all $count';
+  }
+
+  @override
+  String filmFeltBy(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count people said how it felt.',
+      one: '1 person said how it felt.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get collectionsEdit => 'Edit';
+
+  @override
+  String collectionsFind(int count) {
+    return 'Find in $count films';
+  }
+
+  @override
+  String get collectionsWatchedEmpty => 'Films you have seen are kept here.';
+
+  @override
+  String get collectionsWatchlistEmpty =>
+      'Save films here for the evenings you don’t know what to watch.';
+
+  @override
+  String get challengesLead =>
+      'Pick a set of films and watch them with your friends.';
+
+  @override
+  String get challengeNew => 'New challenge';
+
+  @override
+  String get challengesFind => 'Search by name, person or film';
+
+  @override
+  String get challengesFilterJoined => 'Joined';
+
+  @override
+  String get challengesFilterMine => 'Made by you';
+
+  @override
+  String get challengesGroupInvites => 'You’re invited';
+
+  @override
+  String get challengesGroupFrames => 'Win a frame';
+
+  @override
+  String get challengesGroupPeople => 'From people';
+
+  @override
+  String get challengesPeopleEmpty =>
+      'No public challenges to join yet. Make the first one.';
+
+  @override
+  String get challengesNothingJoined => 'Challenges you join will be here.';
+
+  @override
+  String get challengesNothingMine =>
+      'Pick a few films, give it a name and invite your friends.';
+
+  @override
+  String get challengesNothingDone => 'Challenges you finish will be here.';
+
+  @override
+  String challengesNothingFound(String query) {
+    return 'Nothing found for “$query”.';
+  }
+
+  @override
+  String challengeNext(String title) {
+    return 'Next: $title';
+  }
+
+  @override
+  String challengeIncludes(String title) {
+    return 'Includes $title';
+  }
+
+  @override
+  String get challengeJoin => 'Join';
+
+  @override
+  String get challengeDecline => 'No thanks';
+
+  @override
+  String get challengeLeave => 'Leave challenge';
+
+  @override
+  String get challengeLeaveConfirm =>
+      'Leave this challenge? Its films stay on your lists.';
+
+  @override
+  String get challengeInvite => 'Invite friends';
+
+  @override
+  String get challengeShare => 'Share';
+
+  @override
+  String get challengeMenu => 'More';
+
+  @override
+  String get challengeEdit => 'Edit challenge';
+
+  @override
+  String get challengeDelete => 'Delete challenge';
+
+  @override
+  String get challengeDeleteConfirm =>
+      'Delete this challenge for everyone in it?';
+
+  @override
+  String get challengePrivate => 'Private';
+
+  @override
+  String get challengePublic => 'Public';
+
+  @override
+  String get challengeJoinNote =>
+      'People in it will see which of its films you watch.';
+
+  @override
+  String get challengeFilms => 'Films';
+
+  @override
+  String get challengePeople => 'People';
+
+  @override
+  String get challengeActivity => 'Activity';
+
+  @override
+  String get challengesActivityTitle => 'In your challenges';
+
+  @override
+  String get challengeActivityEmpty =>
+      'When people join or watch a film, you’ll see it here.';
+
+  @override
+  String get challengeYou => 'You';
+
+  @override
+  String challengeEventJoined(String name) {
+    return '$name joined';
+  }
+
+  @override
+  String challengeEventWatched(String name, String film) {
+    return '$name watched $film';
+  }
+
+  @override
+  String challengeEventFinished(String name) {
+    return '$name watched every film';
+  }
+
+  @override
+  String get challengeYouJoined => 'You joined';
+
+  @override
+  String challengeYouWatched(String film) {
+    return 'You watched $film';
+  }
+
+  @override
+  String get challengeYouFinished => 'You watched every film';
+
+  @override
+  String challengeMark(String title) {
+    return 'Mark $title as watched';
+  }
+
+  @override
+  String challengeUnmark(String title) {
+    return 'Mark $title as not watched';
+  }
+
+  @override
+  String challengeWins(String frame) {
+    return 'Wins the $frame frame';
+  }
+
+  @override
+  String get challengeFailed => 'That didn’t work. Try again.';
+
+  @override
+  String get challengeFormName => 'Name';
+
+  @override
+  String get challengeFormNameHint => 'Scorsese in a month';
+
+  @override
+  String get challengeFormAbout => 'What it’s about (optional)';
+
+  @override
+  String get challengeFormAboutHint => 'Two films a week, then we argue';
+
+  @override
+  String get challengeFormWho => 'Who can join';
+
+  @override
+  String get challengeFormPublic => 'Anyone can find it and join.';
+
+  @override
+  String get challengeFormPrivate => 'Only friends you invite can see it.';
+
+  @override
+  String get challengeFormSearch => 'Search for a film to add';
+
+  @override
+  String get challengeFormNeedsName => 'Give it a name';
+
+  @override
+  String get challengeFormNeedsFilms => 'Add at least 2 films';
+
+  @override
+  String get challengeFormFull => '30 films is the most a challenge can hold';
+
+  @override
+  String challengeFormRemove(String title) {
+    return 'Remove $title';
+  }
+
+  @override
+  String get challengeFormCreate => 'Create challenge';
+
+  @override
+  String get challengeFormDiscard => 'Leave without saving?';
+
+  @override
+  String get chatChallengeShared => 'Shared a challenge';
+
+  @override
+  String get chatYouSharedChallenge => 'You shared a challenge';
 }

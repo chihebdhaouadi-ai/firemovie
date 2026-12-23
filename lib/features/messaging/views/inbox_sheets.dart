@@ -4,6 +4,7 @@ import 'package:bootstrap_icons/bootstrap_icons.dart';
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 
+import '../../../core/widgets/app_sheet.dart';
 import '../../../core/l10n_context.dart';
 import '../../../core/widgets/avatar_frame.dart';
 import '../../../core/widgets/luxe_palette.dart';
@@ -27,7 +28,8 @@ Future<InboxCreate?> showCreateMenu(BuildContext context) {
             Text(label, style: TextStyle(color: LuxeColors.text, fontSize: 16)),
         onTap: () => Navigator.of(context).pop(value),
       );
-  return showModalBottomSheet<InboxCreate>(
+  return showAppSheet<InboxCreate>(
+    menu: true,
     context: context,
     backgroundColor: LuxeColors.bg,
     shape: _sheetShape,
@@ -54,7 +56,7 @@ Future<InboxCreate?> showCreateMenu(BuildContext context) {
 /// The friend to message, or null when cancelled.
 Future<SocialUser?> pickFriend(BuildContext context, List<SocialUser> friends) {
   final l10n = context.l10n;
-  return showModalBottomSheet<SocialUser>(
+  return showAppSheet<SocialUser>(
     context: context,
     backgroundColor: LuxeColors.bg,
     isScrollControlled: true,
@@ -117,7 +119,7 @@ Future<NewChatChoice?> pickGroup(
   required List<SocialUser> friends,
   PickGroupPhoto pickPhoto = _defaultPickGroupPhoto,
 }) {
-  return showModalBottomSheet<NewChatChoice>(
+  return showAppSheet<NewChatChoice>(
     context: context,
     backgroundColor: LuxeColors.bg,
     isScrollControlled: true,
@@ -345,7 +347,7 @@ Future<void> showTopicsSheet(
   required VoidCallback onNew,
 }) {
   final l10n = context.l10n;
-  return showModalBottomSheet<void>(
+  return showAppSheet<void>(
     context: context,
     backgroundColor: LuxeColors.bg,
     isScrollControlled: true,

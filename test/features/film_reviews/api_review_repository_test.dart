@@ -1,17 +1,21 @@
 import 'dart:convert';
+import 'dart:typed_data';
 
 import 'package:film_wise_mobile/features/film_reviews/data/api_review_repository.dart';
 import 'package:film_wise_mobile/features/film_reviews/domain/film_reaction.dart';
 import 'package:film_wise_mobile/features/film_reviews/domain/review_stance.dart';
-import 'package:film_wise_mobile/features/film_reviews/domain/take_skin.dart';
 import 'package:film_wise_mobile/features/film_reviews/domain/take_tag.dart';
+import 'package:film_wise_mobile/features/film_reviews/domain/topic_person.dart';
 import 'package:film_wise_mobile/features/film_reviews/domain/topic_vote.dart';
 import 'package:film_wise_mobile/features/film_reviews/domain/vote_kind.dart';
 import 'package:film_wise_mobile/features/find/data/api_client.dart';
+import 'package:film_wise_mobile/features/find/data/find_repository.dart';
 import 'package:film_wise_mobile/features/find/data/movie.dart';
+import 'package:film_wise_mobile/features/find/data/suggestion.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
+import 'package:image_picker/image_picker.dart';
 
 const _json = {'content-type': 'application/json'};
 
@@ -55,33 +59,96 @@ ApiReviewRepository _repository(
 }
 
 void main() {
-  test('postTopic serializes hot takes with the hot_take tag', () async {
+  test('a video goes up as a video and comes back with its address', () async {
+    http.BaseRequest? sent;
     String? body;
     final client = MockClient((request) async {
+      sent = request;
       body = request.body;
       return http.Response(
-        jsonEncode({..._takeBody, 'reaction': null, 'tag': 'hot_take'}),
+        jsonEncode({
+          ..._takeBody,
+          'reaction': null,
+          'tag': 'discussion',
+          'video_url': '/media/takes/videos/clip.mov',
+        }),
         201,
         headers: _json,
       );
     });
-    final repository = ApiReviewRepository(
+    final take = await ApiReviewRepository(
       client: ApiClient(httpClient: client),
+    ).postTopic(
+      body: 'Look at the light',
+      tag: TakeTag.discussion,
+      video: XFile.fromData(Uint8List.fromList([1, 2]),
+          name: 'clip.mov', path: 'clip.mov'),
     );
-
-    final take = await repository.postTopic(
-      filmId: 'tt1',
-      body: 'A bold opinion.',
-      tag: TakeTag.hotTake,
-    );
-
-    expect(body, contains('name="film_id"\r\n\r\ntt1'));
-    expect(body, contains('name="body"\r\n\r\nA bold opinion.'));
-    expect(body, contains('name="tag"\r\n\r\nhot_take'));
-    expect(take.tag, TakeTag.hotTake);
+    expect(sent, isNotNull);
+    expect(body, contains('name="video"; filename="clip.mov"'));
+    expect(body, contains('video/quicktime'));
+    expect(body, isNot(contains('name="image"')));
+    expect(take.videoUrl, '/media/takes/videos/clip.mov');
   });
 
-  test('explore feed parses hot takes and their topic vote counts', () async {
+  test('a topic about a person sends their id and reads them back', () async {
+    String? body;
+    final client = MockClient((request) async {
+      body = request.body;
+      return http.Response(
+        jsonEncode({
+          ..._takeBody,
+          'reaction': null,
+          'tag': 'question',
+          'person': {'person_id': 'nm1', 'name': 'Bong', 'job': 'Director'},
+        }),
+        201,
+        headers: _json,
+      );
+    });
+    final take = await ApiReviewRepository(
+      client: ApiClient(httpClient: client),
+    ).postTopic(
+      personId: 'nm1',
+      title: 'His best?',
+      body: '',
+      tag: TakeTag.question,
+    );
+    expect(body, contains('name="person_id"\r\n\r\nnm1'));
+    expect(body, contains('name="title"\r\n\r\nHis best?'));
+    expect(body, isNot(contains('film_id')));
+    expect(take.person,
+        const TopicPerson(id: 'nm1', name: 'Bong', job: 'Director'));
+  });
+
+  test('suggestions keep films and people in order, skipping the rest',
+      () async {
+    Uri? asked;
+    final client = MockClient((request) async {
+      asked = request.url;
+      return http.Response(
+        jsonEncode({
+          'results': [
+            {'type': 'person', 'person_id': 'nm1', 'name': 'Bong'},
+            {'type': 'studio', 'name': 'A24'},
+            {'type': 'film', 'film_id': 'tt1', 'title': 'Heat', 'year': 1995},
+          ],
+        }),
+        200,
+        headers: _json,
+      );
+    });
+    final rows = await FindRepository(client: ApiClient(httpClient: client))
+        .suggest('he', kind: SuggestionKind.film);
+    expect(asked?.path, '/api/films/suggest');
+    expect(asked?.queryParameters, {'q': 'he', 'type': 'film'});
+    expect([for (final row in rows) row.name], ['Bong', 'Heat']);
+    expect(rows.last, isA<FilmSuggestion>());
+  });
+
+  test(
+      'explore feed reads old hot takes as discussions, with their topic vote counts',
+      () async {
     final seen = <http.Request>[];
     final repository = _repository(
       (_) async => http.Response(
@@ -108,7 +175,7 @@ void main() {
     final items = await repository.fetchExploreFeed();
 
     expect(seen.single.url.path, '/api/takes/explore/');
-    expect(items.single.take.tag, TakeTag.hotTake);
+    expect(items.single.take.tag, TakeTag.discussion);
     expect(items.single.take.topicVotesOf(TopicVote.like), 14);
     expect(items.single.take.topicVotesOf(TopicVote.dislike), 3);
     expect(items.single.take.myTopicVotes, {TopicVote.like});
@@ -187,46 +254,6 @@ void main() {
     expect(jsonDecode(seen.single.body),
         {'body': 'A slow burn.', 'tag': 'review'});
     expect(take.body, 'A slow burn.');
-  });
-
-  test('postTake sends the picked skin and reads it back', () async {
-    final seen = <http.Request>[];
-    final repository = _repository(
-      (_) async => http.Response(
-        jsonEncode({..._takeBody, 'skin': 'electric_thunder'}),
-        201,
-        headers: _json,
-      ),
-      seen,
-    );
-
-    final take = await repository.postTake(
-      'tt1',
-      body: 'A slow burn.',
-      skin: TakeSkin.electricThunder,
-    );
-
-    expect(jsonDecode(seen.single.body), {
-      'body': 'A slow burn.',
-      'tag': 'review',
-      'skin': 'electric_thunder',
-    });
-    expect(take.skin, TakeSkin.electricThunder);
-  });
-
-  test('a take without a known skin falls back to normal', () async {
-    final repository = _repository(
-      (_) async => http.Response(
-        jsonEncode({..._takeBody, 'skin': 'rainbow'}),
-        201,
-        headers: _json,
-      ),
-      <http.Request>[],
-    );
-
-    final take = await repository.postTake('tt1', body: 'A slow burn.');
-
-    expect(take.skin, TakeSkin.normal);
   });
 
   test('postTake maps a second take to a ServerFailure with its code',

@@ -31,7 +31,8 @@ class ApiClient {
       };
 
   Uri _uri(String path, [Map<String, String>? query]) =>
-      Uri.parse('$_baseUrl$path').replace(queryParameters: query);
+      Uri.parse('$_baseUrl$path').replace(
+          queryParameters: query == null || query.isEmpty ? null : query);
 
   Future<Map<String, dynamic>> getJson(
     String path, {
@@ -124,6 +125,7 @@ class ApiClient {
     XFile? file,
     String fileField = 'image',
     MediaType? fileType,
+    Duration? timeout,
   }) async {
     final bytes = file == null ? null : await file.readAsBytes();
     final response = await _send(() async {
@@ -147,7 +149,7 @@ class ApiClient {
       }
       final streamed = await _inner.send(request);
       return http.Response.fromStream(streamed);
-    });
+    }, timeout: timeout);
     return _decodeObject(response);
   }
 
@@ -164,9 +166,12 @@ class ApiClient {
     _throwForError(response);
   }
 
-  Future<http.Response> _send(Future<http.Response> Function() request) async {
+  Future<http.Response> _send(
+    Future<http.Response> Function() request, {
+    Duration? timeout,
+  }) async {
     try {
-      final response = await request().timeout(_timeout);
+      final response = await request().timeout(timeout ?? _timeout);
       _throwForError(response);
       return response;
     } on FindFailure {

@@ -1,3 +1,4 @@
+import 'package:film_wise_mobile/core/widgets/brand.dart';
 import 'package:film_wise_mobile/core/theme/app_theme.dart';
 import 'package:film_wise_mobile/features/debate/data/debate_repository.dart';
 import 'package:film_wise_mobile/features/debate/domain/debate.dart';
@@ -58,7 +59,7 @@ void main() {
     await tester.pump(const Duration(seconds: 3));
 
     expect(find.text(_en.debateWaitingTitle('maya')), findsOneWidget);
-    expect(find.byType(CircularProgressIndicator), findsOneWidget);
+    expect(find.byType(BeeLoader), findsOneWidget);
     expect(find.byType(DebateQuizPage), findsNothing);
     expect(repo.statusRequests, greaterThan(0));
     expect(repo.questionRequests, 0);

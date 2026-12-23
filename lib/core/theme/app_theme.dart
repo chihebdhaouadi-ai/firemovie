@@ -7,11 +7,11 @@ export 'app_palette.dart';
 
 /// Font family names registered in pubspec.yaml.
 ///
-/// The whole app uses Pangram Sans, the FILMSAGE wordmark font, so titles,
-/// body text and labels read as one family. The roles stay separate so a
+/// The whole app uses Inter, so titles, body text and labels read as one
+/// family. The roles stay separate so a
 /// role can change again without touching every screen.
 abstract final class AppFonts {
-  static const brand = 'PangramSans'; // FILMSAGE wordmark
+  static const brand = 'Inter';
   static const display = brand; // headings and titles
   static const body = brand; // body copy and UI text
   static const mono = brand; // labels and small metadata
@@ -249,58 +249,64 @@ abstract final class AppTheme {
             onError: p.onPrimaryButton,
           );
 
-    // Typography roles:
-    //  - Space Grotesk: headings and titles
-    //  - Inter: body copy and UI text
-    //  - Space Mono: labels and small metadata
+    // Every role is Inter; see [AppFonts].
+    // No extra tracking: Flutter's defaults are drawn for Roboto and make
+    // Inter loose.
     const base = TextTheme(
       headlineSmall: TextStyle(
           fontFamily: AppFonts.display,
           fontSize: 24,
           fontWeight: FontWeight.w600,
-          height: 1.3),
+          height: 1.3,
+          letterSpacing: 0),
       titleLarge: TextStyle(
           fontFamily: AppFonts.display,
           fontSize: 20,
           fontWeight: FontWeight.w600,
-          height: 1.3),
+          height: 1.3,
+          letterSpacing: 0),
       titleMedium: TextStyle(
           fontFamily: AppFonts.display,
           fontSize: 17,
           fontWeight: FontWeight.w600,
-          height: 1.35),
+          height: 1.35,
+          letterSpacing: 0),
       titleSmall: TextStyle(
           fontFamily: AppFonts.display,
           fontSize: 15,
           fontWeight: FontWeight.w600,
-          height: 1.35),
+          height: 1.35,
+          letterSpacing: 0),
       bodyLarge: TextStyle(
           fontFamily: AppFonts.body,
           fontSize: 16,
           fontWeight: FontWeight.w400,
-          height: 1.5),
+          height: 1.5,
+          letterSpacing: 0),
       bodyMedium: TextStyle(
           fontFamily: AppFonts.body,
           fontSize: 15,
           fontWeight: FontWeight.w400,
-          height: 1.5),
+          height: 1.5,
+          letterSpacing: 0),
       bodySmall: TextStyle(
           fontFamily: AppFonts.body,
           fontSize: 13,
           fontWeight: FontWeight.w400,
-          height: 1.45),
+          height: 1.45,
+          letterSpacing: 0),
       labelLarge: TextStyle(
           fontFamily: AppFonts.mono,
           fontSize: 13,
           fontWeight: FontWeight.w600,
-          letterSpacing: 0.35,
+          letterSpacing: 0,
           height: 1.35),
       labelSmall: TextStyle(
           fontFamily: AppFonts.mono,
           fontSize: 12,
           fontWeight: FontWeight.w500,
           height: 1.4,
-          letterSpacing: 0.15),
+          letterSpacing: 0),
     );
 
     final theme = ThemeData(
@@ -308,8 +314,9 @@ abstract final class AppTheme {
       brightness: p.brightness,
       colorScheme: scheme,
       scaffoldBackgroundColor: p.background,
-      fontFamily: AppFonts.body,
+      fontFamily: p.font,
       textTheme: base.apply(
+        fontFamily: p.font,
         bodyColor: p.textPrimary,
         displayColor: p.textPrimary,
       ),
@@ -324,8 +331,7 @@ abstract final class AppTheme {
       ),
       snackBarTheme: SnackBarThemeData(
         backgroundColor: p.surfaceRaised,
-        contentTextStyle:
-            TextStyle(color: p.textPrimary, fontFamily: AppFonts.body),
+        contentTextStyle: TextStyle(color: p.textPrimary, fontFamily: p.font),
         actionTextColor: p.accentGlow,
         behavior: SnackBarBehavior.floating,
       ),

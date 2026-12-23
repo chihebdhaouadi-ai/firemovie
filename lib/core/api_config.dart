@@ -24,6 +24,17 @@ abstract final class ApiConfig {
     return _defaultBaseUrl;
   }
 
+  static const String _defaultWebUrl = 'https://firemovies-d3c6b.web.app';
+
+  /// Where the web app is served, without a trailing slash: shared links
+  /// point here. In the browser that is the site being used; elsewhere
+  /// `--dart-define=WEB_BASE_URL=...` overrides the hosted app.
+  static String get webUrl {
+    const fromEnv = String.fromEnvironment('WEB_BASE_URL');
+    if (fromEnv.isNotEmpty) return fromEnv;
+    return kIsWeb ? Uri.base.origin : _defaultWebUrl;
+  }
+
   /// Test-only override. Not used in production.
   @visibleForTesting
   static String? override;

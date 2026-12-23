@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:bootstrap_icons/bootstrap_icons.dart';
 import 'dart:math' as math;
 import 'dart:typed_data';
@@ -6,12 +7,19 @@ import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:image_picker/image_picker.dart';
 
+import '../../../core/session.dart';
+import '../../../core/auth/auth_gate.dart';
+import '../../../core/layout/window_size.dart';
+import '../../../core/routing/app_address.dart';
+import '../../../core/theme/home_look.dart';
 import '../../home/views/home_navigation.dart' show openOverview;
 import '../../../core/l10n_context.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/luxe_palette.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../home/data/home_models.dart';
+import '../../home/views/widgets/calm/calm_posts.dart' show openTopicPerson;
+import '../../home/views/widgets/calm/subject_search.dart' show PersonPhoto;
 import '../../home/views/widgets/film_tile.dart';
 import '../../home/views/widgets/take_summary_card.dart';
 import '../data/api_review_repository.dart';
@@ -29,17 +37,23 @@ import 'widgets/mention_suggestions.dart';
 import '../../social/data/social_models.dart';
 import 'widgets/spoiler_shield.dart';
 import 'widgets/take_photo.dart';
-import '../domain/take_skin.dart';
-import 'widgets/take_skin_background.dart';
+import 'widgets/topic_video.dart';
+import 'widgets/wide_discussion.dart';
+import '../domain/topic_person.dart';
+import '../domain/topic_vote.dart';
 
 /// A question or discussion on its own page: the question leads, the movie
 /// (if any) sits under it, and the comments follow with like and dislike.
-class TopicDetailScreen extends StatefulWidget {
+class TopicDetailScreen extends StatefulWidget implements AddressedPage {
+  @override
+  String? get address => AppAddress.take(item.take.id);
+
   const TopicDetailScreen({
     super.key,
     required this.item,
     this.repository,
     this.onTakeChanged,
+    this.onDeleted,
     this.replyToCommentId,
     this.actions,
     this.social,
@@ -55,6 +69,9 @@ class TopicDetailScreen extends StatefulWidget {
 
   /// Called with the saved take after a like or dislike on the question.
   final ValueChanged<Take>? onTakeChanged;
+
+  /// Called once the author deleted it here, before the page closes.
+  final VoidCallback? onDeleted;
 
   @override
   State<TopicDetailScreen> createState() => _TopicDetailScreenState();
@@ -79,6 +96,11 @@ class _TopicDetailScreenState extends State<TopicDetailScreen> {
   Uint8List? _photoBytes;
 
   Future<void> _pickPhoto() async {
+    if (Session.isGuest &&
+        !await signInFirst(context, context.l10n.authReasonReply)) {
+      return;
+    }
+    if (!mounted) return;
     final file = await ImagePicker().pickImage(
       source: ImageSource.gallery,
       maxWidth: 1600,
@@ -156,10 +178,27 @@ class _TopicDetailScreenState extends State<TopicDetailScreen> {
       if (mounted) setState(() => _mentionFriends = friends);
     });
     _loadComments();
+    Session.signIns.addListener(_onSignedIn);
+  }
+
+  /// A guest signed in while reading: the same page, with their own votes.
+  Future<void> _onSignedIn() async {
+    unawaited(_loadComments());
+    unawaited(MentionFriends.load(widget.social).then((friends) {
+      if (mounted) setState(() => _mentionFriends = friends);
+    }));
+    try {
+      final item = await (widget.actions ?? ApiTakeActionsRepository())
+          .fetchTake(_take.id);
+      if (mounted) _takeVoted(item.take);
+    } catch (_) {
+      // The copy on the page still reads fine.
+    }
   }
 
   @override
   void dispose() {
+    Session.signIns.removeListener(_onSignedIn);
     _input.dispose();
     _inputFocus.dispose();
     super.dispose();
@@ -203,6 +242,48 @@ class _TopicDetailScreenState extends State<TopicDetailScreen> {
 
   void _cancelReply() => setState(() => _replyTo = null);
 
+  void _deleted() {
+    widget.onDeleted?.call();
+    Navigator.of(context).maybePop();
+  }
+
+  void _replaceComment(TakeComment updated) {
+    final comments = _comments;
+    if (comments == null) return;
+    setState(() {
+      _comments = [
+        for (final comment in comments)
+          if (comment.id == updated.id) updated else comment,
+      ];
+    });
+  }
+
+  /// Moves the viewer's vote on a reply at once, and back if it is refused.
+  Future<void> _voteComment(TakeComment comment, TopicVote kind) async {
+    if (Session.isGuest &&
+        !await signInFirst(context, context.l10n.authReasonReact)) {
+      return;
+    }
+    if (!mounted) return;
+    final before = _findComment(comment.id) ?? comment;
+    final vote = before.myVote == kind ? null : kind;
+    _replaceComment(before.withMyVote(vote));
+    try {
+      final saved = await _repository.setCommentVote(
+        before.id,
+        kind,
+        active: vote != null,
+      );
+      if (mounted) _replaceComment(saved);
+    } catch (_) {
+      if (!mounted) return;
+      _replaceComment(before);
+      ScaffoldMessenger.maybeOf(context)?.showSnackBar(
+        SnackBar(content: Text(context.l10n.reviewVoteFailed)),
+      );
+    }
+  }
+
   Future<void> _send() async {
     final body = _input.text.trim();
     final photo = _photo;
@@ -242,6 +323,7 @@ class _TopicDetailScreenState extends State<TopicDetailScreen> {
 
   @override
   Widget build(BuildContext context) {
+    if (WindowSizeClass.of(context).hasSideNav) return _wide(context);
     final l10n = context.l10n;
     final film = widget.item.film;
     final count = _comments?.length ?? _take.commentCount;
@@ -267,7 +349,7 @@ class _TopicDetailScreenState extends State<TopicDetailScreen> {
             reviews: _repository,
             onSaved: _takeVoted,
             onEdited: _takeVoted,
-            onDeleted: () => Navigator.of(context).maybePop(),
+            onDeleted: _deleted,
           ),
           const SizedBox(width: 4),
         ],
@@ -424,6 +506,61 @@ class _TopicDetailScreenState extends State<TopicDetailScreen> {
     );
   }
 
+  /// The page on wide windows; phones keep the layout above.
+  Widget _wide(BuildContext context) => Scaffold(
+        backgroundColor: HomeLook.background,
+        body: WideDiscussion(
+          item: FeedItem(film: widget.item.film, take: _take),
+          reviews: _repository,
+          comments: _comments,
+          loading: _loading,
+          focusCommentId: widget.replyToCommentId,
+          composerFocus: _inputFocus,
+          replyingTo: _replyTo,
+          onReply: (comment) {
+            setState(() => _replyTo = comment);
+            _inputFocus.requestFocus();
+          },
+          onCancelReply: _cancelReply,
+          onVote: _voteComment,
+          onRetry: _retryComments,
+          onTakeChanged: _takeVoted,
+          onDeleted: _deleted,
+          actions: widget.actions,
+          social: widget.social,
+          composer: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              CommentComposer(
+                mentionFriends: _mentionFriends,
+                controller: _input,
+                focusNode: _inputFocus,
+                sending: _sending,
+                onSend: _send,
+                replyingTo: _replyTo?.authorName,
+                onCancelReply: _cancelReply,
+                onPickPhoto: _pickPhoto,
+                photo: _photoBytes,
+                onRemovePhoto: _removePhoto,
+                hintText: context.l10n.exploreWriteReply,
+                fillColor: HomeLook.soft,
+                sendEnabledColor: HomeLook.accent,
+                sendIconColor: HomeLook.onAccent,
+              ),
+              if (_sendFailed)
+                Padding(
+                  padding: const EdgeInsets.only(top: 8),
+                  child: Text(
+                    context.l10n.reviewCommentFailed,
+                    style: HomeLook.text(14, color: HomeLook.ink),
+                  ),
+                ),
+            ],
+          ),
+        ),
+      );
+
   Widget _buildComments(AppLocalizations l10n) {
     if (_loading) {
       return Padding(
@@ -552,18 +689,12 @@ class _TopicHeader extends StatelessWidget {
             child: TakePhoto(url: take.imageUrl!),
           ),
         ],
+        if (take.videoUrl case final url?) ...[
+          const SizedBox(height: 12),
+          TopicVideo(url: url, maxHeight: 420),
+        ],
       ],
     );
-    // The title and text sit on the card skin the author picked.
-    Widget skinned(Widget child) => take.skin == TakeSkin.normal
-        ? child
-        : TakeSkinBackground(
-            key: const Key('topic-skin'),
-            skin: take.skin,
-            padding: const EdgeInsets.fromLTRB(14, 12, 14, 14),
-            borderRadius: const BorderRadius.all(Radius.circular(16)),
-            child: SizedBox(width: double.infinity, child: child),
-          );
     // Folds [child] away by [collapse] pixels, fading as it goes, and reports
     // its natural height so the header knows how far it can fold.
     Widget collapsible(Widget child) => ClipRect(
@@ -663,23 +794,26 @@ class _TopicHeader extends StatelessWidget {
                 hidden: true,
                 child: ConstrainedBox(
                   constraints: const BoxConstraints(minHeight: 96),
-                  child: skinned(
-                    Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [if (title != null) title, body],
-                    ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [if (title != null) title, body],
                   ),
                 ),
               ),
             )
           else
-            skinned(
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [if (title != null) title, collapsible(body)],
-              ),
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [if (title != null) title, collapsible(body)],
             ),
-          if (film != null) ...[
+          if (take.person case final person?) ...[
+            const SizedBox(height: 14),
+            TopicFilmBlock(
+              film: const Film(imdbId: ''),
+              person: person,
+              onTap: () => openTopicPerson(context, person),
+            ),
+          ] else if (film != null) ...[
             const SizedBox(height: 14),
             TopicFilmBlock(
                 film: film, onTap: () => openOverview(context, film)),
@@ -901,11 +1035,15 @@ class TopicFilmBlock extends StatelessWidget {
   const TopicFilmBlock({
     super.key,
     required this.film,
+    this.person,
     this.onTap,
     this.compact = false,
   });
 
   final Film film;
+
+  /// Shown instead of the film when the topic is about someone.
+  final TopicPerson? person;
   final VoidCallback? onTap;
 
   /// A slimmer row with a smaller poster and lighter text, for cards.
@@ -914,6 +1052,9 @@ class TopicFilmBlock extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
+    final person = this.person;
+    final about = person == null ? l10n.topicAboutFilm : l10n.topicAboutPerson;
+    final name = person?.name ?? film.displayTitle;
 
     final block = Container(
       padding: EdgeInsets.all(compact ? 7 : 10),
@@ -924,19 +1065,27 @@ class TopicFilmBlock extends StatelessWidget {
       ),
       child: Row(
         children: [
-          FilmPoster(
-            film: film,
-            width: compact ? 24 : 42,
-            height: compact ? 36 : 63,
-            radius: compact ? 4 : 7,
-          ),
+          if (person != null)
+            PersonPhoto(
+              person: person,
+              width: compact ? 24 : 42,
+              height: compact ? 36 : 63,
+              radius: compact ? 4 : 7,
+            )
+          else
+            FilmPoster(
+              film: film,
+              width: compact ? 24 : 42,
+              height: compact ? 36 : 63,
+              radius: compact ? 4 : 7,
+            ),
           SizedBox(width: compact ? 10 : 12),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  l10n.topicAboutFilm.toUpperCase(),
+                  about.toUpperCase(),
                   style: TextStyle(
                     color: LuxeColors.muted,
                     fontSize: compact ? 9 : 10,
@@ -945,7 +1094,7 @@ class TopicFilmBlock extends StatelessWidget {
                 ),
                 SizedBox(height: compact ? 1 : 2),
                 Text(
-                  film.displayTitle,
+                  name,
                   maxLines: compact ? 1 : 2,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
@@ -966,12 +1115,14 @@ class TopicFilmBlock extends StatelessWidget {
     if (onTap == null) return block;
     return Semantics(
       button: true,
-      label: '${l10n.topicAboutFilm}: ${film.displayTitle}',
+      label: '$about: $name',
       // The tap area is excluded below; keep its action for screen readers.
       onTap: onTap,
       excludeSemantics: true,
       child: GestureDetector(
-        key: ValueKey('topic-film-${film.imdbId}'),
+        key: ValueKey(person == null
+            ? 'topic-film-${film.imdbId}'
+            : 'topic-person-${person.id}'),
         behavior: HitTestBehavior.opaque,
         onTap: onTap,
         child: block,

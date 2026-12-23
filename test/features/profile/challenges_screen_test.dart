@@ -1,310 +1,195 @@
-import 'dart:convert';
-
 import 'package:film_wise_mobile/core/theme/app_theme.dart';
-import 'package:film_wise_mobile/features/find/data/api_client.dart';
-import 'package:film_wise_mobile/features/home/data/home_models.dart';
-import 'package:film_wise_mobile/features/home/data/home_repository.dart';
 import 'package:film_wise_mobile/features/profile/data/challenge_repository.dart';
-import 'package:film_wise_mobile/features/profile/data/profile_repository.dart';
 import 'package:film_wise_mobile/features/profile/views/challenges_screen.dart';
-import 'package:film_wise_mobile/features/profile/views/widgets/watch_challenge_card.dart';
 import 'package:film_wise_mobile/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:http/http.dart' as http;
-import 'package:http/testing.dart';
+import 'package:mocktail/mocktail.dart';
 
-WatchChallenge _challenge(
-  String key, {
-  int watched = 0,
-  int total = 3,
-  bool joined = false,
-  int participants = 0,
-  int recentJoins = 0,
-  List<String> films = const [],
-}) =>
-    WatchChallenge(
-      key: key,
-      frame: '${key}_frame',
-      total: total,
-      watched: watched,
-      joined: joined,
-      completed: watched == total,
-      participants: participants,
-      recentJoins: recentJoins,
-      films: [
-        for (final (i, title) in films.indexed)
-          ChallengeFilm(filmId: '$key$i', title: title),
-      ],
-    );
+import 'challenge_fakes.dart';
 
-final _batman = _challenge(
-  'batman',
-  watched: 3,
-  participants: 5,
-  recentJoins: 1,
-  films: ['The Dark Knight'],
-);
-final _wizarding = _challenge(
-  'wizarding',
-  watched: 1,
-  joined: true,
-  participants: 2,
-  recentJoins: 2,
-  films: ['Chamber of Secrets'],
-);
-final _hunger = _challenge('hunger_games', films: ['Mockingjay']);
-final _all = [_batman, _wizarding, _hunger];
-
-Map<String, dynamic> _json(WatchChallenge c) => {
-      'key': c.key,
-      'frame': c.frame,
-      'total': c.total,
-      'watched': c.watched,
-      'joined': c.joined,
-      'completed': c.completed,
-      'participants': c.participants,
-      'recent_joins': c.recentJoins,
-      'films': [
-        for (final f in c.films) {'film_id': f.filmId, 'title': f.title},
-      ],
-    };
+final _going = challenge('c1', name: 'Heist month', watched: 1, joined: true);
+final _mine = challenge('c2',
+    name: 'My noir',
+    mine: true,
+    joined: true,
+    private: true,
+    films: const [
+      'Laura',
+      'Gilda',
+    ]);
+final _invited = challenge('c3', name: 'Sunday films', invited: true);
+final _done = challenge('batman',
+    watched: 1, frame: 'gotham', films: const ['The Dark Knight']);
+final _frame =
+    challenge('hunger_games', frame: 'tribute', films: const ['Mockingjay']);
+final _public = challenge('c4', name: 'Minds that bend');
 
 void main() {
   final l10n = lookupAppLocalizations(const Locale('en'));
+  late MockChallenges repository;
 
-  List<String> keys(ChallengeFilter filter, [String query = '']) => [
-        for (final c
-            in filterChallenges(_all, l10n: l10n, filter: filter, query: query))
-          c.key,
-      ];
-
-  group('filterChallenges', () {
-    test('splits by progress', () {
-      expect(
-          keys(ChallengeFilter.all), ['batman', 'wizarding', 'hunger_games']);
-      expect(keys(ChallengeFilter.completed), ['batman']);
-      expect(keys(ChallengeFilter.inProgress), ['wizarding']);
-      expect(keys(ChallengeFilter.notStarted), ['hunger_games']);
-    });
-
-    test('trending sorts by joins this week, then all time', () {
-      expect(keys(ChallengeFilter.trending),
-          ['wizarding', 'batman', 'hunger_games']);
-    });
-
-    test('search matches titles and films, ignoring case', () {
-      expect(keys(ChallengeFilter.all, 'MOCKING'), ['hunger_games']);
-      expect(
-        keys(ChallengeFilter.all,
-            challengeCopy(l10n, 'batman').title.substring(0, 4)),
-        contains('batman'),
-      );
-      expect(keys(ChallengeFilter.completed, 'mockingjay'), isEmpty);
-    });
-
-    test('reads participant counts from the API', () {
-      final parsed = WatchChallenge.fromJson(_json(_wizarding));
-      expect((parsed.participants, parsed.recentJoins), (2, 2));
-      expect(parsed.inProgress, isTrue);
-    });
+  setUp(() {
+    repository = MockChallenges();
+    when(repository.fetchAll).thenAnswer((_) async => [_done, _frame]);
+    when(repository.fetchMine)
+        .thenAnswer((_) async => [_going, _mine, _invited]);
+    when(() => repository.browse(any())).thenAnswer((_) async => [_public]);
+    when(repository.browse).thenAnswer((_) async => [_public]);
+    when(repository.activity).thenAnswer((_) async => [
+          ChallengeEvent(
+            kind: ChallengeEventKind.watched,
+            user: bo,
+            challenge: 'c1',
+            challengeName: 'Heist month',
+            film: 'Ronin',
+            at: DateTime.now().subtract(const Duration(hours: 2)),
+          ),
+        ]);
+    when(() => repository.fetch(any())).thenAnswer((_) async => _going);
+    when(() => repository.members(any())).thenAnswer((_) async => const []);
+    when(() => repository.activity(any())).thenAnswer((_) async => const []);
+    when(repository.activity).thenAnswer((_) async => [
+          const ChallengeEvent(
+            kind: ChallengeEventKind.watched,
+            user: bo,
+            challenge: 'c1',
+            challengeName: 'Heist month',
+            film: 'Ronin',
+          ),
+        ]);
   });
 
-  Future<List<String>> pumpPage(
+  Future<void> pump(
     WidgetTester tester, {
-    Size size = const Size(1200, 2400),
-    _FakeHome? home,
-    Map<String, dynamic> Function(String key)? challengeAfter,
+    Size size = const Size(1200, 3000),
+    Locale locale = const Locale('en'),
   }) async {
     tester.view.physicalSize = size;
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
-    final paths = <String>[];
-    final client = MockClient((request) async {
-      paths.add(request.url.path);
-      final path = request.url.path;
-      final Object body;
-      if (path == '/api/challenges/') {
-        body = {
-          'data': [for (final c in _all) _json(c)],
-        };
-      } else if (path.startsWith('/api/challenges/')) {
-        final key = path.split('/')[3];
-        body = challengeAfter?.call(key) ??
-            _json(_all.firstWhere((c) => c.key == key));
-      } else {
-        body = {'id': 1, 'username': 'sam', 'equipped_frame': 'bronze'};
-      }
-      return http.Response(jsonEncode(body), 200,
-          headers: {'content-type': 'application/json'});
-    });
-
     await tester.pumpWidget(MaterialApp(
       theme: AppTheme.dark(),
+      locale: locale,
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,
-      home: ChallengesScreen(
-        repository: ChallengeRepository(client: ApiClient(httpClient: client)),
-        profiles: ProfileRepository(client: ApiClient(httpClient: client)),
-        home: home ?? _FakeHome(),
-      ),
+      home: ChallengesScreen(repository: repository, home: FakeHome()),
     ));
     await tester.pumpAndSettle();
-    return paths;
   }
 
-  testWidgets('groups: featured in-progress card, new, then completed',
-      (tester) async {
-    await pumpPage(tester);
+  Finder card(String key) => find.byKey(ValueKey('challenge-$key'));
+  Finder cards() => find.byWidgetPredicate((w) =>
+      w.key is ValueKey<String> &&
+      RegExp(r'^challenge-(c\d|batman|hunger_games)$')
+          .hasMatch((w.key! as ValueKey<String>).value));
 
+  testWidgets('invitations, yours, frames, people, then finished',
+      (tester) async {
+    await pump(tester);
+    double top(String key) => tester.getTopLeft(card(key)).dy;
+    expect(top('c3'), lessThan(top('c1')));
+    expect(top('c1'), lessThan(top('hunger_games')));
+    expect(top('hunger_games'), lessThan(top('c4')));
+    expect(top('c4'), lessThan(top('batman')));
+    // The next film of one you are in.
+    expect(find.text(l10n.challengeNext('Ronin')), findsOneWidget);
+    // What others did.
+    expect(find.text(l10n.challengeEventWatched('bo_films', 'Ronin')),
+        findsOneWidget);
+  });
+
+  testWidgets('the filters', (tester) async {
+    await pump(tester);
+    Future<void> choose(ChallengeFilter filter) async {
+      await tester
+          .tap(find.byKey(ValueKey('challenges-filter-${filter.name}')));
+      await tester.pumpAndSettle();
+    }
+
+    await choose(ChallengeFilter.joined);
+    expect(cards(), findsNWidgets(2));
+    await choose(ChallengeFilter.mine);
+    expect(cards(), findsOneWidget);
+    expect(card('c2'), findsOneWidget);
+    await choose(ChallengeFilter.completed);
+    expect(cards(), findsOneWidget);
+    expect(card('batman'), findsOneWidget);
+  });
+
+  testWidgets('search looks in yours, the curated and everyone\'s',
+      (tester) async {
+    when(() => repository.browse('dark'))
+        .thenAnswer((_) async => [_public.withMatch('Dark City')]);
+    await pump(tester);
+    await tester.enterText(find.byKey(const Key('challenges-search')), 'dark');
+    await tester.pump();
+    // Known ones at once, with the film that matched.
+    expect(card('batman'), findsOneWidget);
     expect(
-        find.byKey(const ValueKey('challenge-hero-wizarding')), findsOneWidget);
-    expect(find.byKey(const ValueKey('challenge-row-hunger_games')),
-        findsOneWidget);
-    expect(find.byKey(const ValueKey('challenge-row-batman')), findsOneWidget);
-    expect(find.text(l10n.challengesGroupNew), findsOneWidget);
-    // "Completed" is both a filter and a group title.
-    expect(find.text(l10n.challengesFilterCompleted), findsNWidgets(2));
+        find.text(l10n.challengeIncludes('The Dark Knight')), findsOneWidget);
+    expect(card('c4'), findsNothing);
 
-    // The hero sits above the other groups.
-    final hero = tester
-        .getTopLeft(find.byKey(const ValueKey('challenge-hero-wizarding')));
-    final fresh = tester
-        .getTopLeft(find.byKey(const ValueKey('challenge-row-hunger_games')));
-    final done =
-        tester.getTopLeft(find.byKey(const ValueKey('challenge-row-batman')));
-    expect(hero.dy, lessThan(fresh.dy));
-    expect(fresh.dy, lessThan(done.dy));
-
-    // Each step has its own button.
-    expect(find.text(l10n.challengesContinueWith('Chamber of Secrets')),
-        findsOneWidget);
-    expect(find.text(l10n.challengeStart), findsOneWidget);
-    expect(find.text(l10n.challengesEquipNamed(l10n.frameGothamTitle)),
-        findsOneWidget);
-  });
-
-  testWidgets('search and filters narrow the list', (tester) async {
-    await pumpPage(tester);
-    Finder items() => find.byWidgetPredicate((w) =>
-        w.key is ValueKey<String> &&
-        RegExp(r'^challenge-(hero|row)-')
-            .hasMatch((w.key! as ValueKey<String>).value));
-
-    expect(items(), findsNWidgets(3));
-
-    await tester.tap(find.byKey(const ValueKey('challenges-filter-completed')));
-    await tester.pump();
-    expect(items(), findsOneWidget);
-
-    await tester.enterText(
-        find.byKey(const Key('challenges-search')), 'mockingjay');
-    await tester.pump();
-    expect(items(), findsNothing);
-    expect(find.byKey(const Key('challenges-empty')), findsOneWidget);
-
-    await tester.tap(find.byKey(const ValueKey('challenges-filter-all')));
-    await tester.pump();
-    expect(items(), findsOneWidget);
-
-    // Trending: one flat list, most joined this week first, no groups.
-    await tester.enterText(find.byKey(const Key('challenges-search')), '');
-    await tester.tap(find.byKey(const ValueKey('challenges-filter-trending')));
-    await tester.pump();
-    expect(find.text(l10n.challengesGroupNew), findsNothing);
-    expect(find.text(l10n.challengesJoinedThisWeek(2)), findsOneWidget);
-  });
-
-  testWidgets('tapping a poster marks it watched, and Undo takes it back',
-      (tester) async {
-    final home = _FakeHome();
-    await pumpPage(tester, home: home);
-
-    await tester
-        .tap(find.byKey(const ValueKey('challenge-poster-hunger_games0')));
+    await tester.pump(const Duration(milliseconds: 400));
     await tester.pumpAndSettle();
+    expect(card('c4'), findsOneWidget);
+    expect(find.text(l10n.challengeIncludes('Dark City')), findsOneWidget);
+  });
 
-    expect(home.calls, ['add watched hunger_games0']);
-    expect(
-        find.text(l10n.challengesMarkedWatched('Mockingjay')), findsOneWidget);
-
-    await tester.tap(find.text(l10n.challengesUndo));
+  testWidgets('search that finds nothing offers to make one', (tester) async {
+    when(() => repository.browse('zzz')).thenAnswer((_) async => const []);
+    await pump(tester);
+    await tester.enterText(find.byKey(const Key('challenges-search')), 'zzz');
+    await tester.pump(const Duration(milliseconds: 400));
     await tester.pumpAndSettle();
-    expect(home.calls,
-        ['add watched hunger_games0', 'remove watched hunger_games0']);
+    expect(find.text(l10n.challengesNothingFound('zzz')), findsOneWidget);
+    expect(find.byKey(const ValueKey('calm-empty-action')), findsOneWidget);
   });
 
-  testWidgets('a failed save puts the poster back and says so', (tester) async {
-    final home = _FakeHome(fail: true);
-    await pumpPage(tester, home: home);
+  test('every word must be found somewhere', () {
+    List<String> find(String query) => [
+          for (final c
+              in searchChallenges([_going, _frame], l10n: l10n, query: query))
+            c.key,
+        ];
+    expect(find('HEIST'), ['c1']);
+    expect(find('heist ronin'), ['c1']);
+    expect(find('ana_films'), ['c1']);
+    expect(find('heist mockingjay'), isEmpty);
+  });
 
-    await tester
-        .tap(find.byKey(const ValueKey('challenge-poster-hunger_games0')));
+  testWidgets('an invitation can be accepted or turned down', (tester) async {
+    when(() => repository.decline('c3')).thenAnswer((_) async {});
+    when(() => repository.join('c3')).thenAnswer((_) async => _invited);
+    await pump(tester);
+
+    await tester.tap(find.byKey(const ValueKey('challenge-decline-c3')));
     await tester.pumpAndSettle();
+    verify(() => repository.decline('c3')).called(1);
 
-    expect(find.text(l10n.challengesMarkFailed), findsOneWidget);
-    // Still not started: Start stays.
-    expect(find.byKey(const ValueKey('challenge-row-hunger_games')),
-        findsOneWidget);
-    expect(find.text(l10n.challengeStart), findsOneWidget);
-  });
-
-  testWidgets('watching the last film says the frame is unlocked',
-      (tester) async {
-    await pumpPage(
-      tester,
-      challengeAfter: (key) => {
-        ..._json(_wizarding),
-        'watched': 3,
-        'completed': true,
-        'films': [
-          {
-            'film_id': 'wizarding0',
-            'title': 'Chamber of Secrets',
-            'watched': true
-          },
-        ],
-      },
-    );
-
-    await tester.tap(find.byKey(const ValueKey('challenge-poster-wizarding0')));
+    await tester.tap(find.byKey(const ValueKey('challenge-accept-c3')));
     await tester.pumpAndSettle();
-    expect(
-        find.text(l10n.challengesFrameUnlockedNamed(l10n.frameWizardingTitle)),
-        findsOneWidget);
+    verify(() => repository.join('c3')).called(1);
+    expect(find.byType(ChallengesScreen), findsNothing);
   });
 
-  testWidgets('phone width: no overflow, the button drops under the text',
-      (tester) async {
-    await pumpPage(tester, size: const Size(375, 1600));
-    expect(tester.takeException(), isNull);
-    final start = tester.getRect(find.text(l10n.challengeStart));
-    final title = tester.getRect(find.text(l10n.challengeHungerGamesTitle));
-    expect(start.top, greaterThan(title.bottom));
+  testWidgets('a failed load can be tried again', (tester) async {
+    when(repository.fetchMine).thenThrow(Exception('down'));
+    await pump(tester);
+    expect(find.text(l10n.challengesLoadFailed), findsOneWidget);
+    when(repository.fetchMine).thenAnswer((_) async => [_going]);
+    await tester.tap(find.byKey(const ValueKey('calm-empty-action')));
+    await tester.pumpAndSettle();
+    expect(card('c1'), findsOneWidget);
   });
-}
 
-class _FakeHome implements HomeRepository {
-  _FakeHome({this.fail = false});
-
-  final bool fail;
-  final calls = <String>[];
-
-  @override
-  Future<void> add(HomeList list, Film film) async {
-    if (fail) throw const HomeDataException('down');
-    calls.add('add ${list.name} ${film.imdbId}');
+  for (final locale in AppLocalizations.supportedLocales) {
+    for (final width in [340.0, 700.0, 1200.0]) {
+      testWidgets('fits $width wide in $locale', (tester) async {
+        await pump(tester, size: Size(width, 3000), locale: locale);
+        expect(tester.takeException(), isNull);
+        expect(card('c1'), findsOneWidget);
+      });
+    }
   }
-
-  @override
-  Future<void> remove(HomeList list, Film film) async {
-    if (fail) throw const HomeDataException('down');
-    calls.add('remove ${list.name} ${film.imdbId}');
-  }
-
-  @override
-  Future<List<Film>> fetch(HomeList list) async => const [];
-
-  @override
-  Future<List<FeedItem>> fetchFeed(List<Film> films) async => const [];
 }

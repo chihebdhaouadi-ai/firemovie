@@ -4,7 +4,9 @@ import 'package:flutter_svg/flutter_svg.dart';
 
 import '../../../core/auth/auth_gate.dart';
 import '../../../core/l10n_context.dart';
+import '../../../core/layout/window_size.dart';
 import '../../../core/theme/app_theme.dart';
+import '../../../core/theme/home_look.dart';
 import '../../../core/widgets/luxe_palette.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../film_reviews/domain/take_tag.dart';
@@ -19,7 +21,7 @@ import 'streaming_services_screen.dart';
 
 /// The browse options shown under the search field before the user types:
 /// top takes, popular films, films by year or streaming service, takes by
-/// kind, and the FilmSage info pages.
+/// kind, and the BFilm info pages.
 class BrowseMenu extends StatelessWidget {
   const BrowseMenu({super.key, this.repository});
 
@@ -125,11 +127,6 @@ class BrowseMenu extends StatelessWidget {
         l10n.browseQuestions,
         () => openTakes(l10n.browseQuestions, TakeTag.question),
       ),
-      _Entry(
-        'hot-takes',
-        l10n.browseHotTakes,
-        () => openTakes(l10n.browseHotTakes, TakeTag.hotTake),
-      ),
     ];
     final info = [
       for (final (iconName, icon, label) in [
@@ -162,9 +159,11 @@ class BrowseMenu extends StatelessWidget {
         SizedBox(height: tokens.spaceXl),
         _SectionTitle(l10n.browseSectionTopics),
         _PillRow(entries: topics),
-        SizedBox(height: tokens.spaceXl),
-        _SectionTitle(l10n.browseSectionFilmSage),
-        _ListCard(entries: info),
+        if (_showInfoPages) ...[
+          SizedBox(height: tokens.spaceXl),
+          _SectionTitle(l10n.browseSectionFilmSage),
+          _ListCard(entries: info),
+        ],
       ],
     );
   }
@@ -208,7 +207,7 @@ extension on BrowseMenu {
   Widget _languagePicker(AppLocalizations l10n) {
     final options = [
       for (final code in browseLanguageCodes)
-        (code: code, name: _languageName(l10n, code)),
+        (code: code, name: browseLanguageName(l10n, code)),
     ]..sort((a, b) => a.name.compareTo(b.name));
     return BrowsePickScreen(
       title: l10n.browseLanguagesTitle,
@@ -227,7 +226,7 @@ extension on BrowseMenu {
   }
 }
 
-String _languageName(AppLocalizations l10n, String code) => switch (code) {
+String browseLanguageName(AppLocalizations l10n, String code) => switch (code) {
       'en' => l10n.browseLanguageEn,
       'fr' => l10n.browseLanguageFr,
       'es' => l10n.browseLanguageEs,
@@ -244,6 +243,14 @@ String _languageName(AppLocalizations l10n, String code) => switch (code) {
       'sv' => l10n.browseLanguageSv,
       _ => code.toUpperCase(),
     };
+
+/// About, contact and terms. Hidden while every one of them only says
+/// "Coming soon".
+const _showInfoPages = false;
+
+/// Tiles take Home's colours beside the wide shell.
+Color _surface(BuildContext context) =>
+    WindowSizeClass.of(context).hasSideNav ? HomeLook.card : LuxeColors.surface;
 
 class _Entry {
   const _Entry(this.iconName, this.label, this.onTap);
@@ -299,7 +306,7 @@ class _Tap extends StatelessWidget {
         label: entry.label,
         excludeSemantics: true,
         child: Material(
-          color: color ?? LuxeColors.surface,
+          color: color ?? _surface(context),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(radius),
             side:
@@ -344,7 +351,7 @@ class _FeatureTile extends StatelessWidget {
     final fg = dark ? LuxeColors.bg : LuxeColors.text;
     return _Tap(
       entry: entry,
-      color: dark ? LuxeColors.text : LuxeColors.surface,
+      color: dark ? LuxeColors.text : _surface(context),
       bordered: !dark,
       radius: 20,
       child: Container(
@@ -486,7 +493,7 @@ class _ListCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final rtl = Directionality.of(context) == TextDirection.rtl;
     return Material(
-      color: LuxeColors.surface,
+      color: _surface(context),
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(18),
         side: BorderSide(color: LuxeColors.hair),

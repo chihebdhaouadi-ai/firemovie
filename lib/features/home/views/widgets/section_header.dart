@@ -2,6 +2,7 @@ import 'package:bootstrap_icons/bootstrap_icons.dart';
 import 'package:flutter/material.dart';
 
 import '../../../../core/theme/app_theme.dart';
+import '../../../../core/theme/home_look.dart';
 
 /// Scales the title of every [SectionHeader] below it, so one page (the
 /// home You tab) can use smaller section titles without touching others.
@@ -59,14 +60,17 @@ class SectionHeader extends StatelessWidget {
     final actionWidget = action;
     final titleTap = onTitleTap;
     // Game-style section title (SAGE home): regular weight, pure white, no underline.
-    final titleStyle = TextStyle(
-      fontFamily: AppFonts.brand,
-      fontSize: 16 * SectionTitleScale.of(context),
-      fontWeight: FontWeight.w600,
-      color: themed(
-          const Color.fromARGB(191, 255, 255, 255), const Color(0xFF36322B)),
-      decoration: TextDecoration.none,
-    );
+    final titleStyle = AppPalette.current.calm
+        ? HomeLook.text(20,
+            weight: FontWeight.w600, color: HomeLook.ink, tracking: -.015)
+        : TextStyle(
+            fontFamily: AppFonts.brand,
+            fontSize: 16 * SectionTitleScale.of(context),
+            fontWeight: FontWeight.w600,
+            color: themed(const Color.fromARGB(191, 255, 255, 255),
+                const Color(0xFF36322B)),
+            decoration: TextDecoration.none,
+          );
 
     final subtitleText = subtitle;
     final titleText = Semantics(

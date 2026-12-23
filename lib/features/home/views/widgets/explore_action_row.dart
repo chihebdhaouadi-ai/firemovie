@@ -1,6 +1,8 @@
 import 'package:bootstrap_icons/bootstrap_icons.dart';
 import 'package:flutter/material.dart';
 
+import '../../../../core/session.dart';
+import '../../../../core/auth/auth_gate.dart';
 import '../../../../core/l10n_context.dart';
 import '../../../../core/widgets/luxe_palette.dart';
 import '../../../film_reviews/data/api_review_repository.dart';
@@ -77,6 +79,11 @@ class _ExploreActionRowState extends State<ExploreActionRow> {
   /// the server refuses.
   Future<void> _toggleSave() async {
     if (_saving) return;
+    if (Session.isGuest &&
+        !await signInFirst(context, context.l10n.authReasonSave)) {
+      return;
+    }
+    if (!mounted) return;
     final l10n = context.l10n;
     final messenger = ScaffoldMessenger.maybeOf(context);
     final saved = !_saved;

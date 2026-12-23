@@ -5,7 +5,6 @@ import '../domain/film_reaction.dart';
 import '../domain/movie_review_summary.dart';
 import '../domain/review_stance.dart';
 import '../domain/take.dart';
-import '../domain/take_skin.dart';
 import '../domain/take_tag.dart';
 import '../domain/topic_vote.dart';
 import '../domain/vote_kind.dart';
@@ -21,16 +20,17 @@ abstract interface class ReviewRepository {
     String filmId, {
     required String body,
     TakeTag tag = TakeTag.review,
-    TakeSkin skin = TakeSkin.normal,
     bool spoiler = false,
     String title = '',
   });
 
-  /// Posts a question, discussion, hot take, poll or scene. [filmId] is
+  /// Posts a question, discussion, poll or scene. [filmId] is
   /// required for scenes. [options] (2 to 4) are required for polls, and
   /// [scene] is required for scenes.
   Future<Take> postTopic({
     String? filmId,
+    String? personId,
+    XFile? video,
     required String body,
     required TakeTag tag,
     XFile? image,
@@ -38,12 +38,12 @@ abstract interface class ReviewRepository {
     String? scene,
     String? timecode,
     bool spoiler = false,
-    TakeSkin skin = TakeSkin.normal,
     String title = '',
   });
 
-  /// Newest takes, questions and discussions across all films.
-  Future<List<FeedItem>> fetchExploreFeed();
+  /// Newest takes, questions and discussions across all films, 30 at a time:
+  /// the ones older than the take [before], and only [tag], when given.
+  Future<List<FeedItem>> fetchExploreFeed({int? before, TakeTag? tag});
 
   /// Newest reviews written by accepted friends, across all films.
   Future<List<FeedItem>> fetchFriendTakes();

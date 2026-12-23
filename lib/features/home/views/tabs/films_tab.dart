@@ -3,25 +3,31 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../core/auth/sign_in_prompt.dart';
 import '../../../../core/l10n_context.dart';
-import '../../../../core/theme/app_theme.dart';
+import '../../../../core/layout/window_size.dart';
 import '../../../../core/widgets/scroll_exit_effect.dart';
-import '../../../find/data/movie.dart';
+import '../../../../l10n/app_localizations.dart';
 import '../../../film_reviews/data/review_repository.dart';
+import '../../../find/data/movie.dart';
 import '../../../find/views/find_route_args.dart';
+import '../../../find/views/widgets/film/film_facts.dart' show FilmHeading;
+import '../../../movie_lists/data/movie_list_repository.dart';
 import '../../bloc/home_bloc.dart';
 import '../../bloc/home_screen_event.dart';
 import '../../bloc/home_screen_state.dart';
 import '../../data/home_models.dart';
-import '../../../movie_lists/data/movie_list_repository.dart';
-import '../../../movie_lists/presentation/widgets/movie_lists_section.dart';
 import '../edit_film_list_screen.dart';
 import '../home_navigation.dart';
-import '../widgets/film_section.dart';
-import '../widgets/section_header.dart';
+import '../widgets/calm/calm_controls.dart';
+import '../widgets/collections/film_shelf.dart';
+import '../widgets/collections/list_shelf.dart';
+import '../widgets/collections/top_five.dart';
 import '../widgets/take_list_section.dart';
-import '../widgets/top5_row.dart';
 
-class FilmsTab extends StatelessWidget {
+/// What the lower part of Collections shows.
+enum CollectionShelf { watched, watchlist, lists, takes }
+
+/// Collections: the top 5, then one shelf at a time of everything else.
+class FilmsTab extends StatefulWidget {
   const FilmsTab({
     super.key,
     required this.state,
@@ -33,26 +39,51 @@ class FilmsTab extends StatelessWidget {
 
   final HomeLoaded state;
 
-  /// Pinned header height; sections blur and narrow once they pass it.
+  /// Pinned header height; the top 5 blurs and narrows once it passes it.
   final ExitInset exitInset;
   final ReviewRepository? reviews;
 
   /// Lists belong to an account, so guests see a sign-in prompt.
   final bool signedIn;
 
-  /// Where "My lists" loads from; the real API when left out.
+  /// Where the lists load from; the real API when left out.
   final MovieListRepository? movieLists;
 
   @override
-  Widget build(BuildContext context) {
-    final tokens = context.tokens;
-    final l10n = context.l10n;
-    final bloc = context.read<HomeBloc>();
-    final sections = state.sections;
+  State<FilmsTab> createState() => _FilmsTabState();
+}
 
-    if (!signedIn) {
+class _FilmsTabState extends State<FilmsTab> {
+  CollectionShelf _shelf = CollectionShelf.watched;
+
+  SectionState _section(HomeList list) =>
+      widget.state.sections[list] ?? const SectionLoading();
+
+  void _retry(HomeList list) =>
+      context.read<HomeBloc>().add(HomeSectionRetryRequested(list));
+
+  String _name(AppLocalizations l10n, CollectionShelf shelf) {
+    String counted(String name, HomeList list) => switch (_section(list)) {
+          SectionContent(:final films) when films.isNotEmpty =>
+            '$name ${films.length}',
+          _ => name,
+        };
+    return switch (shelf) {
+      CollectionShelf.watched =>
+        counted(l10n.homeWatchedTitle, HomeList.watched),
+      CollectionShelf.watchlist =>
+        counted(l10n.homeWatchlistTitle, HomeList.watchlist),
+      CollectionShelf.lists => l10n.myListsTitle,
+      CollectionShelf.takes => l10n.homeMyTakesTitle,
+    };
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    if (!widget.signedIn) {
       return ScrollExitEffect(
-        exitInset: exitInset,
+        exitInset: widget.exitInset,
         child: SignInPrompt(
           title: l10n.authGuestPromptTitle,
           body: l10n.authGuestPromptBody,
@@ -60,106 +91,105 @@ class FilmsTab extends StatelessWidget {
         ),
       );
     }
+    final wide = WindowSizeClass.of(context).hasSideNav;
+    final hasTop5 = switch (_section(HomeList.top5)) {
+      SectionContent(:final films) => films.isNotEmpty,
+      _ => false,
+    };
 
     return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
+        if (wide) ...[
+          CalmPageTitle(l10n.homeCollectionsTitle),
+          const SizedBox(height: 28),
+        ],
         ScrollExitEffect(
-          exitInset: exitInset,
+          exitInset: widget.exitInset,
           child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             mainAxisSize: MainAxisSize.min,
             children: [
-              SectionHeader(
-                title: l10n.homeTop5Title,
-                subtitle: l10n.homeTop5Hint,
-                onEdit: () => openEditFilmList(
-                  context,
-                  list: HomeList.top5,
-                  title: l10n.homeTop5Title,
-                ),
-                editLabel: l10n.homeEditList(l10n.homeTop5Title),
+              FilmHeading(
+                l10n.homeTop5Title,
+                trailing: hasTop5
+                    ? CalmPill(
+                        key: const ValueKey('top5-edit'),
+                        text: l10n.collectionsEdit,
+                        label: l10n.homeEditList(l10n.homeTop5Title),
+                        tone: CalmPillTone.soft,
+                        height: 40,
+                        onTap: () => openEditFilmList(
+                          context,
+                          list: HomeList.top5,
+                          title: l10n.homeTop5Title,
+                        ),
+                      )
+                    : null,
               ),
-              SizedBox(height: tokens.spaceSm),
-              Top5Row(
-                title: l10n.homeTop5Title,
-                state: sections[HomeList.top5] ?? const SectionLoading(),
-                onRetry: () =>
-                    bloc.add(const HomeSectionRetryRequested(HomeList.top5)),
-                onAddSlot: (slot) => openFind(
+              TopFive(
+                state: _section(HomeList.top5),
+                onRetry: () => _retry(HomeList.top5),
+                onAdd: (slot) => openFind(
                   context,
                   args: FindFilmRouteArgs(target: AddTarget.top5, slot: slot),
                 ),
-                onOpenFilm: (film) => openOverview(context, film),
+                onOpen: (film) => openOverview(context, film),
               ),
             ],
           ),
         ),
-        SizedBox(height: tokens.spaceXl),
-        // Watched and Watchlist are plain sections, like Your Top 5.
-        ScrollExitEffect(
-          exitInset: exitInset,
-          child: FilmSection(
-            title: l10n.homeWatchedTitle,
-            subtitle: l10n.homeWatchedHint,
-            state: sections[HomeList.watched] ?? const SectionLoading(),
-            tileWidth: tokens.filmTileWidth,
-            onRetry: () =>
-                bloc.add(const HomeSectionRetryRequested(HomeList.watched)),
-            onAdd: () => openFind(
-              context,
-              args: const FindFilmRouteArgs(target: AddTarget.watched),
-            ),
-            onOpenFilm: (film) => openOverview(context, film),
-            onEdit: () => openEditFilmList(
-              context,
-              list: HomeList.watched,
-              title: l10n.homeWatchedTitle,
-            ),
-          ),
+        SizedBox(height: wide ? 48 : 36),
+        CalmTabs<CollectionShelf>(
+          values: CollectionShelf.values,
+          selected: _shelf,
+          label: (shelf) => _name(l10n, shelf),
+          keyOf: (shelf) => 'shelf-${shelf.name}',
+          onSelected: (shelf) => setState(() => _shelf = shelf),
         ),
-        SizedBox(height: tokens.spaceXl),
-        ScrollExitEffect(
-          exitInset: exitInset,
-          child: FilmSection(
-            title: l10n.homeWatchlistTitle,
-            subtitle: l10n.homeWatchlistHint,
-            state: sections[HomeList.watchlist] ?? const SectionLoading(),
-            tileWidth: tokens.filmTileWidth,
-            onRetry: () =>
-                bloc.add(const HomeSectionRetryRequested(HomeList.watchlist)),
-            onAdd: () => openFind(
-              context,
-              args: const FindFilmRouteArgs(target: AddTarget.watchlist),
-            ),
-            onOpenFilm: (film) => openOverview(context, film),
-            onEdit: () => openEditFilmList(
-              context,
-              list: HomeList.watchlist,
-              title: l10n.homeWatchlistTitle,
-            ),
-          ),
-        ),
-        SizedBox(height: tokens.spaceXl),
-        // Lists you made and posted, after your Watchlist.
-        ScrollExitEffect(
-          exitInset: exitInset,
-          child: MovieListsSection(
-            owner: MovieListsOwner.mine,
-            repository: movieLists,
-          ),
-        ),
-        SizedBox(height: tokens.spaceXl),
-        ScrollExitEffect(
-          exitInset: exitInset,
-          child: TakeListSection(
-            title: l10n.homeMyTakesTitle,
-            emptyMessage: l10n.homeMyTakesEmpty,
-            load: (repository) => repository.fetchMyTakes(),
-            reviews: reviews,
-          ),
-        ),
+        const SizedBox(height: 18),
+        KeyedSubtree(key: ValueKey(_shelf), child: _content(l10n)),
       ],
     );
   }
+
+  Widget _content(AppLocalizations l10n) => switch (_shelf) {
+        CollectionShelf.watched => _films(
+            HomeList.watched,
+            AddTarget.watched,
+            title: l10n.homeWatchedTitle,
+            emptyText: l10n.collectionsWatchedEmpty,
+          ),
+        CollectionShelf.watchlist => _films(
+            HomeList.watchlist,
+            AddTarget.watchlist,
+            title: l10n.homeWatchlistTitle,
+            emptyText: l10n.collectionsWatchlistEmpty,
+            random: true,
+          ),
+        CollectionShelf.lists => ListShelf(repository: widget.movieLists),
+        CollectionShelf.takes => TakeListSection(
+            emptyMessage: l10n.homeMyTakesEmpty,
+            load: (repository) => repository.fetchMyTakes(),
+            reviews: widget.reviews,
+          ),
+      };
+
+  Widget _films(
+    HomeList list,
+    AddTarget target, {
+    required String title,
+    required String emptyText,
+    bool random = false,
+  }) =>
+      FilmShelf(
+        state: _section(list),
+        emptyText: emptyText,
+        editLabel: context.l10n.homeEditList(title),
+        onRetry: () => _retry(list),
+        onAdd: () => openFind(context, args: FindFilmRouteArgs(target: target)),
+        onEdit: () => openEditFilmList(context, list: list, title: title),
+        onOpen: (film) => openOverview(context, film),
+        onRandom: random ? () => openRandomPick(context, list: list) : null,
+      );
 }

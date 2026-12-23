@@ -1,33 +1,30 @@
 import 'package:bootstrap_icons/bootstrap_icons.dart';
-import 'dart:async';
-import 'dart:math' as math;
-
-import 'package:film_wise_mobile/account/blocs/login_bloc.dart';
-import 'package:film_wise_mobile/account/blocs/login_event.dart';
-import 'package:film_wise_mobile/account/blocs/login_state.dart';
-import 'package:film_wise_mobile/account/data/auth_entity.dart';
-import 'package:film_wise_mobile/account/views/widgets/social_auth_button.dart';
-import 'package:film_wise_mobile/core/auth/auth_cubit.dart';
-import 'package:film_wise_mobile/core/auth/auth_gate.dart';
-import 'package:film_wise_mobile/core/l10n_context.dart';
-import 'package:film_wise_mobile/core/theme/app_theme.dart';
-import 'package:film_wise_mobile/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:lottie/lottie.dart';
-import '../../../core/layout/window_size.dart';
-import '../../../core/widgets/game_button.dart';
-import '../widgets/cinema_slideshow.dart';
 
-const _emailPattern = r'^[^@\s]+@[^@\s]+\.[^@\s]+$';
-final _emailRegExp = RegExp(_emailPattern);
-const _successColor = Color(0xFF31FC2A);
-TextStyle get _fieldTextStyle =>
-    TextStyle(color: AppColors.textPrimary, fontSize: 15);
-const _backdropHeightRatio = 480 / 792;
-const _popupUrl =
-    'https://lottie.host/2041a391-2eeb-4eac-bf8b-a9fc2a5d7b62/Ygg9wslNj9.json';
+import '../../../core/auth/auth_cubit.dart';
+import '../../../core/auth/auth_gate.dart';
+import '../../../core/l10n_context.dart';
+import '../../../core/theme/app_theme.dart';
+import '../../../core/theme/home_look.dart';
+import '../../../core/widgets/bee_face.dart';
+import '../../../features/home/views/widgets/calm/calm_controls.dart';
+import '../../../l10n/app_localizations.dart';
+import '../../blocs/login_bloc.dart';
+import '../../blocs/login_event.dart';
+import '../../blocs/login_state.dart';
+import '../../data/auth_entity.dart';
+import '../widgets/auth_shell.dart';
+import '../widgets/google_auth_button.dart';
 
+final _emailRegExp = RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$');
+const _minLength = 6;
+
+/// Signing up asks one thing at a time: the account, then the public name.
+enum _AuthStep { signIn, account, username }
+
+/// Sign-in and sign-up. The bee watches while the email is typed and looks
+/// away from the password.
 class Login extends StatefulWidget {
   const Login({super.key});
 
@@ -35,94 +32,90 @@ class Login extends StatefulWidget {
   State<Login> createState() => _LoginState();
 }
 
-class _LoginState extends State<Login> with TickerProviderStateMixin {
-  final _pageController = PageController();
+class _LoginState extends State<Login> {
+  final _formKey = GlobalKey<FormState>();
+  final _email = TextEditingController();
+  final _password = TextEditingController();
+  final _username = TextEditingController();
+  final _emailFocus = FocusNode();
+  final _passwordFocus = FocusNode();
+  final _usernameFocus = FocusNode();
 
-  late final AnimationController _entranceController;
-  late final CurvedAnimation _entrance;
-  late final AnimationController _popupController;
-  Timer? _popupTimer;
-
-  bool _accountCreated = false;
-  bool _showPopup = false;
-  bool _popupShown = false;
-  bool _startOnSignUpApplied = false;
-  bool _imagesPrecached = false;
+  _AuthStep _step = _AuthStep.signIn;
+  bool _argsRead = false;
+  bool _submitted = false;
+  bool _passwordVisible = false;
   String? _reason;
 
-  @override
-  void initState() {
-    super.initState();
-    _entranceController = AnimationController(
-      vsync: this,
-      duration: const Duration(milliseconds: 900),
-    )..forward();
-    _entrance = CurvedAnimation(
-      parent: _entranceController,
-      curve: Curves.easeOutCubic,
-    );
-    _popupController = AnimationController(
-      vsync: this,
-      duration: const Duration(milliseconds: 3000),
-    );
-  }
+  /// What went wrong, next to the field it is about when there is one.
+  String? _error;
+  String? _emailError;
+  String? _usernameError;
+
+  Listenable get _beeListens => Listenable.merge([
+        _email,
+        _username,
+        _emailFocus,
+        _passwordFocus,
+        _usernameFocus,
+      ]);
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    if (!_imagesPrecached) {
-      _imagesPrecached = true;
-      precacheImage(const AssetImage('assets/loginbg.png'), context);
-      precacheImage(const AssetImage('assets/createbg.png'), context);
-    }
+    if (_argsRead) return;
+    _argsRead = true;
     final args = ModalRoute.of(context)?.settings.arguments;
     if (args is LoginRouteArgs) {
       _reason = args.reason;
-      if (args.startOnSignUp && !_startOnSignUpApplied) {
-        _startOnSignUpApplied = true;
-        WidgetsBinding.instance.addPostFrameCallback((_) {
-          if (mounted && _pageController.hasClients) {
-            _pageController.jumpToPage(1);
-          }
-        });
-      }
-    }
-    if (_popupShown) return;
-    if (args is Map && args['come_from'] != null) {
-      _popupShown = true;
-      _accountCreated = true;
-      _showPopup = true;
-      _popupController.forward(from: 0);
-      _popupTimer = Timer(const Duration(seconds: 5), () {
-        if (mounted) setState(() => _showPopup = false);
-      });
+      if (args.startOnSignUp) _step = _AuthStep.account;
     }
   }
 
   @override
   void dispose() {
-    _popupTimer?.cancel();
-    _entrance.dispose();
-    _entranceController.dispose();
-    _popupController.dispose();
-    _pageController.dispose();
+    _email.dispose();
+    _password.dispose();
+    _username.dispose();
+    _emailFocus.dispose();
+    _passwordFocus.dispose();
+    _usernameFocus.dispose();
     super.dispose();
   }
 
-  void _goToPage(int page) {
-    final duration = context.motion(const Duration(milliseconds: 500));
-    // With motion off (always on the web, or the system setting) the
-    // duration is zero, and animateToPage asserts on a zero duration, so
-    // the switch never happened. Jump instead.
-    if (duration == Duration.zero) {
-      _pageController.jumpToPage(page);
-      return;
+  bool get _busy => context.read<LoginBLoc>().state is LoginInProgress;
+
+  void _go(_AuthStep step) => setState(() {
+        _step = step;
+        _submitted = false;
+        _error = null;
+        _emailError = null;
+        _usernameError = null;
+      });
+
+  void _submit() {
+    if (_busy) return;
+    setState(() {
+      _submitted = true;
+      _error = null;
+    });
+    if (!(_formKey.currentState?.validate() ?? false)) return;
+    final bloc = context.read<LoginBLoc>();
+    switch (_step) {
+      case _AuthStep.signIn:
+        bloc.add(LoginSubmitted(LoginEntity(
+          email: _email.text.trim(),
+          password: _password.text,
+        )));
+      case _AuthStep.account:
+        _go(_AuthStep.username);
+      case _AuthStep.username:
+        bloc.add(RegisterSubmitted(RegisterEntity(
+          username: _username.text.trim(),
+          email: _email.text.trim(),
+          password: _password.text,
+        )));
     }
-    _pageController.animateToPage(
-      page,
-      duration: duration,
-      curve: Curves.easeInOut,
-    );
   }
 
   Future<void> _handleAuthState(BuildContext context, LoginState state) async {
@@ -138,414 +131,111 @@ class _LoginState extends State<Login> with TickerProviderStateMixin {
             isNewAccount ? onboardingRouteName : '/',
           );
         }
-      case LoginFailed(:final kind, :final serverMessage):
-        ScaffoldMessenger.of(context)
-          ..hideCurrentSnackBar()
-          ..showSnackBar(
-            SnackBar(
-                content: Text(serverMessage ?? _errorText(context.l10n, kind))),
-          );
+      case GooglePasswordRequired(:final idToken, :final wrongPassword):
+        final bloc = context.read<LoginBLoc>();
+        final password = await showDialog<String>(
+          context: context,
+          builder: (_) => _ConnectGoogleDialog(wrongPassword: wrongPassword),
+        );
+        if (password != null && !bloc.isClosed) {
+          bloc.add(GoogleTokenReceived(idToken, password: password));
+        }
+      case final LoginFailed failure:
+        _showFailure(context.l10n, failure);
       case LoginIdle() || LoginInProgress():
         break;
     }
   }
 
-  @override
-  Widget build(BuildContext context) {
-    final height = MediaQuery.sizeOf(context).height * _backdropHeightRatio;
-    // Wide windows (web, desktop): film photos across the window, a headline
-    // on the start side and the forms in a card on the end side.
-    final wide = WindowSizeClass.of(context).hasSideNav;
-    final forms = PageView(
-      controller: _pageController,
-      children: [
-        _SignInForm(
-          entrance: _entrance,
-          accountCreated: _accountCreated,
-          reason: _reason,
-          onSwitchToSignUp: () => _goToPage(1),
-        ),
-        _SignUpForm(
-          entrance: _entrance,
-          onSwitchToSignIn: () => _goToPage(0),
-        ),
-      ],
-    );
-
-    return Scaffold(
-      backgroundColor: AppColors.background,
-      body: BlocListener<LoginBLoc, LoginState>(
-        listener: _handleAuthState,
-        child: Stack(
-          fit: StackFit.expand,
-          children: [
-            if (wide) ...[
-              const Positioned.fill(child: CinemaSlideshow()),
-              Positioned.fill(child: _DesktopAuthLayout(forms: forms)),
-            ] else ...[
-              Positioned(
-                top: 0,
-                left: 0,
-                right: 0,
-                child: _AuthBackdrop(
-                    pageController: _pageController, height: height),
-              ),
-              Positioned.fill(child: forms),
-            ],
-            if (_showPopup)
-              Positioned.fill(
-                child: Center(
-                  child: Lottie.network(
-                    _popupUrl,
-                    controller: _popupController,
-                  ),
-                ),
-              ),
-            if (Navigator.canPop(context))
-              Positioned(
-                top: 0,
-                right: 0,
-                child: SafeArea(
-                  child: IconButton(
-                    tooltip: context.l10n.authClose,
-                    icon: Icon(
-                      BootstrapIcons.x_lg,
-                      // White over the photos on wide windows.
-                      color: wide ? Colors.white : AppColors.textSecondary,
-                    ),
-                    onPressed: () => Navigator.of(context).pop(),
-                  ),
-                ),
-              ),
-          ],
-        ),
-      ),
-    );
+  void _showFailure(AppLocalizations l10n, LoginFailed failure) {
+    final server = failure.serverMessage;
+    final taken = server?.contains('already exists') ?? false;
+    if (failure.field == 'email') {
+      _go(_AuthStep.account);
+      setState(() => _emailError = taken ? l10n.authEmailTaken : server);
+      _emailFocus.requestFocus();
+    } else if (failure.field == 'username') {
+      setState(() => _usernameError = taken ? l10n.authUsernameTaken : server);
+      _usernameFocus.requestFocus();
+    } else {
+      setState(() => _error = server ?? _errorText(l10n, failure.kind));
+    }
   }
-}
 
-/// Wide-window sign-in, after Instagram's web login: the headline over the
-/// photos on the start side, the forms in a frosted card on the end side.
-class _DesktopAuthLayout extends StatelessWidget {
-  const _DesktopAuthLayout({required this.forms});
-
-  final Widget forms;
-
-  static const _cardWidth = 440.0;
-
-  @override
-  Widget build(BuildContext context) {
-    final tokens = context.tokens;
-    final size = MediaQuery.sizeOf(context);
-    final cardHeight = math.min(size.height - 96, 760.0);
-    return SafeArea(
-      child: Center(
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 1240),
-          child: Padding(
-            padding: EdgeInsets.symmetric(horizontal: tokens.spaceXl * 2),
-            child: Row(
-              children: [
-                const Expanded(child: _DesktopHeadline()),
-                SizedBox(width: tokens.spaceXl * 2),
-                _FrostedCard(
-                  width: _cardWidth,
-                  height: cardHeight,
-                  // The forms size their top gap from the screen; inside the
-                  // card they should see the card instead.
-                  child: MediaQuery(
-                    data: MediaQuery.of(context).copyWith(
-                      size: Size(_cardWidth, cardHeight),
-                      padding: EdgeInsets.zero,
-                      viewPadding: EdgeInsets.zero,
-                    ),
-                    child: forms,
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ),
-      ),
-    );
+  /// The eyes travel along with what is typed.
+  Offset get _look {
+    double along(TextEditingController text) =>
+        (text.text.length / 24).clamp(0.0, 1.0) * 1.6 - .6;
+    if (_emailFocus.hasFocus) return Offset(along(_email), .7);
+    if (_usernameFocus.hasFocus) return Offset(along(_username), .5);
+    return const Offset(.6, 0);
   }
-}
 
-/// The big line over the photos: the headline and one sentence. The logo
-/// stays in the card, as on Instagram's web login.
-class _DesktopHeadline extends StatelessWidget {
-  const _DesktopHeadline();
+  BeeEyes get _eyes => !_passwordFocus.hasFocus
+      ? BeeEyes.open
+      : _passwordVisible
+          ? BeeEyes.peek
+          : BeeEyes.shut;
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final tokens = context.tokens;
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        // Large on a big screen, never cramped on a narrow one.
-        final fontSize = (constraints.maxWidth / 8.5).clamp(36.0, 76.0);
-        return Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Semantics(
-              header: true,
-              child: Text(
-                l10n.authDesktopHeadline,
-                style: TextStyle(
-                  fontFamily: AppFonts.display,
-                  color: Colors.white,
-                  fontSize: fontSize,
-                  height: 1.08,
-                  fontWeight: FontWeight.w700,
-                  shadows: const [
-                    Shadow(color: Color(0x66000000), blurRadius: 24),
-                  ],
-                ),
-              ),
-            ),
-            SizedBox(height: tokens.spaceLg),
-            ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 440),
-              child: Text(
-                l10n.authDesktopSubline,
-                style: const TextStyle(
-                  color: Color(0xE6FFFFFF),
-                  fontSize: 18,
-                  height: 1.45,
-                ),
-              ),
-            ),
-          ],
-        );
+    final signIn = _step == _AuthStep.signIn;
+    final canClose = Navigator.canPop(context);
+    return PopScope(
+      // Back from the second step returns to the first.
+      canPop: _step != _AuthStep.username,
+      onPopInvokedWithResult: (popped, _) {
+        if (!popped) _go(_AuthStep.account);
       },
-    );
-  }
-}
-
-/// A rounded, nearly opaque card of the page colour over the photos.
-class _FrostedCard extends StatelessWidget {
-  const _FrostedCard({
-    required this.width,
-    required this.height,
-    required this.child,
-  });
-
-  final double width;
-  final double height;
-  final Widget child;
-
-  @override
-  Widget build(BuildContext context) {
-    final radius = BorderRadius.circular(28);
-    return Container(
-      key: const ValueKey('auth-card'),
-      width: width,
-      height: height,
-      decoration: BoxDecoration(
-        borderRadius: radius,
-        boxShadow: const [
-          BoxShadow(
-            color: Color(0x73000000),
-            blurRadius: 48,
-            offset: Offset(0, 24),
-          ),
-        ],
-      ),
-      // No BackdropFilter: on the web it can leave the fading-in form
-      // unpainted until something repaints. The photos behind are already
-      // blurred, so a nearly opaque card reads the same.
-      child: ClipRRect(
-        borderRadius: radius,
-        child: DecoratedBox(
-          decoration: BoxDecoration(
-            color: AppColors.background.withValues(alpha: .94),
-            borderRadius: radius,
-            border: Border.all(color: AppColors.panelBorder),
-          ),
-          child: child,
-        ),
-      ),
-    );
-  }
-}
-
-class _AuthBackdrop extends StatelessWidget {
-  const _AuthBackdrop({required this.pageController, required this.height});
-
-  final PageController pageController;
-  final double height;
-
-  @override
-  Widget build(BuildContext context) {
-    return Center(
-      child: ConstrainedBox(
-        constraints: BoxConstraints(
-          maxWidth: context.tokens.maxContentWidth,
-        ),
-        child: SizedBox(
-          height: height,
-          child: RepaintBoundary(
-            child: Stack(
-              fit: StackFit.expand,
-              children: [
-                _PageFade(
-                  controller: pageController,
-                  asset: 'assets/loginbg.png',
-                  fadesOut: true,
-                ),
-                _PageFade(
-                  controller: pageController,
-                  asset: 'assets/createbg.png',
-                  fadesOut: false,
-                ),
-                DecoratedBox(
-                  decoration: BoxDecoration(
-                    gradient: LinearGradient(
-                      begin: Alignment.topCenter,
-                      end: Alignment.bottomCenter,
-                      // Light mode washes the photo into paper sooner so the
-                      // ink headline over it stays readable.
-                      stops: AppPalette.current.isDark
-                          ? const [0.4, 1]
-                          : const [0.05, 0.5, 0.85],
-                      colors: AppPalette.current.isDark
-                          ? [AppColors.transparent, AppColors.background]
-                          : [
-                              AppColors.background.withValues(alpha: 0),
-                              AppColors.background.withValues(alpha: .88),
-                              AppColors.background,
-                            ],
-                    ),
-                  ),
-                ),
-              ],
+      child: BlocListener<LoginBLoc, LoginState>(
+        listener: _handleAuthState,
+        child: ListenableBuilder(
+          listenable: _beeListens,
+          builder: (context, form) => AuthShell(
+            title: signIn ? l10n.authWelcomeBack : l10n.authCreateAccount,
+            subtitle: signIn
+                ? l10n.authSignInSubtitle
+                : l10n.authCreateAccountSubtitle,
+            stepping: !signIn,
+            look: _look,
+            eyes: _eyes,
+            onClose: canClose ? () => Navigator.of(context).pop() : null,
+            form: form!,
+            footer: _SwitchPrompt(
+              prompt: signIn
+                  ? l10n.authNoAccountPrompt
+                  : l10n.authHaveAccountPrompt,
+              action: signIn ? l10n.authSignUp : l10n.authSignIn,
+              onTap: () => _go(signIn ? _AuthStep.account : _AuthStep.signIn),
             ),
           ),
-        ),
-      ),
-    );
-  }
-}
-
-class _PageFade extends StatelessWidget {
-  const _PageFade({
-    required this.controller,
-    required this.asset,
-    required this.fadesOut,
-  });
-
-  final PageController controller;
-  final String asset;
-  final bool fadesOut;
-
-  @override
-  Widget build(BuildContext context) {
-    return AnimatedBuilder(
-      animation: controller,
-      child: Image.asset(
-        asset,
-        fit: BoxFit.cover,
-        gaplessPlayback: true,
-        excludeFromSemantics: true,
-      ),
-      builder: (context, child) {
-        final page = controller.hasClients ? (controller.page ?? 0) : 0.0;
-        final opacity = (fadesOut ? 1 - page : page).clamp(0.0, 1.0);
-        return Opacity(opacity: opacity, child: child);
-      },
-    );
-  }
-}
-
-class _AuthPage extends StatelessWidget {
-  const _AuthPage({
-    required this.title,
-    required this.subtitle,
-    required this.entrance,
-    required this.formKey,
-    required this.children,
-  });
-
-  final String title;
-  final String subtitle;
-  final Animation<double> entrance;
-  final GlobalKey<FormState> formKey;
-  final List<Widget> children;
-
-  @override
-  Widget build(BuildContext context) {
-    final tokens = context.tokens;
-    final theme = Theme.of(context);
-    final topInset = math.max(
-      MediaQuery.sizeOf(context).height * 0.09,
-      MediaQuery.paddingOf(context).top + tokens.spaceMd,
-    );
-
-    return Center(
-      child: ConstrainedBox(
-        constraints: BoxConstraints(maxWidth: tokens.maxContentWidth),
-        child: SingleChildScrollView(
-          keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-          padding: EdgeInsets.fromLTRB(
-            tokens.spaceXl,
-            topInset,
-            tokens.spaceXl,
-            tokens.spaceXl,
-          ),
-          child: FadeTransition(
-            opacity: entrance,
+          child: AutofillGroup(
             child: Form(
-              key: formKey,
+              key: _formKey,
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  // The same FILMSAGE wordmark as the Home header.
-                  Semantics(
-                    header: true,
-                    child: Text(
-                      'FILMSAGE',
-                      key: const ValueKey('auth-wordmark'),
-                      style: TextStyle(
-                        fontFamily: AppFonts.brand,
-                        fontSize: 24,
-                        fontWeight: FontWeight.w900,
-                        letterSpacing: 2,
-                        color: AppColors.textPrimary,
-                      ),
+                  if (_reason case final reason?
+                      when _step == _AuthStep.signIn) ...[
+                    _Notice(icon: BootstrapIcons.lock, text: reason),
+                    const SizedBox(height: 20),
+                  ],
+                  ...switch (_step) {
+                    _AuthStep.signIn => _signInFields(l10n),
+                    _AuthStep.account => _accountFields(l10n),
+                    _AuthStep.username => _usernameFields(l10n),
+                  },
+                  if (_error case final error?) ...[
+                    const SizedBox(height: 16),
+                    _Notice(
+                      icon: BootstrapIcons.exclamation_circle,
+                      text: error,
+                      isError: true,
                     ),
-                  ),
-                  SizedBox(height: tokens.spaceLg),
-                  Text(
-                    context.l10n.authTagline,
-                    style: theme.textTheme.labelSmall?.copyWith(
-                      color: AppColors.textMuted,
-                      fontWeight: FontWeight.w600,
-                      letterSpacing: 1.2,
-                    ),
-                  ),
-                  SizedBox(height: tokens.spaceXs),
-                  // Page title and subtitle styled like the app's own pages
-                  // (Explore, Profile): bold title, muted line under it.
-                  Text(
-                    title,
-                    style: theme.textTheme.headlineSmall?.copyWith(
-                      color: AppColors.textPrimary,
-                      fontSize: 28,
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
-                  SizedBox(height: tokens.spaceXs),
-                  Text(
-                    subtitle,
-                    style: theme.textTheme.bodyMedium?.copyWith(
-                      color: AppColors.textMuted,
-                      fontSize: 15,
-                      height: 1.4,
-                    ),
-                  ),
-                  SizedBox(height: tokens.spaceLg),
-                  ...children,
+                  ],
+                  const SizedBox(height: 24),
+                  _actions(l10n),
                 ],
               ),
             ),
@@ -554,266 +244,149 @@ class _AuthPage extends StatelessWidget {
       ),
     );
   }
-}
 
-class _SignInForm extends StatefulWidget {
-  const _SignInForm({
-    required this.entrance,
-    required this.accountCreated,
-    required this.onSwitchToSignUp,
-    this.reason,
-  });
+  AutovalidateMode get _validate => _submitted
+      ? AutovalidateMode.onUserInteraction
+      : AutovalidateMode.disabled;
 
-  final Animation<double> entrance;
-  final bool accountCreated;
-  final VoidCallback onSwitchToSignUp;
+  List<Widget> _signInFields(AppLocalizations l10n) => [
+        const _GoogleSection(),
+        _emailField(l10n),
+        const SizedBox(height: 18),
+        _passwordField(l10n, isNew: false),
+      ];
 
-  /// Context line from the gate that opened login, if any.
-  final String? reason;
+  List<Widget> _accountFields(AppLocalizations l10n) => [
+        StepTitle(step: 1, total: 2, title: l10n.authYourAccount),
+        const SizedBox(height: 24),
+        const _GoogleSection(),
+        _emailField(l10n),
+        const SizedBox(height: 18),
+        _passwordField(l10n, isNew: true),
+      ];
 
-  @override
-  State<_SignInForm> createState() => _SignInFormState();
-}
-
-class _SignInFormState extends State<_SignInForm> {
-  final _formKey = GlobalKey<FormState>();
-  final _email = TextEditingController();
-  final _password = TextEditingController();
-  bool _submitted = false;
-  bool _passwordVisible = false;
-
-  @override
-  void dispose() {
-    _email.dispose();
-    _password.dispose();
-    super.dispose();
-  }
-
-  void _submit() {
-    if (_isBusy(context)) return;
-    setState(() => _submitted = true);
-    if (!(_formKey.currentState?.validate() ?? false)) return;
-    context.read<LoginBLoc>().add(
-          LoginSubmitted(
-            LoginEntity(email: _email.text.trim(), password: _password.text),
-          ),
-        );
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final tokens = context.tokens;
-    final l10n = context.l10n;
-    final autovalidate = _autovalidateMode(_submitted);
-
-    return _AuthPage(
-      title: l10n.authWelcomeBack,
-      subtitle: l10n.authSignInSubtitle,
-      entrance: widget.entrance,
-      formKey: _formKey,
-      children: [
-        if (widget.reason case final reason?) ...[
-          _ReasonLine(text: reason),
-          SizedBox(height: tokens.spaceLg),
-        ],
-        if (widget.accountCreated) ...[
-          const _SuccessBanner(),
-          SizedBox(height: tokens.spaceLg),
-        ],
-        const _SocialRow(),
-        SizedBox(height: tokens.spaceLg),
-        const _OrDivider(),
-        SizedBox(height: tokens.spaceLg),
-        _authField(
-          context,
-          controller: _email,
-          label: l10n.authEmail,
-          icon: BootstrapIcons.envelope,
-          keyboardType: TextInputType.emailAddress,
-          autofillHints: const [AutofillHints.email],
-          validator: (value) => _validateEmail(value, l10n),
-          autovalidateMode: autovalidate,
+  List<Widget> _usernameFields(AppLocalizations l10n) => [
+        StepTitle(
+          step: 2,
+          total: 2,
+          title: l10n.authChooseUsername,
+          body: l10n.authChooseUsernameBody,
         ),
-        SizedBox(height: tokens.spaceLg),
-        _authField(
-          context,
-          controller: _password,
-          label: l10n.authPassword,
-          icon: BootstrapIcons.lock,
-          obscure: !_passwordVisible,
-          suffixIcon: _visibilityToggle(
-            context,
-            visible: _passwordVisible,
-            onPressed: () =>
-                setState(() => _passwordVisible = !_passwordVisible),
-          ),
-          action: TextInputAction.done,
-          autofillHints: const [AutofillHints.password],
-          validator: (value) => _validatePassword(value, l10n),
-          autovalidateMode: autovalidate,
-          onFieldSubmitted: (_) => _submit(),
-        ),
-        SizedBox(height: tokens.spaceXl),
-        _SubmitButton(label: l10n.authSignIn, onPressed: _submit),
-        SizedBox(height: tokens.spaceLg),
-        _SwitchPrompt(
-          prompt: l10n.authNoAccountPrompt,
-          action: l10n.authSignUp,
-          onTap: widget.onSwitchToSignUp,
-        ),
-      ],
-    );
-  }
-}
-
-class _SignUpForm extends StatefulWidget {
-  const _SignUpForm({required this.entrance, required this.onSwitchToSignIn});
-
-  final Animation<double> entrance;
-  final VoidCallback onSwitchToSignIn;
-
-  @override
-  State<_SignUpForm> createState() => _SignUpFormState();
-}
-
-class _SignUpFormState extends State<_SignUpForm> {
-  final _formKey = GlobalKey<FormState>();
-  final _username = TextEditingController();
-  final _email = TextEditingController();
-  final _password = TextEditingController();
-  final _repeatPassword = TextEditingController();
-  bool _submitted = false;
-  bool _passwordVisible = false;
-  bool _repeatVisible = false;
-
-  @override
-  void dispose() {
-    _username.dispose();
-    _email.dispose();
-    _password.dispose();
-    _repeatPassword.dispose();
-    super.dispose();
-  }
-
-  String? _validateRepeat(String? value) {
-    final l10n = context.l10n;
-    final error = _validatePassword(value, l10n);
-    if (error != null) return error;
-    return value == _password.text ? null : l10n.authPasswordsMismatch;
-  }
-
-  void _submit() {
-    if (_isBusy(context)) return;
-    setState(() => _submitted = true);
-    if (!(_formKey.currentState?.validate() ?? false)) return;
-    context.read<LoginBLoc>().add(
-          RegisterSubmitted(
-            RegisterEntity(
-              username: _username.text.trim(),
-              email: _email.text.trim(),
-              password: _password.text,
-            ),
-          ),
-        );
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final tokens = context.tokens;
-    final l10n = context.l10n;
-    final autovalidate = _autovalidateMode(_submitted);
-
-    return _AuthPage(
-      title: l10n.authCreateAccount,
-      subtitle: l10n.authCreateAccountSubtitle,
-      entrance: widget.entrance,
-      formKey: _formKey,
-      children: [
-        const _SocialRow(),
-        SizedBox(height: tokens.spaceLg),
-        const _OrDivider(),
-        SizedBox(height: tokens.spaceLg),
-        _authField(
-          context,
+        const SizedBox(height: 24),
+        AuthField(
+          key: const ValueKey('auth-username'),
           controller: _username,
+          focusNode: _usernameFocus,
+          autofocus: true,
           label: l10n.authUsername,
-          icon: BootstrapIcons.person,
-          helperText: l10n.authMinLengthHint,
-          autofillHints: const [AutofillHints.username],
-          validator: (value) => _validateUsername(value, l10n),
-          autovalidateMode: autovalidate,
-        ),
-        SizedBox(height: tokens.spaceLg),
-        _authField(
-          context,
-          controller: _email,
-          label: l10n.authEmail,
-          icon: BootstrapIcons.envelope,
-          keyboardType: TextInputType.emailAddress,
-          autofillHints: const [AutofillHints.email],
-          validator: (value) => _validateEmail(value, l10n),
-          autovalidateMode: autovalidate,
-        ),
-        SizedBox(height: tokens.spaceLg),
-        _authField(
-          context,
-          controller: _password,
-          label: l10n.authPassword,
-          icon: BootstrapIcons.lock,
-          helperText: l10n.authMinLengthHint,
-          obscure: !_passwordVisible,
-          suffixIcon: _visibilityToggle(
-            context,
-            visible: _passwordVisible,
-            onPressed: () =>
-                setState(() => _passwordVisible = !_passwordVisible),
-          ),
-          autofillHints: const [AutofillHints.newPassword],
-          validator: (value) => _validatePassword(value, l10n),
-          autovalidateMode: autovalidate,
-        ),
-        SizedBox(height: tokens.spaceLg),
-        _authField(
-          context,
-          controller: _repeatPassword,
-          label: l10n.authRepeatPassword,
-          icon: BootstrapIcons.lock,
-          obscure: !_repeatVisible,
-          suffixIcon: _visibilityToggle(
-            context,
-            visible: _repeatVisible,
-            onPressed: () => setState(() => _repeatVisible = !_repeatVisible),
-          ),
+          hint: l10n.authUsernameHint,
+          icon: BootstrapIcons.at,
+          helper: l10n.authMinLengthHint,
+          errorText: _usernameError,
+          autofillHints: const [AutofillHints.newUsername],
           action: TextInputAction.done,
-          autofillHints: const [AutofillHints.newPassword],
-          validator: _validateRepeat,
-          autovalidateMode: autovalidate,
-          onFieldSubmitted: (_) => _submit(),
+          validator: (value) => _validateUsername(value, l10n),
+          validate: _validate,
+          onChanged: (_) {
+            if (_usernameError != null) setState(() => _usernameError = null);
+          },
+          onSubmitted: (_) => _submit(),
         ),
-        SizedBox(height: tokens.spaceXl),
-        _SubmitButton(label: l10n.authCreateAccount, onPressed: _submit),
-        SizedBox(height: tokens.spaceLg),
-        _SwitchPrompt(
-          prompt: l10n.authHaveAccountPrompt,
-          action: l10n.authSignIn,
-          onTap: widget.onSwitchToSignIn,
-        ),
-      ],
-    );
-  }
-}
+      ];
 
-bool _isBusy(BuildContext context) =>
-    context.read<LoginBLoc>().state is LoginInProgress;
+  Widget _emailField(AppLocalizations l10n) => AuthField(
+        key: const ValueKey('auth-email'),
+        controller: _email,
+        focusNode: _emailFocus,
+        label: l10n.authEmail,
+        hint: l10n.authEmailHint,
+        icon: BootstrapIcons.envelope,
+        errorText: _emailError,
+        keyboardType: TextInputType.emailAddress,
+        autofillHints: const [AutofillHints.email],
+        validator: (value) => _validateEmail(value, l10n),
+        validate: _validate,
+        onChanged: (_) {
+          if (_emailError != null) setState(() => _emailError = null);
+        },
+      );
+
+  Widget _passwordField(AppLocalizations l10n, {required bool isNew}) =>
+      AuthField(
+        key: const ValueKey('auth-password'),
+        controller: _password,
+        focusNode: _passwordFocus,
+        label: l10n.authPassword,
+        hint: isNew ? l10n.authNewPasswordHint : l10n.authPasswordHint,
+        icon: BootstrapIcons.lock,
+        helper: isNew ? l10n.authMinLengthHint : null,
+        obscure: !_passwordVisible,
+        suffix: IconButton(
+          tooltip:
+              _passwordVisible ? l10n.authHidePassword : l10n.authShowPassword,
+          onPressed: () => setState(() => _passwordVisible = !_passwordVisible),
+          icon: Icon(
+            _passwordVisible ? BootstrapIcons.eye_slash : BootstrapIcons.eye,
+            size: 19,
+            color: HomeLook.muted,
+          ),
+        ),
+        action: TextInputAction.done,
+        autofillHints: [
+          isNew ? AutofillHints.newPassword : AutofillHints.password,
+        ],
+        validator: (value) => _validatePassword(value, l10n),
+        validate: _validate,
+        onSubmitted: (_) => _submit(),
+      );
+
+  Widget _actions(AppLocalizations l10n) =>
+      BlocSelector<LoginBLoc, LoginState, bool>(
+        selector: (state) => state is LoginInProgress,
+        builder: (context, busy) => switch (_step) {
+          _AuthStep.signIn => _MainButton(
+              text: l10n.authSignIn,
+              busy: busy,
+              onTap: _submit,
+              expand: true,
+            ),
+          _AuthStep.account => Align(
+              alignment: AlignmentDirectional.centerEnd,
+              child:
+                  _MainButton(text: l10n.authNext, busy: busy, onTap: _submit),
+            ),
+          _AuthStep.username => Row(
+              children: [
+                CalmPill(
+                  text: l10n.createBack,
+                  tone: CalmPillTone.soft,
+                  height: 48,
+                  onTap: busy ? null : () => _go(_AuthStep.account),
+                ),
+                const Spacer(),
+                Flexible(
+                  flex: 4,
+                  child: Align(
+                    alignment: AlignmentDirectional.centerEnd,
+                    child: _MainButton(
+                      text: l10n.authCreateAccount,
+                      busy: busy,
+                      onTap: _submit,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+        },
+      );
+}
 
 String _errorText(AppLocalizations l10n, LoginErrorKind kind) => switch (kind) {
       LoginErrorKind.invalidCredentials => l10n.authErrorInvalidCredentials,
       LoginErrorKind.registerFailed => l10n.authErrorRegisterFailed,
+      LoginErrorKind.google => l10n.authErrorGoogle,
       LoginErrorKind.network => l10n.authErrorNetwork,
     };
-
-AutovalidateMode _autovalidateMode(bool submitted) =>
-    submitted ? AutovalidateMode.onUserInteraction : AutovalidateMode.onUnfocus;
 
 String? _validateEmail(String? value, AppLocalizations l10n) {
   final trimmed = value?.trim() ?? '';
@@ -824,197 +397,88 @@ String? _validateEmail(String? value, AppLocalizations l10n) {
 
 String? _validatePassword(String? value, AppLocalizations l10n) {
   if (value == null || value.isEmpty) return l10n.authPasswordRequired;
-  if (value.length < 6) return l10n.authPasswordTooShort;
+  if (value.length < _minLength) return l10n.authPasswordTooShort;
   return null;
 }
 
 String? _validateUsername(String? value, AppLocalizations l10n) {
   final trimmed = value?.trim() ?? '';
   if (trimmed.isEmpty) return l10n.authUsernameRequired;
-  if (trimmed.length < 6) return l10n.authUsernameTooShort;
+  if (trimmed.length < _minLength) return l10n.authUsernameTooShort;
+  // Usernames are public; an email address there would be too.
+  if (trimmed.contains('@')) return l10n.authUsernameNotEmail;
   return null;
 }
 
-Widget _authField(
-  BuildContext context, {
-  required TextEditingController controller,
-  required String label,
-  required IconData icon,
-  required FormFieldValidator<String> validator,
-  required AutovalidateMode autovalidateMode,
-  TextInputType? keyboardType,
-  TextInputAction action = TextInputAction.next,
-  required Iterable<String> autofillHints,
-  String? helperText,
-  bool obscure = false,
-  Widget? suffixIcon,
-  ValueChanged<String>? onFieldSubmitted,
-}) {
-  return TextFormField(
-    controller: controller,
-    keyboardType: keyboardType,
-    obscureText: obscure,
-    textInputAction: action,
-    autofillHints: autofillHints,
-    autocorrect: false,
-    enableSuggestions: false,
-    validator: validator,
-    autovalidateMode: autovalidateMode,
-    onFieldSubmitted: onFieldSubmitted,
-    cursorColor: AppColors.accentGlow,
-    style: _fieldTextStyle,
-    decoration: _fieldDecoration(
-      context,
-      label: label,
-      icon: icon,
-      helperText: helperText,
-      suffixIcon: suffixIcon,
-    ),
-  );
-}
-
-InputDecoration _fieldDecoration(
-  BuildContext context, {
-  required String label,
-  required IconData icon,
-  String? helperText,
-  Widget? suffixIcon,
-}) {
-  final tokens = context.tokens;
-  OutlineInputBorder border(Color color, double width) => OutlineInputBorder(
-        borderRadius: BorderRadius.circular(tokens.radiusMd),
-        borderSide: BorderSide(color: color, width: width),
-      );
-
-  return InputDecoration(
-    labelText: label,
-    helperText: helperText,
-    helperStyle: TextStyle(color: AppColors.textMuted, fontSize: 12),
-    filled: true,
-    fillColor: AppColors.surface,
-    prefixIcon: Icon(icon, color: AppColors.textMuted),
-    suffixIcon: suffixIcon,
-    labelStyle: TextStyle(color: AppColors.textSecondary),
-    floatingLabelStyle: TextStyle(color: AppColors.accentGlow),
-    errorStyle: TextStyle(color: AppColors.error, fontSize: 12),
-    contentPadding: EdgeInsets.symmetric(
-      horizontal: tokens.spaceLg,
-      vertical: tokens.spaceLg,
-    ),
-    border: border(AppColors.outline, tokens.borderWidth),
-    enabledBorder: border(AppColors.outline, tokens.borderWidth),
-    focusedBorder: border(AppColors.accentGlow, 1.5),
-    errorBorder: border(AppColors.error, tokens.borderWidth),
-    focusedErrorBorder: border(AppColors.error, 1.5),
-  );
-}
-
-Widget _visibilityToggle(
-  BuildContext context, {
-  required bool visible,
-  required VoidCallback onPressed,
-}) {
-  final l10n = context.l10n;
-  return IconButton(
-    tooltip: visible ? l10n.authHidePassword : l10n.authShowPassword,
-    onPressed: onPressed,
-    icon: Icon(
-      visible ? BootstrapIcons.eye_slash : BootstrapIcons.eye,
-      color: AppColors.textMuted,
-    ),
-  );
-}
-
-class _SubmitButton extends StatelessWidget {
-  const _SubmitButton({required this.label, required this.onPressed});
-
-  final String label;
-  final VoidCallback onPressed;
-
-  @override
-  Widget build(BuildContext context) {
-    return BlocSelector<LoginBLoc, LoginState, bool>(
-      selector: (state) => state is LoginInProgress,
-      builder: (context, loading) {
-        return SizedBox(
-          width: double.infinity,
-          child: GameButton(
-            label: label,
-            style: GameButtonStyle.blue,
-            padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 18),
-            onPressed: loading ? null : onPressed,
-            child: loading
-                ? const SizedBox.square(
-                    dimension: 20,
-                    child: CircularProgressIndicator(
-                      strokeWidth: 2.5,
-                      color: Colors.white,
-                    ),
-                  )
-                : null,
-          ),
-        );
-      },
-    );
-  }
-}
-
-class _ReasonLine extends StatelessWidget {
-  const _ReasonLine({required this.text});
+/// The step's main button; it waits with a small circle.
+class _MainButton extends StatelessWidget {
+  const _MainButton({
+    required this.text,
+    required this.busy,
+    required this.onTap,
+    this.expand = false,
+  });
 
   final String text;
+  final bool busy;
+  final VoidCallback onTap;
+  final bool expand;
 
   @override
-  Widget build(BuildContext context) {
-    final tokens = context.tokens;
-    return Row(
-      children: [
-        Icon(BootstrapIcons.lock,
-            color: AppColors.accentGlow, size: tokens.iconSmall),
-        SizedBox(width: tokens.spaceSm),
-        Expanded(
-          child: Text(
-            text,
-            style: TextStyle(
-              color: AppColors.textPrimary,
-              fontSize: 14,
-              height: 1.4,
-            ),
+  Widget build(BuildContext context) => Stack(
+        alignment: Alignment.center,
+        children: [
+          CalmPill(
+            key: const ValueKey('auth-submit'),
+            text: text,
+            tone: CalmPillTone.accent,
+            height: 48,
+            expand: expand,
+            onTap: busy ? null : onTap,
           ),
-        ),
-      ],
-    );
-  }
+          if (busy)
+            SizedBox.square(
+              dimension: 20,
+              child: CircularProgressIndicator(
+                strokeWidth: 2.5,
+                color: HomeLook.accent,
+              ),
+            ),
+        ],
+      );
 }
 
-class _SuccessBanner extends StatelessWidget {
-  const _SuccessBanner();
+/// Why the page opened, or what went wrong.
+class _Notice extends StatelessWidget {
+  const _Notice({required this.icon, required this.text, this.isError = false});
+
+  final IconData icon;
+  final String text;
+  final bool isError;
 
   @override
-  Widget build(BuildContext context) {
-    final tokens = context.tokens;
-    return Container(
-      padding: EdgeInsets.all(tokens.spaceMd),
-      decoration: BoxDecoration(
-        color: const Color(0x1A31FC2A),
-        borderRadius: BorderRadius.circular(tokens.radiusSm),
-        border: Border.all(color: const Color(0x6631FC2A)),
-      ),
-      child: Row(
-        children: [
-          Icon(BootstrapIcons.check_circle,
-              color: _successColor, size: tokens.iconSmall),
-          SizedBox(width: tokens.spaceSm),
-          Expanded(
-            child: Text(
-              context.l10n.authAccountCreated,
-              style: const TextStyle(color: _successColor, fontSize: 13),
+  Widget build(BuildContext context) => Semantics(
+        liveRegion: isError,
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Padding(
+              padding: const EdgeInsets.only(top: 2),
+              child: Icon(icon,
+                  size: 16, color: isError ? AppColors.error : HomeLook.accent),
             ),
-          ),
-        ],
-      ),
-    );
-  }
+            const SizedBox(width: 10),
+            Expanded(
+              child: Text(
+                text,
+                style: HomeLook.text(15,
+                    height: 1.4,
+                    color: isError ? AppColors.error : HomeLook.ink),
+              ),
+            ),
+          ],
+        ),
+      );
 }
 
 class _OrDivider extends StatelessWidget {
@@ -1024,34 +488,114 @@ class _OrDivider extends StatelessWidget {
   Widget build(BuildContext context) {
     return Row(
       children: [
-        Expanded(child: Divider(color: AppColors.outline)),
+        Expanded(child: Divider(color: HomeLook.line)),
         Padding(
           padding: EdgeInsets.symmetric(horizontal: context.tokens.spaceMd),
           child: Text(
             context.l10n.authOr,
-            style: TextStyle(color: AppColors.textMuted, fontSize: 13),
+            style: HomeLook.text(14, color: HomeLook.muted),
           ),
         ),
-        Expanded(child: Divider(color: AppColors.outline)),
+        Expanded(child: Divider(color: HomeLook.line)),
       ],
     );
   }
 }
 
-class _SocialRow extends StatelessWidget {
-  const _SocialRow();
+/// "Continue with Google" over the email form. Apple and Reddit sign-in are
+/// not offered: the server does not support them.
+class _GoogleSection extends StatelessWidget {
+  const _GoogleSection();
 
   @override
   Widget build(BuildContext context) {
-    final gap = context.tokens.spaceLg;
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.center,
+    final google = context.read<LoginBLoc>().google;
+    if (google == null || !google.isAvailable) return const SizedBox.shrink();
+    final gap = SizedBox(height: context.tokens.spaceLg);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        SocialAuthButton(provider: SocialProvider.google, onPressed: () {}),
-        SizedBox(width: gap),
-        SocialAuthButton(provider: SocialProvider.apple, onPressed: () {}),
-        SizedBox(width: gap),
-        SocialAuthButton(provider: SocialProvider.reddit, onPressed: () {}),
+        BlocSelector<LoginBLoc, LoginState, bool>(
+          selector: (state) => state is LoginInProgress,
+          builder: (context, loading) => GoogleAuthButton(
+            google: google,
+            onPressed: loading
+                ? null
+                : () => context
+                    .read<LoginBLoc>()
+                    .add(const GoogleSignInRequested()),
+          ),
+        ),
+        gap,
+        const _OrDivider(),
+        gap,
+      ],
+    );
+  }
+}
+
+/// Asks once for the BFilm password of the account that already uses the
+/// Google account's email. Pops with the password, or null.
+class _ConnectGoogleDialog extends StatefulWidget {
+  const _ConnectGoogleDialog({required this.wrongPassword});
+
+  final bool wrongPassword;
+
+  @override
+  State<_ConnectGoogleDialog> createState() => _ConnectGoogleDialogState();
+}
+
+class _ConnectGoogleDialogState extends State<_ConnectGoogleDialog> {
+  final _password = TextEditingController();
+
+  @override
+  void dispose() {
+    _password.dispose();
+    super.dispose();
+  }
+
+  void _submit() {
+    if (_password.text.isNotEmpty) Navigator.of(context).pop(_password.text);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    return AlertDialog(
+      backgroundColor: AppColors.surface,
+      scrollable: true,
+      title: Text(l10n.authConnectGoogleTitle),
+      content: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(l10n.authConnectGoogleBody),
+          SizedBox(height: context.tokens.spaceLg),
+          TextField(
+            controller: _password,
+            autofocus: true,
+            obscureText: true,
+            autofillHints: const [AutofillHints.password],
+            onSubmitted: (_) => _submit(),
+            style: HomeLook.text(16, color: HomeLook.ink),
+            decoration: authFieldDecoration(
+              context,
+              hint: l10n.authPasswordHint,
+              icon: BootstrapIcons.lock,
+              errorText:
+                  widget.wrongPassword ? l10n.authErrorWrongPassword : null,
+            ),
+          ),
+        ],
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(),
+          child: Text(l10n.profileCancel),
+        ),
+        TextButton(
+          onPressed: _submit,
+          child: Text(l10n.authConnectGoogleAction),
+        ),
       ],
     );
   }
@@ -1069,20 +613,25 @@ class _SwitchPrompt extends StatelessWidget {
   final VoidCallback onTap;
 
   @override
-  Widget build(BuildContext context) {
-    return Wrap(
-      alignment: WrapAlignment.center,
-      crossAxisAlignment: WrapCrossAlignment.center,
-      children: [
-        Text(
-          prompt,
-          style: TextStyle(color: AppColors.textSecondary, fontSize: 14),
-        ),
-        TextButton(
-          onPressed: onTap,
-          child: Text(action),
-        ),
-      ],
-    );
-  }
+  Widget build(BuildContext context) => Wrap(
+        crossAxisAlignment: WrapCrossAlignment.center,
+        children: [
+          Text(prompt, style: HomeLook.text(14, color: HomeLook.muted)),
+          CalmTap(
+            key: const ValueKey('auth-switch'),
+            onTap: onTap,
+            radius: 8,
+            builder: (context, hovered) => Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 12),
+              child: Text(
+                action,
+                style: HomeLook.text(14,
+                        weight: FontWeight.w600, color: HomeLook.accent)
+                    .copyWith(
+                        decoration: hovered ? TextDecoration.underline : null),
+              ),
+            ),
+          ),
+        ],
+      );
 }

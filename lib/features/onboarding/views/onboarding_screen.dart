@@ -1,27 +1,50 @@
+import 'dart:typed_data';
+
 import 'package:bootstrap_icons/bootstrap_icons.dart';
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 
+import '../../../account/views/widgets/auth_shell.dart';
 import '../../../core/l10n_context.dart';
+import '../../../core/layout/window_size.dart';
 import '../../../core/theme/app_theme.dart';
+import '../../../core/theme/home_look.dart';
+import '../../../core/widgets/bee_face.dart';
 import '../../../l10n/app_localizations.dart';
+import '../../browse/domain/browse_option.dart';
 import '../../find/data/movie.dart';
-import '../../find/views/find_film_screen.dart';
-import '../../find/views/find_route_args.dart';
+import '../../home/views/widgets/calm/calm_controls.dart';
+import '../../leaderboard/data/leaderboard_models.dart';
 import '../data/onboarding_repository.dart';
-import '../../../core/widgets/game_button.dart';
+import 'widgets/done_step.dart';
+import 'widgets/face_step.dart';
+import 'widgets/films_step.dart';
+import 'widgets/genres_step.dart';
+import 'widgets/people_step.dart';
 
-enum OnboardingStep { avatar, cover, bio, top5, watched, watchlist }
+enum OnboardingStep { face, genres, films, people }
 
-/// Step-by-step profile setup shown once after registration.
+/// The first steps after signing up: a face for the profile, genres, a top 5
+/// and people to follow, one question at a time.
 ///
-/// Every step can be skipped and finished later from the profile page. Photos
-/// upload as soon as they are picked; the bio is saved when the user continues.
+/// Every step can be skipped and done later from the profile page. A step is
+/// saved when the person continues; the choices stay when they go back.
 class OnboardingScreen extends StatefulWidget {
-  const OnboardingScreen({super.key, this.repository, this.pickImage});
+  const OnboardingScreen({
+    super.key,
+    this.repository,
+    this.pickImage,
+    this.beePicture = BeePortrait.png,
+  });
 
   final OnboardingRepository? repository;
   final Future<XFile?> Function()? pickImage;
+
+  /// Turns the bee into a picture file; tests replace it.
+  final Future<Uint8List> Function({
+    required Color background,
+    required BeeProp prop,
+  }) beePicture;
 
   @override
   State<OnboardingScreen> createState() => _OnboardingScreenState();
@@ -29,386 +52,355 @@ class OnboardingScreen extends StatefulWidget {
 
 class _OnboardingScreenState extends State<OnboardingScreen> {
   static const _steps = OnboardingStep.values;
+  static const _top5 = 5;
 
-  late final OnboardingRepository _repository;
-  final _bioController = TextEditingController();
+  late final _repository = widget.repository ?? OnboardingRepository();
+  final _scroll = ScrollController();
 
-  OnboardingStep _step = OnboardingStep.avatar;
-  OnboardingCounts? _counts;
+  /// Past the last step once everything is answered.
+  int _index = 0;
   bool _busy = false;
   bool _failed = false;
-  bool _avatarSaved = false;
-  bool _coverSaved = false;
+
+  BeeLook _bee = const BeeLook();
+  XFile? _photo;
+  Uint8List? _photoBytes;
+
+  /// The face the server has, to not send it twice.
+  Object? _savedFace;
+
+  late Future<List<BrowseGenre>> _genres = _repository.genres();
+  final Set<int> _picked = {};
+
+  Future<List<Movie>>? _films;
+  Set<int>? _filmsFor;
+  final List<Movie> _favourites = [];
+  final Set<String> _savedFavourites = {};
+
+  late Future<List<LeaderboardEntry>> _people = _repository.people();
+  final Set<int> _followed = {};
 
   @override
   void initState() {
     super.initState();
-    _repository = widget.repository ?? OnboardingRepository();
-    _refreshCounts();
+    // Shown on later steps; their own page reports a failure.
+    _genres.ignore();
+    _people.ignore();
   }
 
   @override
   void dispose() {
-    _bioController.dispose();
+    _scroll.dispose();
     super.dispose();
   }
 
-  Future<void> _refreshCounts() async {
-    try {
-      final counts = await _repository.fetchCounts();
-      if (!mounted) return;
-      setState(() => _counts = counts);
-    } catch (_) {
-      // Counts are informational; keep the last known values.
-    }
+  void _go(int index) {
+    setState(() {
+      _index = index;
+      _failed = false;
+    });
+    if (_scroll.hasClients) _scroll.jumpTo(0);
+    if (index == OnboardingStep.films.index) _loadFilms();
   }
 
-  bool get _isLast => _step.index == _steps.length - 1;
-
-  void _goToNext() {
-    if (_isLast) {
-      _finish();
-      return;
-    }
+  void _loadFilms({bool again = false}) {
+    final same = _filmsFor?.length == _picked.length &&
+        (_filmsFor?.containsAll(_picked) ?? false);
+    if (same && !again) return;
     setState(() {
-      _step = _steps[_step.index + 1];
-      _failed = false;
+      _filmsFor = {..._picked};
+      _films = _repository.films(_picked)..ignore();
     });
   }
 
-  void _finish() {
-    Navigator.of(context).pushNamedAndRemoveUntil('/home', (_) => false);
-  }
+  void _finish() =>
+      Navigator.of(context).pushNamedAndRemoveUntil('/home', (_) => false);
 
+  /// Saves this step, then moves on; a failure stays here and says so.
   Future<void> _continue() async {
-    if (_step == OnboardingStep.bio) {
-      final bio = _bioController.text.trim();
-      if (bio.isNotEmpty) {
-        final saved = await _run(() => _repository.saveBio(bio));
-        if (!saved) return;
-      }
-    }
-    _goToNext();
-  }
-
-  Future<bool> _run(Future<void> Function() action) async {
     setState(() {
       _busy = true;
       _failed = false;
     });
     try {
-      await action();
-      if (mounted) setState(() => _busy = false);
-      return true;
-    } catch (_) {
-      if (mounted) {
-        setState(() {
-          _busy = false;
-          _failed = true;
-        });
+      switch (_steps[_index]) {
+        case OnboardingStep.face:
+          await _saveFace();
+        case OnboardingStep.films:
+          await _saveFavourites();
+        case OnboardingStep.genres || OnboardingStep.people:
+          break;
       }
-      return false;
+      if (!mounted) return;
+      _busy = false;
+      _go(_index + 1);
+    } catch (_) {
+      if (!mounted) return;
+      setState(() {
+        _busy = false;
+        _failed = true;
+      });
     }
   }
 
-  Future<void> _pickAndUpload({required bool avatar}) async {
+  Future<void> _saveFace() async {
+    final face = _photo ?? _bee;
+    if (face == _savedFace) return;
+    final file = _photo ??
+        XFile.fromData(
+          await widget.beePicture(
+            background: _bee.color.value,
+            prop: _bee.prop,
+          ),
+          name: 'bee.png',
+          mimeType: 'image/png',
+          path: 'bee.png',
+        );
+    await _repository.uploadAvatar(file);
+    _savedFace = face;
+  }
+
+  Future<void> _saveFavourites() async {
+    final wanted = {for (final film in _favourites) film.id};
+    for (final id in _savedFavourites.difference(wanted)) {
+      await _repository.removeTop5(id);
+      _savedFavourites.remove(id);
+    }
+    // One after the other: the order is the order on the profile.
+    for (final film in _favourites) {
+      if (_savedFavourites.contains(film.id)) continue;
+      await _repository.addTop5(film.id);
+      _savedFavourites.add(film.id);
+    }
+  }
+
+  Future<void> _choosePhoto() async {
     final file = await (widget.pickImage ?? _defaultPickImage)();
-    if (file == null || !mounted) return;
-    final saved = await _run(
-      () => avatar
-          ? _repository.uploadAvatar(file)
-          : _repository.uploadCover(file),
-    );
-    if (!saved || !mounted) return;
+    if (file == null) return;
+    final bytes = await file.readAsBytes();
+    if (!mounted) return;
     setState(() {
-      if (avatar) {
-        _avatarSaved = true;
-      } else {
-        _coverSaved = true;
-      }
+      _photo = file;
+      _photoBytes = bytes;
+      _failed = false;
     });
   }
 
-  static Future<XFile?> _defaultPickImage() {
-    return ImagePicker().pickImage(
-      source: ImageSource.gallery,
-      maxWidth: 2048,
-      imageQuality: 85,
-    );
-  }
+  static Future<XFile?> _defaultPickImage() => ImagePicker().pickImage(
+        source: ImageSource.gallery,
+        maxWidth: 1024,
+        imageQuality: 85,
+      );
 
-  Future<void> _openFind(AddTarget target) async {
-    await Navigator.of(context).push(
-      FindFilmScreen.route(FindFilmRouteArgs(target: target)),
-    );
-    if (!mounted) return;
-    await _refreshCounts();
+  void _toggleFavourite(Movie film) => setState(() {
+        final known = _favourites.indexWhere((other) => other.id == film.id);
+        if (known >= 0) {
+          _favourites.removeAt(known);
+        } else if (_favourites.length < _top5) {
+          _favourites.add(film);
+        }
+      });
+
+  Future<bool> _follow(int userId) async {
+    try {
+      await _repository.follow(userId);
+      if (mounted) setState(() => _followed.add(userId));
+      return true;
+    } catch (_) {
+      return false;
+    }
   }
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final tokens = context.tokens;
-    final theme = Theme.of(context);
-
-    return Scaffold(
-      backgroundColor: AppColors.background,
-      appBar: AppBar(
-        backgroundColor: AppColors.background,
-        elevation: 0,
-        scrolledUnderElevation: 0,
-        automaticallyImplyLeading: false,
-        actions: [
-          TextButton(
-            onPressed: _busy ? null : _finish,
-            child: Text(l10n.onboardingFinishLater),
-          ),
-        ],
-      ),
-      body: SafeArea(
-        child: Center(
-          child: ConstrainedBox(
-            constraints: BoxConstraints(maxWidth: tokens.maxContentWidth),
-            child: Column(
-              children: [
-                Expanded(
-                  child: ListView(
-                    padding: EdgeInsets.symmetric(horizontal: tokens.spaceLg),
-                    children: [
-                      SizedBox(height: tokens.spaceSm),
-                      LinearProgressIndicator(
-                        value: (_step.index + 1) / _steps.length,
-                        color: AppColors.accentGlow,
-                        backgroundColor: AppColors.surfaceRaised,
+    final wide = WindowSizeClass.of(context).hasSideNav;
+    final done = _index >= _steps.length;
+    return PopScope(
+      canPop: _index == 0,
+      onPopInvokedWithResult: (popped, _) {
+        if (!popped && !_busy) _go(_index - 1);
+      },
+      child: Scaffold(
+        backgroundColor: HomeLook.background,
+        body: SafeArea(
+          child: Column(
+            children: [
+              Expanded(
+                child: LayoutBuilder(
+                  builder: (context, constraints) => SingleChildScrollView(
+                    controller: _scroll,
+                    keyboardDismissBehavior:
+                        ScrollViewKeyboardDismissBehavior.onDrag,
+                    padding: EdgeInsets.fromLTRB(24, wide ? 56 : 28, 24, 32),
+                    child: ConstrainedBox(
+                      constraints: BoxConstraints(
+                        minHeight: (constraints.maxHeight - (wide ? 88 : 60))
+                            .clamp(0, double.infinity),
                       ),
-                      SizedBox(height: tokens.spaceSm),
-                      Text(
-                        l10n.onboardingStepCounter(
-                          _step.index + 1,
-                          _steps.length,
-                        ),
-                        style: theme.textTheme.labelSmall?.copyWith(
-                          color: AppColors.textMuted,
-                        ),
-                      ),
-                      SizedBox(height: tokens.spaceMd),
-                      Text(
-                        _titleFor(l10n),
-                        style: theme.textTheme.headlineSmall?.copyWith(
-                          color: AppColors.textPrimary,
-                        ),
-                      ),
-                      SizedBox(height: tokens.spaceXs),
-                      Text(
-                        _bodyFor(l10n),
-                        style: theme.textTheme.bodyMedium?.copyWith(
-                          color: AppColors.textMuted,
-                        ),
-                      ),
-                      SizedBox(height: tokens.spaceLg),
-                      _stepBody(l10n),
-                      if (_failed) ...[
-                        SizedBox(height: tokens.spaceMd),
-                        Text(
-                          l10n.onboardingSaveFailed,
-                          style: theme.textTheme.bodyMedium?.copyWith(
-                            color: theme.colorScheme.error,
+                      child: Align(
+                        alignment:
+                            wide ? Alignment.center : Alignment.topCenter,
+                        child: ConstrainedBox(
+                          constraints: const BoxConstraints(maxWidth: 560),
+                          child: SizedBox(
+                            width: double.infinity,
+                            child: done
+                                ? DoneStep(
+                                    film: _favourites.firstOrNull,
+                                  )
+                                : _question(l10n, _steps[_index]),
                           ),
                         ),
-                      ],
-                    ],
+                      ),
+                    ),
                   ),
                 ),
-                _footer(l10n),
-              ],
-            ),
+              ),
+              Divider(height: 1, color: HomeLook.line),
+              _footer(l10n, done: done),
+            ],
           ),
         ),
       ),
     );
   }
 
-  String _titleFor(AppLocalizations l10n) => switch (_step) {
-        OnboardingStep.avatar => l10n.onboardingAvatarTitle,
-        OnboardingStep.cover => l10n.onboardingCoverTitle,
-        OnboardingStep.bio => l10n.onboardingBioTitle,
-        OnboardingStep.top5 => l10n.onboardingTop5Title,
-        OnboardingStep.watched => l10n.onboardingWatchedTitle,
-        OnboardingStep.watchlist => l10n.onboardingWatchlistTitle,
-      };
-
-  String _bodyFor(AppLocalizations l10n) => switch (_step) {
-        OnboardingStep.avatar => l10n.onboardingAvatarBody,
-        OnboardingStep.cover => l10n.onboardingCoverBody,
-        OnboardingStep.bio => l10n.onboardingBioBody,
-        OnboardingStep.top5 => l10n.onboardingTop5Body,
-        OnboardingStep.watched => l10n.onboardingWatchedBody,
-        OnboardingStep.watchlist => l10n.onboardingWatchlistBody,
-      };
-
-  Widget _stepBody(AppLocalizations l10n) => switch (_step) {
-        OnboardingStep.avatar => _PhotoStep(
-            busy: _busy,
-            saved: _avatarSaved,
-            chooseLabel: l10n.onboardingChoosePhoto,
-            savedLabel: l10n.onboardingPhotoSaved,
-            onPick: () => _pickAndUpload(avatar: true),
-          ),
-        OnboardingStep.cover => _PhotoStep(
-            busy: _busy,
-            saved: _coverSaved,
-            chooseLabel: l10n.onboardingChooseCover,
-            savedLabel: l10n.onboardingCoverSaved,
-            onPick: () => _pickAndUpload(avatar: false),
-          ),
-        OnboardingStep.bio => TextField(
-            controller: _bioController,
-            enabled: !_busy,
-            maxLength: 280,
-            maxLines: 4,
-            decoration: InputDecoration(hintText: l10n.onboardingBioHint),
-          ),
-        OnboardingStep.top5 => _MoviesStep(
-            busy: _busy,
-            summary: l10n.onboardingTop5Progress(_counts?.top5 ?? 0),
-            buttonLabel: l10n.onboardingSearchFilms,
-            onSearch: () => _openFind(AddTarget.top5),
-          ),
-        OnboardingStep.watched => _MoviesStep(
-            busy: _busy,
-            summary: l10n.onboardingFilmsAdded(_counts?.watched ?? 0),
-            buttonLabel: l10n.onboardingSearchFilms,
-            onSearch: () => _openFind(AddTarget.watched),
-          ),
-        OnboardingStep.watchlist => _MoviesStep(
-            busy: _busy,
-            summary: l10n.onboardingFilmsAdded(_counts?.watchlist ?? 0),
-            buttonLabel: l10n.onboardingSearchFilms,
-            onSearch: () => _openFind(AddTarget.watchlist),
-          ),
-      };
-
-  Widget _footer(AppLocalizations l10n) {
-    final tokens = context.tokens;
-    return Padding(
-      padding: EdgeInsets.all(tokens.spaceLg),
-      child: Row(
-        children: [
-          Expanded(
-            child: OutlinedButton(
-              onPressed: _busy ? null : _goToNext,
-              style: OutlinedButton.styleFrom(
-                minimumSize: Size(0, tokens.minTouchTarget),
-              ),
-              child: Text(l10n.onboardingSkip),
+  Widget _question(AppLocalizations l10n, OnboardingStep step) {
+    final (title, body) = switch (step) {
+      OnboardingStep.face => (
+          l10n.onboardingFaceTitle,
+          l10n.onboardingFaceBody
+        ),
+      OnboardingStep.genres => (
+          l10n.onboardingGenresTitle,
+          l10n.onboardingGenresBody,
+        ),
+      OnboardingStep.films => (
+          l10n.onboardingTop5Title,
+          l10n.onboardingTop5Body
+        ),
+      OnboardingStep.people => (
+          l10n.onboardingPeopleTitle,
+          l10n.onboardingPeopleBody,
+        ),
+    };
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        StepTitle(
+          step: _index + 1,
+          total: _steps.length,
+          title: title,
+          body: body,
+        ),
+        const SizedBox(height: 28),
+        switch (step) {
+          OnboardingStep.face => FaceStep(
+              bee: _bee,
+              photo: _photoBytes,
+              onBee: (bee) => setState(() => _bee = bee),
+              onChoosePhoto: _busy ? null : _choosePhoto,
+              onUseBee: () => setState(() {
+                _photo = null;
+                _photoBytes = null;
+              }),
             ),
-          ),
-          SizedBox(width: tokens.spaceSm),
-          Expanded(
-            child: GameButton(
-              onPressed: _busy ? null : _continue,
-              style: GameButtonStyle.blue,
-              label: _isLast ? l10n.onboardingFinish : l10n.onboardingContinue,
+          OnboardingStep.genres => GenresStep(
+              genres: _genres,
+              picked: _picked,
+              onToggle: (id) => setState(() {
+                if (!_picked.remove(id)) _picked.add(id);
+              }),
+              onRetry: () =>
+                  setState(() => _genres = _repository.genres()..ignore()),
+            ),
+          OnboardingStep.films => FilmsStep(
+              films: _films!,
+              favourites: _favourites,
+              limit: _top5,
+              onToggle: _busy ? null : _toggleFavourite,
+              search: _repository.searchFilms,
+              onRetry: () => _loadFilms(again: true),
+            ),
+          OnboardingStep.people => PeopleStep(
+              people: _people,
+              followed: _followed,
+              onFollow: _follow,
+              onRetry: () =>
+                  setState(() => _people = _repository.people()..ignore()),
+            ),
+        },
+        if (_failed) ...[
+          const SizedBox(height: 20),
+          Semantics(
+            liveRegion: true,
+            child: Text(
+              l10n.onboardingSaveFailed,
+              style: HomeLook.text(15, color: AppColors.error),
             ),
           ),
         ],
-      ),
+      ],
     );
   }
-}
 
-class _PhotoStep extends StatelessWidget {
-  const _PhotoStep({
-    required this.busy,
-    required this.saved,
-    required this.chooseLabel,
-    required this.savedLabel,
-    required this.onPick,
-  });
-
-  final bool busy;
-  final bool saved;
-  final String chooseLabel;
-  final String savedLabel;
-  final VoidCallback onPick;
-
-  @override
-  Widget build(BuildContext context) {
-    final tokens = context.tokens;
-    final theme = Theme.of(context);
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        if (saved) ...[
-          Row(
+  Widget _footer(AppLocalizations l10n, {required bool done}) {
+    final ready = done ||
+        switch (_steps[_index]) {
+          OnboardingStep.face || OnboardingStep.people => true,
+          OnboardingStep.genres => _picked.isNotEmpty,
+          OnboardingStep.films => _favourites.isNotEmpty,
+        };
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 14),
+      child: Center(
+        heightFactor: 1,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 560),
+          child: Row(
             children: [
-              Icon(
-                BootstrapIcons.check_circle,
-                size: tokens.iconSmall,
-                color: AppColors.accentGlow,
-              ),
-              SizedBox(width: tokens.spaceXs),
-              Text(
-                savedLabel,
-                style: theme.textTheme.bodyMedium?.copyWith(
-                  color: AppColors.textPrimary,
+              if (_index > 0)
+                CalmPill(
+                  icon: Directionality.of(context) == TextDirection.ltr
+                      ? BootstrapIcons.arrow_left
+                      : BootstrapIcons.arrow_right,
+                  label: l10n.createBack,
+                  tooltip: l10n.createBack,
+                  onTap: _busy ? null : () => _go(_index - 1),
+                ),
+              Expanded(
+                child: Wrap(
+                  alignment: WrapAlignment.end,
+                  spacing: 10,
+                  runSpacing: 8,
+                  children: [
+                    if (!done && _steps[_index] != OnboardingStep.people)
+                      CalmPill(
+                        text: l10n.onboardingSkip,
+                        height: 48,
+                        onTap: _busy ? null : () => _go(_index + 1),
+                      ),
+                    CalmPill(
+                      key: const ValueKey('onboarding-continue'),
+                      text:
+                          done ? l10n.onboardingStart : l10n.onboardingContinue,
+                      tone: CalmPillTone.accent,
+                      height: 48,
+                      onTap: _busy || !ready
+                          ? null
+                          : done
+                              ? _finish
+                              : _continue,
+                    ),
+                  ],
                 ),
               ),
             ],
           ),
-          SizedBox(height: tokens.spaceMd),
-        ],
-        OutlinedButton.icon(
-          onPressed: busy ? null : onPick,
-          icon: const Icon(BootstrapIcons.images),
-          style: OutlinedButton.styleFrom(
-            minimumSize: Size(0, tokens.minTouchTarget),
-          ),
-          label: Text(chooseLabel),
         ),
-      ],
-    );
-  }
-}
-
-class _MoviesStep extends StatelessWidget {
-  const _MoviesStep({
-    required this.busy,
-    required this.summary,
-    required this.buttonLabel,
-    required this.onSearch,
-  });
-
-  final bool busy;
-  final String summary;
-  final String buttonLabel;
-  final VoidCallback onSearch;
-
-  @override
-  Widget build(BuildContext context) {
-    final tokens = context.tokens;
-    final theme = Theme.of(context);
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          summary,
-          style: theme.textTheme.titleMedium?.copyWith(
-            color: AppColors.accentGlow,
-          ),
-        ),
-        SizedBox(height: tokens.spaceMd),
-        OutlinedButton.icon(
-          onPressed: busy ? null : onSearch,
-          icon: const Icon(BootstrapIcons.search),
-          style: OutlinedButton.styleFrom(
-            minimumSize: Size(0, tokens.minTouchTarget),
-          ),
-          label: Text(buttonLabel),
-        ),
-      ],
+      ),
     );
   }
 }

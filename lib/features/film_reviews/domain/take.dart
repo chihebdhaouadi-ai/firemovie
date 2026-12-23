@@ -3,8 +3,8 @@ import 'package:equatable/equatable.dart';
 import 'film_reaction.dart';
 import 'poll_option.dart';
 import 'review_stance.dart';
-import 'take_skin.dart';
 import 'take_tag.dart';
+import 'topic_person.dart';
 import 'topic_vote.dart';
 import 'vote_kind.dart';
 
@@ -33,11 +33,18 @@ class Take extends Equatable {
     this.myPollOptionId,
     this.authorReactions = const [],
     this.authorFrame,
-    this.skin = TakeSkin.normal,
     this.edited = false,
     this.title = '',
     this.isSaved = false,
+    this.person,
+    this.videoUrl,
   });
+
+  /// The topic's video, when it has one.
+  final String? videoUrl;
+
+  /// The person a topic is about; null when it is about a film or nothing.
+  final TopicPerson? person;
 
   /// Whether the viewer saved this take to come back to (from their profile).
   final bool isSaved;
@@ -90,9 +97,6 @@ class Take extends Equatable {
 
   /// The author's equipped avatar frame key (`bronze`, `gold`…), if sent.
   final String? authorFrame;
-
-  /// The card background the author picked when sharing.
-  final TakeSkin skin;
 
   /// Whether the author changed the body after posting.
   final bool edited;
@@ -167,10 +171,11 @@ class Take extends Equatable {
             : (myPollOptionId ?? this.myPollOptionId),
         authorReactions: authorReactions,
         authorFrame: authorFrame,
-        skin: skin,
         edited: edited,
         title: title,
         isSaved: isSaved ?? this.isSaved,
+        person: person,
+        videoUrl: videoUrl,
       );
 
   @override
@@ -199,9 +204,10 @@ class Take extends Equatable {
         myPollOptionId,
         authorReactions,
         authorFrame,
-        skin,
         edited,
         isSaved,
+        person,
+        videoUrl,
       ];
 }
 

@@ -76,7 +76,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get createStepWrite => 'Текст';
 
   @override
-  String get createStepStyle => 'Стиль';
+  String get createStepStyle => 'Проверка';
 
   @override
   String get createFilmLead => 'О каком фильме речь?';
@@ -99,7 +99,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get createStyleLead => 'Последние штрихи';
 
   @override
-  String get createStyleSub => 'Скройте спойлеры и выберите вид карточки.';
+  String get createStyleSub => 'Скройте спойлеры и проверьте пост.';
 
   @override
   String get createSpoilerOnHint =>
@@ -168,9 +168,6 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get homeTop5Title => 'Твой топ-5';
-
-  @override
-  String get homeTop5Hint => 'Выбери пять фильмов, которые ты любишь';
 
   @override
   String get homeTop5AddLabel => 'Добавить фильм в твой топ-5';
@@ -438,30 +435,6 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String exploreLastReply(String time) {
     return 'последний ответ $time';
-  }
-
-  @override
-  String get exploreNoVotesYet => 'Голосов пока нет';
-
-  @override
-  String exploreAgreePercent(int percent) {
-    return '$percent% согласны';
-  }
-
-  @override
-  String exploreDisagreePercent(int percent) {
-    return '$percent% не согласны';
-  }
-
-  @override
-  String get exploreFor => 'За';
-
-  @override
-  String get exploreAgainst => 'Против';
-
-  @override
-  String exploreBeFirstArgue(String side) {
-    return 'Будь первым, кто ответит · $side';
   }
 
   @override
@@ -787,7 +760,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String overviewRatingsCount(int count) {
-    return 'Оценки filmwiser: $count';
+    return 'Оценки BFilm: $count';
   }
 
   @override
@@ -803,12 +776,6 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get overviewTabGenres => 'ЖАНРЫ';
-
-  @override
-  String get overviewTabCast => 'АКТЁРЫ';
-
-  @override
-  String get overviewTabCrew => 'СЪЁМОЧНАЯ ГРУППА';
 
   @override
   String get overviewTabProd => 'ПРОИЗВОДСТВО';
@@ -1196,9 +1163,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String get profileThemeDark => 'Тёмное';
 
   @override
-  String get onboardingFinishLater => 'Завершить позже';
-
-  @override
   String onboardingStepCounter(int current, int total) {
     return 'Шаг $current из $total';
   }
@@ -1207,49 +1171,11 @@ class AppLocalizationsRu extends AppLocalizations {
   String get onboardingContinue => 'Продолжить';
 
   @override
-  String get onboardingFinish => 'Готово';
-
-  @override
   String get onboardingSkip => 'Пропустить';
 
   @override
   String get onboardingSaveFailed =>
       'Не удалось сохранить. Проверь подключение и попробуй ещё раз.';
-
-  @override
-  String get onboardingAvatarTitle => 'Добавь фото профиля';
-
-  @override
-  String get onboardingAvatarBody =>
-      'Выбери фото, чтобы люди могли тебя узнать. JPG, PNG или WebP, до 5 МБ.';
-
-  @override
-  String get onboardingChoosePhoto => 'Выбрать фото';
-
-  @override
-  String get onboardingPhotoSaved => 'Фото профиля сохранено';
-
-  @override
-  String get onboardingCoverTitle => 'Добавь обложку';
-
-  @override
-  String get onboardingCoverBody =>
-      'Широкое изображение за шапкой твоего профиля.';
-
-  @override
-  String get onboardingChooseCover => 'Выбрать обложку';
-
-  @override
-  String get onboardingCoverSaved => 'Обложка сохранена';
-
-  @override
-  String get onboardingBioTitle => 'Напиши короткое описание';
-
-  @override
-  String get onboardingBioBody => 'Расскажи, какие фильмы ты любишь.';
-
-  @override
-  String get onboardingBioHint => 'Несколько слов о твоём вкусе в кино';
 
   @override
   String get onboardingTop5Title => 'Выбери свой топ-5 фильмов';
@@ -1262,36 +1188,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String onboardingTop5Progress(int count) {
     return 'Выбрано $count из 5';
   }
-
-  @override
-  String get onboardingWatchedTitle => 'Добавь просмотренные фильмы';
-
-  @override
-  String get onboardingWatchedBody =>
-      'Отметь фильмы, которые ты уже посмотрел.';
-
-  @override
-  String get onboardingWatchlistTitle => 'Добавь фильмы к просмотру';
-
-  @override
-  String get onboardingWatchlistBody =>
-      'Сохрани фильмы, которые планируешь посмотреть.';
-
-  @override
-  String onboardingFilmsAdded(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: 'Добавлено $count фильма',
-      many: 'Добавлено $count фильмов',
-      few: 'Добавлено $count фильма',
-      one: 'Добавлен $count фильм',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String get onboardingSearchFilms => 'Поиск фильмов';
 
   @override
   String get profileNotificationsTooltip => 'Уведомления';
@@ -1452,7 +1348,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get angelBirdQuestion =>
-      'Хочешь участвовать в дебатах о одном из твоих топ-5 фильмов? Сообщество Sage хотело бы услышать твоё мнение.';
+      'Хочешь участвовать в дебатах о одном из твоих топ-5 фильмов? Сообщество BFilm хотело бы услышать твоё мнение.';
 
   @override
   String get angelBirdYes => 'Да, давай поспорим';
@@ -1552,16 +1448,13 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String debateSagePointsWon(int points) {
-    return '+$points очков Sage';
+    return '+$points очков BFilm';
   }
 
   @override
   String debateSagePointsLost(int points, String name) {
-    return '$points очков Sage достаются $name.';
+    return '$points очков BFilm достаются $name.';
   }
-
-  @override
-  String get authTagline => 'РАСКРОЙ В СЕБЕ КИНОМАНА';
 
   @override
   String get authSignIn => 'Войти';
@@ -1582,16 +1475,10 @@ class AppLocalizationsRu extends AppLocalizations {
   String get authSignUp => 'Зарегистрироваться';
 
   @override
-  String get authPasswordsMismatch => 'Пароли не совпадают';
-
-  @override
   String get authCreateAccount => 'Создать аккаунт';
 
   @override
   String get authUsername => 'Имя пользователя';
-
-  @override
-  String get authRepeatPassword => 'Повтори пароль';
 
   @override
   String get authHaveAccountPrompt => 'Уже есть аккаунт?';
@@ -1620,9 +1507,6 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get authShowPassword => 'Показать пароль';
-
-  @override
-  String get authAccountCreated => 'Аккаунт создан. Войди, чтобы продолжить.';
 
   @override
   String get authOr => 'или';
@@ -1663,7 +1547,24 @@ class AppLocalizationsRu extends AppLocalizations {
       'Не удалось связаться с сервером. Проверь подключение и попробуй ещё раз.';
 
   @override
-  String get appWindowTitle => 'FilmSage';
+  String get authErrorGoogle =>
+      'Не удалось войти через Google. Попробуй ещё раз.';
+
+  @override
+  String get authErrorWrongPassword => 'Неверный пароль. Попробуй ещё раз.';
+
+  @override
+  String get authConnectGoogleTitle => 'Подключить Google';
+
+  @override
+  String get authConnectGoogleBody =>
+      'У тебя уже есть аккаунт BFilm с этой почтой. Введи его пароль один раз, чтобы дальше входить через Google.';
+
+  @override
+  String get authConnectGoogleAction => 'Подключить';
+
+  @override
+  String get appWindowTitle => 'BFilm';
 
   @override
   String get navHome => 'Главная';
@@ -1700,13 +1601,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String exploreOpenProfile(String name) {
     return 'Открыть профиль $name';
   }
-
-  @override
-  String get authDesktopHeadline => 'Каждый фильм\nдостоин мнения.';
-
-  @override
-  String get authDesktopSubline =>
-      'Оценивайте фильмы, спорьте о сценах и делитесь списками с друзьями.';
 
   @override
   String get authSlideshowPause => 'Остановить фото';
@@ -1785,9 +1679,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String get topicTagDiscussion => 'Обсуждение';
 
   @override
-  String get topicTagHotTake => 'Hot Take';
-
-  @override
   String get topicReviewHint => 'Для мнения нужна твоя реакция на фильм.';
 
   @override
@@ -1818,9 +1709,6 @@ class AppLocalizationsRu extends AppLocalizations {
       'Start a conversation about a movie or a photo.';
 
   @override
-  String get createTypeHotTakeSubtitle => 'Share a bold take about a film.';
-
-  @override
   String get createWriteReviewTitle => 'Write your take';
 
   @override
@@ -1828,9 +1716,6 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get createWriteDiscussionTitle => 'Start the discussion';
-
-  @override
-  String get createWriteHotTakeTitle => 'Write your hot take';
 
   @override
   String get createReviewMovieTitle => 'Which movie is it about?';
@@ -2145,25 +2030,25 @@ class AppLocalizationsRu extends AppLocalizations {
   String get authClose => 'Close';
 
   @override
-  String get authReasonSearch => 'Log in to search and add films';
+  String get authReasonSearch => 'Sign in to search and add films';
 
   @override
-  String get authReasonProfile => 'Log in to open your profile';
+  String get authReasonProfile => 'Sign in to open your profile';
 
   @override
-  String get authReasonChallenges => 'Log in to join watch challenges';
+  String get authReasonChallenges => 'Sign in to join watch challenges';
 
   @override
-  String get authReasonExplore => 'Log in to explore takes and topics';
+  String get authReasonExplore => 'Sign in to explore takes and topics';
 
   @override
-  String get authReasonNotifications => 'Log in to see your notifications';
+  String get authReasonNotifications => 'Sign in to see your notifications';
 
   @override
-  String get authReasonFilm => 'Log in to open film details';
+  String get authReasonFilm => 'Sign in to open film details';
 
   @override
-  String get authReasonHome => 'Log in to see your films, friends and takes';
+  String get authReasonHome => 'Sign in to see your films, friends and takes';
 
   @override
   String get authGuestPromptTitle => 'Sign in to see your films and friends';
@@ -2203,10 +2088,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get browseQuestions => 'Вопросы';
 
   @override
-  String get browseHotTakes => 'Смелые мнения';
-
-  @override
-  String get browseSectionFilmSage => 'FilmSage';
+  String get browseSectionFilmSage => 'BFilm';
 
   @override
   String get browseNewHere => 'Впервые здесь?';
@@ -2364,10 +2246,6 @@ class AppLocalizationsRu extends AppLocalizations {
       'Не удалось обновить список. Попробуйте ещё раз.';
 
   @override
-  String get filmFeelingsEmpty =>
-      'Нажмите, чтобы рассказать, что вы почувствовали';
-
-  @override
   String get filmFeelingsHint => 'Выберите до 3 чувств.';
 
   @override
@@ -2382,27 +2260,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get filmFeelingsClear => 'Очистить';
 
   @override
-  String get filmAudienceTitle => 'Зрители';
-
-  @override
-  String get filmAudienceEmpty =>
-      'Реакций пока нет. Будьте первым, кто расскажет о своих чувствах.';
-
-  @override
   String get filmAudiencePositive => 'понравилось';
-
-  @override
-  String filmAudiencePeople(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: 'Отреагировали $count человека',
-      many: 'Отреагировали $count человек',
-      few: 'Отреагировали $count человека',
-      one: 'Отреагировал 1 человек',
-    );
-    return '$_temp0';
-  }
 
   @override
   String get filmYourTakeTitle => 'Ваше мнение';
@@ -2475,9 +2333,6 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
-  String get filmFeelingsDone => 'Готово';
-
-  @override
   String get personBiography => 'Биография';
 
   @override
@@ -2505,44 +2360,7 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
-  String get takeSkinTitle => 'Оформление карточки';
-
-  @override
-  String get takeSkinNormal => 'Обычное';
-
-  @override
-  String get takeSkinElectricThunder => 'Электрическая гроза';
-
-  @override
-  String get takeSkinWizardExpress => 'Экспресс волшебников';
-
-  @override
-  String takeSkinSeeMore(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: 'Ещё $count оформления',
-      many: 'Ещё $count оформлений',
-      few: 'Ещё $count оформления',
-      one: 'Ещё 1 оформление',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String get takeSkinSeeLess => 'Свернуть';
-
-  @override
   String get createScrollDown => 'Прокрутить вниз';
-
-  @override
-  String get takeSkinPreview => 'Предпросмотр';
-
-  @override
-  String get takeSkinPreviewEmpty => 'Здесь появится ваше мнение.';
-
-  @override
-  String get takeSkinWriteTitle => 'Напишите своё мнение';
 
   @override
   String get reviewAlreadyShared => 'Вы уже поделились мнением об этом фильме.';
@@ -2732,11 +2550,6 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String storyDiscussion(String film) {
     return 'Начал обсуждение $film';
-  }
-
-  @override
-  String storyHotTake(String film) {
-    return 'Высказал смелое мнение о $film';
   }
 
   @override
@@ -3652,12 +3465,6 @@ class AppLocalizationsRu extends AppLocalizations {
       'Ваш топ-5 заполнен. Уберите фильм, чтобы добавить другой.';
 
   @override
-  String get homeWatchedHint => 'Фильмы, которые ты уже посмотрел';
-
-  @override
-  String get homeWatchlistHint => 'Фильмы, которые ты хочешь посмотреть';
-
-  @override
   String get homeLensHint => 'Проведи пальцем по обложкам';
 
   @override
@@ -3679,7 +3486,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String homeListShareText(String list) {
-    return 'Мой список «$list» в FilmSage:';
+    return 'Мой список «$list» в BFilm:';
   }
 
   @override
@@ -3787,12 +3594,6 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get listCommentsTitle => 'Комментарии';
-
-  @override
-  String get listCommentsExpand => 'Развернуть комментарии';
-
-  @override
-  String get listCommentsCollapse => 'Свернуть комментарии';
 
   @override
   String get listCommentHint => 'Написать комментарий';
@@ -4312,13 +4113,13 @@ class AppLocalizationsRu extends AppLocalizations {
       'Ничего не найдено. Очистите поиск или выберите другой фильтр.';
 
   @override
-  String get proLabel => 'FilmSage Pro';
+  String get proLabel => 'BFilm Pro';
 
   @override
   String get proBadge => 'PRO';
 
   @override
-  String get proTitle => 'Оформите FilmSage Pro.';
+  String get proTitle => 'Оформите BFilm Pro.';
 
   @override
   String get proBody =>
@@ -4337,7 +4138,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get proUpgrade => 'Перейти на Pro';
 
   @override
-  String get proComingSoon => 'FilmSage Pro скоро появится.';
+  String get proComingSoon => 'BFilm Pro скоро появится.';
 
   @override
   String get pricingTitleLead => 'Хватит ставить оценки.';
@@ -4417,7 +4218,7 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
-  String get pricingPanelFreeTitle => 'FilmSage бесплатно';
+  String get pricingPanelFreeTitle => 'BFilm бесплатно';
 
   @override
   String get pricingFeatNoStars => 'Никаких звёзд. Говорите вы.';
@@ -4737,4 +4538,797 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get profileStatsInboxCaption => 'Сообщения и советы.';
+
+  @override
+  String get homePost => 'Опубликовать';
+
+  @override
+  String get homeSearchHint => 'Поиск фильмов';
+
+  @override
+  String get homeThemeSwitch => 'Переключить светлую и тёмную тему';
+
+  @override
+  String homeReadReplies(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Читать все $count ответов',
+      few: 'Читать все $count ответа',
+      one: 'Читать ответ',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String homeReplies(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count ответов',
+      few: '$count ответа',
+      one: '$count ответ',
+      zero: 'Ответить',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get homeAddWatchlist => 'В список к просмотру';
+
+  @override
+  String get homeOnWatchlist => 'В вашем списке';
+
+  @override
+  String get homePeopleTalking => 'Сейчас обсуждают';
+
+  @override
+  String get homeSeeWhereToWatch => 'Где посмотреть';
+
+  @override
+  String get homeAboutPro => 'О BFilm Pro';
+
+  @override
+  String homeSpoilerNotice(String film) {
+    return 'Здесь раскрывается часть сюжета «$film»';
+  }
+
+  @override
+  String get homeSpoilerShow => 'Показать';
+
+  @override
+  String homeKindOnFilm(String kind, String film) {
+    return '$kind о «$film»';
+  }
+
+  @override
+  String homeFilmFeeling(String film, String feeling) {
+    return '$film: $feeling';
+  }
+
+  @override
+  String homeListDetails(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Список из $count фильмов',
+      one: 'Список из $count фильма',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get homeEmptySeePopular => 'Посмотреть, что обсуждают';
+
+  @override
+  String get homeFeedQuiet => 'Публикаций пока нет. Напишите первую.';
+
+  @override
+  String get homeComposerPollHint => 'Задайте вопрос';
+
+  @override
+  String homeComposerChoice(int number) {
+    return 'Вариант $number';
+  }
+
+  @override
+  String get homeComposerAddChoice => 'Добавить вариант';
+
+  @override
+  String get homeComposerSpoilers => 'Скрыть спойлеры';
+
+  @override
+  String get homeComposerNewList => 'Создать список';
+
+  @override
+  String get homeComposerCancel => 'Отмена';
+
+  @override
+  String get homeComposerPosting => 'Публикация';
+
+  @override
+  String get linkGone => 'Этой страницы больше нет, или ссылка неверна.';
+
+  @override
+  String get discussionWrite => 'Ответить';
+
+  @override
+  String get discussionKeys =>
+      'Клавиши: J и K — переход между ответами, R — ответить, Esc — выйти из поля ответа.';
+
+  @override
+  String get discussionLike => 'Нравится';
+
+  @override
+  String get discussionDislike => 'Не нравится';
+
+  @override
+  String get discussionPhoto => 'Открыть фото';
+
+  @override
+  String get exploreFilterLists => 'Списки';
+
+  @override
+  String get exploreFilterEmpty => 'Здесь пока ничего нет.';
+
+  @override
+  String get exploreMoreFailed =>
+      'Не удалось загрузить более старые публикации.';
+
+  @override
+  String get searchAllHint => 'Поиск фильмов и людей';
+
+  @override
+  String get searchTabFilms => 'Фильмы';
+
+  @override
+  String get searchTabPeople => 'Люди';
+
+  @override
+  String get searchSeeAllPeople => 'Показать всех людей';
+
+  @override
+  String searchNoFilms(String query) {
+    return 'Фильмы по запросу «$query» не найдены';
+  }
+
+  @override
+  String get authReasonReact => 'Войдите, чтобы ставить лайки и голосовать';
+
+  @override
+  String get authReasonReply => 'Войдите, чтобы ответить';
+
+  @override
+  String get authReasonSave => 'Войдите, чтобы сохранить это';
+
+  @override
+  String get authReasonShare => 'Войдите, чтобы отправить это другу';
+
+  @override
+  String get authReasonReport => 'Войдите, чтобы пожаловаться';
+
+  @override
+  String get authReasonPost => 'Войдите, чтобы поделиться мнением';
+
+  @override
+  String get authReasonPeople => 'Войдите, чтобы смотреть профили';
+
+  @override
+  String get authProfilesTitle => 'Профили доступны участникам';
+
+  @override
+  String get authProfilesBody =>
+      'Войдите, чтобы увидеть, что смотрят люди, их списки и мнения.';
+
+  @override
+  String get authUsernameNotEmail =>
+      'Имя пользователя видят все, поэтому не указывайте адрес почты';
+
+  @override
+  String get guestIntroTitle => 'Читайте, что люди говорят о фильмах';
+
+  @override
+  String get guestIntroBody =>
+      'Читать можно свободно. Присоединяйтесь, чтобы отвечать, вести список фильмов и делиться мнением.';
+
+  @override
+  String get homeSeeDiscussions => 'Посмотреть обсуждения';
+
+  @override
+  String get notificationsEmptyHint =>
+      'Пока ничего нет. Здесь появятся ответы, упоминания и присланные вам фильмы.';
+
+  @override
+  String get profileFindFilm => 'Найти фильм для разговора';
+
+  @override
+  String get challengesShowAll => 'Показать все испытания';
+
+  @override
+  String get exploreFilterTopics => 'Темы';
+
+  @override
+  String get exploreFilterDiscussions => 'Обсуждения';
+
+  @override
+  String get exploreTopicsAll => 'Все темы';
+
+  @override
+  String get postKindTopic => 'Тема';
+
+  @override
+  String get composerTitle => 'Заголовок';
+
+  @override
+  String get composerSubject => 'О каком фильме или человеке?';
+
+  @override
+  String get composerSubjectOptional => 'Фильм или человек (необязательно)';
+
+  @override
+  String get composerSceneFilm => 'Из какого фильма сцена?';
+
+  @override
+  String get composerSceneName => 'Название сцены';
+
+  @override
+  String composerNothingFound(String query) {
+    return 'По запросу «$query» ничего не найдено';
+  }
+
+  @override
+  String get composerMissingTitle => 'Добавьте заголовок';
+
+  @override
+  String get composerRemoveSubject => 'Выбрать другое';
+
+  @override
+  String get composerRemovePhoto => 'Убрать фото';
+
+  @override
+  String get createSubjectPhotoShort => 'Фото';
+
+  @override
+  String get jobDirector => 'Режиссура';
+
+  @override
+  String get jobActor => 'Актёрская работа';
+
+  @override
+  String get jobWriter => 'Сценарий';
+
+  @override
+  String get jobProducer => 'Продюсирование';
+
+  @override
+  String get jobCrew => 'Съёмочная группа';
+
+  @override
+  String get topicAboutPerson => 'Об этом человеке';
+
+  @override
+  String get composerDetails => 'Подробности';
+
+  @override
+  String get composerMissingDetails => 'Добавьте подробности';
+
+  @override
+  String get composerMissingSubject =>
+      'Выберите фильм или человека либо добавьте видео';
+
+  @override
+  String get composerVideoChecking => 'Проверяем видео';
+
+  @override
+  String get composerVideoKind => 'Подойдёт видео MP4, MOV или WebM.';
+
+  @override
+  String get composerVideoTooLarge => 'Видео может быть до 50 МБ.';
+
+  @override
+  String get composerVideoOpenFailed =>
+      'Не удалось открыть видео. Попробуйте ещё раз.';
+
+  @override
+  String get composerVideoUnplayable =>
+      'Это видео здесь не воспроизводится, и другие могут его не увидеть. Попробуйте MP4.';
+
+  @override
+  String get composerRemoveVideo => 'Убрать видео';
+
+  @override
+  String get composerVideoUploading =>
+      'Загружаем видео. Не закрывайте страницу.';
+
+  @override
+  String get topicVideoFailed => 'Не удалось загрузить видео.';
+
+  @override
+  String get topicVideoMute => 'Выключить звук';
+
+  @override
+  String get topicVideoUnmute => 'Включить звук';
+
+  @override
+  String get topicVideoExitFull => 'Выйти из полного экрана';
+
+  @override
+  String get searchTabCrew => 'Актёры и команда';
+
+  @override
+  String get searchTabMembers => 'Участники';
+
+  @override
+  String get searchRecent => 'Недавние';
+
+  @override
+  String get searchClearRecent => 'Очистить';
+
+  @override
+  String get searchBrowseFilms => 'Обзор фильмов';
+
+  @override
+  String get searchPopular => 'Самые популярные';
+
+  @override
+  String get searchByYear => 'По году';
+
+  @override
+  String get searchByGenre => 'По жанру';
+
+  @override
+  String get searchByStreaming => 'По сервису';
+
+  @override
+  String get searchByCountry => 'По стране';
+
+  @override
+  String get searchByLanguage => 'По языку';
+
+  @override
+  String searchSeeAll(String query) {
+    return 'Все результаты по запросу «$query»';
+  }
+
+  @override
+  String get authYourAccount => 'Ваш аккаунт';
+
+  @override
+  String get authChooseUsername => 'Выберите имя';
+
+  @override
+  String get authChooseUsernameBody => 'Это имя видно рядом с вашими отзывами.';
+
+  @override
+  String get authEmailHint => 'Введите адрес почты';
+
+  @override
+  String get authPasswordHint => 'Введите пароль';
+
+  @override
+  String get authNewPasswordHint => 'Придумайте пароль';
+
+  @override
+  String get authUsernameHint => 'Например, noir_fan';
+
+  @override
+  String get authEmailTaken =>
+      'У этой почты уже есть аккаунт. Войдите или укажите другую почту.';
+
+  @override
+  String get authUsernameTaken => 'Это имя уже занято. Попробуйте другое.';
+
+  @override
+  String get authNext => 'Далее';
+
+  @override
+  String get onboardingFaceTitle => 'Добавьте лицо профилю';
+
+  @override
+  String get onboardingFaceBody => 'Нарядите свою пчелу или загрузите фото.';
+
+  @override
+  String get onboardingUploadPhoto => 'Загрузить фото';
+
+  @override
+  String get onboardingUseBee => 'Лучше сделать пчелу';
+
+  @override
+  String get onboardingBeeColor => 'Цвет';
+
+  @override
+  String get onboardingBeeProp => 'Что на ней';
+
+  @override
+  String get onboardingGenresTitle => 'Что вы любите смотреть?';
+
+  @override
+  String get onboardingGenresBody =>
+      'Выберите хотя бы один. По ним мы покажем фильмы для вашего топ-5.';
+
+  @override
+  String get onboardingFindFilm => 'Найти любой фильм';
+
+  @override
+  String get onboardingNoFilms => 'Фильм не найден. Проверьте написание.';
+
+  @override
+  String get onboardingPeopleTitle => 'Найдите, на кого подписаться';
+
+  @override
+  String get onboardingPeopleBody =>
+      'Их отзывы собирают больше всего сердец. Они получат от вас запрос в друзья.';
+
+  @override
+  String get onboardingRequested => 'Запрос отправлен';
+
+  @override
+  String get onboardingPeopleEmpty =>
+      'Вы здесь одни из первых. Добавляйте людей позже из их профилей.';
+
+  @override
+  String get onboardingLoadFailed =>
+      'Не удалось загрузить. Проверьте соединение.';
+
+  @override
+  String get onboardingDoneTitle => 'Вы с нами';
+
+  @override
+  String get onboardingDoneBody => 'Здесь о фильмах говорят двумя способами.';
+
+  @override
+  String get onboardingTakeName => 'Отзыв';
+
+  @override
+  String get onboardingTakeBody => 'Что вы почувствовали после фильма.';
+
+  @override
+  String get onboardingTakeSample => 'До сих пор думаю о последнем кадре.';
+
+  @override
+  String get onboardingTopicName => 'Тема';
+
+  @override
+  String get onboardingTopicBody =>
+      'Вопрос или спор, на который отвечают другие.';
+
+  @override
+  String get onboardingTopicSample =>
+      'Какой фильм вы бы посмотрели снова как в первый раз?';
+
+  @override
+  String get onboardingStart => 'Начать';
+
+  @override
+  String onboardingTakes(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count отзыва',
+      many: '$count отзывов',
+      few: '$count отзыва',
+      one: '$count отзыв',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String beePropName(String prop) {
+    String _temp0 = intl.Intl.selectLogic(
+      prop,
+      {
+        'none': 'Ничего',
+        'glasses3d': '3D-очки',
+        'shades': 'Тёмные очки',
+        'patch': 'Повязка на глаз',
+        'beret': 'Берет',
+        'crown': 'Корона',
+        'headphones': 'Наушники',
+        'bowTie': 'Бабочка',
+        'other': '$prop',
+      },
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String beeColorName(String color) {
+    String _temp0 = intl.Intl.selectLogic(
+      color,
+      {
+        'sage': 'Шалфей',
+        'night': 'Ночной синий',
+        'velvet': 'Бархатный красный',
+        'amber': 'Янтарный',
+        'plum': 'Сливовый',
+        'ink': 'Чёрный',
+        'other': '$color',
+      },
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String genreName(String genre, String fallback) {
+    String _temp0 = intl.Intl.selectLogic(
+      genre,
+      {
+        'g1': 'Боевик',
+        'g2': 'Приключения',
+        'g3': 'Мультфильм',
+        'g33': 'Аниме',
+        'g31': 'Биография',
+        'g4': 'Комедия',
+        'g5': 'Криминал',
+        'g6': 'Документальный',
+        'g7': 'Драма',
+        'g8': 'Семейный',
+        'g9': 'Фэнтези',
+        'g10': 'История',
+        'g11': 'Ужасы',
+        'g12': 'Музыка',
+        'g32': 'Мюзикл',
+        'g13': 'Детектив',
+        'g14': 'Мелодрама',
+        'g15': 'Фантастика',
+        'g29': 'Спорт',
+        'g17': 'Триллер',
+        'g18': 'Военный',
+        'g19': 'Вестерн',
+        'other': '$fallback',
+      },
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get filmCast => 'В ролях';
+
+  @override
+  String get filmCrew => 'Съёмочная группа';
+
+  @override
+  String get filmWatchCountry => 'Сервисы и цены в США.';
+
+  @override
+  String filmShowAll(int count) {
+    return 'Показать все ($count)';
+  }
+
+  @override
+  String filmFeltBy(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count человека поделились чувствами.',
+      many: '$count человек поделились чувствами.',
+      few: '$count человека поделились чувствами.',
+      one: '$count человек поделился чувствами.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get collectionsEdit => 'Изменить';
+
+  @override
+  String collectionsFind(int count) {
+    return 'Поиск среди $count фильмов';
+  }
+
+  @override
+  String get collectionsWatchedEmpty =>
+      'Здесь хранятся фильмы, которые вы посмотрели.';
+
+  @override
+  String get collectionsWatchlistEmpty =>
+      'Сохраняйте сюда фильмы на вечер, когда не знаете, что посмотреть.';
+
+  @override
+  String get challengesLead => 'Выбери фильмы и смотри их вместе с друзьями.';
+
+  @override
+  String get challengeNew => 'Новый челлендж';
+
+  @override
+  String get challengesFind => 'Название, человек или фильм';
+
+  @override
+  String get challengesFilterJoined => 'Участвую';
+
+  @override
+  String get challengesFilterMine => 'Созданы тобой';
+
+  @override
+  String get challengesGroupInvites => 'Тебя пригласили';
+
+  @override
+  String get challengesGroupFrames => 'Выиграй рамку';
+
+  @override
+  String get challengesGroupPeople => 'От участников';
+
+  @override
+  String get challengesPeopleEmpty =>
+      'Пока нет открытых челленджей. Создай первый.';
+
+  @override
+  String get challengesNothingJoined =>
+      'Здесь будут челленджи, в которых ты участвуешь.';
+
+  @override
+  String get challengesNothingMine =>
+      'Выбери несколько фильмов, придумай название и позови друзей.';
+
+  @override
+  String get challengesNothingDone => 'Здесь будут пройденные челленджи.';
+
+  @override
+  String challengesNothingFound(String query) {
+    return 'Ничего не найдено по запросу «$query».';
+  }
+
+  @override
+  String challengeNext(String title) {
+    return 'Дальше: $title';
+  }
+
+  @override
+  String challengeIncludes(String title) {
+    return 'Есть $title';
+  }
+
+  @override
+  String get challengeJoin => 'Участвовать';
+
+  @override
+  String get challengeDecline => 'Нет, спасибо';
+
+  @override
+  String get challengeLeave => 'Выйти из челленджа';
+
+  @override
+  String get challengeLeaveConfirm =>
+      'Выйти из челленджа? Фильмы останутся в твоих списках.';
+
+  @override
+  String get challengeInvite => 'Пригласить друзей';
+
+  @override
+  String get challengeShare => 'Поделиться';
+
+  @override
+  String get challengeMenu => 'Ещё';
+
+  @override
+  String get challengeEdit => 'Изменить челлендж';
+
+  @override
+  String get challengeDelete => 'Удалить челлендж';
+
+  @override
+  String get challengeDeleteConfirm => 'Удалить челлендж для всех участников?';
+
+  @override
+  String get challengePrivate => 'Закрытый';
+
+  @override
+  String get challengePublic => 'Открытый';
+
+  @override
+  String get challengeJoinNote =>
+      'Участники увидят, какие из этих фильмов ты смотришь.';
+
+  @override
+  String get challengeFilms => 'Фильмы';
+
+  @override
+  String get challengePeople => 'Участники';
+
+  @override
+  String get challengeActivity => 'Активность';
+
+  @override
+  String get challengesActivityTitle => 'В твоих челленджах';
+
+  @override
+  String get challengeActivityEmpty =>
+      'Когда кто-то присоединится или посмотрит фильм, это появится здесь.';
+
+  @override
+  String get challengeYou => 'Ты';
+
+  @override
+  String challengeEventJoined(String name) {
+    return '$name участвует';
+  }
+
+  @override
+  String challengeEventWatched(String name, String film) {
+    return '$name: просмотрен фильм $film';
+  }
+
+  @override
+  String challengeEventFinished(String name) {
+    return '$name: просмотрены все фильмы';
+  }
+
+  @override
+  String get challengeYouJoined => 'Ты участвуешь';
+
+  @override
+  String challengeYouWatched(String film) {
+    return 'Просмотрен фильм $film';
+  }
+
+  @override
+  String get challengeYouFinished => 'Все фильмы просмотрены';
+
+  @override
+  String challengeMark(String title) {
+    return 'Отметить $title как просмотренный';
+  }
+
+  @override
+  String challengeUnmark(String title) {
+    return 'Отметить $title как непросмотренный';
+  }
+
+  @override
+  String challengeWins(String frame) {
+    return 'Награда: рамка $frame';
+  }
+
+  @override
+  String get challengeFailed => 'Не получилось. Попробуй ещё раз.';
+
+  @override
+  String get challengeFormName => 'Название';
+
+  @override
+  String get challengeFormNameHint => 'Скорсезе за месяц';
+
+  @override
+  String get challengeFormAbout => 'О чём он (необязательно)';
+
+  @override
+  String get challengeFormAboutHint => 'Два фильма в неделю, потом спорим';
+
+  @override
+  String get challengeFormWho => 'Кто может участвовать';
+
+  @override
+  String get challengeFormPublic => 'Любой может найти его и присоединиться.';
+
+  @override
+  String get challengeFormPrivate => 'Его видят только приглашённые друзья.';
+
+  @override
+  String get challengeFormSearch => 'Найди фильм, чтобы добавить';
+
+  @override
+  String get challengeFormNeedsName => 'Придумай название';
+
+  @override
+  String get challengeFormNeedsFilms => 'Добавь хотя бы 2 фильма';
+
+  @override
+  String get challengeFormFull => 'В челлендже может быть до 30 фильмов';
+
+  @override
+  String challengeFormRemove(String title) {
+    return 'Убрать $title';
+  }
+
+  @override
+  String get challengeFormCreate => 'Создать челлендж';
+
+  @override
+  String get challengeFormDiscard => 'Выйти без сохранения?';
+
+  @override
+  String get chatChallengeShared => 'Поделился челленджем';
+
+  @override
+  String get chatYouSharedChallenge => 'Ты поделился челленджем';
 }

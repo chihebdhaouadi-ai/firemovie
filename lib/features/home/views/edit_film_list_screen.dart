@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:share_plus/share_plus.dart';
 
+import '../../../core/widgets/brand.dart';
 import '../../../core/l10n_context.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/luxe_palette.dart';
@@ -94,7 +95,7 @@ class EditFilmListScreen extends StatelessWidget {
             _ => const <Film>[],
           };
           if (section == null || section is SectionLoading) {
-            return const Center(child: CircularProgressIndicator());
+            return const Center(child: BeeLoader());
           }
           final top5 = list == HomeList.top5;
           final full = top5 && films.length >= HomeLimits.top5Slots;

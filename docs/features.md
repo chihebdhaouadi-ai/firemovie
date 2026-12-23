@@ -12,10 +12,11 @@ Legend: ✅ implemented and verified · 🟡 partial or unverified · 🧪 mock 
 |---|---|---|
 | Sign in with email + password | ✅ | `POST /api/account/login` returned 200 in the run. `lib/account/` |
 | Create account | 🟡 | Form and `POST /api/account/register` exist; not exercised |
-| Guest browsing | ✅ | Closing login (X) opens Home as a guest; signed-in sections show a sign-in prompt |
+| Guest browsing | ✅ | On the web guests read Home, Explore, discussions, films, people in films, public lists and film search (backend #36). Hearts, votes, replies, saves, shares, reports, lists and posting ask to sign in (`signInFirst`), then carry on; profiles are for members. Run in the browser |
 | Session restore on launch | ✅ | `AuthCubit.restore()` reads the token from `shared_preferences` before the first frame; signed-in web reloads and direct `/login` opens start at Home |
 | Auto sign-out on HTTP 401 | 🟡 | `Session.onUnauthorized` wiring exists; not exercised |
-| Continue with Google / Apple / Reddit | 🧪 | Buttons render, `onPressed: () {}` (`login.dart:864-868`). No OAuth anywhere |
+| Continue with Google | 🟡 | iOS, Android and web. `GoogleAuth` gets an ID token, `POST /api/account/google` checks it. An email that already has an account needs its password once. Needs the Google Cloud setup in `docs/architecture.md` |
+| Continue with Apple / Reddit | ❌ | Not offered; no server support |
 | Language switch (en, fr, ar, ru) | 🟡 | `AppLocale` + ARB files; RTL for Arabic not reviewed |
 
 ## Home (`lib/features/home`)
@@ -25,8 +26,11 @@ Legend: ✅ implemented and verified · 🟡 partial or unverified · 🧪 mock 
 | FILMSAGE header with + and notifications bell | ✅ | |
 | Friends' stories: circles under the header, folding into a stack beside + on scroll (including phone-width web; wider web stays still); full-screen viewer | ✅ | `/api/takes/friends/stories/` (takes and comments, last 7 days). Watched state saved on the device (`lib/features/stories`) |
 | You tab: popular films, upcoming, popular with friends, trending topics, popular takes, friends' latest takes, articles | ✅ | `/api/films/popular/`, `/api/takes/topics/trending/`, `/api/takes/friends/takes/` |
+| Discussion page on wide windows: large post, nested replies, Top / Newest, folding, votes, J / K / R keys | ✅ | `wide_discussion.dart`. Run in the browser, light and dark; no new endpoints |
+| Web addresses for films, takes, lists, people, profiles and main pages; browser Back / Forward / refresh; links that survive sign-in | ✅ | `lib/core/routing/`. Run in the browser against the local backend. Guests can read links; only account pages ask them to sign in |
+| Explore as the front page of wide windows (840 pt and up): separate Take and Topic cards, filters (All, Takes, Topics and their kinds, Lists), one-step Post in the page, spoiler covers, polls, Add to watchlist on posts, side column (stories, lively topics, next film, Pro link), top bar with search and light / dark | ✅ | Replaces the wide Home (#25); phones keep Home. Run on web against the local backend, light and dark, 1024 and 1440 px. No new endpoints |
 | Inbox tab: direct, group and private-topic chats; full-height desktop columns with internal chat/message scrolling, group rail, All / Friends / Groups / Topics filters, search, unread filter, add friend, + menu, side-by-side chat | ✅ | `/api/messaging/conversations/` (`lib/features/messaging`). New messages arrive by polling (chat every 4 s, list every 15 s); no push yet |
-| Collections tab: Top 5, Watched, Watchlist collections | ✅ | Loaded through **legacy** `/api/film/get_*` endpoints. Add/remove actions use film-focused toasts with poster, list detail, Undo and a dismissible timer |
+| Collections: a numbered Top 5, then Watched, Watchlist, My lists (with the ones you saved) and My takes one at a time; search in long ones, Pick at random on the watchlist | ✅ | Loaded through **legacy** `/api/film/get_*` endpoints. Add/remove actions use film-focused toasts with poster, list detail, Undo and a dismissible timer |
 | Latest articles section | 🟡 | `/api/articles/` returned `[]` locally (staff articles + imdb232 news feed) |
 | Upcoming films section | 🟡 | `/api/upcoming/` returned `[]` locally (staff-entered in Django admin) |
 | Points / balance pill | 🧪 | `FakePointsGateway` always returns 0. Backend has no points endpoint |
@@ -35,12 +39,14 @@ Legend: ✅ implemented and verified · 🟡 partial or unverified · 🧪 mock 
 
 | Feature | Status | Notes |
 |---|---|---|
-| Explore feed with filters (All, Conversations, Polls, Scenes, …) | ✅ | `/api/takes/explore/` |
+| Search panel under the top bar on wide windows: browse by category in place, suggestions for films, crew and members | ✅ | `/api/films/suggest`, `/api/social/users/search`, browse endpoints; the search page stays for all results |
+| Videos in topics, up to 50 MB; a video can be the topic itself | ✅ | `video` on `/api/takes/topics/`, `video_url` on takes. Posted from wide windows; plays on phones too |
+| Topics about a film or a person (actor, director, crew), with suggestions while typing | ✅ | `/api/films/suggest`, `person_id` on `/api/takes/topics/` (backend, same release; migrations `films.0005`, `takes.0018`). Uses Watchmode credits, one per new search, cached for a week. Written on wide windows; phones show them |
+| Explore feed that loads older posts while scrolling; filters by takes, topics (and kinds of topic) and lists on wide windows | ✅ | `explore_feed.dart` merges `/api/takes/explore/?before=&tag=` and `/api/movie-lists/explore/?before=` (backend #35). The server filters one tag at a time, so "Topics" is picked out in the app. Run in the browser |
 | Community movie lists interleaved into the Explore feed by creation time | 🟡 | Dedicated collection-post cards show the creator, time, wide poster collage, title, byline and social actions; `/api/movie-lists/explore/` supplies the 30 newest lists. Tapping a cover opens a film pop-up with its take count and latest takes; comments use the Explore reply sheet. Widget and API tests pass; live end-to-end not exercised |
 | Poll voting | ✅ | Seen voted state ("Thanks for voting") |
 | Explore post actions: heart, comments, send to friends, save | 🟡 | Same row on every post (`explore_action_row.dart`); widget-tested with fakes. Layout checked in the simulator with exported local data; taps against the live API not exercised. Save hidden on your own posts (backend refuses it) |
 | Explore replies | 🟡 | Split post/replies modal on wide screens; full-height replies panel on smaller screens. Supports Top / Newest sorting, nested replies, voting, reply mentions and reduced motion. `/api/takes/takes/<id>/comments/`; live posting not exercised |
-| Take card skins | 🟡 | Electric Thunder and Wizard Express Lottie scenes loop on cards and live previews, including web; browser/device reduced-motion uses a still frame and picker swatches stay still |
 | Like / dislike votes on takes and comments | 🟡 | Routes exist |
 | Create topic (discussion, question, poll, scene, spoiler) | 🟡 | `create_topic_screen.dart` + `POST /api/takes/topics/` |
 | Translate a take or comment | 🟡 | Needs `OPENROUTER_API_KEY` on the backend; disabled when empty |
@@ -50,15 +56,16 @@ Legend: ✅ implemented and verified · 🟡 partial or unverified · 🧪 mock 
 | Feature | Status | Notes |
 |---|---|---|
 | Search films ("All films") with recent searches | ✅ | `/api/films/search` (RapidAPI / OMDb via backend) |
-| Browse menu on the search page before typing: top 100 takes, most popular films, by year (2 steps), by streaming service, genre, country (streaming there) and original language (each 2 steps), takes by kind (polls, conversations, scenes, questions, hot takes), FilmSage info pages (placeholders) | 🟡 | Theme-aware FilmSage SVG category artwork; `/api/films/browse/`, `/providers/`, `/genres/`, `/countries/` (Watchmode, needs `WATCHMODE_API_KEY` on the backend; posters from OMDb), `/api/takes/top/` |
-| Film detail: hero header, overview, genres, runtime, director | ✅ | Verified on *Joker*; one film page for every entry point (home lists and Angel Bird now open it too) |
+| One search for films and people on wide windows, signed in | ✅ | Also uses `/api/social/users/search`. Run in the browser |
+| Browse menu on the search page before typing: top 100 takes, most popular films, by year (2 steps), by streaming service, genre, country (streaming there) and original language (each 2 steps), takes by kind (polls, conversations, scenes, questions), BFilm info pages (placeholders) | 🟡 | Theme-aware BFilm SVG category artwork; `/api/films/browse/`, `/providers/`, `/genres/`, `/countries/` (Watchmode, needs `WATCHMODE_API_KEY` on the backend; posters from OMDb), `/api/takes/top/` |
+| Film page: poster, facts, story, feelings with counts, where to watch, credits | ✅ | Run in the browser on *Fight Club*, *The Matrix* and *The Shawshank Redemption*: wide, 900 pt and phone, light and dark, English and Arabic, member and guest. Service logos did not load in the test browser (the first letter stands in) |
 | Film page actions: Watched / Watchlist (saved to the lists API, roll back on failure), Suggest to a friend | ✅ | `/api/lists/…`; Suggest opens "Suggest a movie" with the film picked. Verified on *The Dark Knight Rises* |
-| Feelings: pick up to 3 ("How did it make you feel?") in a sheet of animated tiles (each feeling has its own gradient and icon motion; empty state is a Lottie smiley with a "+" over a button-style pill), the audience as a colour bar of every feeling's share (count of people in the header) | ✅ | `PUT /api/takes/films/<id>/reaction/` with `reactions`, `GET …/summary/`. Icons instead of emoji (emoji draw as boxes on the iOS 26 simulator) |
+| Feelings: tap up to 3 in the film page's chart, which shows how many people had each one; the two strongest are quoted above it | ✅ | `PUT /api/takes/films/<id>/reaction/` with `reactions`, `GET …/summary/`. Icons instead of emoji (emoji draw as boxes on the iOS 26 simulator) |
 | Film page takes: "What people said" grouped per person on a thread with each person's feelings (up to 3, from `author_reactions`) and tappable take cards (comment count, all 3 vote options) (top take, translate, vote chips, comments, two takes then "Show more"), takes up to 1500 characters, folded to 8 lines with "more" / "less"; "Share your take" button that floats at the bottom while the section is on screen and opens a sheet (one review each), friends' activity as story bubbles, one per friend (picture, up to 3 feeling badges, name; friends who shared a take get a blue ring until opened, remembered on the device, and a Lottie typing bubble) | ✅ | `/api/takes/films/<id>/takes/`, `…/friends/` |
 | Add to Watched / Watchlist / Top 5 | 🟡 | Buttons render with state; toggling not exercised |
-| Cast & crew tab: main cast (billing order) and key crew | ✅ | Watchmode via `/api/films/<id>/` (`cast`, `crew`); verified on *The Dark Knight Rises* |
-| Where to watch, grouped Stream / Free / TV provider / Rent / Buy with logos and prices | ✅ | Watchmode sources (US) via `watch_providers`; verified on *The Dark Knight Rises* |
-| Trailer (play button on the hero) | ✅ | Opens the Watchmode trailer link, or a YouTube search for "<title> <year> official trailer" when there is none (common on the free plan) |
+| Cast and crew set as end credits, six at a time | ✅ | Watchmode via `/api/films/<id>/` (`cast`, `crew`); verified on *The Dark Knight Rises* |
+| Where to watch: one row per service with what it asks (stream, free, rent, buy) and a link | ✅ | Watchmode sources (US) via `watch_providers`; verified on *The Dark Knight Rises* |
+| Trailer (Play trailer button) | ✅ | Opens the Watchmode trailer link, or a YouTube search for "<title> <year> official trailer" when there is none (common on the free plan) |
 | Activity from friends | ✅ | Empty state shown |
 | Film reactions and takes on the film | 🟡 | `/api/takes/films/<id>/takes/` 200 |
 
@@ -67,7 +74,7 @@ Legend: ✅ implemented and verified · 🟡 partial or unverified · 🧪 mock 
 | Feature | Status | Notes |
 |---|---|---|
 | Make, edit, delete and post a list of films | ✅ | `/api/movie-lists/` |
-| List page: heart (your own list too), Follow owner, ⋮ menu with Share / Edit / Delete or Save | 🟡 | Follow uses the existing friend-request lifecycle; list owner opens their public profile. Widget-tested; live follow action not exercised |
+| List page: covers in a fan, numbered films, comments beside them on wide windows; heart (your own list too), Follow owner, ⋮ menu with Share / Edit / Delete or Save | 🟡 | Follow uses the existing friend-request lifecycle; list owner opens their public profile. Widget-tested; live follow action not exercised |
 | List comments like a topic's: first-reply preview with View all, photos, writer badge, @mentions, same comment box | 🟡 | Comment and reply authors open their profiles. "N comments" slides down until the comments are on screen. Widget-tested; live reply flow not exercised |
 
 ## Social (`lib/features/social`)
@@ -86,7 +93,10 @@ Legend: ✅ implemented and verified · 🟡 partial or unverified · 🧪 mock 
 | Feature | Status | Notes |
 |---|---|---|
 | Profile: avatar upload, bio and stats (no level or XP bar since 2026-12-15) | ✅ | Compact takes / reactions / comments / followers / following metrics; own profile separates Collections, authored Takes and Rewards. Collections retain saved takes and lists and include your movie lists; own takes use `/api/takes/me/takes/`. Widget-tested |
-| Watch challenges page with search and filters (All, In progress, Completed, Not started, Trending) | ✅ | From the side bar on wide windows and the SAGE menu from 600 pt; Trending uses the backend's `participants` / `recent_joins`. Profile Rewards now shows only collected frames. Widget-tested |
+| Watch challenges page: invitations, the ones you are in, curated ones that win a frame, public ones people made, finished ones; filters All, Joined, Made by you, Completed | ✅ | From the side bar on wide windows and the SAGE menu from 600 pt. Search covers yours, the curated and all public ones by name, text, maker or film, and names the film that matched. Needs the backend of firemovie-backend#46 |
+| One challenge (`/challenge/<key>`): a strip of film with everyone standing at the films they have watched, films with a check to mark them watched (with Undo), people and activity | ✅ | Join and leave; joining puts its films on the watchlist. A won frame is worn from here |
+| Make a challenge: name, text, public or private, 2 to 30 films; edit and delete your own | ✅ | Private ones are seen only by the people you invite |
+| Send a challenge to friends as a chat card | ✅ | For a private one this is the invitation, so only its maker can |
 | Own profile Stats tab: this week (takes per day, reactions on them); sections for Watching (watched totals by period, watched vs waiting, added to watchlist this week, last watched, waiting longest), Takes (totals, most reacted), Favourites and collections (top 5, collection totals, trending in your collections, most collected, most liked and biggest collection) and Inbox (early-access request) | 🟡 | Computed on the device; reads every page of watched/watchlist and opens up to 12 collections. "Watched from watchlist" needs a backend change (watching removes the watchlist entry). Inbox request is stored on the device only. Widget- and unit-tested; checked in the macOS app |
 | Profile cover: upload a cover picture (`PATCH /api/account/profile`, field `cover`) | 🟡 | Widget and repository tests; button checked in the simulator; a real upload not yet tried |
 | Badges (Well argued, Changed my mind, Disagree but fair, Top critic, …) | ✅ | Lottie badges |
@@ -99,7 +109,7 @@ Legend: ✅ implemented and verified · 🟡 partial or unverified · 🧪 mock 
 |---|---|---|
 | Angel bird: hold 3 s anywhere to ask the bird; it offers pages | 🟡 | `lib/features/angel_bird`, widget-tested; not exercised |
 | Debate: invite a friend, waiting room, quiz | 🧪 | Client only. Calls `/api/debates/…`, which **does not exist** on the backend |
-| Onboarding screen | 🟡 | Route exists |
+| Onboarding after sign-up: a face, genres, top 5, people to follow | ✅ | Run in the browser, wide and phone, light and dark, English and Arabic. Follow sends a friend request (`POST /api/social/friend-requests`) |
 | News ticker | 🟡 | Depends on `/api/articles/` news feed |
 
 ## Planned, not implemented
@@ -107,7 +117,7 @@ Legend: ✅ implemented and verified · 🟡 partial or unverified · 🧪 mock 
 | Feature | Notes |
 |---|---|
 | Reddit integration and synchronization | No code in either repo beyond a non-functional "Continue with Reddit" button |
-| Social sign-in (Google, Apple) | No OAuth on client or backend |
+| Apple sign-in | No OAuth on client or backend. The App Store asks for an equivalent option next to Google (guideline 4.8) |
 | Points economy | `User.balance` exists on the backend, no API or client logic |
 | Push notifications | None (notifications are fetched, never pushed; see Social) |
 | Firebase Auth / Firestore / Realtime DB | Packages installed, never initialised |

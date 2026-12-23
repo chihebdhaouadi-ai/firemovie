@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
+import '../../../core/widgets/brand.dart';
 import '../../../core/l10n_context.dart';
 import '../../../core/widgets/luxe_palette.dart';
 import '../data/messaging_models.dart';
@@ -362,7 +363,7 @@ class _BlockedSheetState extends State<_BlockedSheet> {
         if (blocked == null && !_failed)
           const Padding(
             padding: EdgeInsets.all(16),
-            child: Center(child: CircularProgressIndicator()),
+            child: Center(child: BeeLoader()),
           ),
         for (final user in blocked ?? const <ChatUser>[])
           MemberRow(

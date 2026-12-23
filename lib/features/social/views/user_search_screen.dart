@@ -4,6 +4,7 @@ import 'package:bootstrap_icons/bootstrap_icons.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 
+import '../../../core/widgets/brand.dart';
 import '../../../core/l10n_context.dart';
 import '../../../core/theme/app_icons.dart';
 import '../../../core/theme/app_theme.dart';
@@ -172,14 +173,7 @@ class _UserSearchScreenState extends State<UserSearchScreen> {
         SliverFillRemaining(
           hasScrollBody: false,
           child: Center(
-            child: SizedBox(
-              width: 30,
-              height: 30,
-              child: CircularProgressIndicator(
-                strokeWidth: 2.5,
-                color: AppColors.accentGlow,
-              ),
-            ),
+            child: const BeeLoader(size: 48),
           ),
         ),
       ];

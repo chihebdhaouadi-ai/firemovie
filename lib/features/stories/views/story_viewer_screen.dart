@@ -24,7 +24,6 @@ String storyHeadline(AppLocalizations l10n, StoryItem item) {
     TakeTag.review => l10n.storyTake(film),
     TakeTag.question => l10n.storyQuestion(film),
     TakeTag.discussion => l10n.storyDiscussion(film),
-    TakeTag.hotTake => l10n.storyHotTake(film),
     TakeTag.poll => l10n.storyPoll(film),
     TakeTag.scene => l10n.storyScene(film),
   };

@@ -4,6 +4,8 @@ import 'dart:async';
 import 'package:bootstrap_icons/bootstrap_icons.dart';
 import 'package:flutter/material.dart';
 
+import '../../../../core/session.dart';
+import '../../../../core/auth/auth_gate.dart';
 import '../../../../core/l10n_context.dart';
 import '../../../../core/motion.dart';
 import '../../../../core/widgets/luxe_palette.dart';
@@ -59,6 +61,11 @@ class _ExploreMovieListCardState extends State<ExploreMovieListCard> {
 
   Future<void> _toggleLike() async {
     if (_busy) return;
+    if (Session.isGuest &&
+        !await signInFirst(context, context.l10n.authReasonReact)) {
+      return;
+    }
+    if (!mounted) return;
     final before = _list;
     final liked = !before.liked;
     setState(() {
@@ -88,6 +95,11 @@ class _ExploreMovieListCardState extends State<ExploreMovieListCard> {
 
   Future<void> _toggleSave() async {
     if (_busy) return;
+    if (Session.isGuest &&
+        !await signInFirst(context, context.l10n.authReasonSave)) {
+      return;
+    }
+    if (!mounted) return;
     final l10n = context.l10n;
     final messenger = ScaffoldMessenger.maybeOf(context);
     final before = _list;

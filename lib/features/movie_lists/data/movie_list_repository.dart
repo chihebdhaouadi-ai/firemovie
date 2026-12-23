@@ -9,8 +9,9 @@ abstract class MovieListRepository {
   Future<List<MovieList>> fetchMine();
   Future<List<MovieList>> fetchFriends();
 
-  /// Recent public lists across the community, newest first.
-  Future<List<MovieList>> fetchExplore();
+  /// Recent public lists across the community, newest first, 30 at a time:
+  /// the ones older than the list [before], when given.
+  Future<List<MovieList>> fetchExplore({int? before});
   Future<MovieList> fetchList(int id);
   Future<MovieList> create(String name, List<ListFilm> films);
 
@@ -61,8 +62,11 @@ class ApiMovieListRepository implements MovieListRepository {
           .toList();
 
   @override
-  Future<List<MovieList>> fetchExplore() async =>
-      _rows(await _client.getJson('${_base}explore/'))
+  Future<List<MovieList>> fetchExplore({int? before}) async =>
+      _rows(await _client.getJson(
+        '${_base}explore/',
+        query: {if (before != null) 'before': '$before'},
+      ))
           .map(MovieList.fromJson)
           .toList();
 
@@ -182,7 +186,14 @@ class FakeMovieListRepository implements MovieListRepository {
   Future<List<MovieList>> fetchFriends() async => List.of(_friends);
 
   @override
-  Future<List<MovieList>> fetchExplore() async => List.of(_explore);
+  Future<List<MovieList>> fetchExplore({int? before}) async => [
+        for (final list in _explore
+            .skip(before == null
+                ? 0
+                : _explore.indexWhere((l) => l.id == before) + 1)
+            .take(30))
+          list,
+      ];
 
   @override
   Future<MovieList> fetchList(int id) async => _find(id);

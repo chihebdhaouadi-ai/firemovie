@@ -1,0 +1,212 @@
+import 'dart:async';
+
+import 'package:bootstrap_icons/bootstrap_icons.dart';
+import 'package:flutter/material.dart';
+
+import '../../../../../core/l10n_context.dart';
+import '../../../../../core/theme/home_look.dart';
+import '../../../../../core/widgets/brand.dart';
+import '../../../../find/views/widgets/film/film_facts.dart' show FilmHeading;
+import '../../../../movie_lists/data/movie_list.dart';
+import '../../../../movie_lists/data/movie_list_repository.dart';
+import '../../../../movie_lists/presentation/create_movie_list_screen.dart';
+import '../../../../movie_lists/presentation/movie_list_screen.dart';
+import '../../../../movie_lists/presentation/widgets/movie_list_card.dart'
+    show MovieListPosterGrid;
+import '../calm/calm_controls.dart';
+
+/// The lists the viewer made, then the ones they saved from others.
+class ListShelf extends StatefulWidget {
+  const ListShelf({super.key, this.repository});
+
+  /// The real API when left out.
+  final MovieListRepository? repository;
+
+  @override
+  State<ListShelf> createState() => _ListShelfState();
+}
+
+class _ListShelfState extends State<ListShelf> {
+  late final _repository = widget.repository ?? ApiMovieListRepository();
+  List<MovieList>? _mine;
+  List<MovieList> _saved = const [];
+  bool _failed = false;
+
+  @override
+  void initState() {
+    super.initState();
+    unawaited(_load());
+  }
+
+  Future<void> _load() async {
+    // Saved lists are extra: without them the page still works.
+    unawaited(_repository.fetchSaved().then((lists) {
+      if (mounted) setState(() => _saved = lists);
+    }).catchError((Object _) {}));
+    try {
+      final mine = await _repository.fetchMine();
+      if (!mounted) return;
+      setState(() {
+        _mine = mine;
+        _failed = false;
+      });
+    } catch (_) {
+      if (mounted) setState(() => _failed = true);
+    }
+  }
+
+  void _retry() {
+    setState(() => _failed = false);
+    unawaited(_load());
+  }
+
+  Future<void> _create() async {
+    final created = await Navigator.of(context).push<MovieList>(
+      CreateMovieListScreen.route(repository: _repository),
+    );
+    if (created != null && mounted) unawaited(_load());
+  }
+
+  Future<void> _open(MovieList list) async {
+    await Navigator.of(context).push<void>(
+      MaterialPageRoute(
+        builder: (_) => MovieListScreen(list: list, repository: _repository),
+      ),
+    );
+    // Hearts, comments, a save, an edit or a delete may have changed it.
+    if (mounted) unawaited(_load());
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final mine = _mine;
+    if (_failed && mine == null) {
+      return CalmEmpty(
+        text: l10n.listLoadFailed,
+        action: l10n.homeSectionErrorRetry,
+        onAction: _retry,
+      );
+    }
+    if (mine == null) {
+      return const Padding(
+        padding: EdgeInsets.symmetric(vertical: 56),
+        child: Center(child: BeeLoader()),
+      );
+    }
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        if (mine.isEmpty)
+          CalmEmpty(
+            text: l10n.listsEmptyMine,
+            action: l10n.listNew,
+            onAction: _create,
+          )
+        else ...[
+          Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: CalmPill(
+              key: const Key('new-movie-list'),
+              icon: BootstrapIcons.plus_lg,
+              text: l10n.listNew,
+              tone: CalmPillTone.soft,
+              onTap: _create,
+            ),
+          ),
+          const SizedBox(height: 20),
+          _grid(mine, showOwner: false),
+        ],
+        if (_saved.isNotEmpty) ...[
+          const SizedBox(height: 40),
+          FilmHeading(l10n.savedListsTitle),
+          _grid(_saved, showOwner: true),
+        ],
+      ],
+    );
+  }
+
+  Widget _grid(List<MovieList> lists, {required bool showOwner}) =>
+      LayoutBuilder(
+        builder: (context, constraints) {
+          const gap = 18.0;
+          final columns = (constraints.maxWidth / 300).ceil().clamp(2, 4);
+          final width = (constraints.maxWidth - gap * (columns - 1)) / columns;
+          return Wrap(
+            spacing: gap,
+            runSpacing: 28,
+            children: [
+              for (final list in lists)
+                SizedBox(
+                  // Rounding must not push the last one to a new row.
+                  width: width - .01,
+                  child: _ListTile(
+                    list: list,
+                    showOwner: showOwner,
+                    artHeight: width * .92,
+                    onTap: () => _open(list),
+                  ),
+                ),
+            ],
+          );
+        },
+      );
+}
+
+class _ListTile extends StatelessWidget {
+  const _ListTile({
+    required this.list,
+    required this.showOwner,
+    required this.artHeight,
+    required this.onTap,
+  });
+
+  final MovieList list;
+  final bool showOwner;
+  final double artHeight;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final facts = [
+      l10n.listFilmCount(list.filmCount),
+      if (showOwner) l10n.listBy(list.owner.username),
+    ].join(', ');
+    return CalmTap(
+      key: ValueKey('shelf-list-${list.id}'),
+      onTap: onTap,
+      radius: 14,
+      label: '${list.name}, $facts',
+      builder: (context, hovered) => Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          CalmLift(
+            lifted: hovered,
+            child: MovieListPosterGrid(
+              posters: list.posters,
+              filmCount: list.filmCount,
+              height: artHeight,
+            ),
+          ),
+          const SizedBox(height: 10),
+          Text(
+            list.name,
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+            style: HomeLook.text(16,
+                weight: FontWeight.w600,
+                color: HomeLook.ink,
+                height: 1.25,
+                tracking: -.01),
+          ),
+          const SizedBox(height: 3),
+          Text(facts,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: HomeLook.text(13, color: HomeLook.muted)),
+        ],
+      ),
+    );
+  }
+}

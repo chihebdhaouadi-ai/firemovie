@@ -37,10 +37,10 @@ class PillTabs extends StatelessWidget {
           final width = box.maxWidth / labels.length;
           return Stack(
             children: [
-              AnimatedPositioned(
+              AnimatedPositionedDirectional(
                 duration: const Duration(milliseconds: 300),
                 curve: Curves.easeOutCubic,
-                left: width * selected,
+                start: width * selected,
                 top: 0,
                 bottom: 0,
                 width: width,

@@ -1,6 +1,5 @@
 import 'package:equatable/equatable.dart';
 import 'package:image_picker/image_picker.dart';
-import '../../film_reviews/domain/take_skin.dart';
 
 /// A person in a chat.
 class ChatUser extends Equatable {
@@ -37,7 +36,10 @@ enum MessageKind {
   take('take'),
 
   /// A movie list a friend sent you.
-  list('list');
+  list('list'),
+
+  /// A watch challenge a friend asked you to join.
+  challenge('challenge');
 
   const MessageKind(this.apiValue);
 
@@ -161,6 +163,43 @@ class SharedList extends Equatable {
   List<Object?> get props => [listId, name, owner, filmCount, posters];
 }
 
+/// A watch challenge posted in the chat: a snapshot taken when it was sent.
+class SharedChallenge extends Equatable {
+  const SharedChallenge({
+    required this.key,
+    this.name = '',
+    this.owner = '',
+    this.filmCount = 0,
+    this.posters = const [],
+  });
+
+  factory SharedChallenge.fromPayload(Map<String, dynamic> payload) {
+    final challenge =
+        payload['challenge'] as Map<String, dynamic>? ?? const {};
+    return SharedChallenge(
+      key: challenge['key'] as String? ?? '',
+      name: challenge['name'] as String? ?? '',
+      owner: challenge['owner'] as String? ?? '',
+      filmCount: challenge['film_count'] as int? ?? 0,
+      posters: [
+        for (final poster in challenge['posters'] as List? ?? const [])
+          if (poster is String && poster.isNotEmpty) poster,
+      ],
+    );
+  }
+
+  final String key;
+  final String name;
+
+  /// Empty for a curated one.
+  final String owner;
+  final int filmCount;
+  final List<String> posters;
+
+  @override
+  List<Object?> get props => [key, name, owner, filmCount, posters];
+}
+
 /// A take or topic posted in the chat as a card: a snapshot taken when it
 /// was sent and, for a mention, the comment that tagged you.
 class SharedTake extends Equatable {
@@ -169,7 +208,6 @@ class SharedTake extends Equatable {
     this.tag = '',
     this.title = '',
     this.body = '',
-    this.skin = TakeSkin.normal,
     this.author = '',
     this.authorAvatarUrl,
     this.filmTitle,
@@ -186,8 +224,6 @@ class SharedTake extends Equatable {
   final String title;
   final String body;
 
-  /// The card skin the author picked for the take.
-  final TakeSkin skin;
   final String author;
   final String? authorAvatarUrl;
   final String? filmTitle;
@@ -210,7 +246,6 @@ class SharedTake extends Equatable {
       tag: take['tag'] as String? ?? '',
       title: take['title'] as String? ?? '',
       body: take['body'] as String? ?? '',
-      skin: TakeSkin.fromApi(take['skin'] as String?),
       author: take['author'] as String? ?? '',
       authorAvatarUrl: take['author_avatar'] as String?,
       filmTitle: take['film_title'] as String?,
@@ -227,7 +262,6 @@ class SharedTake extends Equatable {
         tag,
         title,
         body,
-        skin,
         author,
         authorAvatarUrl,
         filmTitle,
@@ -289,6 +323,7 @@ class ChatMessage extends Equatable {
     this.movie,
     this.sharedTake,
     this.sharedList,
+    this.sharedChallenge,
     this.poll,
     this.event,
     this.eventTarget,
@@ -323,6 +358,7 @@ class ChatMessage extends Equatable {
 
   /// The list card (list messages only).
   final SharedList? sharedList;
+  final SharedChallenge? sharedChallenge;
   final ChatPoll? poll;
 
   /// System lines: what happened ("pinned", "removed", "left", ...) and to
@@ -365,6 +401,7 @@ class ChatMessage extends Equatable {
         movie: movie,
         sharedTake: sharedTake,
         sharedList: sharedList,
+        sharedChallenge: sharedChallenge,
         poll: poll ?? this.poll,
         event: event,
         eventTarget: eventTarget,
@@ -393,6 +430,9 @@ class ChatMessage extends Equatable {
           json['kind'] == 'take' ? SharedTake.fromPayload(payload) : null,
       sharedList:
           json['kind'] == 'list' ? SharedList.fromPayload(payload) : null,
+      sharedChallenge: json['kind'] == 'challenge'
+          ? SharedChallenge.fromPayload(payload)
+          : null,
       poll: poll == null ? null : ChatPoll.fromJson(poll),
       event: payload['event'] as String?,
       eventTarget: payload['target'] as String?,
@@ -435,6 +475,7 @@ class ChatMessage extends Equatable {
         movie,
         sharedTake,
         sharedList,
+        sharedChallenge,
         poll,
         event,
         eventTarget,

@@ -1,6 +1,7 @@
 import 'api_client.dart';
 import 'movie.dart';
 import 'movie_parser.dart';
+import 'suggestion.dart';
 
 /// Search + detail through the backend TMDB proxy.
 class FindRepository {
@@ -14,6 +15,19 @@ class FindRepository {
       query: {'q': query, 'page': '$page'},
     );
     return MovieParser.searchPage(json);
+  }
+
+  /// Films and the people who make them, or only one [kind], for what was
+  /// typed so far; the best match comes first.
+  Future<List<Suggestion>> suggest(
+    String query, {
+    SuggestionKind? kind,
+  }) async {
+    final json = await _client.getJson(
+      '/api/films/suggest',
+      query: {'q': query, if (kind != null) 'type': kind.name},
+    );
+    return Suggestion.listFromJson(json);
   }
 
   Future<Movie> fetchDetail(String filmId) async {

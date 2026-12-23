@@ -8,7 +8,6 @@ import '../../domain/film_reaction.dart';
 import '../../domain/movie_review_summary.dart';
 import '../../domain/review_stance.dart';
 import '../../domain/take.dart';
-import '../../domain/take_skin.dart';
 import '../../domain/vote_kind.dart';
 import 'movie_reviews_state.dart';
 
@@ -98,16 +97,13 @@ class MovieReviewsCubit extends Cubit<MovieReviewsState> {
 
   Future<bool> shareTake(
     String body, {
-    TakeSkin skin = TakeSkin.normal,
     bool spoiler = false,
   }) async =>
-      await shareTakeOutcome(body, skin: skin, spoiler: spoiler) ==
-      ShareTakeOutcome.shared;
+      await shareTakeOutcome(body, spoiler: spoiler) == ShareTakeOutcome.shared;
 
   /// Shares a take and says why it failed when the server refuses it.
   Future<ShareTakeOutcome> shareTakeOutcome(
     String body, {
-    TakeSkin skin = TakeSkin.normal,
     bool spoiler = false,
   }) async {
     final Take take;
@@ -115,7 +111,6 @@ class MovieReviewsCubit extends Cubit<MovieReviewsState> {
       take = await _repository.postTake(
         filmId,
         body: body,
-        skin: skin,
         spoiler: spoiler,
       );
     } on ServerFailure catch (failure) {

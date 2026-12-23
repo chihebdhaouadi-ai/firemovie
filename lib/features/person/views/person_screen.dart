@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl/intl.dart';
 
+import '../../../core/routing/app_address.dart';
 import '../../../core/l10n_context.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/luxe_palette.dart';
@@ -23,7 +24,10 @@ const _posterAspect = 2 / 3;
 ///
 /// [name] and [subtitle] (the character or job from the film the person was
 /// opened from) show straight away while the rest loads.
-class PersonScreen extends StatelessWidget {
+class PersonScreen extends StatelessWidget implements AddressedPage {
+  @override
+  String? get address => AppAddress.person(personId);
+
   const PersonScreen({
     super.key,
     required this.personId,

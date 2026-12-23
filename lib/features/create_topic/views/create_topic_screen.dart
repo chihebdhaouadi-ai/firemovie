@@ -7,6 +7,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:image_picker/image_picker.dart';
 
+import '../../../core/widgets/brand.dart';
+import '../../../core/layout/window_size.dart';
+import '../../home/views/widgets/calm/calm_posts.dart';
 import '../../../core/l10n_context.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../l10n/app_localizations.dart';
@@ -15,10 +18,8 @@ import '../../film_reviews/data/review_repository.dart';
 import '../../film_reviews/domain/film_reaction.dart';
 import '../../film_reviews/domain/poll_option.dart';
 import '../../film_reviews/domain/take.dart';
-import '../../film_reviews/domain/take_skin.dart';
 import '../../film_reviews/domain/take_tag.dart';
 import '../../film_reviews/presentation/widgets/reaction_button.dart';
-import '../../film_reviews/presentation/widgets/take_skin_background.dart';
 import '../../find/data/find_repository.dart';
 import '../../find/data/movie.dart';
 import '../../home/data/home_models.dart';
@@ -29,8 +30,8 @@ import '../../../core/widgets/game_button.dart';
 import '../../../core/theme/app_icons.dart';
 
 /// The post composer, in three steps: the film (or a photo, or a poll with
-/// no film), then the words in the chosen format, then spoilers and the card
-/// skin. A step bar at the top shows where you are; Back and Next sit at the
+/// no film), then the words in the chosen format, then spoilers and a
+/// last look. A step bar at the top shows where you are; Back and Next sit at the
 /// bottom with what is still missing.
 ///
 /// Wide windows open it as a sheet on the right over the blurred feed, with
@@ -58,7 +59,7 @@ class CreateTopicScreen extends StatefulWidget {
   /// The type selected when the composer opens.
   final TakeTag initialTag;
 
-  /// Opens on a photo subject (questions, discussions, hot takes).
+  /// Opens on a photo subject (questions, discussions).
   final bool startWithPhoto;
 
   /// Who is posting, for the header and the preview.
@@ -98,7 +99,7 @@ class _CreateTopicScreenState extends State<CreateTopicScreen> {
   final _query = TextEditingController();
   final _body = TextEditingController();
 
-  /// Optional headline for questions, discussions and hot takes.
+  /// Optional headline for questions and discussions.
   final _title = TextEditingController();
   final _sceneName = TextEditingController();
   final _timecode = TextEditingController();
@@ -125,7 +126,6 @@ class _CreateTopicScreenState extends State<CreateTopicScreen> {
 
   /// The author's answer to "Does it have spoilers?"; null until picked.
   bool? _spoiler;
-  TakeSkin _skin = TakeSkin.normal;
   bool _posting = false;
 
   static const _maxOptionLength = 80;
@@ -147,12 +147,11 @@ class _CreateTopicScreenState extends State<CreateTopicScreen> {
   List<TakeTag> get _allowedTags => _tag == TakeTag.poll
       ? const [TakeTag.poll]
       : _subject == _Subject.photo
-          ? const [TakeTag.question, TakeTag.discussion, TakeTag.hotTake]
+          ? const [TakeTag.question, TakeTag.discussion]
           : const [
               TakeTag.review,
               TakeTag.question,
               TakeTag.discussion,
-              TakeTag.hotTake,
               TakeTag.scene,
             ];
 
@@ -393,7 +392,6 @@ class _CreateTopicScreenState extends State<CreateTopicScreen> {
             film.id,
             body: _body.text.trim(),
             tag: TakeTag.review,
-            skin: _skin,
             spoiler: _spoiler ?? false,
             title: _title.text.trim(),
           );
@@ -406,7 +404,6 @@ class _CreateTopicScreenState extends State<CreateTopicScreen> {
             scene: _sceneName.text.trim(),
             timecode: timecode.isEmpty ? null : timecode,
             spoiler: _spoiler ?? false,
-            skin: _skin,
             title: _title.text.trim(),
           );
         case TakeTag.poll:
@@ -415,11 +412,9 @@ class _CreateTopicScreenState extends State<CreateTopicScreen> {
             tag: TakeTag.poll,
             options: _pollOptions,
             spoiler: _spoiler ?? false,
-            skin: _skin,
           );
         case TakeTag.question:
         case TakeTag.discussion:
-        case TakeTag.hotTake:
           final usePhoto = _subject == _Subject.photo;
           await _reviews.postTopic(
             filmId: usePhoto ? null : _film?.id,
@@ -427,7 +422,6 @@ class _CreateTopicScreenState extends State<CreateTopicScreen> {
             tag: tag,
             image: usePhoto ? _photo : null,
             spoiler: _spoiler ?? false,
-            skin: _skin,
             title: _title.text.trim(),
           );
       }
@@ -448,7 +442,6 @@ class _CreateTopicScreenState extends State<CreateTopicScreen> {
   String _writeTitle(AppLocalizations l10n) => switch (_tag) {
         TakeTag.question => l10n.createWriteQuestionTitle,
         TakeTag.discussion => l10n.createWriteDiscussionTitle,
-        TakeTag.hotTake => l10n.createWriteHotTakeTitle,
         TakeTag.poll => l10n.createWritePollTitle,
         _ => l10n.createWriteReviewTitle,
       };
@@ -485,7 +478,6 @@ class _CreateTopicScreenState extends State<CreateTopicScreen> {
           for (final (i, label) in _pollOptions.indexed)
             PollOption(id: i, label: label, votes: 0),
         ],
-        skin: _skin,
       ),
     );
   }
@@ -793,19 +785,6 @@ class _CreateTopicScreenState extends State<CreateTopicScreen> {
             _SpoilerSwitch(
               value: _spoiler ?? false,
               onChanged: (value) => setState(() => _spoiler = value),
-            ),
-            SizedBox(height: tokens.spaceLg),
-            Text(
-              l10n.takeSkinTitle,
-              style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                    color: AppColors.textPrimary,
-                    fontWeight: FontWeight.w700,
-                  ),
-            ),
-            SizedBox(height: tokens.spaceSm),
-            TakeSkinPicker(
-              selected: _skin,
-              onChanged: (skin) => setState(() => _skin = skin),
             ),
             // Phones have no side stage: the card shows here.
             if (!wide) ...[
@@ -1571,7 +1550,7 @@ class _MovieSearch extends StatelessWidget {
         if (searching)
           Padding(
             padding: EdgeInsets.only(top: tokens.spaceLg),
-            child: const Center(child: CircularProgressIndicator()),
+            child: const Center(child: BeeLoader()),
           )
         else if (failed)
           Padding(
@@ -1746,7 +1725,6 @@ class _TypeChips extends StatelessWidget {
   static String labelFor(TakeTag tag, AppLocalizations l10n) => switch (tag) {
         TakeTag.question => l10n.topicTagQuestion,
         TakeTag.discussion => l10n.topicTagDiscussion,
-        TakeTag.hotTake => l10n.topicTagHotTake,
         TakeTag.poll => l10n.topicTagPoll,
         TakeTag.scene => l10n.topicTagScene,
         _ => l10n.topicTagReview,
@@ -1755,7 +1733,6 @@ class _TypeChips extends StatelessWidget {
   static IconData iconFor(TakeTag tag) => switch (tag) {
         TakeTag.question => BootstrapIcons.question_circle,
         TakeTag.discussion => BootstrapIcons.chat_square_text,
-        TakeTag.hotTake => BootstrapIcons.fire,
         TakeTag.poll => BootstrapIcons.bar_chart,
         TakeTag.scene => BootstrapIcons.film,
         _ => BootstrapIcons.pencil_square,
@@ -1764,32 +1741,73 @@ class _TypeChips extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final types = [
-      for (final tag in tags) (tag, iconFor(tag), labelFor(tag, l10n)),
+    final topics = [
+      for (final tag in tags)
+        if (tag != TakeTag.review) tag,
     ];
+    final isTopic = selected != TakeTag.review;
+    // A take or a topic first; only topics come in kinds.
+    final canTake = tags.contains(TakeTag.review);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        if (canTake)
+          _row([
+            (
+              'review',
+              iconFor(TakeTag.review),
+              labelFor(TakeTag.review, l10n),
+              !isTopic,
+              () => onChanged(TakeTag.review),
+            ),
+            (
+              'topic',
+              BootstrapIcons.chat_square_text,
+              l10n.postKindTopic,
+              isTopic,
+              () {
+                if (!isTopic) onChanged(topics.first);
+              },
+            ),
+          ]),
+        if (canTake && isTopic) const SizedBox(height: 12),
+        if (isTopic)
+          _row([
+            for (final tag in topics)
+              (
+                tag.name,
+                iconFor(tag),
+                labelFor(tag, l10n),
+                tag == selected,
+                () => onChanged(tag),
+              ),
+          ]),
+      ],
+    );
+  }
+
+  Widget _row(List<(String, IconData, String, bool, VoidCallback)> choices) {
     return Wrap(
       spacing: 8,
       runSpacing: 8,
       children: [
-        for (final (tag, icon, label) in types)
+        for (final (name, icon, label, chosen, choose) in choices)
           Semantics(
-            selected: tag == selected,
+            selected: chosen,
             button: true,
             child: Material(
-              color: tag == selected
+              color: chosen
                   ? AppColors.accentGlow.withValues(alpha: .18)
                   : Colors.transparent,
               shape: StadiumBorder(
                 side: BorderSide(
-                  color: tag == selected
-                      ? AppColors.accentGlow
-                      : AppColors.outline,
+                  color: chosen ? AppColors.accentGlow : AppColors.outline,
                 ),
               ),
               child: InkWell(
-                key: ValueKey('create-type-${tag.name}'),
+                key: ValueKey('create-type-$name'),
                 customBorder: const StadiumBorder(),
-                onTap: () => onChanged(tag),
+                onTap: choose,
                 child: Padding(
                   padding:
                       const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
@@ -1799,7 +1817,7 @@ class _TypeChips extends StatelessWidget {
                       Icon(
                         icon,
                         size: 15,
-                        color: tag == selected
+                        color: chosen
                             ? AppColors.accentGlow
                             : AppColors.textSecondary,
                       ),
@@ -1808,9 +1826,8 @@ class _TypeChips extends StatelessWidget {
                         label,
                         style: TextStyle(
                           color: AppColors.textPrimary,
-                          fontWeight: tag == selected
-                              ? FontWeight.w700
-                              : FontWeight.w500,
+                          fontWeight:
+                              chosen ? FontWeight.w700 : FontWeight.w500,
                         ),
                       ),
                     ],
@@ -1824,7 +1841,7 @@ class _TypeChips extends StatelessWidget {
   }
 }
 
-/// The draft drawn as its Explore card, updating as you type, skin and
+/// The draft drawn as its Explore card, updating as you type,
 /// spoiler cover included. Not interactive: it only shows the result.
 class _PreviewCard extends StatelessWidget {
   const _PreviewCard({required this.item});
@@ -1833,6 +1850,24 @@ class _PreviewCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // The card it will be in the feed; a take there has a box of its own.
+    final wide = WindowSizeClass.of(context).hasSideNav;
+    final card = IgnorePointer(
+      child: wide
+          ? CalmPost(
+              key: const ValueKey('create-preview'),
+              item: item,
+              reviews: const _PreviewReviews(),
+            )
+          : ExploreTakeCard(
+              key: const ValueKey('create-preview'),
+              item: item,
+              repository: const _PreviewReviews(),
+              onOpenThread: () {},
+              showReplyPreview: false,
+            ),
+    );
+    if (wide && item.take.tag == TakeTag.review) return card;
     return DecoratedBox(
       decoration: BoxDecoration(
         color: AppColors.background,
@@ -1840,16 +1875,10 @@ class _PreviewCard extends StatelessWidget {
         border: Border.all(color: AppColors.outline),
       ),
       child: Padding(
-        padding: const EdgeInsets.fromLTRB(4, 14, 14, 10),
-        child: IgnorePointer(
-          child: ExploreTakeCard(
-            key: const ValueKey('create-preview'),
-            item: item,
-            repository: const _PreviewReviews(),
-            onOpenThread: () {},
-            showReplyPreview: false,
-          ),
-        ),
+        padding: wide
+            ? const EdgeInsets.symmetric(horizontal: 20)
+            : const EdgeInsets.fromLTRB(4, 14, 14, 10),
+        child: card,
       ),
     );
   }

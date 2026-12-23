@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'dart:math' as math;
 
 import 'package:bootstrap_icons/bootstrap_icons.dart';
 import 'package:flutter/material.dart';
@@ -7,8 +6,16 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:image_picker/image_picker.dart';
 
+import '../../../core/widgets/app_sheet.dart';
+import '../../../core/session.dart';
+import '../../../core/auth/auth_gate.dart';
+import '../../../core/routing/app_address.dart';
 import '../../../core/l10n_context.dart';
+import '../../../core/layout/window_size.dart';
+import '../../../core/motion.dart';
+import '../../../core/theme/app_icons.dart';
 import '../../../core/theme/app_theme.dart';
+import '../../../core/theme/home_look.dart';
 import '../../../core/widgets/avatar_frame.dart';
 import '../../../core/widgets/luxe_palette.dart';
 import '../../../l10n/app_localizations.dart';
@@ -21,12 +28,13 @@ import '../../find/data/movie.dart' show ServerFailure;
 import '../../profile/data/profile_models.dart';
 import '../../profile/data/profile_repository.dart';
 import '../../profile/views/profile_screen.dart';
-import '../../profile/views/widgets/profile_header.dart' show FriendActionRow;
 import '../../social/data/social_models.dart';
 import '../../social/data/social_repository.dart';
 import '../../home/data/home_models.dart';
 import '../../home/views/home_navigation.dart';
-import '../../home/views/widgets/film_tile.dart';
+import '../../find/views/widgets/film/film_facts.dart' show FilmHeading;
+import '../../home/views/widgets/calm/calm_controls.dart';
+import '../../home/views/widgets/calm/calm_poster.dart';
 import '../../home/views/widgets/take_summary_card.dart' show absoluteApiUrl;
 import '../data/movie_list.dart';
 import '../data/movie_list_repository.dart';
@@ -34,12 +42,16 @@ import 'create_movie_list_screen.dart';
 import 'widgets/share_list_sheet.dart';
 import 'list_thread_comment.dart';
 
-/// A posted list: who made it, its heart and comments, every film as a
-/// poster, and the comment thread, laid out like a topic's (replies, photos,
-/// and the same box at the bottom). Anyone can heart a list, its owner too.
+/// A posted list: its covers in a fan, who made it, every film as a numbered
+/// poster, and the comment thread, laid out like a topic's (replies, photos).
+/// Wide windows have the comments beside the films; phones below them, with
+/// the box at the bottom. Anyone can heart a list, its owner too.
 /// The ⋮ menu top right sends the list to friends' chats; it also offers Edit
 /// and Delete on your own list, and Save on someone else's.
-class MovieListScreen extends StatefulWidget {
+class MovieListScreen extends StatefulWidget implements AddressedPage {
+  @override
+  String? get address => AppAddress.list(list.id);
+
   const MovieListScreen({
     super.key,
     required this.list,
@@ -91,8 +103,8 @@ class _MovieListScreenState extends State<MovieListScreen> {
   /// Comments button that slides down to them; then it is the comment box.
   bool _commentsInView = false;
 
-  /// Whether the comments fill the whole page, hiding the owner row and posters.
-  bool _commentsExpanded = false;
+  /// Whether the name has scrolled away, so the phone's top bar shows it.
+  final _named = ValueNotifier(false);
 
   @override
   void initState() {
@@ -102,6 +114,12 @@ class _MovieListScreenState extends State<MovieListScreen> {
     _scroll.addListener(_checkCommentsInView);
     _inputFocus.addListener(_checkCommentsInView);
     WidgetsBinding.instance.addPostFrameCallback((_) => _checkCommentsInView());
+    _loadAll();
+    // A guest who signs in while reading gets their own hearts and saves.
+    Session.signIns.addListener(_loadAll);
+  }
+
+  void _loadAll() {
     unawaited(_loadList());
     unawaited(_loadComments());
     if (!_list.isMine) unawaited(_loadOwnerProfile());
@@ -112,9 +130,11 @@ class _MovieListScreenState extends State<MovieListScreen> {
 
   @override
   void dispose() {
+    Session.signIns.removeListener(_loadAll);
     _input.dispose();
     _inputFocus.dispose();
     _scroll.dispose();
+    _named.dispose();
     super.dispose();
   }
 
@@ -155,7 +175,8 @@ class _MovieListScreenState extends State<MovieListScreen> {
 
   Future<void> _loadOwnerProfile() async {
     final ownerId = _list.owner.id;
-    if (_list.isMine || ownerId <= 0) {
+    // Guests can't see profiles or follow; the owner's name stays.
+    if (_list.isMine || ownerId <= 0 || Session.isGuest) {
       if (mounted) setState(() => _ownerProfileLoading = false);
       return;
     }
@@ -309,43 +330,46 @@ class _MovieListScreenState extends State<MovieListScreen> {
     ));
   }
 
-  Widget _buildFollowAction(AppLocalizations l10n) {
-    if (_list.isMine || _list.owner.id <= 0) return const SizedBox.shrink();
-    if (_ownerProfileLoading) {
-      return LinearProgressIndicator(
-        color: LuxeColors.accent,
-        backgroundColor: LuxeColors.surface2,
-      );
+  /// Follow and its answers, beside the owner's name.
+  List<Widget> _followActions(AppLocalizations l10n) {
+    if (_list.isMine || _list.owner.id <= 0 || _ownerProfileLoading) {
+      return const [];
     }
     if (_ownerProfileFailed) {
-      return Row(
-        children: [
-          Expanded(
-            child: Text(
-              l10n.listFollowStatusFailed,
-              style: TextStyle(color: LuxeColors.muted, fontSize: 13),
-            ),
-          ),
-          TextButton(
-            key: const Key('list-follow-retry'),
-            onPressed: _retryOwnerProfile,
-            child: Text(l10n.homeSectionErrorRetry),
-          ),
-        ],
-      );
+      return [
+        Text(l10n.listFollowStatusFailed,
+            style: HomeLook.text(14, color: HomeLook.muted)),
+        CalmPill(
+          key: const Key('list-follow-retry'),
+          text: l10n.homeSectionErrorRetry,
+          onTap: _retryOwnerProfile,
+        ),
+      ];
     }
-    final profile = _ownerProfile;
-    if (profile == null) return const SizedBox.shrink();
-    return FriendActionRow(
-      key: const Key('list-follow-action'),
-      state: profile.friendship,
-      busy: _friendBusy,
-      addLabel: l10n.listFollowAction,
-      onAdd: _sendFollowRequest,
-      onCancel: _cancelFollowRequest,
-      onAccept: _acceptFollowRequest,
-      onDecline: _declineFollowRequest,
-    );
+    CalmPill pill(String text, VoidCallback onTap,
+            {CalmPillTone tone = CalmPillTone.outline}) =>
+        CalmPill(
+          text: text,
+          tone: tone,
+          height: 40,
+          onTap: _friendBusy ? null : onTap,
+        );
+    return switch (_ownerProfile?.friendship) {
+      Friendship.none => [
+          pill(l10n.listFollowAction, _sendFollowRequest,
+              tone: CalmPillTone.soft),
+        ],
+      Friendship.outgoing => [
+          pill(l10n.friendCancelRequest, _cancelFollowRequest),
+        ],
+      Friendship.incoming => [
+          pill(l10n.friendAccept, _acceptFollowRequest,
+              tone: CalmPillTone.accent),
+          pill(l10n.friendDecline, _declineFollowRequest),
+        ],
+      // Nothing to do about friends, or about yourself.
+      Friendship.friends || Friendship.self || null => const [],
+    };
   }
 
   void _retryComments() {
@@ -359,6 +383,7 @@ class _MovieListScreenState extends State<MovieListScreen> {
   /// it while a comment is being written, so a draft is never hidden.
   void _checkCommentsInView() {
     if (!mounted) return;
+    if (_scroll.hasClients) _named.value = _scroll.position.pixels > 90;
     final box = _commentsKey.currentContext?.findRenderObject();
     var visible = false;
     if (box is RenderBox && box.attached && _scroll.hasClients) {
@@ -380,23 +405,7 @@ class _MovieListScreenState extends State<MovieListScreen> {
     if (show != _commentsInView) setState(() => _commentsInView = show);
   }
 
-  /// Expands the comments to fill the screen, or puts the list back as it
-  /// was and leaves the comments heading at the top of the view.
-  void _toggleCommentsExpanded() {
-    setState(() => _commentsExpanded = !_commentsExpanded);
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!mounted || !_scroll.hasClients) return;
-      if (_commentsExpanded) {
-        _scroll.jumpTo(0);
-      } else {
-        _scrollToComments(Duration.zero);
-      }
-      _checkCommentsInView();
-    });
-  }
-
-  /// Scrolls until the comments heading sits just under the pinned posters
-  /// (the viewport's reveal offset already leaves room for pinned headers).
+  /// Scrolls until the comments heading is at the top.
   void _scrollToComments(Duration duration) {
     final box = _commentsKey.currentContext?.findRenderObject();
     if (box is! RenderBox || !box.attached || !_scroll.hasClients) return;
@@ -430,6 +439,11 @@ class _MovieListScreenState extends State<MovieListScreen> {
   /// A heart on the list, your own included: fills at once and saves in the
   /// background, going back if the server refuses.
   Future<void> _toggleHeart() async {
+    if (Session.isGuest &&
+        !await signInFirst(context, context.l10n.authReasonReact)) {
+      return;
+    }
+    if (!mounted) return;
     final before = _list;
     final liked = !before.liked;
     unawaited(HapticFeedback.lightImpact());
@@ -449,6 +463,11 @@ class _MovieListScreenState extends State<MovieListScreen> {
   }
 
   Future<void> _pickPhoto() async {
+    if (Session.isGuest &&
+        !await signInFirst(context, context.l10n.authReasonReply)) {
+      return;
+    }
+    if (!mounted) return;
     final file = await ImagePicker().pickImage(
       source: ImageSource.gallery,
       maxWidth: 1600,
@@ -532,7 +551,8 @@ class _MovieListScreenState extends State<MovieListScreen> {
   Future<void> _openMenu() async {
     final l10n = context.l10n;
     final list = _list;
-    final choice = await showModalBottomSheet<_ListAction>(
+    final choice = await showAppSheet<_ListAction>(
+      menu: true,
       context: context,
       backgroundColor: LuxeColors.surface,
       showDragHandle: true,
@@ -588,6 +608,11 @@ class _MovieListScreenState extends State<MovieListScreen> {
   }
 
   Future<void> _toggleSave() async {
+    if (Session.isGuest &&
+        !await signInFirst(context, context.l10n.authReasonSave)) {
+      return;
+    }
+    if (!mounted) return;
     final before = _list;
     final saved = !before.saved;
     final messenger = ScaffoldMessenger.maybeOf(context);
@@ -643,269 +668,351 @@ class _MovieListScreenState extends State<MovieListScreen> {
     navigator.pop();
   }
 
+  bool get _wide => WindowSizeClass.of(context).hasSideNav;
+
+  int get _commentCount => _comments?.length ?? _list.comments;
+
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => _wide ? _widePage() : _phonePage();
+
+  Widget _menuButton(AppLocalizations l10n) => IconButton(
+        key: const Key('list-menu'),
+        tooltip: l10n.listMenuTooltip,
+        onPressed: _openMenu,
+        icon: Icon(BootstrapIcons.three_dots_vertical,
+            size: 20, color: HomeLook.ink),
+      );
+
+  Widget _films() => PosterWall(
+        films: [
+          for (final (index, film) in _list.films.indexed)
+            WallFilm(
+              id: film.filmId,
+              title: film.title,
+              posterUrl: film.posterUrl,
+              position: index + 1,
+            ),
+        ],
+        onOpen: (film) => openOverview(
+          context,
+          Film(
+            imdbId: film.id,
+            title: film.title,
+            posterUrl: film.posterUrl,
+          ),
+        ),
+      );
+
+  /// Films first, the conversation beside them.
+  Widget _widePage() {
     final l10n = context.l10n;
-    final list = _list;
-    final count = _comments?.length ?? list.comments;
-    final films = list.films;
+    final back = Row(
+      children: [
+        CalmPill(
+          key: const ValueKey('list-back'),
+          icon: AppIcons.backFor(context),
+          label: l10n.overviewBack,
+          tooltip: l10n.overviewBack,
+          onTap: () => Navigator.maybePop(context),
+        ),
+        const Spacer(),
+        _menuButton(l10n),
+      ],
+    );
+    final conversation = Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        _commentsHeading(l10n),
+        _composer(l10n),
+        const SizedBox(height: 20),
+        _buildComments(l10n),
+      ],
+    );
+    return Scaffold(
+      backgroundColor: LuxeColors.bg,
+      body: SingleChildScrollView(
+        controller: _scroll,
+        padding: const EdgeInsets.fromLTRB(20, 16, 20, 56),
+        child: Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 1080),
+            child: LayoutBuilder(
+              builder: (context, constraints) => Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  back,
+                  const SizedBox(height: 12),
+                  _header(l10n, roomy: true),
+                  const SizedBox(height: 48),
+                  if (constraints.maxWidth >= 860)
+                    Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Expanded(child: _films()),
+                        const SizedBox(width: 56),
+                        SizedBox(width: 320, child: conversation),
+                      ],
+                    )
+                  else ...[
+                    _films(),
+                    const SizedBox(height: 40),
+                    conversation,
+                  ],
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _phonePage() {
+    final l10n = context.l10n;
     return Scaffold(
       backgroundColor: LuxeColors.bg,
       appBar: AppBar(
         backgroundColor: LuxeColors.bg,
         surfaceTintColor: Colors.transparent,
-        title: Text(list.name, maxLines: 1, overflow: TextOverflow.ellipsis),
-        actions: [
-          IconButton(
-            key: const Key('list-menu'),
-            tooltip: l10n.listMenuTooltip,
-            onPressed: _openMenu,
-            icon: Icon(BootstrapIcons.three_dots_vertical,
-                size: 20, color: LuxeColors.text),
+        title: ValueListenableBuilder<bool>(
+          valueListenable: _named,
+          builder: (context, shown, title) => ExcludeSemantics(
+            child: AnimatedOpacity(
+              duration: calmMotion(HomeLook.hover),
+              opacity: shown ? 1 : 0,
+              child: title,
+            ),
           ),
-          const SizedBox(width: 4),
+          child: Text(_list.name,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: HomeLook.heading),
+        ),
+        actions: [_menuButton(l10n), const SizedBox(width: 4)],
+      ),
+      body: CustomScrollView(
+        controller: _scroll,
+        keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+        slivers: [
+          SliverPadding(
+            padding: const EdgeInsets.fromLTRB(20, 4, 20, 28),
+            sliver: SliverToBoxAdapter(child: _header(l10n, roomy: false)),
+          ),
+          SliverPadding(
+            padding: const EdgeInsets.symmetric(horizontal: 20),
+            sliver: SliverToBoxAdapter(child: _films()),
+          ),
+          SliverPadding(
+            padding: const EdgeInsets.fromLTRB(20, 32, 20, 24),
+            sliver: SliverToBoxAdapter(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [_commentsHeading(l10n), _buildComments(l10n)],
+              ),
+            ),
+          ),
         ],
       ),
-      body: LayoutBuilder(
-        builder: (context, constraints) {
-          // Use the actual page width so the pinned row matches the grid in
-          // the centered desktop navigator as well as on phones.
-          final gridWidth = constraints.maxWidth - 32;
-          final perRow = math.max(
-            1,
-            (gridWidth / (_tileMaxWidth + _tileSpacing)).ceil(),
-          );
-          final tileWidth = (gridWidth - _tileSpacing * (perRow - 1)) / perRow;
-          final rowExtent = tileWidth / _tileAspect + _tileGap;
-          final lastRowCount =
-              films.length % perRow == 0 ? perRow : films.length % perRow;
-          final firstOfLastRow = math.max(0, films.length - lastRowCount);
-          return CustomScrollView(
-            controller: _scroll,
-            keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-            slivers: [
-              if (!_commentsExpanded) ...[
-                SliverPadding(
-                  padding: const EdgeInsets.fromLTRB(16, 22, 16, 16),
-                  sliver: SliverToBoxAdapter(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          list.name,
-                          style: TextStyle(
-                            color: LuxeColors.text,
-                            fontSize: 26,
-                            fontWeight: FontWeight.w700,
-                            height: 1.15,
-                          ),
-                        ),
-                        const SizedBox(height: 14),
-                        _CollectionMetaChip(
-                          icon: BootstrapIcons.film,
-                          label: l10n.listFilmCount(list.filmCount),
-                        ),
-                        const SizedBox(height: 18),
-                        InkWell(
-                          key: const Key('list-owner-profile'),
-                          onTap: list.owner.id > 0
-                              ? () => _openUser(list.owner.id)
-                              : null,
-                          borderRadius: BorderRadius.circular(12),
-                          child: Padding(
-                            padding: const EdgeInsets.symmetric(vertical: 4),
-                            child: Row(
-                              children: [
-                                _Avatar(person: list.owner, size: 40),
-                                const SizedBox(width: 12),
-                                Expanded(
-                                  child: Text(
-                                    l10n.listBy(list.owner.username),
-                                    style: TextStyle(
-                                      color: LuxeColors.text,
-                                      fontWeight: FontWeight.w600,
-                                      fontSize: 15,
-                                    ),
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                        ),
-                        if (!list.isMine && list.owner.id > 0) ...[
-                          const SizedBox(height: 12),
-                          _buildFollowAction(l10n),
-                        ],
-                      ],
-                    ),
-                  ),
-                ),
-                SliverPadding(
-                  padding: const EdgeInsets.fromLTRB(16, 0, 16, 18),
-                  sliver: SliverToBoxAdapter(
-                    child: Wrap(
-                      spacing: 8,
-                      runSpacing: 8,
-                      children: [
-                        _ListActionPill(
-                          key: const Key('list-heart'),
-                          icon: list.liked
-                              ? BootstrapIcons.heart_fill
-                              : BootstrapIcons.heart,
-                          label: '${list.likes}',
-                          tooltip:
-                              '${l10n.takeHeartLike}, ${l10n.takeHeartCount(list.likes)}',
-                          selected: list.liked,
-                          selectedColor: heartColor,
-                          onPressed: _toggleHeart,
-                        ),
-                        _ListActionPill(
-                          key: const Key('list-comment-button'),
-                          icon: BootstrapIcons.chat,
-                          label: '$count',
-                          tooltip: l10n.listCommentCount(count),
-                          onPressed: _jumpToComments,
-                        ),
-                        if (!list.isMine)
-                          _ListActionPill(
-                            key: const Key('list-save'),
-                            icon: list.saved
-                                ? BootstrapIcons.bookmark_fill
-                                : BootstrapIcons.bookmark,
-                            label: list.saved ? l10n.listUnsave : l10n.listSave,
-                            selected: list.saved,
-                            selectedColor: LuxeColors.accent,
-                            onPressed: _toggleSave,
-                          ),
-                        _ListActionPill(
-                          key: const Key('list-share'),
-                          icon: BootstrapIcons.send,
-                          label: l10n.listShare,
-                          onPressed: _share,
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-                SliverToBoxAdapter(
-                  child:
-                      Divider(height: 1, thickness: 1, color: LuxeColors.hair),
-                ),
-                SliverPadding(
-                  padding: const EdgeInsets.fromLTRB(16, 20, 16, 12),
-                  sliver: SliverToBoxAdapter(
-                    child: Text(
-                      l10n.homeTabFilms,
-                      style: TextStyle(
-                        color: LuxeColors.text,
-                        fontSize: 18,
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ),
-                  ),
-                ),
-                if (firstOfLastRow > 0)
-                  SliverPadding(
-                    padding: const EdgeInsets.fromLTRB(16, 0, 16, _tileGap),
-                    sliver: SliverGrid.builder(
-                      gridDelegate:
-                          const SliverGridDelegateWithMaxCrossAxisExtent(
-                        maxCrossAxisExtent: _tileMaxWidth,
-                        mainAxisSpacing: _tileGap,
-                        crossAxisSpacing: _tileSpacing,
-                        childAspectRatio: _tileAspect,
-                      ),
-                      itemCount: firstOfLastRow,
-                      itemBuilder: (context, i) =>
-                          _FilmTile(film: films[i], index: i),
-                    ),
-                  ),
-                // The last row scrolls up, then stays pinned under the app bar.
-                if (films.isNotEmpty)
-                  SliverPersistentHeader(
-                    pinned: true,
-                    delegate: _PinnedFilmRow(
-                      films: films.sublist(firstOfLastRow),
-                      firstFilmIndex: firstOfLastRow,
-                      perRow: perRow,
-                      extent: rowExtent,
-                    ),
-                  ),
-              ],
-              SliverToBoxAdapter(
-                child: SizedBox(
-                  key: _commentsKey,
-                  height: _commentsExpanded ? 4 : 20,
-                ),
-              ),
-              SliverPersistentHeader(
-                pinned: true,
-                delegate: _PinnedBox(
-                  extent: _commentsHeadingExtent,
-                  child: ColoredBox(
-                    key: const Key('list-comments-heading'),
-                    color: LuxeColors.bg,
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 14),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [
-                          Divider(
-                            height: 1,
-                            thickness: 1,
-                            color: LuxeColors.hair,
-                          ),
-                          SizedBox(
-                            height: 52,
-                            child: Row(
-                              children: [
-                                Expanded(
-                                  child: Text(
-                                    count == 0
-                                        ? l10n.listCommentsTitle
-                                        : l10n.topicCommentsHeading(count),
-                                    style: TextStyle(
-                                      color: LuxeColors.text,
-                                      fontSize: 17,
-                                      fontWeight: FontWeight.w700,
-                                    ),
-                                  ),
-                                ),
-                                IconButton(
-                                  key: const Key('list-comments-expand'),
-                                  tooltip: _commentsExpanded
-                                      ? l10n.listCommentsCollapse
-                                      : l10n.listCommentsExpand,
-                                  onPressed: _toggleCommentsExpanded,
-                                  icon: Icon(
-                                    _commentsExpanded
-                                        ? BootstrapIcons.arrows_angle_contract
-                                        : BootstrapIcons.arrows_angle_expand,
-                                    size: 18,
-                                    color: LuxeColors.text,
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-              SliverPadding(
-                padding: const EdgeInsets.fromLTRB(14, 0, 14, 24),
-                sliver: SliverToBoxAdapter(child: _buildComments(l10n)),
-              ),
-            ],
-          );
-        },
+      bottomNavigationBar: _bottomBar(l10n),
+    );
+  }
+
+  /// The list's covers in a fan, its name, who made it and what to do.
+  Widget _header(AppLocalizations l10n, {required bool roomy}) {
+    final list = _list;
+    final count = _commentCount;
+    final posters = list.films.isEmpty
+        ? list.posters
+        : [
+            for (final film in list.films)
+              if (film.posterUrl case final url?) url,
+          ];
+    final owner = CalmTap(
+      key: const Key('list-owner-profile'),
+      onTap: list.owner.id > 0 ? () => _openUser(list.owner.id) : null,
+      radius: 10,
+      builder: (context, hovered) => Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          _Avatar(person: list.owner, size: 32),
+          const SizedBox(width: 8),
+          Flexible(
+            child: Text(
+              l10n.listBy(list.owner.username),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: HomeLook.text(15,
+                      weight: FontWeight.w600, color: HomeLook.ink)
+                  .copyWith(
+                      decoration: hovered ? TextDecoration.underline : null),
+            ),
+          ),
+        ],
       ),
-      bottomNavigationBar: Container(
+    );
+    final name = Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Semantics(
+          header: true,
+          child: Text(
+            list.name,
+            style: HomeLook.text(
+              roomy
+                  ? (list.name.length > 28 ? 38 : 52)
+                  : (list.name.length > 24 ? 24 : 30),
+              weight: FontWeight.w700,
+              color: HomeLook.ink,
+              height: 1.08,
+              tracking: -.035,
+            ),
+          ),
+        ),
+        const SizedBox(height: 10),
+        Text(l10n.listFilmCount(list.filmCount),
+            style: HomeLook.text(15, color: HomeLook.muted)),
+        if (roomy) ...[
+          const SizedBox(height: 12),
+          Wrap(
+            spacing: 14,
+            runSpacing: 8,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            children: [owner, ..._followActions(l10n)],
+          ),
+        ],
+      ],
+    );
+    final actions = Wrap(
+      spacing: 8,
+      runSpacing: 8,
+      children: [
+        CalmPill(
+          key: const Key('list-heart'),
+          icon: list.liked ? BootstrapIcons.heart_fill : BootstrapIcons.heart,
+          iconColor: list.liked ? heartColor : null,
+          text: '${list.likes}',
+          label: '${l10n.takeHeartLike}, ${l10n.takeHeartCount(list.likes)}',
+          tooltip: l10n.takeHeartLike,
+          selected: list.liked,
+          tone: CalmPillTone.soft,
+          onTap: _toggleHeart,
+        ),
+        if (!roomy)
+          CalmPill(
+            key: const Key('list-comment-button'),
+            icon: BootstrapIcons.chat,
+            text: '$count',
+            label: l10n.listCommentCount(count),
+            tooltip: l10n.listCommentCount(count),
+            tone: CalmPillTone.soft,
+            onTap: _jumpToComments,
+          ),
+        if (list.isMine)
+          CalmPill(
+            key: const Key('list-edit'),
+            text: l10n.collectionsEdit,
+            label: l10n.listEdit,
+            tone: CalmPillTone.soft,
+            onTap: _edit,
+          )
+        else
+          CalmPill(
+            key: const Key('list-save'),
+            icon: list.saved
+                ? BootstrapIcons.bookmark_fill
+                : BootstrapIcons.bookmark,
+            text: list.saved ? l10n.listUnsave : l10n.listSave,
+            tone: list.saved ? CalmPillTone.accent : CalmPillTone.soft,
+            selected: list.saved,
+            onTap: _toggleSave,
+          ),
+        CalmPill(
+          key: const Key('list-share'),
+          icon: BootstrapIcons.send,
+          // Phones have room for the icon only.
+          text: roomy ? l10n.listShare : null,
+          label: l10n.listShare,
+          tooltip: roomy ? null : l10n.listShare,
+          tone: CalmPillTone.soft,
+          onTap: _share,
+        ),
+      ],
+    );
+    if (roomy) {
+      return Row(
+        children: [
+          PosterFan(posters: posters, posterWidth: 172),
+          const SizedBox(width: 44),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [name, const SizedBox(height: 22), actions],
+            ),
+          ),
+        ],
+      );
+    }
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          children: [
+            PosterFan(posters: posters, posterWidth: 92),
+            const SizedBox(width: 18),
+            Expanded(child: name),
+          ],
+        ),
+        const SizedBox(height: 16),
+        Wrap(
+          spacing: 12,
+          runSpacing: 8,
+          crossAxisAlignment: WrapCrossAlignment.center,
+          children: [owner, ..._followActions(l10n)],
+        ),
+        const SizedBox(height: 14),
+        actions,
+      ],
+    );
+  }
+
+  Widget _commentsHeading(AppLocalizations l10n) => FilmHeading(
+        key: _commentsKey,
+        _commentCount == 0
+            ? l10n.listCommentsTitle
+            : l10n.topicCommentsHeading(_commentCount),
+      );
+
+  Widget _composer(AppLocalizations l10n) => Column(
+        key: const ValueKey('list-comment-box'),
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          CommentComposer(
+            key: const Key('list-comment-composer'),
+            mentionFriends: _mentionFriends,
+            controller: _input,
+            focusNode: _inputFocus,
+            sending: _sending,
+            onSend: _send,
+            replyingTo: _replyTo?.author.username,
+            onCancelReply: _cancelReply,
+            onPickPhoto: _pickPhoto,
+            photo: _photoBytes,
+            onRemovePhoto: _removePhoto,
+          ),
+          if (_sendFailed)
+            Padding(
+              padding: const EdgeInsets.only(top: 6),
+              child: Text(l10n.listSendFailed,
+                  style: HomeLook.text(13, color: AppColors.error)),
+            ),
+        ],
+      );
+
+  Widget _bottomBar(AppLocalizations l10n) => Container(
         decoration: BoxDecoration(
-          color: themed(const Color(0xF20E0F12), const Color(0xF2F2EEE6)),
-          border: Border(top: BorderSide(color: LuxeColors.hair)),
+          color: LuxeColors.bg,
+          border: Border(top: BorderSide(color: HomeLook.line)),
         ),
         child: SafeArea(
           top: false,
@@ -929,60 +1036,22 @@ class _MovieListScreenState extends State<MovieListScreen> {
                     ),
                   ),
                   child: !_commentsInView
-                      ? FilledButton.icon(
+                      ? CalmPill(
                           key: const Key('list-comments-open'),
-                          onPressed: _showComments,
-                          icon: const Icon(BootstrapIcons.chat, size: 18),
-                          label: Text(l10n.listCommentCount(count)),
-                          style: FilledButton.styleFrom(
-                            backgroundColor: LuxeColors.text,
-                            foregroundColor: LuxeColors.bg,
-                            minimumSize: const Size.fromHeight(50),
-                            textStyle: const TextStyle(
-                                fontWeight: FontWeight.w700, fontSize: 15),
-                            shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(16)),
-                          ),
+                          icon: BootstrapIcons.chat,
+                          text: l10n.listCommentCount(_commentCount),
+                          tone: CalmPillTone.soft,
+                          height: 50,
+                          expand: true,
+                          onTap: _showComments,
                         )
-                      : Column(
-                          key: const ValueKey('list-comment-box'),
-                          mainAxisSize: MainAxisSize.min,
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            CommentComposer(
-                              key: const Key('list-comment-composer'),
-                              mentionFriends: _mentionFriends,
-                              controller: _input,
-                              focusNode: _inputFocus,
-                              sending: _sending,
-                              onSend: _send,
-                              replyingTo: _replyTo?.author.username,
-                              onCancelReply: _cancelReply,
-                              onPickPhoto: _pickPhoto,
-                              photo: _photoBytes,
-                              onRemovePhoto: _removePhoto,
-                            ),
-                            if (_sendFailed)
-                              Padding(
-                                padding: const EdgeInsets.only(top: 6),
-                                child: Text(
-                                  l10n.listSendFailed,
-                                  style: TextStyle(
-                                    color: AppColors.error,
-                                    fontSize: 12,
-                                  ),
-                                ),
-                              ),
-                          ],
-                        ),
+                      : _composer(l10n),
                 ),
               ),
             ),
           ),
         ),
-      ),
-    );
-  }
+      );
 
   Widget _buildComments(AppLocalizations l10n) {
     if (_loadingComments) {
@@ -1034,294 +1103,6 @@ class _MovieListScreenState extends State<MovieListScreen> {
       onReply: _startReply,
       onOpenProfile: _openUser,
       previewFirstReply: true,
-    );
-  }
-}
-
-const double _tileMaxWidth = 140;
-const double _tileSpacing = 12;
-const double _tileGap = 14;
-const double _tileAspect = .5;
-
-const double _commentsHeadingExtent = 53;
-
-/// A fixed-height box pinned to the top of the page while it scrolls.
-class _PinnedBox extends SliverPersistentHeaderDelegate {
-  _PinnedBox({required this.extent, required this.child});
-
-  final double extent;
-  final Widget child;
-
-  @override
-  double get minExtent => extent;
-
-  @override
-  double get maxExtent => extent;
-
-  @override
-  Widget build(BuildContext context, double shrinkOffset, bool overlaps) =>
-      child;
-
-  @override
-  bool shouldRebuild(_PinnedBox old) => true;
-}
-
-/// The list's last row of posters, pinned once the page scrolls past it.
-class _PinnedFilmRow extends SliverPersistentHeaderDelegate {
-  _PinnedFilmRow({
-    required this.films,
-    required this.firstFilmIndex,
-    required this.perRow,
-    required this.extent,
-  });
-
-  final List<ListFilm> films;
-  final int firstFilmIndex;
-  final int perRow;
-  final double extent;
-
-  @override
-  double get minExtent => extent;
-
-  @override
-  double get maxExtent => extent;
-
-  @override
-  Widget build(BuildContext context, double shrinkOffset, bool overlaps) {
-    return ColoredBox(
-      key: const Key('list-pinned-films'),
-      color: LuxeColors.bg,
-      child: Padding(
-        padding: const EdgeInsetsDirectional.fromSTEB(16, 0, 16, _tileGap),
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            for (var i = 0; i < perRow; i++) ...[
-              if (i > 0) const SizedBox(width: _tileSpacing),
-              Expanded(
-                child: i < films.length
-                    ? _FilmTile(
-                        film: films[i],
-                        index: firstFilmIndex + i,
-                      )
-                    : const SizedBox.shrink(),
-              ),
-            ],
-          ],
-        ),
-      ),
-    );
-  }
-
-  @override
-  bool shouldRebuild(_PinnedFilmRow old) =>
-      old.films != films ||
-      old.firstFilmIndex != firstFilmIndex ||
-      old.perRow != perRow ||
-      old.extent != extent;
-}
-
-class _FilmTile extends StatelessWidget {
-  const _FilmTile({required this.film, required this.index});
-
-  final ListFilm film;
-  final int index;
-
-  @override
-  Widget build(BuildContext context) {
-    final poster = film.posterUrl;
-    void open() => openOverview(
-          context,
-          Film(
-              imdbId: film.filmId,
-              title: film.title,
-              posterUrl: film.posterUrl),
-        );
-    return Semantics(
-      button: true,
-      label: film.title,
-      // The tap area is excluded below; keep its action for screen readers.
-      onTap: open,
-      excludeSemantics: true,
-      child: GestureDetector(
-        onTap: open,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            AspectRatio(
-              aspectRatio: 2 / 3,
-              child: DecoratedBox(
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(12),
-                  boxShadow: [
-                    BoxShadow(
-                      color: Colors.black.withValues(alpha: .28),
-                      blurRadius: 14,
-                      offset: const Offset(0, 6),
-                    ),
-                  ],
-                ),
-                child: ClipRRect(
-                  borderRadius: BorderRadius.circular(12),
-                  child: Stack(
-                    fit: StackFit.expand,
-                    children: [
-                      LayoutBuilder(
-                        builder: (context, box) => poster == null
-                            ? const PosterPlaceholder()
-                            : PosterImage(
-                                url: poster,
-                                width: box.maxWidth,
-                                height: box.maxHeight,
-                              ),
-                      ),
-                      const DecoratedBox(
-                        decoration: BoxDecoration(
-                          gradient: LinearGradient(
-                            begin: Alignment.topCenter,
-                            end: Alignment.bottomCenter,
-                            colors: [
-                              Colors.transparent,
-                              Color(0xB3000000),
-                            ],
-                            stops: [0.48, 1],
-                          ),
-                        ),
-                      ),
-                      Positioned(
-                        top: 8,
-                        right: 8,
-                        child: DecoratedBox(
-                          decoration: BoxDecoration(
-                            color: Colors.black.withValues(alpha: .65),
-                            shape: BoxShape.circle,
-                            border: Border.all(
-                              color: Colors.white.withValues(alpha: .55),
-                            ),
-                          ),
-                          child: SizedBox(
-                            width: 28,
-                            height: 28,
-                            child: Center(
-                              child: Text(
-                                key: Key('list-film-position-${index + 1}'),
-                                '${index + 1}',
-                                style: const TextStyle(
-                                  color: Colors.white,
-                                  fontSize: 11,
-                                  fontWeight: FontWeight.w700,
-                                ),
-                              ),
-                            ),
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-            ),
-            const SizedBox(height: 6),
-            Text(
-              film.title,
-              maxLines: 2,
-              overflow: TextOverflow.ellipsis,
-              style:
-                  TextStyle(color: LuxeColors.text, fontSize: 12, height: 1.2),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class _CollectionMetaChip extends StatelessWidget {
-  const _CollectionMetaChip({required this.icon, required this.label});
-
-  final IconData icon;
-  final String label;
-
-  @override
-  Widget build(BuildContext context) => DecoratedBox(
-        decoration: BoxDecoration(
-          color: LuxeColors.surface,
-          borderRadius: BorderRadius.circular(999),
-          border: Border.all(color: LuxeColors.hair),
-        ),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 6),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Icon(icon, size: 14, color: LuxeColors.muted),
-              const SizedBox(width: 7),
-              Text(
-                label,
-                style: TextStyle(
-                  color: LuxeColors.muted,
-                  fontSize: 13,
-                  fontWeight: FontWeight.w500,
-                ),
-              ),
-            ],
-          ),
-        ),
-      );
-}
-
-class _ListActionPill extends StatelessWidget {
-  const _ListActionPill({
-    super.key,
-    required this.icon,
-    required this.label,
-    required this.onPressed,
-    this.tooltip,
-    this.selected = false,
-    this.selectedColor,
-  });
-
-  final IconData icon;
-  final String label;
-  final String? tooltip;
-  final VoidCallback onPressed;
-  final bool selected;
-  final Color? selectedColor;
-
-  @override
-  Widget build(BuildContext context) {
-    final color =
-        selected ? selectedColor ?? LuxeColors.text : LuxeColors.muted;
-    final accessibleLabel = tooltip ?? label;
-    return Semantics(
-      button: true,
-      selected: selected,
-      label: accessibleLabel,
-      onTap: onPressed,
-      excludeSemantics: true,
-      child: Tooltip(
-        message: accessibleLabel,
-        child: OutlinedButton.icon(
-          onPressed: onPressed,
-          icon: Icon(icon, size: 17),
-          label: Text(label),
-          style: OutlinedButton.styleFrom(
-            foregroundColor: color,
-            backgroundColor:
-                selected ? color.withValues(alpha: .12) : LuxeColors.surface,
-            side: BorderSide(
-              color: selected ? color : LuxeColors.hair,
-            ),
-            minimumSize: const Size(0, 44),
-            padding: const EdgeInsets.symmetric(horizontal: 14),
-            shape: const StadiumBorder(),
-            textStyle: const TextStyle(
-              fontSize: 13,
-              fontWeight: FontWeight.w600,
-            ),
-          ),
-        ),
-      ),
     );
   }
 }

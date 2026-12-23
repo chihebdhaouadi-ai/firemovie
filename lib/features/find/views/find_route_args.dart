@@ -5,7 +5,11 @@ class FindFilmRouteArgs {
   const FindFilmRouteArgs({
     this.target,
     this.slot = 0,
+    this.query = '',
   });
+
+  /// Words to look up at once, such as those typed in the top bar.
+  final String query;
 
   /// Destination context. `null` means the screen was opened from the global
   /// search icon, so each result shows a menu to choose where to add it.

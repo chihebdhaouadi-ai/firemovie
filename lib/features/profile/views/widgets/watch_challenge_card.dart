@@ -6,6 +6,7 @@ import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:lottie/lottie.dart';
 
+import '../../../../core/widgets/app_sheet.dart';
 import '../../../../core/l10n_context.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/widgets/avatar_frame.dart';
@@ -157,7 +158,7 @@ Future<void> showWatchChallengeSheet(
   required ValueChanged<WatchChallenge> onChanged,
   String? avatarUrl,
 }) {
-  return showModalBottomSheet<void>(
+  return showAppSheet<void>(
     context: context,
     isScrollControlled: true,
     backgroundColor: AppColors.transparent,

@@ -4,7 +4,6 @@ import 'package:film_wise_mobile/core/theme/app_theme.dart';
 import 'package:film_wise_mobile/features/film_reviews/data/take_actions_repository.dart';
 import 'package:film_wise_mobile/features/film_reviews/domain/report_reason.dart';
 import 'package:film_wise_mobile/features/film_reviews/domain/take.dart';
-import 'package:film_wise_mobile/features/film_reviews/domain/take_skin.dart';
 import 'package:film_wise_mobile/features/film_reviews/presentation/widgets/mention_suggestions.dart';
 import 'package:film_wise_mobile/features/film_reviews/presentation/widgets/spoiler_shield.dart';
 import 'package:film_wise_mobile/features/film_reviews/presentation/widgets/take_actions.dart';
@@ -45,8 +44,8 @@ class _FakeActions implements TakeActionsRepository {
 
   @override
   Future<Take> editTake(int takeId,
-      {required String body, TakeSkin? skin, bool? spoiler}) async {
-    calls.add('edit $takeId $body ${skin?.apiValue}');
+      {required String body, bool? spoiler}) async {
+    calls.add('edit $takeId $body');
     this.spoiler = spoiler;
     return _take(mine: true);
   }
@@ -191,7 +190,6 @@ void main() {
               'author_name': 'ana',
               'is_mine': true,
               'body': 'Better.',
-              'skin': 'electric_thunder',
               'edited': true,
               'film': {'film_id': 'tt1'},
             }),
@@ -202,15 +200,13 @@ void main() {
       ),
     );
 
-    final edited = await repository.editTake(7,
-        body: 'Better.', skin: TakeSkin.electricThunder);
+    final edited = await repository.editTake(7, body: 'Better.');
     await repository.reportTake(7, reason: ReportReason.spoiler);
     final sent = await repository.shareTake(7, recipientIds: [3, 4]);
     await repository.deleteTake(7);
     final item = await repository.fetchTake(7);
 
     expect(edited.edited, isTrue);
-    expect(edited.skin, TakeSkin.electricThunder);
     expect(sent, 2);
     expect(item.film.imdbId, 'tt1');
     expect(
@@ -223,8 +219,7 @@ void main() {
         'GET /api/takes/takes/7/',
       ],
     );
-    expect(jsonDecode(seen[0].body),
-        {'body': 'Better.', 'skin': 'electric_thunder'});
+    expect(jsonDecode(seen[0].body), {'body': 'Better.'});
     expect(jsonDecode(seen[1].body), {'reason': 'spoiler'});
     expect(jsonDecode(seen[2].body), {
       'recipient_ids': [3, 4]
@@ -313,7 +308,7 @@ void main() {
     await tester.tap(find.text('Save'));
     await tester.pumpAndSettle();
 
-    expect(actions.calls, ['edit 7 A slower burn. normal']);
+    expect(actions.calls, ['edit 7 A slower burn.']);
     expect(actions.spoiler, isFalse);
     expect(saved, isNotNull);
   });
@@ -327,8 +322,6 @@ void main() {
     await tester.ensureVisible(find.byKey(const Key('spoiler-yes')));
     await tester.tap(find.byKey(const Key('spoiler-yes')));
     await tester.pumpAndSettle();
-    // The preview now shows how readers will see it.
-    expect(find.byKey(const Key('spoiler-reveal')), findsOneWidget);
     await tester.ensureVisible(find.text('Save'));
     await tester.ensureVisible(find.text('Save'));
     await tester.pumpAndSettle();

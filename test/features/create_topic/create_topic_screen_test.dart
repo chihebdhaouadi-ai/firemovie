@@ -5,7 +5,6 @@ import 'package:film_wise_mobile/features/film_reviews/data/review_repository.da
 import 'package:film_wise_mobile/features/film_reviews/domain/film_reaction.dart';
 import 'package:film_wise_mobile/features/film_reviews/domain/movie_review_summary.dart';
 import 'package:film_wise_mobile/features/film_reviews/domain/take.dart';
-import 'package:film_wise_mobile/features/film_reviews/domain/take_skin.dart';
 import 'package:film_wise_mobile/features/film_reviews/domain/take_tag.dart';
 import 'package:film_wise_mobile/features/find/data/find_repository.dart';
 import 'package:film_wise_mobile/features/find/data/movie.dart';
@@ -63,7 +62,6 @@ class _FakeReviews implements ReviewRepository {
     String filmId, {
     required String body,
     TakeTag tag = TakeTag.review,
-    TakeSkin skin = TakeSkin.normal,
     bool spoiler = false,
     String title = '',
   }) async {
@@ -79,6 +77,8 @@ class _FakeReviews implements ReviewRepository {
   @override
   Future<Take> postTopic({
     String? filmId,
+    String? personId,
+    XFile? video,
     required String body,
     required TakeTag tag,
     XFile? image,
@@ -86,7 +86,6 @@ class _FakeReviews implements ReviewRepository {
     String? scene,
     String? timecode,
     bool spoiler = false,
-    TakeSkin skin = TakeSkin.normal,
     String title = '',
   }) async {
     calls.log.add('topic');
@@ -173,8 +172,14 @@ Future<void> _next(WidgetTester tester) => _tap(tester, _nextButton());
 
 Future<void> _tapPost(WidgetTester tester) => _tap(tester, _post());
 
-Future<void> _chooseType(WidgetTester tester, TakeTag tag) =>
-    _tap(tester, find.byKey(ValueKey('create-type-${tag.name}')));
+/// Topic first where a take is possible too, then its kind.
+Future<void> _chooseType(WidgetTester tester, TakeTag tag) async {
+  final topic = find.byKey(const ValueKey('create-type-topic'));
+  if (tag != TakeTag.review && topic.evaluate().isNotEmpty) {
+    await _tap(tester, topic);
+  }
+  await _tap(tester, find.byKey(ValueKey('create-type-${tag.name}')));
+}
 
 Future<void> _enter(WidgetTester tester, String key, String text) async {
   final field = find.byKey(Key(key));
@@ -230,6 +235,10 @@ void main() {
     expect(_enabled(tester, _nextButton()), isTrue);
     await _next(tester);
     expect(find.byKey(const Key('topic-body-field')), findsOneWidget);
+    // A take or a topic; a take has no kinds of its own.
+    expect(find.byKey(const ValueKey('create-type-review')), findsOneWidget);
+    expect(find.byKey(const ValueKey('create-type-question')), findsNothing);
+    await _tap(tester, find.byKey(const ValueKey('create-type-topic')));
     // A film allows every type but a poll.
     for (final tag in TakeTag.values) {
       expect(find.byKey(ValueKey('create-type-${tag.name}')),
@@ -321,27 +330,7 @@ void main() {
     expect(calls.topicImage, isNull);
   });
 
-  testWidgets('hot take can be created as a hot_take topic', (tester) async {
-    final calls = _Calls();
-    await _pump(tester, calls);
-
-    await _pickFilmAndContinue(tester);
-    await _chooseType(tester, TakeTag.hotTake);
-    await _enter(tester, 'topic-body-field', 'The sequel is better.');
-    await _next(tester);
-    await _spoilerOn(tester);
-    await _tapPost(tester);
-
-    expect(calls.log, ['topic']);
-    expect(calls.topicFilm, 'tt0110912');
-    expect(calls.topicBody, 'The sequel is better.');
-    expect(calls.topicTag, TakeTag.hotTake);
-    expect(calls.topicTag!.apiValue, 'hot_take');
-    expect(calls.topicImage, isNull);
-    expect(calls.topicSpoiler, isTrue);
-  });
-
-  testWidgets('a photo offers question, discussion and hot take only',
+  testWidgets('a photo offers question and discussion only',
       (tester) async {
     final calls = _Calls();
     final photo = XFile('/tmp/does-not-exist-photo.png');

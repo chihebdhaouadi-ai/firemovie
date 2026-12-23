@@ -1,20 +1,38 @@
+import 'dart:async';
+import 'dart:math' as math;
+
 import 'package:bootstrap_icons/bootstrap_icons.dart';
 import 'package:flutter/foundation.dart';
+import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart' show ScrollCacheExtent;
 
+import '../../../../core/widgets/brand.dart';
+import '../../data/home_models.dart';
 import '../../../../core/l10n_context.dart';
+import '../../../../core/layout/window_size.dart';
 import '../../../../core/theme/app_theme.dart';
+import '../../../../core/theme/home_look.dart';
 import '../../../../core/widgets/luxe_palette.dart';
+import '../../../../l10n/app_localizations.dart';
 import '../../../film_reviews/data/api_review_repository.dart';
 import '../../../film_reviews/data/review_repository.dart';
-import '../../../movie_lists/data/movie_list.dart';
+import '../../../film_reviews/data/take_actions_repository.dart';
+import '../../../film_reviews/domain/take_tag.dart';
+import '../../../film_reviews/presentation/topic_detail_screen.dart';
 import '../../../movie_lists/data/movie_list_repository.dart';
 import '../../../movie_lists/presentation/movie_list_screen.dart';
-import '../../data/home_models.dart';
-import '../widgets/explore_thread_sheet.dart';
+import '../../data/explore_feed.dart';
+import '../widgets/calm/calm_controls.dart';
+import '../widgets/calm/calm_posts.dart';
+import '../widgets/calm/explore_side.dart';
 import '../widgets/explore_movie_list_card.dart';
 import '../widgets/explore_take_card.dart';
+import '../widgets/explore_thread_sheet.dart';
 
+/// Takes and community lists in one feed, newest first; older ones load as
+/// the reader scrolls. On wide windows it fills the page, so the mouse wheel
+/// works anywhere on it, and offers filters by kind.
 class ExploreTab extends StatefulWidget {
   const ExploreTab({
     super.key,
@@ -23,7 +41,30 @@ class ExploreTab extends StatefulWidget {
     this.refreshRevision = 0,
     this.showCommunityLists = false,
     this.bottomPadding = 0,
+    this.header,
+    this.columnWidth,
+    this.side,
+    this.topRevision = 0,
+    this.postRevision = 0,
+    this.actions,
+    this.onRecent,
   });
+
+  /// Told the newest posts of every kind each time they are read.
+  final ValueChanged<List<FeedItem>>? onRecent;
+
+  /// Stays beside the posts on wide windows, [ExploreSide.width] wide.
+  final Widget? side;
+
+  /// Changes to bring the top of the page back into view.
+  final int topRevision;
+
+  /// Changes when the viewer posted: every kind shows again, from the top, so
+  /// the new post is there whatever the filter was.
+  final int postRevision;
+
+  /// Reads a post again after its page closes; the real API when left out.
+  final TakeActionsRepository? actions;
 
   final ReviewRepository? reviews;
   final MovieListRepository? movieLists;
@@ -32,6 +73,13 @@ class ExploreTab extends StatefulWidget {
 
   /// Space under the last post so it can scroll clear of the nav bar.
   final double bottomPadding;
+
+  /// Scrolls away above the posts (wide windows).
+  final Widget? header;
+
+  /// Keeps the posts this wide, centred in the full-width page. Null fills
+  /// the width given (phones).
+  final double? columnWidth;
 
   @override
   State<ExploreTab> createState() => _ExploreTabState();
@@ -42,116 +90,50 @@ class _ExploreTabState extends State<ExploreTab> {
       widget.reviews ?? ApiReviewRepository();
   late final MovieListRepository _movieListsRepository =
       widget.movieLists ?? ApiMovieListRepository();
-  late Future<_ExploreData> _items = _loadItems();
+  final _scroll = ScrollController();
+
+  ExploreKind _kind = ExploreKind.all;
+  late ExploreFeed _feed = _newFeed();
+
+  /// Null until the first page arrives.
+  List<ExploreEntry>? _entries;
+  bool _failed = false;
+  bool _loadingMore = false;
+  bool _moreFailed = false;
+
+  /// The feed being read for the first time or again; answers for an older
+  /// one are dropped.
+  ExploreFeed? _opening;
+  int _threadRevision = 0;
+
+  bool get _wide => widget.columnWidth != null;
+
+  @override
+  void initState() {
+    super.initState();
+    unawaited(_open(_feed));
+  }
 
   @override
   void didUpdateWidget(covariant ExploreTab oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (oldWidget.refreshRevision != widget.refreshRevision ||
+    if (oldWidget.showCommunityLists != widget.showCommunityLists &&
+        !widget.showCommunityLists &&
+        _kind == ExploreKind.lists) {
+      _kind = ExploreKind.all;
+    }
+    final posted = oldWidget.postRevision != widget.postRevision;
+    if (posted && _kind != ExploreKind.all) {
+      _kind = ExploreKind.all;
+      _entries = null;
+    }
+    if (posted ||
+        oldWidget.refreshRevision != widget.refreshRevision ||
         oldWidget.showCommunityLists != widget.showCommunityLists) {
-      _items = _loadItems();
+      unawaited(_open(_newFeed()));
     }
-  }
-
-  Future<_ExploreData> _loadItems() async {
-    final takesFuture = _repository.fetchExploreFeed();
-    final listsFuture = _loadCommunityLists();
-    final takes = await takesFuture;
-    final lists = await listsFuture;
-    var order = 0;
-    final entries = <_ExploreEntry>[
-      for (final item in takes) _TakeExploreEntry(item, order++),
-      for (final list in lists.items) _MovieListExploreEntry(list, order++),
-    ]..sort(_compareEntries);
-    return _ExploreData(entries: entries, listsFailed: lists.failed);
-  }
-
-  Future<_CommunityListsResult> _loadCommunityLists() async {
-    if (!widget.showCommunityLists) return const _CommunityListsResult();
-    try {
-      return _CommunityListsResult(
-        items: await _movieListsRepository.fetchExplore(),
-      );
-    } catch (_) {
-      return const _CommunityListsResult(failed: true);
-    }
-  }
-
-  void _retry() {
-    setState(() {
-      _items = _loadItems();
-    });
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = context.l10n;
-    return FutureBuilder<_ExploreData>(
-      future: _items,
-      builder: (context, snapshot) {
-        if (snapshot.hasError) {
-          return Center(
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Text(l10n.homeSectionErrorTitle, textAlign: TextAlign.center),
-                TextButton(
-                  onPressed: _retry,
-                  child: Text(l10n.homeSectionErrorRetry),
-                ),
-              ],
-            ),
-          );
-        }
-        final data = snapshot.data;
-        if (data == null) {
-          return const Center(child: CircularProgressIndicator());
-        }
-        return _ExploreFeed(
-          entries: data.entries,
-          listsFailed: data.listsFailed,
-          repository: _repository,
-          movieListsRepository: _movieListsRepository,
-          onReload: _retry,
-          bottomPadding: widget.bottomPadding,
-        );
-      },
-    );
-  }
-}
-
-/// Takes and community lists in one chronological feed.
-class _ExploreFeed extends StatefulWidget {
-  const _ExploreFeed({
-    required this.entries,
-    required this.listsFailed,
-    required this.repository,
-    required this.movieListsRepository,
-    required this.onReload,
-    required this.bottomPadding,
-  });
-
-  final List<_ExploreEntry> entries;
-  final bool listsFailed;
-  final ReviewRepository repository;
-  final MovieListRepository movieListsRepository;
-  final VoidCallback onReload;
-  final double bottomPadding;
-
-  @override
-  State<_ExploreFeed> createState() => _ExploreFeedState();
-}
-
-class _ExploreFeedState extends State<_ExploreFeed> {
-  final _scroll = ScrollController();
-  int _threadRevision = 0;
-
-  @override
-  void didUpdateWidget(_ExploreFeed oldWidget) {
-    super.didUpdateWidget(oldWidget);
-    final oldKeys = [for (final entry in oldWidget.entries) entry.key];
-    final newKeys = [for (final entry in widget.entries) entry.key];
-    if (!listEquals(oldKeys, newKeys) && _scroll.hasClients) {
+    if ((posted || oldWidget.topRevision != widget.topRevision) &&
+        _scroll.hasClients) {
       _scroll.jumpTo(0);
     }
   }
@@ -162,28 +144,160 @@ class _ExploreFeedState extends State<_ExploreFeed> {
     super.dispose();
   }
 
-  Future<void> _openThread(FeedItem item) async {
-    await showExploreThreadSheet(
-      context,
-      item: item,
-      repository: widget.repository,
-    );
-    if (!mounted) return;
-    setState(() => _threadRevision++);
-    widget.onReload();
+  ExploreFeed _newFeed() => ExploreFeed(
+        reviews: _repository,
+        lists: widget.showCommunityLists ? _movieListsRepository : null,
+        kind: _kind,
+      );
+
+  /// Reads [feed] from its newest entry. What is on screen stays until the
+  /// answer comes, and stays put when there is nothing new above it.
+  Future<void> _open(ExploreFeed feed) async {
+    _opening = feed;
+    try {
+      final first = await feed.next();
+      if (!mounted || _opening != feed) return;
+      if (feed.kind == ExploreKind.all) {
+        widget.onRecent?.call([
+          for (final entry in first)
+            if (entry is TakeEntry) entry.item,
+        ]);
+      }
+      final shown = _entries;
+      final start = shown?.take(first.length).map((entry) => entry.key);
+      final nothingNew = shown != null &&
+          shown.length > first.length &&
+          _feed.kind == feed.kind &&
+          first.isNotEmpty &&
+          listEquals([...?start], [for (final entry in first) entry.key]);
+      final sameEntries = shown != null &&
+          listEquals([for (final entry in shown) entry.key],
+              [for (final entry in first) entry.key]);
+      setState(() {
+        _failed = false;
+        if (nothingNew) {
+          _entries = [...first, ...shown.skip(first.length)];
+          return;
+        }
+        _feed = feed;
+        _entries = first;
+        _loadingMore = false;
+        _moreFailed = false;
+      });
+      if (!nothingNew && !sameEntries && _scroll.hasClients) {
+        _scroll.jumpTo(0);
+      }
+    } catch (_) {
+      if (!mounted || _opening != feed) return;
+      // Posts already on screen are worth more than an error page.
+      setState(() => _failed = _entries == null);
+    }
   }
 
-  Future<void> _openList(MovieList list) async {
+  void _reload() {
+    if (_failed) setState(() => _failed = false);
+    unawaited(_open(_newFeed()));
+  }
+
+  void _show(ExploreKind kind) {
+    if (kind == _kind) return;
+    setState(() {
+      _kind = kind;
+      _entries = null;
+      _failed = false;
+    });
+    unawaited(_open(_newFeed()));
+  }
+
+  Future<void> _loadMore() async {
+    final feed = _feed;
+    if (!mounted || _loadingMore || feed.done || _entries == null) return;
+    setState(() {
+      _loadingMore = true;
+      _moreFailed = false;
+    });
+    try {
+      final more = await feed.next();
+      if (!mounted || feed != _feed) return;
+      setState(() {
+        _loadingMore = false;
+        _entries = [...?_entries, ...more];
+      });
+    } catch (_) {
+      if (!mounted || feed != _feed) return;
+      setState(() {
+        _loadingMore = false;
+        _moreFailed = true;
+      });
+    }
+  }
+
+  void _remove(String key) => setState(() => _entries = [
+        for (final entry in _entries ?? const <ExploreEntry>[])
+          if (entry.key != key) entry,
+      ]);
+
+  Future<void> _openThread(TakeEntry entry) async {
+    final item = entry.item;
+    // Wide windows: the discussion's own page, with an address. The feed
+    // stays where it is, so Back returns to the same post.
+    if (WindowSizeClass.of(context).hasSideNav) {
+      await Navigator.of(context).push<void>(
+        MaterialPageRoute<void>(
+          builder: (_) => TopicDetailScreen(
+            item: item,
+            repository: _repository,
+            onDeleted: () => _remove(entry.key),
+          ),
+        ),
+      );
+      await _refreshPost(entry);
+    } else {
+      await showExploreThreadSheet(
+        context,
+        item: item,
+        repository: _repository,
+      );
+    }
+    // The cards read their replies again; the feed itself keeps its place.
+    if (mounted) setState(() => _threadRevision++);
+  }
+
+  /// Hearts, votes, replies or an edit may have changed it on its page.
+  Future<void> _refreshPost(TakeEntry entry) async {
+    try {
+      final fresh = await (widget.actions ?? ApiTakeActionsRepository())
+          .fetchTake(entry.item.take.id);
+      if (!mounted) return;
+      setState(() => _entries = [
+            for (final shown in _entries ?? const <ExploreEntry>[])
+              shown.key == entry.key ? TakeEntry(fresh) : shown,
+          ]);
+    } catch (_) {
+      // The copy in the feed still reads fine.
+    }
+  }
+
+  Future<void> _openList(ListEntry entry) async {
     await Navigator.of(context).push<void>(
       MaterialPageRoute(
         builder: (_) => MovieListScreen(
-          list: list,
-          repository: widget.movieListsRepository,
+          list: entry.list,
+          repository: _movieListsRepository,
         ),
       ),
     );
-    if (!mounted) return;
-    widget.onReload();
+    // Hearts, comments, an edit or a delete may have changed it.
+    try {
+      final list = await _movieListsRepository.fetchList(entry.list.id);
+      if (!mounted) return;
+      setState(() => _entries = [
+            for (final shown in _entries ?? const <ExploreEntry>[])
+              shown.key == entry.key ? ListEntry(list) : shown,
+          ]);
+    } catch (_) {
+      if (mounted) _reload();
+    }
   }
 
   Widget _listLoadError(BuildContext context) {
@@ -199,7 +313,7 @@ class _ExploreFeedState extends State<_ExploreFeed> {
             ),
           ),
           TextButton(
-            onPressed: widget.onReload,
+            onPressed: _reload,
             child: Text(l10n.homeSectionErrorRetry),
           ),
         ],
@@ -207,19 +321,27 @@ class _ExploreFeedState extends State<_ExploreFeed> {
     );
   }
 
-  Widget _entry(BuildContext context, _ExploreEntry entry) => switch (entry) {
-        _TakeExploreEntry(:final item) => ExploreTakeCard(
+  Widget _entry(BuildContext context, ExploreEntry entry) => switch (entry) {
+        TakeEntry(:final item) when _wide => CalmPost(
             key: ValueKey('explore-card-${item.take.id}'),
             item: item,
-            repository: widget.repository,
-            threadRevision: _threadRevision,
-            onOpenThread: () => _openThread(item),
-            onRemoved: widget.onReload,
+            reviews: _repository,
+            onOpen: () => unawaited(_openThread(entry)),
+            onRemoved: () => _remove(entry.key),
           ),
-        _MovieListExploreEntry(:final list) => ExploreMovieListCard(
+        TakeEntry(:final item) => ExploreTakeCard(
+            key: ValueKey('explore-card-${item.take.id}'),
+            item: item,
+            repository: _repository,
+            threadRevision: _threadRevision,
+            onOpenThread: () => _openThread(entry),
+            onRemoved: () => _remove(entry.key),
+          ),
+        ListEntry(:final list) => ExploreMovieListCard(
+            key: ValueKey('explore-list-card-${list.id}'),
             list: list,
-            repository: widget.movieListsRepository,
-            onOpenList: () => _openList(list),
+            repository: _movieListsRepository,
+            onOpenList: () => _openList(entry),
           ),
       };
 
@@ -237,7 +359,9 @@ class _ExploreFeedState extends State<_ExploreFeed> {
           ),
           SizedBox(height: tokens.spaceMd),
           Text(
-            l10n.exploreCaughtUp,
+            _kind == ExploreKind.all
+                ? l10n.exploreCaughtUp
+                : l10n.exploreFilterEmpty,
             textAlign: TextAlign.center,
             style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                   color: AppColors.textMuted,
@@ -248,83 +372,277 @@ class _ExploreFeedState extends State<_ExploreFeed> {
     );
   }
 
+  Widget _error(BuildContext context) {
+    final l10n = context.l10n;
+    return Center(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(l10n.homeSectionErrorTitle, textAlign: TextAlign.center),
+          TextButton(
+            onPressed: _reload,
+            child: Text(l10n.homeSectionErrorRetry),
+          ),
+        ],
+      ),
+    );
+  }
+
+  /// Under the last post: older ones on their way, a failed try, or the end.
+  Widget _footer(BuildContext context) {
+    final l10n = context.l10n;
+    if (_moreFailed) {
+      return Padding(
+        key: const ValueKey('explore-more-failed'),
+        padding: const EdgeInsets.all(20),
+        child: Column(
+          children: [
+            Text(l10n.exploreMoreFailed,
+                textAlign: TextAlign.center,
+                style: TextStyle(color: LuxeColors.muted)),
+            TextButton(
+              onPressed: () => unawaited(_loadMore()),
+              child: Text(l10n.homeSectionErrorRetry),
+            ),
+          ],
+        ),
+      );
+    }
+    if (_feed.done) {
+      if (!_wide) return const SizedBox.shrink();
+      return Padding(
+        key: const ValueKey('explore-end'),
+        padding: const EdgeInsets.symmetric(vertical: 36),
+        child: Text(
+          l10n.exploreCaughtUp,
+          textAlign: TextAlign.center,
+          style: TextStyle(color: LuxeColors.muted, fontSize: 14),
+        ),
+      );
+    }
+    // Built only once it is near the screen: time for the next page.
+    WidgetsBinding.instance.addPostFrameCallback((_) => _loadMore());
+    return const Padding(
+      key: ValueKey('explore-loading-more'),
+      padding: EdgeInsets.all(28),
+      child: Center(
+        child: BeeLoader(size: 48),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
-    if (widget.entries.isEmpty) {
-      return widget.listsFailed
-          ? Center(child: _listLoadError(context))
-          : _emptyState(context);
+    final entries = _entries;
+    final instead = entries == null
+        ? (_failed ? _error(context) : const Center(child: BeeLoader()))
+        : entries.isEmpty
+            ? (_feed.listsFailed
+                ? Center(child: _listLoadError(context))
+                : _emptyState(context))
+            : null;
+    if (!_wide) {
+      return instead ?? _posts(context, entries!, EdgeInsetsDirectional.zero);
     }
+    final side = widget.side;
+    return LayoutBuilder(builder: (context, constraints) {
+      final beside = side == null ? 0.0 : _sideGap + ExploreSide.width;
+      final start = math.max(
+        0.0,
+        (constraints.maxWidth - widget.columnWidth! - beside) / 2,
+      );
+      final posts = _posts(
+        context,
+        entries ?? const [],
+        EdgeInsetsDirectional.only(start: start, end: start + beside),
+        instead: instead,
+      );
+      if (side == null) return posts;
+      return Stack(
+        fit: StackFit.expand,
+        children: [
+          posts,
+          PositionedDirectional(
+            end: start,
+            top: 0,
+            bottom: 0,
+            width: ExploreSide.width,
+            // The wheel over it moves the posts, unless it is taller than the
+            // window and scrolls itself.
+            child: Listener(
+              onPointerSignal: (event) {
+                if (event is! PointerScrollEvent) return;
+                GestureBinding.instance.pointerSignalResolver.register(event,
+                    (_) {
+                  if (_scroll.hasClients) {
+                    _scroll.position.pointerScroll(event.scrollDelta.dy);
+                  }
+                });
+              },
+              child: SingleChildScrollView(
+                primary: false,
+                padding: const EdgeInsets.only(top: 40, bottom: 24),
+                child: side,
+              ),
+            ),
+          ),
+        ],
+      );
+    });
+  }
 
-    return ListView.separated(
+  /// Between the posts and the column beside them.
+  static const _sideGap = 56.0;
+
+  Widget _posts(
+    BuildContext context,
+    List<ExploreEntry> entries,
+    EdgeInsetsDirectional column, {
+    Widget? instead,
+  }) {
+    final lead = _feed.listsFailed ? 1 : 0;
+    final header = widget.header;
+    return CustomScrollView(
       key: const ValueKey('explore-feed'),
       controller: _scroll,
-      padding: EdgeInsets.only(bottom: widget.bottomPadding),
-      itemCount: widget.entries.length + (widget.listsFailed ? 1 : 0),
-      separatorBuilder: (_, __) => const _PostGap(),
-      itemBuilder: (context, index) {
-        if (widget.listsFailed && index == 0) {
-          return _listLoadError(context);
-        }
-        return _entry(
-          context,
-          widget.entries[index - (widget.listsFailed ? 1 : 0)],
-        );
-      },
+      scrollCacheExtent: const ScrollCacheExtent.pixels(900),
+      slivers: [
+        if (header != null)
+          SliverPadding(
+            padding: column,
+            sliver: SliverToBoxAdapter(child: header),
+          ),
+        if (_wide)
+          SliverPadding(
+            padding: column,
+            sliver: SliverToBoxAdapter(
+              child: _Filters(
+                selected: _kind,
+                withLists: widget.showCommunityLists,
+                onSelected: _show,
+              ),
+            ),
+          ),
+        if (instead != null)
+          SliverFillRemaining(
+            hasScrollBody: false,
+            child: Padding(
+              // In the posts' column, not across the side one.
+              padding: column.add(const EdgeInsets.symmetric(vertical: 48)),
+              child: instead,
+            ),
+          )
+        else
+          SliverPadding(
+            padding: column.add(EdgeInsets.only(bottom: widget.bottomPadding)),
+            sliver: SliverList.separated(
+              itemCount: entries.length + lead + 1,
+              separatorBuilder: (_, index) => index == entries.length + lead - 1
+                  // Nothing divides the last post from the footer.
+                  ? const SizedBox.shrink()
+                  : _wide
+                      ? _between(entries, index - lead)
+                      : const _PostGap(),
+              itemBuilder: (context, index) {
+                if (index < lead) return _listLoadError(context);
+                if (index == entries.length + lead) return _footer(context);
+                return _entry(context, entries[index - lead]);
+              },
+            ),
+          ),
+      ],
     );
   }
 }
 
-class _ExploreData {
-  const _ExploreData({required this.entries, required this.listsFailed});
-
-  final List<_ExploreEntry> entries;
-  final bool listsFailed;
+/// Room between two posts on wide windows. A take has its own card, so only
+/// two open posts in a row need a line.
+Widget _between(List<ExploreEntry> entries, int index) {
+  bool boxed(int i) =>
+      i >= 0 &&
+      i < entries.length &&
+      switch (entries[i]) {
+        TakeEntry(:final item) => item.take.tag == TakeTag.review,
+        ListEntry() => false,
+      };
+  return boxed(index) || boxed(index + 1)
+      ? const SizedBox(height: 20)
+      : Divider(height: 33, thickness: 1, color: HomeLook.line);
 }
 
-class _CommunityListsResult {
-  const _CommunityListsResult({
-    this.items = const [],
-    this.failed = false,
+/// The two kinds of post and lists, as quiet words in a row; topics open
+/// their subtypes under them.
+class _Filters extends StatelessWidget {
+  const _Filters({
+    required this.selected,
+    required this.withLists,
+    required this.onSelected,
   });
 
-  final List<MovieList> items;
-  final bool failed;
-}
+  final ExploreKind selected;
+  final bool withLists;
+  final ValueChanged<ExploreKind> onSelected;
 
-sealed class _ExploreEntry {
-  const _ExploreEntry(this.createdAt, this.order);
-
-  final DateTime? createdAt;
-  final int order;
-  String get key;
-}
-
-class _TakeExploreEntry extends _ExploreEntry {
-  _TakeExploreEntry(this.item, int order) : super(item.take.createdAt, order);
-
-  final FeedItem item;
-
-  @override
-  String get key => 'take-${item.take.id}';
-}
-
-class _MovieListExploreEntry extends _ExploreEntry {
-  _MovieListExploreEntry(this.list, int order) : super(list.createdAt, order);
-
-  final MovieList list;
+  static String _label(AppLocalizations l10n, ExploreKind kind) =>
+      switch (kind) {
+        ExploreKind.all => l10n.exploreFilterAll,
+        ExploreKind.takes => l10n.exploreFilterReviews,
+        ExploreKind.topics => l10n.exploreFilterTopics,
+        ExploreKind.questions => l10n.exploreFilterQuestions,
+        ExploreKind.discussions => l10n.exploreFilterDiscussions,
+        ExploreKind.polls => l10n.exploreFilterPolls,
+        ExploreKind.scenes => l10n.exploreFilterScenes,
+        ExploreKind.lists => l10n.exploreFilterLists,
+      };
 
   @override
-  String get key => 'list-${list.id}';
-}
-
-int _compareEntries(_ExploreEntry a, _ExploreEntry b) {
-  final aDate =
-      a.createdAt ?? DateTime.fromMillisecondsSinceEpoch(0, isUtc: true);
-  final bDate =
-      b.createdAt ?? DateTime.fromMillisecondsSinceEpoch(0, isUtc: true);
-  final byDate = bDate.compareTo(aDate);
-  return byDate != 0 ? byDate : a.order.compareTo(b.order);
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    return Padding(
+      padding: const EdgeInsets.only(top: 14, bottom: 20),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          CalmTabs<ExploreKind>(
+            key: const ValueKey('explore-filters'),
+            values: [
+              ExploreKind.all,
+              ExploreKind.takes,
+              ExploreKind.topics,
+              if (withLists) ExploreKind.lists,
+            ],
+            selected: selected.isTopic ? ExploreKind.topics : selected,
+            label: (kind) => _label(l10n, kind),
+            keyOf: (kind) => 'explore-filter-${kind.name}',
+            onSelected: onSelected,
+          ),
+          if (selected.isTopic) ...[
+            const SizedBox(height: 12),
+            CalmReveal(
+              child: Wrap(
+                key: const ValueKey('explore-topic-kinds'),
+                spacing: 8,
+                runSpacing: 8,
+                children: [
+                  for (final kind in ExploreKind.topicKinds)
+                    CalmPill(
+                      key: ValueKey('explore-topic-${kind.name}'),
+                      text: kind == ExploreKind.topics
+                          ? l10n.exploreTopicsAll
+                          : _label(l10n, kind),
+                      tone: CalmPillTone.outline,
+                      height: 38,
+                      selected: kind == selected,
+                      onTap: () => onSelected(kind),
+                    ),
+                ],
+              ),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
 }
 
 /// The space between two posts: a band a shade darker than the page, edged

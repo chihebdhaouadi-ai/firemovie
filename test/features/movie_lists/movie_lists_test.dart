@@ -389,6 +389,8 @@ void main() {
     expect(find.text('4'), findsOneWidget);
 
     // The comment box sits at the bottom, like on a topic.
+    await tester.tap(find.byKey(const Key('list-comment-button')));
+    await tester.pumpAndSettle();
     await tester.enterText(_commentField(), 'Great picks!');
     await tester.tap(find.byTooltip(_en.reviewSend));
     await tester.pumpAndSettle();
@@ -538,6 +540,8 @@ void main() {
         .pumpWidget(_screen(_list(1, 'Mine', owner: me, mine: true), repo));
     await tester.pumpAndSettle();
 
+    await tester.tap(find.byKey(const Key('list-comment-button')));
+    await tester.pumpAndSettle();
     await tester.enterText(_commentField(), 'Why no Heat?');
     await tester.tap(find.byTooltip(_en.reviewSend));
     await tester.pumpAndSettle();
@@ -632,68 +636,64 @@ void main() {
     expect(find.byKey(const Key('list-comments-open')), findsOneWidget);
   });
 
-  testWidgets(
-      'the comments expand under the first row of posters and collapse back',
+  testWidgets('wide windows have the comments beside the films',
       (tester) async {
+    tester.view.physicalSize = const Size(1280, 900);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
     final repo = FakeMovieListRepository(friends: [_list(5, 'Ana picks')]);
     await tester.pumpWidget(_screen(_list(5, 'Ana picks'), repo));
     await tester.pumpAndSettle();
 
-    expect(find.text('Heat'), findsOneWidget);
-    expect(find.byKey(const Key('list-heart')), findsOneWidget);
-    await tester.drag(find.byType(CustomScrollView), const Offset(0, -600));
-    await tester.pumpAndSettle();
-    expect(find.byTooltip(_en.listCommentsExpand), findsOneWidget);
+    // Ready to write from the start, with no bar over the page.
+    expect(find.byKey(const Key('list-comments-open')), findsNothing);
+    final films = tester.getRect(find.byKey(const ValueKey('wall-tt0000002')));
+    final box = tester.getRect(find.byKey(const Key('list-comment-composer')));
+    expect(box.left, greaterThan(films.right));
 
-    await tester.tap(find.byKey(const Key('list-comments-expand')));
+    await tester.enterText(_commentField(), 'Great picks!');
+    await tester.tap(find.byTooltip(_en.reviewSend));
     await tester.pumpAndSettle();
-
-    // The comments take the whole page: no owner row, no posters.
-    expect(find.text('Heat'), findsNothing);
-    expect(find.byKey(const Key('list-heart')), findsNothing);
-    expect(find.byTooltip(_en.listCommentsCollapse), findsOneWidget);
-
-    await tester.tap(find.byKey(const Key('list-comments-expand')));
-    await tester.pumpAndSettle();
-
-    expect(find.byKey(const Key('list-pinned-films')), findsOneWidget);
-    await tester.drag(find.byType(CustomScrollView), const Offset(0, 600));
-    await tester.pumpAndSettle();
-    expect(find.text('Heat'), findsOneWidget);
-    expect(find.byKey(const Key('list-heart')), findsOneWidget);
+    expect(find.text('Great picks!'), findsOneWidget);
+    expect(tester.takeException(), isNull);
   });
 
-  testWidgets('the last row of posters and the comments heading stay pinned',
-      (tester) async {
-    final long = MovieList(
-      id: 8,
-      name: 'Everything',
-      owner: _ana,
-      isMine: false,
-      filmCount: 30,
-      likes: 0,
-      comments: 0,
-      films: [
-        for (var i = 0; i < 30; i++)
-          ListFilm(filmId: 'tt${2000000 + i}', title: 'Film $i'),
-      ],
-    );
-    final repo = FakeMovieListRepository(friends: [long]);
-    await tester.pumpWidget(_screen(long, repo));
+  testWidgets('films are numbered in the order of the list', (tester) async {
+    final repo = FakeMovieListRepository(friends: [_list(5, 'Ana picks')]);
+    await tester.pumpWidget(_screen(_list(5, 'Ana picks'), repo));
     await tester.pumpAndSettle();
-
-    await tester.drag(find.byType(CustomScrollView), const Offset(0, -3000));
-    await tester.pumpAndSettle();
-
-    expect(find.text(_en.listCommentsEmpty), findsOneWidget);
-    expect(find.byKey(const Key('list-pinned-films')), findsOneWidget);
-    // 30 films in rows of 6 (800px test screen): the last row is 24 to 29.
-    expect(find.text('Film 29').hitTestable(), findsOneWidget);
-    expect(find.text('Film 0').hitTestable(), findsNothing);
-    // The comments heading with its expand button stays in place too.
-    expect(find.byKey(const Key('list-comments-expand')).hitTestable(),
-        findsOneWidget);
+    expect(find.bySemanticsLabel('1. Heat'), findsOneWidget);
+    expect(find.bySemanticsLabel('2. Ronin'), findsOneWidget);
   });
+
+  for (final locale in AppLocalizations.supportedLocales) {
+    for (final width in const [320.0, 900.0, 1280.0]) {
+      testWidgets('fits ${width.round()} px in ${locale.languageCode}',
+          (tester) async {
+        tester.view.physicalSize = Size(width, 900);
+        tester.view.devicePixelRatio = 1;
+        addTearDown(tester.view.reset);
+        final list = _list(5, 'A rather long name for a list of films');
+        await tester.pumpWidget(MaterialApp(
+          locale: locale,
+          theme: AppTheme.light(),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: MovieListScreen(
+            list: list,
+            repository: FakeMovieListRepository(friends: [list]),
+            profileRepository: _TestProfileRepository(profiles: {
+              2: _userProfile(2,
+                  friendship: Friendship.incoming, friendRequestId: 4),
+            }),
+            social: _TestSocialRepository(),
+          ),
+        ));
+        await tester.pumpAndSettle();
+        expect(tester.takeException(), isNull);
+      });
+    }
+  }
 
   testWidgets('the comment count up top focuses the comment box',
       (tester) async {

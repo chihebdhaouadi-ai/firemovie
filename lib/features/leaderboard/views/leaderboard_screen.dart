@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../core/widgets/brand.dart';
 import '../../../core/l10n_context.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/avatar_frame.dart';
@@ -130,7 +131,7 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
     if (board == null) {
       return const Padding(
         padding: EdgeInsets.symmetric(vertical: 48),
-        child: Center(child: CircularProgressIndicator()),
+        child: Center(child: BeeLoader()),
       );
     }
     if (board.entries.isEmpty) {

@@ -17,8 +17,8 @@ Do not make these numbers worse. When you fix tests, update this table in the sa
 
 | Check | Result |
 |---|---|
-| `flutter analyze` | 516 issues: **0 errors**, 113 warnings, 403 infos (2026-12-20) |
-| `flutter test` | **501 passed, 46 failed, 1 skipped** on 2026-12-20, after the old movie overview page and its tests were removed (was 506 / 48 earlier that day; per-file table below not yet refreshed) |
+| `flutter analyze` | 516 issues: **0 errors**, 113 warnings, 403 infos (2026-12-22) |
+| `flutter test` | **757 passed, 23 failed** on 2026-12-23 (one more, the grouping test in `social_screens_test.dart`, fails when run between 00:00 and 03:00: it expects "3h" ago to be today) without `zz_probe_home_gated_test.dart`, which hangs at "loading shows poster-shaped skeletons" (it did before #18 too). The same 23 fail without the #18 to #29 changes. Run one `flutter test` at a time per checkout: parallel runs corrupt `build/unit_test_assets` (per-file table below not yet refreshed) |
 
 ### Failing tests by file
 
@@ -27,7 +27,6 @@ Do not make these numbers worse. When you fix tests, update this table in the sa
 | `test/features/home/zz_probe_home_gated_test.dart` | 19 (includes golden at 360x800) |
 | `test/features/profile/profile_screen_test.dart` | 11 |
 | `test/features/film_reviews/review_section_test.dart` | 9 |
-| `test/account/login_page_test.dart` | 4 |
 | `test/features/social/social_screens_test.dart` | 3 (movie suggestions) |
 | `test/features/angel_bird/angel_bird_host_test.dart` | 3 |
 | `test/features/debate/debate_flow_test.dart` | 2 |

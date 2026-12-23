@@ -4,6 +4,8 @@ import 'package:bootstrap_icons/bootstrap_icons.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../../../../core/session.dart';
+import '../../../../core/auth/auth_gate.dart';
 import '../../../../core/l10n_context.dart';
 import '../../../../core/motion.dart';
 import '../../../../core/widgets/luxe_palette.dart';
@@ -62,6 +64,11 @@ class _MovieListCardState extends State<MovieListCard> {
   }
 
   Future<void> _toggleHeart() async {
+    if (Session.isGuest &&
+        !await signInFirst(context, context.l10n.authReasonReact)) {
+      return;
+    }
+    if (!mounted) return;
     final repository = widget.repository;
     if (repository == null || _busy) return;
     final before = _list;
@@ -89,6 +96,11 @@ class _MovieListCardState extends State<MovieListCard> {
   }
 
   Future<void> _toggleSave() async {
+    if (Session.isGuest &&
+        !await signInFirst(context, context.l10n.authReasonSave)) {
+      return;
+    }
+    if (!mounted) return;
     final repository = widget.repository;
     if (repository == null || _busy) return;
     final l10n = context.l10n;

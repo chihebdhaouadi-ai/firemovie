@@ -18,8 +18,12 @@ import '../../../../core/widgets/game_button.dart';
 ///   GameAchievementCard(icon: yourIcon, title: 'Film critic', subtitle: 'Write 10 reviews.', progress: 13, goal: 10),
 ///   GameChip(label: 'helmi90', avatar: NetworkImage(url), onTap: () {}),
 
-Color get _edge => themed(const Color(0xFF10141D), const Color(0xFFD6CFC2));
-Color get _deep => themed(const Color(0xFF0B0E14), const Color(0xFFCFC8BA));
+Color get _edge => AppPalette.current.calm
+    ? AppPalette.current.panelBorder
+    : themed(const Color(0xFF10141D), const Color(0xFFD6CFC2));
+Color get _deep => AppPalette.current.calm
+    ? AppPalette.current.surfaceRaised
+    : themed(const Color(0xFF0B0E14), const Color(0xFFCFC8BA));
 const _blue1 = Color(0xFF4A8CF0);
 const _blue2 = Color(0xFF1D4CB5);
 const _blueEdge = Color(0xFF12306F);

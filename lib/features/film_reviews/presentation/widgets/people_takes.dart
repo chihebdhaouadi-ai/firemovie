@@ -23,7 +23,6 @@ import 'take_heart.dart';
 import 'take_film_cover.dart';
 import 'spoiler_shield.dart';
 import 'take_actions.dart';
-import 'take_skin_background.dart';
 import 'translatable_text.dart';
 
 /// "What people said" on the film page: takes grouped per person, each
@@ -321,118 +320,111 @@ class _ThreadTake extends StatelessWidget {
 
     return BirdHoldRegion(
       onHold: () => _summonBird(context),
-      // Normal takes sit flat inside the section card (no card in a card):
-      // more room for text. Other skins draw their own background.
-      child: TakeSkinBackground(
-        skin: take.skin,
-        padding: const EdgeInsets.all(10),
-        borderRadius: _cardRadius,
-        child: Material(
-          type: MaterialType.transparency,
-          child: InkWell(
-            onTap: () => _openDetail(context),
-            borderRadius: _cardRadius,
-            child: Stack(
-              children: [
-                Padding(
-                  // Room at the top end for the ⋮ button.
-                  padding: const EdgeInsetsDirectional.only(
-                      top: 2, bottom: 2, end: 26),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      if (showMeta) ...[
-                        _TakeMeta(take: take),
-                        const SizedBox(height: 6),
-                      ],
-                      SpoilerShield(
-                        hidden: take.spoiler,
-                        borderRadius:
-                            const BorderRadius.all(Radius.circular(10)),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            if (take.imageUrl != null) ...[
-                              TakePhoto(url: take.imageUrl!),
-                              const SizedBox(height: 8),
-                            ],
-                            if (take.title.trim().isNotEmpty) ...[
-                              Text(
-                                take.title.trim(),
-                                key: ValueKey('take-title-${take.id}'),
-                                style: TextStyle(
-                                  color: LuxeColors.text,
-                                  fontSize: 17,
-                                  height: 1.3,
-                                  fontWeight: FontWeight.w700,
-                                ),
-                              ),
-                              const SizedBox(height: 4),
-                            ],
-                            ConstrainedBox(
-                              // Room for the spoiler veil on one-line takes.
-                              constraints: BoxConstraints(
-                                minHeight: take.spoiler ? 72 : 0,
-                              ),
-                              child: TranslatableText(
-                                text: take.body,
-                                format: l10n.reviewQuote,
-                                style: TextStyle(
-                                  color: LuxeColors.text,
-                                  fontSize: 15,
-                                  height: 1.5,
-                                ),
-                                // Long takes (up to 1500 characters) fold to 8
-                                // lines.
-                                collapsedMaxLines: 8,
-                                linkStyle: TextStyle(
-                                  color: LuxeColors.muted,
-                                  fontSize: 12.5,
-                                ),
+      // Takes sit flat inside the section card: more room for text.
+      child: Material(
+        type: MaterialType.transparency,
+        child: InkWell(
+          onTap: () => _openDetail(context),
+          borderRadius: _cardRadius,
+          child: Stack(
+            children: [
+              Padding(
+                // Room at the top end for the ⋮ button.
+                padding: const EdgeInsetsDirectional.only(
+                    top: 2, bottom: 2, end: 26),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    if (showMeta) ...[
+                      _TakeMeta(take: take),
+                      const SizedBox(height: 6),
+                    ],
+                    SpoilerShield(
+                      hidden: take.spoiler,
+                      borderRadius: const BorderRadius.all(Radius.circular(10)),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          if (take.imageUrl != null) ...[
+                            TakePhoto(url: take.imageUrl!),
+                            const SizedBox(height: 8),
+                          ],
+                          if (take.title.trim().isNotEmpty) ...[
+                            Text(
+                              take.title.trim(),
+                              key: ValueKey('take-title-${take.id}'),
+                              style: TextStyle(
+                                color: LuxeColors.text,
+                                fontSize: 17,
+                                height: 1.3,
+                                fontWeight: FontWeight.w700,
                               ),
                             ),
+                            const SizedBox(height: 4),
                           ],
-                        ),
+                          ConstrainedBox(
+                            // Room for the spoiler veil on one-line takes.
+                            constraints: BoxConstraints(
+                              minHeight: take.spoiler ? 72 : 0,
+                            ),
+                            child: TranslatableText(
+                              text: take.body,
+                              format: l10n.reviewQuote,
+                              style: TextStyle(
+                                color: LuxeColors.text,
+                                fontSize: 15,
+                                height: 1.5,
+                              ),
+                              // Long takes (up to 1500 characters) fold to 8
+                              // lines.
+                              collapsedMaxLines: 8,
+                              linkStyle: TextStyle(
+                                color: LuxeColors.muted,
+                                fontSize: 12.5,
+                              ),
+                            ),
+                          ),
+                        ],
                       ),
-                      const SizedBox(height: 10),
-                      // The one reaction on takes: a heart.
-                      Align(
-                        alignment: AlignmentDirectional.centerStart,
-                        child: Builder(builder: (context) {
-                          // The film page's state, when this list sits on it.
-                          final cubit = context.read<MovieReviewsCubit?>();
-                          return TakeHeart(
-                            take: take,
-                            reviews: repository ?? cubit?.repository,
-                            onChanged: cubit?.takeChanged,
-                          );
-                        }),
-                      ),
-                    ],
-                  ),
+                    ),
+                    const SizedBox(height: 10),
+                    // The one reaction on takes: a heart.
+                    Align(
+                      alignment: AlignmentDirectional.centerStart,
+                      child: Builder(builder: (context) {
+                        // The film page's state, when this list sits on it.
+                        final cubit = context.read<MovieReviewsCubit?>();
+                        return TakeHeart(
+                          take: take,
+                          reviews: repository ?? cubit?.repository,
+                          onChanged: cubit?.takeChanged,
+                        );
+                      }),
+                    ),
+                  ],
                 ),
-                PositionedDirectional(
-                  top: -4,
-                  end: -6,
-                  child: Builder(builder: (context) {
-                    final cubit = context.read<MovieReviewsCubit?>();
-                    return SizedBox(
-                      width: 32,
-                      height: 32,
-                      child: TakeTopActions(
-                        key: ValueKey('people-take-menu-${take.id}'),
-                        take: take,
-                        vertical: true,
-                        reviews: repository ?? cubit?.repository,
-                        onSaved: (updated) => cubit?.takeChanged(updated),
-                        onEdited: (updated) => cubit?.takeEdited(updated),
-                        onDeleted: () => cubit?.takeDeleted(),
-                      ),
-                    );
-                  }),
-                ),
-              ],
-            ),
+              ),
+              PositionedDirectional(
+                top: -4,
+                end: -6,
+                child: Builder(builder: (context) {
+                  final cubit = context.read<MovieReviewsCubit?>();
+                  return SizedBox(
+                    width: 32,
+                    height: 32,
+                    child: TakeTopActions(
+                      key: ValueKey('people-take-menu-${take.id}'),
+                      take: take,
+                      vertical: true,
+                      reviews: repository ?? cubit?.repository,
+                      onSaved: (updated) => cubit?.takeChanged(updated),
+                      onEdited: (updated) => cubit?.takeEdited(updated),
+                      onDeleted: () => cubit?.takeDeleted(),
+                    ),
+                  );
+                }),
+              ),
+            ],
           ),
         ),
       ),

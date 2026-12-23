@@ -2,7 +2,6 @@ import '../../find/data/api_client.dart';
 import '../../home/data/home_models.dart';
 import '../domain/report_reason.dart';
 import '../domain/take.dart';
-import '../domain/take_skin.dart';
 import 'review_parser.dart';
 
 /// What a viewer can do to a take beyond voting and commenting: open it on
@@ -12,11 +11,10 @@ abstract interface class TakeActionsRepository {
   /// One take with its film, for opening it from a notification.
   Future<FeedItem> fetchTake(int takeId);
 
-  /// Rewrites the author's take. [skin] and [spoiler] are kept when null.
+  /// Rewrites the author's take. [spoiler] is kept when null.
   Future<Take> editTake(
     int takeId, {
     required String body,
-    TakeSkin? skin,
     bool? spoiler,
   });
 
@@ -54,7 +52,6 @@ class ApiTakeActionsRepository implements TakeActionsRepository {
   Future<Take> editTake(
     int takeId, {
     required String body,
-    TakeSkin? skin,
     bool? spoiler,
   }) async {
     return ReviewParser.take(
@@ -62,7 +59,6 @@ class ApiTakeActionsRepository implements TakeActionsRepository {
         _path(takeId),
         body: {
           'body': body,
-          if (skin != null) 'skin': skin.apiValue,
           if (spoiler != null) 'spoiler': spoiler,
         },
       ),

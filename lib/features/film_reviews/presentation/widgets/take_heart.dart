@@ -2,6 +2,8 @@ import 'package:bootstrap_icons/bootstrap_icons.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../../../../core/session.dart';
+import '../../../../core/auth/auth_gate.dart';
 import '../../../../core/l10n_context.dart';
 import '../../../../core/motion.dart';
 import '../../../../core/theme/app_palette.dart';
@@ -43,6 +45,7 @@ class TakeHeart extends StatefulWidget {
     this.onChanged,
     this.size = 18,
     this.foregroundColor,
+    this.activeColor,
   });
 
   final Take take;
@@ -52,6 +55,9 @@ class TakeHeart extends StatefulWidget {
   /// The heart icon's size; the count scales with it.
   final double size;
   final Color? foregroundColor;
+
+  /// The filled heart's colour; the app's red when left out.
+  final Color? activeColor;
 
   @override
   State<TakeHeart> createState() => _TakeHeartState();
@@ -74,6 +80,11 @@ class _TakeHeartState extends State<TakeHeart> {
 
   Future<void> _toggle() async {
     if (_saving) return;
+    if (Session.isGuest &&
+        !await signInFirst(context, context.l10n.authReasonReact)) {
+      return;
+    }
+    if (!mounted) return;
     final take = widget.take;
     final liked = !_liked;
     final before = (_liked, _count);
@@ -112,7 +123,8 @@ class _TakeHeartState extends State<TakeHeart> {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final canTap = !widget.take.isMine;
-    final color = _liked ? heartColor : widget.foregroundColor ?? LuxeColors.muted;
+    final active = widget.activeColor ?? heartColor;
+    final color = _liked ? active : widget.foregroundColor ?? LuxeColors.muted;
 
     return Tooltip(
       message: l10n.takeHeartLike,
@@ -159,7 +171,7 @@ class _TakeHeartState extends State<TakeHeart> {
                     '$_count',
                     style: TextStyle(
                       color: _liked
-                          ? heartColor
+                          ? active
                           : widget.foregroundColor ?? LuxeColors.text,
                       fontSize: widget.size * .76,
                       fontWeight: FontWeight.w700,

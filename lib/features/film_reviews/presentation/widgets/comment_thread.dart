@@ -3,6 +3,8 @@ import 'dart:typed_data';
 import 'package:bootstrap_icons/bootstrap_icons.dart';
 import 'package:flutter/material.dart';
 
+import '../../../../core/auth/auth_gate.dart';
+import '../../../../core/session.dart';
 import '../../../../core/l10n_context.dart';
 import '../../../../core/theme/app_palette.dart';
 import '../../../../core/widgets/luxe_palette.dart';
@@ -715,7 +717,15 @@ class CommentComposer extends StatelessWidget {
     this.sendButtonKey,
     this.disableEmptySend = false,
     this.sendEnabledColor,
+    this.sendIconColor = Colors.white,
+    this.fillColor,
   });
+
+  /// The send icon on [sendEnabledColor].
+  final Color sendIconColor;
+
+  /// The field's fill; the thread surface when left out.
+  final Color? fillColor;
 
   /// Shows a photo button in the field when set.
   final VoidCallback? onPickPhoto;
@@ -743,176 +753,230 @@ class CommentComposer extends StatelessWidget {
     final l10n = context.l10n;
     final target = replyingTo;
 
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        if (target != null)
-          Padding(
-            padding: const EdgeInsets.fromLTRB(4, 0, 0, 8),
-            child: Row(
-              children: [
-                Expanded(
-                  child: Text(
-                    l10n.reviewReplyingTo(target),
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(
-                      color: LuxeColors.muted,
-                      fontSize: 12,
-                    ),
-                  ),
-                ),
-                GestureDetector(
-                  onTap: onCancelReply,
-                  child: Tooltip(
-                    message: l10n.reviewCancelReply,
-                    child: Container(
-                      width: 24,
-                      height: 24,
-                      decoration: BoxDecoration(
-                        color: LuxeColors.surface2,
-                        shape: BoxShape.circle,
-                      ),
-                      child: Icon(
-                        BootstrapIcons.x_lg,
-                        size: 14,
+    return _GuestGate(
+      focusNode: focusNode,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          if (target != null)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(4, 0, 0, 8),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      l10n.reviewReplyingTo(target),
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
                         color: LuxeColors.muted,
+                        fontSize: 12,
                       ),
                     ),
                   ),
-                ),
-              ],
-            ),
-          ),
-        if (mentionFriends.isNotEmpty)
-          MentionSuggestions(controller: controller, friends: mentionFriends),
-        if (photo case final bytes?)
-          Padding(
-            padding: const EdgeInsets.only(bottom: 8),
-            child: Stack(
-              clipBehavior: Clip.none,
-              children: [
-                ClipRRect(
-                  borderRadius: BorderRadius.circular(12),
-                  child: Image.memory(
-                    bytes,
-                    key: const Key('comment-photo-preview'),
-                    width: 72,
-                    height: 72,
-                    fit: BoxFit.cover,
-                  ),
-                ),
-                Positioned(
-                  top: -6,
-                  right: -6,
-                  child: GestureDetector(
-                    onTap: onRemovePhoto,
+                  GestureDetector(
+                    onTap: onCancelReply,
                     child: Tooltip(
-                      message: l10n.commentRemovePhoto,
+                      message: l10n.reviewCancelReply,
                       child: Container(
                         width: 24,
                         height: 24,
                         decoration: BoxDecoration(
-                          color: LuxeColors.text,
+                          color: LuxeColors.surface2,
                           shape: BoxShape.circle,
                         ),
                         child: Icon(
                           BootstrapIcons.x_lg,
-                          size: 12,
-                          color: LuxeColors.bg,
+                          size: 14,
+                          color: LuxeColors.muted,
                         ),
                       ),
                     ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
-          ),
-        Row(
-          children: [
-            Expanded(
-              child: TextField(
-                controller: controller,
-                focusNode: focusNode,
-                maxLength: 300,
-                textInputAction: TextInputAction.send,
-                onSubmitted: (_) => onSend(),
-                style: TextStyle(color: LuxeColors.text, fontSize: 15),
-                buildCounter: (_,
-                        {required currentLength,
-                        required isFocused,
-                        required maxLength}) =>
-                    null,
-                decoration: InputDecoration(
-                  hintText: hintText ?? l10n.reviewCommentHint,
-                  hintStyle: TextStyle(color: LuxeColors.muted),
-                  prefixIcon: onPickPhoto == null
-                      ? null
-                      : IconButton(
-                          key: const Key('comment-add-photo'),
-                          tooltip: l10n.commentAddPhoto,
-                          onPressed: sending ? null : onPickPhoto,
-                          icon: Icon(
-                            BootstrapIcons.image,
-                            size: 18,
-                            color: LuxeColors.muted,
+          if (mentionFriends.isNotEmpty)
+            MentionSuggestions(controller: controller, friends: mentionFriends),
+          if (photo case final bytes?)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 8),
+              child: Stack(
+                clipBehavior: Clip.none,
+                children: [
+                  ClipRRect(
+                    borderRadius: BorderRadius.circular(12),
+                    child: Image.memory(
+                      bytes,
+                      key: const Key('comment-photo-preview'),
+                      width: 72,
+                      height: 72,
+                      fit: BoxFit.cover,
+                    ),
+                  ),
+                  Positioned(
+                    top: -6,
+                    right: -6,
+                    child: GestureDetector(
+                      onTap: onRemovePhoto,
+                      child: Tooltip(
+                        message: l10n.commentRemovePhoto,
+                        child: Container(
+                          width: 24,
+                          height: 24,
+                          decoration: BoxDecoration(
+                            color: LuxeColors.text,
+                            shape: BoxShape.circle,
+                          ),
+                          child: Icon(
+                            BootstrapIcons.x_lg,
+                            size: 12,
+                            color: LuxeColors.bg,
                           ),
                         ),
-                  filled: true,
-                  fillColor: LuxeColors.surface,
-                  isDense: true,
-                  contentPadding: const EdgeInsets.symmetric(
-                    horizontal: 16,
-                    vertical: 13,
+                      ),
+                    ),
                   ),
-                  enabledBorder: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(22),
-                    borderSide: BorderSide(color: LuxeColors.hair),
-                  ),
-                  focusedBorder: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(22),
-                    borderSide: BorderSide(
-                      color: LuxeColors.accent.withValues(alpha: .6),
+                ],
+              ),
+            ),
+          Row(
+            children: [
+              Expanded(
+                child: TextField(
+                  controller: controller,
+                  focusNode: focusNode,
+                  maxLength: 300,
+                  textInputAction: TextInputAction.send,
+                  onSubmitted: (_) => onSend(),
+                  style: TextStyle(color: LuxeColors.text, fontSize: 15),
+                  buildCounter: (_,
+                          {required currentLength,
+                          required isFocused,
+                          required maxLength}) =>
+                      null,
+                  decoration: InputDecoration(
+                    hintText: hintText ?? l10n.reviewCommentHint,
+                    hintStyle: TextStyle(color: LuxeColors.muted),
+                    prefixIcon: onPickPhoto == null
+                        ? null
+                        : IconButton(
+                            key: const Key('comment-add-photo'),
+                            tooltip: l10n.commentAddPhoto,
+                            onPressed: sending ? null : onPickPhoto,
+                            icon: Icon(
+                              BootstrapIcons.image,
+                              size: 18,
+                              color: LuxeColors.muted,
+                            ),
+                          ),
+                    filled: true,
+                    fillColor: fillColor ?? LuxeColors.surface,
+                    isDense: true,
+                    contentPadding: const EdgeInsets.symmetric(
+                      horizontal: 16,
+                      vertical: 13,
+                    ),
+                    enabledBorder: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(22),
+                      borderSide: BorderSide(color: LuxeColors.hair),
+                    ),
+                    focusedBorder: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(22),
+                      borderSide: BorderSide(
+                        color: LuxeColors.accent.withValues(alpha: .6),
+                      ),
                     ),
                   ),
                 ),
               ),
-            ),
-            const SizedBox(width: 8),
-            ValueListenableBuilder<TextEditingValue>(
-              valueListenable: controller,
-              builder: (context, value, child) {
-                final enabled = !sending &&
-                    (!disableEmptySend || value.text.trim().isNotEmpty);
-                final color = sendEnabledColor;
-                return Container(
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    color: color == null
-                        ? null
-                        : enabled
-                            ? color
-                            : LuxeColors.surface2,
-                    gradient: color == null ? LuxeColors.accentGradient : null,
-                  ),
-                  child: IconButton(
-                    key: sendButtonKey,
-                    tooltip: l10n.reviewSend,
-                    onPressed: enabled ? onSend : null,
-                    icon: Icon(
-                      BootstrapIcons.send_fill,
-                      size: 20,
-                      color: color == null || enabled
-                          ? (color == null ? LuxeColors.onAccent : Colors.white)
-                          : LuxeColors.muted,
+              const SizedBox(width: 8),
+              ValueListenableBuilder<TextEditingValue>(
+                valueListenable: controller,
+                builder: (context, value, child) {
+                  final enabled = !sending &&
+                      (!disableEmptySend || value.text.trim().isNotEmpty);
+                  final color = sendEnabledColor;
+                  return Container(
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      color: color == null
+                          ? null
+                          : enabled
+                              ? color
+                              : LuxeColors.surface2,
+                      gradient:
+                          color == null ? LuxeColors.accentGradient : null,
                     ),
-                  ),
-                );
-              },
-            ),
-          ],
-        ),
-      ],
+                    child: IconButton(
+                      key: sendButtonKey,
+                      tooltip: l10n.reviewSend,
+                      onPressed: enabled ? onSend : null,
+                      icon: Icon(
+                        BootstrapIcons.send_fill,
+                        size: 20,
+                        color: color == null || enabled
+                            ? (color == null
+                                ? LuxeColors.onAccent
+                                : sendIconColor)
+                            : LuxeColors.muted,
+                      ),
+                    ),
+                  );
+                },
+              ),
+            ],
+          ),
+        ],
+      ),
     );
   }
+}
+
+/// A guest who goes to write is asked to sign in first, and comes back to
+/// the field after. Covers every way in: a click, Reply, or a key.
+class _GuestGate extends StatefulWidget {
+  const _GuestGate({required this.focusNode, required this.child});
+
+  final FocusNode focusNode;
+  final Widget child;
+
+  @override
+  State<_GuestGate> createState() => _GuestGateState();
+}
+
+class _GuestGateState extends State<_GuestGate> {
+  bool _asking = false;
+
+  @override
+  void initState() {
+    super.initState();
+    widget.focusNode.addListener(_onFocus);
+  }
+
+  @override
+  void didUpdateWidget(_GuestGate oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.focusNode == widget.focusNode) return;
+    oldWidget.focusNode.removeListener(_onFocus);
+    widget.focusNode.addListener(_onFocus);
+  }
+
+  @override
+  void dispose() {
+    widget.focusNode.removeListener(_onFocus);
+    super.dispose();
+  }
+
+  Future<void> _onFocus() async {
+    if (_asking || !Session.isGuest || !widget.focusNode.hasFocus) return;
+    _asking = true;
+    widget.focusNode.unfocus();
+    final signedIn = await signInFirst(context, context.l10n.authReasonReply);
+    _asking = false;
+    if (signedIn && mounted) widget.focusNode.requestFocus();
+  }
+
+  @override
+  Widget build(BuildContext context) => widget.child;
 }

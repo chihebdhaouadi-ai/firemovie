@@ -15,7 +15,11 @@ class SignInPrompt extends StatefulWidget {
     required this.title,
     required this.reason,
     this.body,
+    this.onSignedIn,
   });
+
+  /// Called after signing in here, for pages that load their content then.
+  final VoidCallback? onSignedIn;
 
   final String title;
 
@@ -34,6 +38,13 @@ class _SignInPromptState extends State<SignInPrompt>
   static const _hot = Color(0xFFFF3D2E);
   static Color get _edge =>
       themed(const Color(0xFF4A2420), const Color(0xFFD9B8AE));
+
+  void _open({bool signUp = false}) => requireAuth(
+        context,
+        reason: widget.reason,
+        startOnSignUp: signUp,
+        action: () async => widget.onSignedIn?.call(),
+      );
 
   late final AnimationController _animation = AnimationController(
     vsync: this,
@@ -134,12 +145,17 @@ class _SignInPromptState extends State<SignInPrompt>
                 label: l10n.authSignIn,
                 animation: _animation,
                 nudging: !_reduceMotion,
-                onPressed: () => requireAuth(
-                  context,
-                  reason: widget.reason,
-                  startOnSignUp: true,
-                  action: () async {},
+                onPressed: _open,
+              ),
+              SizedBox(height: tokens.spaceXs),
+              TextButton(
+                key: const ValueKey('sign-in-prompt-join'),
+                onPressed: () => _open(signUp: true),
+                style: TextButton.styleFrom(
+                  foregroundColor: AppColors.textPrimary,
+                  minimumSize: const Size(0, 44),
                 ),
+                child: Text(l10n.authCreateAccount),
               ),
             ],
           ),

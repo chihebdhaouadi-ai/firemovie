@@ -4,6 +4,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:lottie/lottie.dart';
 
+import '../../../../core/widgets/brand.dart';
 import '../../../../core/l10n_context.dart';
 import '../../../../core/motion.dart';
 import '../../../../core/theme/app_theme.dart';
@@ -193,7 +194,7 @@ class FilmsageHeader extends StatefulWidget {
 
   final List<FriendStory> stories;
 
-  /// The FILMSAGE title and bell above the story circles. Wide windows leave
+  /// The BFilm logo and bell above the story circles. Wide windows leave
   /// them out: the side navigation has both.
   final bool showTitle;
 
@@ -286,17 +287,7 @@ class _FilmsageHeaderState extends State<FilmsageHeader>
                 scale: 1 - p * 0.22,
                 child: FittedBox(
                   fit: BoxFit.scaleDown,
-                  child: Text(
-                    'FILMSAGE',
-                    maxLines: 1,
-                    style: TextStyle(
-                      fontFamily: AppFonts.brand,
-                      fontSize: 22,
-                      fontWeight: FontWeight.w900,
-                      letterSpacing: 2,
-                      color: themed(Colors.white, const Color(0xFF1A1814)),
-                    ),
-                  ),
+                  child: const BrandLogo(height: 38),
                 ),
               ),
             ),
@@ -360,24 +351,12 @@ class _FilmsageHeaderState extends State<FilmsageHeader>
     final stackWidth = _kStackRing + (kept - 1) * _kStackStep;
     final firstNew = stories.indexWhere((s) => !widget.isStorySeen(s));
     void openFromStack() => widget.onOpenStory(firstNew < 0 ? 0 : firstNew);
-    final ink = themed(Colors.white, const Color(0xFF1A1814));
 
     final title = PositionedDirectional(
       start: _lerp(_kRingInset, stackWidth + 12, p),
-      top: _lerp(9, (_kBarHeightCollapsed - 26) / 2, p),
+      top: _lerp(3, (_kBarHeightCollapsed - 35) / 2, p),
       child: IgnorePointer(
-        child: Text(
-          'FILMSAGE',
-          maxLines: 1,
-          style: TextStyle(
-            fontFamily: AppFonts.brand,
-            fontSize: _lerp(22, 24, p),
-            height: 1.2,
-            fontWeight: FontWeight.w900,
-            letterSpacing: _lerp(1.4, 2, p),
-            color: ink,
-          ),
-        ),
+        child: BrandLogo(height: _lerp(33, 35, p)),
       ),
     );
 

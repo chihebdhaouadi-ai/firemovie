@@ -1,5 +1,8 @@
+import 'package:film_wise_mobile/core/widgets/brand.dart';
 import 'package:film_wise_mobile/core/layout/window_size.dart';
 import 'package:film_wise_mobile/core/theme/app_theme.dart';
+import 'package:film_wise_mobile/core/theme/home_look.dart';
+import 'package:film_wise_mobile/core/widgets/paper_grain.dart';
 import 'package:film_wise_mobile/core/widgets/sage_nav_bar/sage_nav_bar.dart';
 import 'package:film_wise_mobile/features/articles/data/article.dart';
 import 'package:film_wise_mobile/features/articles/data/article_repository.dart';
@@ -7,15 +10,20 @@ import 'package:film_wise_mobile/features/home/bloc/home_bloc.dart';
 import 'package:film_wise_mobile/features/home/bloc/home_screen_event.dart';
 import 'package:film_wise_mobile/features/home/data/home_repository.dart';
 import 'package:film_wise_mobile/features/home/views/home_screen.dart';
-import 'package:film_wise_mobile/features/home/views/widgets/desktop_right_rail.dart';
+import 'package:film_wise_mobile/features/home/views/tabs/explore_tab.dart';
 import 'package:film_wise_mobile/features/home/views/widgets/desktop_side_nav.dart';
 import 'package:film_wise_mobile/features/messaging/data/messaging_models.dart';
 import 'package:film_wise_mobile/features/messaging/data/messaging_repository.dart';
 import 'package:film_wise_mobile/features/messaging/views/inbox_tab.dart';
 import 'package:film_wise_mobile/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
+
+/// The logo with its name; the phone bar's button has the bee alone.
+final _logo =
+    find.byWidgetPredicate((widget) => widget is BrandLogo && !widget.nameless);
 
 final _en = lookupAppLocalizations(const Locale('en'));
 
@@ -103,7 +111,7 @@ void main() {
 
     expect(find.byType(SageNavBar), findsOneWidget);
     expect(find.byKey(const ValueKey('desktop-side-nav')), findsNothing);
-    expect(find.text('FILMSAGE'), findsOneWidget);
+    expect(_logo, findsOneWidget);
   });
 
   testWidgets('a 1024 pt window gets an icon rail instead of the bottom bar',
@@ -114,9 +122,10 @@ void main() {
     final nav = find.byKey(const ValueKey('desktop-side-nav'));
     expect(tester.getSize(nav).width, DesktopSideNav.railWidth);
     // Icons only: names are tooltips, not text.
-    expect(find.descendant(of: nav, matching: find.text(_en.navHome)),
+    expect(find.descendant(of: nav, matching: find.text(_en.homeTabExplore)),
         findsNothing);
-    expect(find.byTooltip(_en.navHome), findsOneWidget);
+    expect(find.byTooltip(_en.homeTabExplore), findsOneWidget);
+    expect(find.byTooltip(_en.navHome), findsNothing);
   });
 
   testWidgets('a 1280 pt window labels the side nav and drops the header row',
@@ -125,72 +134,44 @@ void main() {
 
     final nav = find.byKey(const ValueKey('desktop-side-nav'));
     expect(tester.getSize(nav).width, DesktopSideNav.labelledWidth);
-    for (final label in [
-      _en.navHome,
-      _en.homeTabExplore,
-      _en.homeQuickActionSearch,
-      _en.homeCollectionsTitle,
-      _en.notificationsTitle,
-      _en.navProfile,
-    ]) {
-      expect(
-          find.descendant(of: nav, matching: find.text(label)), findsOneWidget,
-          reason: label);
-    }
+    expect(find.descendant(of: nav, matching: find.text(_en.homeTabExplore)),
+        findsOneWidget);
     // Challenges, like Inbox, is for signed-in people only.
     expect(find.descendant(of: nav, matching: find.text(_en.navChallenges)),
         findsNothing);
-    // The brand lives in the side nav only.
-    expect(find.text('FILMSAGE'), findsOneWidget);
-    expect(find.descendant(of: nav, matching: find.text('FILMSAGE')), findsOne);
+    // The brand shows once, in the top bar.
+    expect(_logo, findsOneWidget);
   });
 
-  testWidgets('wide Home is the You page: no tab bar, rail beside it',
+  testWidgets('wide windows open on Explore, with its own side column',
       (tester) async {
-    await _pumpHome(tester, const Size(1280, 800));
+    await _pumpHome(tester, const Size(1440, 900));
 
     // No You / Inbox / Collections bar: the side nav has those.
     expect(find.text(_en.homeTabYou), findsNothing);
-    // Films popular this week and upcoming live in the rail beside every
-    // page (guests get upcoming only).
-    expect(find.byKey(const ValueKey('desktop-right-rail')), findsOneWidget);
-    expect(find.text(_en.homePopularThisWeekTitle), findsNothing);
-    // The Pro banner is Explore's alone.
-    expect(find.byKey(const ValueKey('pro-promo-card')), findsNothing);
-
-    await tester.tap(find.text(_en.homeTabExplore).first);
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 300));
-    expect(find.byKey(const ValueKey('desktop-right-rail')), findsOneWidget);
+    expect(find.byType(ExploreTab), findsOneWidget);
+    expect(find.byKey(const ValueKey('explore-side')), findsOneWidget);
+    expect(find.byKey(const ValueKey('desktop-right-rail')), findsNothing);
+    // The posts and the column beside them are centred together.
+    final posts =
+        tester.getRect(find.byKey(const ValueKey('explore-feed-column')));
+    final side = tester.getRect(find.byKey(const ValueKey('explore-side')));
+    expect(posts.width, 700);
     expect(
-      find.descendant(
-        of: find.byKey(const ValueKey('desktop-right-rail')),
-        matching: find.byKey(const ValueKey('pro-promo-card')),
-      ),
-      findsOneWidget,
+      (posts.left + side.right) / 2,
+      moreOrLessEquals((DesktopSideNav.labelledWidth + 1440) / 2, epsilon: 1),
     );
-    // The banner takes 70% of the rail; the films share the rest.
-    final pro = tester.getSize(find.byKey(const ValueKey('pro-promo-card')));
-    final films =
-        tester.getSize(find.byKey(const ValueKey('desktop-right-rail-films')));
-    expect(pro.height / (pro.height + films.height), closeTo(.7, .02));
-    // Explore's feed uses 65% of the centre column, centred.
-    final centre = 1280 - DesktopSideNav.labelledWidth - DesktopRightRail.width;
-    final feedColumn = find.byKey(const ValueKey('explore-feed-column'));
-    expect(tester.getSize(feedColumn).width,
-        moreOrLessEquals(centre * .65, epsilon: 1));
   });
 
-  testWidgets('a big window caps the Explore feed at 620 pt', (tester) async {
-    await _pumpHome(tester, const Size(1920, 1200));
-    await tester.tap(find.text(_en.homeTabExplore).first);
+  testWidgets('a phone window made wide moves from Home to Explore',
+      (tester) async {
+    await _pumpHome(tester, const Size(390, 844));
+    expect(find.byType(ExploreTab), findsNothing);
+    tester.view.physicalSize = const Size(1280, 800);
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 300));
-    // 65% of this centre column would be far wider; the cap wins.
-    expect(
-      tester.getSize(find.byKey(const ValueKey('explore-feed-column'))).width,
-      620,
-    );
+    expect(find.byType(ExploreTab), findsOneWidget);
+    expect(tester.takeException(), isNull);
   });
 
   testWidgets('Create sits under the destinations and offers a take or a list',
@@ -265,24 +246,21 @@ void main() {
     }
   });
 
-  testWidgets('guests get no Create button', (tester) async {
-    await _pumpHome(tester, const Size(1280, 800));
-    expect(find.byKey(const ValueKey('desktop-nav-new-take')), findsNothing);
-  });
-
-  testWidgets('Create post covers the whole window, side columns included',
+  testWidgets('guests see the same page with the ways in instead of Post',
       (tester) async {
     await _pumpHome(tester, const Size(1280, 800));
-    await tester.tap(find.text(_en.homeTabExplore).first);
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 300));
-
-    await tester.tap(find.byKey(const ValueKey('explore-composer-poll')));
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 400));
-    final scrim = tester.getRect(find.byKey(const ValueKey('composer-scrim')));
-    expect(scrim.left, 0);
-    expect(scrim.width, 1280);
+    expect(find.byKey(const ValueKey('guest-welcome')), findsOneWidget);
+    expect(find.byKey(const ValueKey('calm-sign-in')), findsOneWidget);
+    expect(find.byKey(const ValueKey('calm-join')), findsOneWidget);
+    for (final key in ['calm-post', 'calm-notifications', 'calm-profile']) {
+      expect(find.byKey(ValueKey(key)), findsNothing, reason: key);
+    }
+    final nav = find.byKey(const ValueKey('desktop-side-nav'));
+    for (final label in [_en.homeInboxTitle, _en.homeCollectionsTitle]) {
+      expect(find.descendant(of: nav, matching: find.text(label)), findsNothing,
+          reason: label);
+    }
+    expect(tester.takeException(), isNull);
   });
 
   testWidgets('pages open in the centre column on wide windows only',
@@ -334,15 +312,17 @@ void main() {
       final groupRail = find.byType(GroupRail);
       expect(find.byKey(const ValueKey('desktop-right-rail')), findsNothing);
       expect(layout, findsOneWidget);
-      expect(tester.getSize(layout).height, size.height);
+      // Everything sits under the signed-in top bar.
+      final height = size.height - HomeLook.barHeight;
+      expect(tester.getSize(layout).height, height);
       expect(
         tester.getTopLeft(layout).dx + tester.getSize(layout).width,
         size.width,
       );
       expect(tester.getSize(listPane).width, 340);
       expect(tester.getSize(groupRail).width, 76);
-      expect(tester.getSize(groupRail).height, size.height);
-      expect(tester.getSize(conversationPane).height, size.height);
+      expect(tester.getSize(groupRail).height, height);
+      expect(tester.getSize(conversationPane).height, height);
       final actionKeys = [
         const Key('inbox-search'),
         const Key('inbox-unread'),
@@ -381,9 +361,135 @@ void main() {
       );
       expect(
         tester.getSize(find.byKey(const ValueKey('chat-pane-10'))).height,
-        size.height,
+        height,
       );
       expect(tester.takeException(), isNull);
     }
+  });
+
+  testWidgets('a new Home keeps its clean surface when the old one closes',
+      (tester) async {
+    await _pumpHome(tester, const Size(1280, 800));
+    expect(PaperGrain.hidden.value, isTrue);
+    final home = find.byType(HomeScreen);
+    final bloc = tester.element(home).read<HomeBloc>();
+    Navigator.of(tester.element(home)).pushReplacement(MaterialPageRoute<void>(
+      builder: (_) => BlocProvider.value(
+        value: bloc,
+        child: const HomeScreen(signedIn: false, articles: _NoArticles()),
+      ),
+    ));
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 1));
+    await tester.pump(const Duration(seconds: 1));
+    expect(home, findsOneWidget);
+    expect(PaperGrain.hidden.value, isTrue);
+  });
+
+  group('signed in on a wide window', () {
+    Future<void> pumpSignedIn(WidgetTester tester, Size size) async {
+      tester.view.physicalSize = size;
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      final bloc = HomeBloc(
+        repository: FakeHomeRepository(),
+        gateway: FakePointsGateway(),
+      )..add(const HomeStarted());
+      addTearDown(bloc.close);
+      await tester.pumpWidget(MaterialApp(
+        theme: AppTheme.dark(),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: BlocProvider.value(
+          value: bloc,
+          child: HomeScreen(
+            messaging: _messaging(),
+            articles: const _NoArticles(),
+          ),
+        ),
+      ));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 300));
+    }
+
+    testWidgets('four destinations, the rest in the top bar', (tester) async {
+      await pumpSignedIn(tester, const Size(1280, 800));
+      final nav = find.byKey(const ValueKey('desktop-side-nav'));
+      for (final label in [
+        _en.homeTabExplore,
+        _en.homeInboxTitle,
+        _en.homeCollectionsTitle,
+        _en.navChallenges,
+      ]) {
+        expect(find.descendant(of: nav, matching: find.text(label)),
+            findsOneWidget,
+            reason: label);
+      }
+      expect(
+          find.descendant(
+              of: nav, matching: find.text(_en.homeQuickActionAddFilm)),
+          findsNothing);
+      for (final key in [
+        'calm-search',
+        'calm-theme',
+        'calm-notifications',
+        'calm-post',
+        'calm-profile',
+      ]) {
+        expect(find.byKey(ValueKey(key)), findsOneWidget, reason: key);
+      }
+      expect(_logo, findsOneWidget);
+    });
+
+    testWidgets('Post opens the composer on Explore from another page',
+        (tester) async {
+      await pumpSignedIn(tester, const Size(1280, 800));
+      await tester.tap(find.text(_en.homeInboxTitle));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 300));
+      expect(find.byKey(const ValueKey('calm-composer')), findsNothing);
+      await tester.tap(find.byKey(const ValueKey('calm-post')));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 300));
+      expect(find.byKey(const ValueKey('calm-composer')), findsOneWidget);
+    });
+
+    testWidgets('"/" opens the search panel in place, but not while typing',
+        (tester) async {
+      await pumpSignedIn(tester, const Size(1280, 800));
+      await tester.tap(find.byKey(const ValueKey('calm-post')));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 300));
+      await tester.sendKeyEvent(LogicalKeyboardKey.slash, character: '/');
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 300));
+      expect(find.byKey(const ValueKey('search-panel')), findsNothing);
+
+      FocusManager.instance.primaryFocus?.unfocus();
+      await tester.pump();
+      await tester.sendKeyEvent(LogicalKeyboardKey.slash, character: '/');
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 300));
+      expect(find.byKey(const ValueKey('search-panel')), findsOneWidget);
+      // Still on the same page.
+      expect(find.byType(ExploreTab), findsOneWidget);
+      expect(find.byKey(const ValueKey('search-field')), findsNothing);
+    });
+
+    testWidgets('a click in the search field opens its panel', (tester) async {
+      await pumpSignedIn(tester, const Size(1280, 800));
+      expect(find.text('/'), findsOneWidget);
+      await tester.tap(find.byKey(const ValueKey('calm-search')));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 300));
+      expect(find.byKey(const ValueKey('search-panel')), findsOneWidget);
+      expect(find.text('/'), findsNothing);
+    });
+
+    testWidgets('phones keep their layout', (tester) async {
+      await pumpSignedIn(tester, const Size(390, 844));
+      expect(find.byType(SageNavBar), findsOneWidget);
+      expect(find.byKey(const ValueKey('calm-top-bar')), findsNothing);
+    });
   });
 }

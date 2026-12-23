@@ -4,7 +4,7 @@ import '../../../core/l10n_context.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../find/views/widgets/empty_error_views.dart';
 
-/// Placeholder for the FilmSage info pages (New here?, Contact, Terms…)
+/// Placeholder for the BFilm info pages (New here?, Contact, Terms…)
 /// until their content is ready.
 class InfoPageScreen extends StatelessWidget {
   const InfoPageScreen({super.key, required this.title, required this.icon});

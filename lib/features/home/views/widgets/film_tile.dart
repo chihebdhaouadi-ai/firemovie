@@ -143,9 +143,8 @@ class _PosterImageState extends State<PosterImage> {
       fit: BoxFit.cover,
       alignment: widget.alignment,
       filterQuality: FilterQuality.high,
-      memCacheWidth: pixelWidth.isFinite && pixelWidth > 0
-          ? pixelWidth.round()
-          : null,
+      memCacheWidth:
+          pixelWidth.isFinite && pixelWidth > 0 ? pixelWidth.round() : null,
       errorListener: _onError,
       placeholder: (context, url) => const PosterPlaceholder(),
       errorWidget: (context, url, error) => _failures <= _autoRetryLimit

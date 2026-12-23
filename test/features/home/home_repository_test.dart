@@ -5,7 +5,6 @@ import 'package:film_wise_mobile/features/film_reviews/domain/film_reaction.dart
 import 'package:film_wise_mobile/features/film_reviews/domain/movie_review_summary.dart';
 import 'package:film_wise_mobile/features/film_reviews/domain/review_stance.dart';
 import 'package:film_wise_mobile/features/film_reviews/domain/take.dart';
-import 'package:film_wise_mobile/features/film_reviews/domain/take_skin.dart';
 import 'package:film_wise_mobile/features/film_reviews/domain/take_tag.dart';
 import 'package:film_wise_mobile/features/film_reviews/domain/topic_vote.dart';
 import 'package:film_wise_mobile/features/film_reviews/domain/vote_kind.dart';
@@ -65,6 +64,8 @@ class _FakeReviews implements ReviewRepository {
   @override
   Future<Take> postTopic({
     String? filmId,
+    String? personId,
+    XFile? video,
     required String body,
     required TakeTag tag,
     XFile? image,
@@ -72,7 +73,6 @@ class _FakeReviews implements ReviewRepository {
     String? scene,
     String? timecode,
     bool spoiler = false,
-    TakeSkin skin = TakeSkin.normal,
     String title = '',
   }) =>
       throw UnimplementedError();
@@ -86,14 +86,14 @@ class _FakeReviews implements ReviewRepository {
     String filmId, {
     required String body,
     TakeTag tag = TakeTag.review,
-    TakeSkin skin = TakeSkin.normal,
     bool spoiler = false,
     String title = '',
   }) =>
       throw UnimplementedError();
 
   @override
-  Future<List<FeedItem>> fetchExploreFeed() => throw UnimplementedError();
+  Future<List<FeedItem>> fetchExploreFeed({int? before, TakeTag? tag}) =>
+      throw UnimplementedError();
 
   @override
   Future<List<FeedItem>> fetchTrendingTopics() => throw UnimplementedError();

@@ -250,7 +250,8 @@ void main() {
       expect(Session.token, isEmpty);
     });
 
-    testWidgets('SignInPrompt opens the register form', (tester) async {
+    testWidgets('SignInPrompt: Sign in signs in, Create account signs up',
+        (tester) async {
       final recorder = _RouteRecorder();
       await _pumpApp(
         tester,
@@ -271,7 +272,12 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(recorder.loginOpened, isTrue);
-      expect(find.text(_en.authCreateAccount), findsNWidgets(2));
+      expect(find.text(_en.authWelcomeBack), findsOneWidget);
+      Navigator.of(tester.element(find.text(_en.authWelcomeBack))).pop();
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('sign-in-prompt-join')));
+      await tester.pumpAndSettle();
+      expect(find.text(_en.authYourAccount), findsOneWidget);
       expect(Session.token, isEmpty);
     });
 
@@ -472,7 +478,7 @@ void main() {
       expect(find.text(_en.authReasonSearch), findsOneWidget);
     });
 
-    testWidgets('production routes map: SignInPrompt opens registration',
+    testWidgets('production routes map: SignInPrompt opens sign-in',
         (tester) async {
       final recorder = _RouteRecorder();
       await _pumpApp(
@@ -495,7 +501,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(recorder.loginOpened, isTrue);
-      expect(find.text(_en.authCreateAccount), findsNWidgets(2));
+      expect(find.text(_en.authWelcomeBack), findsOneWidget);
     });
   });
 }

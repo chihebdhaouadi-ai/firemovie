@@ -1,3 +1,4 @@
+import 'package:film_wise_mobile/core/widgets/brand.dart';
 import 'package:bootstrap_icons/bootstrap_icons.dart';
 import 'package:film_wise_mobile/features/home/views/widgets/filmsage_header.dart';
 import 'package:film_wise_mobile/features/stories/data/friend_story.dart';
@@ -63,7 +64,7 @@ void main() {
     await tester.drag(find.byType(CustomScrollView), const Offset(0, -300));
     await tester.pump();
 
-    expect(find.text('FILMSAGE'), findsNothing);
+    expect(find.byType(BrandLogo), findsNothing);
     expect(find.byIcon(BootstrapIcons.bell), findsNothing);
     expect(find.text('ana'), findsOneWidget);
     expect(

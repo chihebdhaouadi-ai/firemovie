@@ -52,12 +52,16 @@ class AuthCubit extends Cubit<AuthState> {
   }
 
   void _becomeAuthenticated(String token) {
+    final wasGuest = Session.isGuest;
     Session.token = token;
+    Session.isGuest = false;
     if (!isClosed) emit(AuthAuthenticated(token));
+    if (wasGuest) Session.signIns.value++;
   }
 
   void _becomeGuest() {
     Session.clear();
+    Session.isGuest = true;
     if (!isClosed) emit(const AuthGuest());
   }
 

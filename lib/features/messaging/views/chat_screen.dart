@@ -6,6 +6,7 @@ import 'package:flutter/services.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../../../core/widgets/brand.dart';
 import '../../../core/l10n_context.dart';
 import '../../../core/widgets/luxe_palette.dart';
 import '../data/messaging_models.dart';
@@ -901,7 +902,7 @@ class _ChatScreenState extends State<ChatScreen> {
     final pinned = _messages.where((m) => m.pinned).toList();
     final voteCard = _voteCard();
     final list = _loading
-        ? const Center(child: CircularProgressIndicator())
+        ? const Center(child: BeeLoader())
         : _messages.isEmpty && voteCard == null
             ? Center(
                 child: Text(

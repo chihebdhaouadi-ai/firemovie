@@ -3,10 +3,10 @@ import '../../home/data/home_models.dart';
 import '../domain/film_reaction.dart';
 import '../domain/movie_review_summary.dart';
 import '../domain/poll_option.dart';
-import '../domain/take_skin.dart';
 import '../domain/review_stance.dart';
 import '../domain/take.dart';
 import '../domain/take_tag.dart';
+import '../domain/topic_person.dart';
 import '../domain/topic_vote.dart';
 import '../domain/vote_kind.dart';
 
@@ -88,9 +88,10 @@ class ReviewParser {
       createdAt: DateTime.tryParse(json['created_at'] as String? ?? ''),
       authorAvatarUrl: json['author_avatar'] as String?,
       spoiler: json['spoiler'] as bool? ?? false,
-      skin: TakeSkin.fromApi(json['skin'] as String?),
       edited: json['edited'] as bool? ?? false,
       isSaved: json['is_saved'] as bool? ?? false,
+      videoUrl: json['video_url'] as String?,
+      person: TopicPerson.fromJson(json['person']),
       scene: json['scene'] as String? ?? '',
       title: json['title'] as String? ?? '',
       timecode: json['timecode'] as String? ?? '',

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../../core/l10n_context.dart';
+import '../../../../core/session.dart';
 import '../../../../core/widgets/luxe_palette.dart';
 import '../../../social/data/social_models.dart';
 import '../../../social/data/social_repository.dart';
@@ -12,6 +13,7 @@ abstract final class MentionFriends {
 
   /// The friends list; a failed fetch is retried on the next call.
   static Future<List<SocialUser>> load([SocialRepository? social]) {
+    if (Session.isGuest) return Future.value(const []);
     return _pending ??= (social ?? SocialRepository())
         .connections()
         .then((connections) => connections.friends)

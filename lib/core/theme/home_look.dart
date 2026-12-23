@@ -1,0 +1,88 @@
+import 'package:flutter/material.dart';
+
+import 'app_palette.dart';
+import 'app_theme.dart' show AppFonts;
+
+/// The calm, premium look of the wide Home feed and its shell: warm white or
+/// true black, soft greys and one sage accent, so posters bring the colour.
+///
+/// Kept apart from [AppPalette] while the look is only approved for Home;
+/// other screens keep their palette. Text colours reach at least 4.5:1 on
+/// [background], [card] and [soft] in both modes.
+abstract final class HomeLook {
+  static Color get background =>
+      themed(const Color(0xFF000000), const Color(0xFFFBFAF7));
+  static Color get card =>
+      themed(const Color(0xFF121211), const Color(0xFFFFFFFF));
+
+  /// Quiet fills: the search field, the selected nav row, hovered controls.
+  /// A shade deeper on the phones' paper, where it would not show.
+  static Color get soft => themed(
+        const Color(0xFF1C1C1A),
+        AppPalette.current.calm
+            ? const Color(0xFFF1EFEA)
+            : const Color(0xFFE6E1D6),
+      );
+  static Color get line =>
+      themed(const Color(0x1CFFFFFF), const Color(0x1A0A0A09));
+  static Color get ink =>
+      themed(const Color(0xFFF5F4F1), const Color(0xFF0A0A09));
+  static Color get body =>
+      themed(const Color(0xFFD6D4CE), const Color(0xFF2E2D2A));
+  static Color get muted =>
+      themed(const Color(0xFFA09D96), const Color(0xFF6A675F));
+
+  /// Sage, the one accent.
+  static Color get accent =>
+      themed(const Color(0xFFA9C6B1), const Color(0xFF41604B));
+  static Color get onAccent =>
+      themed(const Color(0xFF0A0A09), const Color(0xFFFFFFFF));
+
+  /// The top bar over scrolling content, with a blur behind it.
+  static Color get glass =>
+      themed(const Color(0xB8000000), const Color(0xC7FBFAF7));
+
+  static const hover = Duration(milliseconds: 180);
+  static const open = Duration(milliseconds: 240);
+
+  /// Height of the top bar.
+  static const barHeight = 68.0;
+
+  static const font = AppFonts.body;
+
+  static TextStyle text(
+    double size, {
+    FontWeight weight = FontWeight.w400,
+    Color? color,
+    double? height,
+    double tracking = 0,
+  }) =>
+      TextStyle(
+        fontFamily: font,
+        fontSize: size,
+        fontWeight: weight,
+        color: color ?? body,
+        height: height,
+        letterSpacing: size * tracking,
+      );
+
+  static TextStyle get heading =>
+      text(17, weight: FontWeight.w600, color: ink, tracking: -.01);
+
+  /// The lead discussion's headline: smaller as the words get longer, so it
+  /// stays a few lines tall.
+  static TextStyle headline(int length, {bool narrow = false}) {
+    final size = switch (length) {
+      <= 90 => 46.0,
+      <= 160 => 34.0,
+      _ => 26.0,
+    };
+    return text(
+      narrow && size > 34 ? 34 : size,
+      weight: FontWeight.w600,
+      color: ink,
+      height: size > 30 ? 1.1 : 1.25,
+      tracking: size > 30 ? -.03 : -.02,
+    );
+  }
+}

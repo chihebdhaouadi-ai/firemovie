@@ -2,6 +2,8 @@ import 'package:bootstrap_icons/bootstrap_icons.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../../core/session.dart';
+import '../../../core/auth/auth_gate.dart';
 import '../../../core/l10n_context.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/game_parts.dart';
@@ -32,7 +34,7 @@ import 'widgets/translatable_text.dart';
 import 'widgets/take_text_block.dart';
 
 /// A review on its own page, laid out like a topic: the review leads in a
-/// card (author, feelings, the take on its skin, the film and the three
+/// card (author, feelings, the take, the film and the three
 /// reactions), then the threaded comments with like, dislike and reply, and
 /// a composer pinned at the bottom.
 class ReviewDetailScreen extends StatelessWidget {
@@ -191,6 +193,11 @@ class _ReviewDetailViewState extends State<_ReviewDetailView> {
   /// Moves the viewer's vote to [kind]; tapping the same vote again clears
   /// it. The count changes at once and is reverted if the server refuses.
   Future<void> _voteComment(TakeComment tapped, TopicVote kind) async {
+    if (Session.isGuest &&
+        !await signInFirst(context, context.l10n.authReasonReact)) {
+      return;
+    }
+    if (!mounted) return;
     final messenger = ScaffoldMessenger.maybeOf(context);
     final failed = context.l10n.reviewVoteFailed;
     final current = _findComment(tapped.id) ?? tapped;
@@ -496,8 +503,8 @@ class _Missing extends StatelessWidget {
   }
 }
 
-/// The review itself: author and time, their feelings, the take on its
-/// skin, a photo, the film, and its heart.
+/// The review itself: author and time, their feelings, the take, a
+/// photo, the film, and its heart.
 class _ReviewHeader extends StatelessWidget {
   const _ReviewHeader({
     required this.take,
@@ -613,8 +620,6 @@ class _ReviewHeader extends StatelessWidget {
                     TakeTextBlock(
                       take: take,
                       gap: 8,
-                      skinPadding: const EdgeInsets.all(16),
-                      skinRadius: const BorderRadius.all(Radius.circular(14)),
                       titleStyle: TextStyle(
                         color: LuxeColors.text,
                         fontSize: 21,

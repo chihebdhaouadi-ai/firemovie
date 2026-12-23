@@ -1,6 +1,10 @@
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 
+import '../../../../core/widgets/brand.dart';
+import '../../../../core/widgets/app_sheet.dart';
+import '../../../../core/auth/auth_gate.dart';
+import '../../../../core/session.dart';
 import '../../../../core/l10n_context.dart';
 import '../../../../core/widgets/luxe_palette.dart';
 import '../../../home/views/widgets/take_summary_card.dart' show absoluteApiUrl;
@@ -9,25 +13,52 @@ import '../../../social/data/social_repository.dart';
 import '../../data/movie_list.dart';
 import '../../data/movie_list_repository.dart';
 
+/// Sends something to the friends picked, with a note; returns how many.
+typedef SendToFriends = Future<int> Function(
+    List<int> recipientIds, String message);
+
 /// Pick friends (and add a note) to send [list] to. It lands in your chat
-/// with each of them as a card that opens the list. Shows "Sent to N
-/// friends" when done.
+/// with each of them as a card that opens the list.
 Future<void> showShareListSheet(
   BuildContext context, {
   required MovieList list,
   required MovieListRepository repository,
   SocialRepository? social,
+}) =>
+    showShareSheet(
+      context,
+      name: list.name,
+      social: social,
+      send: (recipientIds, message) => repository.share(
+        list.id,
+        recipientIds: recipientIds,
+        message: message,
+      ),
+    );
+
+/// Pick friends to send something called [name] to. Shows "Sent to N
+/// friends" when done.
+Future<void> showShareSheet(
+  BuildContext context, {
+  required String name,
+  required SendToFriends send,
+  SocialRepository? social,
 }) async {
+  if (Session.isGuest &&
+      !await signInFirst(context, context.l10n.authReasonShare)) {
+    return;
+  }
+  if (!context.mounted) return;
   final messenger = ScaffoldMessenger.maybeOf(context);
   final l10n = context.l10n;
-  final sent = await showModalBottomSheet<int>(
+  final sent = await showAppSheet<int>(
     context: context,
     isScrollControlled: true,
     backgroundColor: LuxeColors.surface,
     showDragHandle: true,
     builder: (_) => ShareListSheet(
-      list: list,
-      repository: repository,
+      name: name,
+      send: send,
       social: social ?? SocialRepository(),
     ),
   );
@@ -39,13 +70,13 @@ Future<void> showShareListSheet(
 class ShareListSheet extends StatefulWidget {
   const ShareListSheet({
     super.key,
-    required this.list,
-    required this.repository,
+    required this.name,
+    required this.send,
     required this.social,
   });
 
-  final MovieList list;
-  final MovieListRepository repository;
+  final String name;
+  final SendToFriends send;
   final SocialRepository social;
 
   @override
@@ -91,10 +122,9 @@ class _ShareListSheetState extends State<ShareListSheet> {
       _sendFailed = false;
     });
     try {
-      final sent = await widget.repository.share(
-        widget.list.id,
-        recipientIds: _picked.toList(),
-        message: _message.text.trim(),
+      final sent = await widget.send(
+        _picked.toList(),
+        _message.text.trim(),
       );
       if (!mounted) return;
       Navigator.of(context).pop(sent);
@@ -126,8 +156,7 @@ class _ShareListSheetState extends State<ShareListSheet> {
     } else if (friends == null) {
       body = Padding(
         padding: const EdgeInsets.symmetric(vertical: 24),
-        child:
-            Center(child: CircularProgressIndicator(color: LuxeColors.accent)),
+        child: const Center(child: BeeLoader()),
       );
     } else if (friends.isEmpty) {
       body = Padding(
@@ -188,7 +217,7 @@ class _ShareListSheetState extends State<ShareListSheet> {
             ),
             const SizedBox(height: 4),
             Text(
-              widget.list.name,
+              widget.name,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: TextStyle(color: LuxeColors.muted, fontSize: 14),

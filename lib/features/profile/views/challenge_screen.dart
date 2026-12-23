@@ -1,0 +1,740 @@
+import 'dart:async';
+
+import 'package:bootstrap_icons/bootstrap_icons.dart';
+import 'package:flutter/material.dart';
+
+import '../../../core/l10n_context.dart';
+import '../../../core/layout/window_size.dart';
+import '../../../core/routing/app_address.dart';
+import '../../../core/theme/app_icons.dart';
+import '../../../core/theme/home_look.dart';
+import '../../../core/widgets/app_sheet.dart';
+import '../../../core/widgets/avatar_frame.dart';
+import '../../../core/widgets/brand.dart';
+import '../../../l10n/app_localizations.dart';
+import '../../find/data/movie.dart' show ServerFailure;
+import '../../find/views/widgets/film/film_facts.dart' show FilmHeading;
+import '../../home/data/home_models.dart';
+import '../../home/data/home_repository.dart';
+import '../../home/views/home_navigation.dart' show filmPage;
+import '../../home/views/widgets/calm/calm_controls.dart';
+import '../../home/views/widgets/calm/calm_poster.dart';
+import '../../movie_lists/presentation/widgets/share_list_sheet.dart';
+import '../../social/data/social_models.dart';
+import '../../social/data/social_repository.dart';
+import '../data/challenge_repository.dart';
+import '../data/profile_models.dart';
+import '../data/profile_repository.dart';
+import 'challenge_editor_screen.dart';
+import 'profile_screen.dart';
+import 'widgets/challenge_card.dart';
+import 'widgets/challenge_track.dart';
+import 'widgets/watch_challenge_card.dart' show challengeCopy;
+
+/// One watch challenge: what it is, the race with everyone standing at the
+/// number of films they have watched, the films, and what people did.
+class ChallengeScreen extends StatefulWidget implements AddressedPage {
+  @override
+  String? get address => AppAddress.challenge(challengeKey);
+
+  const ChallengeScreen({
+    super.key,
+    required this.challengeKey,
+    this.initial,
+    this.repository,
+    this.profiles,
+    this.home,
+    this.social,
+  });
+
+  final String challengeKey;
+
+  /// What is already known of it, shown while the rest loads.
+  final WatchChallenge? initial;
+
+  /// The real API when left out.
+  final ChallengeRepository? repository;
+  final ProfileRepository? profiles;
+  final HomeRepository? home;
+  final SocialRepository? social;
+
+  @override
+  State<ChallengeScreen> createState() => _ChallengeScreenState();
+}
+
+enum _Action { edit, delete, leave }
+
+class _ChallengeScreenState extends State<ChallengeScreen> {
+  late final ChallengeRepository _repository =
+      widget.repository ?? ChallengeRepository();
+  late final ProfileRepository _profiles =
+      widget.profiles ?? ProfileRepository();
+  late final HomeRepository _home = widget.home ?? ApiHomeRepository();
+
+  late WatchChallenge? _challenge = widget.initial;
+  List<ChallengeMember> _members = const [];
+  List<ChallengeEvent> _activity = const [];
+  UserProfile? _me;
+  bool _gone = false;
+  bool _failed = false;
+  bool _busy = false;
+
+  /// Films whose watched state is being saved; taps on them wait.
+  final Set<String> _saving = {};
+
+  @override
+  void initState() {
+    super.initState();
+    unawaited(_load());
+  }
+
+  Future<void> _load() async {
+    if (_failed) setState(() => _failed = false);
+    try {
+      final challenge = await _repository.fetch(widget.challengeKey);
+      if (!mounted) return;
+      // A film still being saved is ahead of this answer.
+      if (_saving.isEmpty) setState(() => _challenge = challenge);
+      if (challenge.completed && challenge.frame.isNotEmpty && _me == null) {
+        unawaited(_profiles.fetchMe().then((me) {
+          if (mounted) setState(() => _me = me);
+        }).catchError((Object _) {}));
+      }
+    } catch (error) {
+      if (!mounted) return;
+      setState(() {
+        _gone = error is ServerFailure && error.code == 'challenge_not_found';
+        _failed = !_gone && _challenge == null;
+      });
+      return;
+    }
+    await _loadPeople();
+  }
+
+  Future<void> _loadPeople() async {
+    try {
+      final (members, activity) = await (
+        _repository.members(widget.challengeKey),
+        _repository.activity(widget.challengeKey),
+      ).wait;
+      if (!mounted) return;
+      setState(() {
+        _members = members;
+        _activity = activity;
+      });
+    } catch (_) {
+      // The films stay usable; the next visit asks again.
+    }
+  }
+
+  void _say(String message, {SnackBarAction? action}) {
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(SnackBar(
+        content: Text(message),
+        action: action,
+        behavior: SnackBarBehavior.floating,
+      ));
+  }
+
+  /// Runs [work] once at a time and says so when it fails.
+  Future<bool> _try(Future<void> Function() work) async {
+    if (_busy) return false;
+    setState(() => _busy = true);
+    try {
+      await work();
+      return true;
+    } catch (_) {
+      if (mounted) _say(context.l10n.challengeFailed);
+      return false;
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  Future<void> _join() async {
+    final queued = _challenge?.toQueue ?? 0;
+    final joined = await _try(() async {
+      final challenge = await _repository.join(widget.challengeKey);
+      if (mounted) setState(() => _challenge = challenge);
+    });
+    if (!joined || !mounted) return;
+    if (queued > 0) _say(context.l10n.challengeJoined(queued));
+    await _loadPeople();
+  }
+
+  Future<bool> _sure(String question, String yes) async =>
+      await showDialog<bool>(
+        context: context,
+        builder: (context) => AlertDialog(
+          content: Text(question),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(context, false),
+              child: Text(context.l10n.listCancel),
+            ),
+            TextButton(
+              key: const Key('challenge-confirm'),
+              onPressed: () => Navigator.pop(context, true),
+              child: Text(yes),
+            ),
+          ],
+        ),
+      ) ??
+      false;
+
+  Future<void> _openMenu(WatchChallenge challenge) async {
+    final l10n = context.l10n;
+    Widget row(BuildContext context, _Action action, IconData icon,
+            String label) =>
+        ListTile(
+          key: Key('challenge-${action.name}'),
+          leading: Icon(icon, size: 20, color: HomeLook.ink),
+          title: Text(label,
+              style: HomeLook.text(16,
+                  weight: FontWeight.w500, color: HomeLook.ink)),
+          onTap: () => Navigator.of(context).pop(action),
+        );
+    final action = await showAppSheet<_Action>(
+      menu: true,
+      context: context,
+      backgroundColor: HomeLook.card,
+      showDragHandle: true,
+      builder: (context) => SafeArea(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            if (challenge.isMine) ...[
+              row(context, _Action.edit, BootstrapIcons.pencil,
+                  l10n.challengeEdit),
+              row(context, _Action.delete, BootstrapIcons.trash3,
+                  l10n.challengeDelete),
+            ] else
+              row(context, _Action.leave, BootstrapIcons.box_arrow_right,
+                  l10n.challengeLeave),
+            const SizedBox(height: 8),
+          ],
+        ),
+      ),
+    );
+    if (action == null || !mounted) return;
+    switch (action) {
+      case _Action.edit:
+        final edited = await Navigator.of(context, rootNavigator: true)
+            .push<WatchChallenge>(
+          ChallengeEditorScreen.route(
+              repository: _repository, editing: challenge),
+        );
+        if (edited == null || !mounted) return;
+        setState(() => _challenge = edited);
+        await _loadPeople();
+      case _Action.delete:
+        if (!await _sure(l10n.challengeDeleteConfirm, l10n.challengeDelete)) {
+          return;
+        }
+        if (!mounted) return;
+        final navigator = Navigator.of(context);
+        if (await _try(() => _repository.delete(challenge.key))) {
+          navigator.pop();
+        }
+      case _Action.leave:
+        if (!await _sure(l10n.challengeLeaveConfirm, l10n.challengeLeave)) {
+          return;
+        }
+        if (await _try(() => _repository.leave(challenge.key)) && mounted) {
+          await _load();
+        }
+    }
+  }
+
+  Future<void> _share(WatchChallenge challenge) {
+    final name = challengeName(context.l10n, challenge);
+    return showShareSheet(
+      context,
+      name: name,
+      social: widget.social,
+      send: (recipientIds, message) => _repository.share(
+        challenge.key,
+        recipientIds: recipientIds,
+        title: name,
+        message: message,
+      ),
+    );
+  }
+
+  /// Marks a film watched, or not watched when it already is. The page
+  /// changes at once and goes back if the server refuses.
+  Future<void> _toggle(String filmId) async {
+    final before = _challenge;
+    final film = before?.films.where((f) => f.filmId == filmId).firstOrNull;
+    if (before == null || film == null || !_saving.add(filmId)) return;
+    final l10n = context.l10n;
+    final watch = !film.watched;
+    setState(() => _challenge = before.withFilmWatched(filmId, watch));
+    final target =
+        Film(imdbId: filmId, title: film.title, posterUrl: film.posterUrl);
+    try {
+      await (watch
+          ? _home.add(HomeList.watched, target)
+          : _home.remove(HomeList.watched, target));
+    } catch (_) {
+      _saving.remove(filmId);
+      if (!mounted) return;
+      // Only this film: another may have been marked meanwhile.
+      setState(() => _challenge = _challenge?.withFilmWatched(filmId, !watch));
+      _say(l10n.challengesMarkFailed);
+      return;
+    }
+    _saving.remove(filmId);
+    if (!mounted) return;
+    final finished = watch && (_challenge?.completed ?? false);
+    _say(
+      finished
+          ? before.frame.isEmpty
+              ? l10n.challengeCompleted
+              : l10n.challengesFrameUnlockedNamed(
+                  challengeCopy(l10n, before.key).reward)
+          : watch
+              ? l10n.challengesMarkedWatched(film.title)
+              : l10n.challengesUnmarkedWatched(film.title),
+      action: finished
+          ? null
+          : SnackBarAction(
+              label: l10n.challengesUndo,
+              onPressed: () => _toggle(filmId),
+            ),
+    );
+    if (_saving.isEmpty) await _load();
+  }
+
+  Future<void> _openFilm(String id, String title, String? posterUrl) async {
+    await Navigator.of(context).push<void>(
+      MaterialPageRoute<void>(
+        builder: (_) =>
+            filmPage(Film(imdbId: id, title: title, posterUrl: posterUrl)),
+      ),
+    );
+    // It may have been marked watched there.
+    if (mounted) await _load();
+  }
+
+  void _openUser(SocialUser user) {
+    unawaited(Navigator.of(context).push<void>(
+      MaterialPageRoute<void>(
+        builder: (_) => ProfileScreen(userId: user.id),
+      ),
+    ));
+  }
+
+  /// Wears a won frame at once; goes back if the server refuses.
+  Future<void> _equip(String frame) async {
+    final me = _me;
+    if (me == null) return;
+    setState(() => _me = me.withEquippedFrame(frame));
+    if (!await _try(() => _profiles.setEquippedFrame(frame)) && mounted) {
+      setState(() => _me = me);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final wide = WindowSizeClass.of(context).hasSideNav;
+    final challenge = _gone ? null : _challenge;
+    final menu = challenge != null && (challenge.isMine || challenge.joined)
+        ? IconButton(
+            key: const Key('challenge-menu'),
+            tooltip: l10n.challengeMenu,
+            onPressed: () => _openMenu(challenge),
+            icon: Icon(BootstrapIcons.three_dots_vertical,
+                size: 20, color: HomeLook.ink),
+          )
+        : const SizedBox.square(dimension: 44);
+    return Scaffold(
+      backgroundColor: HomeLook.background,
+      appBar: wide
+          ? null
+          : AppBar(
+              backgroundColor: HomeLook.background,
+              surfaceTintColor: Colors.transparent,
+              actions: [menu, const SizedBox(width: 4)],
+            ),
+      body: SingleChildScrollView(
+        padding: EdgeInsets.fromLTRB(20, wide ? 16 : 4, 20, 56),
+        child: Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 1080),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                if (wide) ...[
+                  Row(
+                    children: [
+                      CalmPill(
+                        key: const ValueKey('challenge-back'),
+                        icon: AppIcons.backFor(context),
+                        label: l10n.overviewBack,
+                        tooltip: l10n.overviewBack,
+                        onTap: () => Navigator.maybePop(context),
+                      ),
+                      const Spacer(),
+                      menu,
+                    ],
+                  ),
+                  const SizedBox(height: 12),
+                ],
+                if (_gone)
+                  CalmEmpty(text: l10n.linkGone)
+                else if (_failed)
+                  CalmEmpty(
+                    text: l10n.challengeLoadFailed,
+                    action: l10n.homeSectionErrorRetry,
+                    onAction: _load,
+                  )
+                else if (challenge == null)
+                  const Padding(
+                    padding: EdgeInsets.only(top: 80),
+                    child: Center(child: BeeLoader()),
+                  )
+                else
+                  _content(l10n, challenge, wide: wide),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _content(
+    AppLocalizations l10n,
+    WatchChallenge challenge, {
+    required bool wide,
+  }) {
+    final films = Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        FilmHeading(l10n.challengeFilms),
+        PosterWall(
+          films: [
+            for (final film in challenge.films)
+              WallFilm(
+                id: film.filmId,
+                title: film.title,
+                posterUrl: film.posterUrl,
+              ),
+          ],
+          onOpen: (film) => _openFilm(film.id, film.title, film.posterUrl),
+          cornerOf: (film) => _check(l10n, challenge, film),
+        ),
+      ],
+    );
+    return LayoutBuilder(
+      builder: (context, constraints) => Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          _header(l10n, challenge, wide: wide),
+          const SizedBox(height: 32),
+          ChallengeTrack(
+            total: challenge.total,
+            watched: challenge.watched,
+            members: _members,
+          ),
+          const SizedBox(height: 10),
+          Text(
+            [
+              l10n.challengeProgress(challenge.watched, challenge.total),
+              if (challenge.participants > 0)
+                l10n.challengesJoinedCount(challenge.participants),
+            ].join(', '),
+            style: HomeLook.text(15, color: HomeLook.muted),
+          ),
+          const SizedBox(height: 40),
+          if (constraints.maxWidth >= 860)
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Expanded(child: films),
+                const SizedBox(width: 56),
+                SizedBox(width: 300, child: _people(l10n, challenge)),
+              ],
+            )
+          else ...[
+            films,
+            const SizedBox(height: 40),
+            _people(l10n, challenge),
+          ],
+        ],
+      ),
+    );
+  }
+
+  Widget _header(
+    AppLocalizations l10n,
+    WatchChallenge challenge, {
+    required bool wide,
+  }) {
+    final name = challengeName(l10n, challenge);
+    final owner = challenge.owner;
+    final copy =
+        challenge.isCurated ? challengeCopy(l10n, challenge.key) : null;
+    final about = copy?.blurb ?? challenge.description;
+    final next = challenge.nextFilm;
+    final worn = _me?.equippedFrame == challenge.frame;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          children: [
+            Expanded(
+              child: Semantics(
+                header: true,
+                child: Text(
+                  name,
+                  style: HomeLook.text(
+                    wide
+                        ? (name.length > 28 ? 38 : 52)
+                        : (name.length > 24 ? 26 : 32),
+                    weight: FontWeight.w700,
+                    color: HomeLook.ink,
+                    height: 1.08,
+                    tracking: -.035,
+                  ),
+                ),
+              ),
+            ),
+            if (challenge.frame.isNotEmpty) ...[
+              const SizedBox(width: 24),
+              // The prize, around your own photo once it is won.
+              Tooltip(
+                message: l10n.challengeWins(copy?.reward ?? ''),
+                child: Padding(
+                  padding: const EdgeInsets.all(16),
+                  child: AvatarFrame(
+                    size: wide ? 64 : 48,
+                    frame: challenge.frame,
+                    avatarUrl: _me?.avatarUrl,
+                    animate: false,
+                  ),
+                ),
+              ),
+            ],
+          ],
+        ),
+        const SizedBox(height: 12),
+        Wrap(
+          spacing: 14,
+          runSpacing: 6,
+          crossAxisAlignment: WrapCrossAlignment.center,
+          children: [
+            if (owner != null)
+              CalmTap(
+                key: const Key('challenge-owner'),
+                onTap: () => _openUser(owner),
+                radius: 10,
+                builder: (context, hovered) => Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    ChallengeFace(user: owner, size: 32),
+                    const SizedBox(width: 8),
+                    Flexible(
+                      child: Text(
+                        l10n.listBy(owner.username),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: HomeLook.text(15,
+                                weight: FontWeight.w600, color: HomeLook.ink)
+                            .copyWith(
+                                decoration:
+                                    hovered ? TextDecoration.underline : null),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            if (owner != null)
+              Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(
+                    challenge.isPrivate
+                        ? BootstrapIcons.lock_fill
+                        : BootstrapIcons.globe2,
+                    size: 14,
+                    color: HomeLook.muted,
+                  ),
+                  const SizedBox(width: 6),
+                  Text(
+                    challenge.isPrivate
+                        ? l10n.challengePrivate
+                        : l10n.challengePublic,
+                    style: HomeLook.text(15, color: HomeLook.muted),
+                  ),
+                ],
+              ),
+          ],
+        ),
+        if (about.isNotEmpty) ...[
+          const SizedBox(height: 12),
+          ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 620),
+            child: Text(about,
+                style: HomeLook.text(17, color: HomeLook.body, height: 1.5)),
+          ),
+        ],
+        const SizedBox(height: 20),
+        Wrap(
+          spacing: 8,
+          runSpacing: 8,
+          crossAxisAlignment: WrapCrossAlignment.center,
+          children: [
+            if (!challenge.joined)
+              CalmPill(
+                key: const Key('challenge-join'),
+                text: l10n.challengeJoin,
+                tone: CalmPillTone.accent,
+                onTap: _busy ? null : _join,
+              )
+            else if (next != null)
+              CalmPill(
+                key: const Key('challenge-continue'),
+                text: l10n.challengesContinueWith(next.title),
+                tone: CalmPillTone.accent,
+                onTap: () => _openFilm(next.filmId, next.title, next.posterUrl),
+              ),
+            if (challenge.completed &&
+                challenge.frame.isNotEmpty &&
+                _me != null)
+              CalmPill(
+                key: const Key('challenge-equip'),
+                icon: worn ? BootstrapIcons.check_lg : null,
+                text: worn
+                    ? l10n.challengesEquippedAsYours
+                    : l10n.challengesEquipNamed(copy?.reward ?? ''),
+                tone: CalmPillTone.soft,
+                onTap: worn || _busy ? null : () => _equip(challenge.frame),
+              ),
+            // A private one is its maker's to pass on.
+            if (challenge.isMine || !challenge.isPrivate)
+              CalmPill(
+                key: const Key('challenge-share'),
+                icon: challenge.isMine
+                    ? BootstrapIcons.person_plus
+                    : BootstrapIcons.send,
+                text: challenge.isMine
+                    ? l10n.challengeInvite
+                    : l10n.challengeShare,
+                tone: CalmPillTone.soft,
+                onTap: () => _share(challenge),
+              ),
+          ],
+        ),
+        if (!challenge.joined) ...[
+          const SizedBox(height: 10),
+          Text(l10n.challengeJoinNote,
+              style: HomeLook.text(14, color: HomeLook.muted, height: 1.4)),
+        ],
+      ],
+    );
+  }
+
+  Widget _check(
+      AppLocalizations l10n, WatchChallenge challenge, WallFilm film) {
+    final watched =
+        challenge.films.any((f) => f.filmId == film.id && f.watched);
+    final label = watched
+        ? l10n.challengeUnmark(film.title)
+        : l10n.challengeMark(film.title);
+    return CalmTap(
+      key: ValueKey('challenge-check-${film.id}'),
+      onTap: () => _toggle(film.id),
+      radius: 22,
+      label: label,
+      tooltip: label,
+      selected: watched,
+      builder: (context, hovered) => SizedBox.square(
+        dimension: 44,
+        child: Center(
+          child: Container(
+            width: 32,
+            height: 32,
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              color: watched
+                  ? HomeLook.accent
+                  : Color(hovered ? 0xE6000000 : 0x99000000),
+              border: Border.all(
+                color: watched ? HomeLook.onAccent : Colors.white,
+                width: 1.5,
+              ),
+            ),
+            child: Icon(
+              BootstrapIcons.check_lg,
+              size: 15,
+              color: watched
+                  ? HomeLook.onAccent
+                  : Colors.white.withValues(alpha: hovered ? 1 : .55),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  /// Who takes part, furthest first, and what they did.
+  Widget _people(AppLocalizations l10n, WatchChallenge challenge) {
+    int of(ChallengeMember m) => m.isMe ? challenge.watched : m.watched;
+    final members = [..._members]..sort((a, b) => of(b).compareTo(of(a)));
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        if (members.isNotEmpty) ...[
+          FilmHeading(l10n.challengePeople),
+          for (final member in members.take(10))
+            CalmTap(
+              key: ValueKey('challenge-member-${member.user.id}'),
+              onTap: () => _openUser(member.user),
+              radius: 10,
+              builder: (context, hovered) => Padding(
+                padding: const EdgeInsets.symmetric(vertical: 6),
+                child: Row(
+                  children: [
+                    ChallengeFace(user: member.user, size: 36),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: Text(
+                        member.isMe ? l10n.challengeYou : member.user.username,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: HomeLook.text(15,
+                            weight: FontWeight.w600, color: HomeLook.ink),
+                      ),
+                    ),
+                    const SizedBox(width: 10),
+                    Text(
+                      '${of(member)}/${challenge.total}',
+                      style: HomeLook.text(15,
+                          weight: FontWeight.w600,
+                          color: of(member) == challenge.total
+                              ? HomeLook.accent
+                              : HomeLook.muted),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          const SizedBox(height: 32),
+        ],
+        FilmHeading(l10n.challengeActivity),
+        if (_activity.isEmpty)
+          Text(l10n.challengeActivityEmpty,
+              style: HomeLook.text(15, color: HomeLook.muted, height: 1.45))
+        else
+          ChallengeActivity(
+            events: _activity.take(20).toList(),
+            onOpen: (event) => _openUser(event.user),
+          ),
+      ],
+    );
+  }
+}

@@ -5,7 +5,7 @@ Humans should follow it too.
 
 ## Project
 
-FilmSage Flutter client (`film_wise_mobile`). Backend: `chihebdhaouadi-ai/firemovie-backend`.
+BFilm (formerly FilmSage) Flutter client (`film_wise_mobile`). Backend: `chihebdhaouadi-ai/firemovie-backend`.
 Read first: `README.md`, `docs/architecture.md`, `docs/features.md`, `docs/tech-debt.md`.
 
 ## Source of truth

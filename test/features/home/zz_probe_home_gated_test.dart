@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:film_wise_mobile/core/widgets/brand.dart';
 import 'package:film_wise_mobile/core/session.dart';
 import 'package:film_wise_mobile/core/theme/app_theme.dart';
 import 'package:film_wise_mobile/features/articles/data/article.dart';
@@ -297,16 +298,16 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 50));
 
-    expect(find.text('FILMSAGE'), findsOneWidget);
+    expect(find.byType(BrandLogo), findsOneWidget);
     expect(find.text('Dune Part Three gets a release date'), findsWidgets);
 
     await tester.tap(find.text(_en.homeInboxTitle));
     await tester.pump(const Duration(milliseconds: 50));
-    expect(find.text('FILMSAGE'), findsOneWidget);
+    expect(find.byType(BrandLogo), findsOneWidget);
 
     await tester.tap(find.text(_en.homeCollectionsTitle).first);
     await tester.pump(const Duration(milliseconds: 50));
-    expect(find.text('FILMSAGE'), findsOneWidget);
+    expect(find.byType(BrandLogo), findsOneWidget);
   }, skip: true); // The news ticker is hidden for now.
 
   group('states', () {

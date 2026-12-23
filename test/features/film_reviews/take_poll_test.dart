@@ -53,7 +53,7 @@ void main() {
     });
 
     test('still reads the existing tags', () {
-      expect(TakeTag.fromApi('hot_take'), TakeTag.hotTake);
+      expect(TakeTag.fromApi('hot_take'), TakeTag.discussion);
       expect(TakeTag.fromApi('question'), TakeTag.question);
       expect(TakeTag.fromApi('discussion'), TakeTag.discussion);
     });

@@ -5,6 +5,9 @@ import 'package:bootstrap_icons/bootstrap_icons.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../../../../core/widgets/brand.dart';
+import '../../../../core/session.dart';
+import '../../../../core/auth/auth_gate.dart';
 import '../../../../core/l10n_context.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/widgets/luxe_palette.dart';
@@ -87,7 +90,6 @@ class TakeThreadSource extends ExploreThreadSource {
         repository: repository,
         onOpenThread: focusComposer,
         showReplyPreview: false,
-        overlayForegroundColor: Colors.white,
       );
 }
 
@@ -161,7 +163,8 @@ class _ExploreThreadSheetState extends State<_ExploreThreadSheet> {
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    if (_focusHandled) return;
+    // Guests would be sent to sign-in just for opening the replies.
+    if (_focusHandled || Session.isGuest) return;
     _focusHandled = true;
     final animation = ModalRoute.of(context)?.animation;
     if (MediaQuery.disableAnimationsOf(context) ||
@@ -226,6 +229,11 @@ class _ExploreThreadSheetState extends State<_ExploreThreadSheet> {
   }
 
   Future<void> _voteComment(TakeComment comment, TopicVote kind) async {
+    if (Session.isGuest &&
+        !await signInFirst(context, context.l10n.authReasonReact)) {
+      return;
+    }
+    if (!mounted) return;
     final current = _findComment(comment.id) ?? comment;
     final nextVote = current.myVote == kind ? null : kind;
     _replaceComment(current.withMyVote(nextVote));
@@ -350,6 +358,8 @@ class _ExploreThreadSheetState extends State<_ExploreThreadSheet> {
                               ? ClipRRect(
                                   borderRadius: BorderRadius.circular(22),
                                   child: Row(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.stretch,
                                     children: [
                                       Expanded(
                                         child: _postPanel(routeAnimation),
@@ -415,10 +425,13 @@ class _ExploreThreadSheetState extends State<_ExploreThreadSheet> {
     final progress = routeAnimation?.drive(
       CurveTween(curve: const Interval(0, .88, curve: Curves.easeOutCubic)),
     );
+    // On a surface of its own: the post's colours follow the theme, so over
+    // the dark backdrop it could not be read in light mode.
     final post = Material(
-      color: const Color.fromARGB(0, 175, 174, 174),
+      key: const ValueKey('explore-thread-post-panel'),
+      color: LuxeColors.bg,
       child: SingleChildScrollView(
-        padding: const EdgeInsets.fromLTRB(0, 18, 20, 18),
+        padding: const EdgeInsets.all(20),
         child: widget.source.buildPost(context, () => _focus.requestFocus()),
       ),
     );
@@ -604,9 +617,7 @@ class _ExploreThreadSheetState extends State<_ExploreThreadSheet> {
   Widget _threadContent() {
     final l10n = context.l10n;
     if (_loading) {
-      return Center(
-        child: CircularProgressIndicator(color: LuxeColors.accent),
-      );
+      return const Center(child: BeeLoader());
     }
     final comments = _comments;
     if (comments == null) {

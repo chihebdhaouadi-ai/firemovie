@@ -4,6 +4,7 @@ import 'package:bootstrap_icons/bootstrap_icons.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
+import '../../../core/widgets/brand.dart';
 import '../../../core/l10n_context.dart';
 import '../../../core/theme/app_icons.dart';
 import '../../../core/theme/app_theme.dart';
@@ -78,16 +79,7 @@ class _ProPricingScreenState extends State<ProPricingScreen> {
     final header = Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Text(
-          'FILMSAGE',
-          style: TextStyle(
-            fontFamily: AppFonts.brand,
-            color: _C.ink,
-            fontSize: 18,
-            fontWeight: FontWeight.w800,
-            letterSpacing: 2.4,
-          ),
-        ),
+        const BrandLogo(height: 40, dark: true),
         const SizedBox(height: 40),
         Semantics(
           header: true,

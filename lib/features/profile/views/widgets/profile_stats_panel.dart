@@ -5,6 +5,7 @@ import 'package:bootstrap_icons/bootstrap_icons.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
+import '../../../../core/widgets/brand.dart';
 import '../../../../core/l10n_context.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/widgets/luxe_palette.dart';
@@ -139,7 +140,7 @@ class _ProfileStatsPanelState extends State<ProfileStatsPanel> {
     if (stats == null) {
       return const Padding(
         padding: EdgeInsets.symmetric(vertical: 48),
-        child: Center(child: CircularProgressIndicator()),
+        child: Center(child: BeeLoader()),
       );
     }
 
@@ -217,7 +218,7 @@ class _Section extends StatelessWidget {
                     header: true,
                     child: Text(title,
                         style: TextStyle(
-                          fontFamily: AppFonts.display,
+                          fontFamily: AppPalette.current.font,
                           fontSize: 17,
                           fontWeight: FontWeight.w600,
                           color: ink,
@@ -412,7 +413,7 @@ class _Top5 extends StatelessWidget {
 }
 
 TextStyle _figureStyle(BuildContext context, {double size = 26}) => TextStyle(
-      fontFamily: AppFonts.display,
+      fontFamily: AppPalette.current.font,
       fontSize: size,
       fontWeight: FontWeight.w600,
       height: 1.1,
@@ -446,7 +447,7 @@ class _WeekSection extends StatelessWidget {
           '${l10n.profileStatsWeekTakes(week.takes)} $second',
           key: const ValueKey('profile-stats-headline'),
           style: TextStyle(
-            fontFamily: AppFonts.display,
+            fontFamily: AppPalette.current.font,
             fontSize: 24,
             fontWeight: FontWeight.w600,
             height: 1.25,
@@ -698,7 +699,7 @@ class _FilmRow extends StatelessWidget {
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(
-                        fontFamily: AppFonts.display,
+                        fontFamily: AppPalette.current.font,
                         fontSize: eyebrow == null ? 15 : 19,
                         fontWeight: FontWeight.w600,
                         color: ink,
@@ -871,7 +872,7 @@ class _CollectionFact extends StatelessWidget {
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
                 style: TextStyle(
-                  fontFamily: AppFonts.display,
+                  fontFamily: AppPalette.current.font,
                   fontSize: 15,
                   fontWeight: FontWeight.w600,
                   color: ProfileColors.ink(context),

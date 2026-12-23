@@ -3,7 +3,12 @@ import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../../../../core/widgets/brand.dart';
+import '../../../../core/widgets/app_sheet.dart';
+import '../../../../core/session.dart';
+import '../../../../core/auth/auth_gate.dart';
 import '../../../../core/api_config.dart';
+import '../../../../core/routing/app_address.dart';
 import '../../../../core/l10n_context.dart';
 import '../../../../core/theme/app_palette.dart';
 import '../../../../core/widgets/luxe_palette.dart';
@@ -16,10 +21,8 @@ import '../../data/review_repository.dart';
 import '../../data/take_actions_repository.dart';
 import '../../domain/report_reason.dart';
 import '../../domain/take.dart';
-import '../../domain/take_skin.dart';
 import '../../domain/take_tag.dart';
 import 'spoiler_shield.dart';
-import 'take_skin_background.dart';
 import '../../../../core/theme/app_icons.dart';
 
 /// Reviews run long; topics keep the short limit they were posted with.
@@ -63,7 +66,8 @@ class TakeMenuButton extends StatelessWidget {
 
   Future<void> _open(BuildContext context) async {
     final l10n = context.l10n;
-    final choice = await showModalBottomSheet<_TakeAction>(
+    final choice = await showAppSheet<_TakeAction>(
+      menu: true,
       context: context,
       backgroundColor: LuxeColors.surface,
       showDragHandle: true,
@@ -142,7 +146,8 @@ class TakeMenuButton extends StatelessWidget {
 enum _TakeAction { share, save, edit, delete, report, copyLink, copyText }
 
 /// The address a take can be opened at from outside the app.
-String takeShareLink(Take take) => '${ApiConfig.baseUrl}/t/${take.id}/';
+String takeShareLink(Take take) =>
+    '${ApiConfig.webUrl}${AppAddress.take(take.id)}';
 
 /// Runs one take action: the same whether it comes from the ⋯ sheet on a
 /// review or the ⋯ options in the top right of a take's page. Save is handled
@@ -253,6 +258,11 @@ class _TakeTopActionsState extends State<TakeTopActions> {
   /// back if the server refuses. Saved takes show on your profile.
   Future<void> _toggleSave() async {
     if (_saving) return;
+    if (Session.isGuest &&
+        !await signInFirst(context, context.l10n.authReasonSave)) {
+      return;
+    }
+    if (!mounted) return;
     final l10n = context.l10n;
     final messenger = ScaffoldMessenger.maybeOf(context);
     final saved = !_saved;
@@ -287,7 +297,8 @@ class _TakeTopActionsState extends State<TakeTopActions> {
   Future<void> _open() async {
     final l10n = context.l10n;
     final take = widget.take;
-    final choice = await showModalBottomSheet<_TakeAction>(
+    final choice = await showAppSheet<_TakeAction>(
+      menu: true,
       context: context,
       backgroundColor: LuxeColors.surface,
       showDragHandle: true,
@@ -375,7 +386,8 @@ class _TakeTopActionsState extends State<TakeTopActions> {
       icon: widget.vertical
           ? Icon(BootstrapIcons.three_dots_vertical,
               color: widget.iconColor ?? LuxeColors.muted, size: 18)
-          : Icon(AppIcons.more, color: widget.iconColor ?? LuxeColors.text, size: 22),
+          : Icon(AppIcons.more,
+              color: widget.iconColor ?? LuxeColors.text, size: 22),
     );
   }
 }
@@ -446,7 +458,7 @@ InputDecoration _fieldDecoration(String hint) => InputDecoration(
     );
 
 Future<T?> _showSheet<T>(BuildContext context, WidgetBuilder builder) =>
-    showModalBottomSheet<T>(
+    showAppSheet<T>(
       context: context,
       backgroundColor: LuxeColors.surface,
       isScrollControlled: true,
@@ -459,7 +471,7 @@ void _snack(ScaffoldMessengerState? messenger, String message) =>
 
 // ---------------------------------------------------------------- edit
 
-/// Lets the author rewrite their take and change its skin. Returns the saved
+/// Lets the author rewrite their take. Returns the saved
 /// take, or null when dismissed or saving failed.
 Future<Take?> showEditTakeSheet(
   BuildContext context, {
@@ -488,7 +500,6 @@ class _EditTakeSheet extends StatefulWidget {
 
 class _EditTakeSheetState extends State<_EditTakeSheet> {
   late final _controller = TextEditingController(text: widget.take.body);
-  late TakeSkin _skin = widget.take.skin;
   late bool _spoiler = widget.take.spoiler;
   bool _saving = false;
   bool _failed = false;
@@ -499,14 +510,15 @@ class _EditTakeSheetState extends State<_EditTakeSheet> {
     super.dispose();
   }
 
+  bool get _hasWords => _controller.text.trim().isNotEmpty;
+
   bool get _changed =>
       _controller.text.trim() != widget.take.body ||
-      _skin != widget.take.skin ||
       _spoiler != widget.take.spoiler;
 
   Future<void> _save() async {
     final body = _controller.text.trim();
-    if (body.isEmpty || _saving || !_changed) return;
+    if (!_hasWords || _saving || !_changed) return;
     setState(() {
       _saving = true;
       _failed = false;
@@ -515,7 +527,6 @@ class _EditTakeSheetState extends State<_EditTakeSheet> {
       final saved = await widget.actions.editTake(
         widget.take.id,
         body: body,
-        skin: _skin,
         spoiler: _spoiler,
       );
       if (!mounted) return;
@@ -538,21 +549,6 @@ class _EditTakeSheetState extends State<_EditTakeSheet> {
     return _sheet(context, [
       _sheetTitle(l10n.takeEditTitle),
       const SizedBox(height: 16),
-      TakeSkinPicker(
-        selected: _skin,
-        enabled: !_saving,
-        onChanged: (skin) => setState(() => _skin = skin),
-      ),
-      const SizedBox(height: 12),
-      ValueListenableBuilder<TextEditingValue>(
-        valueListenable: _controller,
-        builder: (context, value, _) => SpoilerShield(
-          key: ValueKey(_spoiler),
-          hidden: _spoiler,
-          child: TakeSkinPreview(skin: _skin, text: value.text),
-        ),
-      ),
-      const SizedBox(height: 12),
       SpoilerChoice(
         value: _spoiler,
         enabled: !_saving,
@@ -580,9 +576,7 @@ class _EditTakeSheetState extends State<_EditTakeSheet> {
           ),
         ),
       FilledButton(
-        onPressed: _saving || !_changed || _controller.text.trim().isEmpty
-            ? null
-            : _save,
+        onPressed: _saving || !_changed || !_hasWords ? null : _save,
         style: FilledButton.styleFrom(minimumSize: const Size(0, 48)),
         child: _saving
             ? const SizedBox.square(
@@ -646,6 +640,11 @@ Future<void> showReportTakeSheet(
   required Take take,
   required TakeActionsRepository actions,
 }) async {
+  if (Session.isGuest &&
+      !await signInFirst(context, context.l10n.authReasonReport)) {
+    return;
+  }
+  if (!context.mounted) return;
   final messenger = ScaffoldMessenger.maybeOf(context);
   final l10n = context.l10n;
   final sent = await _showSheet<bool>(
@@ -778,6 +777,11 @@ Future<void> showShareTakeSheet(
   required TakeActionsRepository actions,
   required SocialRepository social,
 }) async {
+  if (Session.isGuest &&
+      !await signInFirst(context, context.l10n.authReasonShare)) {
+    return;
+  }
+  if (!context.mounted) return;
   final messenger = ScaffoldMessenger.maybeOf(context);
   final l10n = context.l10n;
   final sent = await _showSheet<int>(
@@ -878,9 +882,7 @@ class _ShareTakeSheetState extends State<_ShareTakeSheet> {
     } else if (friends == null) {
       list = Padding(
         padding: EdgeInsets.symmetric(vertical: 24),
-        child: Center(
-          child: CircularProgressIndicator(color: LuxeColors.accent),
-        ),
+        child: const Center(child: BeeLoader()),
       );
     } else if (friends.isEmpty) {
       list = Padding(
@@ -928,7 +930,22 @@ class _ShareTakeSheetState extends State<_ShareTakeSheet> {
     return _sheet(context, [
       _sheetTitle(l10n.takeShareTitle),
       const SizedBox(height: 12),
-      TakeSkinPreview(skin: widget.take.skin, text: widget.take.body),
+      Container(
+        padding: const EdgeInsets.all(16),
+        decoration: BoxDecoration(
+          color: LuxeColors.surface2,
+          borderRadius: BorderRadius.circular(14),
+          border: Border.all(color: LuxeColors.hair),
+        ),
+        child: Text(
+          widget.take.title.trim().isNotEmpty
+              ? widget.take.title.trim()
+              : l10n.reviewQuote(widget.take.body.trim()),
+          maxLines: 6,
+          overflow: TextOverflow.fade,
+          style: TextStyle(color: LuxeColors.text, fontSize: 15, height: 1.5),
+        ),
+      ),
       const SizedBox(height: 12),
       list,
       if (friends != null && friends.isNotEmpty) ...[

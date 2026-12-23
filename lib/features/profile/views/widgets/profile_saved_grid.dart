@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/layout/window_size.dart';
+import '../../../../features/home/views/explore_link.dart';
+import '../../../../features/home/views/widgets/calm/calm_controls.dart';
 import '../../../../core/l10n_context.dart';
 import '../../../film_reviews/data/api_review_repository.dart';
 import '../../../film_reviews/data/review_repository.dart';
@@ -61,6 +64,15 @@ class _ProfileSavedGridState extends State<ProfileSavedGrid> {
                 Text(l10n.profileSavedHint,
                     textAlign: TextAlign.center,
                     style: TextStyle(color: ProfileColors.muted(context))),
+                if (WindowSizeClass.of(context).hasSideNav) ...[
+                  const SizedBox(height: 18),
+                  CalmPill(
+                    key: const ValueKey('saved-explore'),
+                    text: l10n.homeSeeDiscussions,
+                    tone: CalmPillTone.accent,
+                    onTap: () => openExplore(context),
+                  ),
+                ],
               ]),
             );
           }

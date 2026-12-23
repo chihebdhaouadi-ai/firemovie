@@ -88,3 +88,13 @@ Future<bool> requireAuth(
   await action();
   return true;
 }
+
+/// For guests, right before something that needs an account: opens sign-in
+/// with [reason] and tells whether to carry on. Members are not asked, so
+/// callers check [Session.isGuest] first and stay synchronous for them:
+///
+/// ```dart
+/// if (Session.isGuest && !await signInFirst(context, reason)) return;
+/// ```
+Future<bool> signInFirst(BuildContext context, String reason) =>
+    requireAuth(context, reason: reason, action: () async {});

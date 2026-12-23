@@ -56,10 +56,7 @@ class SocialAuthButton extends StatelessWidget {
   }
 
   Widget _icon() => switch (provider) {
-        SocialProvider.google => const SizedBox.square(
-            dimension: 22,
-            child: CustomPaint(painter: _GoogleGlyphPainter()),
-          ),
+        SocialProvider.google => const GoogleGlyph(),
         SocialProvider.apple => Icon(
             BootstrapIcons.apple,
             size: 24,
@@ -71,6 +68,16 @@ class SocialAuthButton extends StatelessWidget {
             color: _redditOrange,
           ),
       };
+}
+
+class GoogleGlyph extends StatelessWidget {
+  const GoogleGlyph({super.key});
+
+  @override
+  Widget build(BuildContext context) => const SizedBox.square(
+        dimension: 22,
+        child: CustomPaint(painter: _GoogleGlyphPainter()),
+      );
 }
 
 class _GoogleGlyphPainter extends CustomPainter {

@@ -16,7 +16,7 @@ class NewsTickerItem {
   final String posterUrl;
 }
 
-/// "FILMSAGE NEWS | [poster] headline  [poster] headline ... >"
+/// "BFILM NEWS | [poster] headline  [poster] headline ... >"
 ///
 /// Headlines scroll continuously to the left, one after another, forever.
 /// Pass already-localized strings; this widget only paints.
@@ -87,7 +87,7 @@ class _NewsBrand extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          'FILMSAGE',
+          'BFILM',
           style: TextStyle(
             fontSize: 11,
             fontWeight: FontWeight.w800,

@@ -62,7 +62,8 @@ void main() {
     final item = story.items.single;
     expect(item.kind, StoryKind.comment);
     expect(item.takeId, 9);
-    expect(item.tag, TakeTag.hotTake);
+    // Hot takes are discussions now.
+    expect(item.tag, TakeTag.discussion);
     expect(item.spoiler, isTrue);
     expect(story.latestAt, DateTime.utc(2026, 11, 17, 12, 5));
   });

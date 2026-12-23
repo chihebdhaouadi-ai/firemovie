@@ -15,13 +15,14 @@ import 'section_status.dart';
 class TakeListSection extends StatefulWidget {
   const TakeListSection({
     super.key,
-    required this.title,
+    this.title,
     required this.emptyMessage,
     required this.load,
     this.reviews,
   });
 
-  final String title;
+  /// Left out where the page names it already.
+  final String? title;
   final String emptyMessage;
   final Future<List<FeedItem>> Function(ReviewRepository repository) load;
   final ReviewRepository? reviews;
@@ -51,8 +52,10 @@ class _TakeListSectionState extends State<TakeListSection> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        SectionHeader(title: widget.title),
-        const SizedBox(height: SectionHeader.contentGap),
+        if (widget.title case final title?) ...[
+          SectionHeader(title: title),
+          const SizedBox(height: SectionHeader.contentGap),
+        ],
         FutureBuilder<List<FeedItem>>(
           future: _items,
           builder: (context, snapshot) {
@@ -94,7 +97,7 @@ class _TakeListSectionState extends State<TakeListSection> {
                               fillHeight: true,
                               key: ValueKey(item.take.id),
                               item: item,
-                              heroScope: widget.title,
+                              heroScope: widget.title ?? l10n.homeMyTakesTitle,
                               reviews: widget.reviews,
                             ),
                           ),

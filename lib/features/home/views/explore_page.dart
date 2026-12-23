@@ -4,31 +4,42 @@ import 'dart:math' as math;
 import 'package:bootstrap_icons/bootstrap_icons.dart';
 import 'package:flutter/material.dart';
 
+import '../data/home_models.dart';
+import '../../../features/home/views/widgets/calm/calm_controls.dart';
+import '../../../core/auth/auth_gate.dart';
 import '../../../core/layout/window_size.dart';
 
 import '../../../core/l10n_context.dart';
 import '../../../core/session.dart';
 import '../../../core/theme/app_theme.dart';
+import '../../../core/theme/home_look.dart';
 import '../../../core/widgets/luxe_palette.dart';
 import '../../../core/widgets/sage_nav_bar/sage_nav_tokens.dart';
 import '../../create_topic/views/create_topic_screen.dart';
+import '../../film_reviews/data/api_review_repository.dart';
 import '../../film_reviews/data/review_repository.dart';
+import '../../find/data/find_repository.dart';
 import '../../film_reviews/domain/take_tag.dart';
 import '../../movie_lists/data/movie_list_repository.dart';
 import '../../profile/data/profile_models.dart';
 import '../../profile/data/profile_repository.dart';
 import 'tabs/explore_tab.dart';
+import 'widgets/calm/calm_composer.dart';
+import 'widgets/calm/explore_side.dart';
 import 'widgets/take_summary_card.dart' show TakeAvatar;
 import '../../../core/theme/app_icons.dart';
 
 Color get _exploreBackground =>
     themed(const Color(0xFF131417), const Color(0xFFF2EEE6));
 
-/// Share of the centre column the feed uses on wide windows.
-const double _wideWidthFactor = .65;
+/// Least room beside the feed on wide windows.
+const double _wideGutter = 24;
 
 /// Widest the Explore feed grows on wide windows.
-const double _wideMaxWidth = 620;
+const double _wideMaxWidth = 700;
+
+/// Page width from which the side column fits beside the feed.
+const double _sideFromWidth = 900;
 
 class ExplorePage extends StatefulWidget {
   const ExplorePage({
@@ -39,7 +50,15 @@ class ExplorePage extends StatefulWidget {
     this.showCommunityLists = true,
     this.onBack,
     this.profiles,
+    this.shell = const ExploreShell(),
+    this.finder,
   });
+
+  /// The composer, stories and guest welcome on wide windows.
+  final ExploreShell shell;
+
+  /// Film search for the composer; the API when left out.
+  final FindRepository? finder;
 
   /// Who you are, for the composer bar; the real API when left out.
   final ProfileRepository? profiles;
@@ -60,6 +79,32 @@ class _ExplorePageState extends State<ExplorePage> {
   /// Bumped after a topic is posted so the feed reloads with it.
   int _feedRevision = 0;
 
+  /// The newest posts, for the side column.
+  List<FeedItem> _recent = const [];
+
+  /// Bumped to bring the top, where the composer is, back into view.
+  int _topRevision = 0;
+
+  /// Keeps the draft when the layout gains or loses its side column.
+  final GlobalKey _composerKey = GlobalKey();
+
+  late final ReviewRepository _reviews =
+      widget.reviews ?? ApiReviewRepository();
+
+  @override
+  void didUpdateWidget(ExplorePage oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.shell.composing && !oldWidget.shell.composing) _topRevision++;
+  }
+
+  void _onPosted() {
+    setState(() => _feedRevision++);
+    widget.shell.onCloseComposer?.call();
+    ScaffoldMessenger.maybeOf(context)?.showSnackBar(
+      SnackBar(content: Text(context.l10n.createPosted)),
+    );
+  }
+
   /// You, for the composer bar's avatar and greeting; null for guests or
   /// until it loads.
   UserProfile? _me;
@@ -78,6 +123,11 @@ class _ExplorePageState extends State<ExplorePage> {
     TakeTag tag = TakeTag.review,
     bool photo = false,
   }) async {
+    if (Session.isGuest &&
+        !await signInFirst(context, context.l10n.authReasonPost)) {
+      return;
+    }
+    if (!mounted) return;
     final me = _me;
     // The app's own navigator, not the centre column's: on wide windows the
     // sheet and its blur cover the whole window, side columns included.
@@ -98,6 +148,82 @@ class _ExplorePageState extends State<ExplorePage> {
     }
   }
 
+  /// The main page on wide windows. The feed fills it, so the wheel works
+  /// over the margins, and keeps its posts at reading width.
+  Widget _wide(BuildContext context) {
+    final l10n = context.l10n;
+    final shell = widget.shell;
+    return Material(
+      color: HomeLook.background,
+      child: LayoutBuilder(builder: (context, constraints) {
+        final withSide = constraints.maxWidth >= _sideFromWidth;
+        final beside = withSide ? 56 + ExploreSide.width : 0.0;
+        return DefaultTextStyle.merge(
+          style: HomeLook.text(15),
+          child: ExploreTab(
+            reviews: _reviews,
+            movieLists: widget.movieLists,
+            refreshRevision: widget.refreshRevision,
+            topRevision: _topRevision,
+            postRevision: _feedRevision,
+            showCommunityLists: widget.showCommunityLists,
+            bottomPadding: context.tokens.spaceLg,
+            onRecent: (posts) => setState(() => _recent = posts),
+            columnWidth: math.min(
+              constraints.maxWidth - beside - 2 * _wideGutter,
+              _wideMaxWidth,
+            ),
+            side: withSide
+                ? ExploreSide(
+                    reviews: _reviews,
+                    shell: shell,
+                    recent: _recent,
+                  )
+                : null,
+            header: Column(
+              key: const ValueKey('explore-feed-column'),
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                if (!withSide && shell.stories.isNotEmpty) ...[
+                  const SizedBox(height: 20),
+                  ExploreStories(shell: shell),
+                ],
+                Padding(
+                  key: const ValueKey('explore-header'),
+                  padding: const EdgeInsets.only(top: 32, bottom: 14),
+                  child: CalmPageTitle(l10n.homeTabExplore),
+                ),
+                if (shell.guest)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 10, bottom: 10),
+                    child: GuestWelcome(
+                      onJoin: shell.onJoin,
+                      onSignIn: shell.onSignIn,
+                    ),
+                  ),
+                if (shell.composing)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 10, bottom: 14),
+                    child: CalmReveal(
+                      child: CalmComposer(
+                        key: _composerKey,
+                        reviews: _reviews,
+                        finder: widget.finder,
+                        onPosted: (_) => _onPosted(),
+                        onClose: () => shell.onCloseComposer?.call(),
+                        onNewList: shell.onNewList,
+                        pickVideo: shell.pickVideo,
+                      ),
+                    ),
+                  ),
+              ],
+            ),
+          ),
+        );
+      }),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
@@ -106,128 +232,89 @@ class _ExplorePageState extends State<ExplorePage> {
     final back = widget.onBack ?? () => Navigator.maybePop(context);
     final wide = WindowSizeClass.of(context).hasSideNav;
 
-    final title = Semantics(
-      header: true,
-      child: Text(
-        l10n.homeTabExplore,
-        style: theme.textTheme.titleLarge?.copyWith(
-          color: themed(const Color(0xFFE8E9EE), const Color(0xFF1A1814)),
-          fontSize: 22,
-          fontWeight: FontWeight.w700,
-        ),
+    final composer = Padding(
+      padding: EdgeInsets.symmetric(horizontal: tokens.spaceLg),
+      child: _ComposerBar(
+        name: _me?.username,
+        avatarUrl: _me?.avatarUrl,
+        onWrite: _openCreate,
+        onPoll: () => _openCreate(tag: TakeTag.poll),
+        onPhoto: () => _openCreate(tag: TakeTag.question, photo: true),
       ),
     );
 
-    // Phones: back, title and create in the feed's column. Wide windows: the
-    // title alone at the start of the page (the side nav does back, the
-    // composer bar does create).
-    final header = wide
-        ? SizedBox(
-            key: const ValueKey('explore-header'),
-            height: 48,
-            child: Align(
-              alignment: AlignmentDirectional.centerStart,
-              child: title,
-            ),
-          )
-        : Row(
-            key: const ValueKey('explore-header'),
-            children: [
-              // Plain icons, no circles: back on the start edge, create on
-              // the end edge, both lined up with the gutter.
-              _BarIcon(
-                icon: AppIcons.backFor(context),
-                label: l10n.overviewBack,
-                onTap: back,
-                alignment: AlignmentDirectional.centerStart,
-              ),
-              SizedBox(width: tokens.spaceXs),
-              Expanded(child: title),
-              _BarIcon(
-                icon: BootstrapIcons.plus_lg,
-                label: l10n.exploreCreateButton,
-                onTap: _openCreate,
-                alignment: AlignmentDirectional.centerEnd,
-              ),
-            ],
-          );
+    if (wide) return _wide(context);
 
-    final feed = Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
+    // Plain icons, no circles: back on the start edge, create on the end
+    // edge, both lined up with the gutter.
+    final header = Row(
+      key: const ValueKey('explore-header'),
       children: [
-        if (!wide) ...[
-          Padding(
-            padding: EdgeInsets.symmetric(horizontal: tokens.spaceLg),
-            child: header,
-          ),
-          SizedBox(height: tokens.spaceSm),
-        ],
-        Padding(
-          padding: EdgeInsets.symmetric(horizontal: tokens.spaceLg),
-          child: _ComposerBar(
-            name: _me?.username,
-            avatarUrl: _me?.avatarUrl,
-            onWrite: _openCreate,
-            onPoll: () => _openCreate(tag: TakeTag.poll),
-            onPhoto: () => _openCreate(tag: TakeTag.question, photo: true),
+        _BarIcon(
+          icon: AppIcons.backFor(context),
+          label: l10n.overviewBack,
+          onTap: back,
+          alignment: AlignmentDirectional.centerStart,
+        ),
+        SizedBox(width: tokens.spaceXs),
+        Expanded(
+          child: Semantics(
+            header: true,
+            child: Text(
+              l10n.homeTabExplore,
+              style: theme.textTheme.titleLarge?.copyWith(
+                color: themed(const Color(0xFFE8E9EE), const Color(0xFF1A1814)),
+                fontSize: 22,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
           ),
         ),
-        SizedBox(height: tokens.spaceMd),
-        // The feed runs edge to edge and scrolls under the nav bar; its last
-        // post clears the dome and the centre button.
-        Expanded(
-          child: ExploreTab(
-            key: ValueKey(_feedRevision),
-            reviews: widget.reviews,
-            movieLists: widget.movieLists,
-            refreshRevision: widget.refreshRevision,
-            showCommunityLists: widget.showCommunityLists,
-            bottomPadding: wide
-                ? tokens.spaceLg
-                : SageNavTokens.domeDepth +
-                    SageNavTokens.barBodyHeight +
-                    MediaQuery.paddingOf(context).bottom,
-          ),
+        _BarIcon(
+          icon: BootstrapIcons.plus_lg,
+          label: l10n.exploreCreateButton,
+          onTap: _openCreate,
+          alignment: AlignmentDirectional.centerEnd,
         ),
       ],
-    );
-
-    // Wide windows: the feed takes 65% of its column between the side nav
-    // and the right rail, centred, capped at a feed width.
-    // The width is worked out here rather than with a FractionallySizedBox
-    // around a max-width box: the fraction's tight width would win over the
-    // cap, so the cap would never apply.
-    final column = LayoutBuilder(
-      builder: (context, constraints) => Center(
-        child: SizedBox(
-          key: const ValueKey('explore-feed-column'),
-          // A feed-width column: wider cards only blow posters up.
-          width: math.min(
-            constraints.maxWidth * (wide ? _wideWidthFactor : 1),
-            wide ? _wideMaxWidth : 480,
-          ),
-          child: feed,
-        ),
-      ),
     );
 
     return ColoredBox(
       color: _exploreBackground,
       child: Padding(
         padding: EdgeInsetsDirectional.only(top: tokens.spaceSm),
-        child: wide
-            ? Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  Padding(
-                    padding: EdgeInsets.symmetric(horizontal: tokens.spaceXl),
-                    child: header,
+        child: Center(
+          child: ConstrainedBox(
+            key: const ValueKey('explore-feed-column'),
+            constraints: const BoxConstraints(maxWidth: 480),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Padding(
+                  padding: EdgeInsets.symmetric(horizontal: tokens.spaceLg),
+                  child: header,
+                ),
+                SizedBox(height: tokens.spaceSm),
+                composer,
+                SizedBox(height: tokens.spaceMd),
+                // The feed runs edge to edge and scrolls under the nav bar;
+                // its last post clears the dome and the centre button.
+                Expanded(
+                  child: ExploreTab(
+                    key: ValueKey(_feedRevision),
+                    reviews: widget.reviews,
+                    movieLists: widget.movieLists,
+                    refreshRevision: widget.refreshRevision,
+                    showCommunityLists: widget.showCommunityLists,
+                    bottomPadding: SageNavTokens.domeDepth +
+                        SageNavTokens.barBodyHeight +
+                        MediaQuery.paddingOf(context).bottom,
                   ),
-                  SizedBox(height: tokens.spaceSm),
-                  Expanded(child: column),
-                ],
-              )
-            : column,
+                ),
+              ],
+            ),
+          ),
+        ),
       ),
     );
   }

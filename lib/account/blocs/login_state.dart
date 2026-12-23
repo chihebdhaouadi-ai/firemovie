@@ -17,11 +17,23 @@ final class LoginSucceeded extends LoginState {
   final bool isNewAccount;
 }
 
-enum LoginErrorKind { invalidCredentials, registerFailed, network }
+/// The email already has an account with a password: ask for it once to
+/// connect Google.
+final class GooglePasswordRequired extends LoginState {
+  const GooglePasswordRequired(this.idToken, {this.wrongPassword = false});
+
+  final String idToken;
+  final bool wrongPassword;
+}
+
+enum LoginErrorKind { invalidCredentials, registerFailed, google, network }
 
 final class LoginFailed extends LoginState {
-  const LoginFailed(this.kind, {this.serverMessage});
+  const LoginFailed(this.kind, {this.serverMessage, this.field = ''});
 
   final LoginErrorKind kind;
   final String? serverMessage;
+
+  /// The form field the server complains about: `email`, `username`, or empty.
+  final String field;
 }

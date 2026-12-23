@@ -47,11 +47,11 @@ class HomeTabBar extends StatelessWidget {
           return Stack(
             clipBehavior: Clip.none,
             children: [
-              AnimatedPositioned(
+              AnimatedPositionedDirectional(
                 duration:
                     motionDuration(context, const Duration(milliseconds: 300)),
                 curve: Curves.easeOutCubic,
-                left: width * index,
+                start: width * index,
                 top: 0,
                 bottom: 0,
                 width: width,

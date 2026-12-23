@@ -2,6 +2,7 @@ import 'package:bootstrap_icons/bootstrap_icons.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
+import '../brand.dart';
 import '../../motion.dart';
 import '../../theme/app_palette.dart';
 import '../luxe_palette.dart';
@@ -496,7 +497,7 @@ class _CenterButtonState extends State<_CenterButton>
     action.onTap();
   }
 
-  /// A flat ink circle with SAGE in the bar's colour, and a ring in the
+  /// A flat ink circle with the bee in the bar's colour, and a ring in the
   /// bar's colour that separates it from the hairline.
   Widget _visual(BuildContext context) => AnimatedScale(
         scale: _pressed ? .95 : 1,
@@ -510,14 +511,13 @@ class _CenterButtonState extends State<_CenterButton>
             color: LuxeColors.text,
             border: Border.all(color: LuxeColors.bg, width: 4),
           ),
-          child: Text(
-            'SAGE',
-            style: TextStyle(
-              color: LuxeColors.bg,
-              fontSize: 12,
-              fontWeight: FontWeight.w600,
-              letterSpacing: 1.6,
-            ),
+          // Keeps the bee's glow inside the circle.
+          clipBehavior: Clip.antiAlias,
+          child: BrandLogo(
+            nameless: true,
+            height: _size * .56,
+            // The circle is the opposite of the page.
+            dark: Theme.of(context).brightness == Brightness.light,
           ),
         ),
       );

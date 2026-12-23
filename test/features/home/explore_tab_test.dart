@@ -9,6 +9,7 @@ import 'package:film_wise_mobile/features/film_reviews/domain/review_stance.dart
 import 'package:film_wise_mobile/features/film_reviews/domain/take_tag.dart';
 import 'package:film_wise_mobile/features/film_reviews/domain/topic_vote.dart';
 import 'package:film_wise_mobile/features/film_reviews/domain/vote_kind.dart';
+import 'package:film_wise_mobile/features/film_reviews/presentation/topic_detail_screen.dart';
 import 'package:film_wise_mobile/features/home/data/home_models.dart';
 import 'package:film_wise_mobile/features/home/views/explore_page.dart';
 import 'package:film_wise_mobile/features/home/views/tabs/explore_tab.dart';
@@ -69,7 +70,8 @@ class _ExploreRepository implements ReviewRepository {
   ReviewStance? lastStance;
 
   @override
-  Future<List<FeedItem>> fetchExploreFeed() async => items;
+  Future<List<FeedItem>> fetchExploreFeed({int? before, TakeTag? tag}) async =>
+      items;
 
   @override
   Future<List<TakeComment>> fetchComments(int takeId) async =>
@@ -126,7 +128,7 @@ class _CountingMovieListRepository extends FakeMovieListRepository {
   int exploreRequests = 0;
 
   @override
-  Future<List<MovieList>> fetchExplore() {
+  Future<List<MovieList>> fetchExplore({int? before}) {
     exploreRequests++;
     return super.fetchExplore();
   }
@@ -139,7 +141,7 @@ class _FailOnceMovieListRepository extends FakeMovieListRepository {
   int exploreRequests = 0;
 
   @override
-  Future<List<MovieList>> fetchExplore() async {
+  Future<List<MovieList>> fetchExplore({int? before}) async {
     exploreRequests++;
     if (!_failed) {
       _failed = true;
@@ -198,7 +200,7 @@ void _tallPhone(WidgetTester tester) {
 }
 
 void main() {
-  testWidgets('large windows: title at the page start, no + button',
+  testWidgets('large windows: title above the filters, no + button',
       (tester) async {
     tester.view.physicalSize = const Size(1300, 900);
     tester.view.devicePixelRatio = 1;
@@ -209,11 +211,15 @@ void main() {
 
     expect(find.byTooltip(_en.exploreCreateButton), findsNothing);
     final title = tester.getTopLeft(find.text(_en.homeTabExplore));
-    final composer =
-        tester.getTopLeft(find.byKey(const ValueKey('explore-composer')));
-    // The title sits at the page's start edge, left of the feed column.
-    expect(title.dx, lessThan(composer.dx));
-    expect(title.dx, lessThan(60));
+    final column =
+        tester.getTopLeft(find.byKey(const ValueKey('explore-feed-column')));
+    final filters =
+        tester.getTopLeft(find.byKey(const ValueKey('explore-filters')));
+    // The title is the page's heading, lined up with the feed column. Post is
+    // in the top bar, so there is no composer bar.
+    expect(title.dy, lessThan(filters.dy));
+    expect(title.dx, column.dx);
+    expect(find.byKey(const ValueKey('explore-composer')), findsNothing);
   });
 
   testWidgets('the composer bar opens the composer on the chosen type',
@@ -719,7 +725,7 @@ void main() {
     expect(find.text(_en.exploreViewReplies(3)), findsOneWidget);
   });
 
-  testWidgets('wide replies overlay shows the post beside the thread',
+  testWidgets('on wide windows replies open the discussion page, not a pop-up',
       (tester) async {
     tester.view.physicalSize = const Size(1280, 900);
     tester.view.devicePixelRatio = 1;
@@ -747,44 +753,19 @@ void main() {
     await tester.tap(find.text(_en.exploreViewReplies(1)));
     await tester.pumpAndSettle();
 
-    final dialog = find.byKey(const ValueKey('explore-thread-dialog'));
-    final threadPost = find.byKey(const ValueKey('explore-thread-post'));
-    final thread = find.byKey(const ValueKey('explore-thread-sheet'));
-    expect(threadPost, findsOneWidget);
+    final page = find.byType(TopicDetailScreen);
+    expect(page, findsOneWidget);
+    expect(find.byKey(const ValueKey('explore-thread-dialog')), findsNothing);
+    expect(tester.widget<TopicDetailScreen>(page).address, '/take/5');
     expect(
-      find.descendant(
-        of: thread,
-        matching: find.text('A wide-screen reply'),
-      ),
+      find.descendant(of: page, matching: find.text('A wide-screen reply')),
       findsOneWidget,
     );
-    expect(tester.getSize(dialog).width, 1220);
-    expect(find.byKey(const ValueKey('explore-thread-close')), findsOneWidget);
-
-    Finder postIcon(String actionKey) => find.descendant(
-          of: find.descendant(
-            of: threadPost,
-            matching: find.byKey(ValueKey(actionKey)),
-          ),
-          matching: find.byType(Icon),
-        );
-    expect(
-      tester.widget<Icon>(postIcon('explore-comments-5')).color,
-      Colors.white,
-    );
-    expect(
-      tester.widget<Icon>(postIcon('explore-send-5')).color,
-      Colors.white,
-    );
-    expect(
-      tester.widget<Icon>(postIcon('explore-save-5')).color,
-      Colors.white,
-    );
-    final author = find.descendant(
-      of: threadPost,
-      matching: find.text('writer5'),
-    );
-    expect(tester.widget<Text>(author).style?.color, Colors.white);
+    // Back in the feed, at the same post.
+    await tester.tap(find.byKey(const ValueKey('discussion-back')));
+    await tester.pumpAndSettle();
+    expect(page, findsNothing);
+    expect(find.byKey(const ValueKey('explore-card-5')), findsOneWidget);
   });
 
   testWidgets('replies can be sorted by top score or newest date',
@@ -836,66 +817,6 @@ void main() {
       tester.getTopLeft(reply('Newer, less popular reply')).dy,
       lessThan(tester.getTopLeft(reply('Older, popular reply')).dy),
     );
-  });
-
-  testWidgets('hot take uses topic votes and best replies on both sides',
-      (tester) async {
-    tester.view.physicalSize = const Size(360, 800);
-    tester.view.devicePixelRatio = 1;
-    addTearDown(tester.view.resetPhysicalSize);
-    addTearDown(tester.view.resetDevicePixelRatio);
-    final repository = _ExploreRepository(
-      items: [
-        _item(
-          id: 4,
-          title: 'The Hot Film',
-          tag: TakeTag.hotTake,
-          topicVotes: const {
-            TopicVote.like: 12,
-            TopicVote.dislike: 4,
-          },
-        ),
-      ],
-      comments: {
-        4: [
-          const TakeComment(
-            id: 41,
-            authorId: 7,
-            authorName: 'pro',
-            body: 'Most liked reply',
-            isWriter: false,
-            likes: 8,
-            dislikes: 1,
-          ),
-          const TakeComment(
-            id: 42,
-            authorId: 8,
-            authorName: 'con',
-            body: 'Most disliked reply',
-            isWriter: false,
-            likes: 1,
-            dislikes: 9,
-          ),
-          const TakeComment(
-            id: 43,
-            authorId: 9,
-            authorName: 'third',
-            body: 'A lower voted reply',
-            isWriter: false,
-            likes: 4,
-            dislikes: 3,
-          ),
-        ],
-      },
-    );
-    await tester.pumpWidget(_app(repository));
-    await tester.pumpAndSettle();
-
-    expect(find.text(_en.exploreAgreePercent(75)), findsOneWidget);
-    expect(find.text(_en.exploreDisagreePercent(25)), findsOneWidget);
-    expect(find.text('Most liked reply', findRichText: true), findsWidgets);
-    expect(find.text('Most disliked reply', findRichText: true), findsWidgets);
-    expect(find.text('A lower voted reply', findRichText: true), findsNothing);
   });
 
   testWidgets('review replies show old stances but offer no stance picker',

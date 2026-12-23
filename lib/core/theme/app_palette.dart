@@ -41,6 +41,7 @@ class AppPalette extends ThemeExtension<AppPalette> {
     required this.scrim,
     required this.shadow,
     required this.grain,
+    this.calm = false,
   });
 
   final Brightness brightness;
@@ -81,6 +82,12 @@ class AppPalette extends ThemeExtension<AppPalette> {
 
   /// Speck colour of the paper grain; transparent turns the grain off.
   final Color grain;
+
+  /// The look of wide windows: see [calmLight] and [calmDark].
+  final bool calm;
+
+  /// The app's text font.
+  String get font => 'Inter';
 
   bool get isDark => brightness == Brightness.dark;
 
@@ -161,6 +168,81 @@ class AppPalette extends ThemeExtension<AppPalette> {
     grain: Color(0xFF3B3326),
   );
 
+  /// Wide windows: true black, soft greys and one sage accent. The same
+  /// values as `HomeLook`, for every screen that paints with the palette.
+  static const calmDark = AppPalette(
+    brightness: Brightness.dark,
+    calm: true,
+    background: Color(0xFF000000),
+    surface: Color(0xFF121211),
+    surfaceRaised: Color(0xFF1C1C1A),
+    textPrimary: Color(0xFFF5F4F1),
+    textSecondary: Color(0xFFD6D4CE),
+    textMuted: Color(0xFFA09D96),
+    accent: Color(0xFFA9C6B1),
+    accentGlow: Color(0xFFA9C6B1),
+    primaryButton: Color(0xFFF5F4F1),
+    onPrimaryButton: Color(0xFF0A0A09),
+    outline: Color(0xFF6E6B64),
+    panelBorder: Color(0xFF2A2A28),
+    star: Color(0xFFD4A21A),
+    error: Color(0xFFFF6B6B),
+    tabSelected: Color(0xFFF5F4F1),
+    tabUnselected: Color(0xFF1C1C1A),
+    cardPill: Color(0xFF1C1C1A),
+    reactionCount: Color(0xFFD6D4CE),
+    movieReference: Color(0xFFA09D96),
+    luxeBg: Color(0xFF000000),
+    luxeSurface: Color(0xFF121211),
+    luxeSurface2: Color(0xFF1C1C1A),
+    luxeHair: Color(0x1CFFFFFF),
+    luxeText: Color(0xFFF5F4F1),
+    luxeMuted: Color(0xFFA09D96),
+    luxeAccent: Color(0xFFA9C6B1),
+    luxeAccentHi: Color(0xFFA9C6B1),
+    luxeAccentLo: Color(0xFFA9C6B1),
+    scrim: Color(0xCC000000),
+    shadow: Color(0x66000000),
+    grain: Color(0x00000000),
+  );
+
+  /// Wide windows: warm white, white cards and the sage accent.
+  static const calmLight = AppPalette(
+    brightness: Brightness.light,
+    calm: true,
+    background: Color(0xFFFBFAF7),
+    surface: Color(0xFFFFFFFF),
+    surfaceRaised: Color(0xFFF1EFEA),
+    textPrimary: Color(0xFF0A0A09),
+    textSecondary: Color(0xFF2E2D2A),
+    textMuted: Color(0xFF6A675F),
+    accent: Color(0xFF41604B),
+    accentGlow: Color(0xFF41604B),
+    primaryButton: Color(0xFF0A0A09),
+    onPrimaryButton: Color(0xFFFFFFFF),
+    outline: Color(0xFF8A867C),
+    panelBorder: Color(0xFFE3E0D9),
+    star: Color(0xFF9A6D00),
+    error: Color(0xFFB3261E),
+    tabSelected: Color(0xFF0A0A09),
+    tabUnselected: Color(0xFFF1EFEA),
+    cardPill: Color(0xFFF1EFEA),
+    reactionCount: Color(0xFF2E2D2A),
+    movieReference: Color(0xFF6A675F),
+    luxeBg: Color(0xFFFBFAF7),
+    luxeSurface: Color(0xFFFFFFFF),
+    luxeSurface2: Color(0xFFF1EFEA),
+    luxeHair: Color(0x1A0A0A09),
+    luxeText: Color(0xFF0A0A09),
+    luxeMuted: Color(0xFF6A675F),
+    luxeAccent: Color(0xFF41604B),
+    luxeAccentHi: Color(0xFF41604B),
+    luxeAccentLo: Color(0xFF41604B),
+    scrim: Color(0xB3000000),
+    shadow: Color(0x140A0A09),
+    grain: Color(0x00000000),
+  );
+
   /// The palette in use. Set only through [AppThemeMode].
   static AppPalette current = dark;
 
@@ -210,13 +292,23 @@ class AppThemeMode {
     }
   }
 
-  /// The palette for [mode] given the device brightness.
-  static AppPalette paletteFor(ThemeMode mode, Brightness platform) {
-    return switch (mode) {
-      ThemeMode.light => AppPalette.light,
-      ThemeMode.dark => AppPalette.dark,
-      ThemeMode.system =>
-        platform == Brightness.light ? AppPalette.light : AppPalette.dark,
+  /// The palette for [mode] given the device brightness; [wide] windows have
+  /// their own two.
+  static AppPalette paletteFor(
+    ThemeMode mode,
+    Brightness platform, {
+    bool wide = false,
+  }) {
+    final light = switch (mode) {
+      ThemeMode.light => true,
+      ThemeMode.dark => false,
+      ThemeMode.system => platform == Brightness.light,
+    };
+    return switch ((light, wide)) {
+      (true, false) => AppPalette.light,
+      (false, false) => AppPalette.dark,
+      (true, true) => AppPalette.calmLight,
+      (false, true) => AppPalette.calmDark,
     };
   }
 }

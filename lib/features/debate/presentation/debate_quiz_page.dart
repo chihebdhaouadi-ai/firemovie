@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
+import '../../../core/widgets/brand.dart';
 import '../../../core/l10n_context.dart';
 import '../../../core/theme/app_theme.dart';
 import '../data/debate_repository.dart';
@@ -103,9 +104,7 @@ class _DebateQuizPageState extends State<DebateQuizPage> {
           padding: EdgeInsets.all(context.tokens.spaceMd * 2),
           child: switch (_phase) {
             _QuizPhase.answering => _questionView(context),
-            _QuizPhase.submitting => Center(
-                child: CircularProgressIndicator(color: AppColors.accent),
-              ),
+            _QuizPhase.submitting => const Center(child: BeeLoader()),
             _QuizPhase.result => _resultView(context, _result!),
             _QuizPhase.submitFailed => _submitFailedView(context),
           },
