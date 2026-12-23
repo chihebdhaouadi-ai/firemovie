@@ -1428,5 +1428,8 @@
   "challengeFormCreate": "إنشاء التحدي",
   "challengeFormDiscard": "هل تغادر دون حفظ؟",
   "chatChallengeShared": "شارك تحديًا",
-  "chatYouSharedChallenge": "شاركت تحديًا"
+  "chatYouSharedChallenge": "شاركت تحديًا",
+  "challengeSuggestPopular": "تحديات رائجة",
+  "challengeSuggestIn": "{count, plural, =1{في تحدٍّ واحد} =2{في تحديين} few{في {count} تحديات} other{في {count} تحديًا}}",
+  "challengeSuggestMade": "{count, plural, =1{صنع تحديًا واحدًا} =2{صنع تحديين} few{صنع {count} تحديات} other{صنع {count} تحديًا}}"
 }

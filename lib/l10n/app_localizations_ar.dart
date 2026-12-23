@@ -5237,4 +5237,33 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get chatYouSharedChallenge => 'شاركت تحديًا';
+
+  @override
+  String get challengeSuggestPopular => 'تحديات رائجة';
+
+  @override
+  String challengeSuggestIn(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'في $count تحديًا',
+      few: 'في $count تحديات',
+      two: 'في تحديين',
+      one: 'في تحدٍّ واحد',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String challengeSuggestMade(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'صنع $count تحديًا',
+      few: 'صنع $count تحديات',
+      two: 'صنع تحديين',
+      one: 'صنع تحديًا واحدًا',
+    );
+    return '$_temp0';
+  }
 }

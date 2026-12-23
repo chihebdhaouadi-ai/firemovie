@@ -8796,6 +8796,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'You shared a challenge'**
   String get chatYouSharedChallenge;
+
+  /// No description provided for @challengeSuggestPopular.
+  ///
+  /// In en, this message translates to:
+  /// **'Popular challenges'**
+  String get challengeSuggestPopular;
+
+  /// No description provided for @challengeSuggestIn.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{In 1 challenge} other{In {count} challenges}}'**
+  String challengeSuggestIn(int count);
+
+  /// No description provided for @challengeSuggestMade.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Made 1 challenge} other{Made {count} challenges}}'**
+  String challengeSuggestMade(int count);
 }
 
 class _AppLocalizationsDelegate

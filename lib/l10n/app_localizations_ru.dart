@@ -5331,4 +5331,33 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get chatYouSharedChallenge => 'Ты поделился челленджем';
+
+  @override
+  String get challengeSuggestPopular => 'Популярные челленджи';
+
+  @override
+  String challengeSuggestIn(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'В $count челленджа',
+      many: 'В $count челленджах',
+      few: 'В $count челленджах',
+      one: 'В $count челлендже',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String challengeSuggestMade(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count челленджа',
+      many: '$count челленджей',
+      few: '$count челленджа',
+      one: '$count челлендж',
+    );
+    return '$_temp0';
+  }
 }

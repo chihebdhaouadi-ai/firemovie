@@ -1428,5 +1428,8 @@
   "challengeFormCreate": "Создать челлендж",
   "challengeFormDiscard": "Выйти без сохранения?",
   "chatChallengeShared": "Поделился челленджем",
-  "chatYouSharedChallenge": "Ты поделился челленджем"
+  "chatYouSharedChallenge": "Ты поделился челленджем",
+  "challengeSuggestPopular": "Популярные челленджи",
+  "challengeSuggestIn": "{count, plural, one{В {count} челлендже} few{В {count} челленджах} many{В {count} челленджах} other{В {count} челленджа}}",
+  "challengeSuggestMade": "{count, plural, one{{count} челлендж} few{{count} челленджа} many{{count} челленджей} other{{count} челленджа}}"
 }

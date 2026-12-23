@@ -5301,4 +5301,29 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get chatYouSharedChallenge => 'Tu as partagé un défi';
+
+  @override
+  String get challengeSuggestPopular => 'Défis populaires';
+
+  @override
+  String challengeSuggestIn(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Dans $count défis',
+      one: 'Dans 1 défi',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String challengeSuggestMade(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'A créé $count défis',
+      one: 'A créé 1 défi',
+    );
+    return '$_temp0';
+  }
 }

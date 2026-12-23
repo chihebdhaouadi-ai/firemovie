@@ -38,10 +38,15 @@ class ChallengeCard extends StatelessWidget {
 
   static const _posters = 5;
 
+  /// A poster and the gap after it, beside the words.
+  static const _wide = 72.0;
+
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final c = challenge;
+    // Beside the words the row ends with its last film.
+    final shown = beside ? c.films.length.clamp(1, _posters) : _posters;
     final active = c.joined || c.watched > 0;
     final quiet = HomeLook.text(14, color: HomeLook.muted, height: 1.35);
     final owner = c.owner;
@@ -64,7 +69,7 @@ class ChallengeCard extends StatelessWidget {
           lifted: hovered,
           child: Row(
             children: [
-              for (var i = 0; i < _posters; i++) ...[
+              for (var i = 0; i < shown; i++) ...[
                 if (i > 0) const SizedBox(width: 5),
                 Expanded(
                   child: AspectRatio(
@@ -153,7 +158,7 @@ class ChallengeCard extends StatelessWidget {
         return beside
             ? Row(
                 children: [
-                  SizedBox(width: 356, child: posters),
+                  SizedBox(width: _wide * shown - 5, child: posters),
                   const SizedBox(width: 28),
                   Expanded(child: details),
                 ],

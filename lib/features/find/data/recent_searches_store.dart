@@ -2,12 +2,16 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 /// Persists the user's most recent searches (max [maxEntries], newest first).
 class RecentSearchesStore {
-  RecentSearchesStore({SharedPreferences? prefs}) : _prefs = prefs;
+  /// [key] keeps the searches of another place apart from these.
+  RecentSearchesStore(
+      {SharedPreferences? prefs, String key = 'recent_searches'})
+      : _prefs = prefs,
+        _key = key;
 
   static const maxEntries = 10;
-  static const _key = 'recent_searches';
 
   final SharedPreferences? _prefs;
+  final String _key;
   List<String> _cache = const [];
 
   /// Loads persisted entries. Safe to call more than once.

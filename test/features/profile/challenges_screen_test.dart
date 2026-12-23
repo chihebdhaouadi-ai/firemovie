@@ -2,9 +2,12 @@ import 'package:film_wise_mobile/core/theme/app_theme.dart';
 import 'package:film_wise_mobile/features/profile/data/challenge_repository.dart';
 import 'package:film_wise_mobile/features/profile/views/challenges_screen.dart';
 import 'package:film_wise_mobile/l10n/app_localizations.dart';
+import 'package:film_wise_mobile/features/profile/views/widgets/challenge_search.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import 'challenge_fakes.dart';
 
@@ -30,6 +33,7 @@ void main() {
   late MockChallenges repository;
 
   setUp(() {
+    SharedPreferences.setMockInitialValues({});
     repository = MockChallenges();
     when(repository.fetchAll).thenAnswer((_) async => [_done, _frame]);
     when(repository.fetchMine)
@@ -117,33 +121,161 @@ void main() {
     expect(card('batman'), findsOneWidget);
   });
 
+  final field = find.byKey(const Key('challenges-search'));
+  final panel = find.byKey(const Key('challenge-suggestions'));
+  Finder offer(String key) => find.byKey(ValueKey('challenge-suggest-$key'));
+
+  Future<void> type(WidgetTester tester, String words) async {
+    await tester.tap(field);
+    await tester.pump();
+    await tester.enterText(field, words);
+    await tester.pump(const Duration(milliseconds: 400));
+    await tester.pumpAndSettle();
+  }
+
+  Future<void> press(WidgetTester tester, LogicalKeyboardKey key) async {
+    await tester.sendKeyEvent(key);
+    await tester.pumpAndSettle();
+  }
+
   testWidgets('search looks in yours, the curated and everyone\'s',
       (tester) async {
     when(() => repository.browse('dark'))
         .thenAnswer((_) async => [_public.withMatch('Dark City')]);
     await pump(tester);
-    await tester.enterText(find.byKey(const Key('challenges-search')), 'dark');
-    await tester.pump();
-    // Known ones at once, with the film that matched.
+    await type(tester, 'dark');
+    // The page waits until something is chosen.
+    expect(card('c1'), findsOneWidget);
+
+    await press(tester, LogicalKeyboardKey.enter);
+    expect(panel, findsNothing);
+    expect(card('c1'), findsNothing);
     expect(card('batman'), findsOneWidget);
     expect(
         find.text(l10n.challengeIncludes('The Dark Knight')), findsOneWidget);
-    expect(card('c4'), findsNothing);
-
-    await tester.pump(const Duration(milliseconds: 400));
-    await tester.pumpAndSettle();
     expect(card('c4'), findsOneWidget);
     expect(find.text(l10n.challengeIncludes('Dark City')), findsOneWidget);
+
+    await tester.tap(find.byKey(const Key('challenges-search-clear')));
+    await tester.pumpAndSettle();
+    expect(card('c1'), findsOneWidget);
   });
 
   testWidgets('search that finds nothing offers to make one', (tester) async {
     when(() => repository.browse('zzz')).thenAnswer((_) async => const []);
     await pump(tester);
-    await tester.enterText(find.byKey(const Key('challenges-search')), 'zzz');
-    await tester.pump(const Duration(milliseconds: 400));
-    await tester.pumpAndSettle();
+    await type(tester, 'zzz');
+    expect(find.byKey(const Key('challenge-suggest-nothing')), findsOneWidget);
+    await press(tester, LogicalKeyboardKey.enter);
     expect(find.text(l10n.challengesNothingFound('zzz')), findsOneWidget);
     expect(find.byKey(const ValueKey('calm-empty-action')), findsOneWidget);
+  });
+
+  testWidgets('before typing: popular ones, and what was searched before',
+      (tester) async {
+    await pump(tester);
+    await tester.tap(field);
+    await tester.pumpAndSettle();
+    expect(find.text(l10n.challengeSuggestPopular), findsOneWidget);
+    expect(find.text(l10n.searchRecent), findsNothing);
+
+    await type(tester, 'heist');
+    await press(tester, LogicalKeyboardKey.enter);
+    await tester.tap(find.byKey(const Key('challenges-search-clear')));
+    await tester.pumpAndSettle();
+    final recent = find.byKey(const ValueKey('challenge-recent-heist'));
+    expect(recent, findsOneWidget);
+    await tester.tap(recent);
+    await tester.pumpAndSettle();
+    expect(panel, findsNothing);
+    expect(cards(), findsWidgets);
+    expect(card('c2'), findsNothing);
+  });
+
+  testWidgets('offers challenges, films and people', (tester) async {
+    await pump(tester);
+    await type(tester, 'ronin');
+    // In three of the known ones, once in the list.
+    expect(offer('film-c1-1'), findsOneWidget);
+
+    await type(tester, 'ana');
+    expect(offer('person-${ana.id}'), findsOneWidget);
+    await tester.tap(offer('person-${ana.id}'));
+    await tester.pumpAndSettle();
+    expect(panel, findsNothing);
+    expect(find.text('ana_films'), findsOneWidget);
+    expect(card('c1'), findsOneWidget);
+    expect(card('c2'), findsNothing);
+  });
+
+  testWidgets('Tab takes the rest of the word', (tester) async {
+    await pump(tester);
+    await type(tester, 'hei');
+    expect(find.byKey(const Key('challenges-completion')), findsOneWidget);
+    await press(tester, LogicalKeyboardKey.tab);
+    expect(tester.widget<TextField>(field).controller!.text, 'Heist month');
+    // Nothing left to take: Tab moves on as usual.
+    expect(find.byKey(const Key('challenges-completion')), findsNothing);
+  });
+
+  testWidgets('arrows move, Enter opens, Escape clears then closes',
+      (tester) async {
+    await pump(tester);
+    await type(tester, 'heist');
+    await press(tester, LogicalKeyboardKey.escape);
+    expect(tester.widget<TextField>(field).controller!.text, isEmpty);
+    expect(panel, findsOneWidget);
+    await press(tester, LogicalKeyboardKey.escape);
+    expect(panel, findsNothing);
+
+    await type(tester, 'heist');
+    await press(tester, LogicalKeyboardKey.arrowDown);
+    await press(tester, LogicalKeyboardKey.enter);
+    verify(() => repository.fetch('c1')).called(1);
+    expect(find.byType(ChallengesScreen), findsNothing);
+  });
+
+  testWidgets('the rest of the word stands right after the typed part',
+      variant: const TargetPlatformVariant(
+          {TargetPlatform.android, TargetPlatform.macOS}), (tester) async {
+    await pump(tester);
+    await type(tester, 'hei');
+    final typed = tester.getRect(
+        find.descendant(of: field, matching: find.byType(EditableText)));
+    final whole =
+        tester.getRect(find.byKey(const Key('challenges-completion')));
+    expect(whole.left, typed.left);
+    expect(whole.center.dy, closeTo(typed.center.dy, .6));
+  });
+
+  test('two letters only match where words start', () {
+    final offered = ChallengeSuggestions.of(
+      [
+        challenge('c1', name: 'Rainy days', films: const ['Inception']),
+        challenge('c2', name: 'Tarantino in order'),
+      ],
+      l10n: l10n,
+      query: 'in',
+    );
+    expect([for (final c in offered.challenges) c.key], ['c2']);
+    // The other one is reached by its film.
+    expect(offered.films.single.film.title, 'Inception');
+    expect(offered.completion, 'Inception');
+  });
+
+  test('names that start with the words come first', () {
+    final offered = ChallengeSuggestions.of(
+      [
+        challenge('c1', name: 'A quiet heist'),
+        challenge('c2', name: 'Heist month'),
+        challenge('c3', name: 'Other', films: const ['Heist', 'Heat']),
+      ],
+      l10n: l10n,
+      query: 'hei',
+    );
+    expect([for (final c in offered.challenges) c.key], ['c2', 'c1', 'c3']);
+    expect(offered.films.single.film.title, 'Heist');
+    expect(offered.completion, 'Heist month');
   });
 
   test('every word must be found somewhere', () {
@@ -189,6 +321,9 @@ void main() {
         await pump(tester, size: Size(width, 3000), locale: locale);
         expect(tester.takeException(), isNull);
         expect(card('c1'), findsOneWidget);
+        await type(tester, 'heist');
+        expect(panel, findsOneWidget);
+        expect(tester.takeException(), isNull);
       });
     }
   }

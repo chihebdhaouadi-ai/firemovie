@@ -3,14 +3,13 @@ import 'dart:async';
 import 'package:bootstrap_icons/bootstrap_icons.dart';
 import 'package:flutter/material.dart';
 
-import '../../../account/views/widgets/auth_shell.dart'
-    show authFieldDecoration;
 import '../../../core/l10n_context.dart';
 import '../../../core/layout/window_size.dart';
 import '../../../core/routing/app_address.dart';
 import '../../../core/theme/home_look.dart';
 import '../../../core/widgets/brand.dart';
 import '../../../l10n/app_localizations.dart';
+import '../../find/data/recent_searches_store.dart';
 import '../../find/views/widgets/film/film_facts.dart' show FilmHeading;
 import '../../home/data/home_repository.dart';
 import '../../home/views/widgets/calm/calm_controls.dart';
@@ -19,47 +18,10 @@ import '../data/profile_repository.dart';
 import 'challenge_editor_screen.dart';
 import 'challenge_screen.dart';
 import 'widgets/challenge_card.dart';
-import 'widgets/watch_challenge_card.dart' show challengeCopy;
+import 'widgets/challenge_search.dart';
 
 /// Which challenges the page lists.
 enum ChallengeFilter { all, joined, mine, completed }
-
-/// Those of [challenges] that [query] finds: every word must be in the name,
-/// text, reward, maker or a film. Says which film when only that matched.
-/// The server does the same for the challenges of others.
-List<WatchChallenge> searchChallenges(
-  List<WatchChallenge> challenges, {
-  required AppLocalizations l10n,
-  required String query,
-}) {
-  final words = query.trim().toLowerCase().split(RegExp(r'\s+'));
-  final found = <WatchChallenge>[];
-  for (final c in challenges) {
-    final copy = c.isCurated ? challengeCopy(l10n, c.key) : null;
-    final shown = [
-      challengeName(l10n, c),
-      copy?.blurb,
-      copy?.reward,
-      c.description,
-      c.owner?.username,
-    ].nonNulls.join(' ').toLowerCase();
-    final hidden = [
-      for (final word in words)
-        if (!shown.contains(word)) word,
-    ];
-    if (hidden.isEmpty) {
-      found.add(c);
-      continue;
-    }
-    for (final film in c.films) {
-      if (hidden.every(film.title.toLowerCase().contains)) {
-        found.add(c.withMatch(film.title));
-        break;
-      }
-    }
-  }
-  return found;
-}
 
 /// Every watch challenge: those you were invited to and those you are in,
 /// then the curated ones that win a frame and the public ones people made.
@@ -74,6 +36,7 @@ class ChallengesScreen extends StatefulWidget implements AddressedPage {
     this.repository,
     this.profiles,
     this.home,
+    this.recent,
   });
 
   /// Where challenges load from; the real API when left out.
@@ -82,6 +45,9 @@ class ChallengesScreen extends StatefulWidget implements AddressedPage {
   /// Passed on to a challenge's page.
   final ProfileRepository? profiles;
   final HomeRepository? home;
+
+  /// What was searched for here before; kept on the device.
+  final RecentSearchesStore? recent;
 
   @override
   State<ChallengesScreen> createState() => _ChallengesScreenState();
@@ -105,7 +71,11 @@ class _ChallengesScreenState extends State<ChallengesScreen> {
   List<WatchChallenge>? _found;
   String _foundFor = '';
 
-  String get _query => _search.text.trim();
+  /// What the page shows results for: the words chosen, while the field may
+  /// already hold others.
+  String _query = '';
+
+  String get _typed => _search.text.trim();
 
   @override
   void initState() {
@@ -144,12 +114,23 @@ class _ChallengesScreenState extends State<ChallengesScreen> {
     }
   }
 
-  void _onSearch(String _) {
+  /// Looks up what is typed, for the suggestions.
+  void _onTyped(String _) {
     _debounce?.cancel();
-    setState(() {});
-    final query = _query;
-    if (query.isEmpty) return;
-    _debounce = Timer(const Duration(milliseconds: 300), () => _find(query));
+    setState(() {
+      if (_typed.isEmpty) _query = '';
+    });
+    final query = _typed;
+    if (query.isEmpty || query == _foundFor) return;
+    _debounce = Timer(const Duration(milliseconds: 250), () => _find(query));
+  }
+
+  /// Shows the page's results for what is typed.
+  void _onSearch() {
+    _debounce?.cancel();
+    final query = _typed;
+    setState(() => _query = query);
+    if (query.isNotEmpty && query != _foundFor) unawaited(_find(query));
   }
 
   Future<void> _find(String query) async {
@@ -160,7 +141,7 @@ class _ChallengesScreenState extends State<ChallengesScreen> {
       // Yours and the curated ones are still searched here.
       found = const [];
     }
-    if (!mounted || query != _query) return;
+    if (!mounted || query != _typed) return;
     setState(() {
       _found = found;
       _foundFor = query;
@@ -298,28 +279,16 @@ class _ChallengesScreenState extends State<ChallengesScreen> {
           create,
         ],
         const SizedBox(height: 20),
-        TextField(
-          key: const Key('challenges-search'),
+        ChallengeSearch(
           controller: _search,
-          onChanged: _onSearch,
-          textInputAction: TextInputAction.search,
-          style: HomeLook.text(16, color: HomeLook.ink),
-          decoration: authFieldDecoration(
-            context,
-            hint: l10n.challengesFind,
-            icon: BootstrapIcons.search,
-            suffix: _search.text.isEmpty
-                ? null
-                : IconButton(
-                    tooltip: l10n.challengesClearSearch,
-                    icon: Icon(BootstrapIcons.x_lg,
-                        size: 16, color: HomeLook.muted),
-                    onPressed: () {
-                      _search.clear();
-                      _onSearch('');
-                    },
-                  ),
-          ),
+          known: [..._mine, ...?_curated, ..._public],
+          // The last answer helps until the next one comes.
+          found: _found ?? const [],
+          searching: _typed.isNotEmpty && _foundFor != _typed,
+          recent: widget.recent,
+          onTyped: _onTyped,
+          onSearch: _onSearch,
+          onOpen: (challenge) => _open(challenge.key, challenge: challenge),
         ),
         if (_query.isEmpty) ...[
           const SizedBox(height: 10),

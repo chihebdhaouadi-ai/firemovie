@@ -1428,5 +1428,8 @@
   "challengeFormCreate": "Créer le défi",
   "challengeFormDiscard": "Quitter sans enregistrer ?",
   "chatChallengeShared": "A partagé un défi",
-  "chatYouSharedChallenge": "Tu as partagé un défi"
+  "chatYouSharedChallenge": "Tu as partagé un défi",
+  "challengeSuggestPopular": "Défis populaires",
+  "challengeSuggestIn": "{count, plural, =1{Dans 1 défi} other{Dans {count} défis}}",
+  "challengeSuggestMade": "{count, plural, =1{A créé 1 défi} other{A créé {count} défis}}"
 }

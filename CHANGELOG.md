@@ -14,6 +14,7 @@ All notable changes to the FilmSage Flutter client. Format:
 - Web addresses (#19): films, takes, lists, people, profiles and the main pages each have their own address. The browser's Back and Forward retrace your steps (search results are still there), refresh stays on the page, and resizing the window keeps the open page. Following a link while signed out opens it after signing in. "Copy link" on a take now opens the take in the web app instead of a missing page.
 
 ### Added
+- Challenges search suggests while typing (#30): challenges, films and people, the rest of the word to take with Tab, recent searches and popular challenges. The page's results change once something is chosen or Enter is pressed. A lone challenge with few films no longer has its text far from its posters.
 - People make their own watch challenges (#29): public or private, 2 to 30 films, sent to friends as a chat card. Everyone in a challenge stands on a strip of film at the number of films they have watched, with an activity list. The Challenges page is redesigned, and its search covers everyone's public challenges by name, person or film. Its Not started and Trending filters are gone: new ones have their own groups, most joined this week first. Marking films watched moved from the page's posters to the challenge's own page. Needs firemovie-backend#46.
 
 ### Changed

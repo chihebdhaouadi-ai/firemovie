@@ -3312,5 +3312,10 @@
   "challengeFormCreate": "Create challenge",
   "challengeFormDiscard": "Leave without saving?",
   "chatChallengeShared": "Shared a challenge",
-  "chatYouSharedChallenge": "You shared a challenge"
+  "chatYouSharedChallenge": "You shared a challenge",
+  "challengeSuggestPopular": "Popular challenges",
+  "challengeSuggestIn": "{count, plural, =1{In 1 challenge} other{In {count} challenges}}",
+  "@challengeSuggestIn": {"placeholders": {"count": {"type": "int"}}},
+  "challengeSuggestMade": "{count, plural, =1{Made 1 challenge} other{Made {count} challenges}}",
+  "@challengeSuggestMade": {"placeholders": {"count": {"type": "int"}}}
 }
