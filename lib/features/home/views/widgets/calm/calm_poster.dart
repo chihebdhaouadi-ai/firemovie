@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 
@@ -167,6 +169,114 @@ class PosterWall extends StatelessWidget {
             ),
           ],
         ),
+      );
+}
+
+/// A list's covers side by side, each one whole, the first in front. They
+/// overlap a little when there are many; the one under the mouse comes
+/// forward, so none stays hidden.
+class PosterRow extends StatefulWidget {
+  const PosterRow({super.key, required this.posters, this.onPosterTap});
+
+  final List<String> posters;
+
+  /// Called with a cover's position; the covers are only a picture without.
+  final ValueChanged<int>? onPosterTap;
+
+  static const _most = 5;
+
+  /// Fewer covers than this keep the size they have in a longer list.
+  static const _least = 4;
+
+  /// How much of a cover shows beside the one in front of it.
+  static const _shown = .82;
+  static const _widest = 210.0;
+
+  @override
+  State<PosterRow> createState() => _PosterRowState();
+}
+
+class _PosterRowState extends State<PosterRow> {
+  int? _raised;
+
+  void _raise(int? index) {
+    if (index != _raised) setState(() => _raised = index);
+  }
+
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(
+        builder: (context, constraints) {
+          final posters = widget.posters.take(PosterRow._most).toList();
+          final count = math.max(1, posters.length);
+          final slots = math.max(PosterRow._least, count);
+          final width = math.min(
+            constraints.maxWidth / (1 + (slots - 1) * PosterRow._shown),
+            PosterRow._widest,
+          );
+          // With room to spare they stand apart.
+          final step = count == 1
+              ? 0.0
+              : math.min(
+                  width + 6, (constraints.maxWidth - width) / (count - 1));
+          final radius = (width * .07).clamp(5.0, 12.0);
+          final rtl = Directionality.of(context) == TextDirection.rtl;
+
+          int? at(Offset position) {
+            final x = rtl ? constraints.maxWidth - position.dx : position.dx;
+            final index = x <= width ? 0 : ((x - width) / step).ceil();
+            return index < count ? index : null;
+          }
+
+          Widget cover(int index) {
+            final tap = widget.onPosterTap;
+            final poster = DecoratedBox(
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(radius),
+                // An edge of the page's colour keeps dark covers apart.
+                color: HomeLook.background,
+                boxShadow: const [
+                  BoxShadow(color: Color(0x40000000), blurRadius: 7),
+                ],
+              ),
+              child: Padding(
+                padding: const EdgeInsets.all(1.5),
+                child: CalmPoster(
+                  title: '',
+                  url: posters.elementAtOrNull(index),
+                  radius: radius - 1.5,
+                ),
+              ),
+            );
+            return PositionedDirectional(
+              key: ValueKey('movie-list-poster-$index'),
+              start: step * index,
+              top: 0,
+              bottom: 0,
+              width: width,
+              child: tap == null || posters.isEmpty
+                  ? poster
+                  : GestureDetector(onTap: () => tap(index), child: poster),
+            );
+          }
+
+          final raised = _raised;
+          return MouseRegion(
+            opaque: false,
+            onHover: (event) => _raise(at(event.localPosition)),
+            onExit: (_) => _raise(null),
+            child: SizedBox(
+              height: width * 1.5,
+              child: Stack(
+                clipBehavior: Clip.none,
+                children: [
+                  for (var i = count - 1; i >= 0; i--)
+                    if (i != raised) cover(i),
+                  if (raised != null && raised < count) cover(raised),
+                ],
+              ),
+            ),
+          );
+        },
       );
 }
 

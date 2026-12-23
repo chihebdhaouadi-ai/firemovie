@@ -5,10 +5,7 @@ import 'package:bootstrap_icons/bootstrap_icons.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
-import '../../../../core/widgets/brand.dart';
 import '../../../../core/l10n_context.dart';
-import '../../../../core/theme/app_theme.dart';
-import '../../../../core/widgets/luxe_palette.dart';
 import '../../../film_reviews/data/api_review_repository.dart';
 import '../../../film_reviews/data/review_repository.dart';
 import '../../../home/data/home_models.dart';
@@ -21,13 +18,16 @@ import '../../../popular/data/popular_repository.dart';
 import '../../data/film_history_repository.dart';
 import '../../data/inbox_insights_waitlist.dart';
 import '../../data/profile_stats.dart';
-import 'own_profile_header.dart';
+import '../../../../core/theme/home_look.dart';
+import '../../../find/views/widgets/film/film_facts.dart' show FilmHeading;
+import '../../../home/views/widgets/calm/calm_controls.dart';
+import 'profile_loading.dart';
 
 /// Most collections whose films are fetched to find what's trending in them.
 const _maxCollectionsScanned = 12;
 
 /// Your own profile's Stats tab: this week, then one section each for
-/// watching, takes, favourites and collections, and (not built yet) the
+/// watching, takes, collections, and (not built yet) the
 /// inbox. Everything is computed on the device from data the app already
 /// reads; nothing here is stored on the server.
 class ProfileStatsPanel extends StatefulWidget {
@@ -123,119 +123,86 @@ class _ProfileStatsPanelState extends State<ProfileStatsPanel> {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final tokens = context.tokens;
     final stats = _stats;
 
     if (_failed) {
-      return Padding(
-        padding: EdgeInsets.symmetric(vertical: tokens.spaceXl),
-        child: Column(children: [
-          Text(l10n.profileStatsLoadFailed,
-              style: TextStyle(color: ProfileColors.muted(context))),
-          const SizedBox(height: 8),
-          TextButton(onPressed: _load, child: Text(l10n.findErrorRetry)),
-        ]),
+      return CalmEmpty(
+        text: l10n.profileStatsLoadFailed,
+        action: l10n.findErrorRetry,
+        onAction: _load,
       );
     }
-    if (stats == null) {
-      return const Padding(
-        padding: EdgeInsets.symmetric(vertical: 48),
-        child: Center(child: BeeLoader()),
-      );
-    }
+    if (stats == null) return const ProfileLoading();
 
-    return Padding(
-      padding: EdgeInsets.only(top: tokens.spaceXl, bottom: tokens.spaceXl),
-      child: Column(
+    const gap = SizedBox(height: 48);
+    final watching = _WatchingSection(watching: stats.watching);
+    final takes = _TakesSection(takes: stats.takes);
+    final collections = _CollectionsSection(collections: stats.collections);
+    final inbox =
+        _InboxSection(requested: _requested, onRequest: _requestInbox);
+    return LayoutBuilder(
+      builder: (context, constraints) => Column(
         key: const ValueKey('profile-stats'),
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          // The week stays open on the page; every other part is its own
-          // section.
           _WeekSection(week: stats.week),
-          const SizedBox(height: 36),
-          _WatchingSection(watching: stats.watching),
-          const SizedBox(height: 16),
-          _TakesSection(takes: stats.takes),
-          const SizedBox(height: 16),
-          _CollectionsSection(collections: stats.collections, top5: stats.top5),
-          const SizedBox(height: 16),
-          _InboxSection(requested: _requested, onRequest: _requestInbox),
+          gap,
+          if (constraints.maxWidth >= 860)
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [watching, gap, takes],
+                  ),
+                ),
+                const SizedBox(width: 64),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [collections, gap, inbox],
+                  ),
+                ),
+              ],
+            )
+          else ...[
+            watching,
+            gap,
+            takes,
+            gap,
+            collections,
+            gap,
+            inbox,
+          ],
         ],
       ),
     );
   }
 }
 
-/// One section: its own surface, an icon, a title and a line on what it
-/// covers, then its content.
+/// One section: a heading, then its content, open on the page.
 class _Section extends StatelessWidget {
   const _Section({
     required this.sectionKey,
-    required this.icon,
     required this.title,
-    required this.caption,
     required this.children,
   });
 
   final String sectionKey;
-  final IconData icon;
   final String title;
-  final String caption;
   final List<Widget> children;
 
   @override
-  Widget build(BuildContext context) {
-    final ink = ProfileColors.ink(context);
-    return Container(
-      key: ValueKey('profile-stats-$sectionKey'),
-      padding: const EdgeInsets.fromLTRB(20, 18, 20, 22),
-      decoration: BoxDecoration(
-        color: ProfileColors.card(context),
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: ProfileColors.line(context)),
-      ),
-      child: Column(
+  Widget build(BuildContext context) => Column(
+        key: ValueKey('profile-stats-$sectionKey'),
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Row(children: [
-            Container(
-              width: 34,
-              height: 34,
-              alignment: Alignment.center,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                border: Border.all(color: ProfileColors.line(context)),
-              ),
-              child: Icon(icon, size: 16, color: ink),
-            ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Semantics(
-                    header: true,
-                    child: Text(title,
-                        style: TextStyle(
-                          fontFamily: AppPalette.current.font,
-                          fontSize: 17,
-                          fontWeight: FontWeight.w600,
-                          color: ink,
-                        )),
-                  ),
-                  const SizedBox(height: 1),
-                  Text(caption, style: _caption(context)),
-                ],
-              ),
-            ),
-          ]),
-          const SizedBox(height: 20),
+          FilmHeading(title),
+          const SizedBox(height: 4),
           ...children,
         ],
-      ),
-    );
-  }
+      );
 }
 
 /// A quiet label above a part of a section.
@@ -270,9 +237,7 @@ class _WatchingSection extends StatelessWidget {
     final longest = w.waitingLongest;
     return _Section(
       sectionKey: 'watching',
-      icon: BootstrapIcons.eye,
       title: l10n.profileStatsWatchingTitle,
-      caption: l10n.profileStatsWatchingCaption,
       children: [
         if (w.watched == 0 && w.waiting == 0)
           Text(l10n.profileStatsNoWatching, style: _caption(context))
@@ -325,7 +290,7 @@ class _Balance extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final ink = ProfileColors.ink(context);
+    final ink = HomeLook.ink;
     final label = context.l10n.profileStatsWatchlistBalance(watched, waiting);
     return Semantics(
       label: label,
@@ -343,7 +308,7 @@ class _Balance extends StatelessWidget {
                     if (watched > 0)
                       Expanded(
                           flex: watched,
-                          child: ColoredBox(color: LuxeColors.accent)),
+                          child: ColoredBox(color: HomeLook.accent)),
                     if (watched > 0 && waiting > 0) const SizedBox(width: 2),
                     if (waiting > 0)
                       Expanded(
@@ -364,68 +329,20 @@ class _Balance extends StatelessWidget {
   }
 }
 
-/// Your top 5 as a ranked poster row.
-class _Top5 extends StatelessWidget {
-  const _Top5({required this.films});
-
-  final List<Film> films;
-
-  @override
-  Widget build(BuildContext context) {
-    final ink = ProfileColors.ink(context);
-    return LayoutBuilder(builder: (context, box) {
-      final width = math.min(96.0, (box.maxWidth - 4 * 10) / 5);
-      return Row(
-        key: const ValueKey('profile-stats-top5'),
-        children: [
-          for (final (i, film) in films.take(5).indexed) ...[
-            if (i > 0) const SizedBox(width: 10),
-            Semantics(
-              button: true,
-              label: '${i + 1}. ${film.displayTitle}',
-              child: ExcludeSemantics(
-                child: InkWell(
-                  borderRadius: BorderRadius.circular(6),
-                  onTap: () => Navigator.of(context).push<void>(
-                    MaterialPageRoute<void>(builder: (_) => filmPage(film)),
-                  ),
-                  child: SizedBox(
-                    width: width,
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        FilmPoster(film: film, width: width, radius: 6),
-                        const SizedBox(height: 6),
-                        Text('${i + 1}',
-                            style: _figureStyle(context, size: 18)
-                                .copyWith(color: ink)),
-                      ],
-                    ),
-                  ),
-                ),
-              ),
-            ),
-          ],
-        ],
-      );
-    });
-  }
-}
-
 TextStyle _figureStyle(BuildContext context, {double size = 26}) => TextStyle(
-      fontFamily: AppPalette.current.font,
+      fontFamily: HomeLook.font,
       fontSize: size,
       fontWeight: FontWeight.w600,
       height: 1.1,
       letterSpacing: -.4,
-      color: ProfileColors.ink(context),
+      color: HomeLook.ink,
       fontFeatures: const [FontFeature.tabularFigures()],
     );
 
 TextStyle _caption(BuildContext context) => TextStyle(
       fontSize: 13,
       height: 1.4,
-      color: ProfileColors.muted(context),
+      color: HomeLook.muted,
     );
 
 /// The headline sentence and the seven-day strip.
@@ -447,19 +364,22 @@ class _WeekSection extends StatelessWidget {
           '${l10n.profileStatsWeekTakes(week.takes)} $second',
           key: const ValueKey('profile-stats-headline'),
           style: TextStyle(
-            fontFamily: AppPalette.current.font,
+            fontFamily: HomeLook.font,
             fontSize: 24,
             fontWeight: FontWeight.w600,
             height: 1.25,
             letterSpacing: -.3,
-            color: ProfileColors.ink(context),
+            color: HomeLook.ink,
           ),
         ),
         const SizedBox(height: 6),
         Text(l10n.profileStatsLastWeek(week.lastWeekTakes),
             style: _caption(context)),
         const SizedBox(height: 22),
-        _WeekBars(week: week),
+        ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 560),
+          child: _WeekBars(week: week),
+        ),
       ],
     );
   }
@@ -524,11 +444,11 @@ class _DayBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final ink = ProfileColors.ink(context);
+    final ink = HomeLook.ink;
     final color = today
-        ? LuxeColors.accent
+        ? HomeLook.accent
         : count == 0
-            ? ProfileColors.line(context)
+            ? HomeLook.line
             : ink.withValues(alpha: .32);
     return Column(
       mainAxisSize: MainAxisSize.min,
@@ -540,7 +460,7 @@ class _DayBar extends StatelessWidget {
                 style: TextStyle(
                   fontSize: 11,
                   fontWeight: FontWeight.w600,
-                  color: today ? ink : ProfileColors.muted(context),
+                  color: today ? ink : HomeLook.muted,
                   fontFeatures: const [FontFeature.tabularFigures()],
                 )),
           ),
@@ -564,7 +484,7 @@ class _DayBar extends StatelessWidget {
             style: TextStyle(
               fontSize: 12,
               fontWeight: today ? FontWeight.w700 : FontWeight.w500,
-              color: today ? ink : ProfileColors.muted(context),
+              color: today ? ink : HomeLook.muted,
             )),
       ],
     );
@@ -585,8 +505,7 @@ class _Figures extends StatelessWidget {
         children: [
           for (final (i, (value, label)) in figures.indexed) ...[
             if (i > 0)
-              VerticalDivider(
-                  width: 28, thickness: 1, color: ProfileColors.line(context)),
+              VerticalDivider(width: 28, thickness: 1, color: HomeLook.line),
             Expanded(
               child: Semantics(
                 label: '$label: $value',
@@ -623,9 +542,7 @@ class _TakesSection extends StatelessWidget {
     final best = takes.mostReacted;
     return _Section(
       sectionKey: 'takes',
-      icon: BootstrapIcons.chat_square_text,
       title: l10n.profileStatsTakesTitle,
-      caption: l10n.profileStatsTakesCaption,
       children: [
         if (takes.count == 0)
           Text(l10n.profileStatsNoTakes, style: _caption(context))
@@ -675,7 +592,7 @@ class _FilmRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final ink = ProfileColors.ink(context);
+    final ink = HomeLook.ink;
     return InkWell(
       borderRadius: BorderRadius.circular(12),
       onTap: () => Navigator.of(context).push<void>(
@@ -699,7 +616,7 @@ class _FilmRow extends StatelessWidget {
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(
-                        fontFamily: AppPalette.current.font,
+                        fontFamily: HomeLook.font,
                         fontSize: eyebrow == null ? 15 : 19,
                         fontWeight: FontWeight.w600,
                         color: ink,
@@ -736,10 +653,9 @@ Film _film(ListFilm film) =>
     Film(imdbId: film.filmId, title: film.title, posterUrl: film.posterUrl);
 
 class _CollectionsSection extends StatelessWidget {
-  const _CollectionsSection({required this.collections, required this.top5});
+  const _CollectionsSection({required this.collections});
 
   final CollectionStats collections;
-  final List<Film> top5;
 
   @override
   Widget build(BuildContext context) {
@@ -753,18 +669,8 @@ class _CollectionsSection extends StatelessWidget {
 
     return _Section(
       sectionKey: 'favourites',
-      icon: BootstrapIcons.collection,
-      title: l10n.profileStatsFavouritesTitle,
-      caption: l10n.profileStatsFavouritesCaption,
+      title: l10n.profileStatsCollectionsTitle,
       children: [
-        if (top5.isNotEmpty) ...[
-          Padding(
-            padding: const EdgeInsets.only(bottom: 10),
-            child: Text(l10n.profileStatsTop5, style: _caption(context)),
-          ),
-          _Top5(films: top5),
-          const SizedBox(height: 26),
-        ],
         if (c.count == 0)
           Text(l10n.profileStatsNoCollections, style: _caption(context))
         else ...[
@@ -861,7 +767,7 @@ class _CollectionFact extends StatelessWidget {
         padding: const EdgeInsets.all(14),
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(14),
-          border: Border.all(color: ProfileColors.line(context)),
+          border: Border.all(color: HomeLook.line),
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -872,10 +778,10 @@ class _CollectionFact extends StatelessWidget {
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
                 style: TextStyle(
-                  fontFamily: AppPalette.current.font,
+                  fontFamily: HomeLook.font,
                   fontSize: 15,
                   fontWeight: FontWeight.w600,
-                  color: ProfileColors.ink(context),
+                  color: HomeLook.ink,
                 )),
             const SizedBox(height: 2),
             Text(detail, style: _caption(context)),
@@ -911,13 +817,13 @@ class _TrendingPoster extends StatelessWidget {
                 const SizedBox(height: 6),
                 Row(children: [
                   Icon(BootstrapIcons.graph_up_arrow,
-                      size: 11, color: ProfileColors.muted(context)),
+                      size: 11, color: HomeLook.muted),
                   const SizedBox(width: 4),
                   Text('${item.adds}',
                       style: TextStyle(
                         fontSize: 12,
                         fontWeight: FontWeight.w600,
-                        color: ProfileColors.ink(context),
+                        color: HomeLook.ink,
                       )),
                 ]),
               ],
@@ -940,12 +846,10 @@ class _InboxSection extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final ink = ProfileColors.ink(context);
+    final ink = HomeLook.ink;
     return _Section(
       sectionKey: 'inbox',
-      icon: BootstrapIcons.chat,
       title: l10n.profileStatsInboxTitle,
-      caption: l10n.profileStatsInboxCaption,
       children: [
         Row(children: [
           Icon(BootstrapIcons.lock, size: 14, color: ink),
@@ -976,17 +880,11 @@ class _InboxSection extends StatelessWidget {
                       ),
                     ],
                   )
-                : FilledButton(
+                : CalmPill(
                     key: const ValueKey('inbox-request'),
-                    onPressed: onRequest,
-                    style: FilledButton.styleFrom(
-                      backgroundColor: AppColors.primaryButton,
-                      foregroundColor: AppColors.onPrimaryButton,
-                      shape: const StadiumBorder(),
-                      padding: const EdgeInsets.symmetric(
-                          horizontal: 18, vertical: 12),
-                    ),
-                    child: Text(l10n.profileStatsInboxRequest),
+                    text: l10n.profileStatsInboxRequest,
+                    tone: CalmPillTone.soft,
+                    onTap: onRequest,
                   ),
           ),
         ),

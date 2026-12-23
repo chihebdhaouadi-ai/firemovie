@@ -306,7 +306,7 @@ class FriendStory extends StatelessWidget {
 
   /// Room for the frame's ornaments around the photo.
   static const _box = 84.0;
-  static const _photo = 50.0;
+  static const _photo = 64.0;
 
   @override
   Widget build(BuildContext context) {
@@ -339,18 +339,14 @@ class FriendStory extends StatelessWidget {
                   clipBehavior: Clip.none,
                   alignment: Alignment.center,
                   children: [
-                    // Their own frame (wings, horns, crown…). A blue inner
-                    // ring and a moving frame mean a take not opened yet.
+                    // A blue ring means a take not opened yet.
                     AvatarFrame(
                       size: _photo,
-                      frame: friend.frame,
                       avatarUrl: absoluteApiUrl(activity.avatarUrl),
                       initial: activity.username,
                       backgroundColor: LuxeColors.surface2,
                       ringWidth: fresh ? 3 : 0,
                       ringColor: LuxeColors.accentHi,
-                      animate:
-                          fresh && !MediaQuery.disableAnimationsOf(context),
                     ),
                     // Up to three feeling badges at the photo's corner.
                     PositionedDirectional(

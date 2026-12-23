@@ -2,27 +2,31 @@ import 'dart:async';
 
 import 'package:bootstrap_icons/bootstrap_icons.dart';
 import 'package:flutter/material.dart';
-
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:image_picker/image_picker.dart';
 
-import '../../../account/views/widgets/auth_shell.dart' show languageNames;
-import '../../../core/auth/sign_in_prompt.dart';
-import '../../../core/session.dart';
-import '../../../core/routing/app_address.dart';
-import '../../../core/app_locale.dart';
 import '../../../core/auth/auth_cubit.dart';
-import '../../../core/avatar_frames.dart';
+import '../../../core/auth/sign_in_prompt.dart';
 import '../../../core/l10n_context.dart';
+import '../../../core/layout/window_size.dart';
+import '../../../core/routing/app_address.dart';
+import '../../../core/session.dart';
+import '../../../core/theme/app_icons.dart';
 import '../../../core/theme/app_theme.dart';
-import '../../../core/widgets/game_button.dart';
+import '../../../core/theme/home_look.dart';
+import '../../../core/widgets/brand.dart';
 import '../../../l10n/app_localizations.dart';
+import '../../about/views/widgets/about_layout.dart';
 import '../../film_reviews/data/review_repository.dart';
 import '../../find/data/find_repository.dart';
 import '../../find/data/movie.dart';
+import '../../home/views/widgets/calm/calm_controls.dart';
 import '../../leaderboard/views/leaderboard_how_it_works_screen.dart';
 import '../../leaderboard/views/leaderboard_screen.dart';
-import '../../overview/views/widgets/overview_panel.dart';
+import '../../messaging/data/messaging_repository.dart';
+import '../../messaging/views/chat_options.dart' show friendLoader;
+import '../../messaging/views/chat_screen.dart';
+import '../../movie_lists/data/movie_list_repository.dart';
 import '../../social/data/social_models.dart';
 import '../../social/data/social_repository.dart';
 import '../../social/views/movie_suggestion_screen.dart';
@@ -30,18 +34,18 @@ import '../data/challenge_repository.dart';
 import '../data/profile_models.dart';
 import '../data/profile_repository.dart';
 import '../data/public_profile_content.dart';
-import '../../movie_lists/data/movie_list_repository.dart';
+import 'profile_settings_screen.dart';
+import 'widgets/connections_sheet.dart';
+import 'widgets/cover_sheet.dart';
+import 'widgets/my_takes_section.dart';
+import 'widgets/profile_edit_sheet.dart';
+import 'widgets/profile_intro.dart';
+import 'widgets/profile_layout.dart' show ProfileSettingsAction;
+import 'widgets/profile_loading.dart';
 import 'widgets/profile_saved_grid.dart';
 import 'widgets/profile_stats_panel.dart';
-import 'widgets/profile_header.dart';
-import 'widgets/connections_sheet.dart';
-import 'widgets/my_takes_section.dart';
-import 'widgets/profile_layout.dart';
-import 'widgets/own_profile_header.dart';
-import 'profile_settings_screen.dart';
+import 'widgets/profile_widgets.dart' show showProfileBlockDialog;
 import 'widgets/public_profile_panels.dart';
-import 'widgets/profile_widgets.dart';
-import '../../../core/theme/app_icons.dart';
 
 class ProfileScreen extends StatefulWidget implements AddressedPage {
   @override
@@ -59,6 +63,7 @@ class ProfileScreen extends StatefulWidget implements AddressedPage {
     this.reviews,
     this.movieLists,
     this.challenges,
+    this.messaging,
   });
 
   final int? userId;
@@ -73,6 +78,10 @@ class ProfileScreen extends StatefulWidget implements AddressedPage {
 
   /// Where watch challenges load from; the real API when left out.
   final ChallengeRepository? challenges;
+
+  /// Where chats with friends open from; the real API when left out.
+  final MessagingRepository? messaging;
+
   final Future<XFile?> Function()? pickImage;
 
   @override
@@ -84,23 +93,21 @@ class _ProfileScreenState extends State<ProfileScreen> {
   late final SocialRepository _social;
   final FindRepository _find = FindRepository();
   UserProfile? _profile;
-  Future<PublicProfileContent>? _publicContent;
+  PublicProfileContent? _content;
+  bool _contentFailed = false;
   List<SocialUser> _following = const [];
   List<SocialUser> _followers = const [];
   bool _loading = true;
   bool _failed = false;
   bool _friendBusy = false;
 
-  /// Own profile: Takes, Saved, Rewards. Someone else's: Collections,
-  /// Takes, Rewards.
+  /// Own profile: Takes, Saved, Stats. Someone else's: Collections, Takes.
   int _tab = 0;
 
   /// The Stats tab loads several lists; it waits until it is first opened.
   bool _statsOpened = false;
 
   bool get _isOwn => widget.userId == null;
-
-  final _scroll = ScrollController();
 
   @override
   void initState() {
@@ -110,17 +117,17 @@ class _ProfileScreenState extends State<ProfileScreen> {
     _load();
   }
 
-  @override
-  void dispose() {
-    _scroll.dispose();
-    super.dispose();
-  }
-
-  Future<PublicProfileContent> _fetchPublicContent() {
-    final future = _repository.fetchContent(widget.userId!);
-    // The next frame attaches FutureBuilder, after the request may have failed.
-    future.ignore();
-    return future;
+  /// Someone else's films, lists and takes.
+  Future<void> _loadContent() async {
+    final id = _profile?.id;
+    if (id == null) return;
+    if (_contentFailed) setState(() => _contentFailed = false);
+    try {
+      final content = await _repository.fetchContent(id);
+      if (mounted) setState(() => _content = content);
+    } catch (_) {
+      if (mounted) setState(() => _contentFailed = true);
+    }
   }
 
   Future<UserProfile> _fetchProfile() =>
@@ -135,11 +142,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
       setState(() {
         _profile = profile;
         _loading = false;
-        if (!_isOwn) _publicContent = _fetchPublicContent();
       });
-      if (_isOwn) {
-        _loadSocial();
-      }
+      unawaited(_isOwn ? _loadSocial() : _loadContent());
     } catch (_) {
       if (!mounted) return;
       setState(() {
@@ -237,47 +241,92 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
   void _openSettings() {
     final l10n = context.l10n;
-    Navigator.of(context).push<void>(MaterialPageRoute(
-      builder: (_) => ProfileSettingsScreen(actions: [
+    unawaited(showProfileSettings(context, [
+      ProfileSettingsAction(
+          icon: BootstrapIcons.camera_reels,
+          label: l10n.suggestMovieAction,
+          onTap: _openSuggest),
+      ProfileSettingsAction(
+          icon: BootstrapIcons.trophy,
+          label: l10n.leaderboardTabLabel,
+          onTap: _openLeaderboard),
+      ProfileSettingsAction(
+          icon: BootstrapIcons.question_circle,
+          label: l10n.leaderboardHowItWorks,
+          onTap: _openHowItWorks),
+      for (final (page, icon) in const [
+        (AboutPage.newHere, BootstrapIcons.compass),
+        (AboutPage.story, BootstrapIcons.film),
+        (AboutPage.privacy, BootstrapIcons.shield_lock),
+      ])
         ProfileSettingsAction(
-            icon: BootstrapIcons.camera,
-            label: l10n.profileEditPhoto,
-            onTap: _editAvatar),
-        ProfileSettingsAction(
-            icon: BootstrapIcons.image,
-            label: l10n.profileEditCover,
-            onTap: _editCover),
-        ProfileSettingsAction(
-            icon: BootstrapIcons.pencil,
-            label: l10n.profileEditBio,
-            onTap: _editBio),
-        ProfileSettingsAction(
-            icon: BootstrapIcons.camera_reels,
-            label: l10n.suggestMovieAction,
-            onTap: _openSuggest),
-        ProfileSettingsAction(
-            icon: BootstrapIcons.trophy,
-            label: l10n.leaderboardTabLabel,
-            onTap: _openLeaderboard),
-        ProfileSettingsAction(
-            icon: BootstrapIcons.translate,
-            label: l10n.profileLanguageButton,
-            onTap: _openLanguagePicker),
-        ProfileSettingsAction(
-            icon: BootstrapIcons.circle_half,
-            label: l10n.profileThemeButton,
-            onTap: _openThemePicker),
-        ProfileSettingsAction(
-            icon: BootstrapIcons.question_circle,
-            label: l10n.leaderboardHowItWorks,
-            onTap: _openHowItWorks),
-        ProfileSettingsAction(
-            icon: BootstrapIcons.box_arrow_right,
-            label: l10n.profileLogout,
-            onTap: _logout,
-            destructive: true),
-      ]),
+            icon: icon,
+            label: page.label(l10n),
+            onTap: () => page.open(context)),
+      ProfileSettingsAction(
+          icon: BootstrapIcons.box_arrow_right,
+          label: l10n.profileLogout,
+          onTap: _logout,
+          destructive: true),
+    ]));
+  }
+
+  void _openEdit() {
+    final profile = _profile;
+    if (profile == null) return;
+    unawaited(showProfileEditSheet(
+      context,
+      profile: profile,
+      onPhoto: () => _changePicture(_repository.uploadAvatar),
+      onCover: _changeCover,
+      onBio: (bio) async {
+        await _repository.saveBio(bio);
+        await _refreshProfile();
+      },
     ));
+  }
+
+  /// Asks for a picture and hands it to [upload]; null when none was chosen.
+  Future<UserProfile?> _changePicture(
+      Future<void> Function(XFile file) upload) async {
+    final file = await (widget.pickImage ?? _defaultPickImage)();
+    if (file == null) return null;
+    await upload(file);
+    await _refreshProfile();
+    return _profile;
+  }
+
+  bool _chatBusy = false;
+
+  /// Opens the chat with this friend.
+  Future<void> _chat() async {
+    final profile = _profile;
+    if (profile == null || _chatBusy) return;
+    final l10n = context.l10n;
+    final navigator = Navigator.of(context);
+    setState(() => _chatBusy = true);
+    try {
+      final messaging = widget.messaging ?? ApiMessagingRepository();
+      final (chat, me) = await (
+        messaging.openDirect(profile.id),
+        _repository.fetchMe(),
+      ).wait;
+      if (!mounted) return;
+      unawaited(navigator.push<void>(
+        MaterialPageRoute<void>(
+          builder: (_) => ChatScreen(
+            conversation: chat,
+            repository: messaging,
+            meId: me.id,
+            loadFriends: friendLoader(_social),
+          ),
+        ),
+      ));
+    } catch (_) {
+      if (mounted) _showSnack(l10n.friendActionFailed);
+    } finally {
+      if (mounted) setState(() => _chatBusy = false);
+    }
   }
 
   void _openConnections(ConnectionsTab tab) {
@@ -290,20 +339,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
     );
   }
 
-  void _openThemePicker() {
-    showDialog<void>(
-      context: context,
-      builder: (_) => const _ThemePicker(),
-    );
-  }
-
-  void _openLanguagePicker() {
-    showDialog<void>(
-      context: context,
-      builder: (_) => const _LanguagePicker(),
-    );
-  }
-
   void _logout() {
     // Signs out (clears the token everywhere) and returns to Home as a guest.
     context.read<AuthCubit>().signOut();
@@ -313,57 +348,35 @@ class _ProfileScreenState extends State<ProfileScreen> {
         .pushNamedAndRemoveUntil('/', (route) => false);
   }
 
-  /// A new avatar or cover is uploading.
+  /// A new photo is uploading.
   bool _avatarBusy = false;
-  bool _coverBusy = false;
+
+  /// Opens the choice of covers; null when it was closed without a change.
+  Future<UserProfile?> _changeCover() async {
+    final profile = _profile;
+    if (profile == null) return null;
+    final changed = await showCoverSheet(
+      context,
+      profile: profile,
+      pickImage: widget.pickImage ?? _defaultPickImage,
+      onSave: _repository.uploadCover,
+      onRemove: _repository.removeCover,
+    );
+    if (!changed) return null;
+    await _refreshProfile();
+    return _profile;
+  }
 
   Future<void> _editAvatar() async {
     if (_avatarBusy) return;
     final l10n = context.l10n;
-    final file = await (widget.pickImage ?? _defaultPickImage)();
-    if (file == null || !mounted) return;
     setState(() => _avatarBusy = true);
     try {
-      await _repository.uploadAvatar(file);
-      await _refreshProfile();
+      await _changePicture(_repository.uploadAvatar);
     } catch (_) {
       if (mounted) _showSnack(l10n.profileSaveFailed);
     } finally {
       if (mounted) setState(() => _avatarBusy = false);
-    }
-  }
-
-  Future<void> _editCover() async {
-    if (_coverBusy) return;
-    final l10n = context.l10n;
-    final file = await (widget.pickImage ?? _defaultPickImage)();
-    if (file == null || !mounted) return;
-    setState(() => _coverBusy = true);
-    try {
-      await _repository.uploadCover(file);
-      await _refreshProfile();
-    } catch (_) {
-      if (mounted) _showSnack(l10n.profileSaveFailed);
-    } finally {
-      if (mounted) setState(() => _coverBusy = false);
-    }
-  }
-
-  /// Equips an unlocked frame straight away; reverts if the server refuses.
-  Future<void> _equipFrame(String frameKey) async {
-    final profile = _profile;
-    if (profile == null || profile.equippedFrame == frameKey) return;
-    final previous = profile.equippedFrame;
-    setState(() => _profile = profile.withEquippedFrame(frameKey));
-    try {
-      await _repository.setEquippedFrame(frameKey);
-    } catch (_) {
-      if (!mounted) return;
-      final current = _profile;
-      if (current != null) {
-        setState(() => _profile = current.withEquippedFrame(previous));
-      }
-      _showSnack(context.l10n.frameUpdateFailed);
     }
   }
 
@@ -381,21 +394,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
       maxWidth: 2048,
       imageQuality: 85,
     );
-  }
-
-  Future<void> _editBio() async {
-    final l10n = context.l10n;
-    final bio = await showDialog<String>(
-      context: context,
-      builder: (_) => _BioEditor(initialText: _profile?.bio ?? ''),
-    );
-    if (bio == null || !mounted) return;
-    try {
-      await _repository.saveBio(bio);
-      await _refreshProfile();
-    } catch (_) {
-      if (mounted) _showSnack(l10n.profileSaveFailed);
-    }
   }
 
   void _setFriendship(Friendship state, {int? friendRequestId}) {
@@ -496,18 +494,16 @@ class _ProfileScreenState extends State<ProfileScreen> {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-
-    final theme = Theme.of(context);
-    final background = ProfileColors.background(context);
-    final font = AppPalette.current.font;
+    final wide = WindowSizeClass.of(context).hasSideNav;
     if (Session.isGuest) {
       return Scaffold(
-        backgroundColor: background,
-        appBar: AppBar(
-          backgroundColor: background,
-          elevation: 0,
-          scrolledUnderElevation: 0,
-        ),
+        backgroundColor: HomeLook.background,
+        appBar: wide
+            ? null
+            : AppBar(
+                backgroundColor: HomeLook.background,
+                surfaceTintColor: Colors.transparent,
+              ),
         body: Align(
           alignment: const Alignment(0, -.4),
           child: SingleChildScrollView(
@@ -529,438 +525,266 @@ class _ProfileScreenState extends State<ProfileScreen> {
         ),
       );
     }
-    return Theme(
-        data: theme.copyWith(
-          textTheme: theme.textTheme.apply(fontFamily: font),
-          primaryTextTheme: theme.primaryTextTheme.apply(fontFamily: font),
-        ),
-        child: Scaffold(
-          backgroundColor: background,
-          // Someone else's profile is the same page as yours, with a back
-          // button and the block menu in a plain bar above it.
-          appBar: _isOwn
-              ? null
-              : AppBar(
-                  backgroundColor: background,
-                  elevation: 0,
-                  scrolledUnderElevation: 0,
-                  leading: IconButton(
-                    tooltip: l10n.profileBack,
-                    onPressed: () => Navigator.of(context).pop(),
-                    icon: Icon(AppIcons.backFor(context),
-                        size: 22, color: ProfileColors.ink(context)),
-                  ),
-                  actions: [
-                    IconButton(
-                      tooltip: l10n.profileMoreTooltip,
-                      onPressed: () => showProfileBlockDialog(context),
-                      icon: Icon(BootstrapIcons.three_dots_vertical,
-                          size: 20, color: ProfileColors.ink(context)),
+    final gutter = wide ? 24.0 : 20.0;
+    // Wide windows reach your own profile from the bar; it needs no way back.
+    final canGoBack = Navigator.of(context).canPop() && !(wide && _isOwn);
+    final profile = _loading || _failed ? null : _profile;
+    return Scaffold(
+      backgroundColor: HomeLook.background,
+      body: SafeArea(
+        child: SingleChildScrollView(
+          padding: EdgeInsets.fromLTRB(wide ? 12 : 0, 0, wide ? 12 : 0, 56),
+          child: Center(
+            child: ConstrainedBox(
+              constraints: BoxConstraints(maxWidth: 1080 + gutter * 2),
+              child: profile == null
+                  ? _waiting(l10n, canGoBack: canGoBack)
+                  : Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        _intro(l10n, profile,
+                            wide: wide, gutter: gutter, canGoBack: canGoBack),
+                        Padding(
+                          padding: EdgeInsets.fromLTRB(
+                              gutter, wide ? 32 : 24, gutter, 0),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: _sections(l10n, profile),
+                          ),
+                        ),
+                      ],
                     ),
-                    const SizedBox(width: 8),
-                  ],
-                ),
-          body: SafeArea(
-            top: _isOwn,
-            child: Center(
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 935),
-                child: _failed
-                    ? _ErrorState(onRetry: _retry)
-                    : _buildContent(context),
-              ),
             ),
           ),
-        ));
-  }
-
-  Widget _buildContent(BuildContext context) {
-    final tokens = context.tokens;
-    final l10n = context.l10n;
-    final profile = _profile;
-    final isOwn = _isOwn;
-    final progress = profile?.progress ?? ProfileProgress.empty;
-    final username = profile?.username ?? '';
-
-    final gutter = tokens.spaceLg + 4;
-    final header = isOwn
-        ? OwnProfileHeader(
-            username: username,
-            avatarUrl: profile?.avatarUrl,
-            frame: profile?.equippedFrame,
-            bio: profile?.bio ?? '',
-            takes: profile?.reviews ?? 0,
-            followers: profile?.followers ?? 0,
-            following: profile?.following ?? 0,
-            avatarBusy: _avatarBusy,
-            onAvatar: _editAvatar,
-            onSettings: _openSettings,
-            onBio: _editBio,
-            onFollowers: () => _openConnections(ConnectionsTab.followers),
-            onFollowing: () => _openConnections(ConnectionsTab.following),
-          )
-        : OwnProfileHeader(
-            username: username,
-            avatarUrl: profile?.avatarUrl,
-            frame: profile?.equippedFrame,
-            bio: profile?.bio ?? '',
-            takes: profile?.reviews ?? 0,
-            followers: profile?.followers ?? 0,
-            following: profile?.following ?? 0,
-            trailing: profile?.friendship == Friendship.none
-                ? FilledButton(
-                    onPressed: _friendBusy ? null : _addFriend,
-                    style: FilledButton.styleFrom(
-                      backgroundColor: ProfileColors.ink(context),
-                      foregroundColor: ProfileColors.background(context),
-                      shape: const StadiumBorder(),
-                      padding: const EdgeInsets.symmetric(horizontal: 14),
-                    ),
-                    child: Text(l10n.friendAdd),
-                  )
-                : null,
-          );
-
-    return ListView(
-      controller: _scroll,
-      padding: EdgeInsets.only(bottom: tokens.spaceXl + 8),
-      children: [
-        header,
-        Padding(
-          padding: EdgeInsets.symmetric(horizontal: gutter),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              if (_loading) ...[
-                SizedBox(height: tokens.spaceMd),
-                LinearProgressIndicator(
-                  color: AppColors.accentGlow,
-                  backgroundColor: AppColors.surfaceRaised,
-                ),
-              ],
-              if (!isOwn &&
-                  profile != null &&
-                  profile.friendship != Friendship.none) ...[
-                FriendActionRow(
-                  state: profile.friendship,
-                  busy: _friendBusy,
-                  onAdd: _addFriend,
-                  onCancel: _onCancel,
-                  onAccept: _onAccept,
-                  onDecline: _onDecline,
-                  onSuggest: () => _openSuggest(preselectedUserId: profile.id),
-                ),
-                SizedBox(height: tokens.spaceLg),
-              ],
-              if (isOwn) ...[
-                ProfileTabBar(
-                  labels: [
-                    l10n.profileStatReviews,
-                    l10n.profileSavedTitle,
-                    l10n.profileStatRewards,
-                    l10n.profileTabStats,
-                  ],
-                  icons: const [
-                    BootstrapIcons.chat_square_text,
-                    BootstrapIcons.bookmark,
-                    BootstrapIcons.trophy,
-                    BootstrapIcons.bar_chart,
-                  ],
-                  selected: _tab,
-                  onChanged: (i) => setState(() {
-                    _tab = i;
-                    if (i == 3) _statsOpened = true;
-                  }),
-                ),
-                // Keep each panel alive so switching tabs doesn't refetch.
-                Visibility(
-                  visible: _tab == 0,
-                  maintainState: true,
-                  child: MyTakesSection(reviews: widget.reviews),
-                ),
-                Visibility(
-                  visible: _tab == 1,
-                  maintainState: true,
-                  child: _buildSavedPanel(context),
-                ),
-                Visibility(
-                  visible: _tab == 2,
-                  maintainState: true,
-                  child: _buildRewardsPanel(context, progress),
-                ),
-                // Built on first open, then kept so switching back is instant.
-                if (_statsOpened)
-                  Visibility(
-                    visible: _tab == 3,
-                    maintainState: true,
-                    child: ProfileStatsPanel(
-                      reviews: widget.reviews,
-                      movieLists: widget.movieLists,
-                    ),
-                  ),
-              ] else ...[
-                ProfileTabBar(
-                  labels: [
-                    l10n.homeCollectionsTitle,
-                    l10n.profileStatReviews,
-                    l10n.profileStatRewards,
-                  ],
-                  icons: const [
-                    BootstrapIcons.collection,
-                    BootstrapIcons.chat_square_text,
-                    BootstrapIcons.trophy,
-                  ],
-                  selected: _tab,
-                  onChanged: (i) => setState(() => _tab = i),
-                ),
-                if (_tab == 2)
-                  _buildRewardsPanel(context, progress)
-                else
-                  FutureBuilder<PublicProfileContent>(
-                    future: _publicContent,
-                    builder: (context, snapshot) {
-                      if (snapshot.hasError) {
-                        return TextButton(
-                          onPressed: () => setState(() {
-                            _publicContent = _fetchPublicContent();
-                          }),
-                          child: Text(l10n.profileRetry),
-                        );
-                      }
-                      final content = snapshot.data;
-                      if (content == null) {
-                        return const LinearProgressIndicator();
-                      }
-                      return _tab == 0
-                          ? PublicProfileCollections(
-                              content: content, movieLists: widget.movieLists)
-                          : PublicProfileTakes(
-                              content: content, reviews: widget.reviews);
-                    },
-                  ),
-              ],
-            ],
-          ),
         ),
-      ],
+      ),
     );
   }
 
-  Widget _buildSavedPanel(BuildContext context) => ProfileSavedGrid(
-        reviews: widget.reviews,
-        movieLists: widget.movieLists,
+  /// Before the profile is there, or instead of it.
+  Widget _waiting(AppLocalizations l10n, {required bool canGoBack}) => Padding(
+        padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            SizedBox(
+              height: 44,
+              child: canGoBack
+                  ? Align(
+                      alignment: AlignmentDirectional.centerStart,
+                      child: _back(l10n),
+                    )
+                  : null,
+            ),
+            if (_failed)
+              CalmEmpty(
+                text: l10n.profileErrorTitle,
+                action: l10n.profileRetry,
+                onAction: _retry,
+              )
+            else
+              const Padding(
+                padding: EdgeInsets.only(top: 80),
+                child: Center(child: BeeLoader()),
+              ),
+          ],
+        ),
       );
 
-  /// Rewards shows only the frames collected; challenges moved to their own
-  /// page (side bar, or the SAGE menu from 600 pt). On someone else's
-  /// profile the frames only show: tapping one equips nothing.
-  Widget _buildRewardsPanel(BuildContext context, ProfileProgress progress) {
-    final tokens = context.tokens;
-    final profile = _profile;
-    final username = profile?.username ?? '';
-    final initial = username.isEmpty ? '' : username.substring(0, 1);
-    final collected = [
-      for (final frame in progress.frames)
-        if (frame.unlocked) frame,
-    ];
+  Widget _back(AppLocalizations l10n) => CoverButton(
+        key: const ValueKey('profile-back'),
+        icon: AppIcons.backFor(context),
+        label: l10n.profileBack,
+        onTap: () => Navigator.maybePop(context),
+      );
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        if (collected.isEmpty)
-          Padding(
-            padding: EdgeInsets.symmetric(vertical: tokens.spaceXl),
-            child: Text(
-              _isOwn
-                  ? context.l10n.profileNoFramesYet
-                  : context.l10n.profileTheirNoFrames,
-              textAlign: TextAlign.center,
-              style: TextStyle(color: ProfileColors.muted(context)),
-            ),
+  Widget _intro(
+    AppLocalizations l10n,
+    UserProfile profile, {
+    required bool wide,
+    required double gutter,
+    required bool canGoBack,
+  }) {
+    final (key, icon, label, open) = _isOwn
+        ? (
+            const ValueKey('profile-settings-button'),
+            BootstrapIcons.gear,
+            l10n.profileSettingsTooltip,
+            _openSettings,
+          )
+        : (
+            const ValueKey('profile-more-button'),
+            BootstrapIcons.three_dots,
+            l10n.profileMoreTooltip,
+            () => unawaited(showProfileBlockDialog(context)),
+          );
+    return ProfileIntro(
+      username: profile.username,
+      avatarUrl: profile.avatarUrl,
+      coverUrl: profile.coverUrl,
+      bio: profile.bio,
+      takes: profile.reviews,
+      followers: profile.followers,
+      following: profile.following,
+      gutter: gutter,
+      photoBusy: _avatarBusy,
+      onPhoto: _isOwn ? _editAvatar : null,
+      onAddCover: _isOwn ? _changeCover : null,
+      onBio: _isOwn ? _openEdit : null,
+      onFollowers:
+          _isOwn ? () => _openConnections(ConnectionsTab.followers) : null,
+      onFollowing:
+          _isOwn ? () => _openConnections(ConnectionsTab.following) : null,
+      coverStart: canGoBack ? _back(l10n) : null,
+      // Phones have no room for it beside the other buttons.
+      coverEnd: !wide
+          ? CoverButton(key: key, icon: icon, label: label, onTap: open)
+          : _isOwn && (profile.coverUrl?.startsWith('http') ?? false)
+              ? CoverButton(
+                  key: const Key('profile-cover-button'),
+                  icon: BootstrapIcons.camera,
+                  label: l10n.profileChangeCover,
+                  onTap: _changeCover,
+                )
+              : null,
+      actionsBelow: !wide && !_isOwn,
+      actions: [
+        if (_isOwn)
+          CalmPill(
+            key: const Key('profile-edit-button'),
+            text: l10n.profileEditAction,
+            tone: CalmPillTone.soft,
+            onTap: _openEdit,
           )
         else
-          ProfileFramesSection(
-            frames: collected,
-            equipped: profile?.equippedFrame ?? defaultFrameKey,
-            initial: initial,
-            onSelect: _isOwn ? _equipFrame : null,
+          ..._friendActions(l10n, profile),
+        if (wide)
+          CalmPill(
+            key: key,
+            icon: icon,
+            label: label,
+            tooltip: label,
+            tone: CalmPillTone.soft,
+            onTap: open,
           ),
       ],
     );
   }
-}
 
-class _BioEditor extends StatefulWidget {
-  const _BioEditor({required this.initialText});
-
-  final String initialText;
-
-  @override
-  State<_BioEditor> createState() => _BioEditorState();
-}
-
-class _BioEditorState extends State<_BioEditor> {
-  late final TextEditingController _controller =
-      TextEditingController(text: widget.initialText);
-
-  @override
-  void dispose() {
-    _controller.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = context.l10n;
-
-    return AlertDialog(
-      backgroundColor: AppColors.surface,
-      title: Text(l10n.profileEditBioTitle),
-      content: TextField(
-        controller: _controller,
-        autofocus: true,
-        maxLines: 4,
-        decoration: InputDecoration(hintText: l10n.profileBioHint),
-      ),
-      actions: [
-        TextButton(
-          onPressed: () => Navigator.of(context).pop(),
-          child: Text(l10n.profileCancel),
-        ),
-        GameButton(
-          label: l10n.profileSave,
-          style: GameButtonStyle.blue,
-          onPressed: () => Navigator.of(context).pop(_controller.text.trim()),
-        ),
-      ],
-    );
-  }
-}
-
-class _LanguagePicker extends StatelessWidget {
-  const _LanguagePicker();
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = context.l10n;
-    final options = <(Locale?, String)>[
-      (null, l10n.profileLanguageSystem),
-      for (final locale in AppLocalizations.supportedLocales)
-        (locale, languageNames[locale.languageCode] ?? locale.languageCode),
-    ];
-
-    return ValueListenableBuilder<Locale?>(
-      valueListenable: AppLocale.current,
-      builder: (context, current, child) => AlertDialog(
-        backgroundColor: AppColors.surface,
-        title: Text(l10n.profileLanguageDialogTitle),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            for (final (locale, name) in options)
-              ListTile(
-                title: Text(name),
-                trailing: locale?.languageCode == current?.languageCode
-                    ? Icon(BootstrapIcons.check_lg, color: AppColors.accentGlow)
-                    : null,
-                onTap: () {
-                  AppLocale.select(locale);
-                  Navigator.of(context).pop();
-                },
-              ),
-          ],
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(context).pop(),
-            child: Text(l10n.profileCancel),
+  List<Widget> _friendActions(AppLocalizations l10n, UserProfile profile) {
+    CalmPill pill(
+      String text,
+      CalmPillTone tone,
+      VoidCallback? onTap, [
+      IconData? icon,
+    ]) =>
+        CalmPill(
+            text: text,
+            icon: icon,
+            tone: tone,
+            onTap: _friendBusy ? null : onTap);
+    return switch (profile.friendship) {
+      Friendship.self => const [],
+      Friendship.none => [
+          pill(l10n.friendAdd, CalmPillTone.accent, _addFriend,
+              BootstrapIcons.person_plus),
+        ],
+      Friendship.outgoing => [
+          pill(l10n.friendCancelRequest, CalmPillTone.soft, _onCancel),
+        ],
+      Friendship.incoming => [
+          pill(l10n.friendAccept, CalmPillTone.accent, _onAccept),
+          pill(l10n.friendDecline, CalmPillTone.soft, _onDecline),
+        ],
+      Friendship.friends => [
+          pill(l10n.profileChat, CalmPillTone.accent, _chatBusy ? null : _chat,
+              BootstrapIcons.chat),
+          pill(
+              l10n.suggestMovieAction,
+              CalmPillTone.soft,
+              () => _openSuggest(preselectedUserId: profile.id),
+              BootstrapIcons.camera_reels),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(BootstrapIcons.check_lg, size: 16, color: HomeLook.accent),
+                const SizedBox(width: 7),
+                Text(l10n.friendFriends,
+                    style: HomeLook.text(15,
+                        weight: FontWeight.w500, color: HomeLook.muted)),
+              ],
+            ),
           ),
         ],
-      ),
-    );
+    };
   }
-}
 
-class _ThemePicker extends StatelessWidget {
-  const _ThemePicker();
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = context.l10n;
-    final options = <(ThemeMode, String, IconData)>[
-      (ThemeMode.system, l10n.profileThemeSystem, BootstrapIcons.circle_half),
-      (ThemeMode.light, l10n.profileThemeLight, BootstrapIcons.sun),
-      (ThemeMode.dark, l10n.profileThemeDark, BootstrapIcons.moon),
-    ];
-
-    return ValueListenableBuilder<ThemeMode>(
-      valueListenable: AppThemeMode.current,
-      builder: (context, current, child) => AlertDialog(
-        backgroundColor: AppColors.surface,
-        title: Text(l10n.profileThemeDialogTitle),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            for (final (mode, name, icon) in options)
-              ListTile(
-                leading: Icon(icon, color: AppColors.textSecondary),
-                title: Text(name),
-                selected: mode == current,
-                selectedColor: AppColors.textPrimary,
-                trailing: mode == current
-                    ? Icon(BootstrapIcons.check_lg, color: AppColors.accentGlow)
-                    : null,
-                onTap: () {
-                  AppThemeMode.select(mode);
-                  Navigator.of(context).pop();
-                },
-              ),
-          ],
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(context).pop(),
-            child: Text(l10n.profileCancel),
+  List<Widget> _sections(AppLocalizations l10n, UserProfile profile) {
+    final labels = _isOwn
+        ? [
+            l10n.profileStatReviews,
+            l10n.profileSavedTitle,
+            l10n.profileTabStats,
+          ]
+        : [
+            l10n.homeCollectionsTitle,
+            l10n.profileStatReviews,
+          ];
+    // Kept alive, so switching back neither waits nor asks again.
+    Widget kept(int tab, Widget child) => Visibility(
+          visible: _tab == tab,
+          maintainState: true,
+          child: child,
+        );
+    final content = _content;
+    return [
+      CalmTabs<int>(
+        values: [for (var i = 0; i < labels.length; i++) i],
+        selected: _tab,
+        label: (i) => labels[i],
+        keyOf: (i) => 'page-tab-$i',
+        onSelected: (i) => setState(() {
+          _tab = i;
+          if (_isOwn && i == 2) _statsOpened = true;
+        }),
+      ),
+      const SizedBox(height: 18),
+      if (_isOwn) ...[
+        kept(0, MyTakesSection(reviews: widget.reviews)),
+        kept(
+          1,
+          ProfileSavedGrid(
+            reviews: widget.reviews,
+            movieLists: widget.movieLists,
           ),
-        ],
-      ),
-    );
-  }
-}
-
-class _ErrorState extends StatelessWidget {
-  const _ErrorState({required this.onRetry});
-
-  final VoidCallback onRetry;
-
-  @override
-  Widget build(BuildContext context) {
-    final tokens = context.tokens;
-    final l10n = context.l10n;
-    final theme = Theme.of(context);
-
-    return Padding(
-      padding: EdgeInsets.all(tokens.spaceLg),
-      child: OverviewPanel(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              l10n.profileErrorTitle,
-              style: theme.textTheme.titleSmall?.copyWith(
-                color: AppColors.textPrimary,
-              ),
-            ),
-            SizedBox(height: tokens.spaceSm),
-            GameButton(
-              label: l10n.profileRetry,
-              style: GameButtonStyle.blue,
-              onPressed: onRetry,
-            ),
-          ],
         ),
-      ),
-    );
+        if (_statsOpened)
+          kept(
+            2,
+            ProfileStatsPanel(
+              reviews: widget.reviews,
+              movieLists: widget.movieLists,
+            ),
+          ),
+      ] else if (_contentFailed)
+        CalmEmpty(
+          text: l10n.homeSectionErrorTitle,
+          action: l10n.profileRetry,
+          onAction: _loadContent,
+        )
+      else if (content == null)
+        const ProfileLoading()
+      else if (_tab == 0)
+        PublicProfileCollections(
+          content: content,
+          movieLists: widget.movieLists,
+          // Yours are in Collections.
+          showTopFive: profile.friendship != Friendship.self,
+        )
+      else
+        PublicProfileTakes(content: content, reviews: widget.reviews),
+    ];
   }
 }

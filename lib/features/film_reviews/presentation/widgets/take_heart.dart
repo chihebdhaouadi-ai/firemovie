@@ -14,6 +14,7 @@ import '../../domain/take.dart';
 import '../../domain/take_tag.dart';
 import '../../domain/topic_vote.dart';
 import '../../domain/vote_kind.dart';
+import 'post_action.dart';
 
 /// The heart's red, a little deeper on the light theme.
 Color get heartColor =>
@@ -46,6 +47,7 @@ class TakeHeart extends StatefulWidget {
     this.size = 18,
     this.foregroundColor,
     this.activeColor,
+    this.pill = false,
   });
 
   final Take take;
@@ -58,6 +60,9 @@ class TakeHeart extends StatefulWidget {
 
   /// The filled heart's colour; the app's red when left out.
   final Color? activeColor;
+
+  /// Draws it as a [PostAction], for the row under a post.
+  final bool pill;
 
   @override
   State<TakeHeart> createState() => _TakeHeartState();
@@ -125,6 +130,17 @@ class _TakeHeartState extends State<TakeHeart> {
     final canTap = !widget.take.isMine;
     final active = widget.activeColor ?? heartColor;
     final color = _liked ? active : widget.foregroundColor ?? LuxeColors.muted;
+    if (widget.pill) {
+      return PostAction(
+        key: Key('take-heart-${widget.take.id}'),
+        icon: _liked ? BootstrapIcons.heart_fill : BootstrapIcons.heart,
+        label: '${l10n.takeHeartLike}, ${l10n.takeHeartCount(_count)}',
+        text: PostAction.count(_count),
+        selected: _liked,
+        color: active,
+        onTap: canTap ? _toggle : null,
+      );
+    }
 
     return Tooltip(
       message: l10n.takeHeartLike,

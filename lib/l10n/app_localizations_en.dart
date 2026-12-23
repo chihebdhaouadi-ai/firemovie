@@ -1099,9 +1099,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get profileStatRewards => 'Rewards';
-
-  @override
   String get profileBlockTitle => 'You want to block this user?';
 
   @override
@@ -1573,6 +1570,60 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get authPromoLabel => 'What you can do on BFilm';
+
+  @override
+  String get authPromoPause => 'Pause the animation';
+
+  @override
+  String get authPromoPlay => 'Play the animation';
+
+  @override
+  String get authPromoTop5 => 'Build your Top 5';
+
+  @override
+  String get authPromoTop5Body =>
+      'Pick your five favourite films. They come first on your profile.';
+
+  @override
+  String get authPromoCollections => 'Keep every film in its place';
+
+  @override
+  String get authPromoCollectionsBody =>
+      'Save what you want to see. Once you’ve seen it, it moves to Watched.';
+
+  @override
+  String get authPromoChallenge => 'Race friends in a challenge';
+
+  @override
+  String get authPromoChallengeBody =>
+      'Pick a set of films and invite friends, or open it to everyone.';
+
+  @override
+  String get authPromoTake => 'Just watched it? Post a take';
+
+  @override
+  String get authPromoTakeBody =>
+      'Say what stayed with you and how the film made you feel.';
+
+  @override
+  String get authPromoDebate => 'Then open a debate';
+
+  @override
+  String get authPromoDebateBody =>
+      'Turn the film into a topic, ask your question and see who agrees.';
+
+  @override
+  String get authPromoChat => 'Talk about it together';
+
+  @override
+  String get authPromoChatBody =>
+      'Message friends or groups, and share takes and topics in the chat.';
+
+  @override
+  String get authPromoJoin => 'Join BFilm';
+
+  @override
   String get authSlideshowPause => 'Pause the photos';
 
   @override
@@ -1818,10 +1869,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'If two critics tie, the one who reached the total first ranks higher.';
 
   @override
-  String get howNotePodium =>
-      'The top three wear a podium frame (gold, blue, bronze) on the board for the period shown.';
-
-  @override
   String get howLevelsTitle => 'Levels and XP';
 
   @override
@@ -1937,19 +1984,10 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get frameEquipped => 'Equipped';
-
-  @override
-  String get frameTapToEquip => 'Tap to equip';
-
-  @override
   String get frameUnlocked => 'Unlocked';
 
   @override
   String get frameLocked => 'Locked';
-
-  @override
-  String get frameUpdateFailed => 'Couldn\'t equip that frame. Try again.';
 
   @override
   String profileLevelLabel(int level) {
@@ -3517,26 +3555,10 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get exploreCollectionTag => 'Collection';
+  String get exploreCollectionTag => 'List';
 
   @override
-  String exploreCollectionBy(String name) {
-    return 'A collection by $name';
-  }
-
-  @override
-  String get exploreCollectionOpen => 'Open collection';
-
-  @override
-  String exploreCollectionViewComments(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: 'View all $count comments',
-      one: 'View 1 comment',
-    );
-    return '$_temp0';
-  }
+  String get exploreCollectionOpen => 'Open list';
 
   @override
   String get listCommentsTitle => 'Comments';
@@ -3794,10 +3816,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get challengesTitle => 'Watch challenges';
 
   @override
-  String get profileNoFramesYet =>
-      'No frames collected yet. Finish a challenge to win one.';
-
-  @override
   String get challengesSubtitle =>
       'Watch every film in a set to win its profile frame.';
 
@@ -3954,9 +3972,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get profileEditAction => 'Edit profile';
 
   @override
-  String get profileRewardsAction => 'View rewards';
-
-  @override
   String get profileJoined => 'Joined';
 
   @override
@@ -3970,9 +3985,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get profileTopFive => 'Top 5';
-
-  @override
-  String get profileTheirNoFrames => 'No frames collected yet.';
 
   @override
   String get challengesIntro =>
@@ -4379,10 +4391,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get profileStatsWatchingTitle => 'Watching';
 
   @override
-  String get profileStatsWatchingCaption =>
-      'What you watched and what\'s waiting.';
-
-  @override
   String get profileStatsWatched => 'Watched';
 
   @override
@@ -4429,20 +4437,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'Mark films as watched or add them to your watchlist to see this.';
 
   @override
-  String get profileStatsTakesCaption =>
-      'What you wrote and how people answered.';
-
-  @override
-  String get profileStatsFavouritesTitle => 'Favourites and collections';
-
-  @override
-  String get profileStatsFavouritesCaption =>
-      'Your top 5 and the lists you made.';
-
-  @override
-  String get profileStatsTop5 => 'Your top 5';
-
-  @override
   String get profileStatsBiggestCollection => 'Your biggest collection';
 
   @override
@@ -4455,9 +4449,6 @@ class AppLocalizationsEn extends AppLocalizations {
     );
     return '$_temp0';
   }
-
-  @override
-  String get profileStatsInboxCaption => 'Messages and suggestions.';
 
   @override
   String get homePost => 'Post';
@@ -4499,17 +4490,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get homePeopleTalking => 'People are talking';
-
-  @override
-  String get homeSeeWhereToWatch => 'See where to watch';
-
-  @override
-  String get homeAboutPro => 'About BFilm Pro';
-
-  @override
-  String homeSpoilerNotice(String film) {
-    return 'This gives away part of $film';
-  }
 
   @override
   String get homeSpoilerShow => 'Show it';
@@ -4853,10 +4833,56 @@ class AppLocalizationsEn extends AppLocalizations {
   String get onboardingUseBee => 'Make a bee instead';
 
   @override
-  String get onboardingBeeColor => 'Colour';
+  String get onboardingBeeMood => 'Expression';
 
   @override
-  String get onboardingBeeProp => 'What it wears';
+  String get onboardingBeeSkin => 'Bee';
+
+  @override
+  String get onboardingBeeSurprise => 'Surprise me';
+
+  @override
+  String beeMoodName(String mood) {
+    String _temp0 = intl.Intl.selectLogic(
+      mood,
+      {
+        'open': 'Calm',
+        'happy': 'Happy',
+        'wink': 'Wink',
+        'sleepy': 'Sleepy',
+        'wide': 'Surprised',
+        'love': 'In love',
+        'starry': 'Starstruck',
+        'other': '$mood',
+      },
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String beeSkinName(String skin) {
+    String _temp0 = intl.Intl.selectLogic(
+      skin,
+      {
+        'ivory': 'Ivory',
+        'honey': 'Honey',
+        'rose': 'Pink',
+        'coral': 'Coral',
+        'mint': 'Mint',
+        'sky': 'Blue',
+        'lilac': 'Lilac',
+        'gold': 'Gold',
+        'other': '$skin',
+      },
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get onboardingBeeColor => 'Background';
+
+  @override
+  String get onboardingBeeProp => 'Outfit';
 
   @override
   String get onboardingGenresTitle => 'What do you love to watch?';
@@ -4938,11 +4964,19 @@ class AppLocalizationsEn extends AppLocalizations {
         'none': 'Nothing',
         'glasses3d': '3D glasses',
         'shades': 'Sunglasses',
+        'heartGlasses': 'Heart glasses',
         'patch': 'Eye patch',
         'beret': 'Beret',
         'crown': 'Crown',
+        'wizardHat': 'Wizard hat',
+        'cowboyHat': 'Cowboy hat',
+        'topHat': 'Top hat',
+        'partyHat': 'Party hat',
         'headphones': 'Headphones',
         'bowTie': 'Bow tie',
+        'scarf': 'Scarf',
+        'popcorn': 'Popcorn',
+        'clapper': 'Clapperboard',
         'other': '$prop',
       },
     );
@@ -4954,6 +4988,12 @@ class AppLocalizationsEn extends AppLocalizations {
     String _temp0 = intl.Intl.selectLogic(
       color,
       {
+        'sunset': 'Sunset',
+        'aurora': 'Northern lights',
+        'ocean': 'Ocean',
+        'candy': 'Candy',
+        'neon': 'Neon',
+        'lagoon': 'Lagoon',
         'sage': 'Sage',
         'night': 'Night blue',
         'velvet': 'Velvet red',
@@ -5272,4 +5312,329 @@ class AppLocalizationsEn extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get profileChangePhoto => 'Change photo';
+
+  @override
+  String get profileCoverLabel => 'Cover';
+
+  @override
+  String get profileAddCover => 'Add a cover';
+
+  @override
+  String get profileChangeCover => 'Change cover';
+
+  @override
+  String get profileBioLabel => 'Bio';
+
+  @override
+  String get profileBioPrompt => 'What do you love to watch?';
+
+  @override
+  String get profileTheirNoTakes => 'No takes yet.';
+
+  @override
+  String get profileTheirNoFilms => 'No films or lists here yet.';
+
+  @override
+  String get aboutNewHere => 'New here?';
+
+  @override
+  String get aboutStory => 'Our story';
+
+  @override
+  String get aboutPrivacy => 'Privacy';
+
+  @override
+  String get ourStoryTitle => 'Seven out of ten what?';
+
+  @override
+  String get ourStoryTenFeelings => 'Ten feelings instead of ten points.';
+
+  @override
+  String get ourStoryTalk =>
+      'We’re two guys who love cinema and talk about films way too much. The credits roll, the lights come up, and we’re already arguing about the last scene. We argue on the way out, on the way home, and in messages the next day.';
+
+  @override
+  String get ourStoryNumber =>
+      'Then one of us would open an app to say what he thought, and the app would ask for a number. Seven? Eight? A film could keep us awake all night and still end up with the same score as one we’d forgotten by Tuesday.';
+
+  @override
+  String get ourStoryScore =>
+      'A score tells you how much. It never tells you what.';
+
+  @override
+  String get ourStoryQuestion =>
+      'So we started asking each other a different question. Not “how good was it?” but “what did it do to you?” It broke my heart. It blew my mind. I laughed, then felt bad for laughing. Those were answers we could talk about for hours.';
+
+  @override
+  String get ourStoryPlace =>
+      'We wanted a place for that conversation. Somewhere cinephiles can share what they felt, stand by their takes, discover films through people, challenge each other, and connect over the one thing we all love: cinema.';
+
+  @override
+  String get ourStoryBuilt =>
+      'We couldn’t find it, so we built it. Not to change how people watch movies, but to change how we share the experience.';
+
+  @override
+  String get ourStoryBeeTitle => 'Why a bee?';
+
+  @override
+  String get ourStoryBee =>
+      'A bee goes out, finds something good, and comes back to tell the others where it is. We do the same with films.';
+
+  @override
+  String get ourStoryEnd => 'Less rating.\nMore feeling.\nMore cinema.';
+
+  @override
+  String get ourStorySigned => 'The two of us, BFilm';
+
+  @override
+  String get guideTitle => 'You just watched a film. Now what?';
+
+  @override
+  String get guideLead =>
+      'BFilm is a place to talk about films without giving them a score. This is how it goes, from the end credits to the group chat. The frames work, so try them.';
+
+  @override
+  String get guideFeelTitle => 'Say how it felt';
+
+  @override
+  String get guideFeel =>
+      'There are ten feelings, from “Loved it” to “Bored me”. Pick up to three. Every film’s page shows what it did to other people.';
+
+  @override
+  String get guideTakeTitle => 'Write a take';
+
+  @override
+  String get guideTake =>
+      'A take is what you think of one film, in a line or a whole page. Mark your spoilers, and nobody reads them by accident.';
+
+  @override
+  String get guideTakeSample =>
+      'I knew how it ended and I still held my breath.';
+
+  @override
+  String get guideTopicTitle => 'Open a topic';
+
+  @override
+  String get guideTopic =>
+      'A topic starts a conversation: a question, a debate, a poll or a single scene. It can be about a film or about someone who makes them.';
+
+  @override
+  String get guideTopicSample =>
+      'Which film did you only understand the second time?';
+
+  @override
+  String get guideTopTitle => 'Choose your top 5';
+
+  @override
+  String get guideTop =>
+      'Everyone who opens your profile sees your five favourites first. You pick them in Collections, where Watched, your Watchlist and your lists are too.';
+
+  @override
+  String get guideRaceTitle => 'Race your friends';
+
+  @override
+  String get guideRace =>
+      'Make a challenge from 2 to 30 films and invite your friends. Everyone moves along the strip with each film they watch.';
+
+  @override
+  String get guideRaceNext => 'Watch one more film';
+
+  @override
+  String get guideRaceAgain => 'Start again';
+
+  @override
+  String get guideChatTitle => 'Talk it over';
+
+  @override
+  String get guideChat =>
+      'Chat with a friend or a group, and send them a take, a list or a challenge.';
+
+  @override
+  String get guideChatOne => 'Just finished it. I have questions.';
+
+  @override
+  String get guideChatTwo => 'Finally! Start with the ending.';
+
+  @override
+  String get guideChatThree => 'Give me an hour to recover.';
+
+  @override
+  String get guideEndGuest =>
+      'Reading is open to everyone. To post, answer and chat, create a free account.';
+
+  @override
+  String get guideEnd => 'That’s all of it. The rest is films.';
+
+  @override
+  String get privacyTitle => 'Your privacy';
+
+  @override
+  String get privacyLead =>
+      'What you post is public. What you chat stays between you and the people in the chat. BFilm has no ads and no analytics, and we don’t sell your data.';
+
+  @override
+  String get privacyWho => 'Who can see what';
+
+  @override
+  String get privacyEveryone => 'Everyone';
+
+  @override
+  String get privacyEveryoneNote => 'Even without an account';
+
+  @override
+  String get privacyEveryoneSees =>
+      'Your takes and topics\nYour comments\nYour lists\nYour name and photo beside them';
+
+  @override
+  String get privacyMembers => 'Members';
+
+  @override
+  String get privacyMembersNote => 'Anyone signed in to BFilm';
+
+  @override
+  String get privacyMembersSee =>
+      'Your cover, bio and top 5\nWhat you watched and your watchlist\nPublic challenges you’re in and how far you are';
+
+  @override
+  String get privacyChosen => 'People you choose';
+
+  @override
+  String get privacyChosenNote => 'Friends and people you invite';
+
+  @override
+  String get privacyChosenSee =>
+      'Your chats, and what you send in them\nPrivate challenges, for the people in them';
+
+  @override
+  String get privacyOnlyYou => 'Only you';
+
+  @override
+  String get privacyOnlyYouNote => 'Not shown to anyone else';
+
+  @override
+  String get privacyOnlyYouSees =>
+      'Your email address\nThe posts and lists you saved';
+
+  @override
+  String get privacyKeep => 'What we keep';
+
+  @override
+  String get privacyKeepAccount =>
+      'Your account: your email, your username and your password. The password is stored scrambled, so we can’t read it. If you sign in with Google, we receive your email, your first name and an ID that recognises you next time.';
+
+  @override
+  String get privacyKeepAdded =>
+      'What you add: your photos and bio, your films, feelings, takes, topics, comments, lists and challenges, who your friends are, and what you save.';
+
+  @override
+  String get privacyKeepChats =>
+      'Your chats are stored on our server, so that you find them on every device. They are not end-to-end encrypted. In a direct chat, the other person can see when you last read it.';
+
+  @override
+  String get privacyHelpers => 'Who helps us run BFilm';
+
+  @override
+  String get privacyHelpersLead =>
+      'These companies do one job each. When your device talks to one of them directly, it sees your IP address, as any website does.';
+
+  @override
+  String get privacyFirebase => 'Delivers the website to your browser.';
+
+  @override
+  String get privacyRender => 'Runs our server and our database.';
+
+  @override
+  String get privacySupabase => 'Stores the photos and videos people upload.';
+
+  @override
+  String get privacyGoogle =>
+      'Shows its button on the sign-in page, and signs you in if you choose it.';
+
+  @override
+  String get privacyYoutube => 'Plays the trailers.';
+
+  @override
+  String get privacyPosters =>
+      'Send the film posters and the photos of actors and directors.';
+
+  @override
+  String get privacyTranslate =>
+      'Translates a post when you ask for it. It receives the text of the post, not your name.';
+
+  @override
+  String get privacyDevice => 'What stays on your device';
+
+  @override
+  String get privacyDeviceBody =>
+      'BFilm remembers there that you’re signed in, your theme and language, your recent searches, and which friends’ stories you’ve seen. None of it is used to follow you on other websites.';
+
+  @override
+  String get privacyDelete => 'Changing and deleting';
+
+  @override
+  String get privacyDeleteBody =>
+      'You can edit or delete your takes, topics, lists, challenges and messages, and change your profile, whenever you like. A message you delete is erased for everyone in the chat.';
+
+  @override
+  String get privacyDeleteAccount =>
+      'There is no button yet to delete a comment or your whole account.';
+
+  @override
+  String privacyContact(String email) {
+    return 'Write to $email';
+  }
+
+  @override
+  String get privacyChanges => 'If this changes';
+
+  @override
+  String get privacyChangesBody =>
+      'When BFilm starts to collect or share something new, we will say so on this page.';
+
+  @override
+  String privacyChanged(String date) {
+    return 'Last changed on $date';
+  }
+
+  @override
+  String get coverChoose => 'Choose a cover';
+
+  @override
+  String get coverUpload => 'Use your own photo';
+
+  @override
+  String get coverGradients => 'Gradients';
+
+  @override
+  String get coverColors => 'Plain colours';
+
+  @override
+  String get coverRemove => 'Remove cover';
+
+  @override
+  String coverColorName(String color) {
+    String _temp0 = intl.Intl.selectLogic(
+      color,
+      {
+        'sand': 'Sand',
+        'peach': 'Peach',
+        'honey': 'Honey',
+        'sage': 'Sage',
+        'sky': 'Sky blue',
+        'lilac': 'Lilac',
+        'brick': 'Brick red',
+        'forest': 'Forest green',
+        'navy': 'Navy blue',
+        'graphite': 'Graphite',
+        'other': '$color',
+      },
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get spoilerAlert => 'Spoiler alert';
 }

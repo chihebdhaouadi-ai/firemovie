@@ -1,5 +1,8 @@
+import 'dart:ui' show PointerDeviceKind;
+
 import 'package:bootstrap_icons/bootstrap_icons.dart';
 import 'package:film_wise_mobile/core/theme/app_theme.dart';
+import 'package:film_wise_mobile/features/home/views/widgets/calm/calm_poster.dart';
 import 'package:film_wise_mobile/features/movie_lists/data/movie_list.dart';
 import 'package:film_wise_mobile/features/movie_lists/data/movie_list_repository.dart';
 import 'package:film_wise_mobile/features/movie_lists/presentation/widgets/movie_list_card.dart';
@@ -81,8 +84,7 @@ Future<void> _pump(
 }
 
 void main() {
-  testWidgets('shows a poster collage, title, owner and actions',
-      (tester) async {
+  testWidgets('shows the covers, title, owner and actions', (tester) async {
     await _pump(tester, _list(), repo: _Repo());
 
     final card = find.byType(MovieListCard);
@@ -93,7 +95,7 @@ void main() {
     );
     expect(metadata, findsOneWidget);
 
-    final collage = tester.getRect(find.byType(MovieListPosterGrid));
+    final collage = tester.getRect(find.byType(PosterRow));
     final title = tester.getRect(find.text("DiCaprio's Best"));
     final heart = tester.getRect(find.byKey(const Key('movie-list-heart-5')));
     expect(title.top, greaterThan(collage.bottom));
@@ -110,7 +112,7 @@ void main() {
     expect(save.top, greaterThanOrEqualTo(collage.top));
   });
 
-  testWidgets('shows five covers and the remaining film count', (tester) async {
+  testWidgets('shows every cover whole, the first in front', (tester) async {
     await _pump(
       tester,
       _list(filmCount: 10, posters: List.filled(5, '')),
@@ -120,7 +122,18 @@ void main() {
     for (var i = 0; i < 5; i++) {
       expect(find.byKey(ValueKey('movie-list-poster-$i')), findsOneWidget);
     }
-    expect(find.text('+6'), findsOneWidget);
+    // No cover hides behind a number: the count is in words below.
+    expect(find.text('+6'), findsNothing);
+    final covers = [
+      for (var i = 0; i < 5; i++)
+        tester.getRect(find.byKey(ValueKey('movie-list-poster-$i'))),
+    ];
+    for (final cover in covers) {
+      expect(cover.height / cover.width, closeTo(1.5, .01));
+    }
+    expect(covers[1].left, lessThan(covers[0].right));
+    expect(covers[4].right,
+        closeTo(tester.getRect(find.byType(PosterRow)).right, .5));
   });
 
   testWidgets('the heart fills and saves through the repository',
@@ -177,8 +190,40 @@ void main() {
     var opened = 0;
     await _pump(tester, _list(), repo: _Repo(), onTap: () => opened++);
 
-    await tester.tap(find.byType(MovieListPosterGrid));
+    await tester.tap(find.byType(PosterRow));
     await tester.tap(find.byKey(const Key('movie-list-comments-5')));
     expect(opened, 2);
+  });
+
+  testWidgets('the cover under the mouse comes to the front', (tester) async {
+    await tester.pumpWidget(MaterialApp(
+      home: Center(
+        child: SizedBox(
+          width: 300,
+          child: PosterRow(posters: List.filled(4, '')),
+        ),
+      ),
+    ));
+    List<Key?> order() => tester
+        .widget<Stack>(find
+            .descendant(
+                of: find.byType(PosterRow), matching: find.byType(Stack))
+            .first)
+        .children
+        .map((child) => child.key)
+        .toList();
+    expect(order().last, const ValueKey('movie-list-poster-0'));
+
+    final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
+    await mouse.addPointer(location: Offset.zero);
+    addTearDown(mouse.removePointer);
+    await mouse.moveTo(tester
+        .getRect(find.byKey(const ValueKey('movie-list-poster-2')))
+        .center);
+    await tester.pump();
+    expect(order().last, const ValueKey('movie-list-poster-2'));
+    await mouse.moveTo(Offset.zero);
+    await tester.pump();
+    expect(order().last, const ValueKey('movie-list-poster-0'));
   });
 }

@@ -69,12 +69,12 @@ void main() {
     await _pump(tester, store);
 
     expect(find.byType(FriendStory), findsNWidgets(2));
-    // Each friend wears their own frame.
+    // Plain photos.
     expect(
       tester
           .widgetList<AvatarFrame>(find.byType(AvatarFrame))
-          .map((a) => a.frame),
-      ['gold', 'gold'],
+          .map((a) => a.framed),
+      [false, false],
     );
     expect(find.text('ana'), findsOneWidget);
     expect(

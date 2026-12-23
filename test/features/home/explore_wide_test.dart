@@ -1,4 +1,5 @@
 import 'package:film_wise_mobile/core/api_config.dart';
+import 'package:film_wise_mobile/core/session.dart';
 import 'package:film_wise_mobile/core/theme/app_theme.dart';
 import 'package:film_wise_mobile/features/film_reviews/data/review_repository.dart';
 import 'package:film_wise_mobile/features/film_reviews/domain/film_reaction.dart';
@@ -7,7 +8,11 @@ import 'package:film_wise_mobile/features/film_reviews/domain/movie_review_summa
 import 'package:film_wise_mobile/features/film_reviews/domain/poll_option.dart';
 import 'package:film_wise_mobile/features/film_reviews/domain/take.dart';
 import 'package:film_wise_mobile/features/film_reviews/domain/take_tag.dart';
+import 'package:film_wise_mobile/features/film_reviews/domain/topic_vote.dart';
 import 'package:film_wise_mobile/features/film_reviews/presentation/reaction_labels.dart';
+import 'package:film_wise_mobile/features/film_reviews/presentation/topic_detail_screen.dart';
+import 'package:film_wise_mobile/features/film_reviews/presentation/widgets/post_tag.dart';
+import 'package:film_wise_mobile/features/film_reviews/presentation/widgets/take_heart.dart';
 import 'package:film_wise_mobile/features/film_reviews/presentation/widgets/topic_video.dart';
 import 'package:film_wise_mobile/features/find/data/find_repository.dart';
 import 'package:film_wise_mobile/features/find/data/movie.dart';
@@ -90,6 +95,25 @@ class _Reviews implements ReviewRepository {
                 if (before == null && (tag == null || item.take.tag == tag))
                   item,
             ];
+
+  @override
+  Future<Take> setTopicVote(int takeId, TopicVote vote,
+          {required bool active}) async =>
+      Take(
+        id: takeId,
+        authorId: 20,
+        authorName: 'person20',
+        isMine: false,
+        reaction: null,
+        commentCount: 0,
+        isMostHelpful: false,
+        votes: const {},
+        myVotes: const {},
+        body: explore.first.take.body,
+        tag: TakeTag.discussion,
+        topicVotes: {vote: 1},
+        myTopicVotes: {if (active) vote},
+      );
 
   @override
   Future<List<TakeComment>> fetchComments(int takeId) async => const [];
@@ -282,7 +306,8 @@ Future<void> _title(WidgetTester tester, String text,
 
 void main() {
   group('the two cards', () {
-    testWidgets('a take leads with the film and how it felt', (tester) async {
+    testWidgets('a take says who, then the film and how it felt',
+        (tester) async {
       await _pump(
         tester,
         _Reviews(explore: [
@@ -300,7 +325,7 @@ void main() {
       final author = tester.getRect(find.text('person20'));
       expect(film.top, lessThan(feeling.top));
       expect(feeling.top, lessThan(words.top));
-      expect(words.top, lessThan(author.top));
+      expect(author.top, lessThan(film.top));
     });
 
     testWidgets('a topic leads with the person, its kind and the words',
@@ -313,18 +338,45 @@ void main() {
       );
       expect(_key('calm-topic-1'), findsOneWidget);
       expect(find.byType(CalmTakeCard), findsNothing);
-      expect(tester.widget<Text>(_key('calm-topic-kind-1')).data,
+      expect(tester.widget<PostTag>(_key('calm-kind-1')).text,
           topicTagLabel(_en, TakeTag.question));
-      final author = tester.getRect(find.text('person20'));
-      final kind = tester.getRect(_key('calm-topic-kind-1'));
+      final author = tester.getRect(find.descendant(
+          of: _key('calm-topic-1'), matching: find.text('person20')));
+      // Beside the feed too, with how many answered.
+      final side = _key('explore-side');
+      expect(find.descendant(of: side, matching: find.text('person20')),
+          findsOneWidget);
+      expect(find.descendant(of: side, matching: find.text(_en.homeReplies(4))),
+          findsOneWidget);
+      // Nobody liked it yet: nothing to say.
+      expect(
+          find.descendant(of: side, matching: find.text(_en.takeHeartCount(0))),
+          findsNothing);
+      final kind = tester.getRect(_key('calm-kind-1'));
       final words = tester.getRect(find.text('Best heist?').first);
-      expect(author.top, lessThan(kind.top));
-      expect(kind.top, lessThan(words.top));
+      // The kind is a tag beside the name.
+      expect(kind.left, greaterThan(author.right));
+      expect(kind.center.dy, closeTo(author.center.dy, 2));
+      expect(kind.bottom, lessThan(words.top));
       expect(
           find.descendant(
               of: _key('calm-topic-1'),
               matching: find.text(_en.homeReplies(4))),
           findsOneWidget);
+    });
+
+    testWidgets('a heart given on the card is on its page too', (tester) async {
+      Session.token = 'token';
+      addTearDown(() => Session.token = '');
+      await _pump(
+        tester,
+        _Reviews(explore: [_item(1, 'Heat', 'Best heist?')]),
+      );
+      await _tap(tester, 'take-heart-1');
+      await _tap(tester, 'calm-replies-1');
+      final page = tester.widget<TopicDetailScreen>(
+          find.byType(TopicDetailScreen, skipOffstage: false));
+      expect(hasHeart(page.item.take), isTrue);
     });
 
     testWidgets('both fit the narrowest wide window', (tester) async {
@@ -386,7 +438,7 @@ void main() {
       _Reviews(explore: [_item(1, 'Se7en', 'It is in the box', spoiler: true)]),
     );
     expect(find.text('It is in the box'), findsNothing);
-    expect(find.text(_en.homeSpoilerNotice('Se7en')), findsOneWidget);
+    expect(find.text(_en.spoilerAlert), findsOneWidget);
     await _tap(tester, 'calm-spoiler');
     expect(find.text('It is in the box'), findsOneWidget);
   });
@@ -420,7 +472,7 @@ void main() {
     expect(find.text(_en.homeAddWatchlist), findsOneWidget);
   });
 
-  testWidgets('the side column: people are talking, watchlist, a Pro link',
+  testWidgets('the side column: people are talking, then links on one line',
       (tester) async {
     final reviews = _Reviews(explore: [
       _item(1, 'Pulp', 'Few answers', comments: 1),
@@ -440,8 +492,13 @@ void main() {
         [2, 1]);
     expect(inSide('Lively'), findsOneWidget);
     expect(inSide('The ending'), findsNothing);
-    expect(inSide('No Country'), findsOneWidget);
-    expect(inSide(_en.homeAboutPro), findsOneWidget);
+    // The watchlist has its own place, in Collections.
+    expect(inSide('No Country'), findsNothing);
+    expect({
+      for (final text in [_en.proLabel, _en.aboutNewHere, _en.aboutPrivacy])
+        tester.getCenter(inSide(text)).dy,
+    }, hasLength(1));
+    expect(inSide(_en.proLabel), findsOneWidget);
     expect(find.byType(ProPromoCard), findsNothing);
     // Beside the posts, not over them.
     expect(tester.getRect(_key('calm-topic-1')).right,

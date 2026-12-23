@@ -326,16 +326,6 @@ class _ChallengeScreenState extends State<ChallengeScreen> {
     ));
   }
 
-  /// Wears a won frame at once; goes back if the server refuses.
-  Future<void> _equip(String frame) async {
-    final me = _me;
-    if (me == null) return;
-    setState(() => _me = me.withEquippedFrame(frame));
-    if (!await _try(() => _profiles.setEquippedFrame(frame)) && mounted) {
-      setState(() => _me = me);
-    }
-  }
-
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
@@ -480,7 +470,6 @@ class _ChallengeScreenState extends State<ChallengeScreen> {
         challenge.isCurated ? challengeCopy(l10n, challenge.key) : null;
     final about = copy?.blurb ?? challenge.description;
     final next = challenge.nextFilm;
-    final worn = _me?.equippedFrame == challenge.frame;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -505,7 +494,7 @@ class _ChallengeScreenState extends State<ChallengeScreen> {
             ),
             if (challenge.frame.isNotEmpty) ...[
               const SizedBox(width: 24),
-              // The prize, around your own photo once it is won.
+              // The prize.
               Tooltip(
                 message: l10n.challengeWins(copy?.reward ?? ''),
                 child: Padding(
@@ -513,7 +502,7 @@ class _ChallengeScreenState extends State<ChallengeScreen> {
                   child: AvatarFrame(
                     size: wide ? 64 : 48,
                     frame: challenge.frame,
-                    avatarUrl: _me?.avatarUrl,
+                    framed: true,
                     animate: false,
                   ),
                 ),
@@ -601,18 +590,6 @@ class _ChallengeScreenState extends State<ChallengeScreen> {
                 text: l10n.challengesContinueWith(next.title),
                 tone: CalmPillTone.accent,
                 onTap: () => _openFilm(next.filmId, next.title, next.posterUrl),
-              ),
-            if (challenge.completed &&
-                challenge.frame.isNotEmpty &&
-                _me != null)
-              CalmPill(
-                key: const Key('challenge-equip'),
-                icon: worn ? BootstrapIcons.check_lg : null,
-                text: worn
-                    ? l10n.challengesEquippedAsYours
-                    : l10n.challengesEquipNamed(copy?.reward ?? ''),
-                tone: CalmPillTone.soft,
-                onTap: worn || _busy ? null : () => _equip(challenge.frame),
               ),
             // A private one is its maker's to pass on.
             if (challenge.isMine || !challenge.isPrivate)

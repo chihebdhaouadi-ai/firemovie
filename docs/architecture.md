@@ -62,7 +62,7 @@ Pages are opened with `Navigator.push` and `MaterialPageRoute`, anywhere. `AppRo
 history in step, so Back, Forward, refresh and shared links work on the web:
 
 - Addresses live in `AppAddress`: `/`, `/explore`, `/inbox`, `/collections` (the shell's own
-  pages), `/search`, `/challenges`, `/challenge/<key>`, `/notifications`, `/profile`, `/film/<imdb id>`, `/take/<id>`,
+  pages), `/search`, `/challenges`, `/challenge/<key>`, `/notifications`, `/profile`, `/new-here`, `/our-story`, `/privacy`, `/film/<imdb id>`, `/take/<id>`,
   `/list/<id>`, `/person/<id>`, `/user/<id>`.
 - **A new page gets an address by implementing `AddressedPage`** and being added to
   `pageForAddress` (`linked_pages.dart`). Nothing changes where it is opened. The widget must be
@@ -185,3 +185,20 @@ window crosses that width. The values match `HomeLook`; change both together
 (`test/core/theme/app_palette_test.dart` checks it). `AppPalette.current.font` is the text font.
 Use `showAppSheet` instead of `showModalBottomSheet`: a bottom sheet on phones, a centred panel on
 wide windows, or with `menu: true` a small menu at the click.
+
+## Sign-in promo
+
+`LoginPromo` draws the words and buttons; `PromoStage` draws the picture and has two versions behind a
+conditional import. On the web it is an iframe with `web/promo/index.html` (three.js r160, kept in the
+repository, no other host is contacted), which talks to the app with `postMessage`; the messages are
+listed at the top of `web/promo/promo.js`. The apps play `assets/promo/login_promo.mp4`, a recording of
+one loop of that page at 1200x656 and 30 fps. After changing `promo.js`, record the loop again so both
+stay the same. The order of `PromoScene` must match the `story` list in `promo.js`.
+
+## Bee pictures
+
+`BeeFace` is the flat bee of the logo. `BeePortrait` is the 3D one for profile pictures: transparent
+layers from `assets/bee/` (`bee_*`, `mood_*`, `wear_*`, one shared 640 px square) over a gradient that
+Flutter paints. `tool/bee_layers/` draws the layers with the same shapes as the promo: run
+`python3 tool/bee_layers/serve.py`, open the page and call `save()` in the console. A new outfit needs
+its layer, a `BeeProp` value and its name in `beePropName` in every ARB file.

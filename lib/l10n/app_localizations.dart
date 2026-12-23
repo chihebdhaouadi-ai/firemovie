@@ -1963,12 +1963,6 @@ abstract class AppLocalizations {
   /// **'{count, plural, =1{take} other{takes}}'**
   String profileTakesWord(int count);
 
-  /// No description provided for @profileStatRewards.
-  ///
-  /// In en, this message translates to:
-  /// **'Rewards'**
-  String get profileStatRewards;
-
   /// No description provided for @profileBlockTitle.
   ///
   /// In en, this message translates to:
@@ -2803,6 +2797,102 @@ abstract class AppLocalizations {
   /// **'Open {name}\'s profile'**
   String exploreOpenProfile(String name);
 
+  /// Screen readers: names the moving banner on the sign-in page.
+  ///
+  /// In en, this message translates to:
+  /// **'What you can do on BFilm'**
+  String get authPromoLabel;
+
+  /// Button under the sign-in banner: stops it.
+  ///
+  /// In en, this message translates to:
+  /// **'Pause the animation'**
+  String get authPromoPause;
+
+  /// Same button once stopped.
+  ///
+  /// In en, this message translates to:
+  /// **'Play the animation'**
+  String get authPromoPlay;
+
+  /// Sign-in banner, title of a scene.
+  ///
+  /// In en, this message translates to:
+  /// **'Build your Top 5'**
+  String get authPromoTop5;
+
+  /// Under authPromoTop5.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick your five favourite films. They come first on your profile.'**
+  String get authPromoTop5Body;
+
+  /// Sign-in banner, title of a scene: watchlist and watched films.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep every film in its place'**
+  String get authPromoCollections;
+
+  /// Under authPromoCollections.
+  ///
+  /// In en, this message translates to:
+  /// **'Save what you want to see. Once you’ve seen it, it moves to Watched.'**
+  String get authPromoCollectionsBody;
+
+  /// Sign-in banner, title of a scene: watch challenges.
+  ///
+  /// In en, this message translates to:
+  /// **'Race friends in a challenge'**
+  String get authPromoChallenge;
+
+  /// Under authPromoChallenge.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick a set of films and invite friends, or open it to everyone.'**
+  String get authPromoChallengeBody;
+
+  /// Sign-in banner, title of a scene. A take is a short review.
+  ///
+  /// In en, this message translates to:
+  /// **'Just watched it? Post a take'**
+  String get authPromoTake;
+
+  /// Under authPromoTake.
+  ///
+  /// In en, this message translates to:
+  /// **'Say what stayed with you and how the film made you feel.'**
+  String get authPromoTakeBody;
+
+  /// Sign-in banner, title of a scene: topics. Follows authPromoTake.
+  ///
+  /// In en, this message translates to:
+  /// **'Then open a debate'**
+  String get authPromoDebate;
+
+  /// Under authPromoDebate.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn the film into a topic, ask your question and see who agrees.'**
+  String get authPromoDebateBody;
+
+  /// Sign-in banner, title of a scene: chats.
+  ///
+  /// In en, this message translates to:
+  /// **'Talk about it together'**
+  String get authPromoChat;
+
+  /// Under authPromoChat.
+  ///
+  /// In en, this message translates to:
+  /// **'Message friends or groups, and share takes and topics in the chat.'**
+  String get authPromoChatBody;
+
+  /// Sign-in banner, title of the last scene.
+  ///
+  /// In en, this message translates to:
+  /// **'Join BFilm'**
+  String get authPromoJoin;
+
   /// Button over the changing film photos on the wide sign-in page: stops them changing.
   ///
   /// In en, this message translates to:
@@ -3229,12 +3319,6 @@ abstract class AppLocalizations {
   /// **'If two critics tie, the one who reached the total first ranks higher.'**
   String get howNoteTie;
 
-  /// No description provided for @howNotePodium.
-  ///
-  /// In en, this message translates to:
-  /// **'The top three wear a podium frame (gold, blue, bronze) on the board for the period shown.'**
-  String get howNotePodium;
-
   /// No description provided for @howLevelsTitle.
   ///
   /// In en, this message translates to:
@@ -3427,18 +3511,6 @@ abstract class AppLocalizations {
   /// **'Receive {count} “Well argued” reactions.'**
   String frameDebaterRequirement(int count);
 
-  /// No description provided for @frameEquipped.
-  ///
-  /// In en, this message translates to:
-  /// **'Equipped'**
-  String get frameEquipped;
-
-  /// No description provided for @frameTapToEquip.
-  ///
-  /// In en, this message translates to:
-  /// **'Tap to equip'**
-  String get frameTapToEquip;
-
   /// No description provided for @frameUnlocked.
   ///
   /// In en, this message translates to:
@@ -3450,12 +3522,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Locked'**
   String get frameLocked;
-
-  /// No description provided for @frameUpdateFailed.
-  ///
-  /// In en, this message translates to:
-  /// **'Couldn\'t equip that frame. Try again.'**
-  String get frameUpdateFailed;
 
   /// No description provided for @profileLevelLabel.
   ///
@@ -6112,26 +6178,14 @@ abstract class AppLocalizations {
   /// Tag identifying a movie-list post in Explore
   ///
   /// In en, this message translates to:
-  /// **'Collection'**
+  /// **'List'**
   String get exploreCollectionTag;
-
-  /// Explore movie-list owner byline
-  ///
-  /// In en, this message translates to:
-  /// **'A collection by {name}'**
-  String exploreCollectionBy(String name);
 
   /// Explore movie-list overflow action
   ///
   /// In en, this message translates to:
-  /// **'Open collection'**
+  /// **'Open list'**
   String get exploreCollectionOpen;
-
-  /// Explore movie-list link to its comments
-  ///
-  /// In en, this message translates to:
-  /// **'{count, plural, =1{View 1 comment} other{View all {count} comments}}'**
-  String exploreCollectionViewComments(int count);
 
   /// Movie lists: listCommentsTitle
   ///
@@ -6541,12 +6595,6 @@ abstract class AppLocalizations {
   /// **'Watch challenges'**
   String get challengesTitle;
 
-  /// No description provided for @profileNoFramesYet.
-  ///
-  /// In en, this message translates to:
-  /// **'No frames collected yet. Finish a challenge to win one.'**
-  String get profileNoFramesYet;
-
   /// No description provided for @challengesSubtitle.
   ///
   /// In en, this message translates to:
@@ -6799,12 +6847,6 @@ abstract class AppLocalizations {
   /// **'Edit profile'**
   String get profileEditAction;
 
-  /// No description provided for @profileRewardsAction.
-  ///
-  /// In en, this message translates to:
-  /// **'View rewards'**
-  String get profileRewardsAction;
-
   /// No description provided for @profileJoined.
   ///
   /// In en, this message translates to:
@@ -6834,12 +6876,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Top 5'**
   String get profileTopFive;
-
-  /// Rewards tab on someone else's profile when they have no frames.
-  ///
-  /// In en, this message translates to:
-  /// **'No frames collected yet.'**
-  String get profileTheirNoFrames;
 
   /// No description provided for @challengesIntro.
   ///
@@ -7447,12 +7483,6 @@ abstract class AppLocalizations {
   /// **'Watching'**
   String get profileStatsWatchingTitle;
 
-  /// No description provided for @profileStatsWatchingCaption.
-  ///
-  /// In en, this message translates to:
-  /// **'What you watched and what\'s waiting.'**
-  String get profileStatsWatchingCaption;
-
   /// No description provided for @profileStatsWatched.
   ///
   /// In en, this message translates to:
@@ -7513,30 +7543,6 @@ abstract class AppLocalizations {
   /// **'Mark films as watched or add them to your watchlist to see this.'**
   String get profileStatsNoWatching;
 
-  /// No description provided for @profileStatsTakesCaption.
-  ///
-  /// In en, this message translates to:
-  /// **'What you wrote and how people answered.'**
-  String get profileStatsTakesCaption;
-
-  /// No description provided for @profileStatsFavouritesTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Favourites and collections'**
-  String get profileStatsFavouritesTitle;
-
-  /// No description provided for @profileStatsFavouritesCaption.
-  ///
-  /// In en, this message translates to:
-  /// **'Your top 5 and the lists you made.'**
-  String get profileStatsFavouritesCaption;
-
-  /// No description provided for @profileStatsTop5.
-  ///
-  /// In en, this message translates to:
-  /// **'Your top 5'**
-  String get profileStatsTop5;
-
   /// No description provided for @profileStatsBiggestCollection.
   ///
   /// In en, this message translates to:
@@ -7548,12 +7554,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{count, plural, =1{1 film} other{{count} films}}'**
   String profileStatsFilmCount(int count);
-
-  /// No description provided for @profileStatsInboxCaption.
-  ///
-  /// In en, this message translates to:
-  /// **'Messages and suggestions.'**
-  String get profileStatsInboxCaption;
 
   /// No description provided for @homePost.
   ///
@@ -7602,24 +7602,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'People are talking'**
   String get homePeopleTalking;
-
-  /// No description provided for @homeSeeWhereToWatch.
-  ///
-  /// In en, this message translates to:
-  /// **'See where to watch'**
-  String get homeSeeWhereToWatch;
-
-  /// No description provided for @homeAboutPro.
-  ///
-  /// In en, this message translates to:
-  /// **'About BFilm Pro'**
-  String get homeAboutPro;
-
-  /// No description provided for @homeSpoilerNotice.
-  ///
-  /// In en, this message translates to:
-  /// **'This gives away part of {film}'**
-  String homeSpoilerNotice(String film);
 
   /// No description provided for @homeSpoilerShow.
   ///
@@ -8239,16 +8221,46 @@ abstract class AppLocalizations {
   /// **'Make a bee instead'**
   String get onboardingUseBee;
 
+  /// No description provided for @onboardingBeeMood.
+  ///
+  /// In en, this message translates to:
+  /// **'Expression'**
+  String get onboardingBeeMood;
+
+  /// No description provided for @onboardingBeeSkin.
+  ///
+  /// In en, this message translates to:
+  /// **'Bee'**
+  String get onboardingBeeSkin;
+
+  /// No description provided for @onboardingBeeSurprise.
+  ///
+  /// In en, this message translates to:
+  /// **'Surprise me'**
+  String get onboardingBeeSurprise;
+
+  /// No description provided for @beeMoodName.
+  ///
+  /// In en, this message translates to:
+  /// **'{mood, select, open{Calm} happy{Happy} wink{Wink} sleepy{Sleepy} wide{Surprised} love{In love} starry{Starstruck} other{{mood}}}'**
+  String beeMoodName(String mood);
+
+  /// No description provided for @beeSkinName.
+  ///
+  /// In en, this message translates to:
+  /// **'{skin, select, ivory{Ivory} honey{Honey} rose{Pink} coral{Coral} mint{Mint} sky{Blue} lilac{Lilac} gold{Gold} other{{skin}}}'**
+  String beeSkinName(String skin);
+
   /// No description provided for @onboardingBeeColor.
   ///
   /// In en, this message translates to:
-  /// **'Colour'**
+  /// **'Background'**
   String get onboardingBeeColor;
 
   /// No description provided for @onboardingBeeProp.
   ///
   /// In en, this message translates to:
-  /// **'What it wears'**
+  /// **'Outfit'**
   String get onboardingBeeProp;
 
   /// No description provided for @onboardingGenresTitle.
@@ -8368,13 +8380,13 @@ abstract class AppLocalizations {
   /// No description provided for @beePropName.
   ///
   /// In en, this message translates to:
-  /// **'{prop, select, none{Nothing} glasses3d{3D glasses} shades{Sunglasses} patch{Eye patch} beret{Beret} crown{Crown} headphones{Headphones} bowTie{Bow tie} other{{prop}}}'**
+  /// **'{prop, select, none{Nothing} glasses3d{3D glasses} shades{Sunglasses} heartGlasses{Heart glasses} patch{Eye patch} beret{Beret} crown{Crown} wizardHat{Wizard hat} cowboyHat{Cowboy hat} topHat{Top hat} partyHat{Party hat} headphones{Headphones} bowTie{Bow tie} scarf{Scarf} popcorn{Popcorn} clapper{Clapperboard} other{{prop}}}'**
   String beePropName(String prop);
 
   /// No description provided for @beeColorName.
   ///
   /// In en, this message translates to:
-  /// **'{color, select, sage{Sage} night{Night blue} velvet{Velvet red} amber{Amber} plum{Plum} ink{Black} other{{color}}}'**
+  /// **'{color, select, sunset{Sunset} aurora{Northern lights} ocean{Ocean} candy{Candy} neon{Neon} lagoon{Lagoon} sage{Sage} night{Night blue} velvet{Velvet red} amber{Amber} plum{Plum} ink{Black} other{{color}}}'**
   String beeColorName(String color);
 
   /// No description provided for @genreName.
@@ -8814,6 +8826,546 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{count, plural, =1{Made 1 challenge} other{Made {count} challenges}}'**
   String challengeSuggestMade(int count);
+
+  /// No description provided for @profileChangePhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Change photo'**
+  String get profileChangePhoto;
+
+  /// No description provided for @profileCoverLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cover'**
+  String get profileCoverLabel;
+
+  /// No description provided for @profileAddCover.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a cover'**
+  String get profileAddCover;
+
+  /// No description provided for @profileChangeCover.
+  ///
+  /// In en, this message translates to:
+  /// **'Change cover'**
+  String get profileChangeCover;
+
+  /// No description provided for @profileBioLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Bio'**
+  String get profileBioLabel;
+
+  /// No description provided for @profileBioPrompt.
+  ///
+  /// In en, this message translates to:
+  /// **'What do you love to watch?'**
+  String get profileBioPrompt;
+
+  /// No description provided for @profileTheirNoTakes.
+  ///
+  /// In en, this message translates to:
+  /// **'No takes yet.'**
+  String get profileTheirNoTakes;
+
+  /// No description provided for @profileTheirNoFilms.
+  ///
+  /// In en, this message translates to:
+  /// **'No films or lists here yet.'**
+  String get profileTheirNoFilms;
+
+  /// No description provided for @aboutNewHere.
+  ///
+  /// In en, this message translates to:
+  /// **'New here?'**
+  String get aboutNewHere;
+
+  /// No description provided for @aboutStory.
+  ///
+  /// In en, this message translates to:
+  /// **'Our story'**
+  String get aboutStory;
+
+  /// No description provided for @aboutPrivacy.
+  ///
+  /// In en, this message translates to:
+  /// **'Privacy'**
+  String get aboutPrivacy;
+
+  /// No description provided for @ourStoryTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Seven out of ten what?'**
+  String get ourStoryTitle;
+
+  /// No description provided for @ourStoryTenFeelings.
+  ///
+  /// In en, this message translates to:
+  /// **'Ten feelings instead of ten points.'**
+  String get ourStoryTenFeelings;
+
+  /// No description provided for @ourStoryTalk.
+  ///
+  /// In en, this message translates to:
+  /// **'We’re two guys who love cinema and talk about films way too much. The credits roll, the lights come up, and we’re already arguing about the last scene. We argue on the way out, on the way home, and in messages the next day.'**
+  String get ourStoryTalk;
+
+  /// No description provided for @ourStoryNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'Then one of us would open an app to say what he thought, and the app would ask for a number. Seven? Eight? A film could keep us awake all night and still end up with the same score as one we’d forgotten by Tuesday.'**
+  String get ourStoryNumber;
+
+  /// No description provided for @ourStoryScore.
+  ///
+  /// In en, this message translates to:
+  /// **'A score tells you how much. It never tells you what.'**
+  String get ourStoryScore;
+
+  /// No description provided for @ourStoryQuestion.
+  ///
+  /// In en, this message translates to:
+  /// **'So we started asking each other a different question. Not “how good was it?” but “what did it do to you?” It broke my heart. It blew my mind. I laughed, then felt bad for laughing. Those were answers we could talk about for hours.'**
+  String get ourStoryQuestion;
+
+  /// No description provided for @ourStoryPlace.
+  ///
+  /// In en, this message translates to:
+  /// **'We wanted a place for that conversation. Somewhere cinephiles can share what they felt, stand by their takes, discover films through people, challenge each other, and connect over the one thing we all love: cinema.'**
+  String get ourStoryPlace;
+
+  /// No description provided for @ourStoryBuilt.
+  ///
+  /// In en, this message translates to:
+  /// **'We couldn’t find it, so we built it. Not to change how people watch movies, but to change how we share the experience.'**
+  String get ourStoryBuilt;
+
+  /// No description provided for @ourStoryBeeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Why a bee?'**
+  String get ourStoryBeeTitle;
+
+  /// No description provided for @ourStoryBee.
+  ///
+  /// In en, this message translates to:
+  /// **'A bee goes out, finds something good, and comes back to tell the others where it is. We do the same with films.'**
+  String get ourStoryBee;
+
+  /// No description provided for @ourStoryEnd.
+  ///
+  /// In en, this message translates to:
+  /// **'Less rating.\nMore feeling.\nMore cinema.'**
+  String get ourStoryEnd;
+
+  /// No description provided for @ourStorySigned.
+  ///
+  /// In en, this message translates to:
+  /// **'The two of us, BFilm'**
+  String get ourStorySigned;
+
+  /// No description provided for @guideTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'You just watched a film. Now what?'**
+  String get guideTitle;
+
+  /// No description provided for @guideLead.
+  ///
+  /// In en, this message translates to:
+  /// **'BFilm is a place to talk about films without giving them a score. This is how it goes, from the end credits to the group chat. The frames work, so try them.'**
+  String get guideLead;
+
+  /// No description provided for @guideFeelTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Say how it felt'**
+  String get guideFeelTitle;
+
+  /// No description provided for @guideFeel.
+  ///
+  /// In en, this message translates to:
+  /// **'There are ten feelings, from “Loved it” to “Bored me”. Pick up to three. Every film’s page shows what it did to other people.'**
+  String get guideFeel;
+
+  /// No description provided for @guideTakeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Write a take'**
+  String get guideTakeTitle;
+
+  /// No description provided for @guideTake.
+  ///
+  /// In en, this message translates to:
+  /// **'A take is what you think of one film, in a line or a whole page. Mark your spoilers, and nobody reads them by accident.'**
+  String get guideTake;
+
+  /// No description provided for @guideTakeSample.
+  ///
+  /// In en, this message translates to:
+  /// **'I knew how it ended and I still held my breath.'**
+  String get guideTakeSample;
+
+  /// No description provided for @guideTopicTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Open a topic'**
+  String get guideTopicTitle;
+
+  /// No description provided for @guideTopic.
+  ///
+  /// In en, this message translates to:
+  /// **'A topic starts a conversation: a question, a debate, a poll or a single scene. It can be about a film or about someone who makes them.'**
+  String get guideTopic;
+
+  /// No description provided for @guideTopicSample.
+  ///
+  /// In en, this message translates to:
+  /// **'Which film did you only understand the second time?'**
+  String get guideTopicSample;
+
+  /// No description provided for @guideTopTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose your top 5'**
+  String get guideTopTitle;
+
+  /// No description provided for @guideTop.
+  ///
+  /// In en, this message translates to:
+  /// **'Everyone who opens your profile sees your five favourites first. You pick them in Collections, where Watched, your Watchlist and your lists are too.'**
+  String get guideTop;
+
+  /// No description provided for @guideRaceTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Race your friends'**
+  String get guideRaceTitle;
+
+  /// No description provided for @guideRace.
+  ///
+  /// In en, this message translates to:
+  /// **'Make a challenge from 2 to 30 films and invite your friends. Everyone moves along the strip with each film they watch.'**
+  String get guideRace;
+
+  /// No description provided for @guideRaceNext.
+  ///
+  /// In en, this message translates to:
+  /// **'Watch one more film'**
+  String get guideRaceNext;
+
+  /// No description provided for @guideRaceAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Start again'**
+  String get guideRaceAgain;
+
+  /// No description provided for @guideChatTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Talk it over'**
+  String get guideChatTitle;
+
+  /// No description provided for @guideChat.
+  ///
+  /// In en, this message translates to:
+  /// **'Chat with a friend or a group, and send them a take, a list or a challenge.'**
+  String get guideChat;
+
+  /// No description provided for @guideChatOne.
+  ///
+  /// In en, this message translates to:
+  /// **'Just finished it. I have questions.'**
+  String get guideChatOne;
+
+  /// No description provided for @guideChatTwo.
+  ///
+  /// In en, this message translates to:
+  /// **'Finally! Start with the ending.'**
+  String get guideChatTwo;
+
+  /// No description provided for @guideChatThree.
+  ///
+  /// In en, this message translates to:
+  /// **'Give me an hour to recover.'**
+  String get guideChatThree;
+
+  /// No description provided for @guideEndGuest.
+  ///
+  /// In en, this message translates to:
+  /// **'Reading is open to everyone. To post, answer and chat, create a free account.'**
+  String get guideEndGuest;
+
+  /// No description provided for @guideEnd.
+  ///
+  /// In en, this message translates to:
+  /// **'That’s all of it. The rest is films.'**
+  String get guideEnd;
+
+  /// No description provided for @privacyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your privacy'**
+  String get privacyTitle;
+
+  /// No description provided for @privacyLead.
+  ///
+  /// In en, this message translates to:
+  /// **'What you post is public. What you chat stays between you and the people in the chat. BFilm has no ads and no analytics, and we don’t sell your data.'**
+  String get privacyLead;
+
+  /// No description provided for @privacyWho.
+  ///
+  /// In en, this message translates to:
+  /// **'Who can see what'**
+  String get privacyWho;
+
+  /// No description provided for @privacyEveryone.
+  ///
+  /// In en, this message translates to:
+  /// **'Everyone'**
+  String get privacyEveryone;
+
+  /// No description provided for @privacyEveryoneNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Even without an account'**
+  String get privacyEveryoneNote;
+
+  /// No description provided for @privacyEveryoneSees.
+  ///
+  /// In en, this message translates to:
+  /// **'Your takes and topics\nYour comments\nYour lists\nYour name and photo beside them'**
+  String get privacyEveryoneSees;
+
+  /// No description provided for @privacyMembers.
+  ///
+  /// In en, this message translates to:
+  /// **'Members'**
+  String get privacyMembers;
+
+  /// No description provided for @privacyMembersNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Anyone signed in to BFilm'**
+  String get privacyMembersNote;
+
+  /// No description provided for @privacyMembersSee.
+  ///
+  /// In en, this message translates to:
+  /// **'Your cover, bio and top 5\nWhat you watched and your watchlist\nPublic challenges you’re in and how far you are'**
+  String get privacyMembersSee;
+
+  /// No description provided for @privacyChosen.
+  ///
+  /// In en, this message translates to:
+  /// **'People you choose'**
+  String get privacyChosen;
+
+  /// No description provided for @privacyChosenNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Friends and people you invite'**
+  String get privacyChosenNote;
+
+  /// No description provided for @privacyChosenSee.
+  ///
+  /// In en, this message translates to:
+  /// **'Your chats, and what you send in them\nPrivate challenges, for the people in them'**
+  String get privacyChosenSee;
+
+  /// No description provided for @privacyOnlyYou.
+  ///
+  /// In en, this message translates to:
+  /// **'Only you'**
+  String get privacyOnlyYou;
+
+  /// No description provided for @privacyOnlyYouNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Not shown to anyone else'**
+  String get privacyOnlyYouNote;
+
+  /// No description provided for @privacyOnlyYouSees.
+  ///
+  /// In en, this message translates to:
+  /// **'Your email address\nThe posts and lists you saved'**
+  String get privacyOnlyYouSees;
+
+  /// No description provided for @privacyKeep.
+  ///
+  /// In en, this message translates to:
+  /// **'What we keep'**
+  String get privacyKeep;
+
+  /// No description provided for @privacyKeepAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Your account: your email, your username and your password. The password is stored scrambled, so we can’t read it. If you sign in with Google, we receive your email, your first name and an ID that recognises you next time.'**
+  String get privacyKeepAccount;
+
+  /// No description provided for @privacyKeepAdded.
+  ///
+  /// In en, this message translates to:
+  /// **'What you add: your photos and bio, your films, feelings, takes, topics, comments, lists and challenges, who your friends are, and what you save.'**
+  String get privacyKeepAdded;
+
+  /// No description provided for @privacyKeepChats.
+  ///
+  /// In en, this message translates to:
+  /// **'Your chats are stored on our server, so that you find them on every device. They are not end-to-end encrypted. In a direct chat, the other person can see when you last read it.'**
+  String get privacyKeepChats;
+
+  /// No description provided for @privacyHelpers.
+  ///
+  /// In en, this message translates to:
+  /// **'Who helps us run BFilm'**
+  String get privacyHelpers;
+
+  /// No description provided for @privacyHelpersLead.
+  ///
+  /// In en, this message translates to:
+  /// **'These companies do one job each. When your device talks to one of them directly, it sees your IP address, as any website does.'**
+  String get privacyHelpersLead;
+
+  /// No description provided for @privacyFirebase.
+  ///
+  /// In en, this message translates to:
+  /// **'Delivers the website to your browser.'**
+  String get privacyFirebase;
+
+  /// No description provided for @privacyRender.
+  ///
+  /// In en, this message translates to:
+  /// **'Runs our server and our database.'**
+  String get privacyRender;
+
+  /// No description provided for @privacySupabase.
+  ///
+  /// In en, this message translates to:
+  /// **'Stores the photos and videos people upload.'**
+  String get privacySupabase;
+
+  /// No description provided for @privacyGoogle.
+  ///
+  /// In en, this message translates to:
+  /// **'Shows its button on the sign-in page, and signs you in if you choose it.'**
+  String get privacyGoogle;
+
+  /// No description provided for @privacyYoutube.
+  ///
+  /// In en, this message translates to:
+  /// **'Plays the trailers.'**
+  String get privacyYoutube;
+
+  /// No description provided for @privacyPosters.
+  ///
+  /// In en, this message translates to:
+  /// **'Send the film posters and the photos of actors and directors.'**
+  String get privacyPosters;
+
+  /// No description provided for @privacyTranslate.
+  ///
+  /// In en, this message translates to:
+  /// **'Translates a post when you ask for it. It receives the text of the post, not your name.'**
+  String get privacyTranslate;
+
+  /// No description provided for @privacyDevice.
+  ///
+  /// In en, this message translates to:
+  /// **'What stays on your device'**
+  String get privacyDevice;
+
+  /// No description provided for @privacyDeviceBody.
+  ///
+  /// In en, this message translates to:
+  /// **'BFilm remembers there that you’re signed in, your theme and language, your recent searches, and which friends’ stories you’ve seen. None of it is used to follow you on other websites.'**
+  String get privacyDeviceBody;
+
+  /// No description provided for @privacyDelete.
+  ///
+  /// In en, this message translates to:
+  /// **'Changing and deleting'**
+  String get privacyDelete;
+
+  /// No description provided for @privacyDeleteBody.
+  ///
+  /// In en, this message translates to:
+  /// **'You can edit or delete your takes, topics, lists, challenges and messages, and change your profile, whenever you like. A message you delete is erased for everyone in the chat.'**
+  String get privacyDeleteBody;
+
+  /// No description provided for @privacyDeleteAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'There is no button yet to delete a comment or your whole account.'**
+  String get privacyDeleteAccount;
+
+  /// No description provided for @privacyContact.
+  ///
+  /// In en, this message translates to:
+  /// **'Write to {email}'**
+  String privacyContact(String email);
+
+  /// No description provided for @privacyChanges.
+  ///
+  /// In en, this message translates to:
+  /// **'If this changes'**
+  String get privacyChanges;
+
+  /// No description provided for @privacyChangesBody.
+  ///
+  /// In en, this message translates to:
+  /// **'When BFilm starts to collect or share something new, we will say so on this page.'**
+  String get privacyChangesBody;
+
+  /// No description provided for @privacyChanged.
+  ///
+  /// In en, this message translates to:
+  /// **'Last changed on {date}'**
+  String privacyChanged(String date);
+
+  /// No description provided for @coverChoose.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a cover'**
+  String get coverChoose;
+
+  /// No description provided for @coverUpload.
+  ///
+  /// In en, this message translates to:
+  /// **'Use your own photo'**
+  String get coverUpload;
+
+  /// No description provided for @coverGradients.
+  ///
+  /// In en, this message translates to:
+  /// **'Gradients'**
+  String get coverGradients;
+
+  /// No description provided for @coverColors.
+  ///
+  /// In en, this message translates to:
+  /// **'Plain colours'**
+  String get coverColors;
+
+  /// No description provided for @coverRemove.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove cover'**
+  String get coverRemove;
+
+  /// No description provided for @coverColorName.
+  ///
+  /// In en, this message translates to:
+  /// **'{color, select, sand{Sand} peach{Peach} honey{Honey} sage{Sage} sky{Sky blue} lilac{Lilac} brick{Brick red} forest{Forest green} navy{Navy blue} graphite{Graphite} other{{color}}}'**
+  String coverColorName(String color);
+
+  /// No description provided for @spoilerAlert.
+  ///
+  /// In en, this message translates to:
+  /// **'Spoiler alert'**
+  String get spoilerAlert;
 }
 
 class _AppLocalizationsDelegate

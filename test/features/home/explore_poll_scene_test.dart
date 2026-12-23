@@ -149,7 +149,7 @@ void main() {
     await _pump(tester, repository);
 
     final veil =
-        find.text('${_en.topicSpoilerLabel} · ${_en.exploreSpoilerReveal}');
+        find.text('${_en.spoilerAlert} · ${_en.exploreSpoilerReveal}');
     expect(veil, findsOneWidget);
 
     await tester.tap(veil);

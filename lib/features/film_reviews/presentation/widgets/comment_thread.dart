@@ -241,8 +241,7 @@ class _CommentNodeState extends State<_CommentNode> {
         : () => widget.onOpenProfile!(comment.authorId);
     final header = Row(
       children: [
-        // The commenter's photo wearing their frame (the initial when
-        // there is no photo).
+        // The commenter's photo, or their initial.
         InkWell(
           key: Key('comment-profile-avatar-${comment.id}'),
           onTap: openProfile,
@@ -252,8 +251,7 @@ class _CommentNodeState extends State<_CommentNode> {
             child: Center(
               child: AvatarFrame(
                 key: Key('comment-avatar-${comment.id}'),
-                size: top ? 30 : 24,
-                frame: comment.authorFrame,
+                size: top ? 40 : 32,
                 avatarUrl: absoluteApiUrl(comment.authorAvatarUrl),
                 initial: initial,
                 backgroundColor: LuxeColors.surface2,

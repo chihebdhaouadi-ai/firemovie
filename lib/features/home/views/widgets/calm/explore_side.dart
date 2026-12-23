@@ -1,21 +1,21 @@
 import 'dart:async';
 
+import 'package:bootstrap_icons/bootstrap_icons.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:image_picker/image_picker.dart';
 
+import '../../../../about/views/widgets/about_layout.dart';
 import '../../../../../core/l10n_context.dart';
 import '../../../../../core/theme/home_look.dart';
 import '../../../../film_reviews/data/review_repository.dart';
 import '../../../../film_reviews/domain/take.dart';
 import '../../../../film_reviews/domain/take_tag.dart';
-import '../../../../pro/views/pro_pricing_screen.dart';
+import '../../../../film_reviews/presentation/widgets/take_heart.dart'
+    show heartColor, heartCount;
 import '../../../../stories/data/friend_story.dart';
 import '../../../../stories/views/story_circles.dart';
-import '../../../bloc/home_bloc.dart';
-import '../../../bloc/home_screen_state.dart';
 import '../../../data/home_models.dart';
-import '../../home_navigation.dart';
+import '../take_summary_card.dart' show TakeAvatar, relativeTakeTime;
 import 'calm_controls.dart';
 import 'calm_posts.dart';
 
@@ -82,21 +82,9 @@ class ExploreSide extends StatelessWidget {
           .take(3)
           .toList();
 
-  Film? _nextFilm(BuildContext context) {
-    if (context.read<HomeBloc?>() == null) return null;
-    return context.select<HomeBloc, Film?>((bloc) => switch (bloc.state) {
-          HomeLoaded(:final sections) => switch (sections[HomeList.watchlist]) {
-              SectionContent(:final films) => films.firstOrNull,
-              _ => null,
-            },
-          _ => null,
-        });
-  }
-
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final next = _nextFilm(context);
     final talks = talking(recent);
     final sections = [
       if (shell.stories.isNotEmpty)
@@ -114,31 +102,7 @@ class ExploreSide extends StatelessWidget {
             ],
           ),
         ),
-      if (next != null)
-        _SideSection(
-          title: l10n.homeOnWatchlist,
-          child: _NextFilm(film: next),
-        ),
-      Align(
-        alignment: AlignmentDirectional.centerStart,
-        child: CalmTap(
-          key: const ValueKey('calm-pro-link'),
-          onTap: () => unawaited(openProPricing(context)),
-          radius: 8,
-          builder: (context, hovered) => ConstrainedBox(
-            constraints: const BoxConstraints(minHeight: 44),
-            child: Align(
-              widthFactor: 1,
-              alignment: AlignmentDirectional.centerStart,
-              child: Text(
-                l10n.homeAboutPro,
-                style: HomeLook.text(13,
-                    color: hovered ? HomeLook.ink : HomeLook.muted),
-              ),
-            ),
-          ),
-        ),
-      ),
+      const AboutLinks(oneLine: true),
     ];
     return Column(
       key: const ValueKey('explore-side'),
@@ -205,8 +169,8 @@ class GuestWelcome extends StatelessWidget {
               ],
             ),
           ),
-          Row(
-            mainAxisSize: MainAxisSize.min,
+          Wrap(
+            spacing: 4,
             children: [
               CalmPill(
                 key: const ValueKey('guest-join'),
@@ -214,11 +178,15 @@ class GuestWelcome extends StatelessWidget {
                 tone: CalmPillTone.accent,
                 onTap: onJoin,
               ),
-              const SizedBox(width: 4),
               CalmPill(
                 key: const ValueKey('guest-sign-in'),
                 text: l10n.authSignIn,
                 onTap: onSignIn,
+              ),
+              CalmPill(
+                key: const ValueKey('guest-new-here'),
+                text: l10n.aboutNewHere,
+                onTap: () => AboutPage.newHere.open(context),
               ),
             ],
           ),
@@ -245,7 +213,8 @@ class _SideSection extends StatelessWidget {
       );
 }
 
-/// One lively discussion in the side column: its words and reply count.
+/// One lively discussion in the side column: who started it, its words in
+/// bold, then its likes and replies.
 class _Talking extends StatelessWidget {
   const _Talking({required this.item, required this.reviews});
 
@@ -254,72 +223,78 @@ class _Talking extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final Take take = item.take;
     final title = take.title.trim();
+    final likes = heartCount(take);
     return CalmTap(
       onTap: () => openPost(context, item, reviews),
-      radius: 8,
+      radius: 10,
       builder: (context, hovered) => Padding(
-        padding: const EdgeInsets.symmetric(vertical: 8),
+        padding: const EdgeInsets.symmetric(vertical: 10),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
+            Row(
+              children: [
+                TakeAvatar(
+                  name: take.authorName,
+                  url: take.authorAvatarUrl,
+                  size: 22,
+                ),
+                const SizedBox(width: 8),
+                Flexible(
+                  child: Text(
+                    take.authorName,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: HomeLook.text(13,
+                        weight: FontWeight.w500, color: HomeLook.body),
+                  ),
+                ),
+                if (take.createdAt case final at?) ...[
+                  const SizedBox(width: 8),
+                  Text(relativeTakeTime(context, at),
+                      style: HomeLook.text(13, color: HomeLook.muted)),
+                ],
+              ],
+            ),
+            const SizedBox(height: 7),
             Text(
               title.isEmpty ? take.body.trim() : title,
               maxLines: 3,
               overflow: TextOverflow.ellipsis,
-              style: HomeLook.text(15,
-                  height: 1.45, color: hovered ? HomeLook.ink : null),
+              style: HomeLook.text(16,
+                      weight: FontWeight.w700,
+                      color: HomeLook.ink,
+                      height: 1.35,
+                      tracking: -.01)
+                  .copyWith(
+                      decoration: hovered ? TextDecoration.underline : null),
             ),
-            const SizedBox(height: 4),
-            Text(
-              context.l10n.homeReplies(take.commentCount),
-              style: HomeLook.text(13, color: HomeLook.muted),
+            const SizedBox(height: 7),
+            Wrap(
+              spacing: 14,
+              children: [
+                if (likes > 0)
+                  _fact(BootstrapIcons.heart_fill, heartColor,
+                      l10n.takeHeartCount(likes)),
+                _fact(BootstrapIcons.chat, HomeLook.muted,
+                    l10n.homeReplies(take.commentCount)),
+              ],
             ),
           ],
         ),
       ),
     );
   }
-}
 
-/// The film at the top of the viewer's watchlist; its page says where to
-/// watch it.
-class _NextFilm extends StatelessWidget {
-  const _NextFilm({required this.film});
-
-  final Film film;
-
-  @override
-  Widget build(BuildContext context) => Padding(
-        padding: const EdgeInsets.only(top: 6),
-        child: Row(
-          children: [
-            CalmPoster(film: film, width: 76),
-            const SizedBox(width: 16),
-            Expanded(
-              child: CalmTap(
-                onTap: () => openOverview(context, film),
-                radius: 8,
-                builder: (context, hovered) => Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(film.displayTitle,
-                        maxLines: 3,
-                        overflow: TextOverflow.ellipsis,
-                        style: HomeLook.text(15,
-                            weight: FontWeight.w600,
-                            color: HomeLook.ink,
-                            height: 1.4)),
-                    const SizedBox(height: 4),
-                    Text(context.l10n.homeSeeWhereToWatch,
-                        style: HomeLook.text(13,
-                            color: hovered ? HomeLook.ink : HomeLook.muted)),
-                  ],
-                ),
-              ),
-            ),
-          ],
-        ),
+  Widget _fact(IconData icon, Color color, String text) => Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(icon, size: 12, color: color),
+          const SizedBox(width: 6),
+          Text(text, style: HomeLook.text(13, color: HomeLook.muted)),
+        ],
       );
 }

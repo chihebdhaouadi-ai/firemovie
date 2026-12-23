@@ -295,6 +295,7 @@ class _WatchChallengeCardState extends State<WatchChallengeCard>
                               child: AvatarFrame(
                                 size: 62,
                                 frame: c.frame,
+                                framed: true,
                                 avatarUrl: widget.avatarUrl,
                                 initial: widget.initial,
                                 backgroundColor: look.surface,
@@ -891,6 +892,7 @@ class _ChallengeSheetState extends State<_ChallengeSheet>
                               child: AvatarFrame(
                                 size: 112,
                                 frame: c.frame,
+                                framed: true,
                                 avatarUrl: widget.avatarUrl,
                                 initial: widget.initial,
                                 backgroundColor: look.surface,

@@ -24,6 +24,7 @@ import '../../domain/topic_vote.dart';
 import '../../../social/data/social_repository.dart';
 import '../reaction_labels.dart';
 import 'take_actions.dart';
+import 'post_action.dart';
 import 'take_heart.dart';
 import 'take_photo.dart';
 import 'take_text_block.dart';
@@ -447,7 +448,6 @@ class _WideDiscussionState extends State<WideDiscussion> {
     return _Person(
       name: take.authorName,
       avatarUrl: take.authorAvatarUrl,
-      frame: take.authorFrame,
       size: 44,
       onTap: () => _openPerson(take.authorId, isMe: take.isMine),
       detail: take.edited ? '$details, ${l10n.takeEdited}' : details,
@@ -469,7 +469,6 @@ class _WideDiscussionState extends State<WideDiscussion> {
     final take = _take;
     if (take.spoiler && !take.isMine && !_spoilerShown) {
       return CalmSpoilerCover(
-        film: hasFilm(widget.item) ? widget.item.film : null,
         onShow: () => setState(() => _spoilerShown = true),
       );
     }
@@ -552,16 +551,13 @@ class _WideDiscussionState extends State<WideDiscussion> {
         TakeHeart(
           take: _take,
           reviews: widget.reviews,
-          size: 19,
-          foregroundColor: HomeLook.muted,
-          activeColor: HomeLook.accent,
+          pill: true,
           onChanged: widget.onTakeChanged,
         ),
-        CalmPill(
+        PostAction(
           key: const ValueKey('discussion-send'),
           icon: BootstrapIcons.send,
           label: l10n.takeActionShare,
-          tooltip: l10n.takeActionShare,
           onTap: () => showShareTakeSheet(
             context,
             take: _take,
@@ -569,11 +565,10 @@ class _WideDiscussionState extends State<WideDiscussion> {
             social: widget.social ?? SocialRepository(),
           ),
         ),
-        CalmPill(
+        PostAction(
           key: const ValueKey('discussion-copy-link'),
           icon: BootstrapIcons.link_45deg,
           label: l10n.takeActionCopyLink,
-          tooltip: l10n.takeActionCopyLink,
           onTap: _copyLink,
         ),
       ],
@@ -751,7 +746,6 @@ class _Person extends StatelessWidget {
     required this.size,
     required this.onTap,
     this.avatarUrl,
-    this.frame,
     this.detail,
   });
 
@@ -759,7 +753,6 @@ class _Person extends StatelessWidget {
   final double size;
   final VoidCallback onTap;
   final String? avatarUrl;
-  final String? frame;
   final String? detail;
 
   @override
@@ -770,7 +763,7 @@ class _Person extends StatelessWidget {
           builder: (context, hovered) => Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              TakeAvatar(name: name, url: avatarUrl, frame: frame, size: size),
+              TakeAvatar(name: name, url: avatarUrl, size: size),
               const SizedBox(width: 12),
               Flexible(
                 child: Column(
@@ -878,7 +871,6 @@ class _Reply extends StatelessWidget {
                         child: _Person(
                           name: comment.authorName,
                           avatarUrl: comment.authorAvatarUrl,
-                          frame: comment.authorFrame,
                           size: 36,
                           detail: notes.isEmpty ? null : notes,
                           onTap: onOpenAuthor,

@@ -11,7 +11,9 @@ Legend: ✅ implemented and verified · 🟡 partial or unverified · 🧪 mock 
 | Feature | Status | Notes |
 |---|---|---|
 | Sign in with email + password | ✅ | `POST /api/account/login` returned 200 in the run. `lib/account/` |
+| Sign-in promo: a bee shows seven scenes (Top 5, watchlist to watched, a challenge, a take, a debate, a chat, the name) with a 35mm film look; pick a scene, swipe or stop it | 🟡 | Live 3D on the web (three.js in `web/promo/`), a silent looping video in the apps. The words over it are translated; the cards inside the scenes are in English. Film covers are studio posters from the films API: check the rights before a public launch |
 | Create account | 🟡 | Form and `POST /api/account/register` exist; not exercised |
+| About pages: New here? guide, Our story, Privacy (`lib/features/about/`) | ✅ | Four languages. Widget-tested and looked at in the browser. Privacy describes what the app and its server really do: update it, and `PrivacyPage.changed`, with any change to what is stored or sent. No contact address yet (`CONTACT_EMAIL`) |
 | Guest browsing | ✅ | On the web guests read Home, Explore, discussions, films, people in films, public lists and film search (backend #36). Hearts, votes, replies, saves, shares, reports, lists and posting ask to sign in (`signInFirst`), then carry on; profiles are for members. Run in the browser |
 | Session restore on launch | ✅ | `AuthCubit.restore()` reads the token from `shared_preferences` before the first frame; signed-in web reloads and direct `/login` opens start at Home |
 | Auto sign-out on HTTP 401 | 🟡 | `Session.onUnauthorized` wiring exists; not exercised |
@@ -92,15 +94,15 @@ Legend: ✅ implemented and verified · 🟡 partial or unverified · 🧪 mock 
 
 | Feature | Status | Notes |
 |---|---|---|
-| Profile: avatar upload, bio and stats (no level or XP bar since 2026-12-15) | ✅ | Compact takes / reactions / comments / followers / following metrics; own profile separates Collections, authored Takes and Rewards. Collections retain saved takes and lists and include your movie lists; own takes use `/api/takes/me/takes/`. Widget-tested |
+| Profile: photo, name, takes / followers / following and bio, with the photo over the cover's edge; Takes, Saved and Stats tabs; one Edit profile window for photo, cover and bio | ✅ | Someone else's shows Collections (their top 5 first) and Takes, with Add friend, or Chat and Suggest a movie for friends. Photos are plain: frames are not worn. Takes read as text with the film's poster beside them; spoilers of others stay covered. Widget-tested and run in the browser against the local backend |
 | Watch challenges page: invitations, the ones you are in, curated ones that win a frame, public ones people made, finished ones; filters All, Joined, Made by you, Completed | ✅ | From the side bar on wide windows and the SAGE menu from 600 pt. Search covers yours, the curated and all public ones by name, text, maker or film, and names the film that matched. The field opens suggestions: recent searches and popular challenges first, then challenges, films and people, with the rest of the word in grey (Tab or → takes it). Needs the backend of firemovie-backend#46 |
-| One challenge (`/challenge/<key>`): a strip of film with everyone standing at the films they have watched, films with a check to mark them watched (with Undo), people and activity | ✅ | Join and leave; joining puts its films on the watchlist. A won frame is worn from here |
+| One challenge (`/challenge/<key>`): a strip of film with everyone standing at the films they have watched, films with a check to mark them watched (with Undo), people and activity | ✅ | Join and leave; joining puts its films on the watchlist.  A won frame shows here only |
 | Make a challenge: name, text, public or private, 2 to 30 films; edit and delete your own | ✅ | Private ones are seen only by the people you invite |
 | Send a challenge to friends as a chat card | ✅ | For a private one this is the invitation, so only its maker can |
-| Own profile Stats tab: this week (takes per day, reactions on them); sections for Watching (watched totals by period, watched vs waiting, added to watchlist this week, last watched, waiting longest), Takes (totals, most reacted), Favourites and collections (top 5, collection totals, trending in your collections, most collected, most liked and biggest collection) and Inbox (early-access request) | 🟡 | Computed on the device; reads every page of watched/watchlist and opens up to 12 collections. "Watched from watchlist" needs a backend change (watching removes the watchlist entry). Inbox request is stored on the device only. Widget- and unit-tested; checked in the macOS app |
-| Profile cover: upload a cover picture (`PATCH /api/account/profile`, field `cover`) | 🟡 | Widget and repository tests; button checked in the simulator; a real upload not yet tried |
+| Own profile Stats tab: this week (takes per day, reactions on them); sections for Watching (watched totals by period, watched vs waiting, added to watchlist this week, last watched, waiting longest), Takes (totals, most reacted), Your collections (collection totals, trending in your collections, most collected, most liked and biggest collection) and Inbox (early-access request) | 🟡 | Computed on the device; reads every page of watched/watchlist and opens up to 12 collections. "Watched from watchlist" needs a backend change (watching removes the watchlist entry). Inbox request is stored on the device only. Widget- and unit-tested; checked in the macOS app |
+| Profile cover: one of 12 gradients or 10 plain colours, or an uploaded photo; preview before saving, remove (`PATCH /api/account/profile`, field `cover`, null to remove) | ✅ | `widgets/cover_sheet.dart`, `cover_ground.dart`: the app draws a 1500 × 500 PNG and uploads it like a photo. Widget-tested; a gradient and a colour saved in the browser against a local backend. Uploading a photo in the browser not run by an automated check |
 | Badges (Well argued, Changed my mind, Disagree but fair, Top critic, …) | ✅ | Lottie badges |
-| Avatar frames unlocked by achievements, tap to equip | 🟡 | Rendered; equip not exercised |
+| Frames as prizes: won in watch challenges, shown on the challenge only | ✅ | No longer drawn around profile photos nor equipped (2026-12-23); `AvatarFrame(framed: true)` draws them only as prizes |
 | Leaderboard + "how it works" | 🟡 | `/api/takes/leaderboard/` |
 
 ## Experimental
@@ -110,6 +112,7 @@ Legend: ✅ implemented and verified · 🟡 partial or unverified · 🧪 mock 
 | Angel bird: hold 3 s anywhere to ask the bird; it offers pages | 🟡 | `lib/features/angel_bird`, widget-tested; not exercised |
 | Debate: invite a friend, waiting room, quiz | 🧪 | Client only. Calls `/api/debates/…`, which **does not exist** on the backend |
 | Onboarding after sign-up: a face, genres, top 5, people to follow | ✅ | Run in the browser, wide and phone, light and dark, English and Arabic. Follow sends a friend request (`POST /api/social/friend-requests`) |
+| Bee maker for the profile picture: 8 bees, 7 expressions, 15 outfits, 12 gradient backgrounds, Surprise me | 🟡 | `BeePortrait` stacks 3D layers from `assets/bee/` and uploads one PNG. Widget-tested and looked at in rendered pictures; the upload with the new picture not tried against the live API. Only in onboarding: the profile page changes the picture by photo |
 | News ticker | 🟡 | Depends on `/api/articles/` news feed |
 
 ## Planned, not implemented

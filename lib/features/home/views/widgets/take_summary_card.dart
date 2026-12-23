@@ -3,7 +3,6 @@ import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 
-import '../../../../core/widgets/avatar_frame.dart';
 import '../../../../core/api_config.dart';
 import '../../../../core/l10n_context.dart';
 import '../../../../core/theme/app_theme.dart';
@@ -311,7 +310,6 @@ class _MetaLine extends StatelessWidget {
         TakeAvatar(
           name: take.authorName,
           url: take.authorAvatarUrl,
-          frame: take.authorFrame,
           size: _avatarSize,
         ),
         const SizedBox(width: 10),
@@ -380,40 +378,15 @@ class TakeAvatar extends StatelessWidget {
     required this.name,
     required this.size,
     this.url,
-    this.frame,
   });
 
   final String name;
 
-  /// The space the avatar takes. With a [frame], the photo is drawn smaller
-  /// inside it so the frame art fits around it in the same space.
   final double size;
   final String? url;
 
-  /// The author's equipped profile frame (as on their profile). Null draws
-  /// the plain avatar.
-  final String? frame;
-
   @override
   Widget build(BuildContext context) {
-    final frame = this.frame;
-    if (frame != null && frame.isNotEmpty) {
-      return SizedBox.square(
-        dimension: size,
-        child: Center(
-          child: AvatarFrame(
-            size: size * .75,
-            frame: frame,
-            avatarUrl: absoluteApiUrl(url),
-            initial: name.isEmpty ? '?' : name[0].toUpperCase(),
-            backgroundColor: AppColors.surfaceRaised,
-            ringWidth: 0,
-            // Feeds show many at once: a still frame, like comment threads.
-            animate: false,
-          ),
-        ),
-      );
-    }
     final theme = Theme.of(context);
     final devicePixelRatio = MediaQuery.devicePixelRatioOf(context);
     final initial = name.isEmpty ? '?' : name[0].toUpperCase();

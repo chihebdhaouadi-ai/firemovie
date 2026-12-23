@@ -553,11 +553,9 @@ class _ReviewHeader extends StatelessWidget {
           children: [
             Row(
               children: [
-                // The author wears their profile frame here, as in the feeds.
                 TakeAvatar(
                   name: take.authorName,
                   url: take.authorAvatarUrl,
-                  frame: take.authorFrame,
                   size: 40,
                 ),
                 const SizedBox(width: 10),

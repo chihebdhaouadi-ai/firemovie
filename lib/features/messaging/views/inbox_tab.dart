@@ -4,6 +4,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
+import '../../../core/theme/home_look.dart';
 import '../../../core/widgets/brand.dart';
 import '../../../core/auth/sign_in_prompt.dart';
 import '../../../core/l10n_context.dart';
@@ -1013,7 +1014,7 @@ class InboxActions extends StatelessWidget {
             : Row(
                 key: const ValueKey('buttons'),
                 children: [
-                  _SquareButton(
+                  _RoundButton(
                     scale: scale,
                     key: const Key('inbox-search'),
                     label: l10n.inboxSearch,
@@ -1021,7 +1022,7 @@ class InboxActions extends StatelessWidget {
                     child: const Icon(BootstrapIcons.search),
                   ),
                   const SizedBox(width: 8),
-                  _SquareButton(
+                  _RoundButton(
                     scale: scale,
                     key: const Key('inbox-unread'),
                     label: l10n.inboxUnreadOnly,
@@ -1033,31 +1034,37 @@ class InboxActions extends StatelessWidget {
                         Icon(unreadOnly
                             ? BootstrapIcons.envelope_exclamation
                             : BootstrapIcons.envelope),
-                        const SizedBox(width: 6),
-                        Text('$unreadCount'),
+                        if (unreadCount > 0) ...[
+                          SizedBox(width: 6 * scale),
+                          Text('$unreadCount'),
+                        ],
                       ],
                     ),
                   ),
                   const SizedBox(width: 8),
+                  // As wide as its words, with room left before the +.
                   Expanded(
-                    child: _SquareButton(
-                      scale: scale,
-                      key: const Key('inbox-add-friend'),
-                      label: l10n.inboxAddFriend,
-                      onTap: onAddFriend,
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          const Icon(BootstrapIcons.person_plus),
-                          const SizedBox(width: 8),
-                          Flexible(
-                            child: Text(
-                              l10n.inboxAddFriend,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
+                    child: Align(
+                      alignment: AlignmentDirectional.centerStart,
+                      child: _RoundButton(
+                        scale: scale,
+                        key: const Key('inbox-add-friend'),
+                        label: l10n.inboxAddFriend,
+                        onTap: onAddFriend,
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            const Icon(BootstrapIcons.person_plus),
+                            const SizedBox(width: 8),
+                            Flexible(
+                              child: Text(
+                                l10n.inboxAddFriend,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                              ),
                             ),
-                          ),
-                        ],
+                          ],
+                        ),
                       ),
                     ),
                   ),
@@ -1072,10 +1079,10 @@ class InboxActions extends StatelessWidget {
                       excludeSemantics: true,
                       child: Material(
                         color: LuxeColors.text,
-                        borderRadius: BorderRadius.circular(14 * scale),
+                        borderRadius: BorderRadius.circular(22 * scale),
                         child: InkWell(
                           key: const Key('inbox-create'),
-                          borderRadius: BorderRadius.circular(14 * scale),
+                          borderRadius: BorderRadius.circular(22 * scale),
                           onTap: onCreate,
                           child: SizedBox(
                             width: inboxActionsHeight * scale,
@@ -1094,8 +1101,8 @@ class InboxActions extends StatelessWidget {
   }
 }
 
-class _SquareButton extends StatelessWidget {
-  const _SquareButton({
+class _RoundButton extends StatelessWidget {
+  const _RoundButton({
     super.key,
     required this.label,
     required this.onTap,
@@ -1120,28 +1127,24 @@ class _SquareButton extends StatelessWidget {
         selected: selected,
         label: label,
         child: Material(
-          color: selected ? LuxeColors.text : LuxeColors.surface,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(14 * scale),
-            side: BorderSide(color: LuxeColors.hair),
-          ),
+          color: selected ? LuxeColors.text : HomeLook.soft,
+          shape: const StadiumBorder(),
           child: InkWell(
-            borderRadius: BorderRadius.circular(14 * scale),
+            customBorder: const StadiumBorder(),
             onTap: onTap,
             child: Container(
               height: inboxActionsHeight * scale,
               constraints: BoxConstraints(minWidth: inboxActionsHeight * scale),
               padding: EdgeInsets.symmetric(horizontal: 14 * scale),
-              alignment: Alignment.center,
-              child: IconTheme(
-                data: IconThemeData(color: fg, size: 18 * scale),
-                child: DefaultTextStyle(
-                  style: TextStyle(
-                    color: fg,
-                    fontWeight: FontWeight.w600,
-                    fontSize: 14 * scale,
+              child: Center(
+                widthFactor: 1,
+                child: IconTheme(
+                  data: IconThemeData(color: fg, size: 18 * scale),
+                  child: DefaultTextStyle(
+                    style: HomeLook.text(14 * scale,
+                        weight: FontWeight.w600, color: fg),
+                    child: child,
                   ),
-                  child: child,
                 ),
               ),
             ),

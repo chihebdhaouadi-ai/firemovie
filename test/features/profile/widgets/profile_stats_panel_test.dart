@@ -77,14 +77,17 @@ Future<void> _pump(
   InboxInsightsWaitlist? waitlist,
   List<MovieList> lists = const [],
   FilmHistory history = const FilmHistory(),
+  double width = 800,
+  Locale? locale,
 }) async {
-  tester.view.physicalSize = const Size(800, 2600);
+  tester.view.physicalSize = Size(width, 2600);
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.resetPhysicalSize);
   addTearDown(tester.view.resetDevicePixelRatio);
   await tester.pumpWidget(
     MaterialApp(
       theme: AppTheme.dark(),
+      locale: locale,
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,
       home: Scaffold(
@@ -137,8 +140,7 @@ void main() {
         findsOneWidget);
   });
 
-  testWidgets('every part is its own section, with watching and top 5',
-      (tester) async {
+  testWidgets('every part is its own section, with watching', (tester) async {
     await _pump(
       tester,
       reviews: _Reviews([takeOn(1, _now)]),
@@ -181,8 +183,6 @@ void main() {
             of: find.byKey(const ValueKey('profile-stats-waiting-longest')),
             matching: find.text('Dune')),
         findsOneWidget);
-    expect(find.byKey(const ValueKey('profile-stats-top5')), findsOneWidget);
-    expect(find.text(_en.profileStatsTop5), findsOneWidget);
   });
 
   testWidgets('empty profile explains what will show', (tester) async {
@@ -241,4 +241,46 @@ void main() {
 
     expect(find.text(_en.profileStatsInboxRequested), findsOneWidget);
   });
+
+  for (final (width, language) in [
+    (320.0, 'fr'),
+    (390.0, 'ar'),
+    (1100.0, 'ru')
+  ]) {
+    testWidgets('fits $width in $language', (tester) async {
+      await _pump(
+        tester,
+        width: width,
+        locale: Locale(language),
+        reviews: _Reviews([
+          takeOn(1, _now, topicVotes: {TopicVote.like: 5}, comments: 2),
+        ]),
+        lists: [
+          listOf(1, 'Sci-fi night with a long name', ['tt1', 'tt7', 'tt8']),
+          listOf(2, 'Short', ['tt1']),
+        ],
+        popular: _Popular(const [
+          PopularFilm(filmId: 'tt7', title: 'Film tt7', adds: 12),
+          PopularFilm(filmId: 'tt8', title: 'Film tt8', adds: 3),
+        ]),
+        history: FilmHistory(
+          watched: [
+            DatedFilm(
+                film: const Film(imdbId: 'tt1', title: 'Heat'), addedAt: _now),
+          ],
+          watchlist: [
+            DatedFilm(
+                film: const Film(imdbId: 'tt3', title: 'Dune'), addedAt: _now),
+          ],
+        ),
+      );
+      expect(tester.takeException(), isNull);
+
+      // And with nothing to show yet.
+      await tester.pumpWidget(const SizedBox());
+      await _pump(tester,
+          width: width, locale: Locale(language), reviews: _Reviews(const []));
+      expect(tester.takeException(), isNull);
+    });
+  }
 }

@@ -35,6 +35,8 @@ import '../film_tile.dart';
 import '../take_summary_card.dart' show TakeAvatar, relativeTakeTime;
 import 'calm_controls.dart';
 import 'subject_search.dart';
+import '../../../../film_reviews/presentation/widgets/post_action.dart';
+import '../../../../film_reviews/presentation/widgets/post_tag.dart';
 
 /// Opens a post on its own page, where its replies are.
 Future<void> openPost(
@@ -193,21 +195,19 @@ class CalmWatchlistButton extends StatelessWidget {
   }
 }
 
-/// Avatar, name and what the post is, opening the author's profile; the
-/// post's ⋮ menu at the end.
+/// Avatar, name and what the post is on one line, opening the author's
+/// profile; the post's ⋮ menu level with them at the end.
 class _Author extends StatelessWidget {
   const _Author({
     required this.item,
-    required this.details,
+    required this.when,
     this.menu,
-    this.size = 40,
   });
 
   final FeedItem item;
 
-  /// The line under the name.
-  final String details;
-  final double size;
+  /// How long ago, after the name and the kind of post.
+  final String when;
   final Widget? menu;
 
   @override
@@ -232,34 +232,37 @@ class _Author extends StatelessWidget {
                   TakeAvatar(
                     name: take.authorName,
                     url: take.authorAvatarUrl,
-                    frame: take.authorFrame,
-                    size: size,
+                    size: 40,
                   ),
                   const SizedBox(width: 12),
                   Flexible(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
+                    child: Row(
                       children: [
-                        Text(
-                          take.authorName,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: HomeLook.text(
-                            15,
-                            weight: FontWeight.w600,
-                            color: HomeLook.ink,
-                            height: 1.35,
-                          ).copyWith(
-                            decoration:
-                                hovered ? TextDecoration.underline : null,
+                        Flexible(
+                          child: Text(
+                            take.authorName,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: HomeLook.text(
+                              16,
+                              weight: FontWeight.w600,
+                              color: HomeLook.ink,
+                            ).copyWith(
+                              decoration:
+                                  hovered ? TextDecoration.underline : null,
+                            ),
                           ),
                         ),
+                        const SizedBox(width: 10),
+                        PostTag(
+                          topicTagLabel(context.l10n, take.tag),
+                          key: ValueKey('calm-kind-${take.id}'),
+                        ),
+                        const SizedBox(width: 10),
                         Text(
-                          details,
-                          maxLines: 2,
-                          overflow: TextOverflow.ellipsis,
-                          style: HomeLook.text(13,
-                              color: HomeLook.muted, height: 1.35),
+                          when,
+                          maxLines: 1,
+                          style: HomeLook.text(14, color: HomeLook.muted),
                         ),
                       ],
                     ),
@@ -282,16 +285,12 @@ class _Actions extends StatelessWidget {
     required this.reviews,
     required this.onChanged,
     required this.onOpen,
-    this.replyTone = CalmPillTone.plain,
   });
 
   final FeedItem item;
   final ReviewRepository reviews;
   final ValueChanged<Take> onChanged;
   final VoidCallback onOpen;
-
-  /// Topics invite an answer more than takes do.
-  final CalmPillTone replyTone;
 
   @override
   Widget build(BuildContext context) {
@@ -307,23 +306,22 @@ class _Actions extends StatelessWidget {
             TakeHeart(
               take: take,
               reviews: reviews,
-              size: 19,
-              foregroundColor: HomeLook.muted,
-              activeColor: HomeLook.accent,
+              pill: true,
               onChanged: onChanged,
             ),
-            CalmPill(
+            const SizedBox(width: 8),
+            PostAction(
               key: ValueKey('calm-replies-${take.id}'),
               icon: BootstrapIcons.chat,
+              label: l10n.homeReplies(take.commentCount),
               text: l10n.homeReplies(take.commentCount),
-              tone: replyTone,
               onTap: onOpen,
             ),
-            CalmPill(
+            const SizedBox(width: 8),
+            PostAction(
               key: ValueKey('calm-send-${take.id}'),
               icon: BootstrapIcons.send,
               label: l10n.takeActionShare,
-              tooltip: l10n.takeActionShare,
               onTap: () => showShareTakeSheet(
                 context,
                 take: take,
@@ -344,8 +342,13 @@ mixin _PostState<T extends StatefulWidget> on State<T> {
   late FeedItem item;
   bool removed = false;
 
-  void keep(Take take) =>
-      setState(() => item = FeedItem(film: item.film, take: take));
+  /// Told about every fresh copy, so that the feed opens that one.
+  ValueChanged<Take>? get onKept;
+
+  void keep(Take take) {
+    setState(() => item = FeedItem(film: item.film, take: take));
+    onKept?.call(take);
+  }
 
   Widget menu(ReviewRepository reviews, {VoidCallback? onRemoved}) =>
       TakeTopActions(
@@ -372,6 +375,7 @@ class CalmPost extends StatelessWidget {
     required this.reviews,
     this.onOpen,
     this.onRemoved,
+    this.onChanged,
   });
 
   final FeedItem item;
@@ -383,12 +387,23 @@ class CalmPost extends StatelessWidget {
   /// Called once the author deleted it from the ⋮ menu.
   final VoidCallback? onRemoved;
 
+  /// The post after a heart, a vote or an edit.
+  final ValueChanged<Take>? onChanged;
+
   @override
   Widget build(BuildContext context) => item.take.tag == TakeTag.review
       ? CalmTakeCard(
-          item: item, reviews: reviews, onOpen: onOpen, onRemoved: onRemoved)
+          item: item,
+          reviews: reviews,
+          onOpen: onOpen,
+          onRemoved: onRemoved,
+          onChanged: onChanged)
       : CalmTopicCard(
-          item: item, reviews: reviews, onOpen: onOpen, onRemoved: onRemoved);
+          item: item,
+          reviews: reviews,
+          onOpen: onOpen,
+          onRemoved: onRemoved,
+          onChanged: onChanged);
 }
 
 /// How long ago, for a post whose kind is already said elsewhere.
@@ -397,7 +412,7 @@ String _age(BuildContext context, Take take) => switch (take.createdAt) {
       null => '',
     };
 
-/// A take: the whole poster, the film's name, how it felt, then why.
+/// A take: who, then the whole poster, the film's name, how it felt and why.
 class CalmTakeCard extends StatefulWidget {
   const CalmTakeCard({
     super.key,
@@ -405,6 +420,7 @@ class CalmTakeCard extends StatefulWidget {
     required this.reviews,
     this.onOpen,
     this.onRemoved,
+    this.onChanged,
   });
 
   final FeedItem item;
@@ -412,12 +428,18 @@ class CalmTakeCard extends StatefulWidget {
   final VoidCallback? onOpen;
   final VoidCallback? onRemoved;
 
+  /// The post after a heart, a vote or an edit.
+  final ValueChanged<Take>? onChanged;
+
   @override
   State<CalmTakeCard> createState() => _CalmTakeCardState();
 }
 
 class _CalmTakeCardState extends State<CalmTakeCard>
     with _PostState<CalmTakeCard> {
+  @override
+  ValueChanged<Take>? get onKept => widget.onChanged;
+
   @override
   void initState() {
     super.initState();
@@ -453,8 +475,8 @@ class _CalmTakeCardState extends State<CalmTakeCard>
                 item.film.displayTitle,
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
-                style: HomeLook.text(24,
-                        weight: FontWeight.w600,
+                style: HomeLook.text(28,
+                        weight: FontWeight.w700,
                         color: HomeLook.ink,
                         height: 1.2,
                         tracking: -.02)
@@ -466,24 +488,31 @@ class _CalmTakeCardState extends State<CalmTakeCard>
         if (feelings.isNotEmpty) ...[
           const SizedBox(height: 10),
           Wrap(
-            spacing: 14,
+            spacing: 8,
             runSpacing: 6,
             children: [
               for (final feeling in feelings)
-                Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    FeelingIcon(feeling: feeling, size: 20),
-                    const SizedBox(width: 7),
-                    Text(reactionLabel(l10n, feeling),
-                        style: HomeLook.text(15,
-                            weight: FontWeight.w600, color: HomeLook.ink)),
-                  ],
+                Container(
+                  padding: const EdgeInsetsDirectional.fromSTEB(9, 5, 12, 5),
+                  decoration: BoxDecoration(
+                    color: reactionColors(feeling).$1.withValues(alpha: .22),
+                    borderRadius: BorderRadius.circular(16),
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      FeelingIcon(feeling: feeling, size: 17),
+                      const SizedBox(width: 6),
+                      Text(reactionLabel(l10n, feeling),
+                          style: HomeLook.text(14,
+                              weight: FontWeight.w600, color: HomeLook.ink)),
+                    ],
+                  ),
                 ),
             ],
           ),
         ],
-        const SizedBox(height: 14),
+        const SizedBox(height: 18),
         _Words(
           item: item,
           reviews: widget.reviews,
@@ -507,6 +536,12 @@ class _CalmTakeCardState extends State<CalmTakeCard>
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
+            _Author(
+              item: item,
+              when: _age(context, take),
+              menu: menu(widget.reviews, onRemoved: widget.onRemoved),
+            ),
+            const SizedBox(height: 16),
             Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -518,17 +553,6 @@ class _CalmTakeCardState extends State<CalmTakeCard>
               ],
             ),
             const SizedBox(height: 16),
-            Divider(height: 1, thickness: 1, color: HomeLook.line),
-            const SizedBox(height: 12),
-            _Author(
-              item: item,
-              size: 34,
-              details: [topicTagLabel(l10n, take.tag), _age(context, take)]
-                  .where((part) => part.isNotEmpty)
-                  .join(', '),
-              menu: menu(widget.reviews, onRemoved: widget.onRemoved),
-            ),
-            const SizedBox(height: 4),
             _Actions(
               item: item,
               reviews: widget.reviews,
@@ -559,6 +583,7 @@ class CalmTopicCard extends StatefulWidget {
     required this.reviews,
     this.onOpen,
     this.onRemoved,
+    this.onChanged,
   });
 
   final FeedItem item;
@@ -566,12 +591,18 @@ class CalmTopicCard extends StatefulWidget {
   final VoidCallback? onOpen;
   final VoidCallback? onRemoved;
 
+  /// The post after a heart, a vote or an edit.
+  final ValueChanged<Take>? onChanged;
+
   @override
   State<CalmTopicCard> createState() => _CalmTopicCardState();
 }
 
 class _CalmTopicCardState extends State<CalmTopicCard>
     with _PostState<CalmTopicCard> {
+  @override
+  ValueChanged<Take>? get onKept => widget.onChanged;
+
   /// Whether the reader asked to see a spoiler; its video waits for that.
   bool _revealed = false;
 
@@ -590,7 +621,6 @@ class _CalmTopicCardState extends State<CalmTopicCard>
   @override
   Widget build(BuildContext context) {
     if (removed) return const SizedBox.shrink();
-    final l10n = context.l10n;
     final take = item.take;
     final open = widget.onOpen ??
         () => unawaited(openPost(context, item, widget.reviews));
@@ -598,19 +628,17 @@ class _CalmTopicCardState extends State<CalmTopicCard>
     final words = Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Row(
-          children: [
-            Icon(topicIcon(take.tag), size: 17, color: HomeLook.accent),
-            const SizedBox(width: 8),
-            Text(
-              topicTagLabel(l10n, take.tag),
-              key: ValueKey('calm-topic-kind-${take.id}'),
-              style: HomeLook.text(15,
-                  weight: FontWeight.w600, color: HomeLook.accent),
-            ),
-          ],
-        ),
-        const SizedBox(height: 10),
+        if (subjectName(item) case final subject when subject.isNotEmpty) ...[
+          Text(
+            subject,
+            key: ValueKey('calm-topic-subject-${take.id}'),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: HomeLook.text(15,
+                weight: FontWeight.w500, color: HomeLook.muted),
+          ),
+          const SizedBox(height: 6),
+        ],
         _Words(
           item: item,
           reviews: widget.reviews,
@@ -634,9 +662,7 @@ class _CalmTopicCardState extends State<CalmTopicCard>
         children: [
           _Author(
             item: item,
-            details: [subjectName(item), _age(context, take)]
-                .where((part) => part.isNotEmpty)
-                .join(', '),
+            when: _age(context, take),
             menu: menu(widget.reviews, onRemoved: widget.onRemoved),
           ),
           const SizedBox(height: 18),
@@ -665,7 +691,6 @@ class _CalmTopicCardState extends State<CalmTopicCard>
             reviews: widget.reviews,
             onChanged: keep,
             onOpen: open,
-            replyTone: CalmPillTone.soft,
           ),
         ],
       ),
@@ -709,7 +734,6 @@ class _WordsState extends State<_Words> {
     final take = item.take;
     if (take.spoiler && !take.isMine && !_revealed) {
       return CalmSpoilerCover(
-        film: hasFilm(item) ? item.film : null,
         onShow: () {
           setState(() => _revealed = true);
           widget.onRevealed?.call();
@@ -719,11 +743,11 @@ class _WordsState extends State<_Words> {
     final body = take.body.trim();
     TextStyle style(double size) => size >= 24
         ? HomeLook.text(size,
-            weight: FontWeight.w600,
+            weight: FontWeight.w700,
             color: HomeLook.ink,
             height: 1.27,
             tracking: -.02)
-        : HomeLook.text(size, color: HomeLook.ink, height: 1.48);
+        : HomeLook.text(size, color: HomeLook.body, height: 1.5);
     final scene = [
       if (take.scene.isNotEmpty) take.scene,
       if (take.timecode.isNotEmpty) take.timecode,
@@ -743,8 +767,8 @@ class _WordsState extends State<_Words> {
           builder: (context, _) => TakeTextBlock(
             take: take,
             gap: 8,
-            titleStyle:
-                style(widget.titleSize).copyWith(fontWeight: FontWeight.w600),
+            titleStyle: style(widget.titleSize)
+                .copyWith(fontWeight: FontWeight.w700, color: HomeLook.ink),
             body: body.isEmpty
                 ? null
                 : Text(
@@ -772,18 +796,15 @@ class _WordsState extends State<_Words> {
   }
 }
 
-/// Stands in for a spoiler until the reader asks to see it. Names the film,
-/// so they can decide.
+/// Stands in for a spoiler until the reader asks to see it.
 class CalmSpoilerCover extends StatelessWidget {
-  const CalmSpoilerCover({super.key, required this.onShow, this.film});
+  const CalmSpoilerCover({super.key, required this.onShow});
 
-  final Film? film;
   final VoidCallback onShow;
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final film = this.film;
     return CalmTap(
       key: const ValueKey('calm-spoiler'),
       onTap: onShow,
@@ -798,10 +819,9 @@ class CalmSpoilerCover extends StatelessWidget {
           children: [
             Expanded(
               child: Text(
-                film == null
-                    ? l10n.topicSpoilerLabel
-                    : l10n.homeSpoilerNotice(film.displayTitle),
-                style: HomeLook.text(16, height: 1.4),
+                l10n.spoilerAlert,
+                style: HomeLook.text(16,
+                    weight: FontWeight.w600, color: HomeLook.ink, height: 1.4),
               ),
             ),
             const SizedBox(width: 16),
@@ -872,31 +892,40 @@ class _CalmPollState extends State<CalmPoll> {
       children: [
         for (final option in take.pollOptions)
           Padding(
-            padding: const EdgeInsets.only(bottom: 10),
+            padding: const EdgeInsets.only(bottom: 8),
             child: _option(option, total, results),
           ),
+        const SizedBox(height: 4),
         Text(l10n.pollVoteCount(total),
             style: HomeLook.text(13, color: HomeLook.muted)),
       ],
     );
   }
 
+  /// Read as plain text; only the reader's own choice is bold.
   Widget _option(PollOption option, int total, bool results) {
     final mine = widget.take.myPollOptionId == option.id;
     final share = results && total > 0 ? option.votes / total : 0.0;
     return CalmTap(
       key: ValueKey('calm-poll-${option.id}'),
       onTap: () => _vote(option),
-      radius: 16,
+      radius: 12,
       selected: mine,
       builder: (context, hovered) => Container(
-        constraints: const BoxConstraints(minHeight: 52),
+        constraints: const BoxConstraints(minHeight: 46),
         clipBehavior: Clip.antiAlias,
         decoration: BoxDecoration(
-          color: hovered ? HomeLook.soft : null,
-          borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: mine ? HomeLook.accent : HomeLook.line),
+          color: hovered
+              ? Color.alphaBlend(HomeLook.line, HomeLook.soft)
+              : HomeLook.soft,
+          borderRadius: BorderRadius.circular(12),
         ),
+        foregroundDecoration: mine
+            ? BoxDecoration(
+                borderRadius: BorderRadius.circular(12),
+                border: Border.all(color: HomeLook.accent, width: 1.5),
+              )
+            : null,
         child: Stack(
           alignment: AlignmentDirectional.centerStart,
           children: [
@@ -906,24 +935,27 @@ class _CalmPollState extends State<CalmPoll> {
                 curve: Curves.easeOut,
                 alignment: AlignmentDirectional.centerStart,
                 widthFactor: share,
-                child:
-                    ColoredBox(color: HomeLook.accent.withValues(alpha: .16)),
+                child: ColoredBox(color: HomeLook.accent.withValues(alpha: .2)),
               ),
             ),
             Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 11),
               child: Row(
                 children: [
                   Expanded(
                     child: Text(option.label,
                         style: HomeLook.text(16,
-                            weight: FontWeight.w500, color: HomeLook.ink)),
+                            weight: mine ? FontWeight.w700 : FontWeight.w400,
+                            color: mine ? HomeLook.ink : HomeLook.body,
+                            height: 1.35)),
                   ),
-                  if (results)
+                  if (results) ...[
+                    const SizedBox(width: 12),
                     Text('${(share * 100).round()}%',
                         style: HomeLook.text(14,
-                            weight: FontWeight.w600,
+                            weight: mine ? FontWeight.w700 : FontWeight.w400,
                             color: mine ? HomeLook.accent : HomeLook.muted)),
+                  ],
                 ],
               ),
             ),

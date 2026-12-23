@@ -11,20 +11,17 @@ import '../../../../core/motion.dart';
 import '../../../../core/widgets/luxe_palette.dart';
 import '../../../film_reviews/presentation/widgets/take_heart.dart'
     show heartColor;
-import '../../../home/views/widgets/film_tile.dart';
+import '../../../home/views/widgets/calm/calm_poster.dart' show PosterRow;
 import '../../data/movie_list.dart';
 import '../../data/movie_list_repository.dart';
 
 /// Width of a list card in a row.
 const double movieListCardWidth = 280;
 
-/// Height of the poster collage on a list card.
-const double movieListArtworkHeight = 308;
-
 /// Height reserved for each card in the horizontal list.
-const double movieListCardHeight = 420;
+const double movieListCardHeight = 232;
 
-/// A posted list: a poster collage, title, owner and film count, plus actions.
+/// A posted list: its covers, title, owner and film count, plus actions.
 ///
 /// The heart and save work from the card when a [repository] is given; they
 /// fill at once and go back if the server refuses. Comments open the list.
@@ -168,11 +165,7 @@ class _MovieListCardState extends State<MovieListCard> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          MovieListPosterGrid(
-                            posters: list.posters,
-                            filmCount: list.filmCount,
-                            height: movieListArtworkHeight,
-                          ),
+                          PosterRow(posters: list.posters),
                           const SizedBox(height: 12),
                           Text(
                             list.name,
@@ -399,160 +392,4 @@ class _Stat extends StatelessWidget {
       ),
     );
   }
-}
-
-/// A compact poster mosaic, with a larger lead poster and a final-tile count.
-class MovieListPosterGrid extends StatelessWidget {
-  const MovieListPosterGrid({
-    super.key,
-    required this.posters,
-    required this.filmCount,
-    required this.height,
-    this.onPosterTap,
-  });
-
-  final List<String> posters;
-  final int filmCount;
-  final double height;
-
-  /// Called with a cover's position when it is tapped; covers are not
-  /// tappable on their own when this is left out.
-  final ValueChanged<int>? onPosterTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final visiblePosters = posters.take(5).toList();
-    final count = visiblePosters.isEmpty ? 1 : visiblePosters.length;
-    final tiles = [
-      for (var i = 0; i < count; i++)
-        _PosterTile(
-          url: visiblePosters.isEmpty ? null : visiblePosters[i],
-          moreCount: i == count - 1 && filmCount > count
-              ? filmCount - count + 1
-              : null,
-          onTap: visiblePosters.isEmpty || onPosterTap == null
-              ? null
-              : () => onPosterTap!(i),
-          key: ValueKey('movie-list-poster-$i'),
-        ),
-    ];
-
-    return SizedBox(
-      height: height,
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(12),
-        child: switch (count) {
-          1 => tiles.single,
-          2 || 3 => Row(
-              children: [
-                for (var i = 0; i < count; i++) ...[
-                  if (i > 0) const SizedBox(width: 4),
-                  Expanded(child: tiles[i]),
-                ],
-              ],
-            ),
-          4 => Column(
-              children: [
-                Expanded(
-                  child: Row(
-                    children: [
-                      Expanded(child: tiles[0]),
-                      const SizedBox(width: 4),
-                      Expanded(child: tiles[1]),
-                    ],
-                  ),
-                ),
-                const SizedBox(height: 4),
-                Expanded(
-                  child: Row(
-                    children: [
-                      Expanded(child: tiles[2]),
-                      const SizedBox(width: 4),
-                      Expanded(child: tiles[3]),
-                    ],
-                  ),
-                ),
-              ],
-            ),
-          _ => Row(
-              children: [
-                Expanded(flex: 2, child: tiles[0]),
-                const SizedBox(width: 4),
-                Expanded(
-                  child: Column(
-                    children: [
-                      Expanded(child: tiles[1]),
-                      const SizedBox(height: 4),
-                      Expanded(child: tiles[2]),
-                    ],
-                  ),
-                ),
-                const SizedBox(width: 4),
-                Expanded(
-                  child: Column(
-                    children: [
-                      Expanded(child: tiles[3]),
-                      const SizedBox(height: 4),
-                      Expanded(child: tiles[4]),
-                    ],
-                  ),
-                ),
-              ],
-            ),
-        },
-      ),
-    );
-  }
-}
-
-class _PosterTile extends StatelessWidget {
-  const _PosterTile({
-    super.key,
-    required this.url,
-    this.moreCount,
-    this.onTap,
-  });
-
-  final String? url;
-  final int? moreCount;
-  final VoidCallback? onTap;
-
-  @override
-  Widget build(BuildContext context) => LayoutBuilder(
-        builder: (context, constraints) => ClipRRect(
-          borderRadius: BorderRadius.circular(8),
-          child: Stack(
-            fit: StackFit.expand,
-            children: [
-              if (url == null || url!.isEmpty)
-                const PosterPlaceholder()
-              else
-                PosterImage(
-                  url: url!,
-                  width: constraints.maxWidth,
-                  height: constraints.maxHeight,
-                ),
-              if (moreCount case final count?)
-                ColoredBox(
-                  color: Colors.black.withValues(alpha: .68),
-                  child: Center(
-                    child: Text(
-                      '+$count',
-                      style: const TextStyle(
-                        color: Colors.white,
-                        fontSize: 18,
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ),
-                  ),
-                ),
-              if (onTap != null)
-                Material(
-                  type: MaterialType.transparency,
-                  child: InkWell(onTap: onTap),
-                ),
-            ],
-          ),
-        ),
-      );
 }

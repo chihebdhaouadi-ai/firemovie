@@ -1,9 +1,13 @@
 import 'package:bootstrap_icons/bootstrap_icons.dart';
 import 'package:flutter/material.dart';
 
+import '../../../../account/views/widgets/auth_shell.dart'
+    show authFieldDecoration;
+import '../../../../core/theme/home_look.dart';
+import '../../../home/views/widgets/calm/calm_controls.dart';
+
 import '../../../../core/widgets/app_sheet.dart';
 import '../../../../core/l10n_context.dart';
-import '../../../../core/theme/app_theme.dart';
 import '../../../../core/widgets/avatar_frame.dart';
 import '../../../social/data/social_models.dart';
 
@@ -24,8 +28,8 @@ Future<void> showConnectionsSheet(
     isScrollControlled: true,
     showDragHandle: true,
     useSafeArea: true,
-    backgroundColor: AppColors.background,
-    constraints: const BoxConstraints(maxWidth: 640),
+    backgroundColor: HomeLook.background,
+    constraints: const BoxConstraints(maxWidth: 520),
     builder: (sheetContext) => ConnectionsSheet(
       followers: followers,
       following: following,
@@ -83,7 +87,6 @@ class _ConnectionsSheetState extends State<ConnectionsSheet> {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final theme = Theme.of(context);
     final visible = _visible;
     final height = MediaQuery.sizeOf(context).height * .72;
 
@@ -114,40 +117,22 @@ class _ConnectionsSheetState extends State<ConnectionsSheet> {
                 onChanged: (value) => setState(() => _query = value),
                 textInputAction: TextInputAction.search,
                 autocorrect: false,
-                style: TextStyle(color: AppColors.textPrimary, fontSize: 15),
-                decoration: InputDecoration(
-                  hintText: l10n.profileConnectionsSearch,
-                  hintStyle:
-                      TextStyle(color: AppColors.textMuted, fontSize: 15),
-                  prefixIcon: Icon(BootstrapIcons.search,
-                      size: 17, color: AppColors.textMuted),
-                  suffixIcon: _query.isEmpty
+                style: HomeLook.text(16, color: HomeLook.ink),
+                decoration: authFieldDecoration(
+                  context,
+                  hint: l10n.profileConnectionsSearch,
+                  icon: BootstrapIcons.search,
+                  suffix: _query.isEmpty
                       ? null
                       : IconButton(
                           tooltip: l10n.inboxCloseSearch,
-                          icon: Icon(BootstrapIcons.x_circle_fill,
-                              size: 17, color: AppColors.textMuted),
+                          icon: Icon(BootstrapIcons.x_lg,
+                              size: 16, color: HomeLook.muted),
                           onPressed: () {
                             _search.clear();
                             setState(() => _query = '');
                           },
                         ),
-                  filled: true,
-                  fillColor: AppColors.surfaceRaised,
-                  isDense: true,
-                  contentPadding: const EdgeInsets.symmetric(vertical: 13),
-                  border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(14),
-                    borderSide: BorderSide.none,
-                  ),
-                  enabledBorder: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(14),
-                    borderSide: BorderSide.none,
-                  ),
-                  focusedBorder: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(14),
-                    borderSide: BorderSide(color: AppColors.outline),
-                  ),
                 ),
               ),
             ),
@@ -162,8 +147,8 @@ class _ConnectionsSheetState extends State<ConnectionsSheet> {
                               ? l10n.profileNoConnections
                               : l10n.profileConnectionsNoMatch,
                           textAlign: TextAlign.center,
-                          style: theme.textTheme.bodyMedium
-                              ?.copyWith(color: AppColors.textMuted),
+                          style: HomeLook.text(16,
+                              color: HomeLook.muted, height: 1.45),
                         ),
                       ),
                     )
@@ -203,57 +188,17 @@ class _Tabs extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    Widget tab(ConnectionsTab value, String label, int count) {
-      final on = value == selected;
-      return Expanded(
-        child: Semantics(
-          button: true,
-          selected: on,
-          child: InkWell(
-            borderRadius: BorderRadius.circular(12),
-            onTap: () => onChanged(value),
-            child: AnimatedContainer(
-              duration: const Duration(milliseconds: 180),
-              height: 40,
-              alignment: Alignment.center,
-              decoration: BoxDecoration(
-                color: on ? AppColors.textPrimary : AppColors.transparent,
-                borderRadius: BorderRadius.circular(12),
-              ),
-              child: Text.rich(
-                TextSpan(children: [
-                  TextSpan(
-                    text: '$count ',
-                    style: const TextStyle(fontWeight: FontWeight.w800),
-                  ),
-                  TextSpan(text: label),
-                ]),
-                maxLines: 1,
-                overflow: TextOverflow.fade,
-                style: TextStyle(
-                  fontSize: 14,
-                  fontWeight: FontWeight.w600,
-                  color: on ? AppColors.background : AppColors.textSecondary,
-                ),
-              ),
-            ),
-          ),
-        ),
-      );
-    }
-
-    return Container(
-      padding: const EdgeInsets.all(4),
-      decoration: BoxDecoration(
-        color: AppColors.surfaceRaised,
-        borderRadius: BorderRadius.circular(16),
-      ),
-      child: Row(
-        children: [
-          tab(ConnectionsTab.followers, l10n.profileFollowers, followers),
-          const SizedBox(width: 4),
-          tab(ConnectionsTab.following, l10n.profileFollowing, following),
-        ],
+    return Align(
+      alignment: AlignmentDirectional.centerStart,
+      child: CalmTabs<ConnectionsTab>(
+        values: ConnectionsTab.values,
+        selected: selected,
+        label: (tab) => switch (tab) {
+          ConnectionsTab.followers => '${l10n.profileFollowers} $followers',
+          ConnectionsTab.following => '${l10n.profileFollowing} $following',
+        },
+        keyOf: (tab) => 'connections-${tab.name}',
+        onSelected: onChanged,
       ),
     );
   }
@@ -267,17 +212,21 @@ class _UserRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return InkWell(
-      borderRadius: BorderRadius.circular(14),
+    return CalmTap(
       onTap: onTap,
-      child: Padding(
+      builder: (context, hovered) => Container(
         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
+        decoration: BoxDecoration(
+          color: hovered ? HomeLook.soft : null,
+          borderRadius: BorderRadius.circular(12),
+        ),
         child: Row(
           children: [
             AvatarFrame(
               size: 44,
               avatarUrl: user.avatarUrl,
-              initial: user.username.isEmpty ? '?' : user.username[0],
+              initial: user.username,
+              backgroundColor: HomeLook.accent,
               framed: false,
               animate: false,
               ringWidth: 0,
@@ -288,19 +237,9 @@ class _UserRow extends StatelessWidget {
                 user.username,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: TextStyle(
-                  color: AppColors.textPrimary,
-                  fontSize: 15,
-                  fontWeight: FontWeight.w600,
-                ),
+                style: HomeLook.text(16,
+                    weight: FontWeight.w600, color: HomeLook.ink),
               ),
-            ),
-            Icon(
-              Directionality.of(context) == TextDirection.rtl
-                  ? BootstrapIcons.chevron_left
-                  : BootstrapIcons.chevron_right,
-              size: 15,
-              color: AppColors.textMuted,
             ),
           ],
         ),

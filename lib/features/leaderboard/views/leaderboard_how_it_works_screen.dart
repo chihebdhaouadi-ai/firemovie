@@ -88,7 +88,6 @@ class LeaderboardHowItWorksScreen extends StatelessWidget {
               _Note(text: l10n.howNoteReset),
               _Note(text: l10n.howNoteOncePerReview),
               _Note(text: l10n.howNoteTie),
-              _Note(text: l10n.howNotePodium),
               _Title(text: l10n.howLevelsTitle),
               _Card(
                 children: [
@@ -422,6 +421,7 @@ class _FrameRow extends StatelessWidget {
                 child: AvatarFrame(
                   size: 44,
                   frame: frameKey,
+                  framed: true,
                   initial: initial,
                   backgroundColor: AppColors.surfaceRaised,
                 ),

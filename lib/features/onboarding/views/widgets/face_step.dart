@@ -1,3 +1,4 @@
+import 'dart:math' as math;
 import 'dart:typed_data';
 
 import 'package:bootstrap_icons/bootstrap_icons.dart';
@@ -5,40 +6,15 @@ import 'package:flutter/material.dart';
 
 import '../../../../core/l10n_context.dart';
 import '../../../../core/theme/home_look.dart';
-import '../../../../core/widgets/bee_face.dart';
+import '../../../../core/widgets/bee_portrait.dart';
 import '../../../home/views/widgets/calm/calm_controls.dart';
 
-/// Backgrounds a bee can have; dark enough for its white face.
-enum BeeColor {
-  sage(Color(0xFF41604B)),
-  night(Color(0xFF27436B)),
-  velvet(Color(0xFF8C2F39)),
-  amber(Color(0xFFB4741E)),
-  plum(Color(0xFF5E4B80)),
-  ink(Color(0xFF3A3733));
+/// What the choices under the bee change.
+enum _Part { prop, mood, skin, backdrop }
 
-  const BeeColor(this.value);
-
-  final Color value;
-}
-
-@immutable
-class BeeLook {
-  const BeeLook({this.color = BeeColor.sage, this.prop = BeeProp.glasses3d});
-
-  final BeeColor color;
-  final BeeProp prop;
-
-  @override
-  bool operator ==(Object other) =>
-      other is BeeLook && other.color == color && other.prop == prop;
-
-  @override
-  int get hashCode => Object.hash(color, prop);
-}
-
-/// Dress up a bee, or use a photo instead.
-class FaceStep extends StatelessWidget {
+/// Dress up a bee, or use a photo instead. One part at a time, so the bee stays
+/// in view while its look changes.
+class FaceStep extends StatefulWidget {
   const FaceStep({
     super.key,
     required this.bee,
@@ -54,19 +30,30 @@ class FaceStep extends StatelessWidget {
   final VoidCallback? onChoosePhoto;
   final VoidCallback onUseBee;
 
-  static const _size = 176.0;
+  @override
+  State<FaceStep> createState() => _FaceStepState();
+}
+
+class _FaceStepState extends State<FaceStep> {
+  static const _size = 208.0;
+  static final _random = math.Random();
+
+  _Part _part = _Part.prop;
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final photo = this.photo;
+    final photo = widget.photo;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Center(
           child: photo == null
               ? BeePortrait(
-                  size: _size, background: bee.color.value, prop: bee.prop)
+                  key: const ValueKey('onboarding-bee'),
+                  size: _size,
+                  look: widget.bee,
+                )
               : ClipOval(
                   child: Image.memory(
                     photo,
@@ -84,100 +71,139 @@ class FaceStep extends StatelessWidget {
                 ),
         ),
         const SizedBox(height: 16),
-        Center(
-          child: CalmPill(
-            icon: photo == null ? BootstrapIcons.camera : null,
-            text: photo == null
-                ? l10n.onboardingUploadPhoto
-                : l10n.onboardingUseBee,
-            tone: CalmPillTone.outline,
-            onTap: photo == null ? onChoosePhoto : onUseBee,
-          ),
+        Wrap(
+          alignment: WrapAlignment.center,
+          spacing: 10,
+          runSpacing: 8,
+          children: [
+            if (photo == null)
+              CalmPill(
+                icon: BootstrapIcons.shuffle,
+                text: l10n.onboardingBeeSurprise,
+                tone: CalmPillTone.outline,
+                onTap: () =>
+                    widget.onBee(BeeLook.random(_random, not: widget.bee)),
+              ),
+            CalmPill(
+              icon: photo == null ? BootstrapIcons.camera : null,
+              text: photo == null
+                  ? l10n.onboardingUploadPhoto
+                  : l10n.onboardingUseBee,
+              tone: CalmPillTone.outline,
+              onTap: photo == null ? widget.onChoosePhoto : widget.onUseBee,
+            ),
+          ],
         ),
         if (photo == null) ...[
           const SizedBox(height: 24),
-          _label(l10n.onboardingBeeProp),
           Wrap(
-            spacing: 10,
-            runSpacing: 10,
+            alignment: WrapAlignment.center,
+            spacing: 4,
+            runSpacing: 4,
             children: [
-              for (final prop in BeeProp.values)
-                _choice(
-                  name: l10n.beePropName(prop.name),
-                  selected: prop == bee.prop,
-                  onTap: () => onBee(BeeLook(color: bee.color, prop: prop)),
-                  fill: bee.color.value,
-                  child: Center(
-                    child: BeeFace(
-                      size: 34,
-                      color: const Color(0xFFFFFFFF),
-                      eyeColor: bee.color.value,
-                      prop: prop,
-                    ),
-                  ),
+              for (final part in _Part.values)
+                _tab(
+                  part,
+                  switch (part) {
+                    _Part.prop => l10n.onboardingBeeProp,
+                    _Part.mood => l10n.onboardingBeeMood,
+                    _Part.skin => l10n.onboardingBeeSkin,
+                    _Part.backdrop => l10n.onboardingBeeColor,
+                  },
                 ),
             ],
           ),
-          const SizedBox(height: 20),
-          _label(l10n.onboardingBeeColor),
+          const SizedBox(height: 16),
           Wrap(
-            spacing: 10,
-            runSpacing: 10,
-            children: [
-              for (final color in BeeColor.values)
-                _choice(
-                  name: l10n.beeColorName(color.name),
-                  selected: color == bee.color,
-                  onTap: () => onBee(BeeLook(color: color, prop: bee.prop)),
-                  fill: color.value,
-                ),
-            ],
+            alignment: WrapAlignment.center,
+            spacing: 8,
+            runSpacing: 8,
+            children: switch (_part) {
+              _Part.prop => [
+                  for (final prop in BeeProp.values)
+                    _choice(l10n.beePropName(prop.name),
+                        widget.bee.copyWith(prop: prop)),
+                ],
+              _Part.mood => [
+                  for (final mood in BeeMood.values)
+                    // Without glasses, which would hide the eyes.
+                    _choice(l10n.beeMoodName(mood.name),
+                        widget.bee.copyWith(mood: mood),
+                        bare: true),
+                ],
+              _Part.skin => [
+                  for (final skin in BeeSkin.values)
+                    _choice(l10n.beeSkinName(skin.name),
+                        widget.bee.copyWith(skin: skin)),
+                ],
+              _Part.backdrop => [
+                  for (final backdrop in BeeBackdrop.values)
+                    _choice(l10n.beeColorName(backdrop.name),
+                        widget.bee.copyWith(backdrop: backdrop)),
+                ],
+            },
           ),
         ],
       ],
     );
   }
 
-  Widget _label(String text) => Padding(
-        padding: const EdgeInsets.only(bottom: 10),
-        child: Text(text,
+  /// Narrower than a pill, so all four fit side by side on phones.
+  Widget _tab(_Part part, String name) {
+    final on = part == _part;
+    return CalmTap(
+      onTap: () => setState(() => _part = part),
+      radius: 22,
+      selected: on,
+      builder: (context, hovered) => Container(
+        height: 44,
+        padding: const EdgeInsets.symmetric(horizontal: 13),
+        decoration: BoxDecoration(
+          color: on || hovered ? HomeLook.soft : null,
+          borderRadius: BorderRadius.circular(22),
+        ),
+        child: Center(
+          widthFactor: 1,
+          child: Text(
+            name,
             style: HomeLook.text(14,
-                weight: FontWeight.w600, color: HomeLook.ink)),
-      );
-
-  /// A round choice; the chosen one has a ring.
-  Widget _choice({
-    required String name,
-    required bool selected,
-    required VoidCallback onTap,
-    required Color fill,
-    Widget? child,
-  }) =>
-      CalmTap(
-        onTap: onTap,
-        radius: 28,
-        label: name,
-        tooltip: name,
-        selected: selected,
-        builder: (context, hovered) => Container(
-          width: 56,
-          height: 56,
-          padding: const EdgeInsets.all(4),
-          decoration: BoxDecoration(
-            shape: BoxShape.circle,
-            border: Border.all(
-              width: 2,
-              color: selected
-                  ? HomeLook.ink
-                  : hovered
-                      ? HomeLook.muted
-                      : HomeLook.ink.withValues(alpha: 0),
-            ),
-          ),
-          child: DecoratedBox(
-            decoration: BoxDecoration(shape: BoxShape.circle, color: fill),
-            child: child,
+                weight: FontWeight.w600,
+                color: on ? HomeLook.ink : HomeLook.muted),
           ),
         ),
-      );
+      ),
+    );
+  }
+
+  /// The bee as it would look; the chosen one has a ring.
+  Widget _choice(String name, BeeLook look, {bool bare = false}) {
+    final selected = look == widget.bee;
+    return CalmTap(
+      onTap: () => widget.onBee(look),
+      radius: 34,
+      label: name,
+      tooltip: name,
+      selected: selected,
+      builder: (context, hovered) => Container(
+        width: 68,
+        height: 68,
+        padding: const EdgeInsets.all(4),
+        decoration: BoxDecoration(
+          shape: BoxShape.circle,
+          border: Border.all(
+            width: 2,
+            color: selected
+                ? HomeLook.ink
+                : hovered
+                    ? HomeLook.muted
+                    : HomeLook.ink.withValues(alpha: 0),
+          ),
+        ),
+        child: BeePortrait(
+          size: 56,
+          look: bare ? look.copyWith(prop: BeeProp.none) : look,
+        ),
+      ),
+    );
+  }
 }

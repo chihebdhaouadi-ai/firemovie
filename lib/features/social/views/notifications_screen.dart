@@ -591,7 +591,7 @@ class _NotificationRow extends StatelessWidget {
               Expanded(
                 child: Text(
                   // Spoilers stay hidden until the take is opened.
-                  spoiler ? l10n.topicSpoilerLabel : l10n.reviewQuote(takeBody),
+                  spoiler ? l10n.spoilerAlert : l10n.reviewQuote(takeBody),
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(

@@ -347,16 +347,13 @@ void main() {
     expect(find.textContaining('Community picks', findRichText: true),
         findsOneWidget);
     expect(find.text(_en.exploreCollectionTag), findsOneWidget);
-    expect(find.textContaining('A collection by @ana'), findsOneWidget);
+    expect(find.textContaining('collection by', findRichText: true),
+        findsNothing);
     expect(find.byKey(const Key('explore-list-avatar-21')), findsOneWidget);
     expect(find.byKey(const Key('explore-list-like-21')), findsOneWidget);
     expect(find.byKey(const Key('explore-list-comments-21')), findsOneWidget);
     expect(find.byKey(const Key('explore-list-share-21')), findsOneWidget);
     expect(find.byKey(const Key('explore-list-save-21')), findsOneWidget);
-    expect(
-      find.text(_en.exploreCollectionViewComments(5)),
-      findsOneWidget,
-    );
     expect(
       tester.getSize(find.byKey(const Key('explore-list-posters-21'))).width,
       greaterThan(280),

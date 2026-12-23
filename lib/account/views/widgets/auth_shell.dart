@@ -1,17 +1,20 @@
 import 'package:bootstrap_icons/bootstrap_icons.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
+import '../../../features/about/views/widgets/about_layout.dart';
 import '../../../core/app_locale.dart';
 import '../../../core/l10n_context.dart';
 import '../../../core/layout/window_size.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/theme/home_look.dart';
 import '../../../core/widgets/bee_face.dart';
-import '../../../core/widgets/brand.dart';
 import '../../../l10n/app_localizations.dart';
+import 'login_promo.dart';
 
-/// The page behind sign-in and sign-up. Wide windows: the bee and a large
-/// title on the start side, the form on the end side. Phones: one column.
+/// The page behind sign-in and sign-up. Wide windows: the promo on the start
+/// side, the title and the form on the end side. Phones: one column, the promo
+/// above the form while signing in.
 class AuthShell extends StatelessWidget {
   const AuthShell({
     super.key,
@@ -27,7 +30,7 @@ class AuthShell extends StatelessWidget {
 
   final String title;
 
-  /// Under the title; phones leave it out while the form asks step by step.
+  /// Under the title; left out while the form asks step by step.
   final String subtitle;
   final bool stepping;
 
@@ -45,11 +48,19 @@ class AuthShell extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final wide = WindowSizeClass.of(context).hasSideNav;
-    return Scaffold(
+    // On phones the close button lies over the dark promo.
+    final onPromo = !wide && !stepping;
+    final page = Scaffold(
       backgroundColor: HomeLook.background,
       body: Stack(
         children: [
-          Positioned.fill(child: wide ? _wide(context) : _narrow(context)),
+          Positioned.fill(
+            // Tab reaches the form before the promo's buttons.
+            child: FocusTraversalGroup(
+              policy: OrderedTraversalPolicy(),
+              child: wide ? _wide(context) : _narrow(context),
+            ),
+          ),
           PositionedDirectional(
             top: 0,
             end: 0,
@@ -60,7 +71,12 @@ class AuthShell extends StatelessWidget {
                     ? null
                     : IconButton(
                         tooltip: context.l10n.authClose,
-                        icon: Icon(BootstrapIcons.x_lg, color: HomeLook.muted),
+                        style: onPromo
+                            ? IconButton.styleFrom(
+                                backgroundColor: const Color(0x8C000000))
+                            : null,
+                        icon: Icon(BootstrapIcons.x_lg,
+                            color: onPromo ? Colors.white : HomeLook.muted),
                         onPressed: onClose,
                       ),
               ),
@@ -69,125 +85,124 @@ class AuthShell extends StatelessWidget {
         ],
       ),
     );
-  }
-
-  Widget _bee(BuildContext context, double size) {
-    final ltr = Directionality.of(context) == TextDirection.ltr;
-    return BeeFace(
-      size: size,
-      color: HomeLook.ink,
-      eyeColor: HomeLook.background,
-      look: ltr ? look : Offset(-look.dx, look.dy),
-      eyes: eyes,
+    if (!onPromo) return page;
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: SystemUiOverlayStyle.light,
+      child: page,
     );
   }
 
-  Widget _wide(BuildContext context) => Row(
-        children: [
-          Expanded(
-            flex: 5,
-            child: ColoredBox(
-              color: HomeLook.soft,
-              child: Stack(
-                children: [
-                  const PositionedDirectional(
-                    top: 28,
-                    start: 32,
-                    child:
-                        BrandLogo(key: ValueKey('auth-wordmark'), height: 38),
+  static Widget _inOrder(double order, Widget child) => FocusTraversalOrder(
+        order: NumericFocusOrder(order),
+        child: FocusTraversalGroup(child: child),
+      );
+
+  Widget _wide(BuildContext context) {
+    final width = MediaQuery.sizeOf(context).width;
+    return Row(
+      children: [
+        Expanded(child: _inOrder(2, LoginPromo(eyes: eyes, wide: true))),
+        SizedBox(
+          width: (width * .42).clamp(400, 640),
+          child: _inOrder(
+            1,
+            Center(
+              child: SingleChildScrollView(
+                padding: EdgeInsets.symmetric(
+                    horizontal: width < 1100 ? 40 : 72, vertical: 72),
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: _formWidth),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      _title(40),
+                      const SizedBox(height: 32),
+                      _column(),
+                    ],
                   ),
-                  Center(
-                    child: SingleChildScrollView(
-                      padding: const EdgeInsets.symmetric(
-                          horizontal: 56, vertical: 88),
-                      child: SizedBox(
-                        width: double.infinity,
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.end,
-                          children: [
-                            _bee(context, 176),
-                            const SizedBox(height: 28),
-                            Semantics(
-                              header: true,
-                              child: Text(
-                                title,
-                                textAlign: TextAlign.end,
-                                style: HomeLook.text(56,
-                                    weight: FontWeight.w700,
-                                    color: HomeLook.ink,
-                                    height: 1.05,
-                                    tracking: -.035),
-                              ),
-                            ),
-                            const SizedBox(height: 14),
-                            Text(
-                              subtitle,
-                              textAlign: TextAlign.end,
-                              style: HomeLook.text(18, height: 1.45),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
-                  ),
-                ],
+                ),
               ),
             ),
           ),
-          Expanded(
-            flex: 7,
-            child: Align(
-              alignment: AlignmentDirectional.centerStart,
-              child: SingleChildScrollView(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 72, vertical: 72),
+        ),
+      ],
+    );
+  }
+
+  Widget _narrow(BuildContext context) {
+    final ltr = Directionality.of(context) == TextDirection.ltr;
+    return SingleChildScrollView(
+      keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+      child: Column(
+        children: [
+          if (!stepping)
+            _inOrder(
+              2,
+              ColoredBox(
+                color: Colors.black,
+                child: SafeArea(
+                  bottom: false,
+                  child: LoginPromo(eyes: eyes, wide: false),
+                ),
+              ),
+            ),
+          SafeArea(
+            top: stepping,
+            child: _inOrder(
+              1,
+              Padding(
+                padding: const EdgeInsets.fromLTRB(24, 24, 24, 24),
                 child: ConstrainedBox(
                   constraints: const BoxConstraints(maxWidth: _formWidth),
-                  child: _column(),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Row(
+                        children: [
+                          BeeFace(
+                            size: 60,
+                            color: HomeLook.ink,
+                            eyeColor: HomeLook.background,
+                            look: ltr ? look : Offset(-look.dx, look.dy),
+                            eyes: eyes,
+                          ),
+                          const SizedBox(width: 14),
+                          Expanded(child: _title(28)),
+                        ],
+                      ),
+                      const SizedBox(height: 24),
+                      _column(),
+                    ],
+                  ),
                 ),
               ),
             ),
           ),
         ],
-      );
+      ),
+    );
+  }
 
-  Widget _narrow(BuildContext context) => SafeArea(
-        child: Align(
-          alignment: Alignment.topCenter,
-          child: SingleChildScrollView(
-            keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-            padding: const EdgeInsets.fromLTRB(24, 28, 24, 24),
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: _formWidth),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  _bee(context, 84),
-                  const SizedBox(height: 16),
-                  Semantics(
-                    header: true,
-                    child: Text(
-                      title,
-                      style: HomeLook.text(34,
-                          weight: FontWeight.w700,
-                          color: HomeLook.ink,
-                          height: 1.1,
-                          tracking: -.03),
-                    ),
-                  ),
-                  if (!stepping) ...[
-                    const SizedBox(height: 6),
-                    Text(subtitle,
-                        style: HomeLook.text(16,
-                            color: HomeLook.muted, height: 1.4)),
-                  ],
-                  const SizedBox(height: 28),
-                  _column(),
-                ],
-              ),
+  Widget _title(double size) => Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Semantics(
+            header: true,
+            child: Text(
+              title,
+              style: HomeLook.text(size,
+                  weight: FontWeight.w700,
+                  color: HomeLook.ink,
+                  height: 1.1,
+                  tracking: -.03),
             ),
           ),
-        ),
+          if (!stepping) ...[
+            const SizedBox(height: 6),
+            Text(subtitle,
+                style: HomeLook.text(16, color: HomeLook.muted, height: 1.4)),
+          ],
+        ],
       );
 
   Widget _column() => Column(
@@ -200,7 +215,29 @@ class AuthShell extends StatelessWidget {
           Wrap(
             alignment: WrapAlignment.spaceBetween,
             crossAxisAlignment: WrapCrossAlignment.center,
-            children: [const LanguageMenu(), footer],
+            children: [
+              const _Quiet(),
+              footer,
+            ],
+          ),
+        ],
+      );
+}
+
+/// The language, and what happens to the data being asked for.
+class _Quiet extends StatelessWidget {
+  const _Quiet();
+
+  @override
+  Widget build(BuildContext context) => Wrap(
+        spacing: 16,
+        crossAxisAlignment: WrapCrossAlignment.center,
+        children: [
+          const LanguageMenu(),
+          AboutLink(
+            key: const ValueKey('auth-privacy'),
+            text: context.l10n.aboutPrivacy,
+            onTap: () => AboutPage.privacy.open(context),
           ),
         ],
       );

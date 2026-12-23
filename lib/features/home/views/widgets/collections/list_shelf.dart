@@ -11,9 +11,8 @@ import '../../../../movie_lists/data/movie_list.dart';
 import '../../../../movie_lists/data/movie_list_repository.dart';
 import '../../../../movie_lists/presentation/create_movie_list_screen.dart';
 import '../../../../movie_lists/presentation/movie_list_screen.dart';
-import '../../../../movie_lists/presentation/widgets/movie_list_card.dart'
-    show MovieListPosterGrid;
 import '../calm/calm_controls.dart';
+import '../calm/calm_poster.dart' show PosterRow;
 
 /// The lists the viewer made, then the ones they saved from others.
 class ListShelf extends StatefulWidget {
@@ -115,26 +114,41 @@ class _ListShelfState extends State<ListShelf> {
             ),
           ),
           const SizedBox(height: 20),
-          _grid(mine, showOwner: false),
+          ListWall(lists: mine, showOwner: false, onOpen: _open),
         ],
         if (_saved.isNotEmpty) ...[
           const SizedBox(height: 40),
           FilmHeading(l10n.savedListsTitle),
-          _grid(_saved, showOwner: true),
+          ListWall(lists: _saved, showOwner: true, onOpen: _open),
         ],
       ],
     );
   }
+}
 
-  Widget _grid(List<MovieList> lists, {required bool showOwner}) =>
-      LayoutBuilder(
+/// Lists side by side: their covers, name and size.
+class ListWall extends StatelessWidget {
+  const ListWall({
+    super.key,
+    required this.lists,
+    required this.showOwner,
+    required this.onOpen,
+  });
+
+  final List<MovieList> lists;
+  final bool showOwner;
+  final ValueChanged<MovieList> onOpen;
+
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(
         builder: (context, constraints) {
-          const gap = 18.0;
-          final columns = (constraints.maxWidth / 300).ceil().clamp(2, 4);
+          const gap = 28.0;
+          // Covers need the width: one list across on phones.
+          final columns = (constraints.maxWidth / 300).floor().clamp(1, 3);
           final width = (constraints.maxWidth - gap * (columns - 1)) / columns;
           return Wrap(
             spacing: gap,
-            runSpacing: 28,
+            runSpacing: 36,
             children: [
               for (final list in lists)
                 SizedBox(
@@ -143,8 +157,7 @@ class _ListShelfState extends State<ListShelf> {
                   child: _ListTile(
                     list: list,
                     showOwner: showOwner,
-                    artHeight: width * .92,
-                    onTap: () => _open(list),
+                    onTap: () => onOpen(list),
                   ),
                 ),
             ],
@@ -157,13 +170,11 @@ class _ListTile extends StatelessWidget {
   const _ListTile({
     required this.list,
     required this.showOwner,
-    required this.artHeight,
     required this.onTap,
   });
 
   final MovieList list;
   final bool showOwner;
-  final double artHeight;
   final VoidCallback onTap;
 
   @override
@@ -181,14 +192,7 @@ class _ListTile extends StatelessWidget {
       builder: (context, hovered) => Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          CalmLift(
-            lifted: hovered,
-            child: MovieListPosterGrid(
-              posters: list.posters,
-              filmCount: list.filmCount,
-              height: artHeight,
-            ),
-          ),
+          PosterRow(posters: list.posters),
           const SizedBox(height: 10),
           Text(
             list.name,

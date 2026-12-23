@@ -10,6 +10,7 @@ import '../../../film_reviews/data/review_repository.dart';
 import '../../../film_reviews/data/take_actions_repository.dart';
 import '../../../film_reviews/domain/take.dart';
 import '../../../film_reviews/presentation/widgets/take_actions.dart';
+import '../../../film_reviews/presentation/widgets/post_action.dart';
 import '../../../film_reviews/presentation/widgets/take_heart.dart';
 import '../../../social/data/social_repository.dart';
 
@@ -134,8 +135,10 @@ class _ExploreActionRowState extends State<ExploreActionRow> {
           reviews: widget.reviews,
           size: exploreActionIconSize,
           foregroundColor: widget.foregroundColor,
+          pill: widget.foregroundColor == null,
           onChanged: widget.onChanged,
         ),
+        if (widget.foregroundColor == null) const SizedBox(width: 8),
         _ActionButton(
           key: Key('explore-comments-${take.id}'),
           icon: BootstrapIcons.chat,
@@ -144,6 +147,7 @@ class _ExploreActionRowState extends State<ExploreActionRow> {
           foregroundColor: widget.foregroundColor,
           onTap: widget.onComment,
         ),
+        if (widget.foregroundColor == null) const SizedBox(width: 8),
         _ActionButton(
           key: Key('explore-send-${take.id}'),
           icon: BootstrapIcons.send,
@@ -191,6 +195,16 @@ class _ActionButton extends StatelessWidget {
   Widget build(BuildContext context) {
     const size = exploreActionIconSize;
     final count = this.count;
+    // On the page, like every other post; over a picture, only the icon.
+    if (foregroundColor == null) {
+      return PostAction(
+        icon: icon,
+        label: label,
+        text: count == null ? null : PostAction.count(count),
+        selected: selected,
+        onTap: onTap,
+      );
+    }
     return Tooltip(
       message: label,
       child: Semantics(

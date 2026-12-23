@@ -7,7 +7,6 @@ import 'package:flutter/material.dart';
 import '../../../../core/widgets/brand.dart';
 import '../../../home/views/widgets/calm/calm_controls.dart';
 import '../../../../core/widgets/app_sheet.dart';
-import '../../../../core/avatar_frames.dart';
 import '../../../../core/l10n_context.dart';
 import '../../../../core/widgets/luxe_palette.dart';
 import '../../../../core/motion.dart';
@@ -81,7 +80,6 @@ class ProfileIdentityRow extends StatelessWidget {
     required this.following,
     this.avatarUrl,
     this.coverUrl,
-    this.frame = defaultFrameKey,
     this.bio = '',
     this.topInset = 0,
     this.gutter = 20,
@@ -108,7 +106,6 @@ class ProfileIdentityRow extends StatelessWidget {
 
   /// The uploaded cover; the blurred avatar is used when there is none.
   final String? coverUrl;
-  final String frame;
   final String bio;
 
   /// Height of the status bar and app bar drawn over the cover.
@@ -184,10 +181,8 @@ class ProfileIdentityRow extends StatelessWidget {
                               children: [
                                 AvatarFrame(
                                   size: innerSize,
-                                  frame: frame,
                                   avatarUrl: avatarUrl,
                                   initial: initial,
-                                  animate: motionEnabled(context),
                                 ),
                                 if (avatarBusy)
                                   Container(

@@ -596,7 +596,6 @@ class _TakeRow extends StatelessWidget {
             TakeAvatar(
               name: take.authorName,
               url: take.authorAvatarUrl,
-              frame: take.authorFrame,
               size: 32,
             ),
             const SizedBox(width: 10),

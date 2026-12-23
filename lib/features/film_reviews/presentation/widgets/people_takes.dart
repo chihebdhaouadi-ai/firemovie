@@ -130,7 +130,7 @@ class _PersonTakesState extends State<_PersonTakes> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        // Who and when: framed photo, name with the time under it, and how
+        // Who and when: photo, name with the time under it, and how
         // they felt on the right.
         Row(
           children: [
@@ -138,8 +138,7 @@ class _PersonTakesState extends State<_PersonTakes> {
               dimension: 48,
               child: Center(
                 child: AvatarFrame(
-                  size: 34,
-                  frame: first.authorFrame,
+                  size: 44,
                   avatarUrl: absoluteApiUrl(first.authorAvatarUrl),
                   initial: first.authorName,
                   backgroundColor: LuxeColors.accentLo,

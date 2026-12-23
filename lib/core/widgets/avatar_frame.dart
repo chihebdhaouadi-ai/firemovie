@@ -6,9 +6,10 @@ import '../avatar_frames.dart';
 import '../theme/app_theme.dart';
 import '../stable_image_key.dart';
 
-/// Avatar wearing an animated cadre (frame). The artwork is sized and shifted
-/// from the frame's measured opening ([frameOpening]) so the ring always
-/// wraps the photo circle, whatever the avatar size.
+/// A round avatar. People's photos are plain; only where a frame is shown as a
+/// prize is it drawn around the circle ([framed]). Its artwork is sized and
+/// shifted from its measured opening ([frameOpening]) so it always wraps the
+/// circle, whatever the size.
 class AvatarFrame extends StatelessWidget {
   const AvatarFrame({
     super.key,
@@ -18,8 +19,8 @@ class AvatarFrame extends StatelessWidget {
     this.initial = '',
     this.backgroundColor,
     this.animate = true,
-    this.ringWidth = 2,
-    this.framed = true,
+    this.ringWidth,
+    this.framed = false,
     this.ringColor,
   });
 
@@ -34,9 +35,11 @@ class AvatarFrame extends StatelessWidget {
   /// Fill behind the avatar; defaults to [AppColors.surfaceRaised].
   final Color? backgroundColor;
   final bool animate;
-  final double ringWidth;
 
-  /// When false only the plain avatar is drawn (no cadre overlay).
+  /// Width of the thin ring around the photo: none, or 2 inside a frame.
+  final double? ringWidth;
+
+  /// Draws [frame] around the circle, to show it as a prize.
   final bool framed;
 
   /// Colour of the thin ring around the photo, inside the frame.
@@ -53,7 +56,9 @@ class AvatarFrame extends StatelessWidget {
       avatarUrl: avatarUrl,
       initial: initial,
       backgroundColor: backgroundColor ?? AppColors.surfaceRaised,
-      ringWidth: framed && framePaintsEdge(frameKey) ? 0 : ringWidth,
+      ringWidth: framed && framePaintsEdge(frameKey)
+          ? 0
+          : ringWidth ?? (framed ? 2 : 0),
       ringColor: ringColor ?? AppColors.accentGlow,
     );
     if (!framed) return face;

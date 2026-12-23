@@ -3,11 +3,13 @@ import 'package:film_wise_mobile/account/data/auth_entity.dart';
 import 'package:film_wise_mobile/account/data/login_model.dart' as model;
 import 'package:film_wise_mobile/account/data/login_repo.dart';
 import 'package:film_wise_mobile/account/views/pages/login.dart';
+import 'package:film_wise_mobile/account/views/widgets/login_promo.dart';
 import 'package:film_wise_mobile/core/theme/app_theme.dart';
 import 'package:film_wise_mobile/core/widgets/bee_face.dart';
 import 'package:film_wise_mobile/core/widgets/brand.dart';
 import 'package:film_wise_mobile/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
@@ -82,13 +84,49 @@ void main() {
   void registerAnswers(model.Login answer) =>
       when(() => repo.register(any())).thenAnswer((_) async => answer);
 
-  testWidgets('wide windows put the title beside the form', (tester) async {
+  testWidgets('wide windows put the promo beside the form', (tester) async {
     await _pump(tester, size: _wide);
 
     expect(find.byType(BrandLogo), findsOneWidget);
-    final title = tester.getRect(find.text(_en.authWelcomeBack));
-    expect(tester.getRect(_email).left, greaterThan(title.right));
+    final promo = tester.getRect(find.byType(LoginPromo));
+    expect(tester.getRect(_email).left, greaterThan(promo.right));
+    expect(tester.getRect(find.text(_en.authWelcomeBack)).left,
+        greaterThan(promo.right));
     expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('phones show the promo while signing in, not while signing up',
+      (tester) async {
+    await _pump(tester, size: const Size(390, 844));
+    expect(tester.getRect(find.byType(LoginPromo)).bottom,
+        lessThan(tester.getRect(_email).top));
+
+    await _tap(tester, _switch);
+    expect(find.byType(LoginPromo), findsNothing);
+  });
+
+  testWidgets('a scene of the promo can be picked, and it can be stopped',
+      (tester) async {
+    await _pump(tester, size: _wide);
+    expect(find.text(_en.authPromoTop5), findsOneWidget);
+
+    await _tap(tester, find.bySemanticsLabel(_en.authPromoDebate));
+    expect(find.text(_en.authPromoDebate), findsOneWidget);
+    expect(find.text(_en.authPromoTop5), findsNothing);
+
+    await _tap(tester, find.byTooltip(_en.authPromoPause));
+    expect(find.byTooltip(_en.authPromoPlay), findsOneWidget);
+  });
+
+  testWidgets('Tab reaches the form before the promo', (tester) async {
+    await _pump(tester, size: _wide);
+    await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+    await tester.pump();
+
+    final focused = tester.getRect(
+        find.byWidget(FocusManager.instance.primaryFocus!.context!.widget));
+    expect(focused.left,
+        greaterThanOrEqualTo(tester.getRect(find.byType(LoginPromo)).right));
   });
 
   testWidgets('sign-in says what is missing', (tester) async {
@@ -196,7 +234,7 @@ void main() {
   });
 
   testWidgets('the bee shuts its eyes for the password', (tester) async {
-    await _pump(tester, size: _wide);
+    await _pump(tester);
     expect(_eyes(tester), BeeEyes.open);
 
     await _tap(tester, _password);

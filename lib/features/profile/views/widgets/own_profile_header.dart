@@ -5,7 +5,6 @@ import 'package:flutter/material.dart';
 import '../../../../core/theme/app_palette.dart';
 import '../../../../core/l10n_context.dart';
 import '../../../../core/widgets/luxe_palette.dart';
-import '../../../../core/motion.dart';
 import '../../../../core/widgets/avatar_frame.dart';
 
 /// Colours used by the profile references in both brightness modes.
@@ -55,7 +54,6 @@ class OwnProfileHeader extends StatelessWidget {
     required this.takes,
     required this.followers,
     required this.following,
-    this.frame,
     this.avatarBusy = false,
     this.onAvatar,
     this.onSettings,
@@ -69,8 +67,6 @@ class OwnProfileHeader extends StatelessWidget {
   final String? avatarUrl;
   final int takes, followers, following;
 
-  /// The equipped frame drawn around the photo; null shows the default.
-  final String? frame;
   final bool avatarBusy;
   final VoidCallback? onAvatar, onSettings, onBio;
   final VoidCallback? onFollowers, onFollowing;
@@ -83,19 +79,15 @@ class OwnProfileHeader extends StatelessWidget {
     final l10n = context.l10n;
     return LayoutBuilder(builder: (context, constraints) {
       final wide = constraints.maxWidth > 640;
-      // The photo; its frame's artwork reaches past it, so the slot it sits
-      // in is wider and taller than the photo.
       final size = wide ? 128.0 : 64.0;
       final ink = ProfileColors.ink(context);
       final muted = ProfileColors.muted(context);
       final photo = Stack(alignment: Alignment.center, children: [
         AvatarFrame(
           size: size,
-          frame: frame,
           avatarUrl: avatarUrl,
           initial: username,
           backgroundColor: LuxeColors.surface2,
-          animate: motionEnabled(context),
         ),
         if (avatarBusy) const CircularProgressIndicator(),
       ]);

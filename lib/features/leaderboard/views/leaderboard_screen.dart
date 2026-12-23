@@ -373,11 +373,9 @@ class _PodiumColumn extends StatelessWidget {
                 children: [
                   AvatarFrame(
                     size: slot.avatar,
-                    frame: entry.equippedFrame,
                     avatarUrl: entry.avatarUrl,
                     initial: entry.username,
                     backgroundColor: _colorFor(entry.userId),
-                    animate: !reduceMotion,
                   ),
                   PositionedDirectional(
                     end: -4,
@@ -538,18 +536,15 @@ class _RankRow extends StatelessWidget {
                   ),
                 ),
               ),
-              // The row shows the reviewer's real equipped frame, still.
               SizedBox(
-                width: 58,
+                width: 48,
                 height: 58,
                 child: Center(
                   child: AvatarFrame(
-                    size: 32,
-                    frame: entry.equippedFrame,
+                    size: 44,
                     avatarUrl: entry.avatarUrl,
                     initial: entry.username,
                     backgroundColor: _colorFor(entry.userId),
-                    animate: false,
                   ),
                 ),
               ),

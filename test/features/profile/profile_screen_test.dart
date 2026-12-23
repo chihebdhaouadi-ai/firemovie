@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:typed_data';
 
 import 'package:film_wise_mobile/core/app_locale.dart';
 import 'package:film_wise_mobile/core/widgets/avatar_frame.dart';
@@ -11,9 +12,11 @@ import 'package:film_wise_mobile/features/profile/data/challenge_repository.dart
 import 'package:film_wise_mobile/features/profile/data/profile_repository.dart';
 import 'package:film_wise_mobile/features/profile/views/profile_screen.dart';
 import 'package:film_wise_mobile/features/profile/views/profile_settings_screen.dart';
-import 'package:film_wise_mobile/features/profile/views/widgets/profile_layout.dart';
-import 'package:film_wise_mobile/features/profile/views/widgets/profile_widgets.dart';
-import 'package:film_wise_mobile/features/profile/views/widgets/profile_take_grid.dart';
+import 'package:film_wise_mobile/features/messaging/data/messaging_models.dart';
+import 'package:film_wise_mobile/features/messaging/data/messaging_repository.dart';
+import 'package:film_wise_mobile/features/messaging/views/chat_screen.dart';
+import 'package:film_wise_mobile/features/profile/views/widgets/profile_edit_sheet.dart';
+import 'package:film_wise_mobile/features/profile/views/widgets/profile_takes.dart';
 import 'package:film_wise_mobile/features/social/data/social_repository.dart';
 import 'package:film_wise_mobile/features/social/views/movie_suggestion_screen.dart';
 import 'package:film_wise_mobile/l10n/app_localizations.dart';
@@ -21,6 +24,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
+import 'package:image_picker/image_picker.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 final _en = lookupAppLocalizations(const Locale('en'));
@@ -120,19 +124,26 @@ Future<void> _scrollTo(WidgetTester tester, String text) {
   );
 }
 
-/// Rewards (collected frames) is the third tab on both kinds of profile;
-/// your own adds Stats after it.
-Future<void> _openRewards(WidgetTester tester) async {
-  final tab = find
-      .descendant(
-          of: find.byType(ProfileTabBar), matching: find.byType(InkWell))
-      .at(2);
+/// The names of the tabs, in order.
+List<String> _tabs(WidgetTester tester) => [
+      for (var i = 0;
+          find.byKey(ValueKey('page-tab-$i')).evaluate().isNotEmpty;
+          i++)
+        tester
+            .widget<Text>(find.descendant(
+                of: find.byKey(ValueKey('page-tab-$i')),
+                matching: find.byType(Text)))
+            .data!,
+    ];
+
+Future<void> _openTab(WidgetTester tester, int index) async {
+  final tab = find.byKey(ValueKey('page-tab-$index'));
   await tester.ensureVisible(tab);
   await tester.tap(tab);
   await tester.pumpAndSettle();
 }
 
-/// Settings opens its own page.
+/// Settings opens over the page.
 Future<void> _openSettings(WidgetTester tester) async {
   await tester.tap(find.byTooltip(_en.profileSettingsTooltip));
   await tester.pumpAndSettle();
@@ -142,10 +153,14 @@ Future<void> _pump(
   WidgetTester tester,
   http.Client client, {
   int? userId,
+  Future<XFile?> Function()? pickImage,
+  MessagingRepository? messaging,
+  Locale? locale,
 }) {
   return tester.pumpWidget(
     MaterialApp(
       theme: AppTheme.dark(),
+      locale: locale,
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,
       builder: (context, child) => MediaQuery(
@@ -154,6 +169,8 @@ Future<void> _pump(
       ),
       home: ProfileScreen(
         userId: userId,
+        pickImage: pickImage,
+        messaging: messaging,
         repository: _profiles(client),
         socialRepository: _social(client),
         // Keep profile content on the injected test client.
@@ -179,88 +196,19 @@ void main() {
     await _pump(tester, client);
     await tester.pumpAndSettle();
 
-    expect(find.text('42'), findsOneWidget);
-    expect(find.text(_en.profileRewardsAction), findsNothing);
-    expect(find.text(_en.profileEditAction), findsNothing);
-    expect(find.byType(ProfileTabBar), findsOneWidget);
+    expect(find.textContaining('42', findRichText: true), findsOneWidget);
 
-    // Takes, Saved, Rewards and Stats: your own collections aren't on the
-    // profile.
-    final bar = tester.widget<ProfileTabBar>(find.byType(ProfileTabBar));
-    expect(bar.labels, [
+    // Your own collections aren't on the profile, nor are won frames.
+    expect(_tabs(tester), [
       _en.profileStatReviews,
       _en.profileSavedTitle,
-      _en.profileStatRewards,
       _en.profileTabStats,
     ]);
-    expect(bar.selected, 0);
-    // The photo wears the equipped frame.
-    expect(
-        find.byWidgetPredicate(
-            (w) => w is AvatarFrame && w.frame == 'explorer' && w.size > 60),
-        findsOneWidget);
+    // The photo is plain, whatever frame is equipped.
+    expect(find.byWidgetPredicate((w) => w is AvatarFrame && w.framed),
+        findsNothing);
     expect(requests, contains('/api/takes/me/takes/'));
     expect(find.text(_en.homeMyTakesEmpty), findsOneWidget);
-  });
-
-  testWidgets('Rewards shows only the frames already collected',
-      (tester) async {
-    final client = MockClient(_ownApi);
-    await _pump(tester, client);
-    await tester.pumpAndSettle();
-
-    expect(find.text('cinephile'), findsOneWidget);
-    // No level or XP on the profile.
-    expect(find.textContaining('LEVEL'), findsNothing);
-    await _openRewards(tester);
-    await _scrollTo(tester, _en.frameExplorerTitle);
-    expect(find.text(_en.frameExplorerTitle), findsOneWidget);
-    expect(find.text(_en.frameEquipped), findsOneWidget);
-    // Locked frames, stats, badges and achievements are gone from Rewards.
-    expect(find.text(_en.frameDebaterTitle), findsNothing);
-    expect(find.text(_en.frameLegendTitle), findsNothing);
-    expect(find.text(_en.achFilmCriticTitle), findsNothing);
-    expect(find.text('1.2K'), findsNothing);
-  });
-
-  testWidgets('tapping a collected frame equips it on the server',
-      (tester) async {
-    final bodies = <Map<String, dynamic>>[];
-    Future<http.Response> api(http.Request request) async {
-      if (request.method == 'PATCH') {
-        bodies.add(jsonDecode(request.body) as Map<String, dynamic>);
-        return http.Response(_profileBody, 200, headers: _json);
-      }
-      return _ownApi(request);
-    }
-
-    await _pump(tester, MockClient(api));
-    await tester.pumpAndSettle();
-    await _openRewards(tester);
-    final explorer = find.widgetWithText(InkWell, _en.frameExplorerTitle);
-    await tester.scrollUntilVisible(
-      explorer,
-      200,
-      scrollable: find.byType(Scrollable).first,
-    );
-    // Explorer is equipped already, so tapping it does nothing.
-    await tester.ensureVisible(explorer);
-    await tester.pumpAndSettle();
-    await tester.tap(explorer);
-    await tester.pumpAndSettle();
-    expect(bodies, isEmpty);
-
-    // Bronze is collected but not worn: tapping it equips it.
-    final tiles = find.descendant(
-      of: find.byType(ProfileFramesSection),
-      matching: find.byType(InkWell),
-    );
-    expect(tiles, findsNWidgets(2));
-    await tester.tap(tiles.first);
-    await tester.pumpAndSettle();
-    expect(bodies, [
-      {'equipped_frame': 'bronze'},
-    ]);
   });
 
   testWidgets('own profile offers edit controls and no friend or block actions',
@@ -278,7 +226,7 @@ void main() {
     expect(find.byTooltip(_en.notificationsTitle), findsNothing);
     expect(find.byTooltip(_en.profileSettingsTooltip), findsOneWidget);
     await _openSettings(tester);
-    expect(find.byType(ProfileSettingsScreen), findsOneWidget);
+    expect(find.byType(ProfileSettings), findsOneWidget);
     expect(find.text(_en.suggestMovieAction), findsOneWidget);
     expect(find.text(_en.profileLogout), findsOneWidget);
   });
@@ -291,13 +239,12 @@ void main() {
     await tester.pumpAndSettle();
 
     await _openSettings(tester);
-    await tester.tap(find.text(_en.profileLanguageButton));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Français'));
+    final french = find.text('Français');
+    await tester.ensureVisible(french);
+    await tester.tap(french);
     await tester.pumpAndSettle();
 
     expect(AppLocale.current.value, const Locale('fr'));
-    expect(find.text(_en.profileLanguageDialogTitle), findsNothing);
   });
 
   testWidgets('a failed load shows an error and retry reloads the profile',
@@ -452,18 +399,13 @@ void main() {
     });
     await _pump(tester, client, userId: 9);
     await tester.pumpAndSettle();
-    expect(find.textContaining(_en.profileTopThree), findsOneWidget);
-    expect(find.text('First film'), findsOneWidget);
-    expect(find.text('Watched film'), findsOneWidget);
-    // Collections, Takes, Rewards: Takes is the second tab.
-    final tab = find
-        .descendant(
-            of: find.byType(ProfileTabBar), matching: find.byType(InkWell))
-        .at(1);
-    await tester.ensureVisible(tab);
-    await tester.tap(tab);
-    await tester.pumpAndSettle();
-    expect(find.byType(ProfileTakeGrid), findsOneWidget);
+    expect(find.text(_en.profileTopFive), findsOneWidget);
+    expect(find.byKey(const ValueKey('wall-tt1234567')), findsOneWidget);
+    expect(find.byKey(const ValueKey('wall-tt2345678')), findsOneWidget);
+    // Takes is the second tab.
+    await _openTab(tester, 1);
+    expect(find.text('A memorable scene'), findsOneWidget);
+    expect(find.byType(ProfileTakes), findsOneWidget);
   });
 
   testWidgets('the more menu opens the block dialog and No closes it',
@@ -567,29 +509,218 @@ void main() {
     await _pump(tester, client, userId: 9);
     await tester.pumpAndSettle();
 
-    final bar = tester.widget<ProfileTabBar>(find.byType(ProfileTabBar));
-    expect(bar.labels, [
+    expect(_tabs(tester), [
       _en.homeCollectionsTitle,
       _en.profileStatReviews,
-      _en.profileStatRewards,
     ]);
-    expect(bar.publicStyle, isFalse);
-    expect(
-        find.byWidgetPredicate(
-            (w) => w is AvatarFrame && w.frame == 'explorer' && w.size > 60),
-        findsOneWidget);
+    expect(find.text(_en.profileTheirNoFilms), findsOneWidget);
     // Nothing to edit: no gear, no photo or bio editing, no cover.
     expect(find.byTooltip(_en.profileSettingsTooltip), findsNothing);
     expect(find.byTooltip(_en.profileEditBio), findsNothing);
     expect(find.text(_en.profileAddBio), findsNothing);
     expect(find.byKey(const ValueKey('profile-cover')), findsNothing);
 
-    // Their collected frames show, but tapping one equips nothing.
-    await _openRewards(tester);
-    await _scrollTo(tester, _en.frameExplorerTitle);
-    expect(find.text(_en.frameTapToEquip), findsNothing);
-    await tester.tap(find.text(_en.frameNewcomerTitle));
-    await tester.pumpAndSettle();
     expect(patches, isEmpty);
   });
+
+  testWidgets('your own profile leaves your top 5 to Collections',
+      (tester) async {
+    final requests = <String>[];
+    final client = MockClient((request) async {
+      requests.add(request.url.path);
+      return _ownApi(request);
+    });
+    await _pump(tester, client);
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('profile-top5')), findsNothing);
+    expect(requests, isNot(contains('/api/account/users/7/content')));
+  });
+
+  testWidgets('others see the top 5 in order, all the same size',
+      (tester) async {
+    final client = MockClient(
+        (request) async => request.url.path == '/api/account/users/9/content'
+            ? http.Response(
+                jsonEncode({
+                  'shelves': {
+                    'top_5': [
+                      for (var i = 1; i <= 5; i++)
+                        {'film_id': 'tt$i', 'title': 'Film $i'},
+                    ],
+                  },
+                }),
+                200,
+                headers: _json)
+            : http.Response(_otherBody, 200, headers: _json));
+    await _pump(tester, client, userId: 9);
+    await tester.pumpAndSettle();
+    final sizes = {
+      for (var i = 1; i <= 5; i++)
+        tester.getSize(find.byKey(ValueKey('wall-tt$i'))),
+    };
+    expect(sizes, hasLength(1));
+    expect(find.text('1  Film 1', findRichText: true), findsOneWidget);
+    expect(find.text('5  Film 5', findRichText: true), findsOneWidget);
+  });
+
+  testWidgets('the photo stands over the edge of the cover', (tester) async {
+    final client =
+        MockClient((request) async => request.url.path == '/api/account/users/7'
+            ? http.Response(
+                jsonEncode({
+                  ...jsonDecode(_profileBody) as Map<String, dynamic>,
+                  'cover': 'http://example.test/c.png',
+                }),
+                200,
+                headers: _json)
+            : await _ownApi(request));
+    await _pump(tester, client);
+    await tester.pumpAndSettle();
+    final cover = tester.getRect(find.byKey(const ValueKey('profile-cover')));
+    final photo = tester.getRect(find.byKey(const Key('profile-photo')));
+    expect(cover.top, 0);
+    expect(photo.top, lessThan(cover.bottom));
+    expect(photo.bottom, greaterThan(cover.bottom));
+    expect(tester.getRect(find.text('cinephile')).top,
+        lessThan(photo.bottom + 30));
+    expect(find.byKey(const Key('profile-add-cover')), findsNothing);
+  });
+
+  testWidgets('Edit profile saves the bio and closes', (tester) async {
+    final bodies = <Object?>[];
+    final client = MockClient((request) async {
+      if (request.method == 'PATCH') {
+        bodies.add(jsonDecode(request.body));
+        return http.Response(_profileBody, 200, headers: _json);
+      }
+      return _ownApi(request);
+    });
+    await _pump(tester, client);
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byKey(const Key('profile-edit-button')));
+    await tester.pumpAndSettle();
+    await tester.enterText(
+        find.byKey(const Key('profile-bio-field')), ' Films at midnight ');
+    final save = find.byKey(const Key('profile-save'));
+    await tester.ensureVisible(save);
+    await tester.tap(save);
+    await tester.pumpAndSettle();
+
+    expect(bodies, [
+      {'bio': 'Films at midnight'},
+    ]);
+    expect(find.byType(ProfileEditSheet), findsNothing);
+  });
+
+  testWidgets('a bio that could not be saved stays open and says so',
+      (tester) async {
+    final client = MockClient((request) async => request.method == 'PATCH'
+        ? http.Response('{}', 500, headers: _json)
+        : await _ownApi(request));
+    await _pump(tester, client);
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byTooltip(_en.profileEditBio));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byKey(const Key('profile-bio-field')), 'Hi');
+    final save = find.byKey(const Key('profile-save'));
+    await tester.ensureVisible(save);
+    await tester.tap(save);
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(const Key('profile-edit-failed')), findsOneWidget);
+    expect(find.text('Hi'), findsOneWidget);
+  });
+
+  testWidgets('a new cover is uploaded from Edit profile and shows on the page',
+      (tester) async {
+    var uploads = 0;
+    final client = MockClient((request) async {
+      if (request.method == 'PATCH') {
+        uploads++;
+        return http.Response('{}', 200, headers: _json);
+      }
+      if (request.url.path == '/api/account/users/7' && uploads > 0) {
+        return http.Response(
+            jsonEncode({
+              ...jsonDecode(_profileBody) as Map<String, dynamic>,
+              'cover': 'http://example.test/c.png',
+            }),
+            200,
+            headers: _json);
+      }
+      return _ownApi(request);
+    });
+    await _pump(tester, client,
+        pickImage: () async => XFile.fromData(Uint8List.fromList([1, 2, 3]),
+            name: 'c.png', mimeType: 'image/png'));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('profile-cover')), findsNothing);
+
+    await tester.tap(find.byKey(const Key('profile-edit-button')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('profile-change-cover')));
+    // The button behind turns while the choice of covers is open.
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 1));
+    await tester.tap(find.byKey(const Key('cover-photo')));
+    await tester.pump(const Duration(milliseconds: 100));
+    expect(uploads, 0);
+    await tester.tap(find.byKey(const Key('cover-save')));
+    await tester.pumpAndSettle();
+
+    expect(uploads, 1);
+    expect(find.text(_en.profileChangeCover), findsOneWidget);
+    expect(find.byKey(const ValueKey('profile-cover'), skipOffstage: false),
+        findsOneWidget);
+  });
+
+  testWidgets('Chat opens the conversation with a friend', (tester) async {
+    final client =
+        MockClient((request) async => request.url.path == '/api/account/profile'
+            ? http.Response(_meBody, 200, headers: _json)
+            : http.Response(
+                jsonEncode({
+                  ...jsonDecode(_otherBody) as Map<String, dynamic>,
+                  'friendship': 'friends',
+                }),
+                200,
+                headers: _json));
+    await _pump(tester, client,
+        userId: 9,
+        messaging: FakeMessagingRepository(
+            me: const ChatUser(id: 7, username: 'cinephile')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(_en.profileChat));
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 1));
+    expect(find.byType(ChatScreen), findsOneWidget);
+    await tester.pumpWidget(const SizedBox());
+    await tester.pump(const Duration(seconds: 10));
+  });
+
+  for (final (name, size, locale) in [
+    ('a small phone', const Size(320, 640), const Locale('fr')),
+    ('a phone in Arabic', const Size(390, 844), const Locale('ar')),
+    ('a wide window', const Size(1280, 900), const Locale('ru')),
+  ]) {
+    testWidgets('fits $name', (tester) async {
+      tester.view.physicalSize = size;
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await _pump(tester, MockClient(_ownApi), locale: locale);
+      await tester.pumpAndSettle();
+      // Stats is checked on its own: it reads lists of its own.
+      for (var tab = 0; tab < 2; tab++) {
+        await _openTab(tester, tab);
+      }
+      await tester
+          .ensureVisible(find.byKey(const ValueKey('profile-settings-button')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('profile-settings-button')));
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+    });
+  }
 }

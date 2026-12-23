@@ -67,12 +67,16 @@ class ExploreTakeCard extends StatefulWidget {
     this.actions,
     this.social,
     this.onRemoved,
+    this.onChanged,
   });
 
   final FeedItem item;
 
   /// Called when the viewer deleted this post from its ⋮ menu.
   final VoidCallback? onRemoved;
+
+  /// The post after a heart.
+  final ValueChanged<Take>? onChanged;
   final ReviewRepository repository;
 
   /// Opens the replies sheet.
@@ -224,7 +228,6 @@ class _ExploreTakeCardState extends State<ExploreTakeCard> {
                         child: TakeAvatar(
                           name: take.authorName,
                           url: take.authorAvatarUrl,
-                          frame: take.authorFrame,
                           size: _avatarSize,
                         ),
                       ),
@@ -270,7 +273,7 @@ class _ExploreTakeCardState extends State<ExploreTakeCard> {
                 const SizedBox(height: 4),
                 Padding(
                   padding: const EdgeInsetsDirectional.fromSTEB(
-                      _contentStart - 6, 0, _gutter - 6, 0),
+                      _contentStart, 0, _gutter, 0),
                   child: ExploreActionRow(
                     take: take,
                     commentCount: post.replyCount,
@@ -278,7 +281,10 @@ class _ExploreTakeCardState extends State<ExploreTakeCard> {
                     actions: widget.actions,
                     social: widget.social,
                     onComment: widget.onOpenThread,
-                    onChanged: (updated) => setState(() => _take = updated),
+                    onChanged: (updated) {
+                      setState(() => _take = updated);
+                      widget.onChanged?.call(updated);
+                    },
                   ),
                 ),
               ],
@@ -1042,7 +1048,6 @@ class _ThreadReply extends StatelessWidget {
                     child: TakeAvatar(
                       name: comment.authorName,
                       url: comment.authorAvatarUrl,
-                      frame: comment.authorFrame,
                       size: 32,
                     ),
                   ),
@@ -1151,7 +1156,7 @@ class _SpoilerVeil extends StatelessWidget {
     final l10n = context.l10n;
     return Semantics(
       button: true,
-      label: '${l10n.topicSpoilerLabel}, ${l10n.exploreSpoilerReveal}',
+      label: '${l10n.spoilerAlert}, ${l10n.exploreSpoilerReveal}',
       // The tap area is excluded below; keep its action for screen readers.
       onTap: onReveal,
       excludeSemantics: true,
@@ -1174,7 +1179,7 @@ class _SpoilerVeil extends StatelessWidget {
                     borderRadius: BorderRadius.circular(99),
                   ),
                   child: Text(
-                    '${l10n.topicSpoilerLabel} · ${l10n.exploreSpoilerReveal}',
+                    '${l10n.spoilerAlert} · ${l10n.exploreSpoilerReveal}',
                     style: TextStyle(
                       color: LuxeColors.text,
                       fontSize: 12,

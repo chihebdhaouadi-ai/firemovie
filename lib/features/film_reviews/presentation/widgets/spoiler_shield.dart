@@ -56,7 +56,7 @@ class _SpoilerShieldState extends State<SpoilerShield> {
           ),
           const SizedBox(height: 6),
           Text(
-            l10n.topicSpoilerLabel,
+            l10n.spoilerAlert,
             textAlign: TextAlign.center,
             style: TextStyle(
               color: LuxeColors.text,
@@ -80,7 +80,7 @@ class _SpoilerShieldState extends State<SpoilerShield> {
         width: constraints.hasBoundedWidth ? constraints.maxWidth : null,
         child: Semantics(
           button: true,
-          label: '${l10n.topicSpoilerLabel}. ${l10n.exploreSpoilerReveal}',
+          label: '${l10n.spoilerAlert}. ${l10n.exploreSpoilerReveal}',
           excludeSemantics: true,
           onTap: _reveal,
           child: GestureDetector(

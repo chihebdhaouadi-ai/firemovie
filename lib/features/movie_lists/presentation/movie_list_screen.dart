@@ -1118,8 +1118,7 @@ class _Avatar extends StatelessWidget {
         dimension: size + 8,
         child: Center(
           child: AvatarFrame(
-            size: size,
-            frame: person.frame,
+            size: size + 4,
             avatarUrl: absoluteApiUrl(person.avatarUrl),
             initial: person.username.isEmpty
                 ? '?'

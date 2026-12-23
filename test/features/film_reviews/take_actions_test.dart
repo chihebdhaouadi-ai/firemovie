@@ -342,13 +342,13 @@ void main() {
       ),
     ));
 
-    expect(find.text('Contains spoilers'), findsOneWidget);
-    expect(find.bySemanticsLabel('Contains spoilers. Tap to reveal'),
+    expect(find.text('Spoiler alert'), findsOneWidget);
+    expect(find.bySemanticsLabel('Spoiler alert. Tap to reveal'),
         findsOneWidget);
     await tester.tap(find.byKey(const Key('spoiler-reveal')));
     await tester.pump();
 
-    expect(find.text('Contains spoilers'), findsNothing);
+    expect(find.text('Spoiler alert'), findsNothing);
     expect(find.text('Rosebud is a sled.'), findsOneWidget);
     semantics.dispose();
   });

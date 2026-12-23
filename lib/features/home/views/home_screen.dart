@@ -248,15 +248,20 @@ class _HomeScreenState extends State<HomeScreen> implements PageHost {
   /// Explore shows, with its own side column.
   bool get _hasOwnSide => _exploring && _centerDepth == 0;
 
-  /// Pages that use the whole width: Collections, challenges, a film and a
-  /// list.
+  /// Pages that use the whole width: Collections, challenges, profiles, a
+  /// film, a list and those about BFilm.
   bool _fillsWidth(String? address) =>
       (_centerDepth == 0 && !_exploring && _tab == HomeTab.films) ||
       (address != null &&
           (address.startsWith(AppAddress.film('')) ||
               address.startsWith('/list/') ||
               address.startsWith(AppAddress.challenges) ||
-              address.startsWith('/challenge/')));
+              address.startsWith('/challenge/') ||
+              address == AppAddress.profile ||
+              address == AppAddress.newHere ||
+              address == AppAddress.story ||
+              address == AppAddress.privacy ||
+              address.startsWith('/user/')));
 
   /// Opens a side nav page in the centre column and highlights its item.
   void _openFromNav(_NavPage page, void Function(BuildContext) open) {

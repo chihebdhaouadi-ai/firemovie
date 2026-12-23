@@ -53,3 +53,6 @@ See "Visual issues seen in the run" in `docs/screens.md`.
   `StreamingProviderLogo`, `AudienceBar`, `FeelingTileGrid`, `FeelingsEmptyInvite`,
   `Top5Row`, `FilmSection`,
   `CinemaSlideshow` with `assets/login_slides/`, `assets/loginbg.png` and `assets/createbg.png`.
+- Unused since the profile redesign (#31), kept until the owner agrees to delete them: `OwnProfileHeader`, `ProfileIdentityRow`,
+  `ProfileMetricsRow`, `ProfileTabBar`, `ProfileFilterChips`, `showProfileSettingsSheet`, `PublicProfileHeader`, `FriendActionRow`,
+  `ProfileFramesSection`, `ProfileTakeGrid`, `SavedTakesSection`, `ProfileListTile`.

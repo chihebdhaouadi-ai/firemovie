@@ -9,7 +9,7 @@ import '../../../core/l10n_context.dart';
 import '../../../core/layout/window_size.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/theme/home_look.dart';
-import '../../../core/widgets/bee_face.dart';
+import '../../../core/widgets/bee_portrait.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../browse/domain/browse_option.dart';
 import '../../find/data/movie.dart';
@@ -41,10 +41,7 @@ class OnboardingScreen extends StatefulWidget {
   final Future<XFile?> Function()? pickImage;
 
   /// Turns the bee into a picture file; tests replace it.
-  final Future<Uint8List> Function({
-    required Color background,
-    required BeeProp prop,
-  }) beePicture;
+  final Future<Uint8List> Function(BeeLook look) beePicture;
 
   @override
   State<OnboardingScreen> createState() => _OnboardingScreenState();
@@ -148,10 +145,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
     if (face == _savedFace) return;
     final file = _photo ??
         XFile.fromData(
-          await widget.beePicture(
-            background: _bee.color.value,
-            prop: _bee.prop,
-          ),
+          await widget.beePicture(_bee),
           name: 'bee.png',
           mimeType: 'image/png',
           path: 'bee.png',

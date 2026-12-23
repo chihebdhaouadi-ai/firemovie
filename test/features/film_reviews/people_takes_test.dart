@@ -224,7 +224,7 @@ void main() {
     expect(frameKeyOrDefault(null), defaultFrameKey);
   });
 
-  testWidgets('each person wears their own frame', (tester) async {
+  testWidgets('people have plain photos', (tester) async {
     await tester.pumpWidget(
       MaterialApp(
         theme: AppTheme.dark(),
@@ -255,7 +255,8 @@ void main() {
       ),
     );
 
-    expect(tester.widget<AvatarFrame>(find.byType(AvatarFrame)).frame, 'gold');
+    expect(
+        tester.widget<AvatarFrame>(find.byType(AvatarFrame)).framed, isFalse);
   });
 
   test('the summary keeps every feeling count for the audience bar', () {

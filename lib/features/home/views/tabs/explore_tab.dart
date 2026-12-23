@@ -15,6 +15,7 @@ import '../../../../core/theme/app_theme.dart';
 import '../../../../core/theme/home_look.dart';
 import '../../../../core/widgets/luxe_palette.dart';
 import '../../../../l10n/app_localizations.dart';
+import '../../../film_reviews/domain/take.dart';
 import '../../../film_reviews/data/api_review_repository.dart';
 import '../../../film_reviews/data/review_repository.dart';
 import '../../../film_reviews/data/take_actions_repository.dart';
@@ -263,6 +264,14 @@ class _ExploreTabState extends State<ExploreTab> {
     if (mounted) setState(() => _threadRevision++);
   }
 
+  /// A card's fresh copy, so its page opens with the same heart and votes.
+  void _keep(TakeEntry entry, Take take) => setState(() => _entries = [
+        for (final shown in _entries ?? const <ExploreEntry>[])
+          shown.key == entry.key
+              ? TakeEntry(FeedItem(film: entry.item.film, take: take))
+              : shown,
+      ]);
+
   /// Hearts, votes, replies or an edit may have changed it on its page.
   Future<void> _refreshPost(TakeEntry entry) async {
     try {
@@ -328,6 +337,7 @@ class _ExploreTabState extends State<ExploreTab> {
             reviews: _repository,
             onOpen: () => unawaited(_openThread(entry)),
             onRemoved: () => _remove(entry.key),
+            onChanged: (take) => _keep(entry, take),
           ),
         TakeEntry(:final item) => ExploreTakeCard(
             key: ValueKey('explore-card-${item.take.id}'),
@@ -336,6 +346,7 @@ class _ExploreTabState extends State<ExploreTab> {
             threadRevision: _threadRevision,
             onOpenThread: () => _openThread(entry),
             onRemoved: () => _remove(entry.key),
+            onChanged: (take) => _keep(entry, take),
           ),
         ListEntry(:final list) => ExploreMovieListCard(
             key: ValueKey('explore-list-card-${list.id}'),

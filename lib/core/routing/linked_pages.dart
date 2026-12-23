@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
 
 import '../widgets/brand.dart';
+import '../../features/about/views/new_here_page.dart';
+import '../../features/about/views/our_story_page.dart';
+import '../../features/about/views/privacy_page.dart';
 import '../../features/film_reviews/data/take_actions_repository.dart';
 import '../../features/film_reviews/presentation/topic_detail_screen.dart';
 import '../../features/find/data/movie.dart' show Movie, ServerFailure;
@@ -31,6 +34,12 @@ Widget? pageForAddress(Uri address) {
       return const FindFilmScreen();
     case AppAddress.challenges:
       return const ChallengesScreen();
+    case AppAddress.newHere:
+      return const NewHerePage();
+    case AppAddress.story:
+      return const OurStoryPage();
+    case AppAddress.privacy:
+      return const PrivacyPage();
     case AppAddress.profile:
       return const ProfileScreen();
     case AppAddress.notifications:

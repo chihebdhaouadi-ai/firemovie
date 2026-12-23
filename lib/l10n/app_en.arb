@@ -633,7 +633,6 @@
       }
     }
   },
-  "profileStatRewards": "Rewards",
   "profileBlockTitle": "You want to block this user?",
   "profileBlockReasonHint": "Why?…",
   "profileBlockYes": "Yes",
@@ -935,6 +934,70 @@
       }
     }
   },
+  "authPromoLabel": "What you can do on BFilm",
+  "@authPromoLabel": {
+    "description": "Screen readers: names the moving banner on the sign-in page."
+  },
+  "authPromoPause": "Pause the animation",
+  "@authPromoPause": {
+    "description": "Button under the sign-in banner: stops it."
+  },
+  "authPromoPlay": "Play the animation",
+  "@authPromoPlay": {
+    "description": "Same button once stopped."
+  },
+  "authPromoTop5": "Build your Top 5",
+  "@authPromoTop5": {
+    "description": "Sign-in banner, title of a scene."
+  },
+  "authPromoTop5Body": "Pick your five favourite films. They come first on your profile.",
+  "@authPromoTop5Body": {
+    "description": "Under authPromoTop5."
+  },
+  "authPromoCollections": "Keep every film in its place",
+  "@authPromoCollections": {
+    "description": "Sign-in banner, title of a scene: watchlist and watched films."
+  },
+  "authPromoCollectionsBody": "Save what you want to see. Once you’ve seen it, it moves to Watched.",
+  "@authPromoCollectionsBody": {
+    "description": "Under authPromoCollections."
+  },
+  "authPromoChallenge": "Race friends in a challenge",
+  "@authPromoChallenge": {
+    "description": "Sign-in banner, title of a scene: watch challenges."
+  },
+  "authPromoChallengeBody": "Pick a set of films and invite friends, or open it to everyone.",
+  "@authPromoChallengeBody": {
+    "description": "Under authPromoChallenge."
+  },
+  "authPromoTake": "Just watched it? Post a take",
+  "@authPromoTake": {
+    "description": "Sign-in banner, title of a scene. A take is a short review."
+  },
+  "authPromoTakeBody": "Say what stayed with you and how the film made you feel.",
+  "@authPromoTakeBody": {
+    "description": "Under authPromoTake."
+  },
+  "authPromoDebate": "Then open a debate",
+  "@authPromoDebate": {
+    "description": "Sign-in banner, title of a scene: topics. Follows authPromoTake."
+  },
+  "authPromoDebateBody": "Turn the film into a topic, ask your question and see who agrees.",
+  "@authPromoDebateBody": {
+    "description": "Under authPromoDebate."
+  },
+  "authPromoChat": "Talk about it together",
+  "@authPromoChat": {
+    "description": "Sign-in banner, title of a scene: chats."
+  },
+  "authPromoChatBody": "Message friends or groups, and share takes and topics in the chat.",
+  "@authPromoChatBody": {
+    "description": "Under authPromoChat."
+  },
+  "authPromoJoin": "Join BFilm",
+  "@authPromoJoin": {
+    "description": "Sign-in banner, title of the last scene."
+  },
   "authSlideshowPause": "Pause the photos",
   "@authSlideshowPause": {
     "description": "Button over the changing film photos on the wide sign-in page: stops them changing."
@@ -1043,7 +1106,6 @@
   "howNoteReset": "This week resets every Monday at 00:00. This month and All time keep counting.",
   "howNoteOncePerReview": "Each person can react once per take. Reacting to your own take doesn't count.",
   "howNoteTie": "If two critics tie, the one who reached the total first ranks higher.",
-  "howNotePodium": "The top three wear a podium frame (gold, blue, bronze) on the board for the period shown.",
   "howLevelsTitle": "Levels and XP",
   "howXpReview": "Write a take",
   "howXpComment": "Write a comment",
@@ -1139,11 +1201,8 @@
       }
     }
   },
-  "frameEquipped": "Equipped",
-  "frameTapToEquip": "Tap to equip",
   "frameUnlocked": "Unlocked",
   "frameLocked": "Locked",
-  "frameUpdateFailed": "Couldn't equip that frame. Try again.",
   "profileLevelLabel": "LEVEL {level}",
   "@profileLevelLabel": {
     "placeholders": {
@@ -2284,31 +2343,13 @@
       }
     }
   },
-  "exploreCollectionTag": "Collection",
+  "exploreCollectionTag": "List",
   "@exploreCollectionTag": {
     "description": "Tag identifying a movie-list post in Explore"
   },
-  "exploreCollectionBy": "A collection by {name}",
-  "@exploreCollectionBy": {
-    "description": "Explore movie-list owner byline",
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
-  "exploreCollectionOpen": "Open collection",
+  "exploreCollectionOpen": "Open list",
   "@exploreCollectionOpen": {
     "description": "Explore movie-list overflow action"
-  },
-  "exploreCollectionViewComments": "{count, plural, =1{View 1 comment} other{View all {count} comments}}",
-  "@exploreCollectionViewComments": {
-    "description": "Explore movie-list link to its comments",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
   },
   "listCommentsTitle": "Comments",
   "@listCommentsTitle": {
@@ -2611,7 +2652,6 @@
     }
   },
   "challengesTitle": "Watch challenges",
-  "profileNoFramesYet": "No frames collected yet. Finish a challenge to win one.",
   "challengesSubtitle": "Watch every film in a set to win its profile frame.",
   "challengesSearchHint": "Search challenges or films",
   "challengesClearSearch": "Clear search",
@@ -2718,16 +2758,11 @@
     "description": "Snackbar after the post link is copied."
   },
   "profileEditAction": "Edit profile",
-  "profileRewardsAction": "View rewards",
   "profileJoined": "Joined",
   "profileTopThree": "Top 3",
   "profileNothingSaved": "Nothing saved yet",
   "profileSavedHint": "Topics and lists you save show up here.",
   "profileTopFive": "Top 5",
-  "profileTheirNoFrames": "No frames collected yet.",
-  "@profileTheirNoFrames": {
-    "description": "Rewards tab on someone else's profile when they have no frames."
-  },
   "challengesIntro": "Watch every film in a set to win its profile frame. Tap a poster to mark it watched.",
   "challengesGroupContinue": "Continue",
   "challengesGroupNew": "Start something new",
@@ -3010,7 +3045,6 @@
   "profileStatsInboxRequested": "You're on the list. We'll tell you when it opens.",
   "profileStatsLoadFailed": "Couldn't load your stats.",
   "profileStatsWatchingTitle": "Watching",
-  "profileStatsWatchingCaption": "What you watched and what's waiting.",
   "profileStatsWatched": "Watched",
   "profileStatsThisWeek": "This week",
   "profileStatsLast30Days": "Last 30 days",
@@ -3052,10 +3086,6 @@
     }
   },
   "profileStatsNoWatching": "Mark films as watched or add them to your watchlist to see this.",
-  "profileStatsTakesCaption": "What you wrote and how people answered.",
-  "profileStatsFavouritesTitle": "Favourites and collections",
-  "profileStatsFavouritesCaption": "Your top 5 and the lists you made.",
-  "profileStatsTop5": "Your top 5",
   "profileStatsBiggestCollection": "Your biggest collection",
   "profileStatsFilmCount": "{count, plural, =1{1 film} other{{count} films}}",
   "@profileStatsFilmCount": {
@@ -3065,7 +3095,6 @@
       }
     }
   },
-  "profileStatsInboxCaption": "Messages and suggestions.",
   "homePost": "Post",
   "homeSearchHint": "Search films",
   "homeThemeSwitch": "Switch between light and dark",
@@ -3076,10 +3105,6 @@
   "homeAddWatchlist": "Add to watchlist",
   "homeOnWatchlist": "On your watchlist",
   "homePeopleTalking": "People are talking",
-  "homeSeeWhereToWatch": "See where to watch",
-  "homeAboutPro": "About BFilm Pro",
-  "homeSpoilerNotice": "This gives away part of {film}",
-  "@homeSpoilerNotice": {"placeholders": {"film": {"type": "String"}}},
   "homeSpoilerShow": "Show it",
   "homeKindOnFilm": "{kind} on {film}",
   "@homeKindOnFilm": {"placeholders": {"kind": {"type": "String"}, "film": {"type": "String"}}},
@@ -3202,8 +3227,15 @@
   "onboardingFaceBody": "Dress up your own bee, or upload a photo.",
   "onboardingUploadPhoto": "Upload a photo",
   "onboardingUseBee": "Make a bee instead",
-  "onboardingBeeColor": "Colour",
-  "onboardingBeeProp": "What it wears",
+  "onboardingBeeMood": "Expression",
+  "onboardingBeeSkin": "Bee",
+  "onboardingBeeSurprise": "Surprise me",
+  "beeMoodName": "{mood, select, open{Calm} happy{Happy} wink{Wink} sleepy{Sleepy} wide{Surprised} love{In love} starry{Starstruck} other{{mood}}}",
+  "@beeMoodName": {"placeholders": {"mood": {"type": "String"}}},
+  "beeSkinName": "{skin, select, ivory{Ivory} honey{Honey} rose{Pink} coral{Coral} mint{Mint} sky{Blue} lilac{Lilac} gold{Gold} other{{skin}}}",
+  "@beeSkinName": {"placeholders": {"skin": {"type": "String"}}},
+  "onboardingBeeColor": "Background",
+  "onboardingBeeProp": "Outfit",
   "onboardingGenresTitle": "What do you love to watch?",
   "onboardingGenresBody": "Pick at least one. We use it to show films for your top 5.",
   "onboardingFindFilm": "Search any film",
@@ -3224,9 +3256,9 @@
   "onboardingStart": "Start exploring",
   "onboardingTakes": "{count, plural, =1{1 take} other{{count} takes}}",
   "@onboardingTakes": {"placeholders": {"count": {"type": "int"}}},
-  "beePropName": "{prop, select, none{Nothing} glasses3d{3D glasses} shades{Sunglasses} patch{Eye patch} beret{Beret} crown{Crown} headphones{Headphones} bowTie{Bow tie} other{{prop}}}",
+  "beePropName": "{prop, select, none{Nothing} glasses3d{3D glasses} shades{Sunglasses} heartGlasses{Heart glasses} patch{Eye patch} beret{Beret} crown{Crown} wizardHat{Wizard hat} cowboyHat{Cowboy hat} topHat{Top hat} partyHat{Party hat} headphones{Headphones} bowTie{Bow tie} scarf{Scarf} popcorn{Popcorn} clapper{Clapperboard} other{{prop}}}",
   "@beePropName": {"placeholders": {"prop": {"type": "String"}}},
-  "beeColorName": "{color, select, sage{Sage} night{Night blue} velvet{Velvet red} amber{Amber} plum{Plum} ink{Black} other{{color}}}",
+  "beeColorName": "{color, select, sunset{Sunset} aurora{Northern lights} ocean{Ocean} candy{Candy} neon{Neon} lagoon{Lagoon} sage{Sage} night{Night blue} velvet{Velvet red} amber{Amber} plum{Plum} ink{Black} other{{color}}}",
   "@beeColorName": {"placeholders": {"color": {"type": "String"}}},
   "genreName": "{genre, select, g1{Action} g2{Adventure} g3{Animation} g33{Anime} g31{Biography} g4{Comedy} g5{Crime} g6{Documentary} g7{Drama} g8{Family} g9{Fantasy} g10{History} g11{Horror} g12{Music} g32{Musical} g13{Mystery} g14{Romance} g15{Science fiction} g29{Sports} g17{Thriller} g18{War} g19{Western} other{{fallback}}}",
   "@genreName": {"placeholders": {"genre": {"type": "String"}, "fallback": {"type": "String"}}},
@@ -3317,5 +3349,98 @@
   "challengeSuggestIn": "{count, plural, =1{In 1 challenge} other{In {count} challenges}}",
   "@challengeSuggestIn": {"placeholders": {"count": {"type": "int"}}},
   "challengeSuggestMade": "{count, plural, =1{Made 1 challenge} other{Made {count} challenges}}",
-  "@challengeSuggestMade": {"placeholders": {"count": {"type": "int"}}}
+  "@challengeSuggestMade": {"placeholders": {"count": {"type": "int"}}},
+  "profileChangePhoto": "Change photo",
+  "profileCoverLabel": "Cover",
+  "profileAddCover": "Add a cover",
+  "profileChangeCover": "Change cover",
+  "profileBioLabel": "Bio",
+  "profileBioPrompt": "What do you love to watch?",
+  "profileTheirNoTakes": "No takes yet.",
+  "profileTheirNoFilms": "No films or lists here yet.",
+  "aboutNewHere": "New here?",
+  "aboutStory": "Our story",
+  "aboutPrivacy": "Privacy",
+  "ourStoryTitle": "Seven out of ten what?",
+  "ourStoryTenFeelings": "Ten feelings instead of ten points.",
+  "ourStoryTalk": "We’re two guys who love cinema and talk about films way too much. The credits roll, the lights come up, and we’re already arguing about the last scene. We argue on the way out, on the way home, and in messages the next day.",
+  "ourStoryNumber": "Then one of us would open an app to say what he thought, and the app would ask for a number. Seven? Eight? A film could keep us awake all night and still end up with the same score as one we’d forgotten by Tuesday.",
+  "ourStoryScore": "A score tells you how much. It never tells you what.",
+  "ourStoryQuestion": "So we started asking each other a different question. Not “how good was it?” but “what did it do to you?” It broke my heart. It blew my mind. I laughed, then felt bad for laughing. Those were answers we could talk about for hours.",
+  "ourStoryPlace": "We wanted a place for that conversation. Somewhere cinephiles can share what they felt, stand by their takes, discover films through people, challenge each other, and connect over the one thing we all love: cinema.",
+  "ourStoryBuilt": "We couldn’t find it, so we built it. Not to change how people watch movies, but to change how we share the experience.",
+  "ourStoryBeeTitle": "Why a bee?",
+  "ourStoryBee": "A bee goes out, finds something good, and comes back to tell the others where it is. We do the same with films.",
+  "ourStoryEnd": "Less rating.\nMore feeling.\nMore cinema.",
+  "ourStorySigned": "The two of us, BFilm",
+  "guideTitle": "You just watched a film. Now what?",
+  "guideLead": "BFilm is a place to talk about films without giving them a score. This is how it goes, from the end credits to the group chat. The frames work, so try them.",
+  "guideFeelTitle": "Say how it felt",
+  "guideFeel": "There are ten feelings, from “Loved it” to “Bored me”. Pick up to three. Every film’s page shows what it did to other people.",
+  "guideTakeTitle": "Write a take",
+  "guideTake": "A take is what you think of one film, in a line or a whole page. Mark your spoilers, and nobody reads them by accident.",
+  "guideTakeSample": "I knew how it ended and I still held my breath.",
+  "guideTopicTitle": "Open a topic",
+  "guideTopic": "A topic starts a conversation: a question, a debate, a poll or a single scene. It can be about a film or about someone who makes them.",
+  "guideTopicSample": "Which film did you only understand the second time?",
+  "guideTopTitle": "Choose your top 5",
+  "guideTop": "Everyone who opens your profile sees your five favourites first. You pick them in Collections, where Watched, your Watchlist and your lists are too.",
+  "guideRaceTitle": "Race your friends",
+  "guideRace": "Make a challenge from 2 to 30 films and invite your friends. Everyone moves along the strip with each film they watch.",
+  "guideRaceNext": "Watch one more film",
+  "guideRaceAgain": "Start again",
+  "guideChatTitle": "Talk it over",
+  "guideChat": "Chat with a friend or a group, and send them a take, a list or a challenge.",
+  "guideChatOne": "Just finished it. I have questions.",
+  "guideChatTwo": "Finally! Start with the ending.",
+  "guideChatThree": "Give me an hour to recover.",
+  "guideEndGuest": "Reading is open to everyone. To post, answer and chat, create a free account.",
+  "guideEnd": "That’s all of it. The rest is films.",
+  "privacyTitle": "Your privacy",
+  "privacyLead": "What you post is public. What you chat stays between you and the people in the chat. BFilm has no ads and no analytics, and we don’t sell your data.",
+  "privacyWho": "Who can see what",
+  "privacyEveryone": "Everyone",
+  "privacyEveryoneNote": "Even without an account",
+  "privacyEveryoneSees": "Your takes and topics\nYour comments\nYour lists\nYour name and photo beside them",
+  "privacyMembers": "Members",
+  "privacyMembersNote": "Anyone signed in to BFilm",
+  "privacyMembersSee": "Your cover, bio and top 5\nWhat you watched and your watchlist\nPublic challenges you’re in and how far you are",
+  "privacyChosen": "People you choose",
+  "privacyChosenNote": "Friends and people you invite",
+  "privacyChosenSee": "Your chats, and what you send in them\nPrivate challenges, for the people in them",
+  "privacyOnlyYou": "Only you",
+  "privacyOnlyYouNote": "Not shown to anyone else",
+  "privacyOnlyYouSees": "Your email address\nThe posts and lists you saved",
+  "privacyKeep": "What we keep",
+  "privacyKeepAccount": "Your account: your email, your username and your password. The password is stored scrambled, so we can’t read it. If you sign in with Google, we receive your email, your first name and an ID that recognises you next time.",
+  "privacyKeepAdded": "What you add: your photos and bio, your films, feelings, takes, topics, comments, lists and challenges, who your friends are, and what you save.",
+  "privacyKeepChats": "Your chats are stored on our server, so that you find them on every device. They are not end-to-end encrypted. In a direct chat, the other person can see when you last read it.",
+  "privacyHelpers": "Who helps us run BFilm",
+  "privacyHelpersLead": "These companies do one job each. When your device talks to one of them directly, it sees your IP address, as any website does.",
+  "privacyFirebase": "Delivers the website to your browser.",
+  "privacyRender": "Runs our server and our database.",
+  "privacySupabase": "Stores the photos and videos people upload.",
+  "privacyGoogle": "Shows its button on the sign-in page, and signs you in if you choose it.",
+  "privacyYoutube": "Plays the trailers.",
+  "privacyPosters": "Send the film posters and the photos of actors and directors.",
+  "privacyTranslate": "Translates a post when you ask for it. It receives the text of the post, not your name.",
+  "privacyDevice": "What stays on your device",
+  "privacyDeviceBody": "BFilm remembers there that you’re signed in, your theme and language, your recent searches, and which friends’ stories you’ve seen. None of it is used to follow you on other websites.",
+  "privacyDelete": "Changing and deleting",
+  "privacyDeleteBody": "You can edit or delete your takes, topics, lists, challenges and messages, and change your profile, whenever you like. A message you delete is erased for everyone in the chat.",
+  "privacyDeleteAccount": "There is no button yet to delete a comment or your whole account.",
+  "privacyContact": "Write to {email}",
+  "@privacyContact": {"placeholders": {"email": {"type": "String"}}},
+  "privacyChanges": "If this changes",
+  "privacyChangesBody": "When BFilm starts to collect or share something new, we will say so on this page.",
+  "privacyChanged": "Last changed on {date}",
+  "@privacyChanged": {"placeholders": {"date": {"type": "String"}}},
+  "coverChoose": "Choose a cover",
+  "coverUpload": "Use your own photo",
+  "coverGradients": "Gradients",
+  "coverColors": "Plain colours",
+  "coverRemove": "Remove cover",
+  "coverColorName": "{color, select, sand{Sand} peach{Peach} honey{Honey} sage{Sage} sky{Sky blue} lilac{Lilac} brick{Brick red} forest{Forest green} navy{Navy blue} graphite{Graphite} other{{color}}}",
+  "@coverColorName": {"placeholders": {"color": {"type": "String"}}},
+  "spoilerAlert": "Spoiler alert"
 }

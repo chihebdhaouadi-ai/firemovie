@@ -181,58 +181,38 @@ class ProfileBadgesSection extends StatelessWidget {
   }
 }
 
-/// Frame picker. Unlocked frames can be equipped; locked ones show why.
+/// The frames a person has won, as a collection.
 class ProfileFramesSection extends StatelessWidget {
   const ProfileFramesSection({
     super.key,
     required this.frames,
-    required this.equipped,
     required this.initial,
-    required this.onSelect,
   });
 
   final List<ProgressItem> frames;
-  final String equipped;
   final String initial;
-
-  /// Equips a frame; null on someone else's profile, where tiles only show.
-  final ValueChanged<String>? onSelect;
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final tokens = context.tokens;
-    final select = onSelect;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        _SectionHeader(
-          title: l10n.profileFramesTitle,
-          trailing: select == null ? null : l10n.frameTapToEquip,
-        ),
+        _SectionHeader(title: l10n.profileFramesTitle),
         SizedBox(
-          height: 184,
+          height: 152,
           child: ListView.separated(
             scrollDirection: Axis.horizontal,
             itemCount: frames.length,
             separatorBuilder: (_, __) => SizedBox(width: tokens.spaceSm),
             itemBuilder: (context, index) {
               final frame = frames[index];
-              final info = frameInfo(l10n, frame.key, frame.target);
-              final isEquipped = frame.key == equipped;
               return _FrameTile(
                 frameKey: frame.key,
-                title: info.title,
-                note: frame.unlocked
-                    ? (isEquipped ? l10n.frameEquipped : null)
-                    : info.description,
-                selected: isEquipped,
-                locked: !frame.unlocked,
+                title: frameInfo(l10n, frame.key, frame.target).title,
                 initial: initial,
-                onTap: select != null && frame.unlocked && !isEquipped
-                    ? () => select(frame.key)
-                    : null,
               );
             },
           ),
@@ -246,83 +226,53 @@ class _FrameTile extends StatelessWidget {
   const _FrameTile({
     required this.frameKey,
     required this.title,
-    required this.note,
-    required this.selected,
-    required this.locked,
     required this.initial,
-    required this.onTap,
   });
 
   final String frameKey;
   final String title;
-  final String? note;
-  final bool selected;
-  final bool locked;
   final String initial;
-  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
     final tokens = context.tokens;
-    final theme = Theme.of(context);
-
-    // The InkWell wraps the tile and its labels so the whole item is tappable.
-    return Semantics(
-      button: onTap != null,
-      selected: selected,
-      label: title,
-      child: InkWell(
-        borderRadius: BorderRadius.circular(tokens.radiusMd),
-        onTap: onTap,
-        child: SizedBox(
-          width: 124,
-          child: Padding(
-            padding: EdgeInsets.all(tokens.spaceXs),
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                SizedBox(
-                  height: 100,
+    return SizedBox(
+      width: 124,
+      child: Padding(
+        padding: EdgeInsets.all(tokens.spaceXs),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            SizedBox(
+              height: 100,
+              child: Center(
+                child: GameFrameTile(
+                  equipped: false,
+                  locked: false,
                   child: Center(
-                    child: GameFrameTile(
-                      equipped: selected,
-                      locked: locked,
-                      child: Center(
-                        child: AvatarFrame(
-                          size: 40,
-                          frame: frameKey,
-                          initial: initial,
-                          animate: motionEnabled(context),
-                        ),
-                      ),
+                    child: AvatarFrame(
+                      size: 40,
+                      frame: frameKey,
+                      framed: true,
+                      initial: initial,
+                      animate: motionEnabled(context),
                     ),
                   ),
                 ),
-                SizedBox(height: tokens.spaceXs),
-                Text(
-                  title,
-                  textAlign: TextAlign.center,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: theme.textTheme.labelLarge?.copyWith(
-                    color:
-                        selected ? AppColors.textPrimary : AppColors.textMuted,
-                  ),
-                ),
-                if (note != null)
-                  Text(
-                    note!,
-                    textAlign: TextAlign.center,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    style: theme.textTheme.labelSmall?.copyWith(
-                      color:
-                          selected ? AppColors.accentGlow : AppColors.textMuted,
-                    ),
-                  ),
-              ],
+              ),
             ),
-          ),
+            SizedBox(height: tokens.spaceXs),
+            Text(
+              title,
+              textAlign: TextAlign.center,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: Theme.of(context)
+                  .textTheme
+                  .labelLarge
+                  ?.copyWith(color: AppColors.textPrimary),
+            ),
+          ],
         ),
       ),
     );

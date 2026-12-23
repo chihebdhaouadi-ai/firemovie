@@ -1118,9 +1118,6 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
-  String get profileStatRewards => 'Награды';
-
-  @override
   String get profileBlockTitle => 'Заблокировать этого пользователя?';
 
   @override
@@ -1603,6 +1600,60 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
+  String get authPromoLabel => 'Что можно делать в BFilm';
+
+  @override
+  String get authPromoPause => 'Остановить анимацию';
+
+  @override
+  String get authPromoPlay => 'Запустить анимацию';
+
+  @override
+  String get authPromoTop5 => 'Соберите свой топ-5';
+
+  @override
+  String get authPromoTop5Body =>
+      'Выберите пять любимых фильмов. В профиле они идут первыми.';
+
+  @override
+  String get authPromoCollections => 'Каждый фильм на своём месте';
+
+  @override
+  String get authPromoCollectionsBody =>
+      'Сохраняйте то, что хотите посмотреть. После просмотра фильм перейдёт в просмотренные.';
+
+  @override
+  String get authPromoChallenge => 'Соревнуйтесь с друзьями';
+
+  @override
+  String get authPromoChallengeBody =>
+      'Выберите фильмы и позовите друзей или откройте челлендж для всех.';
+
+  @override
+  String get authPromoTake => 'Посмотрели? Поделитесь мнением';
+
+  @override
+  String get authPromoTakeBody =>
+      'Расскажите, что запомнилось и что вы почувствовали.';
+
+  @override
+  String get authPromoDebate => 'А потом начните спор';
+
+  @override
+  String get authPromoDebateBody =>
+      'Создайте тему о фильме, задайте вопрос и узнайте, кто согласен.';
+
+  @override
+  String get authPromoChat => 'Обсудите вместе';
+
+  @override
+  String get authPromoChatBody =>
+      'Пишите друзьям и группам, делитесь мнениями и темами в чате.';
+
+  @override
+  String get authPromoJoin => 'Присоединяйтесь к BFilm';
+
+  @override
   String get authSlideshowPause => 'Остановить фото';
 
   @override
@@ -1849,10 +1900,6 @@ class AppLocalizationsRu extends AppLocalizations {
       'Если у двух критиков равный счёт, выше тот, кто первым набрал это число.';
 
   @override
-  String get howNotePodium =>
-      'Первые три получают рамку пьедестала (золото, синий, бронза) в рейтинге за выбранный период.';
-
-  @override
   String get howLevelsTitle => 'Уровни и XP';
 
   @override
@@ -1969,20 +2016,10 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
-  String get frameEquipped => 'Надето';
-
-  @override
-  String get frameTapToEquip => 'Нажмите, чтобы надеть';
-
-  @override
   String get frameUnlocked => 'Открыто';
 
   @override
   String get frameLocked => 'Заблокировано';
-
-  @override
-  String get frameUpdateFailed =>
-      'Не удалось надеть рамку. Попробуйте ещё раз.';
 
   @override
   String profileLevelLabel(int level) {
@@ -3569,28 +3606,10 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
-  String get exploreCollectionTag => 'Подборка';
+  String get exploreCollectionTag => 'Список';
 
   @override
-  String exploreCollectionBy(String name) {
-    return 'Подборка от $name';
-  }
-
-  @override
-  String get exploreCollectionOpen => 'Открыть подборку';
-
-  @override
-  String exploreCollectionViewComments(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: 'Посмотреть все $count комментария',
-      many: 'Посмотреть все $count комментариев',
-      few: 'Посмотреть все $count комментария',
-      one: 'Посмотреть $count комментарий',
-    );
-    return '$_temp0';
-  }
+  String get exploreCollectionOpen => 'Открыть список';
 
   @override
   String get listCommentsTitle => 'Комментарии';
@@ -3857,10 +3876,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String get challengesTitle => 'Киночелленджи';
 
   @override
-  String get profileNoFramesYet =>
-      'Пока нет рамок. Завершите челлендж, чтобы получить её.';
-
-  @override
   String get challengesSubtitle =>
       'Посмотрите все фильмы подборки и получите рамку профиля.';
 
@@ -4022,9 +4037,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String get profileEditAction => 'Редактировать профиль';
 
   @override
-  String get profileRewardsAction => 'Посмотреть награды';
-
-  @override
   String get profileJoined => 'Дата регистрации';
 
   @override
@@ -4038,9 +4050,6 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get profileTopFive => 'Топ 5';
-
-  @override
-  String get profileTheirNoFrames => 'Пока нет собранных рамок.';
 
   @override
   String get challengesIntro =>
@@ -4457,10 +4466,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String get profileStatsWatchingTitle => 'Просмотры';
 
   @override
-  String get profileStatsWatchingCaption =>
-      'Что вы посмотрели и что ждёт своей очереди.';
-
-  @override
   String get profileStatsWatched => 'Просмотрено';
 
   @override
@@ -4509,18 +4514,6 @@ class AppLocalizationsRu extends AppLocalizations {
       'Отмечайте фильмы как просмотренные или добавляйте в список, чтобы увидеть это.';
 
   @override
-  String get profileStatsTakesCaption => 'Что вы написали и как ответили люди.';
-
-  @override
-  String get profileStatsFavouritesTitle => 'Избранное и подборки';
-
-  @override
-  String get profileStatsFavouritesCaption => 'Ваш топ-5 и ваши подборки.';
-
-  @override
-  String get profileStatsTop5 => 'Ваш топ-5';
-
-  @override
   String get profileStatsBiggestCollection => 'Ваша самая большая подборка';
 
   @override
@@ -4535,9 +4528,6 @@ class AppLocalizationsRu extends AppLocalizations {
     );
     return '$_temp0';
   }
-
-  @override
-  String get profileStatsInboxCaption => 'Сообщения и советы.';
 
   @override
   String get homePost => 'Опубликовать';
@@ -4581,17 +4571,6 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get homePeopleTalking => 'Сейчас обсуждают';
-
-  @override
-  String get homeSeeWhereToWatch => 'Где посмотреть';
-
-  @override
-  String get homeAboutPro => 'О BFilm Pro';
-
-  @override
-  String homeSpoilerNotice(String film) {
-    return 'Здесь раскрывается часть сюжета «$film»';
-  }
 
   @override
   String get homeSpoilerShow => 'Показать';
@@ -4934,10 +4913,56 @@ class AppLocalizationsRu extends AppLocalizations {
   String get onboardingUseBee => 'Лучше сделать пчелу';
 
   @override
-  String get onboardingBeeColor => 'Цвет';
+  String get onboardingBeeMood => 'Эмоция';
 
   @override
-  String get onboardingBeeProp => 'Что на ней';
+  String get onboardingBeeSkin => 'Пчела';
+
+  @override
+  String get onboardingBeeSurprise => 'Случайно';
+
+  @override
+  String beeMoodName(String mood) {
+    String _temp0 = intl.Intl.selectLogic(
+      mood,
+      {
+        'open': 'Спокойная',
+        'happy': 'Весёлая',
+        'wink': 'Подмигивает',
+        'sleepy': 'Сонная',
+        'wide': 'Удивлённая',
+        'love': 'Влюблённая',
+        'starry': 'В восторге',
+        'other': '$mood',
+      },
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String beeSkinName(String skin) {
+    String _temp0 = intl.Intl.selectLogic(
+      skin,
+      {
+        'ivory': 'Слоновая кость',
+        'honey': 'Медовая',
+        'rose': 'Розовая',
+        'coral': 'Коралловая',
+        'mint': 'Мятная',
+        'sky': 'Голубая',
+        'lilac': 'Сиреневая',
+        'gold': 'Золотая',
+        'other': '$skin',
+      },
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get onboardingBeeColor => 'Фон';
+
+  @override
+  String get onboardingBeeProp => 'Образ';
 
   @override
   String get onboardingGenresTitle => 'Что вы любите смотреть?';
@@ -5020,11 +5045,19 @@ class AppLocalizationsRu extends AppLocalizations {
         'none': 'Ничего',
         'glasses3d': '3D-очки',
         'shades': 'Тёмные очки',
+        'heartGlasses': 'Очки-сердца',
         'patch': 'Повязка на глаз',
         'beret': 'Берет',
         'crown': 'Корона',
+        'wizardHat': 'Шляпа волшебника',
+        'cowboyHat': 'Ковбойская шляпа',
+        'topHat': 'Цилиндр',
+        'partyHat': 'Праздничный колпак',
         'headphones': 'Наушники',
         'bowTie': 'Бабочка',
+        'scarf': 'Шарф',
+        'popcorn': 'Попкорн',
+        'clapper': 'Хлопушка',
         'other': '$prop',
       },
     );
@@ -5036,6 +5069,12 @@ class AppLocalizationsRu extends AppLocalizations {
     String _temp0 = intl.Intl.selectLogic(
       color,
       {
+        'sunset': 'Закат',
+        'aurora': 'Северное сияние',
+        'ocean': 'Океан',
+        'candy': 'Конфетный',
+        'neon': 'Неон',
+        'lagoon': 'Лагуна',
         'sage': 'Шалфей',
         'night': 'Ночной синий',
         'velvet': 'Бархатный красный',
@@ -5360,4 +5399,329 @@ class AppLocalizationsRu extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get profileChangePhoto => 'Изменить фото';
+
+  @override
+  String get profileCoverLabel => 'Обложка';
+
+  @override
+  String get profileAddCover => 'Добавить обложку';
+
+  @override
+  String get profileChangeCover => 'Изменить обложку';
+
+  @override
+  String get profileBioLabel => 'О себе';
+
+  @override
+  String get profileBioPrompt => 'Что вы любите смотреть?';
+
+  @override
+  String get profileTheirNoTakes => 'Отзывов пока нет.';
+
+  @override
+  String get profileTheirNoFilms => 'Здесь пока нет фильмов и списков.';
+
+  @override
+  String get aboutNewHere => 'Впервые?';
+
+  @override
+  String get aboutStory => 'Наша история';
+
+  @override
+  String get aboutPrivacy => 'Приватность';
+
+  @override
+  String get ourStoryTitle => 'Семь из десяти чего?';
+
+  @override
+  String get ourStoryTenFeelings => 'Десять чувств вместо десяти баллов.';
+
+  @override
+  String get ourStoryTalk =>
+      'Мы двое парней, которые любят кино и слишком много говорят о фильмах. Идут титры, включается свет, а мы уже спорим о последней сцене. Спорим на выходе, по дороге домой и на следующий день в сообщениях.';
+
+  @override
+  String get ourStoryNumber =>
+      'Потом кто-то из нас открывал приложение, чтобы сказать, что он думает, а приложение просило число. Семь? Восемь? Фильм мог не давать нам спать всю ночь и получить ту же оценку, что и другой, забытый уже ко вторнику.';
+
+  @override
+  String get ourStoryScore =>
+      'Оценка говорит, насколько. Но никогда не говорит, что именно.';
+
+  @override
+  String get ourStoryQuestion =>
+      'И мы стали задавать друг другу другой вопрос. Не «хороший фильм?», а «что он с тобой сделал?». Разбил мне сердце. Взорвал мозг. Я смеялся, а потом мне стало стыдно. О таких ответах можно было говорить часами.';
+
+  @override
+  String get ourStoryPlace =>
+      'Нам хотелось места для такого разговора. Где киноманы делятся тем, что почувствовали, отстаивают своё мнение, открывают фильмы через людей, бросают друг другу вызов и сходятся в том, что любим мы все: в кино.';
+
+  @override
+  String get ourStoryBuilt =>
+      'Мы его не нашли и построили сами. Не чтобы изменить то, как люди смотрят фильмы, а чтобы изменить то, как мы делимся впечатлениями.';
+
+  @override
+  String get ourStoryBeeTitle => 'Почему пчела?';
+
+  @override
+  String get ourStoryBee =>
+      'Пчела улетает, находит что-то хорошее и возвращается рассказать остальным, где это. Мы делаем то же самое с фильмами.';
+
+  @override
+  String get ourStoryEnd => 'Меньше оценок.\nБольше чувств.\nБольше кино.';
+
+  @override
+  String get ourStorySigned => 'Мы вдвоём, BFilm';
+
+  @override
+  String get guideTitle => 'Вы только что посмотрели фильм. Что дальше?';
+
+  @override
+  String get guideLead =>
+      'BFilm — место, где говорят о фильмах без оценок. Вот как это происходит, от финальных титров до общего чата. Кадры работают, попробуйте.';
+
+  @override
+  String get guideFeelTitle => 'Скажите, что почувствовали';
+
+  @override
+  String get guideFeel =>
+      'Есть десять чувств, от любви до скуки. Выберите до трёх. На странице каждого фильма видно, что он сделал с другими.';
+
+  @override
+  String get guideTakeTitle => 'Поделитесь мнением';
+
+  @override
+  String get guideTake =>
+      'Мнение — это то, что вы думаете об одном фильме, в одной строке или на целую страницу. Отметьте спойлеры, и никто не прочтёт их случайно.';
+
+  @override
+  String get guideTakeSample =>
+      'Я знал, чем всё кончится, и всё равно затаил дыхание.';
+
+  @override
+  String get guideTopicTitle => 'Откройте тему';
+
+  @override
+  String get guideTopic =>
+      'Тема начинает разговор: вопрос, спор, опрос или одна сцена. Она может быть о фильме или о человеке, который их создаёт.';
+
+  @override
+  String get guideTopicSample =>
+      'Какой фильм вы поняли только со второго раза?';
+
+  @override
+  String get guideTopTitle => 'Выберите свой топ-5';
+
+  @override
+  String get guideTop =>
+      'Каждый, кто открывает ваш профиль, сначала видит пять ваших любимых фильмов. Вы выбираете их в «Коллекциях», там же «Просмотрено», «Хочу посмотреть» и ваши списки.';
+
+  @override
+  String get guideRaceTitle => 'Соревнуйтесь с друзьями';
+
+  @override
+  String get guideRace =>
+      'Составьте челлендж из 2–30 фильмов и пригласите друзей. С каждым просмотренным фильмом участник продвигается по плёнке.';
+
+  @override
+  String get guideRaceNext => 'Посмотреть ещё один фильм';
+
+  @override
+  String get guideRaceAgain => 'Начать заново';
+
+  @override
+  String get guideChatTitle => 'Обсудите';
+
+  @override
+  String get guideChat =>
+      'Общайтесь с другом или в группе и отправляйте им мнение, список или челлендж.';
+
+  @override
+  String get guideChatOne => 'Только что досмотрел. У меня вопросы.';
+
+  @override
+  String get guideChatTwo => 'Наконец-то! Начни с финала.';
+
+  @override
+  String get guideChatThree => 'Дай мне час прийти в себя.';
+
+  @override
+  String get guideEndGuest =>
+      'Читать может каждый. Чтобы публиковать, отвечать и общаться, создайте бесплатный аккаунт.';
+
+  @override
+  String get guideEnd => 'Вот и всё. Остальное — фильмы.';
+
+  @override
+  String get privacyTitle => 'Ваша конфиденциальность';
+
+  @override
+  String get privacyLead =>
+      'То, что вы публикуете, видно всем. Переписка остаётся между вами и участниками чата. В BFilm нет рекламы и аналитики, и мы не продаём ваши данные.';
+
+  @override
+  String get privacyWho => 'Кто что видит';
+
+  @override
+  String get privacyEveryone => 'Все';
+
+  @override
+  String get privacyEveryoneNote => 'Даже без аккаунта';
+
+  @override
+  String get privacyEveryoneSees =>
+      'Ваши мнения и темы\nВаши комментарии\nВаши списки\nВаше имя и фото рядом с ними';
+
+  @override
+  String get privacyMembers => 'Участники';
+
+  @override
+  String get privacyMembersNote => 'Все, кто вошёл в BFilm';
+
+  @override
+  String get privacyMembersSee =>
+      'Ваша обложка, описание и топ-5\nЧто вы посмотрели и хотите посмотреть\nПубличные челленджи и ваш прогресс в них';
+
+  @override
+  String get privacyChosen => 'Те, кого вы выбрали';
+
+  @override
+  String get privacyChosenNote => 'Друзья и приглашённые';
+
+  @override
+  String get privacyChosenSee =>
+      'Ваши чаты и всё, что вы в них отправляете\nЗакрытые челленджи — для их участников';
+
+  @override
+  String get privacyOnlyYou => 'Только вы';
+
+  @override
+  String get privacyOnlyYouNote => 'Не показывается никому';
+
+  @override
+  String get privacyOnlyYouSees =>
+      'Ваш адрес эл. почты\nСохранённые публикации и списки';
+
+  @override
+  String get privacyKeep => 'Что мы храним';
+
+  @override
+  String get privacyKeepAccount =>
+      'Ваш аккаунт: почта, имя пользователя и пароль. Пароль хранится в зашифрованном виде, прочитать его мы не можем. Если вы входите через Google, мы получаем вашу почту, имя и идентификатор, по которому узнаём вас в следующий раз.';
+
+  @override
+  String get privacyKeepAdded =>
+      'То, что вы добавляете: фото и описание, фильмы, чувства, мнения, темы, комментарии, списки и челленджи, кто ваши друзья и что вы сохраняете.';
+
+  @override
+  String get privacyKeepChats =>
+      'Ваши чаты хранятся на нашем сервере, чтобы вы находили их на любом устройстве. Сквозного шифрования в них нет. В личном чате собеседник видит, когда вы читали его в последний раз.';
+
+  @override
+  String get privacyHelpers => 'Кто помогает нам поддерживать BFilm';
+
+  @override
+  String get privacyHelpersLead =>
+      'У каждой из этих компаний одна задача. Когда ваше устройство обращается к одной из них напрямую, она видит ваш IP-адрес, как любой сайт.';
+
+  @override
+  String get privacyFirebase => 'Доставляет сайт в ваш браузер.';
+
+  @override
+  String get privacyRender => 'Обеспечивает работу сервера и базы данных.';
+
+  @override
+  String get privacySupabase => 'Хранит загруженные фото и видео.';
+
+  @override
+  String get privacyGoogle =>
+      'Показывает свою кнопку на странице входа и выполняет вход, если вы её выберете.';
+
+  @override
+  String get privacyYoutube => 'Воспроизводит трейлеры.';
+
+  @override
+  String get privacyPosters =>
+      'Отправляют постеры фильмов и фото актёров и режиссёров.';
+
+  @override
+  String get privacyTranslate =>
+      'Переводит публикацию, когда вы об этом просите. Получает текст, но не ваше имя.';
+
+  @override
+  String get privacyDevice => 'Что остаётся на вашем устройстве';
+
+  @override
+  String get privacyDeviceBody =>
+      'BFilm запоминает там, что вы вошли, тему и язык, недавние поиски и просмотренные истории друзей. Ничто из этого не используется, чтобы следить за вами на других сайтах.';
+
+  @override
+  String get privacyDelete => 'Изменение и удаление';
+
+  @override
+  String get privacyDeleteBody =>
+      'Вы можете изменить или удалить свои мнения, темы, списки, челленджи и сообщения, а также поменять профиль в любое время. Удалённое сообщение стирается у всех участников чата.';
+
+  @override
+  String get privacyDeleteAccount =>
+      'Кнопки для удаления комментария или всего аккаунта пока нет.';
+
+  @override
+  String privacyContact(String email) {
+    return 'Написать на $email';
+  }
+
+  @override
+  String get privacyChanges => 'Если что-то изменится';
+
+  @override
+  String get privacyChangesBody =>
+      'Когда BFilm начнёт собирать или передавать что-то новое, мы сообщим об этом на этой странице.';
+
+  @override
+  String privacyChanged(String date) {
+    return 'Последнее изменение: $date';
+  }
+
+  @override
+  String get coverChoose => 'Выберите обложку';
+
+  @override
+  String get coverUpload => 'Загрузить своё фото';
+
+  @override
+  String get coverGradients => 'Градиенты';
+
+  @override
+  String get coverColors => 'Однотонные';
+
+  @override
+  String get coverRemove => 'Убрать обложку';
+
+  @override
+  String coverColorName(String color) {
+    String _temp0 = intl.Intl.selectLogic(
+      color,
+      {
+        'sand': 'Песочный',
+        'peach': 'Персиковый',
+        'honey': 'Медовый',
+        'sage': 'Шалфей',
+        'sky': 'Небесно-голубой',
+        'lilac': 'Сиреневый',
+        'brick': 'Кирпично-красный',
+        'forest': 'Тёмно-зелёный',
+        'navy': 'Тёмно-синий',
+        'graphite': 'Графитовый',
+        'other': '$color',
+      },
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get spoilerAlert => 'Осторожно, спойлер';
 }

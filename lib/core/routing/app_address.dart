@@ -11,6 +11,11 @@ abstract final class AppAddress {
   static const notifications = '/notifications';
   static const profile = '/profile';
 
+  /// About BFilm itself; open to everyone.
+  static const newHere = '/new-here';
+  static const story = '/our-story';
+  static const privacy = '/privacy';
+
   static const login = '/login';
   static const onboarding = '/onboarding';
 

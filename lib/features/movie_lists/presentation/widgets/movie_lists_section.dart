@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:bootstrap_icons/bootstrap_icons.dart';
 import 'package:flutter/material.dart';
 
+import '../../../home/views/widgets/calm/calm_poster.dart' show PosterRow;
 import '../../../../core/l10n_context.dart';
 import '../../../../core/widgets/luxe_palette.dart';
 import '../../../../l10n/app_localizations.dart';
@@ -251,11 +252,7 @@ class ProfileListTile extends StatelessWidget {
               child: Stack(
                 fit: StackFit.expand,
                 children: [
-                  MovieListPosterGrid(
-                    posters: list.posters,
-                    filmCount: list.filmCount,
-                    height: constraints.maxHeight,
-                  ),
+                  PosterRow(posters: list.posters),
                   const DecoratedBox(
                     decoration: BoxDecoration(
                       gradient: LinearGradient(
@@ -407,7 +404,7 @@ class _NewListCard extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Container(
-                    height: movieListArtworkHeight,
+                    height: movieListCardWidth * .47,
                     width: double.infinity,
                     padding: const EdgeInsets.all(14),
                     decoration: BoxDecoration(

@@ -2,7 +2,7 @@ import 'dart:convert';
 import 'dart:typed_data';
 
 import 'package:film_wise_mobile/core/theme/app_theme.dart';
-import 'package:film_wise_mobile/core/widgets/bee_face.dart';
+import 'package:film_wise_mobile/core/widgets/bee_portrait.dart';
 import 'package:film_wise_mobile/features/find/data/api_client.dart';
 import 'package:film_wise_mobile/features/onboarding/data/onboarding_repository.dart';
 import 'package:film_wise_mobile/features/onboarding/views/onboarding_screen.dart';
@@ -102,13 +102,15 @@ Future<void> _pump(
       home: OnboardingScreen(
         repository: server.repository,
         pickImage: pickImage,
-        beePicture: ({required background, required prop}) async => _png,
+        beePicture: (look) async => _png,
       ),
       routes: {'/home': (_) => const Text('home screen')},
     ),
   );
   await tester.pumpAndSettle();
 }
+
+final _bee = find.byKey(const ValueKey('onboarding-bee'));
 
 Future<void> _tap(WidgetTester tester, Finder finder) async {
   await tester.ensureVisible(finder);
@@ -151,10 +153,20 @@ void main() {
     final server = _Server();
     await _pump(tester, server);
     await _tap(tester, find.byTooltip('Crown'));
+    await _tap(tester, find.text(_en.onboardingBeeMood));
+    await _tap(tester, find.byTooltip('Wink'));
+    await _tap(tester, find.text(_en.onboardingBeeSkin));
+    await _tap(tester, find.byTooltip('Mint'));
+    await _tap(tester, find.text(_en.onboardingBeeColor));
     await _tap(tester, find.byTooltip('Plum'));
     expect(
-      tester.widget<BeePortrait>(find.byType(BeePortrait)).prop,
-      BeeProp.crown,
+      tester.widget<BeePortrait>(_bee).look,
+      const BeeLook(
+        skin: BeeSkin.mint,
+        mood: BeeMood.wink,
+        prop: BeeProp.crown,
+        backdrop: BeeBackdrop.plum,
+      ),
     );
 
     await _tap(tester, _continue);
@@ -177,11 +189,11 @@ void main() {
           name: 'me.png', path: 'me.png'),
     );
     await _tap(tester, find.text(_en.onboardingUploadPhoto));
-    expect(find.byType(BeePortrait), findsNothing);
+    expect(_bee, findsNothing);
     expect(find.byKey(const ValueKey('onboarding-photo')), findsOneWidget);
 
     await _tap(tester, find.text(_en.onboardingUseBee));
-    expect(find.byType(BeePortrait), findsOneWidget);
+    expect(_bee, findsOneWidget);
   });
 
   testWidgets('a failed save stays on the step and can be skipped',
@@ -294,11 +306,25 @@ void main() {
     }
   }
 
-  testWidgets('the bee is drawn as a PNG', (tester) async {
+  testWidgets('Surprise me always gives another bee', (tester) async {
+    await _pump(tester, _Server());
+    for (var i = 0; i < 5; i++) {
+      final before = tester.widget<BeePortrait>(_bee).look;
+      await _tap(tester, find.text(_en.onboardingBeeSurprise));
+      expect(tester.widget<BeePortrait>(_bee).look, isNot(before));
+    }
+  });
+
+  testWidgets('every part of the bee has its picture', (tester) async {
     await tester.runAsync(() async {
-      for (final prop in BeeProp.values) {
-        final bytes = await BeePortrait.png(
-            background: const Color(0xFF41604B), prop: prop, side: 32);
+      final looks = [
+        for (final prop in BeeProp.values) BeeLook(prop: prop),
+        for (final mood in BeeMood.values) BeeLook(mood: mood),
+        for (final skin in BeeSkin.values) BeeLook(skin: skin),
+        for (final backdrop in BeeBackdrop.values) BeeLook(backdrop: backdrop),
+      ];
+      for (final look in looks) {
+        final bytes = await BeePortrait.png(look, side: 32);
         expect(bytes.sublist(1, 4), 'PNG'.codeUnits);
       }
     });
