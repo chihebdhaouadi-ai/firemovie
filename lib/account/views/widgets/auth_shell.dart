@@ -272,7 +272,7 @@ class StepTitle extends StatelessWidget {
             header: true,
             child: Text(
               title,
-              style: HomeLook.text(28,
+              style: HomeLook.text(24,
                   weight: FontWeight.w700,
                   color: HomeLook.ink,
                   height: 1.2,

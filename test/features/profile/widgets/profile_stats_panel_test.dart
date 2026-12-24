@@ -35,6 +35,9 @@ class _Reviews implements ReviewRepository {
 }
 
 class _Popular implements PopularRepository {
+  @override
+  Future<List<PopularFilm>> fetchWithFriends() async => const [];
+
   _Popular(this.films, {this.fail = false});
 
   final List<PopularFilm> films;

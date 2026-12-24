@@ -180,7 +180,8 @@ void main() {
       (tester) async {
     await _pump(tester);
     final headline = tester.widget<SelectableText>(_key('discussion-body'));
-    expect(headline.style!.fontSize, greaterThan(30));
+    // Well above the replies, without shouting.
+    expect(headline.style!.fontSize, 28);
     expect(find.text(_en.exploreReplyCount(5)), findsOneWidget);
     double left(int id) => tester.getTopLeft(_key('discussion-reply-$id')).dx;
     expect(left(2), greaterThan(left(1)));

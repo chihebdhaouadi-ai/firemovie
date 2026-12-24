@@ -3459,5 +3459,21 @@
   "postSheetListBody": "Films that belong together",
   "postSheetChallenge": "Challenge",
   "postSheetChallengeBody": "Watch a set of films with friends",
-  "composerPageTitle": "New topic"
+  "composerPageTitle": "New topic",
+  "shelfPopular": "Popular",
+  "shelfFriends": "With friends",
+  "shelfSoon": "Coming soon",
+  "shelfFriendCount": "{count, plural, =1{1 friend} other{{count} friends}}",
+  "shelfFriendsEmpty": "Films your friends watch and save show up here.",
+  "shelfFindFriends": "Find friends",
+  "shelfNext": "More films",
+  "shelfBack": "Previous films",
+  "@shelfFriendCount": {
+    "description": "How many friends watched or saved a film.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  }
 }

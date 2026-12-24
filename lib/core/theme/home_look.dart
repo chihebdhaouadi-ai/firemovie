@@ -73,16 +73,16 @@ abstract final class HomeLook {
   /// stays a few lines tall.
   static TextStyle headline(int length, {bool narrow = false}) {
     final size = switch (length) {
-      <= 90 => 46.0,
-      <= 160 => 34.0,
-      _ => 26.0,
+      <= 90 => 28.0,
+      <= 160 => 24.0,
+      _ => 21.0,
     };
     return text(
-      narrow && size > 34 ? 34 : size,
+      narrow ? size - 4 : size,
       weight: FontWeight.w600,
       color: ink,
-      height: size > 30 ? 1.1 : 1.25,
-      tracking: size > 30 ? -.03 : -.02,
+      height: 1.25,
+      tracking: -.02,
     );
   }
 }

@@ -9456,6 +9456,54 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'New topic'**
   String get composerPageTitle;
+
+  /// No description provided for @shelfPopular.
+  ///
+  /// In en, this message translates to:
+  /// **'Popular'**
+  String get shelfPopular;
+
+  /// No description provided for @shelfFriends.
+  ///
+  /// In en, this message translates to:
+  /// **'With friends'**
+  String get shelfFriends;
+
+  /// No description provided for @shelfSoon.
+  ///
+  /// In en, this message translates to:
+  /// **'Coming soon'**
+  String get shelfSoon;
+
+  /// How many friends watched or saved a film.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 friend} other{{count} friends}}'**
+  String shelfFriendCount(int count);
+
+  /// No description provided for @shelfFriendsEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Films your friends watch and save show up here.'**
+  String get shelfFriendsEmpty;
+
+  /// No description provided for @shelfFindFriends.
+  ///
+  /// In en, this message translates to:
+  /// **'Find friends'**
+  String get shelfFindFriends;
+
+  /// No description provided for @shelfNext.
+  ///
+  /// In en, this message translates to:
+  /// **'More films'**
+  String get shelfNext;
+
+  /// No description provided for @shelfBack.
+  ///
+  /// In en, this message translates to:
+  /// **'Previous films'**
+  String get shelfBack;
 }
 
 class _AppLocalizationsDelegate

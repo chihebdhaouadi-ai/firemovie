@@ -99,7 +99,7 @@ class _FilmFeelingsState extends State<FilmFeelings> {
                     ].join('\n'),
               key: const ValueKey('film-felt'),
               style: HomeLook.text(
-                constraints.maxWidth < 480 ? 32 : 42,
+                constraints.maxWidth < 480 ? 23 : 30,
                 weight: FontWeight.w700,
                 color: HomeLook.ink,
                 height: 1.14,

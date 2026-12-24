@@ -3,6 +3,9 @@ import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 
 import '../../../../core/l10n_context.dart';
+import '../../../../core/layout/center_navigator.dart';
+import '../../data/home_models.dart';
+import '../home_navigation.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/widgets/game_parts.dart';
 import '../../../upcoming/data/upcoming_film.dart';
@@ -12,7 +15,8 @@ import 'shelf_poster_card.dart';
 import 'section_status.dart';
 import 'horizontal_scroll_hint.dart';
 
-/// Films that are not out yet. Tapping a poster says when the film releases.
+/// Films that are not out yet. Tapping a poster opens the film's page, or says
+/// when it releases if it has none.
 class UpcomingFilmsSection extends StatefulWidget {
   const UpcomingFilmsSection({super.key, required this.title, this.repository});
 
@@ -44,6 +48,14 @@ class _UpcomingFilmsSectionState extends State<UpcomingFilmsSection> {
   }
 
   void _onPosterTap(UpcomingFilm film) {
+    if (film.filmId case final id?) {
+      // From the right rail too, the film opens in the centre column.
+      openOverview(
+        CenterNavigatorScope.of(context).context,
+        Film(imdbId: id, title: film.title, posterUrl: film.posterUrl),
+      );
+      return;
+    }
     final l10n = context.l10n;
     final date = MaterialLocalizations.of(context).formatMediumDate(
       film.releaseDate,

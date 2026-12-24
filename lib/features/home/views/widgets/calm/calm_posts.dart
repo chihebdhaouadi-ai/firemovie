@@ -513,8 +513,8 @@ class _CalmTakeCardState extends State<CalmTakeCard>
       reviews: widget.reviews,
       onOpen: open,
       onChanged: keep,
-      titleSize: 18,
-      bodySize: 17,
+      titleSize: 16,
+      bodySize: 16,
     );
     final words = Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -530,7 +530,7 @@ class _CalmTakeCardState extends State<CalmTakeCard>
                 item.film.displayTitle,
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
-                style: HomeLook.text(narrow ? 21 : 28,
+                style: HomeLook.text(narrow ? 18 : 20,
                         weight: FontWeight.w700,
                         color: HomeLook.ink,
                         height: 1.2,
@@ -696,13 +696,13 @@ class _CalmTopicCardState extends State<CalmTopicCard>
           onOpen: open,
           onChanged: keep,
           onRevealed: () => setState(() => _revealed = true),
-          headlineFrom: narrow ? 21 : 24,
-          titleSize: narrow ? 21 : 26,
+          headlineFrom: narrow ? 17 : 19,
+          titleSize: narrow ? 17 : 19,
           bodySize: take.title.trim().isNotEmpty
-              ? (narrow ? 17 : 18)
+              ? 16
               : take.body.trim().length <= 140
-                  ? (narrow ? 21 : 26)
-                  : (narrow ? 18 : 21),
+                  ? (narrow ? 17 : 19)
+                  : 16,
         ),
       ],
     );
@@ -804,8 +804,8 @@ class _WordsState extends State<_Words> with FollowsShowSpoilers {
         ? HomeLook.text(size,
             weight: FontWeight.w700,
             color: HomeLook.ink,
-            height: 1.27,
-            tracking: -.02)
+            height: 1.3,
+            tracking: -.015)
         : HomeLook.text(size, color: HomeLook.body, height: 1.5);
     final scene = [
       if (take.scene.isNotEmpty) take.scene,

@@ -134,7 +134,7 @@ class _CoverSheetState extends State<CoverSheet> {
                   header: true,
                   child: Text(
                     l10n.coverChoose,
-                    style: HomeLook.text(24,
+                    style: HomeLook.text(20,
                         weight: FontWeight.w600,
                         color: HomeLook.ink,
                         tracking: -.02),

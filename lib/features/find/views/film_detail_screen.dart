@@ -559,8 +559,8 @@ class _FilmDetailScreenState extends State<FilmDetailScreen> {
               key: const ValueKey('film-title'),
               style: HomeLook.text(
                 roomy
-                    ? (movie.title.length > 28 ? 38 : 52)
-                    : (movie.title.length > 24 ? 24 : 30),
+                    ? (movie.title.length > 28 ? 28 : 34)
+                    : (movie.title.length > 24 ? 20 : 24),
                 weight: FontWeight.w700,
                 color: HomeLook.ink,
                 height: 1.08,
@@ -572,7 +572,7 @@ class _FilmDetailScreenState extends State<FilmDetailScreen> {
           // Holds the title's place.
           Container(
             width: roomy ? 280 : 150,
-            height: roomy ? 52 : 32,
+            height: roomy ? 36 : 26,
             decoration: BoxDecoration(
               color: HomeLook.soft,
               borderRadius: BorderRadius.circular(10),

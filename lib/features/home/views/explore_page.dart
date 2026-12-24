@@ -16,6 +16,7 @@ import '../../movie_lists/data/movie_list_repository.dart';
 import 'tabs/explore_tab.dart';
 import 'widgets/calm/calm_composer.dart';
 import 'widgets/calm/explore_side.dart';
+import 'widgets/calm/films_shelf.dart';
 
 /// Least room beside the feed on wide windows.
 const double _wideGutter = 24;
@@ -38,7 +39,11 @@ class ExplorePage extends StatefulWidget {
     this.showCommunityLists = true,
     this.shell = const ExploreShell(),
     this.finder,
+    this.shelf = const FilmsShelf(key: ValueKey('explore-films')),
   });
+
+  /// The films between the posts; null leaves them out.
+  final Widget? shelf;
 
   /// The composer, stories and guest welcome.
   final ExploreShell shell;
@@ -110,6 +115,7 @@ class _ExplorePageState extends State<ExplorePage> {
             bottomPadding: context.tokens.spaceLg,
             onRecent: (posts) => setState(() => _recent = posts),
             finder: widget.finder,
+            shelf: widget.shelf,
             columnWidth: math.min(
               constraints.maxWidth - beside - 2 * gutter,
               _wideMaxWidth,

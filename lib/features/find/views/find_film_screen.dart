@@ -14,6 +14,7 @@ import '../../../core/widgets/collection_action_snackbar.dart';
 import '../../browse/data/browse_repository.dart';
 import '../../browse/views/browse_menu.dart';
 import '../../home/views/widgets/calm/calm_controls.dart';
+import '../../home/views/widgets/calm/films_shelf.dart';
 import '../../social/data/social_repository.dart';
 import '../../../l10n/app_localizations.dart';
 import '../bloc/find_film_bloc.dart';
@@ -210,7 +211,7 @@ class _FindFilmViewState extends State<_FindFilmView> {
                         alignment: AlignmentDirectional.centerStart,
                         child: Text(
                           _chipLabel(l10n, target),
-                          style: HomeLook.text(28,
+                          style: HomeLook.text(22,
                               weight: FontWeight.w600,
                               color: HomeLook.ink,
                               tracking: -.02),
@@ -246,7 +247,8 @@ class _FindFilmViewState extends State<_FindFilmView> {
                       ],
                     ),
                   ),
-                  if (_findsPeople)
+                  // Nothing to narrow down before there are words.
+                  if (_findsPeople && _controller.text.trim().isNotEmpty)
                     column(
                       top: 8,
                       Align(
@@ -390,6 +392,11 @@ class _FindFilmViewState extends State<_FindFilmView> {
             if (recent.isNotEmpty) ...[
               _recentWidget(context, recent),
               SizedBox(height: context.tokens.spaceLg),
+            ],
+            // Not while choosing a film for a list.
+            if (widget.args.target == null) ...[
+              const FilmsShelf(),
+              const SizedBox(height: 32),
             ],
             // Browse options until the user starts typing.
             BrowseMenu(repository: widget.browseRepository),

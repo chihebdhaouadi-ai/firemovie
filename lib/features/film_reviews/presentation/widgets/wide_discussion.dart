@@ -691,7 +691,7 @@ class _WideDiscussionState extends State<WideDiscussion> with FollowsShowSpoiler
             header: true,
             child: Text(
               l10n.exploreReplyCount(count),
-              style: HomeLook.text(22,
+              style: HomeLook.text(18,
                   weight: FontWeight.w600, color: HomeLook.ink, tracking: -.02),
             ),
           ),

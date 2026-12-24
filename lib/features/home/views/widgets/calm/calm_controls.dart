@@ -330,7 +330,7 @@ class CalmPageTitle extends StatelessWidget {
         child: Text(
           text,
           // One size down on phones, where it shares the row with a button.
-          style: HomeLook.text(MediaQuery.sizeOf(context).width < 600 ? 28 : 34,
+          style: HomeLook.text(MediaQuery.sizeOf(context).width < 600 ? 22 : 26,
               weight: FontWeight.w600,
               color: HomeLook.ink,
               height: 1.1,

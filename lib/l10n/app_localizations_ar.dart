@@ -5675,4 +5675,40 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get composerPageTitle => 'موضوع جديد';
+
+  @override
+  String get shelfPopular => 'رائجة';
+
+  @override
+  String get shelfFriends => 'بين الأصدقاء';
+
+  @override
+  String get shelfSoon => 'قريبًا';
+
+  @override
+  String shelfFriendCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count صديق',
+      many: '$count صديقًا',
+      few: '$count أصدقاء',
+      two: 'صديقان',
+      one: 'صديق واحد',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get shelfFriendsEmpty =>
+      'تظهر هنا الأفلام التي يشاهدها أصدقاؤك ويحفظونها.';
+
+  @override
+  String get shelfFindFriends => 'ابحث عن أصدقاء';
+
+  @override
+  String get shelfNext => 'مزيد من الأفلام';
+
+  @override
+  String get shelfBack => 'الأفلام السابقة';
 }

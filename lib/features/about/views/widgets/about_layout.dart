@@ -182,7 +182,7 @@ class AboutTitle extends StatelessWidget {
           child: Text(
             text,
             style: HomeLook.text(
-              constraints.maxWidth >= 560 ? 52 : 34,
+              constraints.maxWidth >= 560 ? 38 : 27,
               weight: FontWeight.w700,
               color: HomeLook.ink,
               height: 1.08,

@@ -27,7 +27,7 @@ class FilmHeading extends StatelessWidget {
                 header: true,
                 child: Text(
                   text,
-                  style: HomeLook.text(20,
+                  style: HomeLook.text(18,
                       weight: FontWeight.w600,
                       color: HomeLook.ink,
                       height: 1.25,

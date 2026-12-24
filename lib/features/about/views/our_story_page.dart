@@ -28,7 +28,7 @@ class OurStoryPage extends StatelessWidget implements AddressedPage {
           padding: const EdgeInsets.only(top: 18, bottom: 40),
           child: Text(
             text,
-            style: HomeLook.text(30,
+            style: HomeLook.text(24,
                 weight: FontWeight.w600,
                 color: HomeLook.ink,
                 height: 1.25,

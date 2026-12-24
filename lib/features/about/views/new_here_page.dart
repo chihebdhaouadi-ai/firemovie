@@ -139,7 +139,7 @@ class _NewHerePageState extends State<NewHerePage> {
         const SizedBox(height: 56),
         Text(
           guest ? l10n.guideEndGuest : l10n.guideEnd,
-          style: HomeLook.text(26,
+          style: HomeLook.text(22,
               weight: FontWeight.w600,
               color: HomeLook.ink,
               height: 1.3,
@@ -197,7 +197,7 @@ class _Step extends StatelessWidget {
           Semantics(
             header: true,
             child: Text(title,
-                style: HomeLook.text(28,
+                style: HomeLook.text(22,
                     weight: FontWeight.w600,
                     color: HomeLook.ink,
                     height: 1.2,
@@ -495,7 +495,7 @@ class _ATopic extends StatelessWidget {
         Text(l10n.guideTopicSample,
             maxLines: 4,
             overflow: TextOverflow.ellipsis,
-            style: HomeLook.text(24,
+            style: HomeLook.text(20,
                 weight: FontWeight.w600,
                 color: HomeLook.ink,
                 height: 1.27,

@@ -15,6 +15,9 @@ import 'package:flutter_test/flutter_test.dart';
 final _en = lookupAppLocalizations(const Locale('en'));
 
 class _Popular implements PopularRepository {
+  @override
+  Future<List<PopularFilm>> fetchWithFriends() async => const [];
+
   const _Popular({this.fail = false});
 
   final bool fail;

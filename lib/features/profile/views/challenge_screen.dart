@@ -482,8 +482,8 @@ class _ChallengeScreenState extends State<ChallengeScreen> {
                   name,
                   style: HomeLook.text(
                     wide
-                        ? (name.length > 28 ? 38 : 52)
-                        : (name.length > 24 ? 26 : 32),
+                        ? (name.length > 28 ? 28 : 34)
+                        : (name.length > 24 ? 20 : 24),
                     weight: FontWeight.w700,
                     color: HomeLook.ink,
                     height: 1.08,

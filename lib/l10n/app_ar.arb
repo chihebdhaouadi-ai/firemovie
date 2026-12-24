@@ -1538,5 +1538,13 @@
   "postSheetListBody": "أفلام يجمعها شيء واحد",
   "postSheetChallenge": "تحدٍّ",
   "postSheetChallengeBody": "شاهد مجموعة أفلام مع أصدقائك",
-  "composerPageTitle": "موضوع جديد"
+  "composerPageTitle": "موضوع جديد",
+  "shelfPopular": "رائجة",
+  "shelfFriends": "بين الأصدقاء",
+  "shelfSoon": "قريبًا",
+  "shelfFriendCount": "{count, plural, =1{صديق واحد} =2{صديقان} few{{count} أصدقاء} many{{count} صديقًا} other{{count} صديق}}",
+  "shelfFriendsEmpty": "تظهر هنا الأفلام التي يشاهدها أصدقاؤك ويحفظونها.",
+  "shelfFindFriends": "ابحث عن أصدقاء",
+  "shelfNext": "مزيد من الأفلام",
+  "shelfBack": "الأفلام السابقة"
 }

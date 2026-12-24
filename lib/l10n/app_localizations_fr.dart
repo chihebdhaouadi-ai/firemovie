@@ -5721,15 +5721,14 @@ class AppLocalizationsFr extends AppLocalizations {
       'Sans alerte, partout dans BFilm. Retenu sur cet appareil.';
 
   @override
-  String get postSheetTakeBody =>
-      'Choisissez un film et dites ce qu’il vous a fait';
+  String get postSheetTakeBody => 'Choisis un film et dis ce qu’il t’a fait';
 
   @override
   String get postSheetTopic => 'Sujet';
 
   @override
   String get postSheetTopicBody =>
-      'Posez une question, lancez une discussion ou un sondage';
+      'Pose une question, lance une discussion ou un sondage';
 
   @override
   String get postSheetList => 'Liste';
@@ -5741,8 +5740,41 @@ class AppLocalizationsFr extends AppLocalizations {
   String get postSheetChallenge => 'Défi';
 
   @override
-  String get postSheetChallengeBody => 'Regardez une série de films entre amis';
+  String get postSheetChallengeBody => 'Regarde une série de films entre amis';
 
   @override
   String get composerPageTitle => 'Nouveau sujet';
+
+  @override
+  String get shelfPopular => 'Populaires';
+
+  @override
+  String get shelfFriends => 'Entre amis';
+
+  @override
+  String get shelfSoon => 'Bientôt';
+
+  @override
+  String shelfFriendCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count amis',
+      one: '1 ami',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get shelfFriendsEmpty =>
+      'Les films que tes amis regardent et gardent s’affichent ici.';
+
+  @override
+  String get shelfFindFriends => 'Trouver des amis';
+
+  @override
+  String get shelfNext => 'Plus de films';
+
+  @override
+  String get shelfBack => 'Films précédents';
 }

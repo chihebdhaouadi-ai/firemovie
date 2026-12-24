@@ -103,6 +103,7 @@ Future<void> _pump(
   MovieListRepository? lists,
   Size size = const Size(1280, 900),
   int revision = 0,
+  Widget? shelf,
 }) async {
   tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1;
@@ -116,6 +117,7 @@ Future<void> _pump(
         reviews: reviews,
         movieLists: lists ?? FakeMovieListRepository(),
         refreshRevision: revision,
+        shelf: shelf,
       ),
     ),
   ));
@@ -237,6 +239,29 @@ void main() {
     expect(find.text('Post 1'), findsOneWidget);
     expect(find.byKey(const ValueKey('explore-end')), findsOneWidget);
     expect(reviews.asked.map((ask) => ask.$1), [null, 41, 11]);
+  });
+
+  testWidgets('films sit under the first posts, and only among everything',
+      (tester) async {
+    for (final (size, before) in [
+      (const Size(390, 1400), 2),
+      (const Size(1280, 1400), 1),
+    ]) {
+      final reviews = _Reviews([for (var i = 1; i <= 5; i++) _take(i)]);
+      await _pump(tester, reviews,
+          size: size,
+          shelf: const SizedBox(key: ValueKey('shelf'), height: 40));
+      final shelf = tester.getTopLeft(find.byKey(const ValueKey('shelf'))).dy;
+      double top(int post) => tester.getTopLeft(find.text('Post $post')).dy;
+      // Newest first: post 5 leads.
+      expect(top(6 - before), lessThan(shelf));
+      expect(top(5 - before), greaterThan(shelf));
+      await tester.tap(find.byKey(const ValueKey('explore-filter-topics')));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey('shelf')), findsNothing);
+      expect(find.text('Post 5'), findsOneWidget);
+      await tester.pumpWidget(const SizedBox());
+    }
   });
 
   testWidgets('phones have the filters and load older posts too',

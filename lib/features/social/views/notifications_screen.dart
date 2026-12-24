@@ -235,7 +235,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                 l10n.notificationsTitle,
                 style: TextStyle(
                   color: LuxeColors.text,
-                  fontSize: 24,
+                  fontSize: 20,
                   fontWeight: FontWeight.w600,
                   letterSpacing: -.2,
                 ),

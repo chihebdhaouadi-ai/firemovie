@@ -5688,4 +5688,37 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get composerPageTitle => 'New topic';
+
+  @override
+  String get shelfPopular => 'Popular';
+
+  @override
+  String get shelfFriends => 'With friends';
+
+  @override
+  String get shelfSoon => 'Coming soon';
+
+  @override
+  String shelfFriendCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count friends',
+      one: '1 friend',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get shelfFriendsEmpty =>
+      'Films your friends watch and save show up here.';
+
+  @override
+  String get shelfFindFriends => 'Find friends';
+
+  @override
+  String get shelfNext => 'More films';
+
+  @override
+  String get shelfBack => 'Previous films';
 }

@@ -290,7 +290,7 @@ class _ChallengeEditorScreenState extends State<ChallengeEditorScreen> {
                     header: true,
                     child: Text(
                       editing ? l10n.challengeEdit : l10n.challengeNew,
-                      style: HomeLook.text(24,
+                      style: HomeLook.text(20,
                           weight: FontWeight.w600,
                           color: HomeLook.ink,
                           tracking: -.02),

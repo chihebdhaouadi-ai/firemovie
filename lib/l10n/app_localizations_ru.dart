@@ -5752,14 +5752,13 @@ class AppLocalizationsRu extends AppLocalizations {
       'Без предупреждения, везде в BFilm. Запоминается на этом устройстве.';
 
   @override
-  String get postSheetTakeBody => 'Выберите фильм и скажите, что почувствовали';
+  String get postSheetTakeBody => 'Выбери фильм и расскажи о впечатлениях';
 
   @override
   String get postSheetTopic => 'Тема';
 
   @override
-  String get postSheetTopicBody =>
-      'Задайте вопрос, начните обсуждение или опрос';
+  String get postSheetTopicBody => 'Задай вопрос, начни обсуждение или опрос';
 
   @override
   String get postSheetList => 'Список';
@@ -5771,8 +5770,43 @@ class AppLocalizationsRu extends AppLocalizations {
   String get postSheetChallenge => 'Челлендж';
 
   @override
-  String get postSheetChallengeBody => 'Смотрите подборку фильмов с друзьями';
+  String get postSheetChallengeBody => 'Смотри подборку фильмов с друзьями';
 
   @override
   String get composerPageTitle => 'Новая тема';
+
+  @override
+  String get shelfPopular => 'Популярное';
+
+  @override
+  String get shelfFriends => 'У друзей';
+
+  @override
+  String get shelfSoon => 'Скоро';
+
+  @override
+  String shelfFriendCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count друга',
+      many: '$count друзей',
+      few: '$count друга',
+      one: '$count друг',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get shelfFriendsEmpty =>
+      'Здесь появятся фильмы, которые смотрят и сохраняют твои друзья.';
+
+  @override
+  String get shelfFindFriends => 'Найти друзей';
+
+  @override
+  String get shelfNext => 'Ещё фильмы';
+
+  @override
+  String get shelfBack => 'Предыдущие фильмы';
 }

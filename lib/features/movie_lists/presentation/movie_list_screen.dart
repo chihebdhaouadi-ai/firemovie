@@ -859,8 +859,8 @@ class _MovieListScreenState extends State<MovieListScreen> {
             list.name,
             style: HomeLook.text(
               roomy
-                  ? (list.name.length > 28 ? 38 : 52)
-                  : (list.name.length > 24 ? 24 : 30),
+                  ? (list.name.length > 28 ? 28 : 34)
+                  : (list.name.length > 24 ? 20 : 24),
               weight: FontWeight.w700,
               color: HomeLook.ink,
               height: 1.08,

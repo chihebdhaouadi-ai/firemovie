@@ -128,7 +128,7 @@ class ProfileIntro extends StatelessWidget {
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
                         style: HomeLook.text(
-                          wide ? 40 : (username.length > 20 ? 25 : 30),
+                          wide ? 28 : (username.length > 20 ? 20 : 23),
                           weight: FontWeight.w700,
                           color: HomeLook.ink,
                           height: 1.12,

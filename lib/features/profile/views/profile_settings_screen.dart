@@ -50,7 +50,7 @@ class ProfileSettings extends StatelessWidget {
                   header: true,
                   child: Text(
                     l10n.profileSettingsTooltip,
-                    style: HomeLook.text(24,
+                    style: HomeLook.text(20,
                         weight: FontWeight.w600,
                         color: HomeLook.ink,
                         tracking: -.02),

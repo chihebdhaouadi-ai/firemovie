@@ -238,7 +238,7 @@ class _Photo extends StatelessWidget {
         name.isEmpty ? '?' : name.characters.first.toUpperCase(),
         style: TextStyle(
           color: LuxeColors.accent,
-          fontSize: 40,
+          fontSize: 28,
           fontWeight: FontWeight.w700,
         ),
       ),

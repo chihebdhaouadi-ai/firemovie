@@ -53,7 +53,11 @@ class ExploreTab extends StatefulWidget {
     this.onRecent,
     this.finder,
     this.filterOpen,
+    this.shelf,
   });
+
+  /// Films between the first posts, while the feed shows everything.
+  final Widget? shelf;
 
   /// Looks up the film or person to filter by; the real API when left out.
   final FindRepository? finder;
@@ -575,6 +579,11 @@ class _ExploreTabState extends State<ExploreTab> {
         ),
       );
 
+  /// Few enough that the films show without scrolling far; posts are taller
+  /// on wide windows.
+  int get _postsBeforeShelf =>
+      WindowSizeClass.of(context).hasSideNav ? 1 : 2;
+
   /// Between the posts and the column beside them.
   static const _sideGap = 56.0;
 
@@ -585,6 +594,16 @@ class _ExploreTabState extends State<ExploreTab> {
     Widget? instead,
   }) {
     final lead = _feed.listsFailed ? 1 : 0;
+    final shelf =
+        _kind == ExploreKind.all && _subject == null ? widget.shelf : null;
+    // Under the first posts, or the last of fewer.
+    final shelfAt = shelf == null || entries.isEmpty
+        ? null
+        : lead + math.min(_postsBeforeShelf, entries.length);
+    final rows = lead + entries.length + (shelfAt == null ? 0 : 1);
+    // The entry a row holds; the shelf moves the ones under it down.
+    int entryAt(int row) =>
+        row - lead - (shelfAt != null && row > shelfAt ? 1 : 0);
     final header = widget.header;
     final feed = CustomScrollView(
       key: const ValueKey('explore-feed'),
@@ -627,17 +646,22 @@ class _ExploreTabState extends State<ExploreTab> {
           SliverPadding(
             padding: column.add(EdgeInsets.only(bottom: widget.bottomPadding)),
             sliver: SliverList.separated(
-              itemCount: entries.length + lead + 1,
-              separatorBuilder: (_, index) => index == entries.length + lead - 1
+              itemCount: rows + 1,
+              separatorBuilder: (_, index) => index == rows - 1
                   // Nothing divides the last post from the footer.
                   ? const SizedBox.shrink()
                   : _wide
-                      ? _between(entries, index - lead)
+                      ? shelfAt != null &&
+                              (index == shelfAt || index + 1 == shelfAt)
+                          ? Divider(
+                              height: 33, thickness: 1, color: HomeLook.line)
+                          : _between(entries, entryAt(index))
                       : const _PostGap(),
               itemBuilder: (context, index) {
                 if (index < lead) return _listLoadError(context);
-                if (index == entries.length + lead) return _footer(context);
-                return _entry(context, entries[index - lead]);
+                if (index == rows) return _footer(context);
+                if (index == shelfAt) return shelf;
+                return _entry(context, entries[entryAt(index)]);
               },
             ),
           ),

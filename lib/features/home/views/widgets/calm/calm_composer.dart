@@ -343,7 +343,7 @@ class _CalmComposerState extends State<CalmComposer> {
               focusNode: _titleFocus,
               label: l10n.composerTitle,
               hint: _isPoll ? l10n.homeComposerPollHint : l10n.composerTitle,
-              style: HomeLook.text(24,
+              style: HomeLook.text(20,
                   weight: FontWeight.w600,
                   color: HomeLook.ink,
                   height: 1.3,

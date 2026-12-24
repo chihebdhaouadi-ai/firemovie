@@ -25,7 +25,7 @@ class DoneStep extends StatelessWidget {
           header: true,
           child: Text(
             l10n.onboardingDoneTitle,
-            style: HomeLook.text(44,
+            style: HomeLook.text(30,
                 weight: FontWeight.w700,
                 color: HomeLook.ink,
                 height: 1.1,
@@ -87,7 +87,7 @@ class DoneStep extends StatelessWidget {
         const SizedBox(height: 14),
         Text(
           l10n.onboardingTopicSample,
-          style: HomeLook.text(22,
+          style: HomeLook.text(19,
               weight: FontWeight.w600,
               color: HomeLook.ink,
               height: 1.25,

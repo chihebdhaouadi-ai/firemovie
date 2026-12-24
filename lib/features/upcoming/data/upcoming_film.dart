@@ -6,6 +6,7 @@ final class UpcomingFilm {
     required this.posterUrl,
     required this.releaseDate,
     required this.description,
+    this.filmId,
   });
 
   factory UpcomingFilm.fromJson(Map<String, dynamic> json) {
@@ -15,6 +16,7 @@ final class UpcomingFilm {
       posterUrl: json['poster_url'] as String,
       releaseDate: DateTime.parse(json['release_date'] as String),
       description: json['description'] as String? ?? '',
+      filmId: json['film_id'] as String?,
     );
   }
 
@@ -25,4 +27,7 @@ final class UpcomingFilm {
   final String posterUrl;
   final DateTime releaseDate;
   final String description;
+
+  /// Its IMDb id, for its page; null for films typed in by hand.
+  final String? filmId;
 }
