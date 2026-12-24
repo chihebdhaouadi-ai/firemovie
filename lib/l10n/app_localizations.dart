@@ -9642,6 +9642,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Show older'**
   String get activityOlder;
+
+  /// No description provided for @translateAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Translate all'**
+  String get translateAll;
+
+  /// No description provided for @translateAllHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Translate the post and every reply'**
+  String get translateAllHint;
+
+  /// No description provided for @translateAllBusy.
+  ///
+  /// In en, this message translates to:
+  /// **'Translating…'**
+  String get translateAllBusy;
+
+  /// No description provided for @translateNothing.
+  ///
+  /// In en, this message translates to:
+  /// **'All of this is already in your language.'**
+  String get translateNothing;
+
+  /// No description provided for @translatePartly.
+  ///
+  /// In en, this message translates to:
+  /// **'Some of this couldn\'t be translated.'**
+  String get translatePartly;
 }
 
 class _AppLocalizationsDelegate

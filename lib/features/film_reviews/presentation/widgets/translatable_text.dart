@@ -16,7 +16,11 @@ class TranslatableText extends StatefulWidget {
     this.repository,
     this.linkStyle,
     this.collapsedMaxLines,
+    this.page,
   });
+
+  /// Its translation while the whole page is translated.
+  final TranslatedText? page;
 
   final String text;
   final TextStyle? style;
@@ -53,6 +57,7 @@ class _TranslatableTextState extends State<TranslatableText> {
     if (target != _targetLanguage) {
       _targetLanguage = target;
       _reset();
+      _followPage();
     }
   }
 
@@ -60,6 +65,25 @@ class _TranslatableTextState extends State<TranslatableText> {
   void didUpdateWidget(TranslatableText oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (oldWidget.text != widget.text) _reset();
+    if (oldWidget.page != widget.page) _followPage();
+  }
+
+  /// Turns with the page, and can still be turned on its own after.
+  void _followPage() {
+    final page = widget.page;
+    if (page == null) {
+      _showTranslation = false;
+      return;
+    }
+    _request++;
+    _loading = false;
+    _failed = false;
+    if (page.sourceLanguage == _targetLanguage) {
+      _sameLanguage = true;
+    } else {
+      _translation = page.text;
+      _showTranslation = true;
+    }
   }
 
   void _reset() {

@@ -5910,4 +5910,19 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get activityOlder => 'Показать старое';
+
+  @override
+  String get translateAll => 'Перевести всё';
+
+  @override
+  String get translateAllHint => 'Перевести публикацию и все ответы';
+
+  @override
+  String get translateAllBusy => 'Перевод…';
+
+  @override
+  String get translateNothing => 'Здесь всё уже на твоём языке.';
+
+  @override
+  String get translatePartly => 'Часть текста не удалось перевести.';
 }

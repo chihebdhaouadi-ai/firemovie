@@ -24,6 +24,14 @@ class FakeTranslationRepository implements TranslationRepository {
     if (error != null) throw error!;
     return result!;
   }
+
+  @override
+  Future<Map<String, TranslatedText>> translatePage(
+    int takeId,
+    List<String> keys, {
+    required String targetLanguage,
+  }) async =>
+      const {};
 }
 
 Future<void> _pump(

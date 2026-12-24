@@ -5814,4 +5814,19 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get activityOlder => 'عرض الأقدم';
+
+  @override
+  String get translateAll => 'ترجمة الكل';
+
+  @override
+  String get translateAllHint => 'ترجمة المنشور وكل الردود';
+
+  @override
+  String get translateAllBusy => 'جارٍ الترجمة…';
+
+  @override
+  String get translateNothing => 'كل شيء هنا بلغتك بالفعل.';
+
+  @override
+  String get translatePartly => 'تعذّرت ترجمة بعض النص.';
 }

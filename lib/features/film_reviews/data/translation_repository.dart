@@ -13,6 +13,14 @@ abstract class TranslationRepository {
     String text, {
     required String targetLanguage,
   });
+
+  /// Parts of a take's page by key: `title`, `body`, `scene`, `option:3`,
+  /// `comment:12`. Parts that could not be translated are missing.
+  Future<Map<String, TranslatedText>> translatePage(
+    int takeId,
+    List<String> keys, {
+    required String targetLanguage,
+  });
 }
 
 class ApiTranslationRepository implements TranslationRepository {
@@ -38,5 +46,29 @@ class ApiTranslationRepository implements TranslationRepository {
       text: translated,
       sourceLanguage: json['source_language'] as String? ?? '',
     );
+  }
+
+  @override
+  Future<Map<String, TranslatedText>> translatePage(
+    int takeId,
+    List<String> keys, {
+    required String targetLanguage,
+  }) async {
+    final json = await _client.postJson(
+      '/api/takes/$takeId/translate/',
+      body: {'keys': keys, 'target_language': targetLanguage},
+    );
+    final parts = json['parts'];
+    if (parts is! Map) {
+      throw ServerFailure('bad_response', 'Unexpected response from server.');
+    }
+    return {
+      for (final MapEntry(:key, :value) in parts.entries)
+        if (value case {'text': final String text})
+          key as String: TranslatedText(
+            text: text,
+            sourceLanguage: value['source_language'] as String? ?? '',
+          ),
+    };
   }
 }

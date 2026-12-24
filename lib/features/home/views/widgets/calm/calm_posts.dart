@@ -904,11 +904,15 @@ class CalmPoll extends StatefulWidget {
     required this.take,
     required this.reviews,
     required this.onChanged,
+    this.labelOf,
   });
 
   final Take take;
   final ReviewRepository reviews;
   final ValueChanged<Take> onChanged;
+
+  /// Other words for an answer, such as its translation; null for its own.
+  final String? Function(PollOption option)? labelOf;
 
   @override
   State<CalmPoll> createState() => _CalmPollState();
@@ -1002,7 +1006,7 @@ class _CalmPollState extends State<CalmPoll> {
               child: Row(
                 children: [
                   Expanded(
-                    child: Text(option.label,
+                    child: Text(widget.labelOf?.call(option) ?? option.label,
                         style: HomeLook.text(16,
                             weight: mine ? FontWeight.w700 : FontWeight.w400,
                             color: mine ? HomeLook.ink : HomeLook.body,

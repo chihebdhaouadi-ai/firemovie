@@ -17,7 +17,11 @@ class TakeTextBlock extends StatelessWidget {
     this.titleMaxLines,
     this.gap = 6,
     this.plainWrapper,
+    this.title,
   });
+
+  /// Shown for the take's own title, such as its translation.
+  final String? title;
 
   final Take take;
 
@@ -35,7 +39,7 @@ class TakeTextBlock extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final title = take.title.trim();
+    final title = (this.title ?? take.title).trim();
     final body = this.body;
     final text = Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,

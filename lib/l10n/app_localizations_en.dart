@@ -5818,4 +5818,19 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get activityOlder => 'Show older';
+
+  @override
+  String get translateAll => 'Translate all';
+
+  @override
+  String get translateAllHint => 'Translate the post and every reply';
+
+  @override
+  String get translateAllBusy => 'Translating…';
+
+  @override
+  String get translateNothing => 'All of this is already in your language.';
+
+  @override
+  String get translatePartly => 'Some of this couldn\'t be translated.';
 }

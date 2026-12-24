@@ -1,7 +1,10 @@
+import 'dart:async';
+
 import 'package:bootstrap_icons/bootstrap_icons.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../../../../core/session.dart';
 import '../../../../core/show_spoilers.dart';
 import '../../../../core/l10n_context.dart';
 import '../../../../core/layout/window_size.dart';
@@ -18,12 +21,14 @@ import '../../../home/views/widgets/take_summary_card.dart'
 import '../../../profile/views/profile_screen.dart';
 import '../../data/review_repository.dart';
 import '../../data/take_actions_repository.dart';
+import '../../data/translation_repository.dart';
 import '../../domain/film_reaction.dart';
 import '../../domain/review_stance.dart';
 import '../../domain/take.dart';
 import '../../domain/take_tag.dart';
 import '../../domain/topic_vote.dart';
 import '../../../social/data/social_repository.dart';
+import '../page_translation.dart';
 import '../reaction_labels.dart';
 import 'take_actions.dart';
 import 'post_action.dart';
@@ -122,7 +127,10 @@ class WideDiscussion extends StatefulWidget {
     this.focusCommentId,
     this.actions,
     this.social,
+    this.translations,
   });
+
+  final TranslationRepository? translations;
 
   final FeedItem item;
   final ReviewRepository reviews;
@@ -167,6 +175,65 @@ class _WideDiscussionState extends State<WideDiscussion> with FollowsShowSpoiler
 
   Take get _take => widget.item.take;
 
+  late final PageTranslation _translation = PageTranslation(
+    takeId: _take.id,
+    repository: widget.translations ?? ApiTranslationRepository(),
+  )..addListener(_translated);
+  String? _language;
+
+  void _translated() => setState(() {});
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final language = Localizations.localeOf(context).languageCode;
+    // Another language in the menu: back to what they wrote.
+    if (_language != null && language != _language && _translation.on) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _translation.hide();
+      });
+    }
+    _language = language;
+  }
+
+  /// Everything there is to read here, in reading order.
+  List<String> get _translationKeys => [
+        if (_take.title.trim().isNotEmpty) 'title',
+        if (_take.body.trim().isNotEmpty) 'body',
+        if (_take.scene.trim().isNotEmpty) 'scene',
+        for (final option in _take.pollOptions) 'option:${option.id}',
+        for (final row
+            in replyRows(widget.comments ?? const [], byTop: _byTop))
+          if (row.comment.body.trim().isNotEmpty) 'comment:${row.comment.id}',
+      ];
+
+  Future<void> _translateAll() async {
+    final l10n = context.l10n;
+    final messenger = ScaffoldMessenger.maybeOf(context);
+    final result = await _translation.show(_translationKeys, _language!);
+    if (!mounted) return;
+    final said = switch (result) {
+      PageTranslationResult.nothing => l10n.translateNothing,
+      PageTranslationResult.partly => l10n.translatePartly,
+      PageTranslationResult.failed => l10n.reviewTranslateFailed,
+      _ => null,
+    };
+    if (said == null) return;
+    messenger
+      ?..hideCurrentSnackBar()
+      ..showSnackBar(SnackBar(
+        content: Text(said),
+        action: result == PageTranslationResult.nothing
+            ? null
+            : SnackBarAction(
+                label: l10n.homeSectionErrorRetry,
+                onPressed: () {
+                  if (mounted) unawaited(_translateAll());
+                },
+              ),
+      ));
+  }
+
   @override
   void initState() {
     super.initState();
@@ -182,6 +249,12 @@ class _WideDiscussionState extends State<WideDiscussion> with FollowsShowSpoiler
     if (identical(before, now) || now == null) return;
     if (before == null) {
       _openAtFocus();
+      // Asked for while the replies were still on their way.
+      if (_translation.on) {
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (mounted && _translation.on) unawaited(_translateAll());
+        });
+      }
       return;
     }
     final known = {for (final comment in before) comment.id};
@@ -194,6 +267,7 @@ class _WideDiscussionState extends State<WideDiscussion> with FollowsShowSpoiler
   void dispose() {
     HardwareKeyboard.instance.removeHandler(_onKey);
     _scroll.dispose();
+    _translation.dispose();
     super.dispose();
   }
 
@@ -357,7 +431,14 @@ class _WideDiscussionState extends State<WideDiscussion> with FollowsShowSpoiler
             onTap: () => Navigator.of(context).maybePop(),
           ),
         ),
-        const Spacer(),
+        Expanded(
+          child: Align(
+            alignment: AlignmentDirectional.centerEnd,
+            // The translation service is for members.
+            child: Session.isGuest ? null : _translateButton(),
+          ),
+        ),
+        const SizedBox(width: 4),
         SizedBox.square(
           dimension: 44,
           child: TakeTopActions(
@@ -373,6 +454,28 @@ class _WideDiscussionState extends State<WideDiscussion> with FollowsShowSpoiler
           ),
         ),
       ],
+    );
+  }
+
+  /// Turns the whole page, so it sits with what belongs to the page.
+  Widget _translateButton() {
+    final l10n = context.l10n;
+    final on = _translation.on;
+    return CalmPill(
+      key: const ValueKey('discussion-translate'),
+      icon: BootstrapIcons.translate,
+      text: _translation.busy
+          ? l10n.translateAllBusy
+          : on
+              ? l10n.reviewShowOriginal
+              : l10n.translateAll,
+      tooltip: on || _translation.busy ? null : l10n.translateAllHint,
+      selected: on,
+      onTap: _translation.busy
+          ? null
+          : on
+              ? _translation.hide
+              : _translateAll,
     );
   }
 
@@ -540,12 +643,12 @@ class _WideDiscussionState extends State<WideDiscussion> with FollowsShowSpoiler
         onShow: () => setState(() => _spoilerShown = true),
       );
     }
-    final title = take.title.trim();
-    final body = take.body.trim();
+    final title = (_translation.text('title') ?? take.title).trim();
+    final body = (_translation.text('body') ?? take.body).trim();
     // The whole text is here, so long ones step down to reading size.
     final headline = title.isEmpty && body.length <= 160;
     final scene = [
-      if (take.scene.isNotEmpty) take.scene,
+      if (take.scene.isNotEmpty) _translation.text('scene') ?? take.scene,
       if (take.timecode.isNotEmpty) take.timecode,
     ].join(', ');
     final feelings = take.tag == TakeTag.review
@@ -564,6 +667,7 @@ class _WideDiscussionState extends State<WideDiscussion> with FollowsShowSpoiler
           header: true,
           child: TakeTextBlock(
             take: take,
+            title: title,
             gap: 14,
             titleStyle: HomeLook.headline(title.length, narrow: narrow),
             body: body.isEmpty
@@ -597,6 +701,7 @@ class _WideDiscussionState extends State<WideDiscussion> with FollowsShowSpoiler
             take: take,
             reviews: widget.reviews,
             onChanged: widget.onTakeChanged,
+            labelOf: (option) => _translation.text('option:${option.id}'),
           ),
         ],
       ],
@@ -696,11 +801,10 @@ class _WideDiscussionState extends State<WideDiscussion> with FollowsShowSpoiler
             ),
           ),
           if (count > 1)
-            Row(
-              mainAxisSize: MainAxisSize.min,
+            Wrap(
+              spacing: 20,
               children: [
                 order(l10n.exploreSortTop, byTop: true),
-                const SizedBox(width: 20),
                 order(l10n.exploreSortNewest, byTop: false),
               ],
             ),
@@ -754,6 +858,7 @@ class _WideDiscussionState extends State<WideDiscussion> with FollowsShowSpoiler
           _Reply(
             key: _keys.putIfAbsent(row.comment.id, GlobalKey.new),
             row: row,
+            translation: _translation.part('comment:${row.comment.id}'),
             showStance: _take.tag == TakeTag.review,
             current: row.comment.id == _current,
             folded: _folded.contains(row.comment.id),
@@ -882,7 +987,11 @@ class _Reply extends StatelessWidget {
     required this.onReply,
     required this.onVote,
     required this.onOpenAuthor,
+    this.translation,
   });
+
+  /// Its words in the reader's language, while the page is translated.
+  final TranslatedText? translation;
 
   final ReplyRow row;
   final bool showStance;
@@ -968,6 +1077,7 @@ class _Reply extends StatelessWidget {
                           const SizedBox(height: 6),
                           TranslatableText(
                             text: comment.body,
+                            page: translation,
                             style: HomeLook.text(16,
                                 color: HomeLook.body, height: 1.6),
                             linkStyle: HomeLook.text(13, color: HomeLook.muted),

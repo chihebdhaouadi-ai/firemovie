@@ -3547,5 +3547,10 @@
     }
   },
   "activityEmptyOwn": "Nothing yet. What you watch, write and like shows up here for your friends.",
-  "activityOlder": "Show older"
+  "activityOlder": "Show older",
+  "translateAll": "Translate all",
+  "translateAllHint": "Translate the post and every reply",
+  "translateAllBusy": "Translating…",
+  "translateNothing": "All of this is already in your language.",
+  "translatePartly": "Some of this couldn't be translated."
 }

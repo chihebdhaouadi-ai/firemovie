@@ -5874,4 +5874,20 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get activityOlder => 'Voir plus ancien';
+
+  @override
+  String get translateAll => 'Tout traduire';
+
+  @override
+  String get translateAllHint =>
+      'Traduire la publication et toutes les réponses';
+
+  @override
+  String get translateAllBusy => 'Traduction…';
+
+  @override
+  String get translateNothing => 'Tout est déjà dans ta langue.';
+
+  @override
+  String get translatePartly => 'Une partie n’a pas pu être traduite.';
 }

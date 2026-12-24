@@ -19,6 +19,7 @@ import '../data/api_review_repository.dart';
 import '../../social/data/social_repository.dart';
 import '../data/review_repository.dart';
 import '../data/take_actions_repository.dart';
+import '../data/translation_repository.dart';
 import '../domain/take.dart';
 import 'widgets/comment_thread.dart';
 import 'widgets/mention_suggestions.dart';
@@ -42,7 +43,11 @@ class TopicDetailScreen extends StatefulWidget implements AddressedPage {
     this.replyToCommentId,
     this.actions,
     this.social,
+    this.translations,
   });
+
+  /// Translates the page; the real API when left out.
+  final TranslationRepository? translations;
 
   final FeedItem item;
   final ReviewRepository? repository;
@@ -303,6 +308,7 @@ class _TopicDetailScreenState extends State<TopicDetailScreen> {
             onDeleted: _deleted,
             actions: widget.actions,
             social: widget.social,
+            translations: widget.translations,
             composer: Column(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.stretch,

@@ -1569,5 +1569,10 @@
   "activityOwnNote": "Voici ce que tes amis voient sur ton profil. Personne d’autre ne le voit.",
   "activityEmpty": "Rien pour l’instant. Ce que {name} regarde, écrit et aime s’affichera ici.",
   "activityEmptyOwn": "Rien pour l’instant. Ce que tu regardes, écris et aimes s’affiche ici pour tes amis.",
-  "activityOlder": "Voir plus ancien"
+  "activityOlder": "Voir plus ancien",
+  "translateAll": "Tout traduire",
+  "translateAllHint": "Traduire la publication et toutes les réponses",
+  "translateAllBusy": "Traduction…",
+  "translateNothing": "Tout est déjà dans ta langue.",
+  "translatePartly": "Une partie n’a pas pu être traduite."
 }

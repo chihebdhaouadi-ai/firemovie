@@ -1569,5 +1569,10 @@
   "activityOwnNote": "هذا ما يراه أصدقاؤك في ملفك الشخصي، ولا يراه أحد غيرهم.",
   "activityEmpty": "لا شيء بعد. سيظهر هنا ما يشاهده {name} ويكتبه ويعجبه.",
   "activityEmptyOwn": "لا شيء بعد. يظهر هنا لأصدقائك ما تشاهده وتكتبه ويعجبك.",
-  "activityOlder": "عرض الأقدم"
+  "activityOlder": "عرض الأقدم",
+  "translateAll": "ترجمة الكل",
+  "translateAllHint": "ترجمة المنشور وكل الردود",
+  "translateAllBusy": "جارٍ الترجمة…",
+  "translateNothing": "كل شيء هنا بلغتك بالفعل.",
+  "translatePartly": "تعذّرت ترجمة بعض النص."
 }

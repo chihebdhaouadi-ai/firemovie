@@ -7,6 +7,7 @@ All notable changes to the FilmSage Flutter client. Format:
 ## [Unreleased]
 
 ### Added
+- **Translate all** on a take or topic (#46): its title, text, poll answers and every reply in the reader's language, and back. For members. Needs backend #68.
 - Friends' activity (#43): a friend's profile opens with what they did, by day: films watched and how they felt, posts, replies, likes and lists, with the films you both watched on top. Only friends see it; your own profile has it too, as your friends see it. Needs backend #64.
 - A shelf of films with three tabs (#42): **Popular** this week, **With friends** (with how many) and **Coming soon** (with the day). In Explore it sits under the first posts; in Search it is there before typing. Coming films open their page. Needs backend #58; without it the last two tabs stay away.
 - Phones: a bar with the places by name (Explore, Search, Collections, Inbox) and the bee in the middle, which asks what to make: a take, a topic, a list or a challenge (#41). A topic is written on one page with Post at the top, clear of the keyboard; leaving a draft asks first. Collections leads to Challenges.
