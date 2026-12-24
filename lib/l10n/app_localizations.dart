@@ -9504,6 +9504,144 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Previous films'**
   String get shelfBack;
+
+  /// No description provided for @activityTab.
+  ///
+  /// In en, this message translates to:
+  /// **'Activity'**
+  String get activityTab;
+
+  /// No description provided for @activityToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Today'**
+  String get activityToday;
+
+  /// No description provided for @activityShared.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{You both watched 1 film} other{You both watched {count} films}}'**
+  String activityShared(int count);
+
+  /// No description provided for @activitySeenToo.
+  ///
+  /// In en, this message translates to:
+  /// **'You too'**
+  String get activitySeenToo;
+
+  /// No description provided for @activityWatched.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Watched} other{Watched {count} films}}'**
+  String activityWatched(int count);
+
+  /// No description provided for @activityWatchlist.
+  ///
+  /// In en, this message translates to:
+  /// **'Wants to watch'**
+  String get activityWatchlist;
+
+  /// No description provided for @activityTopFive.
+  ///
+  /// In en, this message translates to:
+  /// **'Added to the top 5'**
+  String get activityTopFive;
+
+  /// No description provided for @activityPosted.
+  ///
+  /// In en, this message translates to:
+  /// **'Posted'**
+  String get activityPosted;
+
+  /// No description provided for @activityReplied.
+  ///
+  /// In en, this message translates to:
+  /// **'Replied to {name}'**
+  String activityReplied(String name);
+
+  /// No description provided for @activityRepliedYours.
+  ///
+  /// In en, this message translates to:
+  /// **'Replied to you'**
+  String get activityRepliedYours;
+
+  /// No description provided for @activityRepliedOwn.
+  ///
+  /// In en, this message translates to:
+  /// **'Replied under own post'**
+  String get activityRepliedOwn;
+
+  /// No description provided for @activityLiked.
+  ///
+  /// In en, this message translates to:
+  /// **'Liked a post by {name}'**
+  String activityLiked(String name);
+
+  /// No description provided for @activityLikedYours.
+  ///
+  /// In en, this message translates to:
+  /// **'Liked your post'**
+  String get activityLikedYours;
+
+  /// No description provided for @activityListMade.
+  ///
+  /// In en, this message translates to:
+  /// **'Made a list'**
+  String get activityListMade;
+
+  /// No description provided for @activityListReplied.
+  ///
+  /// In en, this message translates to:
+  /// **'Commented on a list by {name}'**
+  String activityListReplied(String name);
+
+  /// No description provided for @activityListRepliedYours.
+  ///
+  /// In en, this message translates to:
+  /// **'Commented on your list'**
+  String get activityListRepliedYours;
+
+  /// No description provided for @activityListRepliedOwn.
+  ///
+  /// In en, this message translates to:
+  /// **'Commented on own list'**
+  String get activityListRepliedOwn;
+
+  /// No description provided for @activityListLiked.
+  ///
+  /// In en, this message translates to:
+  /// **'Liked a list by {name}'**
+  String activityListLiked(String name);
+
+  /// No description provided for @activityListLikedYours.
+  ///
+  /// In en, this message translates to:
+  /// **'Liked your list'**
+  String get activityListLikedYours;
+
+  /// No description provided for @activityOwnNote.
+  ///
+  /// In en, this message translates to:
+  /// **'This is what your friends see on your profile. Nobody else does.'**
+  String get activityOwnNote;
+
+  /// No description provided for @activityEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing yet. What {name} watches, writes and likes will show up here.'**
+  String activityEmpty(String name);
+
+  /// No description provided for @activityEmptyOwn.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing yet. What you watch, write and like shows up here for your friends.'**
+  String get activityEmptyOwn;
+
+  /// No description provided for @activityOlder.
+  ///
+  /// In en, this message translates to:
+  /// **'Show older'**
+  String get activityOlder;
 }
 
 class _AppLocalizationsDelegate

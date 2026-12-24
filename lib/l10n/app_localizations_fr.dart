@@ -5777,4 +5777,101 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get shelfBack => 'Films précédents';
+
+  @override
+  String get activityTab => 'Activité';
+
+  @override
+  String get activityToday => 'Aujourd’hui';
+
+  @override
+  String activityShared(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Vous avez vu $count films tous les deux',
+      one: 'Vous avez vu 1 film tous les deux',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get activitySeenToo => 'Toi aussi';
+
+  @override
+  String activityWatched(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'A vu $count films',
+      one: 'A vu',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get activityWatchlist => 'Veut voir';
+
+  @override
+  String get activityTopFive => 'Ajouté au top 5';
+
+  @override
+  String get activityPosted => 'A publié';
+
+  @override
+  String activityReplied(String name) {
+    return 'A répondu à $name';
+  }
+
+  @override
+  String get activityRepliedYours => 'T’a répondu';
+
+  @override
+  String get activityRepliedOwn => 'A répondu sous sa propre publication';
+
+  @override
+  String activityLiked(String name) {
+    return 'A aimé une publication de $name';
+  }
+
+  @override
+  String get activityLikedYours => 'A aimé ta publication';
+
+  @override
+  String get activityListMade => 'A créé une liste';
+
+  @override
+  String activityListReplied(String name) {
+    return 'A commenté une liste de $name';
+  }
+
+  @override
+  String get activityListRepliedYours => 'A commenté ta liste';
+
+  @override
+  String get activityListRepliedOwn => 'A commenté sa propre liste';
+
+  @override
+  String activityListLiked(String name) {
+    return 'A aimé une liste de $name';
+  }
+
+  @override
+  String get activityListLikedYours => 'A aimé ta liste';
+
+  @override
+  String get activityOwnNote =>
+      'Voici ce que tes amis voient sur ton profil. Personne d’autre ne le voit.';
+
+  @override
+  String activityEmpty(String name) {
+    return 'Rien pour l’instant. Ce que $name regarde, écrit et aime s’affichera ici.';
+  }
+
+  @override
+  String get activityEmptyOwn =>
+      'Rien pour l’instant. Ce que tu regardes, écris et aimes s’affiche ici pour tes amis.';
+
+  @override
+  String get activityOlder => 'Voir plus ancien';
 }

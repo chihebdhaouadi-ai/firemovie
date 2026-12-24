@@ -5721,4 +5721,101 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get shelfBack => 'Previous films';
+
+  @override
+  String get activityTab => 'Activity';
+
+  @override
+  String get activityToday => 'Today';
+
+  @override
+  String activityShared(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'You both watched $count films',
+      one: 'You both watched 1 film',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get activitySeenToo => 'You too';
+
+  @override
+  String activityWatched(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Watched $count films',
+      one: 'Watched',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get activityWatchlist => 'Wants to watch';
+
+  @override
+  String get activityTopFive => 'Added to the top 5';
+
+  @override
+  String get activityPosted => 'Posted';
+
+  @override
+  String activityReplied(String name) {
+    return 'Replied to $name';
+  }
+
+  @override
+  String get activityRepliedYours => 'Replied to you';
+
+  @override
+  String get activityRepliedOwn => 'Replied under own post';
+
+  @override
+  String activityLiked(String name) {
+    return 'Liked a post by $name';
+  }
+
+  @override
+  String get activityLikedYours => 'Liked your post';
+
+  @override
+  String get activityListMade => 'Made a list';
+
+  @override
+  String activityListReplied(String name) {
+    return 'Commented on a list by $name';
+  }
+
+  @override
+  String get activityListRepliedYours => 'Commented on your list';
+
+  @override
+  String get activityListRepliedOwn => 'Commented on own list';
+
+  @override
+  String activityListLiked(String name) {
+    return 'Liked a list by $name';
+  }
+
+  @override
+  String get activityListLikedYours => 'Liked your list';
+
+  @override
+  String get activityOwnNote =>
+      'This is what your friends see on your profile. Nobody else does.';
+
+  @override
+  String activityEmpty(String name) {
+    return 'Nothing yet. What $name watches, writes and likes will show up here.';
+  }
+
+  @override
+  String get activityEmptyOwn =>
+      'Nothing yet. What you watch, write and like shows up here for your friends.';
+
+  @override
+  String get activityOlder => 'Show older';
 }

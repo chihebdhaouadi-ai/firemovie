@@ -5809,4 +5809,105 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get shelfBack => 'Предыдущие фильмы';
+
+  @override
+  String get activityTab => 'Активность';
+
+  @override
+  String get activityToday => 'Сегодня';
+
+  @override
+  String activityShared(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Вы оба посмотрели $count фильма',
+      many: 'Вы оба посмотрели $count фильмов',
+      few: 'Вы оба посмотрели $count фильма',
+      one: 'Вы оба посмотрели $count фильм',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get activitySeenToo => 'И ты тоже';
+
+  @override
+  String activityWatched(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Просмотрено $count фильма',
+      many: 'Просмотрено $count фильмов',
+      few: 'Просмотрено $count фильма',
+      one: 'Просмотрен $count фильм',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get activityWatchlist => 'Хочет посмотреть';
+
+  @override
+  String get activityTopFive => 'Добавлено в топ-5';
+
+  @override
+  String get activityPosted => 'Новая публикация';
+
+  @override
+  String activityReplied(String name) {
+    return 'Ответ для $name';
+  }
+
+  @override
+  String get activityRepliedYours => 'Ответ тебе';
+
+  @override
+  String get activityRepliedOwn => 'Ответ под своей публикацией';
+
+  @override
+  String activityLiked(String name) {
+    return 'Нравится публикация $name';
+  }
+
+  @override
+  String get activityLikedYours => 'Нравится твоя публикация';
+
+  @override
+  String get activityListMade => 'Новый список';
+
+  @override
+  String activityListReplied(String name) {
+    return 'Комментарий к списку $name';
+  }
+
+  @override
+  String get activityListRepliedYours => 'Комментарий к твоему списку';
+
+  @override
+  String get activityListRepliedOwn => 'Комментарий к своему списку';
+
+  @override
+  String activityListLiked(String name) {
+    return 'Нравится список $name';
+  }
+
+  @override
+  String get activityListLikedYours => 'Нравится твой список';
+
+  @override
+  String get activityOwnNote =>
+      'Это видят твои друзья в твоём профиле. Больше никто.';
+
+  @override
+  String activityEmpty(String name) {
+    return 'Пока ничего. Здесь появится то, что $name смотрит, пишет и отмечает.';
+  }
+
+  @override
+  String get activityEmptyOwn =>
+      'Пока ничего. Здесь друзья увидят, что ты смотришь, пишешь и отмечаешь.';
+
+  @override
+  String get activityOlder => 'Показать старое';
 }

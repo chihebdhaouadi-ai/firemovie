@@ -5711,4 +5711,107 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get shelfBack => 'الأفلام السابقة';
+
+  @override
+  String get activityTab => 'النشاط';
+
+  @override
+  String get activityToday => 'اليوم';
+
+  @override
+  String activityShared(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'شاهدتما $count فيلم كلاكما',
+      many: 'شاهدتما $count فيلمًا كلاكما',
+      few: 'شاهدتما $count أفلام كلاكما',
+      two: 'شاهدتما فيلمين كلاكما',
+      one: 'شاهدتما فيلمًا واحدًا كلاكما',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get activitySeenToo => 'وأنت أيضًا';
+
+  @override
+  String activityWatched(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'مشاهدة $count فيلم',
+      many: 'مشاهدة $count فيلمًا',
+      few: 'مشاهدة $count أفلام',
+      two: 'مشاهدة فيلمين',
+      one: 'المشاهدة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get activityWatchlist => 'للمشاهدة لاحقًا';
+
+  @override
+  String get activityTopFive => 'إضافة إلى أفضل 5';
+
+  @override
+  String get activityPosted => 'منشور جديد';
+
+  @override
+  String activityReplied(String name) {
+    return 'رد على $name';
+  }
+
+  @override
+  String get activityRepliedYours => 'رد عليك';
+
+  @override
+  String get activityRepliedOwn => 'رد على منشوره الخاص';
+
+  @override
+  String activityLiked(String name) {
+    return 'إعجاب بمنشور $name';
+  }
+
+  @override
+  String get activityLikedYours => 'إعجاب بمنشورك';
+
+  @override
+  String get activityListMade => 'قائمة جديدة';
+
+  @override
+  String activityListReplied(String name) {
+    return 'تعليق على قائمة $name';
+  }
+
+  @override
+  String get activityListRepliedYours => 'تعليق على قائمتك';
+
+  @override
+  String get activityListRepliedOwn => 'تعليق على قائمته الخاصة';
+
+  @override
+  String activityListLiked(String name) {
+    return 'إعجاب بقائمة $name';
+  }
+
+  @override
+  String get activityListLikedYours => 'إعجاب بقائمتك';
+
+  @override
+  String get activityOwnNote =>
+      'هذا ما يراه أصدقاؤك في ملفك الشخصي، ولا يراه أحد غيرهم.';
+
+  @override
+  String activityEmpty(String name) {
+    return 'لا شيء بعد. سيظهر هنا ما يشاهده $name ويكتبه ويعجبه.';
+  }
+
+  @override
+  String get activityEmptyOwn =>
+      'لا شيء بعد. يظهر هنا لأصدقائك ما تشاهده وتكتبه ويعجبك.';
+
+  @override
+  String get activityOlder => 'عرض الأقدم';
 }

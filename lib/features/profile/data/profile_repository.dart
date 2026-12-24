@@ -1,6 +1,7 @@
 import 'package:image_picker/image_picker.dart';
 
 import '../../find/data/api_client.dart';
+import 'friend_activity.dart';
 import 'profile_models.dart';
 import 'public_profile_content.dart';
 
@@ -22,6 +23,14 @@ class ProfileRepository {
   Future<PublicProfileContent> fetchContent(int userId) async =>
       PublicProfileContent.fromJson(
           await _client.getJson('/api/account/users/$userId/content'));
+
+  /// What a friend did, or you did yourself, newest first; the page after
+  /// [before] when given. The server refuses it to anyone else.
+  Future<ActivityPage> fetchActivity(int userId, {String? before}) async =>
+      ActivityPage.fromJson(await _client.getJson(
+        '/api/account/users/$userId/activity',
+        query: {if (before != null) 'before': before},
+      ));
 
   Future<void> saveBio(String bio) async {
     await _client.patchJson('/api/account/profile', body: {'bio': bio});

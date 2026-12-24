@@ -45,7 +45,10 @@ import 'widgets/profile_loading.dart';
 import 'widgets/profile_saved_grid.dart';
 import 'widgets/profile_stats_panel.dart';
 import 'widgets/profile_widgets.dart' show showProfileBlockDialog;
+import 'widgets/friend_activity.dart';
 import 'widgets/public_profile_panels.dart';
+
+enum _ProfileTab { activity, collections, takes, saved, stats }
 
 class ProfileScreen extends StatefulWidget implements AddressedPage {
   @override
@@ -101,11 +104,25 @@ class _ProfileScreenState extends State<ProfileScreen> {
   bool _failed = false;
   bool _friendBusy = false;
 
-  /// Own profile: Takes, Saved, Stats. Someone else's: Collections, Takes.
-  int _tab = 0;
+  /// The chosen tab; null for the first one.
+  _ProfileTab? _chosenTab;
 
-  /// The Stats tab loads several lists; it waits until it is first opened.
-  bool _statsOpened = false;
+  /// Tabs that load something of their own wait until they are first opened.
+  final Set<_ProfileTab> _opened = {};
+
+  /// Activity is between friends, and what a friend's profile opens with.
+  List<_ProfileTab> _tabsOf(UserProfile profile) => _isOwn
+      ? const [
+          _ProfileTab.takes,
+          _ProfileTab.saved,
+          _ProfileTab.stats,
+          _ProfileTab.activity,
+        ]
+      : [
+          if (profile.friendship == Friendship.friends) _ProfileTab.activity,
+          _ProfileTab.collections,
+          _ProfileTab.takes,
+        ];
 
   bool get _isOwn => widget.userId == null;
 
@@ -722,53 +739,64 @@ class _ProfileScreenState extends State<ProfileScreen> {
   }
 
   List<Widget> _sections(AppLocalizations l10n, UserProfile profile) {
-    final labels = _isOwn
-        ? [
-            l10n.profileStatReviews,
-            l10n.profileSavedTitle,
-            l10n.profileTabStats,
-          ]
-        : [
-            l10n.homeCollectionsTitle,
-            l10n.profileStatReviews,
-          ];
+    final tabs = _tabsOf(profile);
+    // A chosen tab can go, such as Activity with the friendship.
+    final tab = tabs.contains(_chosenTab) ? _chosenTab! : tabs.first;
+    _opened.add(tab);
     // Kept alive, so switching back neither waits nor asks again.
-    Widget kept(int tab, Widget child) => Visibility(
-          visible: _tab == tab,
+    Widget kept(_ProfileTab of, Widget child) => Visibility(
+          key: ValueKey(of),
+          visible: tab == of,
           maintainState: true,
           child: child,
         );
     final content = _content;
     return [
-      CalmTabs<int>(
-        values: [for (var i = 0; i < labels.length; i++) i],
-        selected: _tab,
-        label: (i) => labels[i],
-        keyOf: (i) => 'page-tab-$i',
-        onSelected: (i) => setState(() {
-          _tab = i;
-          if (_isOwn && i == 2) _statsOpened = true;
-        }),
+      CalmTabs<_ProfileTab>(
+        values: tabs,
+        selected: tab,
+        label: (tab) => switch (tab) {
+          _ProfileTab.activity => l10n.activityTab,
+          _ProfileTab.collections => l10n.homeCollectionsTitle,
+          _ProfileTab.takes => l10n.profileStatReviews,
+          _ProfileTab.saved => l10n.profileSavedTitle,
+          _ProfileTab.stats => l10n.profileTabStats,
+        },
+        keyOf: (tab) => 'page-tab-${tabs.indexOf(tab)}',
+        onSelected: (tab) => setState(() => _chosenTab = tab),
       ),
       const SizedBox(height: 18),
-      if (_isOwn) ...[
-        kept(0, MyTakesSection(reviews: widget.reviews)),
+      if (tabs.contains(_ProfileTab.activity) &&
+          _opened.contains(_ProfileTab.activity))
         kept(
-          1,
+          _ProfileTab.activity,
+          FriendActivity(
+            userId: profile.id,
+            username: profile.username,
+            repository: _repository,
+            isOwn: _isOwn,
+          ),
+        ),
+      if (_isOwn) ...[
+        kept(_ProfileTab.takes, MyTakesSection(reviews: widget.reviews)),
+        kept(
+          _ProfileTab.saved,
           ProfileSavedGrid(
             reviews: widget.reviews,
             movieLists: widget.movieLists,
           ),
         ),
-        if (_statsOpened)
+        if (_opened.contains(_ProfileTab.stats))
           kept(
-            2,
+            _ProfileTab.stats,
             ProfileStatsPanel(
               reviews: widget.reviews,
               movieLists: widget.movieLists,
             ),
           ),
-      ] else if (_contentFailed)
+      ] else if (tab == _ProfileTab.activity)
+        const SizedBox.shrink()
+      else if (_contentFailed)
         CalmEmpty(
           text: l10n.homeSectionErrorTitle,
           action: l10n.profileRetry,
@@ -776,7 +804,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
         )
       else if (content == null)
         const ProfileLoading()
-      else if (_tab == 0)
+      else if (tab == _ProfileTab.collections)
         PublicProfileCollections(
           content: content,
           movieLists: widget.movieLists,

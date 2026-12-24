@@ -203,6 +203,7 @@ void main() {
       _en.profileStatReviews,
       _en.profileSavedTitle,
       _en.profileTabStats,
+      _en.activityTab,
     ]);
     // The photo is plain, whatever frame is equipped.
     expect(find.byWidgetPredicate((w) => w is AvatarFrame && w.framed),
@@ -406,6 +407,40 @@ void main() {
     await _openTab(tester, 1);
     expect(find.text('A memorable scene'), findsOneWidget);
     expect(find.byType(ProfileTakes), findsOneWidget);
+  });
+
+  testWidgets('activity opens a friend\'s profile and is asked of no one else',
+      (tester) async {
+    for (final friendship in ['friends', 'none', 'outgoing', 'incoming']) {
+      final asked = <String>[];
+      final client = MockClient((request) async {
+        asked.add(request.url.path);
+        if (request.url.path.endsWith('/activity')) {
+          return http.Response(
+              jsonEncode({'items': [], 'next': null, 'shared': null}), 200,
+              headers: _json);
+        }
+        return http.Response(
+            jsonEncode({
+              ...jsonDecode(_otherBody) as Map<String, dynamic>,
+              'friendship': friendship,
+            }),
+            200,
+            headers: _json);
+      });
+      await _pump(tester, client, userId: 9);
+      await tester.pumpAndSettle();
+      final isFriend = friendship == 'friends';
+      expect(_tabs(tester), [
+        if (isFriend) _en.activityTab,
+        _en.homeCollectionsTitle,
+        _en.profileStatReviews,
+      ]);
+      expect(asked.contains('/api/account/users/9/activity'), isFriend);
+      expect(find.text(_en.activityEmpty('otheruser')),
+          isFriend ? findsOneWidget : findsNothing);
+      await tester.pumpWidget(const SizedBox());
+    }
   });
 
   testWidgets('the more menu opens the block dialog and No closes it',
