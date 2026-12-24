@@ -37,7 +37,12 @@ class CalmComposer extends StatefulWidget {
     this.pickPhoto,
     this.pickVideo,
     this.onNewList,
+    this.page = false,
   });
+
+  /// Fills a phone's screen, with Post at the top where the keyboard never
+  /// covers it. Otherwise a card in the page.
+  final bool page;
 
   final ReviewRepository reviews;
   final FindRepository? finder;
@@ -311,15 +316,8 @@ class _CalmComposerState extends State<CalmComposer> {
         const SingleActivator(LogicalKeyboardKey.enter, meta: true): () =>
             unawaited(_post()),
       },
-      child: Container(
-        key: const ValueKey('calm-composer'),
-        padding: const EdgeInsets.all(24),
-        decoration: BoxDecoration(
-          color: HomeLook.card,
-          borderRadius: BorderRadius.circular(22),
-          border: Border.all(color: HomeLook.line),
-        ),
-        child: Column(
+      child: _frame(
+        Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Wrap(
@@ -444,7 +442,7 @@ class _CalmComposerState extends State<CalmComposer> {
                   child: Text(
                     missing,
                     key: const ValueKey('calm-composer-missing'),
-                    textAlign: TextAlign.end,
+                    textAlign: widget.page ? TextAlign.start : TextAlign.end,
                     style: HomeLook.text(13, color: HomeLook.muted),
                   ),
                 ),
@@ -490,6 +488,90 @@ class _CalmComposerState extends State<CalmComposer> {
           ],
         ),
       ),
+    );
+  }
+
+  Widget _frame(Widget form) {
+    if (!widget.page) {
+      return Container(
+        key: const ValueKey('calm-composer'),
+        padding: const EdgeInsets.all(24),
+        decoration: BoxDecoration(
+          color: HomeLook.card,
+          borderRadius: BorderRadius.circular(22),
+          border: Border.all(color: HomeLook.line),
+        ),
+        child: form,
+      );
+    }
+    final l10n = context.l10n;
+    // Going back with a gesture or the browser asks about the draft too.
+    return PopScope(
+      canPop: !_dirty,
+      onPopInvokedWithResult: (popped, _) {
+        if (!popped) unawaited(_close());
+      },
+      child: Scaffold(
+        key: const ValueKey('calm-composer'),
+        backgroundColor: HomeLook.background,
+        body: SafeArea(
+          child: Column(
+            children: [
+              Padding(
+                padding: const EdgeInsetsDirectional.fromSTEB(6, 6, 16, 6),
+                child: Row(
+                  children: [
+                    CalmPill(
+                      key: const ValueKey('calm-composer-cancel'),
+                      icon: BootstrapIcons.x_lg,
+                      iconColor: HomeLook.ink,
+                      label: l10n.homeComposerCancel,
+                      onTap: _posting ? null : () => unawaited(_close()),
+                    ),
+                    const SizedBox(width: 4),
+                    Expanded(
+                      child: Semantics(
+                        header: true,
+                        child: Text(
+                          l10n.composerPageTitle,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: HomeLook.heading,
+                        ),
+                      ),
+                    ),
+                    _postButton(),
+                  ],
+                ),
+              ),
+              Expanded(
+                child: SingleChildScrollView(
+                  keyboardDismissBehavior:
+                      ScrollViewKeyboardDismissBehavior.onDrag,
+                  padding: const EdgeInsets.fromLTRB(16, 12, 16, 32),
+                  child: Center(
+                    child: ConstrainedBox(
+                      constraints: const BoxConstraints(maxWidth: 620),
+                      child: form,
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _postButton() {
+    final l10n = context.l10n;
+    return CalmPill(
+      key: const ValueKey('calm-composer-post'),
+      text: _posting ? l10n.homeComposerPosting : l10n.homePost,
+      tone: CalmPillTone.ink,
+      height: widget.page ? 40 : 44,
+      onTap: _ready && !_posting ? () => unawaited(_post()) : null,
     );
   }
 
@@ -724,17 +806,14 @@ class _CalmComposerState extends State<CalmComposer> {
                       : HomeLook.muted),
             ),
           ),
-        CalmPill(
-          key: const ValueKey('calm-composer-cancel'),
-          text: l10n.homeComposerCancel,
-          onTap: _posting ? null : () => unawaited(_close()),
-        ),
-        CalmPill(
-          key: const ValueKey('calm-composer-post'),
-          text: _posting ? l10n.homeComposerPosting : l10n.homePost,
-          tone: CalmPillTone.ink,
-          onTap: _ready && !_posting ? () => unawaited(_post()) : null,
-        ),
+        if (!widget.page) ...[
+          CalmPill(
+            key: const ValueKey('calm-composer-cancel'),
+            text: l10n.homeComposerCancel,
+            onTap: _posting ? null : () => unawaited(_close()),
+          ),
+          _postButton(),
+        ],
       ],
     );
   }

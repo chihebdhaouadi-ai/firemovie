@@ -53,6 +53,9 @@ See "Visual issues seen in the run" in `docs/screens.md`.
   `StreamingProviderLogo`, `AudienceBar`, `FeelingTileGrid`, `FeelingsEmptyInvite`,
   `Top5Row`, `FilmSection`,
   `CinemaSlideshow` with `assets/login_slides/`, `assets/loginbg.png` and `assets/createbg.png`.
+- Unused since the phone redesign (#41), kept until the owner agrees to delete them: `YouTab` and its sections, `FilmsageHeader`,
+  `HomeTabBar`, `SageNavBar`, `CreateTopicScreen` (the three-step post), `AppPalette.light` / `dark`, `PaperGrain`, and
+  `ExploreTakeCard` outside the replies sheet.
 - Unused since the profile redesign (#31), kept until the owner agrees to delete them: `OwnProfileHeader`, `ProfileIdentityRow`,
   `ProfileMetricsRow`, `ProfileTabBar`, `ProfileFilterChips`, `showProfileSettingsSheet`, `PublicProfileHeader`, `FriendActionRow`,
   `ProfileFramesSection`, `ProfileTakeGrid`, `SavedTakesSection`, `ProfileListTile`.

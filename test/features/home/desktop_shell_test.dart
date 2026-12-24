@@ -3,7 +3,6 @@ import 'package:film_wise_mobile/core/layout/window_size.dart';
 import 'package:film_wise_mobile/core/theme/app_theme.dart';
 import 'package:film_wise_mobile/core/theme/home_look.dart';
 import 'package:film_wise_mobile/core/widgets/paper_grain.dart';
-import 'package:film_wise_mobile/core/widgets/sage_nav_bar/sage_nav_bar.dart';
 import 'package:film_wise_mobile/features/articles/data/article.dart';
 import 'package:film_wise_mobile/features/articles/data/article_repository.dart';
 import 'package:film_wise_mobile/features/home/bloc/home_bloc.dart';
@@ -11,6 +10,7 @@ import 'package:film_wise_mobile/features/home/bloc/home_screen_event.dart';
 import 'package:film_wise_mobile/features/home/data/home_repository.dart';
 import 'package:film_wise_mobile/features/home/views/home_screen.dart';
 import 'package:film_wise_mobile/features/home/views/tabs/explore_tab.dart';
+import 'package:film_wise_mobile/features/home/views/widgets/calm/phone_bars.dart';
 import 'package:film_wise_mobile/features/home/views/widgets/desktop_side_nav.dart';
 import 'package:film_wise_mobile/features/messaging/data/messaging_models.dart';
 import 'package:film_wise_mobile/features/messaging/data/messaging_repository.dart';
@@ -109,7 +109,7 @@ void main() {
       (tester) async {
     await _pumpHome(tester, const Size(390, 844));
 
-    expect(find.byType(SageNavBar), findsOneWidget);
+    expect(find.byType(PhoneNavBar), findsOneWidget);
     expect(find.byKey(const ValueKey('desktop-side-nav')), findsNothing);
     expect(_logo, findsOneWidget);
   });
@@ -118,7 +118,7 @@ void main() {
       (tester) async {
     await _pumpHome(tester, const Size(1024, 768));
 
-    expect(find.byType(SageNavBar), findsNothing);
+    expect(find.byType(PhoneNavBar), findsNothing);
     final nav = find.byKey(const ValueKey('desktop-side-nav'));
     expect(tester.getSize(nav).width, DesktopSideNav.railWidth);
     // Icons only: names are tooltips, not text.
@@ -163,10 +163,10 @@ void main() {
     );
   });
 
-  testWidgets('a phone window made wide moves from Home to Explore',
+  testWidgets('Explore is the front page, and stays open when a window grows',
       (tester) async {
     await _pumpHome(tester, const Size(390, 844));
-    expect(find.byType(ExploreTab), findsNothing);
+    expect(find.byType(ExploreTab), findsOneWidget);
     tester.view.physicalSize = const Size(1280, 800);
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 300));
@@ -488,7 +488,7 @@ void main() {
 
     testWidgets('phones keep their layout', (tester) async {
       await pumpSignedIn(tester, const Size(390, 844));
-      expect(find.byType(SageNavBar), findsOneWidget);
+      expect(find.byType(PhoneNavBar), findsOneWidget);
       expect(find.byKey(const ValueKey('calm-top-bar')), findsNothing);
     });
   });

@@ -623,13 +623,9 @@ class _InboxTabState extends State<InboxTab> {
           Padding(
             padding: const EdgeInsetsDirectional.fromSTEB(8, 18, 8, 4),
             child: Text(
-              filterLabel.toUpperCase(),
-              style: TextStyle(
-                color: LuxeColors.muted,
-                fontSize: 12,
-                fontWeight: FontWeight.w700,
-                letterSpacing: 1.1,
-              ),
+              filterLabel,
+              style: HomeLook.text(14,
+                  weight: FontWeight.w600, color: HomeLook.muted),
             ),
           ),
         // Chats fade under the header but keep their width.
@@ -718,13 +714,9 @@ class _InboxTabState extends State<InboxTab> {
                           4,
                         ),
                         child: Text(
-                          filterLabel.toUpperCase(),
-                          style: TextStyle(
-                            color: LuxeColors.muted,
-                            fontSize: 12,
-                            fontWeight: FontWeight.w700,
-                            letterSpacing: 1.1,
-                          ),
+                          filterLabel,
+                          style: HomeLook.text(14,
+                              weight: FontWeight.w600, color: HomeLook.muted),
                         ),
                       ),
                     Expanded(

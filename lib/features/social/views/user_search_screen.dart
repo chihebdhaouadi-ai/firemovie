@@ -8,6 +8,7 @@ import '../../../core/widgets/brand.dart';
 import '../../../core/l10n_context.dart';
 import '../../../core/theme/app_icons.dart';
 import '../../../core/theme/app_theme.dart';
+import '../../../core/theme/home_look.dart';
 import '../../../core/widgets/luxe_palette.dart';
 import '../../find/views/widgets/search_field.dart';
 import '../data/social_models.dart';
@@ -240,12 +241,9 @@ class _UserSearchScreenState extends State<UserSearchScreen> {
         child: Align(
           alignment: AlignmentDirectional.centerStart,
           child: Text(
-            context.l10n.searchPeopleResults.toUpperCase(),
-            style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                  color: AppColors.textMuted,
-                  fontWeight: FontWeight.w700,
-                  letterSpacing: 1.2,
-                ),
+            context.l10n.searchPeopleResults,
+            style: HomeLook.text(14,
+                weight: FontWeight.w600, color: HomeLook.muted),
           ),
         ),
       ),

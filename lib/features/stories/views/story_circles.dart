@@ -100,7 +100,7 @@ class StoryStrip extends StatelessWidget {
           scrollDirection: Axis.horizontal,
           padding: const EdgeInsets.only(top: 10),
           itemCount: stories.length,
-          separatorBuilder: (_, __) => const SizedBox(width: 2),
+          separatorBuilder: (_, __) => const SizedBox(width: 8),
           itemBuilder: (context, index) {
             final story = stories[index];
             return Semantics(
@@ -114,7 +114,7 @@ class StoryStrip extends StatelessWidget {
                 behavior: HitTestBehavior.opaque,
                 onTap: () => onOpen(index),
                 child: SizedBox(
-                  width: _ringSize + 8,
+                  width: _ringSize + 10,
                   child: Column(
                     children: [
                       SizedBox(

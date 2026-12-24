@@ -312,14 +312,15 @@ void main() {
     final app = await _start(tester, at: '/collections');
     expect(app.browser.address, '/collections');
     await tester.pumpWidget(const SizedBox());
-    // Old Explore links still work; on phones Explore keeps its address.
+    // Old Explore links still work: it is the front page at every width.
     final wide = await _start(tester, at: '/explore');
     expect(wide.browser.address, '/');
     expect(find.byType(ExplorePage), findsOneWidget);
     await tester.pumpWidget(const SizedBox());
     final phone =
         await _start(tester, at: '/explore', size: const Size(390, 844));
-    expect(phone.browser.address, '/explore');
+    expect(phone.browser.address, '/');
+    expect(find.byType(ExplorePage), findsOneWidget);
     await tester.pumpWidget(const SizedBox());
     final other = await _start(tester, at: '/nothing/here');
     expect(other.browser.address, '/');

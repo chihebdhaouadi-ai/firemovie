@@ -271,7 +271,8 @@ class CalmTabs<T> extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Wrap(
-        spacing: 20,
+        // A little closer on phones, where four have to share the row.
+        spacing: MediaQuery.sizeOf(context).width < 600 ? 16 : 20,
         children: [
           for (final value in values)
             CalmTap(
@@ -279,10 +280,12 @@ class CalmTabs<T> extends StatelessWidget {
               onTap: () => onSelected(value),
               radius: 8,
               selected: value == selected,
-              builder: (context, hovered) => SizedBox(
-                height: 44,
+              builder: (context, hovered) => ConstrainedBox(
+                // Taller when the text is set very large.
+                constraints: const BoxConstraints(minHeight: 44),
                 child: Center(
                   widthFactor: 1,
+                  heightFactor: 1,
                   child: IntrinsicWidth(
                     child: Column(
                       mainAxisSize: MainAxisSize.min,
@@ -326,7 +329,8 @@ class CalmPageTitle extends StatelessWidget {
         header: true,
         child: Text(
           text,
-          style: HomeLook.text(34,
+          // One size down on phones, where it shares the row with a button.
+          style: HomeLook.text(MediaQuery.sizeOf(context).width < 600 ? 28 : 34,
               weight: FontWeight.w600,
               color: HomeLook.ink,
               height: 1.1,

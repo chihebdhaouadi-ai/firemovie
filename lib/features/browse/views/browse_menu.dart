@@ -260,7 +260,7 @@ class _Entry {
   final VoidCallback onTap;
 }
 
-/// A section heading in the app's quiet uppercase style.
+/// A section heading, as on every other page.
 class _SectionTitle extends StatelessWidget {
   const _SectionTitle(this.title);
 
@@ -272,13 +272,8 @@ class _SectionTitle extends StatelessWidget {
         child: Semantics(
           header: true,
           child: Text(
-            title.toUpperCase(),
-            style: TextStyle(
-              color: LuxeColors.muted,
-              fontSize: 12,
-              fontWeight: FontWeight.w700,
-              letterSpacing: 1.2,
-            ),
+            title,
+            style: HomeLook.heading,
           ),
         ),
       );

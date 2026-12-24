@@ -83,7 +83,7 @@ class AppPalette extends ThemeExtension<AppPalette> {
   /// Speck colour of the paper grain; transparent turns the grain off.
   final Color grain;
 
-  /// The look of wide windows: see [calmLight] and [calmDark].
+  /// The app's look at every width: see [calmLight] and [calmDark].
   final bool calm;
 
   /// The app's text font.
@@ -168,7 +168,7 @@ class AppPalette extends ThemeExtension<AppPalette> {
     grain: Color(0xFF3B3326),
   );
 
-  /// Wide windows: true black, soft greys and one sage accent. The same
+  /// True black, soft greys and one sage accent. The same
   /// values as `HomeLook`, for every screen that paints with the palette.
   static const calmDark = AppPalette(
     brightness: Brightness.dark,
@@ -206,7 +206,7 @@ class AppPalette extends ThemeExtension<AppPalette> {
     grain: Color(0x00000000),
   );
 
-  /// Wide windows: warm white, white cards and the sage accent.
+  /// Warm white, white cards and the sage accent.
   static const calmLight = AppPalette(
     brightness: Brightness.light,
     calm: true,
@@ -292,24 +292,17 @@ class AppThemeMode {
     }
   }
 
-  /// The palette for [mode] given the device brightness; [wide] windows have
-  /// their own two.
+  /// The palette for [mode] given the device brightness.
   static AppPalette paletteFor(
     ThemeMode mode,
-    Brightness platform, {
-    bool wide = false,
-  }) {
+    Brightness platform,
+  ) {
     final light = switch (mode) {
       ThemeMode.light => true,
       ThemeMode.dark => false,
       ThemeMode.system => platform == Brightness.light,
     };
-    return switch ((light, wide)) {
-      (true, false) => AppPalette.light,
-      (false, false) => AppPalette.dark,
-      (true, true) => AppPalette.calmLight,
-      (false, true) => AppPalette.calmDark,
-    };
+    return light ? AppPalette.calmLight : AppPalette.calmDark;
   }
 }
 

@@ -32,7 +32,6 @@ import '../widgets/calm/explore_filter.dart';
 import '../widgets/calm/explore_side.dart';
 import '../widgets/explore_movie_list_card.dart';
 import '../widgets/explore_take_card.dart';
-import '../widgets/explore_thread_sheet.dart';
 
 /// Takes and community lists in one feed, newest first; older ones load as
 /// the reader scrolls. On wide windows it fills the page, so the mouse wheel
@@ -275,26 +274,18 @@ class _ExploreTabState extends State<ExploreTab> {
 
   Future<void> _openThread(TakeEntry entry) async {
     final item = entry.item;
-    // Wide windows: the discussion's own page, with an address. The feed
-    // stays where it is, so Back returns to the same post.
-    if (WindowSizeClass.of(context).hasSideNav) {
-      await Navigator.of(context).push<void>(
-        MaterialPageRoute<void>(
-          builder: (_) => TopicDetailScreen(
-            item: item,
-            repository: _repository,
-            onDeleted: () => _remove(entry.key),
-          ),
+    // The discussion's own page, with an address. The feed stays where it is,
+    // so Back returns to the same post.
+    await Navigator.of(context).push<void>(
+      MaterialPageRoute<void>(
+        builder: (_) => TopicDetailScreen(
+          item: item,
+          repository: _repository,
+          onDeleted: () => _remove(entry.key),
         ),
-      );
-      await _refreshPost(entry);
-    } else {
-      await showExploreThreadSheet(
-        context,
-        item: item,
-        repository: _repository,
-      );
-    }
+      ),
+    );
+    await _refreshPost(entry);
     // The cards read their replies again; the feed itself keeps its place.
     if (mounted) setState(() => _threadRevision++);
   }
@@ -595,9 +586,10 @@ class _ExploreTabState extends State<ExploreTab> {
   }) {
     final lead = _feed.listsFailed ? 1 : 0;
     final header = widget.header;
-    return CustomScrollView(
+    final feed = CustomScrollView(
       key: const ValueKey('explore-feed'),
       controller: _scroll,
+      physics: const AlwaysScrollableScrollPhysics(),
       scrollCacheExtent: const ScrollCacheExtent.pixels(900),
       slivers: [
         if (header != null)
@@ -650,6 +642,14 @@ class _ExploreTabState extends State<ExploreTab> {
             ),
           ),
       ],
+    );
+    // Phones pull down for newer posts; elsewhere opening Explore reads them.
+    if (WindowSizeClass.of(context).hasSideNav) return feed;
+    return RefreshIndicator(
+      color: HomeLook.accent,
+      backgroundColor: HomeLook.card,
+      onRefresh: () => _open(_newFeed()),
+      child: feed,
     );
   }
 }
@@ -710,19 +710,20 @@ class _Filters extends StatelessWidget {
         children: [
           Row(
             children: [
-              Expanded(child: CalmTabs<ExploreKind>(
-            key: const ValueKey('explore-filters'),
-            values: [
-              ExploreKind.all,
-              ExploreKind.takes,
-              ExploreKind.topics,
-              if (withLists) ExploreKind.lists,
-            ],
-            selected: selected.isTopic ? ExploreKind.topics : selected,
-            label: (kind) => _label(l10n, kind),
-            keyOf: (kind) => 'explore-filter-${kind.name}',
-            onSelected: onSelected,
-          )),
+              Expanded(
+                  child: CalmTabs<ExploreKind>(
+                key: const ValueKey('explore-filters'),
+                values: [
+                  ExploreKind.all,
+                  ExploreKind.takes,
+                  ExploreKind.topics,
+                  if (withLists) ExploreKind.lists,
+                ],
+                selected: selected.isTopic ? ExploreKind.topics : selected,
+                label: (kind) => _label(l10n, kind),
+                keyOf: (kind) => 'explore-filter-${kind.name}',
+                onSelected: onSelected,
+              )),
               const SizedBox(width: 12),
               ListenableBuilder(
                 listenable: filterOpen,
@@ -731,7 +732,11 @@ class _Filters extends StatelessWidget {
                   icon: filtered
                       ? BootstrapIcons.funnel_fill
                       : BootstrapIcons.funnel,
-                  text: l10n.exploreFilter,
+                  // The smallest phones keep the kinds on one line.
+                  text: MediaQuery.sizeOf(context).width < 370
+                      ? null
+                      : l10n.exploreFilter,
+                  label: l10n.exploreFilter,
                   tone: CalmPillTone.outline,
                   height: 40,
                   selected: filterOpen.value || filtered,

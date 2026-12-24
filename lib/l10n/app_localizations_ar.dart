@@ -5651,4 +5651,28 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get spoilersShowNote =>
       'من دون تنبيه، في كل BFilm. يُحفظ على هذا الجهاز.';
+
+  @override
+  String get postSheetTakeBody => 'اختر فيلمًا وقل ما شعرت به';
+
+  @override
+  String get postSheetTopic => 'موضوع';
+
+  @override
+  String get postSheetTopicBody => 'اطرح سؤالًا أو ابدأ نقاشًا أو استطلاعًا';
+
+  @override
+  String get postSheetList => 'قائمة';
+
+  @override
+  String get postSheetListBody => 'أفلام يجمعها شيء واحد';
+
+  @override
+  String get postSheetChallenge => 'تحدٍّ';
+
+  @override
+  String get postSheetChallengeBody => 'شاهد مجموعة أفلام مع أصدقائك';
+
+  @override
+  String get composerPageTitle => 'موضوع جديد';
 }

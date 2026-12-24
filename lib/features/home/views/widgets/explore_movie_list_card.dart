@@ -9,7 +9,6 @@ import '../../../../core/auth/auth_gate.dart';
 import '../../../../core/l10n_context.dart';
 import '../../../../core/widgets/luxe_palette.dart';
 import '../../../../core/theme/home_look.dart';
-import '../../../../core/layout/window_size.dart';
 import '../../../film_reviews/presentation/widgets/post_tag.dart';
 import '../../../film_reviews/presentation/widgets/post_action.dart';
 import '../../../film_reviews/presentation/widgets/take_heart.dart'
@@ -228,15 +227,32 @@ class _ExploreMovieListCardState extends State<ExploreMovieListCard> {
     final owner = list.owner;
     final createdAt = list.createdAt;
 
-    // The wide feed is flush with the author's photo; on phones posts hang
-    // from the name, lists too.
-    final wide = WindowSizeClass.of(context).hasSideNav;
-    const photo = 42.0;
+    // As the other posts: phones give the name a line of its own.
+    final narrow = MediaQuery.sizeOf(context).width < 600;
+    const photo = 40.0;
+    final name = _ownerTarget(
+      key: Key('explore-list-owner-name-${list.id}'),
+      child: Text(
+        owner.username,
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
+        style: HomeLook.text(16, weight: FontWeight.w600, color: HomeLook.ink),
+      ),
+    );
+    final kind = PostTag(
+      l10n.exploreCollectionTag,
+      key: Key('explore-list-tag-${list.id}'),
+    );
+    final age = createdAt == null
+        ? const SizedBox.shrink()
+        : Text(
+            relativeTakeTime(context, createdAt),
+            maxLines: 1,
+            style: HomeLook.text(14, color: HomeLook.muted),
+          );
     return Padding(
       key: Key('explore-list-${list.id}'),
-      padding: wide
-          ? const EdgeInsets.symmetric(vertical: 20)
-          : const EdgeInsetsDirectional.fromSTEB(16, 16, 16, 18),
+      padding: EdgeInsets.symmetric(vertical: narrow ? 12 : 20),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -252,35 +268,28 @@ class _ExploreMovieListCardState extends State<ExploreMovieListCard> {
               ),
               const SizedBox(width: 12),
               Expanded(
-                child: Row(
-                  children: [
-                    Flexible(
-                      child: _ownerTarget(
-                        key: Key('explore-list-owner-name-${list.id}'),
-                        child: Text(
-                          owner.username,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: HomeLook.text(16,
-                              weight: FontWeight.w600, color: HomeLook.ink),
-                        ),
+                child: narrow
+                    ? Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          name,
+                          const SizedBox(height: 3),
+                          Row(children: [
+                            kind,
+                            const SizedBox(width: 8),
+                            Flexible(child: age),
+                          ]),
+                        ],
+                      )
+                    : Row(
+                        children: [
+                          Flexible(child: name),
+                          const SizedBox(width: 10),
+                          kind,
+                          const SizedBox(width: 10),
+                          age,
+                        ],
                       ),
-                    ),
-                    const SizedBox(width: 10),
-                    PostTag(
-                      l10n.exploreCollectionTag,
-                      key: Key('explore-list-tag-${list.id}'),
-                    ),
-                    if (createdAt != null) ...[
-                      const SizedBox(width: 10),
-                      Text(
-                        relativeTakeTime(context, createdAt),
-                        maxLines: 1,
-                        style: HomeLook.text(14, color: HomeLook.muted),
-                      ),
-                    ],
-                  ],
-                ),
               ),
               PopupMenuButton<_CollectionMenuAction>(
                 padding: EdgeInsets.zero,
@@ -306,8 +315,7 @@ class _ExploreMovieListCardState extends State<ExploreMovieListCard> {
             ],
           ),
           Padding(
-            padding: EdgeInsetsDirectional.only(
-                start: wide ? 0 : photo + 12, top: 14),
+            padding: const EdgeInsets.only(top: 14),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
@@ -333,7 +341,7 @@ class _ExploreMovieListCardState extends State<ExploreMovieListCard> {
                         list.name,
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
-                        style: HomeLook.text(24,
+                        style: HomeLook.text(narrow ? 21 : 24,
                             weight: FontWeight.w700,
                             color: HomeLook.ink,
                             height: 1.25,
@@ -374,7 +382,8 @@ class _ExploreMovieListCardState extends State<ExploreMovieListCard> {
                       key: Key('explore-list-comments-${list.id}'),
                       icon: BootstrapIcons.chat,
                       label: l10n.listCommentCount(list.comments),
-                      text: wide && list.comments > 0
+                      // Phones: the number alone, there is no room for the word.
+                      text: !narrow && list.comments > 0
                           ? l10n.listCommentCount(list.comments)
                           : PostAction.count(list.comments),
                       onTap: _openComments,

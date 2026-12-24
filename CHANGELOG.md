@@ -7,6 +7,7 @@ All notable changes to the FilmSage Flutter client. Format:
 ## [Unreleased]
 
 ### Added
+- Phones: a bar with the places by name (Explore, Search, Collections, Inbox) and the bee in the middle, which asks what to make: a take, a topic, a list or a challenge (#41). A topic is written on one page with Post at the top, clear of the keyboard; leaving a draft asks first. Collections leads to Challenges.
 - Filter Explore by a film or by someone who made or played in films (#40): the Filter button, on wide windows and phones, together with the kinds. Needs backend #48.
 - Show spoilers (#40): a choice in the filter that uncovers spoilers everywhere, remembered on the device.
 - Choose a cover for the profile (#37): 12 gradients, the ones behind the profile bees, 10 plain colours or a photo of your own, seen with your photo on it before saving. A cover can be removed too. The app draws the chosen one and uploads it as a picture, so the server is unchanged.
@@ -23,6 +24,8 @@ All notable changes to the FilmSage Flutter client. Format:
 - People make their own watch challenges (#29): public or private, 2 to 30 films, sent to friends as a chat card. Everyone in a challenge stands on a strip of film at the number of films they have watched, with an activity list. The Challenges page is redesigned, and its search covers everyone's public challenges by name, person or film. Its Not started and Trending filters are gone: new ones have their own groups, most joined this week first. Marking films watched moved from the page's posters to the challenge's own page. Needs firemovie-backend#46.
 
 ### Changed
+- Phones and phone browsers have the same look as wide windows (#41): Explore is the front page, with stories, the kinds, the filter and pull to refresh; names are never cut short; the post page and search are the ones wide windows have, so phones find people too. The older Home (friends' activity, popular films, trending topics and articles), the paper texture and the group column in the Inbox are gone from phones; groups are a filter there.
+- In phone browsers the bars around the page follow light and dark, the page keeps clear of the notch and the home bar, and Safari no longer zooms in on text fields (#41).
 - From the owner's notes (#39): every post in the wide feed has its kind as a tag beside the name (`PostTag`), and a topic its film or person above the words. Poll questions are bold and answers plain, the reader's own vote bold. Covered posts just say Spoiler alert. List cards stand flush with the author's photo, without the View all comments line; the comment button says the count. The side column lost the watchlist film, and its links are smaller and on one line. The Inbox buttons are round and as wide as their words.
 - Explore cards (#38): who, what and when stand on one line with the menu level with them. On a take the film's name is the largest, the feeling a tag in its own colour and the words plain text; a topic names its subject beside its kind. Lists are tagged List, without the byline, and the number of films stands beside the title.
 - The Rewards tab, with the frames won in challenges, is gone from every profile (#36). Frames still show on their challenge.

@@ -5750,4 +5750,29 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String get spoilersShowNote =>
       'Без предупреждения, везде в BFilm. Запоминается на этом устройстве.';
+
+  @override
+  String get postSheetTakeBody => 'Выберите фильм и скажите, что почувствовали';
+
+  @override
+  String get postSheetTopic => 'Тема';
+
+  @override
+  String get postSheetTopicBody =>
+      'Задайте вопрос, начните обсуждение или опрос';
+
+  @override
+  String get postSheetList => 'Список';
+
+  @override
+  String get postSheetListBody => 'Фильмы, которые подходят друг другу';
+
+  @override
+  String get postSheetChallenge => 'Челлендж';
+
+  @override
+  String get postSheetChallengeBody => 'Смотрите подборку фильмов с друзьями';
+
+  @override
+  String get composerPageTitle => 'Новая тема';
 }

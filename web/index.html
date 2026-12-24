@@ -13,7 +13,7 @@
 
   <!-- iOS meta tags & icons -->
   <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="black">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="theme-color" content="#000000">
   <meta name="apple-mobile-web-app-title" content="BFilm">
   <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
@@ -32,17 +32,23 @@
       margin: 0;
       height: 100%;
       overflow: hidden;
-      background: #fbfaf6;
+      background: #fbfaf7;
     }
     @media (prefers-color-scheme: dark) {
       html, body { background: #000; }
     }
-    #app { position: fixed; inset: 0; }
+    /* Flutter cannot see the notch and the home bar, so the page keeps clear
+       of them here (BFilm opened from the home screen, or turned sideways). */
+    #app {
+      position: fixed;
+      inset: env(safe-area-inset-top) env(safe-area-inset-right)
+             env(safe-area-inset-bottom) env(safe-area-inset-left);
+    }
 
     /* The bee waits with people until the app draws its first page. */
     #start {
       position: fixed; inset: 0; z-index: 1; display: grid; place-items: center;
-      background: #fbfaf6; transition: opacity .25s ease; pointer-events: none;
+      background: #fbfaf7; transition: opacity .25s ease; pointer-events: none;
     }
     #start.dark { background: #000; }
     #start.done { opacity: 0; }
@@ -56,11 +62,28 @@
   <script>
     (function () {
       var start = document.getElementById('start');
-      // The look chosen in the app, or else the device's.
+      // The look chosen in the app; dark until someone chooses.
       var mode = '';
       try { mode = JSON.parse(localStorage.getItem('flutter.app_theme_mode') || '""'); } catch (e) {}
-      var dark = mode === 'dark' || (mode !== 'light' && matchMedia('(prefers-color-scheme: dark)').matches);
+      var dark = mode === 'system' ? matchMedia('(prefers-color-scheme: dark)').matches : mode !== 'light';
       if (dark) start.className = 'dark';
+
+      // The browser's bars and the page's edges take the app's own colour;
+      // the app updates this one when light or dark is chosen.
+      var bars = document.querySelector('meta[name="theme-color"]');
+      var paint = function () {
+        document.documentElement.style.background = bars.content;
+        document.body.style.background = bars.content;
+      };
+      new MutationObserver(paint).observe(bars, { attributes: true });
+      bars.content = dark ? '#000000' : '#fbfaf7';
+      paint();
+
+      // Safari zooms in on small text fields and stays there; pinching still
+      // works with this. Elsewhere it would stop pinching, so only there.
+      if (/iP(hone|ad|od)/.test(navigator.userAgent)) {
+        document.querySelector('meta[name="viewport"]').content += ', maximum-scale=1';
+      }
       var bee = window.lottie && lottie.loadAnimation({
         container: start.firstElementChild,
         renderer: 'svg',

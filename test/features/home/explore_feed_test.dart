@@ -239,13 +239,14 @@ void main() {
     expect(reviews.asked.map((ask) => ask.$1), [null, 41, 11]);
   });
 
-  testWidgets('phones load older posts too, without filters', (tester) async {
+  testWidgets('phones have the filters and load older posts too',
+      (tester) async {
     final reviews = _Reviews([for (var i = 1; i <= 40; i++) _take(i)]);
     await _pump(tester, reviews, size: const Size(390, 844));
-    expect(find.byKey(const ValueKey('explore-filters')), findsNothing);
+    expect(find.byKey(const ValueKey('explore-filters')), findsOneWidget);
     await _toEnd(tester);
     expect(find.text('Post 1'), findsOneWidget);
-    expect(find.byKey(const ValueKey('explore-end')), findsNothing);
+    expect(find.byKey(const ValueKey('explore-end')), findsOneWidget);
   });
 
   testWidgets('a failed page says so and can be tried again', (tester) async {

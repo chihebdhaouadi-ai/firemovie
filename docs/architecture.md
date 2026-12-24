@@ -83,20 +83,23 @@ wraps every route through `MaterialApp.builder` so the hold-to-ask bird can appe
 The web build uses real paths (no `#`), so the host must serve `index.html` for unknown paths
 (`firebase.json` does). Take links use `ApiConfig.webUrl` (`--dart-define=WEB_BASE_URL`).
 
-Bottom navigation (`lib/core/widgets/sage_nav_bar/`): Home, Explore, SAGE (radial menu:
-Explore, Films), Search (pushes the full-screen "All films" search) and Profile.
+Phones (`lib/features/home/views/widgets/calm/phone_bars.dart`): `PhoneTopBar` has the wordmark,
+notifications and the profile (guests: Sign in); `PhoneNavBar` has Explore, Search, the bee,
+Collections and Inbox. The bee opens `showPostSheet`: take (search, then the film's page), topic
+(`CalmComposer(page: true)`), list or challenge.
 
 ### Adaptive layout (web and wide windows)
 
-From 840 pt there is no Home page: Explore is the front page (`/`), and `HomeScreen` never
-builds the You tab. Narrower windows keep Home and Explore apart (`/` and `/explore`).
+There is no Home page at any width: Explore is the front page (`/`; `/explore` still leads
+there), and `HomeScreen` never builds the You tab. Every width has the same palette
+(`AppPalette.calmLight` / `calmDark`); cards and pages fit themselves to the room they get.
 
 The shell picks its chrome from the window width, never the platform
 (`lib/core/layout/window_size.dart`, Material 3 size classes):
 
 | Width | Class | Shell |
 |---|---|---|
-| < 600 | compact | Bottom bar (SageNavBar), wordmark header |
+| < 600 | compact | `PhoneTopBar` (56 pt) and `PhoneNavBar` (62 pt) |
 | 600–840 | medium | Same as compact |
 | 840–1200 | expanded | Icon rail on the left (`DesktopSideNav`, 76 pt), no bottom bar; signed in, a top bar (`CalmTopBar`, 68 pt: search, light / dark, notifications, Post, profile) spans the window; Home has no wordmark row or tab bar (You / Inbox / Collections are side nav items) |
 | ≥ 1200 | large / extra-large | Side nav with labels (244 pt) and a right rail beside every page (`DesktopRightRail`, 320 pt: popular this week, upcoming, articles) but Explore, which brings its own side column (`ExploreSide`) |
@@ -109,7 +112,9 @@ uses `Navigator.of(context)` as usual. Named routes (`/`, login) need the root n
 (`rootNavigator: true`). A `NavigatorObserver` tells the side nav which page is open so it
 highlights the right item. Explore fills its column, so the mouse wheel works over the margins, and keeps its posts 620 pt wide, centred; other content keeps its readable width
 (`tokens.maxContentWidth`, the inbox panes). The web build fills the browser window
-(`web/index.html`); the old iPhone frame is gone.
+(`web/index.html`); the old iPhone frame is gone. That page also gives phone browsers the app's
+colour for their bars (from the `theme-color` Flutter writes), keeps `#app` inside the safe area,
+which Flutter cannot see on the web, and stops iOS zooming in on text fields.
 
 ## Persistence on device
 

@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 
 import '../../../../core/show_spoilers.dart';
 import '../../../../core/l10n_context.dart';
+import '../../../../core/layout/window_size.dart';
 import '../../../../core/motion.dart';
 import '../../../../core/theme/home_look.dart';
 import '../../../../l10n/app_localizations.dart';
@@ -311,7 +312,9 @@ class _WideDiscussionState extends State<WideDiscussion> with FollowsShowSpoiler
                     child: ConstrainedBox(
                       constraints: const BoxConstraints(maxWidth: _width),
                       child: Padding(
-                        padding: const EdgeInsets.fromLTRB(32, 12, 32, 56),
+                        padding: MediaQuery.sizeOf(context).width < 600
+                            ? const EdgeInsets.fromLTRB(16, 4, 16, 40)
+                            : const EdgeInsets.fromLTRB(32, 12, 32, 56),
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.stretch,
                           children: [
@@ -413,6 +416,30 @@ class _WideDiscussionState extends State<WideDiscussion> with FollowsShowSpoiler
       );
       final person = _take.person;
       if (person == null && !hasFilm(item)) return withVideo(words);
+      // Phones: the words take the whole width, what they are about sits in a
+      // row of its own under them.
+      if (constraints.maxWidth < 460) {
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            _author(),
+            const SizedBox(height: 18),
+            _words(narrow),
+            if (video != null &&
+                (!_take.spoiler ||
+                    _take.isMine ||
+                    _spoilerShown ||
+                    showSpoilers)) ...[
+              const SizedBox(height: 18),
+              TopicVideo(url: video, maxHeight: 620),
+            ],
+            const SizedBox(height: 20),
+            _about(),
+            const SizedBox(height: 18),
+            _postActions(),
+          ],
+        );
+      }
       final posterWidth = narrow ? 120.0 : 172.0;
       return withVideo(Row(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -443,6 +470,40 @@ class _WideDiscussionState extends State<WideDiscussion> with FollowsShowSpoiler
         ],
       ));
     });
+  }
+
+  /// The film or person the post is about, with the watchlist for a film.
+  Widget _about() {
+    final film = widget.item.film;
+    final person = _take.person;
+    return Row(
+      key: const ValueKey('discussion-about'),
+      children: [
+        if (person != null)
+          CalmPortrait(person: person, width: 56)
+        else
+          CalmPoster(film: film, width: 56),
+        const SizedBox(width: 14),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                person?.name ?? film.displayTitle,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: HomeLook.text(16,
+                    weight: FontWeight.w600, color: HomeLook.ink),
+              ),
+              if (person != null)
+                Text(personJob(context.l10n, person),
+                    style: HomeLook.text(14, color: HomeLook.muted)),
+            ],
+          ),
+        ),
+        if (person == null) CalmWatchlistButton(film: film, iconOnly: true),
+      ],
+    );
   }
 
   Widget _author() {
@@ -707,7 +768,8 @@ class _WideDiscussionState extends State<WideDiscussion> with FollowsShowSpoiler
             onOpenAuthor: () =>
                 _openPerson(row.comment.authorId, isMe: row.comment.isMine),
           ),
-        if (rows.length > 1)
+        // Keys are no use without a keyboard.
+        if (rows.length > 1 && WindowSizeClass.of(context).hasSideNav)
           Padding(
             padding: const EdgeInsets.only(top: 24),
             child: Text(
@@ -736,7 +798,9 @@ class _WideDiscussionState extends State<WideDiscussion> with FollowsShowSpoiler
               child: ConstrainedBox(
                 constraints: const BoxConstraints(maxWidth: _width),
                 child: Padding(
-                  padding: const EdgeInsets.fromLTRB(32, 14, 32, 16),
+                  padding: MediaQuery.sizeOf(context).width < 600
+                      ? const EdgeInsets.fromLTRB(12, 10, 12, 10)
+                      : const EdgeInsets.fromLTRB(32, 14, 32, 16),
                   child: widget.composer,
                 ),
               ),

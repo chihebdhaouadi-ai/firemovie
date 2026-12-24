@@ -1530,5 +1530,13 @@
   "exploreFilterNothing": "Пока ничего о {name}.",
   "exploreFilterShowAll": "Показать всё",
   "spoilersShow": "Показывать спойлеры",
-  "spoilersShowNote": "Без предупреждения, везде в BFilm. Запоминается на этом устройстве."
+  "spoilersShowNote": "Без предупреждения, везде в BFilm. Запоминается на этом устройстве.",
+  "postSheetTakeBody": "Выберите фильм и скажите, что почувствовали",
+  "postSheetTopic": "Тема",
+  "postSheetTopicBody": "Задайте вопрос, начните обсуждение или опрос",
+  "postSheetList": "Список",
+  "postSheetListBody": "Фильмы, которые подходят друг другу",
+  "postSheetChallenge": "Челлендж",
+  "postSheetChallengeBody": "Смотрите подборку фильмов с друзьями",
+  "composerPageTitle": "Новая тема"
 }

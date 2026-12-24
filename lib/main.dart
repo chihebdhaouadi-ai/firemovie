@@ -8,7 +8,6 @@ import 'package:film_wise_mobile/core/auth/auth_gate.dart';
 import 'package:film_wise_mobile/core/auth/auth_state.dart';
 import 'package:film_wise_mobile/core/auth/auth_token_store.dart';
 import 'package:film_wise_mobile/core/l10n_context.dart';
-import 'package:film_wise_mobile/core/layout/window_size.dart';
 import 'package:film_wise_mobile/core/motion.dart';
 import 'package:film_wise_mobile/core/routing/app_address.dart';
 import 'package:film_wise_mobile/core/routing/app_router.dart';
@@ -135,22 +134,10 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
   @override
   void didChangePlatformBrightness() => _applyPalette();
 
-  @override
-  void didChangeMetrics() => _applyPalette();
-
   AppPalette _resolvePalette() => AppThemeMode.paletteFor(
         AppThemeMode.current.value,
         WidgetsBinding.instance.platformDispatcher.platformBrightness,
-        wide: _isWide,
       );
-
-  /// Wide windows have their own colours and font; see [WindowSizeClass].
-  bool get _isWide {
-    final view = WidgetsBinding.instance.platformDispatcher.views.first;
-    return WindowSizeClass.forWidth(
-      view.physicalSize.width / view.devicePixelRatio,
-    ).hasSideNav;
-  }
 
   /// Swaps the palette and rebuilds every widget, keeping their state, since
   /// most of them read [AppColors] directly rather than through the theme.
@@ -179,6 +166,8 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
           locale: locale,
           onGenerateTitle: (context) => context.l10n.appWindowTitle,
           debugShowCheckedModeBanner: false,
+          // Phone browsers paint their own bars in it.
+          color: palette.background,
           // Web shows pages without a slide; see core/motion.dart.
           theme: kIsWeb
               ? AppTheme.forPalette(palette).copyWith(

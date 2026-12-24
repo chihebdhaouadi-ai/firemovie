@@ -48,13 +48,13 @@ void main() {
 
   test('paletteFor resolves system mode from the device brightness', () {
     expect(AppThemeMode.paletteFor(ThemeMode.light, Brightness.dark),
-        AppPalette.light);
+        AppPalette.calmLight);
     expect(AppThemeMode.paletteFor(ThemeMode.dark, Brightness.light),
-        AppPalette.dark);
+        AppPalette.calmDark);
     expect(AppThemeMode.paletteFor(ThemeMode.system, Brightness.light),
-        AppPalette.light);
+        AppPalette.calmLight);
     expect(AppThemeMode.paletteFor(ThemeMode.system, Brightness.dark),
-        AppPalette.dark);
+        AppPalette.calmDark);
   });
 
   test('the chosen mode is saved and restored, dark by default', () async {
@@ -68,17 +68,8 @@ void main() {
     expect(AppThemeMode.current.value, ThemeMode.light);
   });
 
-  group('wide windows', () {
+  group('the app\'s two palettes', () {
     tearDown(() => AppPalette.current = AppPalette.dark);
-
-    test('have their own palette in each mode', () {
-      AppPalette pick(ThemeMode mode, {bool wide = true}) =>
-          AppThemeMode.paletteFor(mode, Brightness.light, wide: wide);
-      expect(pick(ThemeMode.light), same(AppPalette.calmLight));
-      expect(pick(ThemeMode.dark), same(AppPalette.calmDark));
-      expect(pick(ThemeMode.system), same(AppPalette.calmLight));
-      expect(pick(ThemeMode.dark, wide: false), same(AppPalette.dark));
-    });
 
     for (final palette in [AppPalette.calmLight, AppPalette.calmDark]) {
       test('${palette.brightness.name} matches HomeLook and stays readable',

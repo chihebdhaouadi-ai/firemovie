@@ -1530,5 +1530,13 @@
   "exploreFilterNothing": "Rien sur {name} pour l’instant.",
   "exploreFilterShowAll": "Tout afficher",
   "spoilersShow": "Afficher les spoilers",
-  "spoilersShowNote": "Sans alerte, partout dans BFilm. Retenu sur cet appareil."
+  "spoilersShowNote": "Sans alerte, partout dans BFilm. Retenu sur cet appareil.",
+  "postSheetTakeBody": "Choisissez un film et dites ce qu’il vous a fait",
+  "postSheetTopic": "Sujet",
+  "postSheetTopicBody": "Posez une question, lancez une discussion ou un sondage",
+  "postSheetList": "Liste",
+  "postSheetListBody": "Des films qui vont ensemble",
+  "postSheetChallenge": "Défi",
+  "postSheetChallengeBody": "Regardez une série de films entre amis",
+  "composerPageTitle": "Nouveau sujet"
 }

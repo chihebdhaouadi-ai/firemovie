@@ -183,12 +183,12 @@ void main() {
     expect(find.byType(ResultTile), findsOneWidget);
   });
 
-  testWidgets('phones keep their search', (tester) async {
+  testWidgets('phones find people too', (tester) async {
     final people = _People(['ana']);
     await _pump(tester, _Films(perPage: 1), people, size: const Size(390, 844));
     await _type(tester, 'ana');
-    expect(people.asked, isEmpty);
-    expect(find.byKey(const ValueKey('search-field')), findsNothing);
-    expect(find.text(_en.findBodySearch), findsOneWidget);
+    expect(people.asked, ['ana']);
+    expect(find.byKey(const ValueKey('search-tab-people')), findsOneWidget);
+    expect(tester.takeException(), isNull);
   });
 }

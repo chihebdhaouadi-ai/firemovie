@@ -3451,5 +3451,13 @@
   "@exploreFilterNothing": {"placeholders": {"name": {"type": "String"}}},
   "exploreFilterShowAll": "Show everything",
   "spoilersShow": "Show spoilers",
-  "spoilersShowNote": "Without the alert, everywhere in BFilm. Remembered on this device."
+  "spoilersShowNote": "Without the alert, everywhere in BFilm. Remembered on this device.",
+  "postSheetTakeBody": "Pick a film and say how it felt",
+  "postSheetTopic": "Topic",
+  "postSheetTopicBody": "Ask something, start a discussion or a poll",
+  "postSheetList": "List",
+  "postSheetListBody": "Films that belong together",
+  "postSheetChallenge": "Challenge",
+  "postSheetChallengeBody": "Watch a set of films with friends",
+  "composerPageTitle": "New topic"
 }

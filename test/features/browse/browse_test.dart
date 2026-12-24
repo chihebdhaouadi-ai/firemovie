@@ -82,7 +82,7 @@ void main() {
       _en.browseByGenre,
       _en.browseByCountry,
       _en.browseByLanguage,
-      _en.browseSectionTopics.toUpperCase(),
+      _en.browseSectionTopics,
       _en.browsePolls,
       _en.browseConversations,
       _en.browseScenes,

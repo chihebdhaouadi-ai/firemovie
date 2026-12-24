@@ -1530,5 +1530,13 @@
   "exploreFilterNothing": "لا شيء عن {name} بعد.",
   "exploreFilterShowAll": "عرض الكل",
   "spoilersShow": "إظهار الحرق",
-  "spoilersShowNote": "من دون تنبيه، في كل BFilm. يُحفظ على هذا الجهاز."
+  "spoilersShowNote": "من دون تنبيه، في كل BFilm. يُحفظ على هذا الجهاز.",
+  "postSheetTakeBody": "اختر فيلمًا وقل ما شعرت به",
+  "postSheetTopic": "موضوع",
+  "postSheetTopicBody": "اطرح سؤالًا أو ابدأ نقاشًا أو استطلاعًا",
+  "postSheetList": "قائمة",
+  "postSheetListBody": "أفلام يجمعها شيء واحد",
+  "postSheetChallenge": "تحدٍّ",
+  "postSheetChallengeBody": "شاهد مجموعة أفلام مع أصدقائك",
+  "composerPageTitle": "موضوع جديد"
 }

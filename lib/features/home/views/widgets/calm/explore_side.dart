@@ -33,7 +33,12 @@ class ExploreShell {
     this.guest = false,
     this.onJoin,
     this.onSignIn,
+    this.posted = 0,
   });
+
+  /// Goes up with every post written on its own page (phones), so the feed
+  /// shows it from the top.
+  final int posted;
 
   final bool composing;
   final VoidCallback? onCloseComposer;
@@ -178,7 +183,9 @@ class GuestWelcome extends StatelessWidget {
                 tone: CalmPillTone.accent,
                 onTap: onJoin,
               ),
-              CalmPill(
+              // Phones have it at the top of the page.
+              if (onSignIn != null)
+                CalmPill(
                 key: const ValueKey('guest-sign-in'),
                 text: l10n.authSignIn,
                 onTap: onSignIn,

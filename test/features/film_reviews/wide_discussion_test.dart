@@ -311,9 +311,10 @@ void main() {
     expect(_key('discussion-keys'), findsNothing);
   });
 
-  testWidgets('phones keep their own layout', (tester) async {
+  testWidgets('phones have the same page, one column', (tester) async {
     await _pump(tester, size: const Size(390, 844));
-    expect(find.byType(WideDiscussion), findsNothing);
-    expect(find.byKey(const Key('topic-comments-expand')), findsOneWidget);
+    expect(find.byType(WideDiscussion), findsOneWidget);
+    expect(find.byKey(const ValueKey('discussion-about')), findsOneWidget);
+    expect(tester.takeException(), isNull);
   });
 }

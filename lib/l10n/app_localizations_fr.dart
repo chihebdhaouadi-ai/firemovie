@@ -5719,4 +5719,30 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get spoilersShowNote =>
       'Sans alerte, partout dans BFilm. Retenu sur cet appareil.';
+
+  @override
+  String get postSheetTakeBody =>
+      'Choisissez un film et dites ce qu’il vous a fait';
+
+  @override
+  String get postSheetTopic => 'Sujet';
+
+  @override
+  String get postSheetTopicBody =>
+      'Posez une question, lancez une discussion ou un sondage';
+
+  @override
+  String get postSheetList => 'Liste';
+
+  @override
+  String get postSheetListBody => 'Des films qui vont ensemble';
+
+  @override
+  String get postSheetChallenge => 'Défi';
+
+  @override
+  String get postSheetChallengeBody => 'Regardez une série de films entre amis';
+
+  @override
+  String get composerPageTitle => 'Nouveau sujet';
 }

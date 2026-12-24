@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:film_wise_mobile/features/film_reviews/domain/feed_subject.dart';
 import 'package:film_wise_mobile/core/theme/app_theme.dart';
 import 'package:film_wise_mobile/core/widgets/luxe_palette.dart';
@@ -14,11 +16,13 @@ import 'package:film_wise_mobile/features/film_reviews/presentation/topic_detail
 import 'package:film_wise_mobile/features/home/data/home_models.dart';
 import 'package:film_wise_mobile/features/home/views/explore_page.dart';
 import 'package:film_wise_mobile/features/home/views/tabs/explore_tab.dart';
+import 'package:film_wise_mobile/features/home/views/widgets/explore_thread_sheet.dart';
 import 'package:film_wise_mobile/features/movie_lists/data/movie_list.dart';
 import 'package:film_wise_mobile/features/movie_lists/data/movie_list_repository.dart';
 import 'package:film_wise_mobile/features/profile/views/profile_screen.dart';
 import 'package:film_wise_mobile/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -189,6 +193,14 @@ Widget _page(
   );
 }
 
+/// The replies over the page, as lists' comments open them.
+void _openSheet(WidgetTester tester, _ExploreRepository repository) =>
+    unawaited(showExploreThreadSheet(
+      tester.element(find.byType(ExploreTab)),
+      item: repository.items.single,
+      repository: repository,
+    ));
+
 void _phone(WidgetTester tester) {
   tester.view.physicalSize = const Size(360, 800);
   tester.view.devicePixelRatio = 1;
@@ -226,28 +238,7 @@ void main() {
     expect(find.byKey(const ValueKey('explore-composer')), findsNothing);
   });
 
-  testWidgets('the composer bar opens the composer on the chosen type',
-      (tester) async {
-    _tallPhone(tester);
-    final repository = _ExploreRepository(items: const [], comments: const {});
-    await tester.pumpWidget(_page(repository));
-    await tester.pumpAndSettle();
-
-    // A guest sees the plain prompt and the three shortcuts.
-    expect(find.text(_en.exploreComposerHintGuest), findsOneWidget);
-    expect(find.byKey(const ValueKey('explore-composer-take')), findsOneWidget);
-    expect(
-        find.byKey(const ValueKey('explore-composer-photo')), findsOneWidget);
-
-    await tester.tap(find.byKey(const ValueKey('explore-composer-poll')));
-    await tester.pumpAndSettle();
-    expect(find.text(_en.createPostTitle), findsOneWidget);
-    // A poll has no film: it opens straight on Write with its choices.
-    expect(find.byKey(const ValueKey('create-step-write')), findsOneWidget);
-    expect(find.text(_en.createPollOptionsTitle), findsOneWidget);
-  });
-
-  testWidgets('Explore keeps its header and shows a flat full-width feed',
+  testWidgets('phones start with the filters and use the width for posts',
       (tester) async {
     _phone(tester);
     final repository = _ExploreRepository(
@@ -257,47 +248,25 @@ void main() {
       ],
       comments: const {},
     );
-
     await tester.pumpWidget(_page(repository));
     await tester.pumpAndSettle();
 
-    // Header: back, title and create; no subtitle or filter chips.
-    expect(find.byTooltip(_en.overviewBack), findsOneWidget);
-    expect(find.text(_en.homeTabExplore), findsOneWidget);
-    expect(find.byTooltip(_en.exploreCreateButton), findsOneWidget);
-    expect(find.text(_en.exploreSubtitle), findsNothing);
-    expect(find.byType(ChoiceChip), findsNothing);
-    expect(
-      find.byWidgetPredicate(
-        (widget) =>
-            widget is ColoredBox && widget.color == const Color(0xFF131417),
-      ),
-      findsOneWidget,
-    );
-
-    // Take posts remain edge to edge in a flat feed, with no carousel.
-    expect(find.byType(PageView), findsNothing);
+    // The bottom bar names the page, so there is no title over the posts.
+    expect(find.text(_en.homeTabExplore), findsNothing);
+    expect(find.byKey(const ValueKey('explore-filters')), findsOneWidget);
     expect(
       tester.getSize(find.byKey(const ValueKey('explore-card-1'))).width,
-      360,
+      360 - 2 * 16,
     );
-    final feed = find.byKey(const ValueKey('explore-feed'));
+    // Names are whole: they have a line of their own.
+    final name = tester.renderObject<RenderParagraph>(find.descendant(
+        of: find.text('writer1'), matching: find.byType(RichText)));
+    expect(name.didExceedMaxLines, isFalse);
     expect(
-      find.descendant(
-        of: feed,
-        matching: find.byKey(const ValueKey('explore-post-gap')),
-      ),
-      findsOneWidget,
+      tester.getTopLeft(find.byKey(const ValueKey('calm-kind-1'))).dy,
+      greaterThanOrEqualTo(tester.getBottomLeft(find.text('writer1')).dy),
     );
-    expect(
-      find.descendant(
-        of: feed,
-        matching: find.byWidgetPredicate(
-          (widget) => widget is Material && widget.elevation > 0,
-        ),
-      ),
-      findsNothing,
-    );
+    expect(tester.takeException(), isNull);
   });
 
   testWidgets('Explore interleaves lists and takes by creation time',
@@ -669,7 +638,7 @@ void main() {
     await tester.pumpWidget(_app(repository));
     await tester.pumpAndSettle();
 
-    await tester.tap(find.text(_en.exploreViewReplies(1)));
+    _openSheet(tester, repository);
     await tester.pumpAndSettle();
     expect(find.text('A useful answer'), findsWidgets);
     expect(find.byKey(const ValueKey('explore-thread-post')), findsNothing);
@@ -722,8 +691,7 @@ void main() {
 
     await tester.tap(find.byKey(const ValueKey('explore-thread-close')));
     await tester.pumpAndSettle();
-    expect(find.byKey(const ValueKey('explore-thread-dialog')), findsNothing);
-    expect(find.text(_en.exploreViewReplies(3)), findsOneWidget);
+    expect(find.byKey(const ValueKey('explore-thread-sheet')), findsNothing);
   });
 
   testWidgets('on wide windows replies open the discussion page, not a pop-up',
@@ -802,7 +770,7 @@ void main() {
 
     await tester.pumpWidget(_app(repository));
     await tester.pumpAndSettle();
-    await tester.tap(find.text(_en.exploreViewReplies(2)));
+    _openSheet(tester, repository);
     await tester.pumpAndSettle();
 
     final thread = find.byKey(const ValueKey('explore-thread-sheet'));
@@ -846,7 +814,7 @@ void main() {
     await tester.pumpWidget(_app(repository));
     await tester.pumpAndSettle();
 
-    await tester.tap(find.text(_en.exploreViewReplies(1)));
+    _openSheet(tester, repository);
     await tester.pumpAndSettle();
     // Old comments keep their stance label; new ones can't pick one.
     expect(find.text(_en.reviewVoteChangedMyMind), findsOneWidget);

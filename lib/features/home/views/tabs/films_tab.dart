@@ -1,3 +1,4 @@
+import 'package:bootstrap_icons/bootstrap_icons.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
@@ -100,10 +101,29 @@ class _FilmsTabState extends State<FilmsTab> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        if (wide) ...[
-          CalmPageTitle(l10n.homeCollectionsTitle),
-          const SizedBox(height: 28),
-        ],
+        if (wide)
+          CalmPageTitle(l10n.homeCollectionsTitle)
+        else
+          // Large text puts the button under the title.
+          Wrap(
+            alignment: WrapAlignment.spaceBetween,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            spacing: 12,
+            runSpacing: 8,
+            children: [
+              CalmPageTitle(l10n.homeCollectionsTitle),
+              // Wide windows have challenges in the side bar.
+              CalmPill(
+                key: const ValueKey('collections-challenges'),
+                icon: BootstrapIcons.trophy,
+                text: l10n.navChallenges,
+                tone: CalmPillTone.soft,
+                height: 40,
+                onTap: () => openChallenges(context),
+              ),
+            ],
+          ),
+        SizedBox(height: wide ? 28 : 20),
         ScrollExitEffect(
           exitInset: widget.exitInset,
           child: Column(

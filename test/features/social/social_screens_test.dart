@@ -172,7 +172,7 @@ void main() {
       await tester.pump(const Duration(milliseconds: 400));
       await tester.pumpAndSettle();
 
-      expect(find.text(_en.searchPeopleResults.toUpperCase()), findsOneWidget);
+      expect(find.text(_en.searchPeopleResults), findsOneWidget);
       expect(find.text('alice', findRichText: true), findsOneWidget);
 
       await tester.tap(find.text('alice', findRichText: true));
@@ -192,7 +192,7 @@ void main() {
       await tester.pump(const Duration(milliseconds: 400));
       await tester.pumpAndSettle();
 
-      expect(find.text(_en.searchPeopleResults.toUpperCase()), findsOneWidget);
+      expect(find.text(_en.searchPeopleResults), findsOneWidget);
       expect(find.text(_en.searchPeopleEmpty), findsOneWidget);
     });
   });

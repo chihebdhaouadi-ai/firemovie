@@ -31,7 +31,6 @@ import 'widgets/people_search.dart';
 import 'widgets/recent_searches.dart';
 import 'widgets/result_actions.dart';
 import 'widgets/result_tile.dart';
-import 'widgets/search_field.dart';
 import 'widgets/skeletons.dart';
 import '../../../core/widgets/game_button.dart';
 import '../../../core/theme/app_icons.dart';
@@ -116,7 +115,7 @@ class _FindFilmViewState extends State<_FindFilmView> {
 
   late final TextEditingController _controller;
 
-  /// Wide windows: the text field, kept when the layout changes.
+  /// The text field, kept when the layout changes.
   final FocusNode _searchFocus = FocusNode();
   late final PeopleSearch _people =
       PeopleSearch(widget.social ?? SocialRepository());
@@ -145,19 +144,9 @@ class _FindFilmViewState extends State<_FindFilmView> {
     final bloc = context.read<FindFilmBloc>();
     bloc.add(submitted ? SearchSubmitted(query) : QueryChanged(query));
     _askedAt = 0;
-    if (_findsPeople && WindowSizeClass.of(context).hasSideNav) {
+    if (_findsPeople) {
       _people.search(query, now: submitted);
     }
-  }
-
-  @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    // A phone-width window made wide brings its words along.
-    if (!_findsPeople || !WindowSizeClass.of(context).hasSideNav) return;
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) _people.search(_controller.text);
-    });
   }
 
   @override
@@ -170,8 +159,6 @@ class _FindFilmViewState extends State<_FindFilmView> {
 
   @override
   Widget build(BuildContext context) {
-    final args = widget.args;
-
     return BlocListener<FindFilmBloc, FindFilmState>(
       listenWhen: (previous, current) =>
           _noticeId(previous) != _noticeId(current) ||
@@ -183,104 +170,13 @@ class _FindFilmViewState extends State<_FindFilmView> {
           _showNotice(context, state.notice!);
         }
       },
-      child: WindowSizeClass.of(context).hasSideNav
-          ? _wide(context)
-          : Scaffold(
-              backgroundColor: AppColors.background,
-              body: SafeArea(
-                child: CustomScrollView(
-                  slivers: [
-                    SliverAppBar(
-                      pinned: true,
-                      backgroundColor: AppColors.background,
-                      elevation: 0,
-                      scrolledUnderElevation: 0,
-                      title: _titleFor(context, args),
-                      leading: IconButton(
-                        tooltip: context.l10n.overviewBack,
-                        onPressed: () => Navigator.of(context).pop(
-                          const FindFilmResult(),
-                        ),
-                        icon: Icon(AppIcons.backFor(context),
-                            size: 22, color: AppColors.textPrimary),
-                      ),
-                    ),
-                    SliverToBoxAdapter(
-                      child: _Centered(
-                        child: Padding(
-                          padding: EdgeInsetsDirectional.fromSTEB(
-                            context.tokens.spaceLg,
-                            context.tokens.spaceSm,
-                            context.tokens.spaceLg,
-                            context.tokens.spaceMd,
-                          ),
-                          child: SearchField(
-                            controller: _controller,
-                            hint: context.l10n.findSearchHint,
-                            onChanged: (query) => context
-                                .read<FindFilmBloc>()
-                                .add(QueryChanged(query)),
-                            onSubmitted: (query) => context
-                                .read<FindFilmBloc>()
-                                .add(SearchSubmitted(query)),
-                            clearLabel: context.l10n.findSearchClear,
-                          ),
-                        ),
-                      ),
-                    ),
-                    BlocBuilder<FindFilmBloc, FindFilmState>(
-                      builder: (context, state) => switch (state) {
-                        FindFilmInitial(:final recent) =>
-                          _recentSliver(context, recent),
-                        FindFilmMinChars(:final recent) =>
-                          _recentWithPromptSliver(context, recent),
-                        FindFilmLoading() => SliverPadding(
-                            padding: EdgeInsetsDirectional.symmetric(
-                              horizontal: context.tokens.spaceMd,
-                            ),
-                            sliver: SliverList(
-                              delegate: SliverChildListDelegate([
-                                SizedBox(
-                                  height: 500,
-                                  child: ResultListSkeleton(),
-                                ),
-                              ]),
-                            ),
-                          ),
-                        FindFilmEmpty(:final query) => SliverFillRemaining(
-                            hasScrollBody: false,
-                            child: EmptyResults(query: query),
-                          ),
-                        FindFilmError(:final isOffline) => SliverFillRemaining(
-                            hasScrollBody: false,
-                            child: isOffline
-                                ? OfflineMessage()
-                                : SearchError(
-                                    onRetry: () => context
-                                        .read<FindFilmBloc>()
-                                        .add(const RetryRequested()),
-                                  ),
-                          ),
-                        FindFilmResults(
-                          :final results,
-                          :final hasMore,
-                          :final loadingMore,
-                          :final processingIds,
-                        ) =>
-                          _resultsSliver(context, args, results, hasMore,
-                              loadingMore, processingIds),
-                      },
-                    ),
-                  ],
-                ),
-              ),
-            ),
+      child: _page(context),
     );
   }
 
-  /// Wide windows: one large field for films and people in Home's look, and
-  /// a page that scrolls wherever the mouse is.
-  Widget _wide(BuildContext context) {
+  /// One large field for films and people in Home's look, and a page that
+  /// scrolls wherever the mouse is.
+  Widget _page(BuildContext context) {
     final l10n = context.l10n;
     final theme = Theme.of(context);
     final target = widget.args.target;
@@ -299,80 +195,87 @@ class _FindFilmViewState extends State<_FindFilmView> {
       ),
       child: Scaffold(
         backgroundColor: HomeLook.background,
-        body: ListenableBuilder(
-          listenable: _people,
-          builder: (context, _) => BlocBuilder<FindFilmBloc, FindFilmState>(
-            builder: (context, state) => CustomScrollView(
-              key: const ValueKey('search-scroll'),
-              slivers: [
-                if (target != null)
-                  column(
-                    top: 28,
-                    Align(
-                      alignment: AlignmentDirectional.centerStart,
-                      child: Text(
-                        _chipLabel(l10n, target),
-                        style: HomeLook.text(28,
-                            weight: FontWeight.w600,
-                            color: HomeLook.ink,
-                            tracking: -.02),
-                      ),
-                    ),
-                  ),
-                column(
-                  top: target == null ? 24 : 14,
-                  Row(
-                    children: [
-                      CalmPill(
-                        key: const ValueKey('search-back'),
-                        icon: AppIcons.backFor(context),
-                        label: l10n.overviewBack,
-                        tooltip: l10n.overviewBack,
-                        onTap: () =>
-                            Navigator.of(context).pop(const FindFilmResult()),
-                      ),
-                      const SizedBox(width: 6),
-                      Expanded(
-                        child: _WideSearchField(
-                          controller: _controller,
-                          focusNode: _searchFocus,
-                          hint: _findsPeople
-                              ? l10n.searchAllHint
-                              : l10n.findSearchHint,
-                          clearLabel: l10n.findSearchClear,
-                          onChanged: _onQuery,
-                          onSubmitted: (query) =>
-                              _onQuery(query, submitted: true),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                if (_findsPeople)
-                  column(
-                    top: 8,
-                    Align(
-                      alignment: AlignmentDirectional.centerStart,
-                      child: Padding(
-                        padding: const EdgeInsetsDirectional.only(start: 50),
-                        child: CalmTabs<_SearchTab>(
-                          values: _SearchTab.values,
-                          selected: _tab,
-                          label: (tab) => switch (tab) {
-                            _SearchTab.all => l10n.exploreFilterAll,
-                            _SearchTab.films => l10n.searchTabFilms,
-                            _SearchTab.people => l10n.searchTabPeople,
-                          },
-                          keyOf: (tab) => 'search-tab-${tab.name}',
-                          onSelected: (tab) => setState(() => _tab = tab),
+        body: SafeArea(
+          bottom: false,
+          child: ListenableBuilder(
+            listenable: _people,
+            builder: (context, _) => BlocBuilder<FindFilmBloc, FindFilmState>(
+              builder: (context, state) => CustomScrollView(
+                key: const ValueKey('search-scroll'),
+                slivers: [
+                  if (target != null)
+                    column(
+                      top: 28,
+                      Align(
+                        alignment: AlignmentDirectional.centerStart,
+                        child: Text(
+                          _chipLabel(l10n, target),
+                          style: HomeLook.text(28,
+                              weight: FontWeight.w600,
+                              color: HomeLook.ink,
+                              tracking: -.02),
                         ),
                       ),
                     ),
+                  column(
+                    top: target == null ? 24 : 14,
+                    Row(
+                      children: [
+                        CalmPill(
+                          key: const ValueKey('search-back'),
+                          icon: AppIcons.backFor(context),
+                          label: l10n.overviewBack,
+                          tooltip: l10n.overviewBack,
+                          onTap: () =>
+                              Navigator.of(context).pop(const FindFilmResult()),
+                        ),
+                        const SizedBox(width: 6),
+                        Expanded(
+                          child: _WideSearchField(
+                            controller: _controller,
+                            focusNode: _searchFocus,
+                            hint: _findsPeople
+                                ? l10n.searchAllHint
+                                : l10n.findSearchHint,
+                            clearLabel: l10n.findSearchClear,
+                            onChanged: _onQuery,
+                            onSubmitted: (query) =>
+                                _onQuery(query, submitted: true),
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
-                const SliverToBoxAdapter(child: SizedBox(height: 20)),
-                ..._wideResults(context, state, column),
-                const SliverToBoxAdapter(child: SizedBox(height: 40)),
-              ],
+                  if (_findsPeople)
+                    column(
+                      top: 8,
+                      Align(
+                        alignment: AlignmentDirectional.centerStart,
+                        child: Padding(
+                          padding: EdgeInsetsDirectional.only(
+                              // Under the field, where there is room for it.
+                              start: WindowSizeClass.of(context).hasSideNav
+                                  ? 50
+                                  : 4),
+                          child: CalmTabs<_SearchTab>(
+                            values: _SearchTab.values,
+                            selected: _tab,
+                            label: (tab) => switch (tab) {
+                              _SearchTab.all => l10n.exploreFilterAll,
+                              _SearchTab.films => l10n.searchTabFilms,
+                              _SearchTab.people => l10n.searchTabPeople,
+                            },
+                            keyOf: (tab) => 'search-tab-${tab.name}',
+                            onSelected: (tab) => setState(() => _tab = tab),
+                          ),
+                        ),
+                      ),
+                    ),
+                  const SliverToBoxAdapter(child: SizedBox(height: 20)),
+                  ..._wideResults(context, state, column),
+                  const SliverToBoxAdapter(child: SizedBox(height: 40)),
+                ],
+              ),
             ),
           ),
         ),
@@ -463,23 +366,6 @@ class _FindFilmViewState extends State<_FindFilmView> {
               processingIds),
       },
     ];
-  }
-
-  Widget _titleFor(BuildContext context, FindFilmRouteArgs args) {
-    final l10n = context.l10n;
-    final target = args.target;
-    final label =
-        target == null ? l10n.findBodySearch : _chipLabel(l10n, target);
-    return Text(
-      label,
-      maxLines: 1,
-      overflow: TextOverflow.ellipsis,
-      style: Theme.of(context).textTheme.titleLarge?.copyWith(
-            color: AppColors.textPrimary,
-            fontSize: 22,
-            fontWeight: FontWeight.w700,
-          ),
-    );
   }
 
   String _chipLabel(AppLocalizations l10n, AddTarget target) =>
@@ -634,15 +520,13 @@ class _FindFilmViewState extends State<_FindFilmView> {
         ),
       );
     }
-    if (WindowSizeClass.of(context).hasSideNav) {
-      // Built once it is near the screen: more films come without a click.
-      final state = bloc.state;
-      if (state is FindFilmResults && state.results.length > _askedAt) {
-        _askedAt = state.results.length;
-        WidgetsBinding.instance.addPostFrameCallback((_) {
-          if (mounted) bloc.add(const LoadMore());
-        });
-      }
+    // Built once it is near the screen: more films come without a click.
+    final state = bloc.state;
+    if (state is FindFilmResults && state.results.length > _askedAt) {
+      _askedAt = state.results.length;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) bloc.add(const LoadMore());
+      });
     }
     return Center(
       child: TextButton(

@@ -9408,6 +9408,54 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Without the alert, everywhere in BFilm. Remembered on this device.'**
   String get spoilersShowNote;
+
+  /// No description provided for @postSheetTakeBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick a film and say how it felt'**
+  String get postSheetTakeBody;
+
+  /// No description provided for @postSheetTopic.
+  ///
+  /// In en, this message translates to:
+  /// **'Topic'**
+  String get postSheetTopic;
+
+  /// No description provided for @postSheetTopicBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask something, start a discussion or a poll'**
+  String get postSheetTopicBody;
+
+  /// No description provided for @postSheetList.
+  ///
+  /// In en, this message translates to:
+  /// **'List'**
+  String get postSheetList;
+
+  /// No description provided for @postSheetListBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Films that belong together'**
+  String get postSheetListBody;
+
+  /// No description provided for @postSheetChallenge.
+  ///
+  /// In en, this message translates to:
+  /// **'Challenge'**
+  String get postSheetChallenge;
+
+  /// No description provided for @postSheetChallengeBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Watch a set of films with friends'**
+  String get postSheetChallengeBody;
+
+  /// No description provided for @composerPageTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'New topic'**
+  String get composerPageTitle;
 }
 
 class _AppLocalizationsDelegate

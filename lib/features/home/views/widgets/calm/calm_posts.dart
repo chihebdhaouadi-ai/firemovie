@@ -150,9 +150,13 @@ class CalmWatchlistButton extends StatelessWidget {
     super.key,
     required this.film,
     this.prominent = false,
+    this.iconOnly = false,
   });
 
   final Film film;
+
+  /// A bookmark without its words, where a row has no room for them.
+  final bool iconOnly;
 
   /// The filled button under the lead poster; a quiet one elsewhere.
   final bool prominent;
@@ -174,7 +178,18 @@ class CalmWatchlistButton extends StatelessWidget {
     final on = saved != null;
     return CalmPill(
       key: ValueKey('calm-watchlist-${film.imdbId}'),
-      text: on ? l10n.homeOnWatchlist : l10n.homeAddWatchlist,
+      text: iconOnly
+          ? null
+          : on
+              ? l10n.homeOnWatchlist
+              : l10n.homeAddWatchlist,
+      icon: iconOnly
+          ? (on
+              ? BootstrapIcons.bookmark_check_fill
+              : BootstrapIcons.bookmark_plus)
+          : null,
+      label:
+          iconOnly ? (on ? l10n.homeOnWatchlist : l10n.homeAddWatchlist) : null,
       tone: !prominent
           ? CalmPillTone.plain
           : on
@@ -214,68 +229,88 @@ class _Author extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final take = item.take;
-    return Row(
-      children: [
-        Expanded(
-          child: Align(
-            alignment: AlignmentDirectional.centerStart,
-            child: CalmTap(
-              onTap: () => take.isMine
-                  ? openProfile(context)
-                  : Navigator.of(context).push<void>(
-                      MaterialPageRoute<void>(
-                        builder: (_) => ProfileScreen(userId: take.authorId),
+    return LayoutBuilder(builder: (context, constraints) {
+      // Phones give the name a line of its own, so it is never cut short.
+      final narrow = constraints.maxWidth < 480;
+      Widget name(bool hovered) => Text(
+            take.authorName,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: HomeLook.text(
+              16,
+              weight: FontWeight.w600,
+              color: HomeLook.ink,
+            ).copyWith(
+              decoration: hovered ? TextDecoration.underline : null,
+            ),
+          );
+      final kind = PostTag(
+        topicTagLabel(context.l10n, take.tag),
+        key: ValueKey('calm-kind-${take.id}'),
+      );
+      final age = Text(
+        when,
+        maxLines: 1,
+        style: HomeLook.text(14, color: HomeLook.muted),
+      );
+      return Row(
+        children: [
+          Expanded(
+            child: Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: CalmTap(
+                onTap: () => take.isMine
+                    ? openProfile(context)
+                    : Navigator.of(context).push<void>(
+                        MaterialPageRoute<void>(
+                          builder: (_) => ProfileScreen(userId: take.authorId),
+                        ),
                       ),
+                builder: (context, hovered) => Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    TakeAvatar(
+                      name: take.authorName,
+                      url: take.authorAvatarUrl,
+                      size: 40,
                     ),
-              builder: (context, hovered) => Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  TakeAvatar(
-                    name: take.authorName,
-                    url: take.authorAvatarUrl,
-                    size: 40,
-                  ),
-                  const SizedBox(width: 12),
-                  Flexible(
-                    child: Row(
-                      children: [
-                        Flexible(
-                          child: Text(
-                            take.authorName,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: HomeLook.text(
-                              16,
-                              weight: FontWeight.w600,
-                              color: HomeLook.ink,
-                            ).copyWith(
-                              decoration:
-                                  hovered ? TextDecoration.underline : null,
+                    const SizedBox(width: 12),
+                    Flexible(
+                      child: narrow
+                          ? Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                name(hovered),
+                                const SizedBox(height: 3),
+                                Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    kind,
+                                    const SizedBox(width: 8),
+                                    Flexible(child: age),
+                                  ],
+                                ),
+                              ],
+                            )
+                          : Row(
+                              children: [
+                                Flexible(child: name(hovered)),
+                                const SizedBox(width: 10),
+                                kind,
+                                const SizedBox(width: 10),
+                                age,
+                              ],
                             ),
-                          ),
-                        ),
-                        const SizedBox(width: 10),
-                        PostTag(
-                          topicTagLabel(context.l10n, take.tag),
-                          key: ValueKey('calm-kind-${take.id}'),
-                        ),
-                        const SizedBox(width: 10),
-                        Text(
-                          when,
-                          maxLines: 1,
-                          style: HomeLook.text(14, color: HomeLook.muted),
-                        ),
-                      ],
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
             ),
           ),
-        ),
-        if (menu != null) SizedBox.square(dimension: 44, child: menu),
-      ],
-    );
+          if (menu != null) SizedBox.square(dimension: 44, child: menu),
+        ],
+      );
+    });
   }
 }
 
@@ -297,43 +332,49 @@ class _Actions extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final take = item.take;
-    return Wrap(
-      alignment: WrapAlignment.spaceBetween,
-      crossAxisAlignment: WrapCrossAlignment.center,
-      children: [
-        Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            TakeHeart(
-              take: take,
-              reviews: reviews,
-              pill: true,
-              onChanged: onChanged,
-            ),
-            const SizedBox(width: 8),
-            PostAction(
-              key: ValueKey('calm-replies-${take.id}'),
-              icon: BootstrapIcons.chat,
-              label: l10n.homeReplies(take.commentCount),
-              text: l10n.homeReplies(take.commentCount),
-              onTap: onOpen,
-            ),
-            const SizedBox(width: 8),
-            PostAction(
-              key: ValueKey('calm-send-${take.id}'),
-              icon: BootstrapIcons.send,
-              label: l10n.takeActionShare,
-              onTap: () => showShareTakeSheet(
-                context,
+    return LayoutBuilder(
+      builder: (context, constraints) => Wrap(
+        alignment: WrapAlignment.spaceBetween,
+        crossAxisAlignment: WrapCrossAlignment.center,
+        children: [
+          Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              TakeHeart(
                 take: take,
-                actions: ApiTakeActionsRepository(),
-                social: SocialRepository(),
+                reviews: reviews,
+                pill: true,
+                onChanged: onChanged,
               ),
+              const SizedBox(width: 8),
+              PostAction(
+                key: ValueKey('calm-replies-${take.id}'),
+                icon: BootstrapIcons.chat,
+                label: l10n.homeReplies(take.commentCount),
+                text: l10n.homeReplies(take.commentCount),
+                onTap: onOpen,
+              ),
+              const SizedBox(width: 8),
+              PostAction(
+                key: ValueKey('calm-send-${take.id}'),
+                icon: BootstrapIcons.send,
+                label: l10n.takeActionShare,
+                onTap: () => showShareTakeSheet(
+                  context,
+                  take: take,
+                  actions: ApiTakeActionsRepository(),
+                  social: SocialRepository(),
+                ),
+              ),
+            ],
+          ),
+          if (hasFilm(item))
+            CalmWatchlistButton(
+              film: item.film,
+              iconOnly: constraints.maxWidth < 480,
             ),
-          ],
-        ),
-        if (hasFilm(item)) CalmWatchlistButton(film: item.film),
-      ],
+        ],
+      ),
     );
   }
 }
@@ -454,7 +495,12 @@ class _CalmTakeCardState extends State<CalmTakeCard>
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => LayoutBuilder(
+        builder: (context, constraints) =>
+            _card(context, narrow: constraints.maxWidth < 480),
+      );
+
+  Widget _card(BuildContext context, {required bool narrow}) {
     if (removed) return const SizedBox.shrink();
     final l10n = context.l10n;
     final take = item.take;
@@ -462,6 +508,14 @@ class _CalmTakeCardState extends State<CalmTakeCard>
     final open = widget.onOpen ??
         () => unawaited(openPost(context, item, widget.reviews));
 
+    final said = _Words(
+      item: item,
+      reviews: widget.reviews,
+      onOpen: open,
+      onChanged: keep,
+      titleSize: 18,
+      bodySize: 17,
+    );
     final words = Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -476,7 +530,7 @@ class _CalmTakeCardState extends State<CalmTakeCard>
                 item.film.displayTitle,
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
-                style: HomeLook.text(28,
+                style: HomeLook.text(narrow ? 21 : 28,
                         weight: FontWeight.w700,
                         color: HomeLook.ink,
                         height: 1.2,
@@ -513,57 +567,48 @@ class _CalmTakeCardState extends State<CalmTakeCard>
             ],
           ),
         ],
-        const SizedBox(height: 18),
-        _Words(
-          item: item,
-          reviews: widget.reviews,
-          onOpen: open,
-          onChanged: keep,
-          titleSize: 18,
-          bodySize: 17,
-        ),
+        if (!narrow) ...[const SizedBox(height: 18), said],
       ],
     );
-    return LayoutBuilder(builder: (context, constraints) {
-      final narrow = constraints.maxWidth < 480;
-      return Container(
-        key: ValueKey('calm-take-${take.id}'),
-        padding: const EdgeInsets.all(20),
-        decoration: BoxDecoration(
-          color: HomeLook.card,
-          borderRadius: BorderRadius.circular(22),
-          border: Border.all(color: HomeLook.line),
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            _Author(
-              item: item,
-              when: _age(context, take),
-              menu: menu(widget.reviews, onRemoved: widget.onRemoved),
-            ),
-            const SizedBox(height: 16),
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                if (hasFilm(item)) ...[
-                  CalmPoster(film: item.film, width: narrow ? 92 : 148),
-                  SizedBox(width: narrow ? 16 : 24),
-                ],
-                Expanded(child: words),
+    return Container(
+      key: ValueKey('calm-take-${take.id}'),
+      padding: EdgeInsets.all(narrow ? 16 : 20),
+      decoration: BoxDecoration(
+        color: HomeLook.card,
+        borderRadius: BorderRadius.circular(22),
+        border: Border.all(color: HomeLook.line),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          _Author(
+            item: item,
+            when: _age(context, take),
+            menu: menu(widget.reviews, onRemoved: widget.onRemoved),
+          ),
+          const SizedBox(height: 16),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              if (hasFilm(item)) ...[
+                CalmPoster(film: item.film, width: narrow ? 92 : 148),
+                SizedBox(width: narrow ? 16 : 24),
               ],
-            ),
-            const SizedBox(height: 16),
-            _Actions(
-              item: item,
-              reviews: widget.reviews,
-              onChanged: keep,
-              onOpen: open,
-            ),
-          ],
-        ),
-      );
-    });
+              Expanded(child: words),
+            ],
+          ),
+          // Phones: the words get the whole width, under the film.
+          if (narrow) ...[const SizedBox(height: 14), said],
+          const SizedBox(height: 16),
+          _Actions(
+            item: item,
+            reviews: widget.reviews,
+            onChanged: keep,
+            onOpen: open,
+          ),
+        ],
+      ),
+    );
   }
 }
 
@@ -620,7 +665,12 @@ class _CalmTopicCardState extends State<CalmTopicCard>
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => LayoutBuilder(
+        builder: (context, constraints) =>
+            _card(context, narrow: constraints.maxWidth < 480),
+      );
+
+  Widget _card(BuildContext context, {required bool narrow}) {
     if (removed) return const SizedBox.shrink();
     final take = item.take;
     final open = widget.onOpen ??
@@ -646,18 +696,19 @@ class _CalmTopicCardState extends State<CalmTopicCard>
           onOpen: open,
           onChanged: keep,
           onRevealed: () => setState(() => _revealed = true),
-          titleSize: 26,
+          headlineFrom: narrow ? 21 : 24,
+          titleSize: narrow ? 21 : 26,
           bodySize: take.title.trim().isNotEmpty
-              ? 18
+              ? (narrow ? 17 : 18)
               : take.body.trim().length <= 140
-                  ? 26
-                  : 21,
+                  ? (narrow ? 21 : 26)
+                  : (narrow ? 18 : 21),
         ),
       ],
     );
     return Padding(
       key: ValueKey('calm-topic-${take.id}'),
-      padding: const EdgeInsets.symmetric(vertical: 20),
+      padding: EdgeInsets.symmetric(vertical: narrow ? 12 : 20),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -672,11 +723,11 @@ class _CalmTopicCardState extends State<CalmTopicCard>
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Expanded(child: words),
-                const SizedBox(width: 24),
+                SizedBox(width: narrow ? 14 : 24),
                 if (take.person case final person?)
-                  CalmPortrait(person: person, width: 104)
+                  CalmPortrait(person: person, width: narrow ? 76 : 104)
                 else
-                  CalmPoster(film: item.film, width: 104),
+                  CalmPoster(film: item.film, width: narrow ? 76 : 104),
               ],
             )
           else
@@ -712,8 +763,12 @@ class _Words extends StatefulWidget {
     required this.onChanged,
     required this.titleSize,
     required this.bodySize,
+    this.headlineFrom = 24,
     this.onRevealed,
   });
+
+  /// Words this large or larger are set as a headline.
+  final double headlineFrom;
 
   /// Called when a covered spoiler is asked for.
   final VoidCallback? onRevealed;
@@ -745,7 +800,7 @@ class _WordsState extends State<_Words> with FollowsShowSpoilers {
       );
     }
     final body = take.body.trim();
-    TextStyle style(double size) => size >= 24
+    TextStyle style(double size) => size >= widget.headlineFrom
         ? HomeLook.text(size,
             weight: FontWeight.w700,
             color: HomeLook.ink,

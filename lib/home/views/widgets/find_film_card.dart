@@ -1,13 +1,7 @@
 import 'package:film_wise_mobile/home/views/widgets/home_add_movies_dialog.dart';
 import 'package:flutter/material.dart';
-import 'package:film_wise_mobile/home/blocs/home_bloc.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../core/core.dart';
-import '../../../core/session.dart';
-import '../../blocs/home_state.dart';
-import '../../data/top_5_movies_entity.dart';
-import '../pages/film_page.dart';
 class CustomHeroTransition extends StatelessWidget {
   final Animation<double> animation;
   final Widget child;

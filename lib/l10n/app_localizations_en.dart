@@ -5663,4 +5663,29 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get spoilersShowNote =>
       'Without the alert, everywhere in BFilm. Remembered on this device.';
+
+  @override
+  String get postSheetTakeBody => 'Pick a film and say how it felt';
+
+  @override
+  String get postSheetTopic => 'Topic';
+
+  @override
+  String get postSheetTopicBody =>
+      'Ask something, start a discussion or a poll';
+
+  @override
+  String get postSheetList => 'List';
+
+  @override
+  String get postSheetListBody => 'Films that belong together';
+
+  @override
+  String get postSheetChallenge => 'Challenge';
+
+  @override
+  String get postSheetChallengeBody => 'Watch a set of films with friends';
+
+  @override
+  String get composerPageTitle => 'New topic';
 }

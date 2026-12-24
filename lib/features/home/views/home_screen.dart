@@ -2,7 +2,6 @@ import 'package:bootstrap_icons/bootstrap_icons.dart';
 import 'dart:async';
 import 'dart:math' as math;
 
-import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/foundation.dart' show listEquals;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -12,7 +11,6 @@ import '../../../core/auth/auth_gate.dart';
 import '../../../core/layout/center_navigator.dart';
 import '../../../core/layout/window_size.dart';
 import '../../../core/l10n_context.dart';
-import '../../../core/motion.dart';
 import '../../../core/routing/app_address.dart';
 import '../../../core/routing/app_router.dart';
 import '../../../core/routing/page_stack.dart';
@@ -20,11 +18,9 @@ import '../../../core/scroll_keys.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/theme/home_look.dart';
 import '../../../core/widgets/collection_action_snackbar.dart';
-import '../../../core/widgets/game_parts.dart';
 import '../../../core/widgets/paper_grain.dart';
-import '../../../core/widgets/sage_nav_bar/sage_nav_bar.dart';
-import '../../../core/widgets/sage_nav_bar/sage_nav_models.dart';
 import '../../film_reviews/data/review_repository.dart';
+import '../../profile/data/challenge_repository.dart';
 import '../../profile/data/profile_repository.dart';
 import '../../social/data/social_repository.dart';
 import '../bloc/home_bloc.dart';
@@ -41,12 +37,15 @@ import 'tabs/friends_tab.dart';
 import 'tabs/you_tab.dart';
 import '../../articles/data/article_repository.dart';
 import '../../news/views/news_ticker_section.dart';
+import 'widgets/calm/calm_composer.dart';
 import 'widgets/calm/calm_top_bar.dart';
+import 'widgets/calm/phone_bars.dart';
+import '../../film_reviews/data/api_review_repository.dart';
+import '../../profile/views/challenge_editor_screen.dart';
+import '../../profile/views/challenge_screen.dart';
 import 'widgets/calm/explore_side.dart';
 import 'widgets/desktop_right_rail.dart';
 import 'widgets/desktop_side_nav.dart';
-import 'widgets/filmsage_header.dart';
-import 'widgets/home_tab_bar.dart';
 import '../../profile/views/profile_screen.dart';
 import '../../social/views/notifications_screen.dart';
 import '../../film_reviews/presentation/open_take.dart';
@@ -120,15 +119,15 @@ class _HomeScreenState extends State<HomeScreen> implements PageHost {
   static _HomeScreenState? _paperOwner;
 
   HomeTab _tab = HomeTab.you;
-  bool _exploring = false;
+  bool _exploring = true;
 
   /// Explore is kept alive once opened; its timeline refreshes when reopened.
-  bool _exploreOpened = false;
+  bool _exploreOpened = true;
   int _exploreRevision = 0;
 
   /// Tabs opened so far; they stay built (hidden) so switching back is
   /// instant and nothing reloads.
-  final Set<HomeTab> _visitedTabs = {HomeTab.you};
+  final Set<HomeTab> _visitedTabs = {};
 
   /// Bumped by pull-to-refresh: every section is rebuilt and loads again.
   int _refreshGeneration = 0;
@@ -189,8 +188,8 @@ class _HomeScreenState extends State<HomeScreen> implements PageHost {
 
   @override
   String get rootAddress => _exploring
-      // Wide windows have no other front page.
-      ? (_wide ? AppAddress.home : AppAddress.explore)
+      // Explore is the front page.
+      ? AppAddress.home
       : switch (_tab) {
           HomeTab.you => AppAddress.home,
           HomeTab.friends => AppAddress.inbox,
@@ -227,23 +226,15 @@ class _HomeScreenState extends State<HomeScreen> implements PageHost {
       _onPagesChanged();
     }
     _hadSideNav = sideNav;
-    // Explore is the front page of wide windows; phones keep their Home.
-    if (sideNav && _tab == HomeTab.you && !_exploring) {
-      _exploring = true;
-      _exploreOpened = true;
-    }
   }
-
-  bool get _wide => _hadSideNav ?? false;
 
   _NavPage? _navPage;
 
   /// The composer at the top of Explore is open (wide windows).
   bool _composing = false;
 
-  /// Wide windows: the calm shell, with a top bar and a short side nav.
-  /// Phones keep theirs.
-  bool _isCalm(WindowSizeClass size) => size.hasSideNav;
+  /// Posts written on their own page (phones), for the feed.
+  int _posted = 0;
 
   /// Explore shows, with its own side column.
   bool get _hasOwnSide => _exploring && _centerDepth == 0;
@@ -307,7 +298,7 @@ class _HomeScreenState extends State<HomeScreen> implements PageHost {
       _exploreRevision++;
       unawaited(_loadNavData());
     } else {
-      _exploring = _wide;
+      _exploring = true;
     }
     context.read<HomeBloc>().add(const HomeStarted());
     _router?.changed();
@@ -415,7 +406,7 @@ class _HomeScreenState extends State<HomeScreen> implements PageHost {
   }
 
   void _selectTab(HomeTab tab) {
-    if (_wide && tab == HomeTab.you) return _openExplore();
+    if (tab == HomeTab.you) return _openExplore();
     _popCenterToRoot();
     setState(() {
       _tab = tab;
@@ -438,11 +429,6 @@ class _HomeScreenState extends State<HomeScreen> implements PageHost {
       _exploreOpened = true;
       _exploreRevision++;
     });
-    _router?.changed();
-  }
-
-  void _closeExplore() {
-    setState(() => _exploring = false);
     _router?.changed();
   }
 
@@ -486,7 +472,6 @@ class _HomeScreenState extends State<HomeScreen> implements PageHost {
     final center = _centerNav.currentState;
     if (center != null && scrollPageByKey(event, center)) return true;
     if (event is! KeyDownEvent || event.character != '/') return false;
-    if (!_isCalm(size)) return false;
     final focused = FocusManager.instance.primaryFocus?.context;
     if (focused != null &&
         (focused.widget is EditableText ||
@@ -514,6 +499,67 @@ class _HomeScreenState extends State<HomeScreen> implements PageHost {
     setState(() => _composing = true);
   }
 
+  /// Phones: the bee asks what to make, then opens it. Guests sign in first.
+  Future<void> _choosePost() async {
+    final choice = await showPostSheet(context);
+    if (choice == null || !mounted) return;
+    if (!widget.signedIn &&
+        !await signInFirst(context, context.l10n.authReasonPost)) {
+      return;
+    }
+    if (!mounted) return;
+    switch (choice) {
+      // A take is written on its film's page.
+      case PostChoice.take:
+        await openFind(context);
+      case PostChoice.topic:
+        await _writeTopic();
+      case PostChoice.list:
+        await _openNewList();
+      case PostChoice.challenge:
+        final navigator = Navigator.of(context, rootNavigator: true);
+        final repository = ChallengeRepository();
+        final made = await navigator.push<WatchChallenge>(
+          ChallengeEditorScreen.route(repository: repository),
+        );
+        if (made == null || !mounted) return;
+        await navigator.push<void>(
+          MaterialPageRoute<void>(
+            builder: (_) => ChallengeScreen(
+              challengeKey: made.key,
+              initial: made,
+              repository: repository,
+            ),
+          ),
+        );
+    }
+  }
+
+  Future<void> _writeTopic() async {
+    final navigator = Navigator.of(context, rootNavigator: true);
+    var posted = false;
+    await navigator.push<void>(
+      MaterialPageRoute<void>(
+        fullscreenDialog: true,
+        builder: (context) => CalmComposer(
+          page: true,
+          reviews: widget.reviews ?? ApiReviewRepository(),
+          onPosted: (_) {
+            posted = true;
+            Navigator.of(context).pop();
+          },
+          onClose: () => Navigator.of(context).pop(),
+        ),
+      ),
+    );
+    if (!posted || !mounted) return;
+    setState(() => _posted++);
+    if (!_exploring) _openExplore();
+    ScaffoldMessenger.maybeOf(context)?.showSnackBar(
+      SnackBar(content: Text(context.l10n.createPosted)),
+    );
+  }
+
   /// A new movie list, over the whole window.
   Future<void> _openNewList() async {
     await Navigator.of(context, rootNavigator: true).push<MovieList>(
@@ -526,7 +572,7 @@ class _HomeScreenState extends State<HomeScreen> implements PageHost {
 
   /// Wide-window navigation: the same destinations as the bottom bar and its
   /// SAGE menu, plus Inbox, Collections and Notifications, each one click.
-  Widget _sideNav(WindowSizeClass size, String? avatarUrl) {
+  Widget _sideNav(WindowSizeClass size) {
     final l10n = context.l10n;
     // With a page open in the centre, the item that opened it is selected.
     final page = _centerDepth > 0 ? _navPage : null;
@@ -534,9 +580,8 @@ class _HomeScreenState extends State<HomeScreen> implements PageHost {
     final onTab = !_exploring && onRoot;
     // Signed in: search, notifications, Post and the profile sit in the top
     // bar, so the side nav is destinations only.
-    final calm = _isCalm(size);
     return DesktopSideNav(
-      calm: calm,
+      calm: true,
       showLabels: size.hasNavLabels,
       onLogoTap: () => _selectTab(HomeTab.you),
       items: [
@@ -547,13 +592,6 @@ class _HomeScreenState extends State<HomeScreen> implements PageHost {
           selected: _exploring && onRoot,
           onTap: _openExplore,
         ),
-        if (!calm)
-          DesktopNavItem(
-            icon: BootstrapIcons.search,
-            label: l10n.homeQuickActionSearch,
-            selected: page == _NavPage.search,
-            onTap: () => _openFromNav(_NavPage.search, openFind),
-          ),
         if (widget.signedIn)
           DesktopNavItem(
             icon: BootstrapIcons.chat,
@@ -564,7 +602,7 @@ class _HomeScreenState extends State<HomeScreen> implements PageHost {
             onTap: () => _selectTab(HomeTab.friends),
           ),
         // A guest has no collections yet.
-        if (widget.signedIn || !calm)
+        if (widget.signedIn)
           DesktopNavItem(
             icon: BootstrapIcons.collection,
             selectedIcon: BootstrapIcons.collection_fill,
@@ -580,36 +618,8 @@ class _HomeScreenState extends State<HomeScreen> implements PageHost {
             selected: page == _NavPage.challenges,
             onTap: () => _openFromNav(_NavPage.challenges, openChallenges),
           ),
-        if (!calm)
-          DesktopNavItem(
-            icon: BootstrapIcons.bell,
-            selectedIcon: BootstrapIcons.bell_fill,
-            label: l10n.notificationsTitle,
-            selected: page == _NavPage.notifications,
-            badge: _unreadCount,
-            onTap: () {
-              setState(() => _navPage = _NavPage.notifications);
-              _openNotifications();
-            },
-          ),
-        if (!calm)
-          DesktopNavItem(
-            icon: BootstrapIcons.plus_square,
-            label: l10n.homeQuickActionAddFilm,
-            selected: page == _NavPage.addFilm,
-            onTap: () => _openFromNav(_NavPage.addFilm, openFind),
-          ),
       ],
-      footer: [
-        if (!calm)
-          DesktopNavItem(
-            icon: BootstrapIcons.person,
-            label: l10n.navProfile,
-            avatarUrl: avatarUrl,
-            selected: page == _NavPage.profile,
-            onTap: () => _openFromNav(_NavPage.profile, openProfile),
-          ),
-      ],
+      footer: const [],
     );
   }
 
@@ -620,12 +630,12 @@ class _HomeScreenState extends State<HomeScreen> implements PageHost {
     // One place picks the chrome from the window width: bottom bar on
     // phones, side navigation on wide windows (see WindowSizeClass).
     final size = WindowSizeClass.of(context);
-    final calm = _isCalm(size);
+    final wide = size.hasSideNav;
     WidgetsBinding.instance.addPostFrameCallback((_) {
       // The calm look has clean surfaces.
       if (mounted) {
         _paperOwner = this;
-        PaperGrain.hidden.value = calm;
+        PaperGrain.hidden.value = true;
       }
     });
     final center = BlocListener<HomeBloc, HomeScreenState>(
@@ -644,14 +654,10 @@ class _HomeScreenState extends State<HomeScreen> implements PageHost {
           };
           // Home and Explore both stay alive; only the visible one
           // paints and ticks.
-          // Wide windows have no Home page of their own, only the tabs opened
-          // beside Explore.
-          final visited = {
-            for (final tab in _visitedTabs)
-              if (!calm || tab != HomeTab.you) tab,
-          };
-          final bodyTab =
-              calm && _tab == HomeTab.you ? visited.lastOrNull : _tab;
+          // There is no Home page of its own, only the tabs opened beside
+          // Explore.
+          final visited = _visitedTabs;
+          final bodyTab = _tab == HomeTab.you ? visited.lastOrNull : _tab;
           final home = bodyTab == null
               ? null
               : _HomeBody(
@@ -665,9 +671,6 @@ class _HomeScreenState extends State<HomeScreen> implements PageHost {
                   articles: widget.articles,
                   signedIn: widget.signedIn,
                   tab: bodyTab,
-                  onTabSelected: _selectTab,
-                  friendsHasUnread: _unreadMessages > 0,
-                  notificationCount: _unreadCount,
                   messaging: widget.messaging,
                   social: widget.social,
                   meId: _myId,
@@ -684,7 +687,6 @@ class _HomeScreenState extends State<HomeScreen> implements PageHost {
                       setState(() => _groups = groups);
                     }
                   },
-                  onOpenNotifications: _openNotifications,
                   stories: _stories,
                   isStorySeen: _seenStories.isSeen,
                   onOpenStory: _openStory,
@@ -700,9 +702,9 @@ class _HomeScreenState extends State<HomeScreen> implements PageHost {
                   child: ExplorePage(
                     reviews: widget.reviews,
                     refreshRevision: _exploreRevision,
-                    onBack: _closeExplore,
                     shell: ExploreShell(
-                      composing: _composing,
+                      composing: _composing && wide,
+                      posted: _posted,
                       onCloseComposer: () => setState(() => _composing = false),
                       onNewList: () => unawaited(_openNewList()),
                       stories: _stories,
@@ -719,15 +721,13 @@ class _HomeScreenState extends State<HomeScreen> implements PageHost {
         },
       ),
     );
-    Widget belowBar(Widget child) => calm
-        ? Padding(
-            padding: const EdgeInsets.only(top: HomeLook.barHeight),
-            child: child,
-          )
-        : child;
+    final barHeight = wide ? HomeLook.barHeight : PhoneTopBar.height;
+    Widget belowBar(Widget child) => Padding(
+          padding: EdgeInsets.only(top: barHeight),
+          child: child,
+        );
     return Scaffold(
-      backgroundColor: calm ? HomeLook.background : GameColors.background,
-      extendBody: true,
+      backgroundColor: HomeLook.background,
       body: SafeArea(
         bottom: false,
         child: CenterNavigatorScope(
@@ -738,22 +738,21 @@ class _HomeScreenState extends State<HomeScreen> implements PageHost {
               Row(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  if (size.hasSideNav) belowBar(_sideNav(size, avatarUrl)),
+                  if (size.hasSideNav) belowBar(_sideNav(size)),
                   // Group chats down the side of the whole page, on the Inbox
                   // tab only; it folds away on the others.
-                  if (widget.messaging != null && widget.signedIn)
+                  // Phones keep the room for the chats; Groups is a filter there.
+                  if (wide && widget.messaging != null && widget.signedIn)
                     belowBar(GroupRail(
                       visible: _tab == HomeTab.friends && !_exploring,
                       groups: _groups,
                       onOpen: _openChat,
                       onAll: () => _selectTab(HomeTab.friends),
-                      width: size.hasSideNav ? 76 : 54,
+                      width: 76,
                     )),
                   Expanded(
                     child: Padding(
-                      padding: EdgeInsets.only(
-                        top: calm ? HomeLook.barHeight : 0,
-                      ),
+                      padding: EdgeInsets.only(top: barHeight),
                       child: size.hasSideNav
                           // Wide windows: the centre column has its own navigator,
                           // so pages open here, between the side nav and the rail.
@@ -780,7 +779,20 @@ class _HomeScreenState extends State<HomeScreen> implements PageHost {
                     belowBar(const DesktopRightRail()),
                 ],
               ),
-              if (calm)
+              if (!wide)
+                Align(
+                  alignment: Alignment.topCenter,
+                  child: PhoneTopBar(
+                    onHome: _openExplore,
+                    onSignIn: widget.signedIn ? null : () => _signIn(),
+                    unread: _unreadCount,
+                    name: _myName,
+                    avatarUrl: avatarUrl,
+                    onNotifications: _openNotifications,
+                    onProfile: () => openProfile(context),
+                  ),
+                )
+              else
                 Align(
                   alignment: Alignment.topCenter,
                   child: CalmTopBar(
@@ -820,80 +832,44 @@ class _HomeScreenState extends State<HomeScreen> implements PageHost {
           ),
         ),
       ),
-      // No SafeArea here: SageNavBar paints its own background down through the
-      // bottom inset so nothing scrolls visibly underneath it.
-      bottomNavigationBar: size.hasSideNav
+      bottomNavigationBar: wide
           ? null
-          : SageNavBar(
-              leading: [
-                SageNavEntry(
-                  item: const SageNavItem(
-                    icon: BootstrapIcons.house,
-                    label: '',
-                  ),
-                  semanticsLabel: l10n.homeTabYou,
-                  selected: !_exploring,
-                  onTap: () => _selectTab(HomeTab.you),
-                ),
-                SageNavEntry(
-                  item: const SageNavItem(
-                    icon: BootstrapIcons.compass,
-                    label: '',
-                  ),
-                  semanticsLabel: l10n.homeTabExplore,
+          : PhoneNavBar(
+              onPost: () => unawaited(_choosePost()),
+              before: [
+                PhoneNavItem(
+                  id: 'explore',
+                  icon: BootstrapIcons.compass,
+                  selectedIcon: BootstrapIcons.compass_fill,
+                  label: l10n.homeTabExplore,
                   selected: _exploring,
                   onTap: _openExplore,
                 ),
-              ],
-              trailing: [
-                SageNavEntry(
-                  item: const SageNavItem(
-                    icon: BootstrapIcons.search,
-                    label: '',
-                  ),
-                  semanticsLabel: l10n.homeQuickActionSearch,
+                PhoneNavItem(
+                  id: 'search',
+                  icon: BootstrapIcons.search,
+                  label: l10n.homeQuickActionSearch,
                   onTap: () => openFind(context),
                 ),
-                SageNavEntry(
-                  item: SageNavItem(
-                    icon: BootstrapIcons.person,
-                    label: '',
-                    avatar: avatarUrl == null || avatarUrl.isEmpty
-                        ? null
-                        : CachedNetworkImageProvider(avatarUrl),
-                    svgAsset: 'assets/svg/profile.svg',
-                  ),
-                  semanticsLabel: l10n.homeOpenProfile,
-                  onTap: () => openProfile(context),
-                ),
               ],
-              centerSemanticsLabel: l10n.homeQuickActionsLabel,
-              closeLabel: l10n.sageNavCloseMenu,
-              centerActions: [
-                SageQuickAction(
-                  label: l10n.homeQuickActionAddFilm,
-                  svgAsset: 'assets/svg/add.svg',
-                  onTap: () => openFind(context),
-                ),
-                SageQuickAction(
-                  label: l10n.homeTabExplore,
-                  icon: BootstrapIcons.compass,
-                  onTap: _openExplore,
-                ),
-                SageQuickAction(
+              after: [
+                PhoneNavItem(
+                  id: 'collections',
+                  icon: BootstrapIcons.collection,
+                  selectedIcon: BootstrapIcons.collection_fill,
                   label: l10n.homeCollectionsTitle,
-                  icon: BootstrapIcons.film,
+                  selected: !_exploring && _tab == HomeTab.films,
                   onTap: () => _selectTab(HomeTab.films),
                 ),
-                // Tablets and wide-ish windows (600 pt up) get Challenges
-                // here; from 840 pt it sits in the side bar instead.
-                if (size.index >= WindowSizeClass.medium.index &&
-                    widget.signedIn)
-                  SageQuickAction(
-                    label: l10n.navChallenges,
-                    icon: BootstrapIcons.trophy,
-                    onTap: () => openChallenges(context),
-                  ),
+                PhoneNavItem(
+                  id: 'inbox',
+                  icon: BootstrapIcons.chat,
+                  selectedIcon: BootstrapIcons.chat_fill,
+                  label: l10n.homeInboxTitle,
+                  selected: !_exploring && _tab == HomeTab.friends,
+                  dot: _unreadMessages > 0,
+                  onTap: () => _selectTab(HomeTab.friends),
+                ),
               ],
             ),
     );
@@ -905,10 +881,6 @@ class _HomeBody extends StatelessWidget {
     required this.inboxTabKey,
     required this.state,
     required this.tab,
-    required this.onTabSelected,
-    required this.friendsHasUnread,
-    required this.notificationCount,
-    required this.onOpenNotifications,
     this.signedIn = true,
     this.reviews,
     this.articles,
@@ -921,7 +893,7 @@ class _HomeBody extends StatelessWidget {
     this.meId,
     this.onUnreadMessagesChanged,
     this.onConversationsChanged,
-    this.visitedTabs = const {HomeTab.you},
+    this.visitedTabs = const {},
     this.refreshGeneration = 0,
     this.onPullRefresh,
     this.inboxActions,
@@ -941,10 +913,6 @@ class _HomeBody extends StatelessWidget {
 
   final HomeLoaded state;
   final HomeTab tab;
-  final ValueChanged<HomeTab> onTabSelected;
-  final bool friendsHasUnread;
-  final int notificationCount;
-  final VoidCallback onOpenNotifications;
   final bool signedIn;
   final ReviewRepository? reviews;
   final ArticleRepository? articles;
@@ -962,43 +930,6 @@ class _HomeBody extends StatelessWidget {
   Widget build(BuildContext context) {
     final tokens = context.tokens;
     final messaging = this.messaging;
-    final header = FilmsageHeaderDelegate(
-      padding: EdgeInsets.fromLTRB(
-        tokens.spaceLg,
-        tokens.spaceLg,
-        tokens.spaceLg,
-        0,
-      ),
-      // On a wide window the tab bar keeps a phone-like width in the middle
-      // rather than stretching across the page.
-      tabBarBuilder: (progress) => Center(
-        child: ConstrainedBox(
-          constraints: BoxConstraints(maxWidth: tokens.maxContentWidth),
-          child: HomeTabBar(
-            selected: tab,
-            onSelected: onTabSelected,
-            friendsHasUnread: friendsHasUnread,
-            collapse: progress,
-          ),
-        ),
-      ),
-      tabBarVerticalPadding: tokens.spaceSm,
-      notificationCount: notificationCount,
-      onOpenNotifications: onOpenNotifications,
-      notificationsLabel: context.l10n.notificationsTitle,
-      // Wide windows show friends' stories in Home's side column instead
-      // (see _tabBody); every page starts straight with its content.
-      stories: WindowSizeClass.of(context).hasSideNav ? const [] : stories,
-      isStorySeen: isStorySeen,
-      onOpenStory: onOpenStory,
-      showTopRow: !WindowSizeClass.of(context).hasSideNav,
-      showTabBar: !WindowSizeClass.of(context).hasSideNav,
-      enableScrollEffects: scrollEffectsEnabled ||
-          (stories.isNotEmpty &&
-              WindowSizeClass.of(context) == WindowSizeClass.compact),
-    );
-    // Content starts to fade and narrow 20 px below the You / Friends /
-    // Films bar, so the effect is already under way as it reaches the bar.
     final inboxActions = this.inboxActions;
     final pinInboxActions = tab == HomeTab.friends &&
         messaging != null &&
@@ -1010,16 +941,12 @@ class _HomeBody extends StatelessWidget {
             controller: inboxActions,
             verticalPadding: tokens.spaceSm,
             horizontalPadding: tokens.spaceLg,
-            background: GameColors.background,
-            shrinkStart: header.maxExtent - header.minExtent,
+            background: HomeLook.background,
           );
     // On the Inbox the pinned row is the edge: chats disappear under its
-    // bottom border. Elsewhere content fades a little below the tab bar.
-    double exitInset(double pixels) {
-      final tabBarBottom = header.tabBarBottomAt(pixels);
-      if (!pinInboxActions || inboxBar == null) return tabBarBottom + 20;
-      return tabBarBottom + header.tabBarVerticalPadding + inboxBar.maxExtent;
-    }
+    // bottom border.
+    double exitInset(double pixels) =>
+        pinInboxActions && inboxBar != null ? inboxBar.maxExtent : 0;
 
     final fullHeightInbox = WindowSizeClass.of(context).hasSideNav &&
         tab == HomeTab.friends &&
@@ -1069,17 +996,11 @@ class _HomeBody extends StatelessWidget {
               builder: (context, page) => CustomScrollView(
                 physics: const AlwaysScrollableScrollPhysics(),
                 slivers: [
-                  // Pinned BFilm header with the You / Friends / Films tab bar
-                  // inside it. The wordmark and tab bar shrink a little on scroll.
-                  SliverPersistentHeader(
-                    pinned: true,
-                    delegate: header,
-                  ),
                   // The inbox's search / unread / add friend / + row stays
-                  // directly under the tabs while the chats scroll.
+                  // at the top while the chats scroll.
                   if (pinInboxActions && inboxBar != null)
                     SliverPersistentHeader(pinned: true, delegate: inboxBar),
-                  // Keep the news ticker pinned directly below the tab bar.
+                  // Keep the news ticker pinned at the top.
                   // Hidden for now; flip [_showNewsTicker] to bring it back.
                   if (_showNewsTicker)
                     SliverPersistentHeader(
@@ -1111,13 +1032,7 @@ class _HomeBody extends StatelessWidget {
                           ? math.max(_calmGutter,
                               (page.maxWidth - _collectionsMaxWidth) / 2)
                           : tokens.spaceLg,
-                      tokens.spaceLg +
-                          // Room under the last section for the bottom bar,
-                          // which wide windows don't have.
-                          (WindowSizeClass.of(context).hasSideNav
-                              ? 0
-                              : SageNavBar.height) +
-                          MediaQuery.paddingOf(context).bottom,
+                      tokens.spaceLg + MediaQuery.paddingOf(context).bottom,
                     ),
                     sliver: SliverToBoxAdapter(
                       // Every tab opened so far stays built underneath, so
@@ -1304,7 +1219,7 @@ void _showNotice(BuildContext context, HomeNotice notice) {
 }
 
 /// Side nav items that open a page in the centre column.
-enum _NavPage { search, notifications, addFilm, challenges, profile }
+enum _NavPage { search, notifications, challenges, profile }
 
 /// The side nav item a page belongs to, by its address.
 _NavPage? _navPageAt(String? address) => switch (address) {

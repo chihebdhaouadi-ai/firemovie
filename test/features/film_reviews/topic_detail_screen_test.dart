@@ -7,7 +7,7 @@ import 'package:film_wise_mobile/features/film_reviews/domain/review_stance.dart
 import 'package:film_wise_mobile/features/film_reviews/domain/take_tag.dart';
 import 'package:film_wise_mobile/features/film_reviews/domain/topic_vote.dart';
 import 'package:film_wise_mobile/features/film_reviews/presentation/topic_detail_screen.dart';
-import 'package:film_wise_mobile/features/film_reviews/presentation/widgets/take_actions.dart';
+import 'package:film_wise_mobile/features/film_reviews/presentation/widgets/take_photo.dart';
 import 'package:film_wise_mobile/features/home/data/home_models.dart';
 import 'package:film_wise_mobile/features/home/views/widgets/trending_topics_section.dart';
 import 'package:film_wise_mobile/l10n/app_localizations.dart';
@@ -15,7 +15,9 @@ import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-const _viewport = Size(800, 900);
+final _en = lookupAppLocalizations(const Locale('en'));
+
+const _viewport = Size(390, 844);
 
 Take _topic({int commentCount = 1}) => Take(
       id: 42,
@@ -156,10 +158,16 @@ void main() {
 
     expect(find.text('Is the ending a cop-out?'), findsOneWidget);
     expect(find.text('Heat'), findsOneWidget);
-    expect(find.text('ABOUT THIS MOVIE'), findsOneWidget);
-    expect(find.text('1 comment'), findsOneWidget);
+    expect(find.byKey(const ValueKey('discussion-about')), findsOneWidget);
+    expect(find.text(_en.homeReplies(1)), findsOneWidget);
     expect(find.text('Totally a cop-out.'), findsOneWidget);
-    expect(find.text('Be the first to answer.'), findsNothing);
+    // The words take the whole width; the film sits under them.
+    expect(
+      tester.getTopLeft(find.text('Heat')).dy,
+      greaterThan(
+          tester.getBottomLeft(find.text('Is the ending a cop-out?')).dy),
+    );
+    expect(tester.takeException(), isNull);
   });
 
   testWidgets('shows the empty prompt when nobody has commented',
@@ -172,11 +180,10 @@ void main() {
       ),
     );
 
-    expect(find.text('No comments yet'), findsOneWidget);
-    expect(find.text('Be the first to answer.'), findsOneWidget);
+    expect(find.text(_en.topicBeFirst), findsOneWidget);
   });
 
-  testWidgets('topics and their comments have no like or dislike',
+  testWidgets('replies take a vote; the topic itself only a heart',
       (tester) async {
     final reviews = _TopicReviews(comments: [_comment(likes: 2)]);
     await _pump(
@@ -184,8 +191,9 @@ void main() {
       TopicDetailScreen(item: _item(), repository: reviews),
     );
 
-    expect(find.byIcon(BootstrapIcons.hand_thumbs_up), findsNothing);
-    expect(find.byIcon(BootstrapIcons.hand_thumbs_down), findsNothing);
+    // One reply, so one pair of thumbs on the page.
+    expect(find.byIcon(BootstrapIcons.hand_thumbs_up), findsOneWidget);
+    expect(find.byIcon(BootstrapIcons.hand_thumbs_down), findsOneWidget);
     expect(find.text('Reply'), findsWidgets);
   });
 
@@ -215,27 +223,6 @@ void main() {
     );
   });
 
-  testWidgets('the comments can fill the page and shrink back', (tester) async {
-    final reviews = _TopicReviews(comments: [_comment(likes: 0)]);
-    await _pump(
-      tester,
-      TopicDetailScreen(item: _item(), repository: reviews),
-    );
-    // The take's options button sits in the app bar, so it stays in view.
-    final topicMenu = find.byType(TakeTopActions).hitTestable();
-    expect(topicMenu, findsOneWidget);
-
-    await tester.tap(find.byKey(const Key('topic-comments-expand')));
-    await tester.pumpAndSettle();
-    expect(find.byIcon(BootstrapIcons.arrows_angle_contract), findsOneWidget);
-    expect(topicMenu, findsOneWidget);
-
-    await tester.tap(find.byKey(const Key('topic-comments-expand')));
-    await tester.pumpAndSettle();
-    expect(find.byIcon(BootstrapIcons.arrows_angle_expand), findsOneWidget);
-    expect(topicMenu, findsOneWidget);
-  });
-
   testWidgets('comments can show a photo, and the box offers one',
       (tester) async {
     const photo = TakeComment(
@@ -254,7 +241,7 @@ void main() {
       ),
     );
 
-    expect(find.byKey(const Key('comment-photo-12')), findsOneWidget);
+    expect(find.byType(TakePhoto), findsOneWidget);
     expect(find.byKey(const Key('comment-add-photo')), findsOneWidget);
   });
 
@@ -283,10 +270,9 @@ void main() {
       ),
     );
 
-    expect(find.text('Take'), findsOneWidget);
-    expect(find.text('QUESTION'), findsNothing);
-    expect(find.byKey(const Key('take-feelings')), findsOneWidget);
-    expect(find.text('Loved it'), findsOneWidget);
+    expect(find.textContaining('Question'), findsNothing);
+    // Both feelings, not only the first.
+    expect(find.text('Loved it, Shocked me'), findsOneWidget);
     expect(find.text('A heist film with a soul.'), findsOneWidget);
     expect(find.text('Totally a cop-out.'), findsOneWidget);
   });
@@ -321,7 +307,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.byType(TopicDetailScreen), findsOneWidget);
-    expect(find.text('Topic'), findsWidgets);
+    expect(find.byKey(const ValueKey('discussion-scroll')), findsOneWidget);
   });
 
   testWidgets(
