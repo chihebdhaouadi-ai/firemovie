@@ -87,7 +87,7 @@ class AppPalette extends ThemeExtension<AppPalette> {
   final bool calm;
 
   /// The app's text font.
-  String get font => 'Inter';
+  String get font => 'IBM Plex Sans';
 
   bool get isDark => brightness == Brightness.dark;
 

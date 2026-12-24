@@ -93,17 +93,28 @@ flutter:
   uses-material-design: true
   generate: true
 
-  # App typography: Inter everywhere (OFL, see assets/fonts/OFL-Inter.txt).
+  # App typography: IBM Plex Sans everywhere, with its Arabic for Arabic (OFL,
+  # see assets/fonts/OFL-IBMPlex.txt).
   fonts:
-    - family: Inter
+    - family: IBM Plex Sans
       fonts:
-        - asset: assets/fonts/Inter-Regular.ttf
+        - asset: assets/fonts/IBMPlexSans-Regular.ttf
           weight: 400
-        - asset: assets/fonts/Inter-Medium.ttf
+        - asset: assets/fonts/IBMPlexSans-Medium.ttf
           weight: 500
-        - asset: assets/fonts/Inter-SemiBold.ttf
+        - asset: assets/fonts/IBMPlexSans-SemiBold.ttf
           weight: 600
-        - asset: assets/fonts/Inter-Bold.ttf
+        - asset: assets/fonts/IBMPlexSans-Bold.ttf
+          weight: 700
+    - family: IBM Plex Sans Arabic
+      fonts:
+        - asset: assets/fonts/IBMPlexSansArabic-Regular.ttf
+          weight: 400
+        - asset: assets/fonts/IBMPlexSansArabic-Medium.ttf
+          weight: 500
+        - asset: assets/fonts/IBMPlexSansArabic-SemiBold.ttf
+          weight: 600
+        - asset: assets/fonts/IBMPlexSansArabic-Bold.ttf
           weight: 700
 
   # To add assets to your application, add an assets section, like this:

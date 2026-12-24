@@ -358,7 +358,7 @@ Navigator.of(context).pop();                            },
                                               color: Color.fromARGB(255, 255, 255,
                                                   255), // Set the text color
                                               fontFamily:
-                                                  'Inter', // Set the font family
+                                                  'IBM Plex Sans', // Set the font family
                                               fontWeight: FontWeight
                                                   .w500, // Set the font weight
                                               fontSize: 12, // Set the font size

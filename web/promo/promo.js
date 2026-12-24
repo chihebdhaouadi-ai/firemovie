@@ -115,7 +115,7 @@ function slab(w,h,r,d,m,map){const g=new T.Group(),b=solid(rr(w-.06,h-.06,r),d,m
 const prints={};for(const k in pics)prints[k]=art(380,562,g=>g.drawImage(pics[k],0,0,380,562));
 const film=(k,w)=>slab(w,w*1.48,.05,.07,gloss(0x3a3733),prints[k]);
 const at=(o,x,y,z=0)=>{o.position.set(x,y,z);return o};
-const txt=(g,s,x,y,size,color,weight=600,align='left')=>{g.font=`${weight} ${size}px Inter, sans-serif`;g.fillStyle=color;g.textAlign=align;g.textBaseline='middle';g.fillText(s,x,y)};
+const txt=(g,s,x,y,size,color,weight=600,align='left')=>{g.font=`${weight} ${size}px "IBM Plex Sans", sans-serif`;g.fillStyle=color;g.textAlign=align;g.textBaseline='middle';g.fillText(s,x,y)};
 const small=new T.SphereGeometry(1,28,20);
 /* A small bee, for the people in the scenes. */
 function mini(color){const g=new T.Group(),m=gloss(color);const b=(mm,p,s)=>{const o=new T.Mesh(small,mm);o.position.set(...p);o.scale.set(...s);g.add(o)};b(m,[0,0,0],[1.18,.98,.95]);
@@ -222,7 +222,7 @@ stageFor(g=>{
 /* The floor hides most of the mirrored copy, which leaves a reflection. */
 const floor=new T.Mesh(new T.PlaneGeometry(60,16),new T.MeshBasicMaterial({color:0,transparent:true,opacity:.84,depthWrite:false}));floor.rotation.x=-Math.PI/2;floor.position.set(0,FLOOR,4.6);floor.renderOrder=4;scene.add(floor);
 for(const o of[beam,dust,rays,halo,flare,pool])o.renderOrder=5;   // light is drawn after the floor, so the floor never cuts it
-Promise.all(['400','600','700'].map(w=>document.fonts.load(w+' 60px Inter'))).then(()=>{redraw.forEach(d=>d());dirty=true}).catch(()=>{});
+Promise.all(['400','600','700'].map(w=>document.fonts.load(w+' 60px "IBM Plex Sans"'))).then(()=>{redraw.forEach(d=>d());dirty=true}).catch(()=>{});
 
 /* ---------- Cinema filters: the finished picture is copied and put through one film shader ---------- */
 const V=(...v)=>new T.Vector3(...v);

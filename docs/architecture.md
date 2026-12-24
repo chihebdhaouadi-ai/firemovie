@@ -129,15 +129,15 @@ Russian. All user-facing strings go through `context.l10n`.
 ## Theme and design system
 
 The wide signed-in Home and its shell use `HomeLook` (`lib/core/theme/home_look.dart`): warm
-white or true black, soft greys, one sage accent, Inter. It is separate from `AppPalette`
+white or true black, soft greys, one sage accent, IBM Plex Sans. It is separate from `AppPalette`
 until the look is approved for other screens. Its controls (`CalmTap`, `CalmPill` in
 `features/home/views/widgets/calm/`) draw hover and keyboard focus. Motion there goes through
 `calmMotion`, which runs on the web too and stops when the device asks for reduced motion.
 
 `lib/core/theme/app_theme.dart` defines a single dark theme. Shared "game-like" widgets
 live in `lib/core/widgets/` (`game_button`, `luxe_chip`, `avatar_frame`, `sage_nav_bar`).
-Font: Inter everywhere (`AppFonts`, four weights declared in `pubspec.yaml`). It has Latin
-and Cyrillic; Arabic letters come from the device, or from Noto on the web. The older font
+Font: IBM Plex Sans everywhere (`AppFonts`), for Latin and Cyrillic, with IBM Plex Sans Arabic
+behind it for Arabic: four weights each, declared in `pubspec.yaml`. The older font
 files in `assets/fonts/` are not declared, so they do not ship.
 
 ## Animations

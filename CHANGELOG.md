@@ -26,6 +26,7 @@ All notable changes to the FilmSage Flutter client. Format:
 - People make their own watch challenges (#29): public or private, 2 to 30 films, sent to friends as a chat card. Everyone in a challenge stands on a strip of film at the number of films they have watched, with an activity list. The Challenges page is redesigned, and its search covers everyone's public challenges by name, person or film. Its Not started and Trending filters are gone: new ones have their own groups, most joined this week first. Marking films watched moved from the page's posters to the challenge's own page. Needs firemovie-backend#46.
 
 ### Changed
+- All text is set in IBM Plex Sans, and IBM Plex Sans Arabic for Arabic, in place of Inter (#45).
 - The BFilm logo is the name alone, without the bee's head (#44). The bee stays as the Post button, in the loader and on the sign-in page.
 - Titles are about a third smaller everywhere (#42): posts, pages, films, lists, challenges, profiles and discussions.
 - Phones and phone browsers have the same look as wide windows (#41): Explore is the front page, with stories, the kinds, the filter and pull to refresh; names are never cut short; the post page and search are the ones wide windows have, so phones find people too. The older Home (friends' activity, popular films, trending topics and articles), the paper texture and the group column in the Inbox are gone from phones; groups are a filter there.

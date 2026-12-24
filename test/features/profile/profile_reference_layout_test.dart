@@ -17,7 +17,7 @@ void main() {
         jsonDecode(await rootBundle.loadString('FontManifest.json')) as List;
     for (final entry in manifest) {
       final family = entry['family'] as String;
-      if (family != 'Inter' && !family.contains('bootstrap_icons')) continue;
+      if (!family.startsWith('IBM Plex') && !family.contains('bootstrap_icons')) continue;
       final loader = FontLoader(family);
       for (final font in entry['fonts'] as List) {
         loader.addFont(rootBundle.load(font['asset'] as String));
@@ -35,7 +35,7 @@ void main() {
       var selected = 0;
       await tester.pumpWidget(MaterialApp(
         theme: AppTheme.dark().copyWith(
-          textTheme: AppTheme.dark().textTheme.apply(fontFamily: 'Inter'),
+          textTheme: AppTheme.dark().textTheme.apply(fontFamily: 'IBM Plex Sans'),
         ),
         builder: (context, child) => MediaQuery(
           data: MediaQuery.of(context).copyWith(disableAnimations: true),

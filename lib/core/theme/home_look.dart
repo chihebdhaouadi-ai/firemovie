@@ -50,6 +50,8 @@ abstract final class HomeLook {
 
   static const font = AppFonts.body;
 
+  /// [tracking] was chosen for a wider face; Plex is drawn snug, so half of a
+  /// tightening is enough.
   static TextStyle text(
     double size, {
     FontWeight weight = FontWeight.w400,
@@ -59,11 +61,12 @@ abstract final class HomeLook {
   }) =>
       TextStyle(
         fontFamily: font,
+        fontFamilyFallback: AppFonts.fallback,
         fontSize: size,
         fontWeight: weight,
         color: color ?? body,
         height: height,
-        letterSpacing: size * tracking,
+        letterSpacing: size * (tracking < 0 ? tracking / 2 : tracking),
       );
 
   static TextStyle get heading =>

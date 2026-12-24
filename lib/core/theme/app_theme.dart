@@ -7,11 +7,15 @@ export 'app_palette.dart';
 
 /// Font family names registered in pubspec.yaml.
 ///
-/// The whole app uses Inter, so titles, body text and labels read as one
+/// The whole app uses IBM Plex Sans, so titles, body text and labels read as one
 /// family. The roles stay separate so a
 /// role can change again without touching every screen.
 abstract final class AppFonts {
-  static const brand = 'Inter';
+  static const brand = 'IBM Plex Sans';
+
+  /// For the letters [brand] does not have.
+  static const fallback = ['IBM Plex Sans Arabic'];
+
   static const display = brand; // headings and titles
   static const body = brand; // body copy and UI text
   static const mono = brand; // labels and small metadata
@@ -249,9 +253,9 @@ abstract final class AppTheme {
             onError: p.onPrimaryButton,
           );
 
-    // Every role is Inter; see [AppFonts].
+    // Every role is IBM Plex Sans; see [AppFonts].
     // No extra tracking: Flutter's defaults are drawn for Roboto and make
-    // Inter loose.
+    // IBM Plex Sans loose.
     const base = TextTheme(
       headlineSmall: TextStyle(
           fontFamily: AppFonts.display,
@@ -315,8 +319,10 @@ abstract final class AppTheme {
       colorScheme: scheme,
       scaffoldBackgroundColor: p.background,
       fontFamily: p.font,
+      fontFamilyFallback: AppFonts.fallback,
       textTheme: base.apply(
         fontFamily: p.font,
+      fontFamilyFallback: AppFonts.fallback,
         bodyColor: p.textPrimary,
         displayColor: p.textPrimary,
       ),
