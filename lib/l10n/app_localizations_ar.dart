@@ -5550,7 +5550,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get privacyTranslate =>
-      'يترجم المنشور عندما تطلب ذلك. يتلقى النص، لا اسمك.';
+      'ينقل طلبات التطبيق إلى خادمنا، ويترجم المنشور عندما تطلب ذلك. يتلقى المترجم النص، لا اسمك.';
 
   @override
   String get privacyDevice => 'ما يبقى على جهازك';

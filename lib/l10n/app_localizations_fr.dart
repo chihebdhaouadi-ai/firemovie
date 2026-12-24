@@ -5618,7 +5618,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get privacyTranslate =>
-      'Traduit une publication quand vous le demandez. Il reçoit le texte, pas votre nom.';
+      'Transmet les demandes de l’app à notre serveur et traduit une publication quand vous le demandez. Le traducteur reçoit le texte, pas votre nom.';
 
   @override
   String get privacyDevice => 'Ce qui reste sur votre appareil';

@@ -27,8 +27,8 @@ flutter pub get
 flutter run -d "iPhone 16e"          # any simulator or device
 ```
 
-Debug builds talk to `http://127.0.0.1:8000`. Release builds talk to the hosted Render
-backend (`https://firemovie-backend-mpg1.onrender.com`). Override either with a compile-time define:
+Debug builds talk to `http://127.0.0.1:8000`. Release builds talk to the Cloudflare Worker in
+front of the hosted Render backend (`https://bfilm-api.chiheb-dhaouadi.workers.dev`). Override either with a compile-time define:
 
 ```bash
 flutter run --dart-define=API_BASE_URL=http://192.168.1.20:8000   # physical device on your LAN

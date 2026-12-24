@@ -5649,7 +5649,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get privacyTranslate =>
-      'Переводит публикацию, когда вы об этом просите. Получает текст, но не ваше имя.';
+      'Передаёт запросы приложения нашему серверу и переводит публикацию, когда вы об этом просите. Переводчик получает текст, но не ваше имя.';
 
   @override
   String get privacyDevice => 'Что остаётся на вашем устройстве';

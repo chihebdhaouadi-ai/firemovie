@@ -3423,7 +3423,7 @@
   "privacyGoogle": "Shows its button on the sign-in page, and signs you in if you choose it.",
   "privacyYoutube": "Plays the trailers.",
   "privacyPosters": "Send the film posters and the photos of actors and directors.",
-  "privacyTranslate": "Translates a post when you ask for it. It receives the text of the post, not your name.",
+  "privacyTranslate": "Passes the app’s requests to our server, and translates a post when you ask for it. The translator receives the text of the post, not your name.",
   "privacyDevice": "What stays on your device",
   "privacyDeviceBody": "BFilm remembers there that you’re signed in, your theme and language, whether spoilers show, your recent searches, and which friends’ stories you’ve seen. None of it is used to follow you on other websites.",
   "privacyDelete": "Changing and deleting",

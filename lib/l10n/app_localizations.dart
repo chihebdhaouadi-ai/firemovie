@@ -9268,7 +9268,7 @@ abstract class AppLocalizations {
   /// No description provided for @privacyTranslate.
   ///
   /// In en, this message translates to:
-  /// **'Translates a post when you ask for it. It receives the text of the post, not your name.'**
+  /// **'Passes the app’s requests to our server, and translates a post when you ask for it. The translator receives the text of the post, not your name.'**
   String get privacyTranslate;
 
   /// No description provided for @privacyDevice.

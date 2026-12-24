@@ -7,7 +7,8 @@ All notable changes to the FilmSage Flutter client. Format:
 ## [Unreleased]
 
 ### Added
-- **Translate all** on a take or topic (#46): its title, text, poll answers and every reply in the reader's language, and back. For members. Needs backend #68.
+- **Translate all** on a take or topic (#46): its title, text, poll answers and every reply in the reader's language, and back. For members. Translated for free through Cloudflare, 200 new texts a day for each member (backend #66, #68).
+- Translate works in release builds, for free, through Cloudflare (firemovie-backend#66). Long takes get 30 seconds. Privacy names Cloudflare instead of OpenRouter.
 - Friends' activity (#43): a friend's profile opens with what they did, by day: films watched and how they felt, posts, replies, likes and lists, with the films you both watched on top. Only friends see it; your own profile has it too, as your friends see it. Needs backend #64.
 - A shelf of films with three tabs (#42): **Popular** this week, **With friends** (with how many) and **Coming soon** (with the day). In Explore it sits under the first posts; in Search it is there before typing. Coming films open their page. Needs backend #58; without it the last two tabs stay away.
 - Phones: a bar with the places by name (Explore, Search, Collections, Inbox) and the bee in the middle, which asks what to make: a take, a topic, a list or a challenge (#41). A topic is written on one page with Post at the top, clear of the keyboard; leaving a draft asks first. Collections leads to Challenges.
@@ -29,6 +30,7 @@ All notable changes to the FilmSage Flutter client. Format:
 ### Changed
 - All text is set in IBM Plex Sans, and IBM Plex Sans Arabic for Arabic, in place of Inter (#45).
 - The BFilm logo is the name alone, without the bee's head (#44). The bee stays as the Post button, in the loader and on the sign-in page.
+- Release builds reach the API through a Cloudflare Worker that caches what guests read (firemovie-backend#60).
 - Titles are about a third smaller everywhere (#42): posts, pages, films, lists, challenges, profiles and discussions.
 - Phones and phone browsers have the same look as wide windows (#41): Explore is the front page, with stories, the kinds, the filter and pull to refresh; names are never cut short; the post page and search are the ones wide windows have, so phones find people too. The older Home (friends' activity, popular films, trending topics and articles), the paper texture and the group column in the Inbox are gone from phones; groups are a filter there.
 - In phone browsers the bars around the page follow light and dark, the page keeps clear of the notch and the home bar, and Safari no longer zooms in on text fields (#41).

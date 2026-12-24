@@ -37,6 +37,8 @@ class ApiTranslationRepository implements TranslationRepository {
     final json = await _client.postJson(
       '/api/takes/translate/',
       body: {'text': text, 'target_language': targetLanguage},
+      // The longest takes need more than the usual 12 seconds.
+      timeout: const Duration(seconds: 30),
     );
     final translated = json['text'];
     if (translated is! String) {
@@ -57,6 +59,8 @@ class ApiTranslationRepository implements TranslationRepository {
     final json = await _client.postJson(
       '/api/takes/$takeId/translate/',
       body: {'keys': keys, 'target_language': targetLanguage},
+      // A dozen texts, a few of them long, translated in turns.
+      timeout: const Duration(seconds: 45),
     );
     final parts = json['parts'];
     if (parts is! Map) {

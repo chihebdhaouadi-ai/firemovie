@@ -5562,7 +5562,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get privacyTranslate =>
-      'Translates a post when you ask for it. It receives the text of the post, not your name.';
+      'Passes the app’s requests to our server, and translates a post when you ask for it. The translator receives the text of the post, not your name.';
 
   @override
   String get privacyDevice => 'What stays on your device';

@@ -5,16 +5,16 @@ import 'session.dart';
 /// Central place for API configuration.
 ///
 /// Debug runs default to the local Django backend at 127.0.0.1:8000.
-/// Release builds default to the hosted Render backend.
+/// Release builds default to the Cloudflare Worker in front of the Render backend.
 /// `--dart-define=API_BASE_URL=...` overrides both.
 /// Never put secrets, API keys, or credentials here.
 abstract final class ApiConfig {
   static const String _defaultBaseUrl =
-      'https://firemovie-backend-mpg1.onrender.com';
+      'https://bfilm-api.chiheb-dhaouadi.workers.dev';
   static const String _localBaseUrl = 'http://127.0.0.1:8000';
 
   /// The base URL of the Django backend, without a trailing slash.
-  /// Debug runs use the local Django server; release builds use Render.
+  /// Debug runs use the local Django server; release builds use the Worker.
   static String get baseUrl {
     final fromEnv = const String.fromEnvironment('API_BASE_URL');
     if (fromEnv.isNotEmpty) return fromEnv;

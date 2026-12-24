@@ -57,7 +57,7 @@ class PrivacyPage extends StatelessWidget implements AddressedPage {
             ('Google', l10n.privacyGoogle),
             ('YouTube', l10n.privacyYoutube),
             ('Amazon, TMDB', l10n.privacyPosters),
-            ('OpenRouter', l10n.privacyTranslate),
+            ('Cloudflare', l10n.privacyTranslate),
           ])
             _Helper(name: name, what: what),
         ]),

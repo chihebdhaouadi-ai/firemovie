@@ -10,7 +10,7 @@ Flutter app (this repo)  ──HTTPS / JSON, DRF token──►  Django REST API
                                                          ├─ PostgreSQL (hosted) / SQLite (local)
                                                          ├─ S3 (Bucketeer) for uploaded media
                                                          └─ RapidAPI (online-movie-database, imdb232), OMDb,
-                                                            OpenRouter (translation)
+                                                            Cloudflare Workers AI (translation)
 Firebase Hosting  ──serves──►  Flutter web build (firemovies-d3c6b.web.app)
 ```
 
@@ -44,8 +44,8 @@ Follow the pattern already used inside the feature you touch.
 ## Networking
 
 - `ApiConfig.baseUrl` (`lib/core/api_config.dart`): `--dart-define=API_BASE_URL` wins;
-  debug falls back to `http://127.0.0.1:8000`, release to the Render URL
-  (`https://firemovie-backend-mpg1.onrender.com`).
+  debug falls back to `http://127.0.0.1:8000`, release to the Cloudflare Worker in front of Render
+  (`https://bfilm-api.chiheb-dhaouadi.workers.dev`; code in `edge/` of the backend).
 - `ApiClient` (`lib/features/find/data/api_client.dart`) wraps `package:http`, adds the
   `Authorization: Token <key>` header, and reports HTTP 401 to `Session.reportUnauthorized`
   so `AuthCubit` drops back to guest.

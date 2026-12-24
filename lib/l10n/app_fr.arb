@@ -1507,7 +1507,7 @@
   "privacyGoogle": "Affiche son bouton sur la page de connexion, et vous connecte si vous le choisissez.",
   "privacyYoutube": "Lit les bandes-annonces.",
   "privacyPosters": "Envoient les affiches des films et les photos des acteurs et réalisateurs.",
-  "privacyTranslate": "Traduit une publication quand vous le demandez. Il reçoit le texte, pas votre nom.",
+  "privacyTranslate": "Transmet les demandes de l’app à notre serveur et traduit une publication quand vous le demandez. Le traducteur reçoit le texte, pas votre nom.",
   "privacyDevice": "Ce qui reste sur votre appareil",
   "privacyDeviceBody": "BFilm y retient que vous êtes connecté, votre thème et votre langue, l’affichage des spoilers, vos recherches récentes et les stories d’amis déjà vues. Rien de cela ne sert à vous suivre sur d’autres sites.",
   "privacyDelete": "Modifier et supprimer",
