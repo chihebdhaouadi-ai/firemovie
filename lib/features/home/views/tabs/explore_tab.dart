@@ -21,11 +21,14 @@ import '../../../film_reviews/data/review_repository.dart';
 import '../../../film_reviews/data/take_actions_repository.dart';
 import '../../../film_reviews/domain/take_tag.dart';
 import '../../../film_reviews/presentation/topic_detail_screen.dart';
+import '../../../find/data/find_repository.dart';
+import '../../../find/data/suggestion.dart';
 import '../../../movie_lists/data/movie_list_repository.dart';
 import '../../../movie_lists/presentation/movie_list_screen.dart';
 import '../../data/explore_feed.dart';
 import '../widgets/calm/calm_controls.dart';
 import '../widgets/calm/calm_posts.dart';
+import '../widgets/calm/explore_filter.dart';
 import '../widgets/calm/explore_side.dart';
 import '../widgets/explore_movie_list_card.dart';
 import '../widgets/explore_take_card.dart';
@@ -49,7 +52,16 @@ class ExploreTab extends StatefulWidget {
     this.postRevision = 0,
     this.actions,
     this.onRecent,
+    this.finder,
+    this.filterOpen,
   });
+
+  /// Looks up the film or person to filter by; the real API when left out.
+  final FindRepository? finder;
+
+  /// Opens and closes the filter from outside, where the button is not in
+  /// the feed (phones).
+  final ValueNotifier<bool>? filterOpen;
 
   /// Told the newest posts of every kind each time they are read.
   final ValueChanged<List<FeedItem>>? onRecent;
@@ -94,6 +106,12 @@ class _ExploreTabState extends State<ExploreTab> {
   final _scroll = ScrollController();
 
   ExploreKind _kind = ExploreKind.all;
+
+  /// Only posts and lists about this film or person; everything when null.
+  Suggestion? _subject;
+  late final _finder = widget.finder ?? FindRepository();
+  late final ValueNotifier<bool> _filterOpen =
+      widget.filterOpen ?? ValueNotifier(false);
   late ExploreFeed _feed = _newFeed();
 
   /// Null until the first page arrives.
@@ -124,8 +142,9 @@ class _ExploreTabState extends State<ExploreTab> {
       _kind = ExploreKind.all;
     }
     final posted = oldWidget.postRevision != widget.postRevision;
-    if (posted && _kind != ExploreKind.all) {
+    if (posted && (_kind != ExploreKind.all || _subject != null)) {
       _kind = ExploreKind.all;
+      _subject = null;
       _entries = null;
     }
     if (posted ||
@@ -141,6 +160,7 @@ class _ExploreTabState extends State<ExploreTab> {
 
   @override
   void dispose() {
+    if (widget.filterOpen == null) _filterOpen.dispose();
     _scroll.dispose();
     super.dispose();
   }
@@ -149,6 +169,10 @@ class _ExploreTabState extends State<ExploreTab> {
         reviews: _repository,
         lists: widget.showCommunityLists ? _movieListsRepository : null,
         kind: _kind,
+        subject: switch (_subject) {
+          final subject? => subjectOf(subject),
+          null => null,
+        },
       );
 
   /// Reads [feed] from its newest entry. What is on screen stays until the
@@ -158,7 +182,7 @@ class _ExploreTabState extends State<ExploreTab> {
     try {
       final first = await feed.next();
       if (!mounted || _opening != feed) return;
-      if (feed.kind == ExploreKind.all) {
+      if (feed.kind == ExploreKind.all && feed.subject == null) {
         widget.onRecent?.call([
           for (final entry in first)
             if (entry is TakeEntry) entry.item,
@@ -169,6 +193,7 @@ class _ExploreTabState extends State<ExploreTab> {
       final nothingNew = shown != null &&
           shown.length > first.length &&
           _feed.kind == feed.kind &&
+          _feed.subject == feed.subject &&
           first.isNotEmpty &&
           listEquals([...?start], [for (final entry in first) entry.key]);
       final sameEntries = shown != null &&
@@ -204,6 +229,16 @@ class _ExploreTabState extends State<ExploreTab> {
     if (kind == _kind) return;
     setState(() {
       _kind = kind;
+      _entries = null;
+      _failed = false;
+    });
+    unawaited(_open(_newFeed()));
+  }
+
+  void _about(Suggestion? subject) {
+    _filterOpen.value = false;
+    setState(() {
+      _subject = subject;
       _entries = null;
       _failed = false;
     });
@@ -358,6 +393,16 @@ class _ExploreTabState extends State<ExploreTab> {
 
   Widget _emptyState(BuildContext context) {
     final l10n = context.l10n;
+    if (_subject case final subject?) {
+      return Align(
+        alignment: Alignment.topCenter,
+        child: CalmEmpty(
+          text: l10n.exploreFilterNothing(subject.name),
+          action: l10n.exploreFilterShowAll,
+          onAction: () => _about(null),
+        ),
+      );
+    }
     final tokens = context.tokens;
     return Center(
       child: Column(
@@ -453,7 +498,12 @@ class _ExploreTabState extends State<ExploreTab> {
                 : _emptyState(context))
             : null;
     if (!_wide) {
-      return instead ?? _posts(context, entries!, EdgeInsetsDirectional.zero);
+      return _posts(
+        context,
+        entries ?? const [],
+        EdgeInsetsDirectional.zero,
+        instead: instead,
+      );
     }
     final side = widget.side;
     return LayoutBuilder(builder: (context, constraints) {
@@ -502,6 +552,38 @@ class _ExploreTabState extends State<ExploreTab> {
     });
   }
 
+  /// The open filter, then what it is set to.
+  Widget _filter() => Padding(
+        padding: EdgeInsets.symmetric(horizontal: _wide ? 0 : 16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            ValueListenableBuilder<bool>(
+              valueListenable: _filterOpen,
+              builder: (context, open, _) => open
+                  ? Padding(
+                      padding: const EdgeInsets.only(bottom: 20),
+                      child: CalmReveal(
+                        child: ExploreFilterPanel(
+                          finder: _finder,
+                          onPicked: _about,
+                        ),
+                      ),
+                    )
+                  : const SizedBox.shrink(),
+            ),
+            if (_subject case final subject?)
+              Padding(
+                padding: const EdgeInsets.only(bottom: 20),
+                child: ExploreSubjectChip(
+                  subject: subject,
+                  onClear: () => _about(null),
+                ),
+              ),
+          ],
+        ),
+      );
+
   /// Between the posts and the column beside them.
   static const _sideGap = 56.0;
 
@@ -531,9 +613,15 @@ class _ExploreTabState extends State<ExploreTab> {
                 selected: _kind,
                 withLists: widget.showCommunityLists,
                 onSelected: _show,
+                filterOpen: _filterOpen,
+                filtered: _subject != null,
               ),
             ),
           ),
+        SliverPadding(
+          padding: column,
+          sliver: SliverToBoxAdapter(child: _filter()),
+        ),
         if (instead != null)
           SliverFillRemaining(
             hasScrollBody: false,
@@ -588,11 +676,17 @@ class _Filters extends StatelessWidget {
     required this.selected,
     required this.withLists,
     required this.onSelected,
+    required this.filterOpen,
+    required this.filtered,
   });
 
   final ExploreKind selected;
   final bool withLists;
   final ValueChanged<ExploreKind> onSelected;
+  final ValueNotifier<bool> filterOpen;
+
+  /// A film or person is chosen.
+  final bool filtered;
 
   static String _label(AppLocalizations l10n, ExploreKind kind) =>
       switch (kind) {
@@ -614,7 +708,9 @@ class _Filters extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          CalmTabs<ExploreKind>(
+          Row(
+            children: [
+              Expanded(child: CalmTabs<ExploreKind>(
             key: const ValueKey('explore-filters'),
             values: [
               ExploreKind.all,
@@ -626,6 +722,23 @@ class _Filters extends StatelessWidget {
             label: (kind) => _label(l10n, kind),
             keyOf: (kind) => 'explore-filter-${kind.name}',
             onSelected: onSelected,
+          )),
+              const SizedBox(width: 12),
+              ListenableBuilder(
+                listenable: filterOpen,
+                builder: (context, _) => CalmPill(
+                  key: const ValueKey('explore-filter-button'),
+                  icon: filtered
+                      ? BootstrapIcons.funnel_fill
+                      : BootstrapIcons.funnel,
+                  text: l10n.exploreFilter,
+                  tone: CalmPillTone.outline,
+                  height: 40,
+                  selected: filterOpen.value || filtered,
+                  onTap: () => filterOpen.value = !filterOpen.value,
+                ),
+              ),
+            ],
           ),
           if (selected.isTopic) ...[
             const SizedBox(height: 12),

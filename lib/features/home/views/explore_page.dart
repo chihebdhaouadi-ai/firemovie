@@ -88,6 +88,15 @@ class _ExplorePageState extends State<ExplorePage> {
   /// Keeps the draft when the layout gains or loses its side column.
   final GlobalKey _composerKey = GlobalKey();
 
+  /// Phones: the filter opens from the page's own bar.
+  final _filterOpen = ValueNotifier(false);
+
+  @override
+  void dispose() {
+    _filterOpen.dispose();
+    super.dispose();
+  }
+
   late final ReviewRepository _reviews =
       widget.reviews ?? ApiReviewRepository();
 
@@ -169,6 +178,7 @@ class _ExplorePageState extends State<ExplorePage> {
             showCommunityLists: widget.showCommunityLists,
             bottomPadding: context.tokens.spaceLg,
             onRecent: (posts) => setState(() => _recent = posts),
+            finder: widget.finder,
             columnWidth: math.min(
               constraints.maxWidth - beside - 2 * _wideGutter,
               _wideMaxWidth,
@@ -270,6 +280,17 @@ class _ExplorePageState extends State<ExplorePage> {
             ),
           ),
         ),
+        ValueListenableBuilder<bool>(
+          valueListenable: _filterOpen,
+          builder: (context, open, _) => _BarIcon(
+            key: const ValueKey('explore-filter-button'),
+            icon: open ? BootstrapIcons.funnel_fill : BootstrapIcons.funnel,
+            label: l10n.exploreFilter,
+            onTap: () => _filterOpen.value = !open,
+            alignment: AlignmentDirectional.centerEnd,
+          ),
+        ),
+        SizedBox(width: tokens.spaceXs),
         _BarIcon(
           icon: BootstrapIcons.plus_lg,
           label: l10n.exploreCreateButton,
@@ -306,6 +327,8 @@ class _ExplorePageState extends State<ExplorePage> {
                     movieLists: widget.movieLists,
                     refreshRevision: widget.refreshRevision,
                     showCommunityLists: widget.showCommunityLists,
+                    finder: widget.finder,
+                    filterOpen: _filterOpen,
                     bottomPadding: SageNavTokens.domeDepth +
                         SageNavTokens.barBodyHeight +
                         MediaQuery.paddingOf(context).bottom,
@@ -324,6 +347,7 @@ class _ExplorePageState extends State<ExplorePage> {
 /// lines up with the page gutter, with a full 44 × 48 pt tap area.
 class _BarIcon extends StatelessWidget {
   const _BarIcon({
+    super.key,
     required this.icon,
     required this.label,
     required this.onTap,

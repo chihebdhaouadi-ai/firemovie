@@ -176,6 +176,12 @@ loader, drawn from `assets/lottie/bfilm_*.json` (dark and light). `web/index.htm
 same loader with `web/brand/lottie.min.js` until Flutter draws its first frame. Tests switch
 the motion off in `test/flutter_test_config.dart`, because a loop never settles.
 
+## Choices kept on the device
+
+Device-only choices are `ValueNotifier`s over SharedPreferences, loaded in `main.dart`:
+`AppLocale`, `AppThemeMode` and `ShowSpoilers`. A widget that covers spoilers mixes in
+`FollowsShowSpoilers`.
+
 ## Colours on wide windows
 
 From 840 pt `AppThemeMode.paletteFor(..., wide: true)` picks `AppPalette.calmDark` or

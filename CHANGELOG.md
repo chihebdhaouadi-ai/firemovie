@@ -7,6 +7,8 @@ All notable changes to the FilmSage Flutter client. Format:
 ## [Unreleased]
 
 ### Added
+- Filter Explore by a film or by someone who made or played in films (#40): the Filter button, on wide windows and phones, together with the kinds. Needs backend #48.
+- Show spoilers (#40): a choice in the filter that uncovers spoilers everywhere, remembered on the device.
 - Choose a cover for the profile (#37): 12 gradients, the ones behind the profile bees, 10 plain colours or a photo of your own, seen with your photo on it before saving. A cover can be removed too. The app draws the chosen one and uploads it as a picture, so the server is unchanged.
 - Three pages about BFilm (#32), beside About BFilm Pro: **New here?**, a guide on a strip of film whose frames hold small working pieces of the app; **Our story**, where a score from 1 to 10 turns into the ten feelings; and **Privacy**, which starts with who can see what. Guests can read them at `/new-here`, `/our-story` and `/privacy`. They are also in Settings, and Privacy is linked on sign-in and sign-up. A contact address shows on Privacy when the app is built with `--dart-define=CONTACT_EMAIL=...`.
 - Sign-in opens with a moving promo: a 3D bee lights seven scenes of what people do on BFilm, seen through a 35mm film look. It is live on the web, where the bee follows the pointer and shuts its eyes for the password, and a silent loop in the apps. Scenes can be picked or stopped, and it holds still for people who ask for less motion. On wide windows the title now stands over the form.

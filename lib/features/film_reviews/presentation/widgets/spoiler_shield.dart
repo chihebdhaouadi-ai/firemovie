@@ -3,6 +3,7 @@ import 'dart:ui' show ImageFilter;
 
 import 'package:flutter/material.dart';
 
+import '../../../../core/show_spoilers.dart';
 import '../../../../core/l10n_context.dart';
 import '../../../../core/theme/app_palette.dart';
 import '../../../../core/widgets/luxe_palette.dart';
@@ -29,7 +30,8 @@ class SpoilerShield extends StatefulWidget {
   State<SpoilerShield> createState() => _SpoilerShieldState();
 }
 
-class _SpoilerShieldState extends State<SpoilerShield> {
+class _SpoilerShieldState extends State<SpoilerShield>
+    with FollowsShowSpoilers {
   bool _revealed = false;
 
   @override
@@ -41,7 +43,7 @@ class _SpoilerShieldState extends State<SpoilerShield> {
 
   @override
   Widget build(BuildContext context) {
-    if (!widget.hidden || _revealed) return widget.child;
+    if (!widget.hidden || _revealed || showSpoilers) return widget.child;
     final l10n = context.l10n;
 
     final label = Padding(

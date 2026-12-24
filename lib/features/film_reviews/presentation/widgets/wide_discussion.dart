@@ -2,6 +2,7 @@ import 'package:bootstrap_icons/bootstrap_icons.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../../../../core/show_spoilers.dart';
 import '../../../../core/l10n_context.dart';
 import '../../../../core/motion.dart';
 import '../../../../core/theme/home_look.dart';
@@ -151,7 +152,7 @@ class WideDiscussion extends StatefulWidget {
   State<WideDiscussion> createState() => _WideDiscussionState();
 }
 
-class _WideDiscussionState extends State<WideDiscussion> {
+class _WideDiscussionState extends State<WideDiscussion> with FollowsShowSpoilers {
   static const _width = 780.0;
 
   final _scroll = ScrollController();
@@ -387,7 +388,10 @@ class _WideDiscussionState extends State<WideDiscussion> {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 top,
-                if (!_take.spoiler || _take.isMine || _spoilerShown) ...[
+                if (!_take.spoiler ||
+                    _take.isMine ||
+                    _spoilerShown ||
+                    showSpoilers) ...[
                   const SizedBox(height: 24),
                   TopicVideo(url: video, maxHeight: 620),
                 ],
@@ -467,7 +471,10 @@ class _WideDiscussionState extends State<WideDiscussion> {
   Widget _words(bool narrow) {
     final l10n = context.l10n;
     final take = _take;
-    if (take.spoiler && !take.isMine && !_spoilerShown) {
+    if (take.spoiler &&
+        !take.isMine &&
+        !_spoilerShown &&
+        !showSpoilers) {
       return CalmSpoilerCover(
         onShow: () => setState(() => _spoilerShown = true),
       );

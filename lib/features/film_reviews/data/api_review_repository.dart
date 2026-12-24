@@ -2,6 +2,7 @@ import 'package:http_parser/http_parser.dart';
 import 'package:image_picker/image_picker.dart';
 
 import '../../find/data/api_client.dart';
+import '../domain/feed_subject.dart';
 import '../domain/film_reaction.dart';
 import '../domain/movie_review_summary.dart';
 import '../../home/data/home_models.dart';
@@ -129,11 +130,13 @@ class ApiReviewRepository implements ReviewRepository {
   static const _videoTimeout = Duration(minutes: 10);
 
   @override
-  Future<List<FeedItem>> fetchExploreFeed({int? before, TakeTag? tag}) async {
+  Future<List<FeedItem>> fetchExploreFeed(
+      {int? before, TakeTag? tag, FeedSubject? subject}) async {
     return ReviewParser.exploreItems(
       await _client.getList('/api/takes/explore/', query: {
         if (before != null) 'before': '$before',
         if (tag != null) 'tag': tag.apiValue,
+        ...?subject?.query,
       }),
     );
   }

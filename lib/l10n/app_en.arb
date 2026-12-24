@@ -3425,7 +3425,7 @@
   "privacyPosters": "Send the film posters and the photos of actors and directors.",
   "privacyTranslate": "Translates a post when you ask for it. It receives the text of the post, not your name.",
   "privacyDevice": "What stays on your device",
-  "privacyDeviceBody": "BFilm remembers there that you’re signed in, your theme and language, your recent searches, and which friends’ stories you’ve seen. None of it is used to follow you on other websites.",
+  "privacyDeviceBody": "BFilm remembers there that you’re signed in, your theme and language, whether spoilers show, your recent searches, and which friends’ stories you’ve seen. None of it is used to follow you on other websites.",
   "privacyDelete": "Changing and deleting",
   "privacyDeleteBody": "You can edit or delete your takes, topics, lists, challenges and messages, and change your profile, whenever you like. A message you delete is erased for everyone in the chat.",
   "privacyDeleteAccount": "There is no button yet to delete a comment or your whole account.",
@@ -3442,5 +3442,14 @@
   "coverRemove": "Remove cover",
   "coverColorName": "{color, select, sand{Sand} peach{Peach} honey{Honey} sage{Sage} sky{Sky blue} lilac{Lilac} brick{Brick red} forest{Forest green} navy{Navy blue} graphite{Graphite} other{{color}}}",
   "@coverColorName": {"placeholders": {"color": {"type": "String"}}},
-  "spoilerAlert": "Spoiler alert"
+  "spoilerAlert": "Spoiler alert",
+  "exploreFilter": "Filter",
+  "exploreFilterHint": "Film, director or actor",
+  "exploreFilterClear": "Stop filtering by {name}",
+  "@exploreFilterClear": {"placeholders": {"name": {"type": "String"}}},
+  "exploreFilterNothing": "Nothing about {name} yet.",
+  "@exploreFilterNothing": {"placeholders": {"name": {"type": "String"}}},
+  "exploreFilterShowAll": "Show everything",
+  "spoilersShow": "Show spoilers",
+  "spoilersShowNote": "Without the alert, everywhere in BFilm. Remembered on this device."
 }

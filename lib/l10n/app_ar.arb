@@ -1509,7 +1509,7 @@
   "privacyPosters": "ترسلان ملصقات الأفلام وصور الممثلين والمخرجين.",
   "privacyTranslate": "يترجم المنشور عندما تطلب ذلك. يتلقى النص، لا اسمك.",
   "privacyDevice": "ما يبقى على جهازك",
-  "privacyDeviceBody": "يتذكر BFilm هناك أنك سجّلت الدخول، والمظهر واللغة، وعمليات بحثك الأخيرة، وقصص الأصدقاء التي شاهدتها. لا يُستخدم أي من ذلك لتتبعك في مواقع أخرى.",
+  "privacyDeviceBody": "يتذكر BFilm هناك أنك سجّلت الدخول، والمظهر واللغة، وإظهار الحرق، وعمليات بحثك الأخيرة، وقصص الأصدقاء التي شاهدتها. لا يُستخدم أي من ذلك لتتبعك في مواقع أخرى.",
   "privacyDelete": "التعديل والحذف",
   "privacyDeleteBody": "يمكنك تعديل أو حذف آرائك ومواضيعك وقوائمك وتحدياتك ورسائلك، وتغيير ملفك، متى شئت. الرسالة التي تحذفها تُمحى لدى جميع المشاركين.",
   "privacyDeleteAccount": "لا يوجد بعد زر لحذف تعليق أو لحذف حسابك بالكامل.",
@@ -1523,5 +1523,12 @@
   "coverColors": "ألوان سادة",
   "coverRemove": "إزالة الغلاف",
   "coverColorName": "{color, select, sand{رملي} peach{خوخي} honey{عسلي} sage{أخضر مريمي} sky{أزرق سماوي} lilac{ليلكي} brick{أحمر قرميدي} forest{أخضر غابي} navy{كحلي} graphite{رمادي داكن} other{{color}}}",
-  "spoilerAlert": "تنبيه: حرق للأحداث"
+  "spoilerAlert": "تنبيه: حرق للأحداث",
+  "exploreFilter": "تصفية",
+  "exploreFilterHint": "فيلم أو مخرج أو ممثل",
+  "exploreFilterClear": "إيقاف التصفية حسب {name}",
+  "exploreFilterNothing": "لا شيء عن {name} بعد.",
+  "exploreFilterShowAll": "عرض الكل",
+  "spoilersShow": "إظهار الحرق",
+  "spoilersShowNote": "من دون تنبيه، في كل BFilm. يُحفظ على هذا الجهاز."
 }

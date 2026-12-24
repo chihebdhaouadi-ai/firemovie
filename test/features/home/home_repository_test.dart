@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'package:film_wise_mobile/features/film_reviews/domain/feed_subject.dart';
 import 'package:film_wise_mobile/features/film_reviews/data/review_repository.dart';
 import 'package:film_wise_mobile/features/film_reviews/domain/film_reaction.dart';
 import 'package:film_wise_mobile/features/film_reviews/domain/movie_review_summary.dart';
@@ -92,7 +93,8 @@ class _FakeReviews implements ReviewRepository {
       throw UnimplementedError();
 
   @override
-  Future<List<FeedItem>> fetchExploreFeed({int? before, TakeTag? tag}) =>
+  Future<List<FeedItem>> fetchExploreFeed(
+      {int? before, TakeTag? tag, FeedSubject? subject}) =>
       throw UnimplementedError();
 
   @override

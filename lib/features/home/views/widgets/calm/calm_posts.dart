@@ -8,6 +8,7 @@ import '../../../../../core/session.dart';
 import '../../../../../core/auth/auth_gate.dart';
 import '../../../../../core/l10n_context.dart';
 import '../../../../../core/motion.dart';
+import '../../../../../core/show_spoilers.dart';
 import '../../../../../core/theme/home_look.dart';
 import '../../../../film_reviews/data/review_repository.dart';
 import '../../../../film_reviews/data/take_actions_repository.dart';
@@ -599,7 +600,7 @@ class CalmTopicCard extends StatefulWidget {
 }
 
 class _CalmTopicCardState extends State<CalmTopicCard>
-    with _PostState<CalmTopicCard> {
+    with _PostState<CalmTopicCard>, FollowsShowSpoilers {
   @override
   ValueChanged<Take>? get onKept => widget.onChanged;
 
@@ -681,7 +682,10 @@ class _CalmTopicCardState extends State<CalmTopicCard>
           else
             words,
           if (take.videoUrl case final url?
-              when !take.spoiler || take.isMine || _revealed) ...[
+              when !take.spoiler ||
+                  take.isMine ||
+                  _revealed ||
+                  showSpoilers) ...[
             const SizedBox(height: 18),
             TopicVideo(url: url),
           ],
@@ -725,14 +729,14 @@ class _Words extends StatefulWidget {
   State<_Words> createState() => _WordsState();
 }
 
-class _WordsState extends State<_Words> {
+class _WordsState extends State<_Words> with FollowsShowSpoilers {
   bool _revealed = false;
 
   @override
   Widget build(BuildContext context) {
     final item = widget.item;
     final take = item.take;
-    if (take.spoiler && !take.isMine && !_revealed) {
+    if (take.spoiler && !take.isMine && !_revealed && !showSpoilers) {
       return CalmSpoilerCover(
         onShow: () {
           setState(() => _revealed = true);

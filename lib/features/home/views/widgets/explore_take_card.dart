@@ -4,6 +4,7 @@ import 'dart:ui' show ImageFilter;
 import 'package:bootstrap_icons/bootstrap_icons.dart';
 import 'package:flutter/material.dart';
 
+import '../../../../core/show_spoilers.dart';
 import '../../../../core/session.dart';
 import '../../../../core/auth/auth_gate.dart';
 import '../../../../core/l10n_context.dart';
@@ -96,7 +97,8 @@ class ExploreTakeCard extends StatefulWidget {
   State<ExploreTakeCard> createState() => _ExploreTakeCardState();
 }
 
-class _ExploreTakeCardState extends State<ExploreTakeCard> {
+class _ExploreTakeCardState extends State<ExploreTakeCard>
+    with FollowsShowSpoilers {
   late Future<List<TakeComment>> _comments =
       widget.repository.fetchComments(widget.item.take.id);
 
@@ -306,7 +308,7 @@ class _ExploreTakeCardState extends State<ExploreTakeCard> {
   }
 
   Widget _spoiler(Widget child) => _SpoilerVeil(
-        hidden: _take.spoiler && !_spoilerRevealed,
+        hidden: _take.spoiler && !_spoilerRevealed && !showSpoilers,
         onReveal: _revealSpoiler,
         child: child,
       );

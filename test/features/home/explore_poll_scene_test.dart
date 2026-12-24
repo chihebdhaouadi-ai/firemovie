@@ -1,3 +1,4 @@
+import 'package:film_wise_mobile/features/film_reviews/domain/feed_subject.dart';
 import 'package:film_wise_mobile/core/theme/app_theme.dart';
 import 'package:film_wise_mobile/features/film_reviews/data/review_repository.dart';
 import 'package:film_wise_mobile/features/film_reviews/domain/film_reaction.dart';
@@ -67,7 +68,8 @@ class _FeedRepository implements ReviewRepository {
   bool failPollVote = false;
 
   @override
-  Future<List<FeedItem>> fetchExploreFeed({int? before, TakeTag? tag}) async =>
+  Future<List<FeedItem>> fetchExploreFeed(
+      {int? before, TakeTag? tag, FeedSubject? subject}) async =>
       items;
 
   @override

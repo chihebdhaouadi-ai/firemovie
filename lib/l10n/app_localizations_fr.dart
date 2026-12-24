@@ -5625,7 +5625,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get privacyDeviceBody =>
-      'BFilm y retient que vous êtes connecté, votre thème et votre langue, vos recherches récentes et les stories d’amis déjà vues. Rien de cela ne sert à vous suivre sur d’autres sites.';
+      'BFilm y retient que vous êtes connecté, votre thème et votre langue, l’affichage des spoilers, vos recherches récentes et les stories d’amis déjà vues. Rien de cela ne sert à vous suivre sur d’autres sites.';
 
   @override
   String get privacyDelete => 'Modifier et supprimer';
@@ -5693,4 +5693,30 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get spoilerAlert => 'Alerte spoiler';
+
+  @override
+  String get exploreFilter => 'Filtrer';
+
+  @override
+  String get exploreFilterHint => 'Film, réalisateur ou acteur';
+
+  @override
+  String exploreFilterClear(String name) {
+    return 'Ne plus filtrer par $name';
+  }
+
+  @override
+  String exploreFilterNothing(String name) {
+    return 'Rien sur $name pour l’instant.';
+  }
+
+  @override
+  String get exploreFilterShowAll => 'Tout afficher';
+
+  @override
+  String get spoilersShow => 'Afficher les spoilers';
+
+  @override
+  String get spoilersShowNote =>
+      'Sans alerte, partout dans BFilm. Retenu sur cet appareil.';
 }

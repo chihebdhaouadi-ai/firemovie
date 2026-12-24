@@ -9280,7 +9280,7 @@ abstract class AppLocalizations {
   /// No description provided for @privacyDeviceBody.
   ///
   /// In en, this message translates to:
-  /// **'BFilm remembers there that you’re signed in, your theme and language, your recent searches, and which friends’ stories you’ve seen. None of it is used to follow you on other websites.'**
+  /// **'BFilm remembers there that you’re signed in, your theme and language, whether spoilers show, your recent searches, and which friends’ stories you’ve seen. None of it is used to follow you on other websites.'**
   String get privacyDeviceBody;
 
   /// No description provided for @privacyDelete.
@@ -9366,6 +9366,48 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Spoiler alert'**
   String get spoilerAlert;
+
+  /// No description provided for @exploreFilter.
+  ///
+  /// In en, this message translates to:
+  /// **'Filter'**
+  String get exploreFilter;
+
+  /// No description provided for @exploreFilterHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Film, director or actor'**
+  String get exploreFilterHint;
+
+  /// No description provided for @exploreFilterClear.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop filtering by {name}'**
+  String exploreFilterClear(String name);
+
+  /// No description provided for @exploreFilterNothing.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing about {name} yet.'**
+  String exploreFilterNothing(String name);
+
+  /// No description provided for @exploreFilterShowAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Show everything'**
+  String get exploreFilterShowAll;
+
+  /// No description provided for @spoilersShow.
+  ///
+  /// In en, this message translates to:
+  /// **'Show spoilers'**
+  String get spoilersShow;
+
+  /// No description provided for @spoilersShowNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Without the alert, everywhere in BFilm. Remembered on this device.'**
+  String get spoilersShowNote;
 }
 
 class _AppLocalizationsDelegate

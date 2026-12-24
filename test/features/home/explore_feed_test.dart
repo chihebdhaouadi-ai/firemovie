@@ -1,3 +1,4 @@
+import 'package:film_wise_mobile/features/film_reviews/domain/feed_subject.dart';
 import 'package:film_wise_mobile/core/theme/app_theme.dart';
 import 'package:film_wise_mobile/features/film_reviews/data/review_repository.dart';
 import 'package:film_wise_mobile/features/film_reviews/domain/take.dart';
@@ -59,7 +60,8 @@ class _Reviews implements ReviewRepository {
   final asked = <(int?, TakeTag?)>[];
 
   @override
-  Future<List<FeedItem>> fetchExploreFeed({int? before, TakeTag? tag}) async {
+  Future<List<FeedItem>> fetchExploreFeed(
+      {int? before, TakeTag? tag, FeedSubject? subject}) async {
     asked.add((before, tag));
     if (fail) throw Exception('offline');
     if (oldServer) return items.take(30).toList();
@@ -81,7 +83,8 @@ class _Reviews implements ReviewRepository {
 
 class _BrokenLists extends FakeMovieListRepository {
   @override
-  Future<List<MovieList>> fetchExplore({int? before}) =>
+  Future<List<MovieList>> fetchExplore(
+      {int? before, FeedSubject? subject}) =>
       Future.error(Exception('offline'));
 }
 

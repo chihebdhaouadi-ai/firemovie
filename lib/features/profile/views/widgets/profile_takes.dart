@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:bootstrap_icons/bootstrap_icons.dart';
 import 'package:flutter/material.dart';
 
+import '../../../../core/show_spoilers.dart';
 import '../../../../core/l10n_context.dart';
 import '../../../../core/theme/home_look.dart';
 import '../../../film_reviews/data/review_repository.dart';
@@ -78,10 +79,16 @@ class _TakeRow extends StatelessWidget {
   static const _posterWidth = 76.0;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => ValueListenableBuilder<bool>(
+        valueListenable: ShowSpoilers.current,
+        builder: (context, showSpoilers, _) =>
+            _row(context, showSpoilers: showSpoilers),
+      );
+
+  Widget _row(BuildContext context, {required bool showSpoilers}) {
     final l10n = context.l10n;
     final take = item.take;
-    final covered = take.spoiler && !take.isMine;
+    final covered = take.spoiler && !take.isMine && !showSpoilers;
     final title = take.title.trim();
     final body = take.body.trim();
     final lead = covered

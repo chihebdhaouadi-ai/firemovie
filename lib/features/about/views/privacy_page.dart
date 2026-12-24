@@ -23,7 +23,7 @@ class PrivacyPage extends StatelessWidget implements AddressedPage {
   final String contact;
 
   static const _contact = String.fromEnvironment('CONTACT_EMAIL');
-  static final changed = DateTime(2026, 12, 23);
+  static final changed = DateTime(2026, 12, 24);
 
   @override
   String get address => AppAddress.privacy;

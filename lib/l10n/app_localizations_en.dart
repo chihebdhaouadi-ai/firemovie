@@ -5569,7 +5569,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get privacyDeviceBody =>
-      'BFilm remembers there that you’re signed in, your theme and language, your recent searches, and which friends’ stories you’ve seen. None of it is used to follow you on other websites.';
+      'BFilm remembers there that you’re signed in, your theme and language, whether spoilers show, your recent searches, and which friends’ stories you’ve seen. None of it is used to follow you on other websites.';
 
   @override
   String get privacyDelete => 'Changing and deleting';
@@ -5637,4 +5637,30 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get spoilerAlert => 'Spoiler alert';
+
+  @override
+  String get exploreFilter => 'Filter';
+
+  @override
+  String get exploreFilterHint => 'Film, director or actor';
+
+  @override
+  String exploreFilterClear(String name) {
+    return 'Stop filtering by $name';
+  }
+
+  @override
+  String exploreFilterNothing(String name) {
+    return 'Nothing about $name yet.';
+  }
+
+  @override
+  String get exploreFilterShowAll => 'Show everything';
+
+  @override
+  String get spoilersShow => 'Show spoilers';
+
+  @override
+  String get spoilersShowNote =>
+      'Without the alert, everywhere in BFilm. Remembered on this device.';
 }

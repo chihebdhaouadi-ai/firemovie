@@ -2,6 +2,7 @@ import 'package:bootstrap_icons/bootstrap_icons.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 
+import '../../../core/show_spoilers.dart';
 import '../../../core/widgets/brand.dart';
 import '../../../features/home/views/explore_link.dart';
 import '../../../features/home/views/widgets/calm/calm_controls.dart';
@@ -564,7 +565,7 @@ class _NotificationRow extends StatelessWidget {
         item.message.isNotEmpty ? item.message : (suggestion?.comment ?? '');
     final take = item.take;
     final takeBody = take?.body ?? '';
-    final spoiler = take?.spoiler ?? false;
+    final spoiler = (take?.spoiler ?? false) && !ShowSpoilers.current.value;
     final read = item.read;
     final createdAt = item.createdAt;
 

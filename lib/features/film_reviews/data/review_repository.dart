@@ -1,6 +1,7 @@
 import 'package:image_picker/image_picker.dart';
 
 import '../../home/data/home_models.dart';
+import '../domain/feed_subject.dart';
 import '../domain/film_reaction.dart';
 import '../domain/movie_review_summary.dart';
 import '../domain/review_stance.dart';
@@ -43,7 +44,8 @@ abstract interface class ReviewRepository {
 
   /// Newest takes, questions and discussions across all films, 30 at a time:
   /// the ones older than the take [before], and only [tag], when given.
-  Future<List<FeedItem>> fetchExploreFeed({int? before, TakeTag? tag});
+  Future<List<FeedItem>> fetchExploreFeed(
+      {int? before, TakeTag? tag, FeedSubject? subject});
 
   /// Newest reviews written by accepted friends, across all films.
   Future<List<FeedItem>> fetchFriendTakes();

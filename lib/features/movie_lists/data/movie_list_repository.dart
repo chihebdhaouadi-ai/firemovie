@@ -1,5 +1,6 @@
 import 'package:image_picker/image_picker.dart';
 
+import '../../film_reviews/domain/feed_subject.dart';
 import '../../film_reviews/data/api_review_repository.dart' show topicImageType;
 import '../../find/data/api_client.dart';
 import 'movie_list.dart';
@@ -11,7 +12,7 @@ abstract class MovieListRepository {
 
   /// Recent public lists across the community, newest first, 30 at a time:
   /// the ones older than the list [before], when given.
-  Future<List<MovieList>> fetchExplore({int? before});
+  Future<List<MovieList>> fetchExplore({int? before, FeedSubject? subject});
   Future<MovieList> fetchList(int id);
   Future<MovieList> create(String name, List<ListFilm> films);
 
@@ -62,10 +63,14 @@ class ApiMovieListRepository implements MovieListRepository {
           .toList();
 
   @override
-  Future<List<MovieList>> fetchExplore({int? before}) async =>
+  Future<List<MovieList>> fetchExplore(
+          {int? before, FeedSubject? subject}) async =>
       _rows(await _client.getJson(
         '${_base}explore/',
-        query: {if (before != null) 'before': '$before'},
+        query: {
+          if (before != null) 'before': '$before',
+          ...?subject?.query,
+        },
       ))
           .map(MovieList.fromJson)
           .toList();
@@ -186,7 +191,8 @@ class FakeMovieListRepository implements MovieListRepository {
   Future<List<MovieList>> fetchFriends() async => List.of(_friends);
 
   @override
-  Future<List<MovieList>> fetchExplore({int? before}) async => [
+  Future<List<MovieList>> fetchExplore(
+          {int? before, FeedSubject? subject}) async => [
         for (final list in _explore
             .skip(before == null
                 ? 0

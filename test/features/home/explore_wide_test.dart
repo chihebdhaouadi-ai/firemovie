@@ -1,3 +1,6 @@
+import 'package:film_wise_mobile/core/show_spoilers.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:film_wise_mobile/features/film_reviews/domain/feed_subject.dart';
 import 'package:film_wise_mobile/core/api_config.dart';
 import 'package:film_wise_mobile/core/session.dart';
 import 'package:film_wise_mobile/core/theme/app_theme.dart';
@@ -83,18 +86,27 @@ class _Reviews implements ReviewRepository {
   bool failExplore;
   Exception? postError;
 
+  /// What each read was narrowed to.
+  final subjects = <FeedSubject?>[];
+
   /// What was sent, in order.
   final sent = <String>[];
 
   @override
-  Future<List<FeedItem>> fetchExploreFeed({int? before, TakeTag? tag}) async =>
-      failExplore
-          ? throw Exception('offline')
-          : [
-              for (final item in explore)
-                if (before == null && (tag == null || item.take.tag == tag))
-                  item,
-            ];
+  Future<List<FeedItem>> fetchExploreFeed(
+      {int? before, TakeTag? tag, FeedSubject? subject}) async {
+    if (failExplore) throw Exception('offline');
+    subjects.add(subject);
+    return [
+      for (final item in explore)
+        if (before == null &&
+            (tag == null || item.take.tag == tag) &&
+            (subject?.filmId == null || item.film.imdbId == subject!.filmId) &&
+            (subject?.personId == null ||
+                item.take.person?.id == subject!.personId))
+          item,
+    ];
+  }
 
   @override
   Future<Take> setTopicVote(int takeId, TopicVote vote,
@@ -267,7 +279,8 @@ class _Lists extends FakeMovieListRepository {
   final List<MovieList> lists;
 
   @override
-  Future<List<MovieList>> fetchExplore({int? before}) async =>
+  Future<List<MovieList>> fetchExplore(
+          {int? before, FeedSubject? subject}) async =>
       before == null ? lists : const [];
 }
 
@@ -788,5 +801,85 @@ void main() {
     expect(_key('calm-person-nm1'), findsOneWidget);
     expect(find.textContaining('Bong Joon Ho'), findsOneWidget);
     expect(find.text(_en.homeAddWatchlist), findsNothing);
+  });
+
+  group('the filter', () {
+    final posts = [
+      _item(1, 'Parasite', 'About that house'),
+      _item(2, 'Heat', 'The diner scene'),
+      _item(3, '', 'His best film?',
+          tag: TakeTag.question,
+          person: const TopicPerson(id: 'nm1', name: 'Bong Joon Ho')),
+    ];
+
+    testWidgets('keeps one film, and everything comes back', (tester) async {
+      final reviews = _Reviews(explore: posts);
+      await _pump(tester, reviews);
+      expect(_key('explore-filter-panel'), findsNothing);
+      await _tap(tester, 'explore-filter-button');
+      await _type(tester, 'paras');
+      await _tap(tester, 'subject-ttParasite');
+      expect(reviews.subjects.last, const FeedSubject.film('ttParasite'));
+      expect(find.text('About that house'), findsOneWidget);
+      expect(find.text('The diner scene'), findsNothing);
+      // The choice stands above the posts; the search has closed.
+      expect(_key('explore-filter-panel'), findsNothing);
+      await _tap(tester, 'explore-subject');
+      expect(reviews.subjects.last, isNull);
+      expect(find.text('The diner scene'), findsOneWidget);
+    });
+
+    testWidgets('keeps one person, together with the kind', (tester) async {
+      final reviews = _Reviews(explore: posts);
+      await _pump(tester, reviews);
+      await _tap(tester, 'explore-filter-button');
+      await _type(tester, 'bong');
+      await _tap(tester, 'subject-nm1');
+      expect(reviews.subjects.last, const FeedSubject.person('nm1'));
+      expect(find.text('His best film?'), findsOneWidget);
+      expect(find.text('The diner scene'), findsNothing);
+      await tester.tap(find.text(_en.exploreFilterReviews));
+      await _settle(tester);
+      expect(reviews.subjects.last, const FeedSubject.person('nm1'));
+      expect(
+          find.text(_en.exploreFilterNothing('Bong Joon Ho')), findsOneWidget);
+      await tester.tap(find.text(_en.exploreFilterShowAll));
+      await _settle(tester);
+      expect(reviews.subjects.last, isNull);
+    });
+
+    testWidgets('phones have it too', (tester) async {
+      final reviews = _Reviews(explore: posts);
+      await _pump(tester, reviews, width: 390);
+      await _tap(tester, 'explore-filter-button');
+      await _type(tester, 'paras');
+      await _tap(tester, 'subject-ttParasite');
+      expect(reviews.subjects.last, const FeedSubject.film('ttParasite'));
+      expect(_key('explore-subject'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('spoilers can show without the alert, and it is remembered',
+        (tester) async {
+      SharedPreferences.setMockInitialValues({});
+      addTearDown(() => ShowSpoilers.current.value = false);
+      await _pump(
+        tester,
+        _Reviews(explore: [
+          _item(1, 'Se7en', 'It is in the box', spoiler: true),
+        ]),
+      );
+      expect(find.text('It is in the box'), findsNothing);
+      await _tap(tester, 'explore-filter-button');
+      await _tap(tester, 'show-spoilers');
+      expect(find.text('It is in the box'), findsOneWidget);
+      expect(find.text(_en.spoilerAlert), findsNothing);
+      ShowSpoilers.current.value = false;
+      await ShowSpoilers.load();
+      expect(ShowSpoilers.current.value, isTrue);
+      await tester.pump();
+      await _tap(tester, 'show-spoilers');
+      expect(find.text(_en.spoilerAlert), findsOneWidget);
+    });
   });
 }

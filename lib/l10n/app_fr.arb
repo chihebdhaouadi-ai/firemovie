@@ -1509,7 +1509,7 @@
   "privacyPosters": "Envoient les affiches des films et les photos des acteurs et réalisateurs.",
   "privacyTranslate": "Traduit une publication quand vous le demandez. Il reçoit le texte, pas votre nom.",
   "privacyDevice": "Ce qui reste sur votre appareil",
-  "privacyDeviceBody": "BFilm y retient que vous êtes connecté, votre thème et votre langue, vos recherches récentes et les stories d’amis déjà vues. Rien de cela ne sert à vous suivre sur d’autres sites.",
+  "privacyDeviceBody": "BFilm y retient que vous êtes connecté, votre thème et votre langue, l’affichage des spoilers, vos recherches récentes et les stories d’amis déjà vues. Rien de cela ne sert à vous suivre sur d’autres sites.",
   "privacyDelete": "Modifier et supprimer",
   "privacyDeleteBody": "Vous pouvez modifier ou supprimer vos avis, sujets, listes, défis et messages, et changer votre profil, quand vous voulez. Un message supprimé est effacé pour tous les participants.",
   "privacyDeleteAccount": "Il n’y a pas encore de bouton pour supprimer un commentaire ou votre compte entier.",
@@ -1523,5 +1523,12 @@
   "coverColors": "Couleurs unies",
   "coverRemove": "Retirer la couverture",
   "coverColorName": "{color, select, sand{Sable} peach{Pêche} honey{Miel} sage{Sauge} sky{Bleu ciel} lilac{Lilas} brick{Rouge brique} forest{Vert forêt} navy{Bleu marine} graphite{Graphite} other{{color}}}",
-  "spoilerAlert": "Alerte spoiler"
+  "spoilerAlert": "Alerte spoiler",
+  "exploreFilter": "Filtrer",
+  "exploreFilterHint": "Film, réalisateur ou acteur",
+  "exploreFilterClear": "Ne plus filtrer par {name}",
+  "exploreFilterNothing": "Rien sur {name} pour l’instant.",
+  "exploreFilterShowAll": "Tout afficher",
+  "spoilersShow": "Afficher les spoilers",
+  "spoilersShowNote": "Sans alerte, partout dans BFilm. Retenu sur cet appareil."
 }

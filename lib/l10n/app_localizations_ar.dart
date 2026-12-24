@@ -5557,7 +5557,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get privacyDeviceBody =>
-      'يتذكر BFilm هناك أنك سجّلت الدخول، والمظهر واللغة، وعمليات بحثك الأخيرة، وقصص الأصدقاء التي شاهدتها. لا يُستخدم أي من ذلك لتتبعك في مواقع أخرى.';
+      'يتذكر BFilm هناك أنك سجّلت الدخول، والمظهر واللغة، وإظهار الحرق، وعمليات بحثك الأخيرة، وقصص الأصدقاء التي شاهدتها. لا يُستخدم أي من ذلك لتتبعك في مواقع أخرى.';
 
   @override
   String get privacyDelete => 'التعديل والحذف';
@@ -5625,4 +5625,30 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get spoilerAlert => 'تنبيه: حرق للأحداث';
+
+  @override
+  String get exploreFilter => 'تصفية';
+
+  @override
+  String get exploreFilterHint => 'فيلم أو مخرج أو ممثل';
+
+  @override
+  String exploreFilterClear(String name) {
+    return 'إيقاف التصفية حسب $name';
+  }
+
+  @override
+  String exploreFilterNothing(String name) {
+    return 'لا شيء عن $name بعد.';
+  }
+
+  @override
+  String get exploreFilterShowAll => 'عرض الكل';
+
+  @override
+  String get spoilersShow => 'إظهار الحرق';
+
+  @override
+  String get spoilersShowNote =>
+      'من دون تنبيه، في كل BFilm. يُحفظ على هذا الجهاز.';
 }

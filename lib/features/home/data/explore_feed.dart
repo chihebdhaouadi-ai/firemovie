@@ -1,4 +1,5 @@
 import '../../film_reviews/data/review_repository.dart';
+import '../../film_reviews/domain/feed_subject.dart';
 import '../../film_reviews/domain/take_tag.dart';
 import '../../movie_lists/data/movie_list.dart';
 import '../../movie_lists/data/movie_list_repository.dart';
@@ -80,11 +81,12 @@ class ExploreFeed {
     required ReviewRepository reviews,
     MovieListRepository? lists,
     this.kind = ExploreKind.all,
+    this.subject,
   })  : _takes = _Source(
           kind != ExploreKind.lists,
           (before) async => [
             for (final item in await reviews.fetchExploreFeed(
-                before: before, tag: kind.tag))
+                before: before, tag: kind.tag, subject: subject))
               (item.take.id, TakeEntry(item)),
           ],
         ),
@@ -92,7 +94,8 @@ class ExploreFeed {
           lists != null &&
               (kind == ExploreKind.all || kind == ExploreKind.lists),
           (before) async => [
-            for (final list in await lists!.fetchExplore(before: before))
+            for (final list in await lists!
+                .fetchExplore(before: before, subject: subject))
               (list.id, ListEntry(list)),
           ],
         );
@@ -104,6 +107,9 @@ class ExploreFeed {
   static const _batch = 10;
 
   final ExploreKind kind;
+
+  /// Only what is about this film or person.
+  final FeedSubject? subject;
   final _Source _takes;
   final _Source _lists;
   bool _started = false;

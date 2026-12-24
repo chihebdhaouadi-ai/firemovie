@@ -1,3 +1,4 @@
+import 'package:film_wise_mobile/features/film_reviews/domain/feed_subject.dart';
 import 'package:film_wise_mobile/core/theme/app_theme.dart';
 import 'package:film_wise_mobile/core/widgets/luxe_palette.dart';
 import 'package:film_wise_mobile/features/film_reviews/domain/poll_option.dart';
@@ -70,7 +71,8 @@ class _ExploreRepository implements ReviewRepository {
   ReviewStance? lastStance;
 
   @override
-  Future<List<FeedItem>> fetchExploreFeed({int? before, TakeTag? tag}) async =>
+  Future<List<FeedItem>> fetchExploreFeed(
+      {int? before, TakeTag? tag, FeedSubject? subject}) async =>
       items;
 
   @override
@@ -128,7 +130,8 @@ class _CountingMovieListRepository extends FakeMovieListRepository {
   int exploreRequests = 0;
 
   @override
-  Future<List<MovieList>> fetchExplore({int? before}) {
+  Future<List<MovieList>> fetchExplore(
+      {int? before, FeedSubject? subject}) {
     exploreRequests++;
     return super.fetchExplore();
   }
@@ -141,7 +144,8 @@ class _FailOnceMovieListRepository extends FakeMovieListRepository {
   int exploreRequests = 0;
 
   @override
-  Future<List<MovieList>> fetchExplore({int? before}) async {
+  Future<List<MovieList>> fetchExplore(
+      {int? before, FeedSubject? subject}) async {
     exploreRequests++;
     if (!_failed) {
       _failed = true;

@@ -5656,7 +5656,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get privacyDeviceBody =>
-      'BFilm запоминает там, что вы вошли, тему и язык, недавние поиски и просмотренные истории друзей. Ничто из этого не используется, чтобы следить за вами на других сайтах.';
+      'BFilm запоминает там, что вы вошли, тему и язык, показ спойлеров, недавние поиски и просмотренные истории друзей. Ничто из этого не используется, чтобы следить за вами на других сайтах.';
 
   @override
   String get privacyDelete => 'Изменение и удаление';
@@ -5724,4 +5724,30 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get spoilerAlert => 'Осторожно, спойлер';
+
+  @override
+  String get exploreFilter => 'Фильтр';
+
+  @override
+  String get exploreFilterHint => 'Фильм, режиссёр или актёр';
+
+  @override
+  String exploreFilterClear(String name) {
+    return 'Убрать фильтр: $name';
+  }
+
+  @override
+  String exploreFilterNothing(String name) {
+    return 'Пока ничего о $name.';
+  }
+
+  @override
+  String get exploreFilterShowAll => 'Показать всё';
+
+  @override
+  String get spoilersShow => 'Показывать спойлеры';
+
+  @override
+  String get spoilersShowNote =>
+      'Без предупреждения, везде в BFilm. Запоминается на этом устройстве.';
 }
