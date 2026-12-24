@@ -18,8 +18,8 @@ abstract final class BrandMotion {
           .instance.platformDispatcher.accessibilityFeatures.disableAnimations;
 }
 
-/// The BFilm logo, alive: the bee breathes, blinks and looks left and right
-/// beside the name.
+/// The BFilm logo: the name. Where there is no room for it, the bee stands in,
+/// alive: it breathes, blinks and looks left and right.
 class BrandLogo extends StatelessWidget {
   const BrandLogo({
     super.key,
@@ -28,7 +28,7 @@ class BrandLogo extends StatelessWidget {
     this.nameless = false,
   });
 
-  /// From the antennae to the foot of the letters; they are about 60% of it.
+  /// The bee fills it; the letters are about 70% of it, in the middle.
   final double height;
 
   /// On a dark surface. The theme decides when left out.
@@ -37,20 +37,20 @@ class BrandLogo extends StatelessWidget {
   /// Only the bee, for narrow places.
   final bool nameless;
 
-  /// The drawing is 1319 by 480 with room for the glow; this part has the ink.
+  /// The drawings are 1319 by 480; these parts have the ink.
   static const _drawing = Size(1319, 480);
-  static const _ink = Rect.fromLTRB(66, 88, 1265, 392);
+  static const _name = Rect.fromLTRB(370, 128, 1259, 432);
   static const _bee = Rect.fromLTRB(56, 88, 324, 392);
 
   @override
   Widget build(BuildContext context) {
     final dark = this.dark ?? Theme.of(context).brightness == Brightness.dark;
-    final part = nameless ? _bee : _ink;
+    final part = nameless ? _bee : _name;
     final scale = height / part.height;
     final art = Lottie.asset(
       'assets/lottie/bfilm_${nameless ? 'bee' : 'logo'}_'
       '${dark ? 'dark' : 'light'}.json',
-      animate: BrandMotion.on,
+      animate: nameless && BrandMotion.on,
       // It is always on screen: half the frames look the same and cost less.
       frameRate: const FrameRate(30),
       fit: BoxFit.fill,

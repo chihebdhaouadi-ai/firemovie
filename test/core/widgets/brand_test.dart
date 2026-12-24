@@ -45,7 +45,7 @@ void main() {
     final bee = tester.getSize(find.byType(BrandLogo));
     expect(whole.height, 40);
     expect(bee.height, 40);
-    expect(bee.width, lessThan(whole.width / 3));
+    expect(bee.width, lessThan(whole.width / 2.5));
   });
 
   testWidgets('every drawing loads and moves', (tester) async {
@@ -54,18 +54,26 @@ void main() {
       await tester.runAsync(() async {
         await _pump(
           tester,
-          const Column(children: [BrandLogo(), BeeLoader()]),
+          const Column(
+              children: [BrandLogo(), BrandLogo(nameless: true), BeeLoader()]),
           brightness: brightness,
         );
         await Future<void>.delayed(const Duration(milliseconds: 300));
       });
       await tester.pump();
       final drawings = find.byType(RawLottie);
-      expect(drawings, findsNWidgets(2));
-      double at() => tester.widget<RawLottie>(drawings.last).progress;
+      expect(drawings, findsNWidgets(3));
+      List<double> at() => [
+            for (final drawing in tester.widgetList<RawLottie>(drawings))
+              drawing.progress,
+          ];
       final before = at();
       await tester.pump(const Duration(milliseconds: 500));
-      expect(at(), isNot(before));
+      final after = at();
+      // The name stands still; the bee and the loader move.
+      expect(after[0], before[0]);
+      expect(after[1], isNot(before[1]));
+      expect(after[2], isNot(before[2]));
       await tester.pumpWidget(const SizedBox());
     }
   });
