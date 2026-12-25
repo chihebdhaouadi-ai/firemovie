@@ -1614,21 +1614,11 @@ class AppLocalizationsEn extends AppLocalizations {
       'Say what stayed with you and how the film made you feel.';
 
   @override
-  String get authPromoDebate => 'Then open a debate';
-
-  @override
-  String get authPromoDebateBody =>
-      'Turn the film into a topic, ask your question and see who agrees.';
-
-  @override
   String get authPromoChat => 'Talk about it together';
 
   @override
   String get authPromoChatBody =>
       'Message friends or groups, and share takes and topics in the chat.';
-
-  @override
-  String get authPromoJoin => 'Join BFilm';
 
   @override
   String get authSlideshowPause => 'Pause the photos';

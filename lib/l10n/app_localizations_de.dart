@@ -1644,21 +1644,11 @@ class AppLocalizationsDe extends AppLocalizations {
       'Sag, was dir geblieben ist und was du gefühlt hast.';
 
   @override
-  String get authPromoDebate => 'Dann starte eine Debatte';
-
-  @override
-  String get authPromoDebateBody =>
-      'Mach aus dem Film ein Thema, stell deine Frage und sieh, wer zustimmt.';
-
-  @override
   String get authPromoChat => 'Redet darüber';
 
   @override
   String get authPromoChatBody =>
       'Schreib Freunden oder Gruppen und teile Meinungen und Themen im Chat.';
-
-  @override
-  String get authPromoJoin => 'Komm zu BFilm';
 
   @override
   String get authSlideshowPause => 'Fotos anhalten';

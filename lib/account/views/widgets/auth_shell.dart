@@ -101,7 +101,7 @@ class AuthShell extends StatelessWidget {
     final width = MediaQuery.sizeOf(context).width;
     return Row(
       children: [
-        Expanded(child: _inOrder(2, LoginPromo(eyes: eyes, wide: true))),
+        Expanded(child: _inOrder(2, const LoginPromo(wide: true))),
         SizedBox(
           width: (width * .42).clamp(400, 640),
           child: _inOrder(
@@ -142,7 +142,7 @@ class AuthShell extends StatelessWidget {
                 color: Colors.black,
                 child: SafeArea(
                   bottom: false,
-                  child: LoginPromo(eyes: eyes, wide: false),
+                  child: const LoginPromo(wide: false),
                 ),
               ),
             ),

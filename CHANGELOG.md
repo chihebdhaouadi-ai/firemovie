@@ -7,6 +7,7 @@ All notable changes to the FilmSage Flutter client. Format:
 ## [Unreleased]
 
 ### Changed
+- The sign-in promo (#51): strips of film covers, the BFilm logo and five calm 3D scenes in a violet star light, instead of the bee and its seven scenes. Its titles come into focus like opening credits, and the pause button stops everything.
 - The web app moves from Firebase Hosting to Cloudflare, at https://bfilm.app. The old address redirects to the same page. Links shared from the phone apps use that address, and Privacy names Cloudflare instead of Firebase.
 
 ### Added

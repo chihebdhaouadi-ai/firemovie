@@ -1578,19 +1578,10 @@ class AppLocalizationsKo extends AppLocalizations {
   String get authPromoTakeBody => '마음에 남은 것과 느낀 점을 말해 보세요.';
 
   @override
-  String get authPromoDebate => '그리고 토론을 여세요';
-
-  @override
-  String get authPromoDebateBody => '영화를 토픽으로 만들고 질문을 던져 누가 동의하는지 보세요.';
-
-  @override
   String get authPromoChat => '함께 이야기하세요';
 
   @override
   String get authPromoChatBody => '친구나 그룹에 메시지를 보내고 감상과 토픽을 공유하세요.';
-
-  @override
-  String get authPromoJoin => 'BFilm 가입하기';
 
   @override
   String get authSlideshowPause => '사진 일시정지';

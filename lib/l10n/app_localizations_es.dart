@@ -1630,21 +1630,11 @@ class AppLocalizationsEs extends AppLocalizations {
   String get authPromoTakeBody => 'Di qué se te quedó y qué te hizo sentir.';
 
   @override
-  String get authPromoDebate => 'Y después abre un debate';
-
-  @override
-  String get authPromoDebateBody =>
-      'Convierte la película en un tema, haz tu pregunta y mira quién coincide.';
-
-  @override
   String get authPromoChat => 'Habladlo juntos';
 
   @override
   String get authPromoChatBody =>
       'Escribe a amigos o grupos y comparte opiniones y temas en el chat.';
-
-  @override
-  String get authPromoJoin => 'Únete a BFilm';
 
   @override
   String get authSlideshowPause => 'Pausar las fotos';

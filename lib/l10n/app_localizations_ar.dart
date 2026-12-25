@@ -1607,21 +1607,11 @@ class AppLocalizationsAr extends AppLocalizations {
   String get authPromoTakeBody => 'قل ما بقي في ذهنك وكيف جعلك الفيلم تشعر.';
 
   @override
-  String get authPromoDebate => 'ثم افتح نقاشًا';
-
-  @override
-  String get authPromoDebateBody =>
-      'حوّل الفيلم إلى موضوع، واطرح سؤالك، وشاهد من يتفق معك.';
-
-  @override
   String get authPromoChat => 'تحدثوا عنه معًا';
 
   @override
   String get authPromoChatBody =>
       'راسل أصدقاءك أو مجموعاتك، وشارك الآراء والمواضيع في الدردشة.';
-
-  @override
-  String get authPromoJoin => 'انضم إلى BFilm';
 
   @override
   String get authSlideshowPause => 'إيقاف الصور مؤقتًا';

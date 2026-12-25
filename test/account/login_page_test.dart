@@ -6,7 +6,6 @@ import 'package:film_wise_mobile/account/views/pages/login.dart';
 import 'package:film_wise_mobile/account/views/widgets/login_promo.dart';
 import 'package:film_wise_mobile/core/theme/app_theme.dart';
 import 'package:film_wise_mobile/core/widgets/bee_face.dart';
-import 'package:film_wise_mobile/core/widgets/brand.dart';
 import 'package:film_wise_mobile/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -87,7 +86,6 @@ void main() {
   testWidgets('wide windows put the promo beside the form', (tester) async {
     await _pump(tester, size: _wide);
 
-    expect(find.byType(BrandLogo), findsOneWidget);
     final promo = tester.getRect(find.byType(LoginPromo));
     expect(tester.getRect(_email).left, greaterThan(promo.right));
     expect(tester.getRect(find.text(_en.authWelcomeBack)).left,
@@ -108,11 +106,11 @@ void main() {
   testWidgets('a scene of the promo can be picked, and it can be stopped',
       (tester) async {
     await _pump(tester, size: _wide);
-    expect(find.text(_en.authPromoTop5), findsOneWidget);
+    expect(find.text(_en.guideTitle), findsOneWidget);
 
-    await _tap(tester, find.bySemanticsLabel(_en.authPromoDebate));
-    expect(find.text(_en.authPromoDebate), findsOneWidget);
-    expect(find.text(_en.authPromoTop5), findsNothing);
+    await _tap(tester, find.bySemanticsLabel(_en.authPromoChallenge).last);
+    expect(find.text(_en.authPromoChallenge), findsOneWidget);
+    expect(find.text(_en.guideTitle), findsNothing);
 
     await _tap(tester, find.byTooltip(_en.authPromoPause));
     expect(find.byTooltip(_en.authPromoPlay), findsOneWidget);

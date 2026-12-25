@@ -3,7 +3,6 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:video_player/video_player.dart';
 
-import '../../../core/widgets/bee_face.dart';
 import 'promo_stage.dart' show PromoPlayer, PromoScene, promoHoldsStill;
 
 /// The promo's picture in the phone and desktop apps: a silent recording of the
@@ -13,14 +12,10 @@ class PromoStage extends StatefulWidget {
   const PromoStage({
     super.key,
     required this.player,
-    required this.eyes,
     this.wordsHeight = 0,
   });
 
   final PromoPlayer player;
-
-  /// Only the live picture on the web can follow these.
-  final BeeEyes eyes;
 
   /// Kept free at the bottom of the picture for the words drawn over it.
   final double wordsHeight;
@@ -114,7 +109,7 @@ class _PromoStageState extends State<PromoStage> {
   @override
   Widget build(BuildContext context) {
     final video = _video;
-    const aspect = 1200 / 656;
+    const aspect = 1200 / 780;
     return Padding(
       padding: EdgeInsets.only(bottom: widget.wordsHeight),
       child: LayoutBuilder(

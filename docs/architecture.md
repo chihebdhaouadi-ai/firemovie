@@ -238,8 +238,10 @@ wide windows, or with `menu: true` a small menu at the click.
 conditional import. On the web it is an iframe with `web/promo/index.html` (three.js r160, kept in the
 repository, no other host is contacted), which talks to the app with `postMessage`; the messages are
 listed at the top of `web/promo/promo.js`. The apps play `assets/promo/login_promo.mp4`, a recording of
-one loop of that page at 1200x656 and 30 fps. After changing `promo.js`, record the loop again so both
-stay the same. The order of `PromoScene` must match the `story` list in `promo.js`.
+one loop of that page at 1200x780 and 24 fps. After changing `promo.js`, run
+`node tool/promo_record/record.js` (macOS) so both stay the same. The order and number of `PromoScene`
+must match the scenes in `promo.js`, and `_between` in `login_promo.dart` the free width between its
+film strips. The picture holds no words, so nothing in it needs translating.
 
 ## Bee pictures
 

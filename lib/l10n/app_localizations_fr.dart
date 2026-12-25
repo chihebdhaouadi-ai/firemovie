@@ -1638,21 +1638,11 @@ class AppLocalizationsFr extends AppLocalizations {
       'Dites ce qui vous a marqué et ce que le film vous a fait ressentir.';
 
   @override
-  String get authPromoDebate => 'Puis lancez le débat';
-
-  @override
-  String get authPromoDebateBody =>
-      'Faites du film un sujet, posez votre question et voyez qui est d’accord.';
-
-  @override
   String get authPromoChat => 'Parlez-en ensemble';
 
   @override
   String get authPromoChatBody =>
       'Écrivez à vos amis ou à des groupes, et partagez avis et sujets dans le chat.';
-
-  @override
-  String get authPromoJoin => 'Rejoignez BFilm';
 
   @override
   String get authSlideshowPause => 'Mettre les photos en pause';

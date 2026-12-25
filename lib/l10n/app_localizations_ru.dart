@@ -1645,21 +1645,11 @@ class AppLocalizationsRu extends AppLocalizations {
       'Расскажите, что запомнилось и что вы почувствовали.';
 
   @override
-  String get authPromoDebate => 'А потом начните спор';
-
-  @override
-  String get authPromoDebateBody =>
-      'Создайте тему о фильме, задайте вопрос и узнайте, кто согласен.';
-
-  @override
   String get authPromoChat => 'Обсудите вместе';
 
   @override
   String get authPromoChatBody =>
       'Пишите друзьям и группам, делитесь мнениями и темами в чате.';
-
-  @override
-  String get authPromoJoin => 'Присоединяйтесь к BFilm';
 
   @override
   String get authSlideshowPause => 'Остановить фото';

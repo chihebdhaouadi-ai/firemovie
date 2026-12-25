@@ -2873,7 +2873,7 @@ abstract class AppLocalizations {
   /// **'Pick a set of films and invite friends, or open it to everyone.'**
   String get authPromoChallengeBody;
 
-  /// Sign-in banner, title of a scene. A take is a short review.
+  /// Sign-in banner, title of a scene, after guideTitle. A take is a short review.
   ///
   /// In en, this message translates to:
   /// **'Just watched it? Post a take'**
@@ -2884,18 +2884,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Say what stayed with you and how the film made you feel.'**
   String get authPromoTakeBody;
-
-  /// Sign-in banner, title of a scene: topics. Follows authPromoTake.
-  ///
-  /// In en, this message translates to:
-  /// **'Then open a debate'**
-  String get authPromoDebate;
-
-  /// Under authPromoDebate.
-  ///
-  /// In en, this message translates to:
-  /// **'Turn the film into a topic, ask your question and see who agrees.'**
-  String get authPromoDebateBody;
 
   /// Sign-in banner, title of a scene: chats.
   ///
@@ -2908,12 +2896,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Message friends or groups, and share takes and topics in the chat.'**
   String get authPromoChatBody;
-
-  /// Sign-in banner, title of the last scene.
-  ///
-  /// In en, this message translates to:
-  /// **'Join BFilm'**
-  String get authPromoJoin;
 
   /// Button over the changing film photos on the wide sign-in page: stops them changing.
   ///

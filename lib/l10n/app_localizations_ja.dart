@@ -1578,19 +1578,10 @@ class AppLocalizationsJa extends AppLocalizations {
   String get authPromoTakeBody => '心に残ったことや感じたことを書きましょう。';
 
   @override
-  String get authPromoDebate => 'そして議論を始めよう';
-
-  @override
-  String get authPromoDebateBody => '映画をトピックにして質問し、誰が賛成するか見てみましょう。';
-
-  @override
   String get authPromoChat => 'みんなで話そう';
 
   @override
   String get authPromoChatBody => '友達やグループにメッセージを送り、感想やトピックをシェアしましょう。';
-
-  @override
-  String get authPromoJoin => 'BFilmに参加';
 
   @override
   String get authSlideshowPause => '写真を一時停止';

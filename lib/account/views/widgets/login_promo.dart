@@ -1,27 +1,26 @@
 import 'dart:math' as math;
+import 'dart:ui' show ImageFilter;
 
 import 'package:bootstrap_icons/bootstrap_icons.dart';
 import 'package:flutter/material.dart';
 
 import '../../../core/l10n_context.dart';
 import '../../../core/theme/home_look.dart';
-import '../../../core/widgets/bee_face.dart';
-import '../../../core/widgets/brand.dart';
 import '../../../l10n/app_localizations.dart';
 import 'promo_stage.dart';
 
 const _ink = Color(0xFFF5F4F1);
 const _soft = Color(0xFFC4C1B9);
 
-/// The moving banner of the sign-in page: the bee shows what people do on
-/// BFilm, scene by scene. Always dark, like a cinema, in both themes.
+/// The moving banner of the sign-in page: film strips run past a violet light,
+/// and out of it come the logo and what people do on BFilm, scene by scene.
+/// Always dark, like a cinema, in both themes.
 ///
-/// [wide] fills its box with the picture and sets the words over its foot; on
-/// phones the words stand under a lower picture.
+/// [wide] fills its box with the picture and sets the words between the strips;
+/// on phones the words stand under a lower picture.
 class LoginPromo extends StatefulWidget {
-  const LoginPromo({super.key, required this.eyes, required this.wide});
+  const LoginPromo({super.key, required this.wide});
 
-  final BeeEyes eyes;
   final bool wide;
 
   @override
@@ -30,6 +29,9 @@ class LoginPromo extends StatefulWidget {
 
 class _LoginPromoState extends State<LoginPromo> {
   final _player = PromoPlayer();
+
+  /// Room for the words at the foot of the wide picture.
+  static const _wordsHeight = 224.0;
 
   @override
   void dispose() {
@@ -60,54 +62,32 @@ class _LoginPromoState extends State<LoginPromo> {
         child: ColoredBox(
           color: Colors.black,
           child: widget.wide
-              ? Stack(
-                  children: [
-                    Positioned.fill(
-                      child: PromoStage(
-                        player: _player,
-                        eyes: widget.eyes,
-                        wordsHeight: 132,
-                      ),
-                    ),
-                    Positioned(
-                      left: 0,
-                      right: 0,
-                      bottom: 0,
-                      child: DecoratedBox(
-                        decoration: const BoxDecoration(
-                          gradient: LinearGradient(
-                            begin: Alignment.topCenter,
-                            end: Alignment.bottomCenter,
-                            colors: [
-                              Color(0x00000000),
-                              Color(0xDD000000),
-                              Color(0xFF000000),
-                            ],
-                            stops: [0, .3, 1],
+              ? LayoutBuilder(
+                  builder: (context, box) => SizedBox.fromSize(
+                    size: box.biggest,
+                    child: Stack(
+                      alignment: Alignment.bottomCenter,
+                      children: [
+                        Positioned.fill(
+                          child: PromoStage(
+                              player: _player, wordsHeight: _wordsHeight),
+                        ),
+                        SizedBox(
+                          width: _between(box.biggest) - 32,
+                          child: Padding(
+                            padding: const EdgeInsets.only(bottom: 14),
+                            child: words,
                           ),
                         ),
-                        child: Padding(
-                          padding: const EdgeInsets.fromLTRB(32, 44, 32, 12),
-                          child: words,
-                        ),
-                      ),
+                      ],
                     ),
-                    const PositionedDirectional(
-                      top: 28,
-                      start: 32,
-                      child: BrandLogo(
-                        key: ValueKey('auth-wordmark'),
-                        height: 38,
-                        dark: true,
-                      ),
-                    ),
-                  ],
+                  ),
                 )
               : Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     SizedBox(
-                      height: math.min(size.height * .3, 340),
+                      height: math.min(size.height * .32, 340),
                       child: DecoratedBox(
                         // Fades into the black above and below it.
                         position: DecorationPosition.foreground,
@@ -121,10 +101,10 @@ class _LoginPromoState extends State<LoginPromo> {
                               Color(0x00000000),
                               Color(0xFF000000),
                             ],
-                            stops: [0, .05, .94, 1],
+                            stops: [0, .06, .86, 1],
                           ),
                         ),
-                        child: PromoStage(player: _player, eyes: widget.eyes),
+                        child: PromoStage(player: _player),
                       ),
                     ),
                     Padding(
@@ -137,6 +117,12 @@ class _LoginPromoState extends State<LoginPromo> {
       ),
     );
   }
+
+  /// The free width between the strips; `free` in `web/promo/promo.js`.
+  static double _between(Size box) {
+    final unit = box.height / 8;
+    return 2 * unit * (box.width / unit / 2 * .53).clamp(1.75, 3.1);
+  }
 }
 
 class _Words extends StatelessWidget {
@@ -147,6 +133,8 @@ class _Words extends StatelessWidget {
 
   static (String, String) _of(PromoScene scene, AppLocalizations l10n) =>
       switch (scene) {
+        PromoScene.opening => (l10n.guideTitle, l10n.authCreateAccountSubtitle),
+        PromoScene.take => (l10n.authPromoTake, l10n.authPromoTakeBody),
         PromoScene.topFive => (l10n.authPromoTop5, l10n.authPromoTop5Body),
         PromoScene.collections => (
             l10n.authPromoCollections,
@@ -156,10 +144,7 @@ class _Words extends StatelessWidget {
             l10n.authPromoChallenge,
             l10n.authPromoChallengeBody
           ),
-        PromoScene.take => (l10n.authPromoTake, l10n.authPromoTakeBody),
-        PromoScene.debate => (l10n.authPromoDebate, l10n.authPromoDebateBody),
         PromoScene.chat => (l10n.authPromoChat, l10n.authPromoChatBody),
-        PromoScene.join => (l10n.authPromoJoin, l10n.authCreateAccountSubtitle),
       };
 
   @override
@@ -173,32 +158,29 @@ class _Words extends StatelessWidget {
           // As tall as the longest one, so nothing below moves.
           IndexedStack(
             index: player.scene.index,
-            alignment: Alignment.bottomCenter,
+            alignment: wide ? Alignment.bottomCenter : Alignment.topCenter,
             children: [
               for (final scene in PromoScene.values)
-                Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Text(
-                      _of(scene, l10n).$1,
-                      textAlign: TextAlign.center,
-                      style: HomeLook.text(wide ? 30 : 20,
-                          weight: FontWeight.w700,
-                          color: _ink,
-                          height: 1.15,
-                          tracking: -.025),
-                    ),
-                    SizedBox(height: wide ? 8 : 4),
-                    Text(
-                      _of(scene, l10n).$2,
-                      textAlign: TextAlign.center,
-                      style: HomeLook.text(wide ? 16 : 14,
-                          color: _soft, height: 1.4),
-                    ),
-                  ],
+                _IntoFocus(
+                  on: scene == player.scene,
+                  // The logo has the first moments for itself.
+                  after: scene == PromoScene.opening ? 1400 : 650,
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      _Title(_of(scene, l10n).$1, wide: wide),
+                      SizedBox(height: wide ? 12 : 6),
+                      _Balanced(
+                        _of(scene, l10n).$2,
+                        style: HomeLook.text(wide ? 16 : 14,
+                            color: _soft, height: 1.45),
+                      ),
+                    ],
+                  ),
                 ),
             ],
           ),
+          SizedBox(height: wide ? 10 : 0),
           Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
@@ -232,6 +214,164 @@ class _Words extends StatelessWidget {
       ),
     );
   }
+}
+
+/// A line of the opening titles, lit from above like the logo.
+class _Title extends StatelessWidget {
+  const _Title(this.text, {required this.wide});
+
+  final String text;
+  final bool wide;
+
+  @override
+  Widget build(BuildContext context) => ShaderMask(
+        blendMode: BlendMode.srcIn,
+        shaderCallback: (bounds) => const LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [Color(0xFFFFFFFF), Color(0xFFFFFFFF), Color(0xFFC9B8FF)],
+          stops: [0, .45, 1],
+        ).createShader(bounds),
+        child: _Balanced(
+          text,
+          style: HomeLook.text(wide ? 34 : 22,
+              weight: FontWeight.w600,
+              color: _ink,
+              height: 1.14,
+              tracking: -.025),
+        ),
+      );
+}
+
+/// Centred text that breaks between its two sentences, or else into lines of
+/// about the same length, so no word stands alone.
+class _Balanced extends StatelessWidget {
+  const _Balanced(this.text, {required this.style});
+
+  final String text;
+  final TextStyle style;
+
+  static final _sentences = RegExp(r'[^.?!؟。？！]+[.?!؟。？！\s]*');
+
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(
+        builder: (context, box) {
+          final painter = TextPainter(
+            text: TextSpan(
+                text: text,
+                style: DefaultTextStyle.of(context).style.merge(style)),
+            textAlign: TextAlign.center,
+            textDirection: Directionality.of(context),
+            textScaler: MediaQuery.textScalerOf(context),
+            locale: Localizations.localeOf(context),
+          )..layout(maxWidth: box.maxWidth);
+          final height = painter.height;
+          // The narrowest width that needs no further line.
+          var low = box.maxWidth / 2, high = box.maxWidth;
+          while (high - low > 4) {
+            final width = (low + high) / 2;
+            painter.layout(maxWidth: width);
+            painter.height > height ? low = width : high = width;
+          }
+          final parts = _sentences.allMatches(text).toList();
+          if (parts.length == 2 && painter.computeLineMetrics().length == 2) {
+            final longest = parts.map((part) {
+              painter
+                ..text =
+                    TextSpan(text: part[0]!.trim(), style: painter.text!.style)
+                ..layout();
+              return painter.width;
+            }).reduce(math.max);
+            if (longest + 1 <= box.maxWidth) high = longest + 1;
+          }
+          painter.dispose();
+          return ConstrainedBox(
+            constraints: BoxConstraints(maxWidth: high),
+            child: Text(text, textAlign: TextAlign.center, style: style),
+          );
+        },
+      );
+}
+
+/// Brings its words into focus each time they come [on].
+class _IntoFocus extends StatefulWidget {
+  const _IntoFocus(
+      {required this.on, required this.after, required this.child});
+
+  final bool on;
+
+  /// Milliseconds in the dark first, while the picture changes.
+  final int after;
+  final Widget child;
+
+  @override
+  State<_IntoFocus> createState() => _IntoFocusState();
+}
+
+class _IntoFocusState extends State<_IntoFocus>
+    with SingleTickerProviderStateMixin {
+  static const _length = 1100;
+  late final _time = AnimationController(
+    vsync: this,
+    duration: Duration(milliseconds: widget.after + _length),
+    // Animations are off for the whole web app; this one follows the device.
+    animationBehavior: AnimationBehavior.preserve,
+  );
+  late final _focus = CurvedAnimation(
+    parent: _time,
+    curve: Interval(widget.after / (widget.after + _length), 1,
+        curve: Curves.easeOutCubic),
+  );
+
+  @override
+  void initState() {
+    super.initState();
+    if (widget.on) _play();
+  }
+
+  @override
+  void didUpdateWidget(_IntoFocus old) {
+    super.didUpdateWidget(old);
+    if (widget.on && !old.on) _play();
+  }
+
+  void _play() {
+    if (promoHoldsStill) {
+      _time.value = 1;
+    } else {
+      _time.forward(from: 0);
+    }
+  }
+
+  @override
+  void dispose() {
+    _focus.dispose();
+    _time.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => AnimatedBuilder(
+        animation: _focus,
+        child: widget.child,
+        builder: (context, words) {
+          final blur = 10 * (1 - _focus.value);
+          return Opacity(
+            opacity: _focus.value,
+            // Read out from the start, also before it can be seen.
+            alwaysIncludeSemantics: true,
+            child: Transform.scale(
+              scale: 1 + .07 * (1 - _focus.value),
+              child: ImageFiltered(
+                enabled: blur > .05,
+                imageFilter: ImageFilter.blur(
+                    sigmaX: blur, sigmaY: blur, tileMode: TileMode.decal),
+                child: words,
+              ),
+            ),
+          );
+        },
+      );
 }
 
 /// One scene in the row under the words.

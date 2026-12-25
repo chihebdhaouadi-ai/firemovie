@@ -6,7 +6,7 @@ export 'promo_stage_video.dart'
 /// The scenes of the sign-in promo, in the order they play. `web/promo/promo.js`
 /// and the recording `assets/promo/login_promo.mp4` follow the same order, each
 /// scene lasting equally long.
-enum PromoScene { topFive, collections, challenge, take, debate, chat, join }
+enum PromoScene { opening, take, topFive, collections, challenge, chat }
 
 /// Whether the person asked their device for less motion. Read from the
 /// platform: the web build turns `MediaQuery.disableAnimations` on for everyone.
@@ -15,7 +15,7 @@ bool get promoHoldsStill =>
 
 /// What the promo shows, shared by the moving picture and the words over it.
 class PromoPlayer extends ChangeNotifier {
-  PromoScene _scene = PromoScene.topFive;
+  PromoScene _scene = PromoScene.opening;
   PromoScene get scene => _scene;
 
   bool _playing = !promoHoldsStill;
