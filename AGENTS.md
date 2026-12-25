@@ -43,7 +43,7 @@ Read first: `README.md`, `docs/architecture.md`, `docs/features.md`, `docs/tech-
 - Ask before deleting files, dependencies or features, including the legacy `lib/home/`.
 - Do not edit generated files by hand: `lib/l10n/app_localizations*.dart` (run
   `flutter gen-l10n`), `lib/firebase_options.dart`, platform build files.
-- All user-facing text goes through ARB files (`lib/l10n/app_en.arb` first, then fr, ar, ru).
+- All user-facing text goes through ARB files (`lib/l10n/app_en.arb` first, then fr, de, es, pt, ru, ar, ja, ko).
 
 ## Code conventions
 

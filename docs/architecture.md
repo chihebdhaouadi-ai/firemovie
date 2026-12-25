@@ -123,8 +123,10 @@ which Flutter cannot see on the web, and stops iOS zooming in on text fields.
 
 ## Localization
 
-`flutter gen-l10n` with ARB files in `lib/l10n/`: English (template), French, Arabic and
-Russian. All user-facing strings go through `context.l10n`.
+`flutter gen-l10n` with ARB files in `lib/l10n/`: English (template), French,
+German, Spanish, Portuguese (Brazil), Russian, Arabic, Japanese and Korean. The first in `l10n.yaml` is
+for devices in any other language. Japanese and Korean letters are not in the bundled fonts: they come
+from the device, or from Noto on the web. All user-facing strings go through `context.l10n`.
 
 ## Theme and design system
 

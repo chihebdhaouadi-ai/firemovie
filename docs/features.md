@@ -19,7 +19,7 @@ Legend: ✅ implemented and verified · 🟡 partial or unverified · 🧪 mock 
 | Auto sign-out on HTTP 401 | 🟡 | `Session.onUnauthorized` wiring exists; not exercised |
 | Continue with Google | 🟡 | iOS, Android and web. `GoogleAuth` gets an ID token, `POST /api/account/google` checks it. An email that already has an account needs its password once. Needs the Google Cloud setup in `docs/architecture.md` |
 | Continue with Apple / Reddit | ❌ | Not offered; no server support |
-| Language switch (en, fr, ar, ru) | 🟡 | `AppLocale` + ARB files; RTL for Arabic not reviewed |
+| Language switch (en, fr, de, es, pt, ru, ar, ja, ko) | 🟡 | `AppLocale` + ARB files; RTL for Arabic not reviewed |
 
 ## Home (`lib/features/home`)
 

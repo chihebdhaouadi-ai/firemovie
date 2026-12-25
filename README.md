@@ -56,7 +56,7 @@ lib/
   account/                Login and sign-up (Bloc)
   features/<feature>/     Feature-first modules: data/ domain/ presentation|views/ bloc/
   home/                   LEGACY home screen, unreferenced (see tech-debt)
-  l10n/                   ARB files (en, fr, ar, ru) and generated localizations
+  l10n/                   ARB files (en, fr, de, es, pt, ru, ar, ja, ko) and generated localizations
 assets/                   Images, SVG icons, Lottie animations, fonts
 test/                     Widget, bloc and repository tests, mirroring lib/
 landing/                  Static marketing landing page

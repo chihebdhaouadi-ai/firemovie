@@ -1,3 +1,6 @@
 arb-dir: lib/l10n
 template-arb-file: app_en.arb
 output-localization-file: app_localizations.dart
+# The first one is for devices in a language the app does not have; the rest is
+# the order of the language menu.
+preferred-supported-locales: [en, fr, de, es, pt, ru, ar, ja, ko]

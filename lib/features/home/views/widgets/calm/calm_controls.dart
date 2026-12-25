@@ -286,29 +286,30 @@ class CalmTabs<T> extends StatelessWidget {
                 child: Center(
                   widthFactor: 1,
                   heightFactor: 1,
-                  child: IntrinsicWidth(
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Text(
-                          label(value),
-                          style: HomeLook.text(
-                            15,
-                            weight: FontWeight.w600,
-                            color: value == selected || hovered
-                                ? HomeLook.ink
-                                : HomeLook.muted,
-                          ),
-                        ),
-                        const SizedBox(height: 4),
-                        AnimatedContainer(
-                          duration: calmMotion(HomeLook.hover),
-                          height: 2,
+                  // The line is the text's own border: measured apart, it kept
+                  // the old width when Japanese or Korean letters came in late.
+                  child: AnimatedContainer(
+                    duration: calmMotion(HomeLook.hover),
+                    padding: const EdgeInsets.only(bottom: 4),
+                    decoration: BoxDecoration(
+                      border: Border(
+                        bottom: BorderSide(
+                          width: 2,
                           color: value == selected
                               ? HomeLook.accent
                               : HomeLook.accent.withValues(alpha: 0),
                         ),
-                      ],
+                      ),
+                    ),
+                    child: Text(
+                      label(value),
+                      style: HomeLook.text(
+                        15,
+                        weight: FontWeight.w600,
+                        color: value == selected || hovered
+                            ? HomeLook.ink
+                            : HomeLook.muted,
+                      ),
                     ),
                   ),
                 ),

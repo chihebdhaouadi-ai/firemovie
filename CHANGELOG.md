@@ -7,6 +7,7 @@ All notable changes to the FilmSage Flutter client. Format:
 ## [Unreleased]
 
 ### Added
+- The app in German, Spanish, Portuguese (Brazil), Japanese and Korean (#47), also for translating posts (backend #70).
 - **Translate all** on a take or topic (#46): its title, text, poll answers and every reply in the reader's language, and back. For members. Translated for free through Cloudflare, 200 new texts a day for each member (backend #66, #68).
 - Translate works in release builds, for free, through Cloudflare (firemovie-backend#66). Long takes get 30 seconds. Privacy names Cloudflare instead of OpenRouter.
 - Friends' activity (#43): a friend's profile opens with what they did, by day: films watched and how they felt, posts, replies, likes and lists, with the films you both watched on top. Only friends see it; your own profile has it too, as your friends see it. Needs backend #64.
@@ -226,6 +227,7 @@ All notable changes to the FilmSage Flutter client. Format:
   tab on the film page is gone.
 
 ### Fixed
+- Devices in a language the app does not have get English instead of Arabic (#47).
 - A heart given on a card in Explore shows on the post's own page too (#35).
 - The guest "Sign in" button opened "Create account" (#23).
 

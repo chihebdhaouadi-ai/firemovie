@@ -409,6 +409,11 @@ const languageNames = {
   'fr': 'Français',
   'ar': 'العربية',
   'ru': 'Русский',
+  'de': 'Deutsch',
+  'es': 'Español',
+  'pt': 'Português',
+  'ja': '日本語',
+  'ko': '한국어',
 };
 
 /// The current language, and a menu to change it.
