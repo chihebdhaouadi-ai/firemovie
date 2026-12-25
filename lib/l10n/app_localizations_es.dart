@@ -4496,6 +4496,9 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
+  String get homeWhatsNew => '¿Qué hay de nuevo?';
+
+  @override
   String get homePost => 'Publicar';
 
   @override

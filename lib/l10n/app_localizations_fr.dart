@@ -4510,6 +4510,9 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
+  String get homeWhatsNew => 'Quoi de neuf ?';
+
+  @override
   String get homePost => 'Publier';
 
   @override

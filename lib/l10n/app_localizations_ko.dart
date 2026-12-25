@@ -4355,6 +4355,9 @@ class AppLocalizationsKo extends AppLocalizations {
   }
 
   @override
+  String get homeWhatsNew => '새로운 소식이 있나요?';
+
+  @override
   String get homePost => '게시';
 
   @override

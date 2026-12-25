@@ -7583,6 +7583,12 @@ abstract class AppLocalizations {
   /// **'{count, plural, =1{1 film} other{{count} films}}'**
   String profileStatsFilmCount(int count);
 
+  /// No description provided for @homeWhatsNew.
+  ///
+  /// In en, this message translates to:
+  /// **'What’s new?'**
+  String get homeWhatsNew;
+
   /// No description provided for @homePost.
   ///
   /// In en, this message translates to:

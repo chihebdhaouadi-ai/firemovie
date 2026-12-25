@@ -705,6 +705,14 @@ class _HomeScreenState extends State<HomeScreen> implements PageHost {
                     refreshRevision: _exploreRevision,
                     shell: ExploreShell(
                       composing: _composing && wide,
+                      // Guests have the welcome there instead.
+                      onCompose: !widget.signedIn
+                          ? null
+                          : wide
+                              ? _openCalmComposer
+                              : () => unawaited(_writeTopic()),
+                      name: _myName,
+                      avatarUrl: avatarUrl,
                       posted: _posted,
                       onCloseComposer: () => setState(() => _composing = false),
                       onNewList: () => unawaited(_openNewList()),

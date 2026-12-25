@@ -45,7 +45,7 @@ class ExplorePage extends StatefulWidget {
   /// The films between the posts; null leaves them out.
   final Widget? shelf;
 
-  /// The composer and guest welcome.
+  /// The composer with the line that opens it, and the guest welcome.
   final ExploreShell shell;
 
   /// Film search for the composer; the API when left out.
@@ -143,6 +143,15 @@ class _ExplorePageState extends State<ExplorePage> {
                     child: GuestWelcome(
                       onJoin: shell.onJoin,
                       onSignIn: phone ? null : shell.onSignIn,
+                    ),
+                  ),
+                if (shell.onCompose case final compose? when !shell.composing)
+                  Padding(
+                    padding: EdgeInsets.only(top: phone ? 6 : 0, bottom: 10),
+                    child: ComposeLine(
+                      onTap: compose,
+                      name: shell.name,
+                      avatarUrl: shell.avatarUrl,
                     ),
                   ),
                 if (shell.composing)

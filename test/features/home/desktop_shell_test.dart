@@ -11,6 +11,8 @@ import 'package:film_wise_mobile/features/home/bloc/home_screen_event.dart';
 import 'package:film_wise_mobile/features/home/data/home_repository.dart';
 import 'package:film_wise_mobile/features/home/views/home_screen.dart';
 import 'package:film_wise_mobile/features/home/views/tabs/explore_tab.dart';
+import 'package:film_wise_mobile/features/home/views/widgets/calm/calm_composer.dart';
+import 'package:film_wise_mobile/features/home/views/widgets/calm/explore_side.dart';
 import 'package:film_wise_mobile/features/home/views/widgets/calm/phone_bars.dart';
 import 'package:film_wise_mobile/features/home/views/widgets/desktop_side_nav.dart';
 import 'package:film_wise_mobile/features/messaging/data/messaging_models.dart';
@@ -119,6 +121,48 @@ Future<void> _pumpHome(WidgetTester tester, Size size) async {
 }
 
 void main() {
+  for (final size in const [Size(390, 844), Size(1440, 900)]) {
+    testWidgets("What's new? opens the topic form at ${size.width}",
+        (tester) async {
+      tester.view.physicalSize = size;
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      final bloc = HomeBloc(
+        repository: FakeHomeRepository(),
+        gateway: FakePointsGateway(),
+      )..add(const HomeStarted());
+      addTearDown(bloc.close);
+      await tester.pumpWidget(MaterialApp(
+        theme: AppTheme.dark(),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: BlocProvider.value(
+          value: bloc,
+          child: HomeScreen(
+            articles: const _NoArticles(),
+            messaging: _messaging(),
+          ),
+        ),
+      ));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 100));
+      expect(find.byType(CalmComposer), findsNothing);
+
+      await tester.tap(find.text(_en.homeWhatsNew));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 500));
+
+      expect(find.byType(CalmComposer), findsOneWidget);
+      // The form takes the line's place.
+      expect(find.byType(ComposeLine), findsNothing);
+    });
+  }
+
+  testWidgets("guests get no What's new? line", (tester) async {
+    await _pumpHome(tester, const Size(1440, 900));
+    expect(find.byType(ComposeLine), findsNothing);
+  });
+
   for (final size in const [Size(390, 844), Size(1440, 900)]) {
     testWidgets('Explore shows no friends\' stories at ${size.width}',
         (tester) async {

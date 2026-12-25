@@ -4445,6 +4445,9 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String get homeWhatsNew => 'ما الجديد؟';
+
+  @override
   String get homePost => 'نشر';
 
   @override

@@ -1225,6 +1225,7 @@
   "profileStatsNoWatching": "علّم الأفلام كمشاهَدة أو أضفها إلى قائمة المشاهدة لترى هذا.",
   "profileStatsBiggestCollection": "أكبر مجموعاتك",
   "profileStatsFilmCount": "{count, plural, =1{فيلم واحد} other{{count} أفلام}}",
+  "homeWhatsNew": "ما الجديد؟",
   "homePost": "نشر",
   "homeSearchHint": "ابحث عن أفلام",
   "homeThemeSwitch": "التبديل بين الفاتح والداكن",

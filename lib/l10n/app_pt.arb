@@ -1116,6 +1116,7 @@
   "profileStatsNoWatching": "Marque filmes como vistos ou adicione a Quero ver para isto aparecer.",
   "profileStatsBiggestCollection": "Sua maior coleção",
   "profileStatsFilmCount": "{count, plural, =1{1 filme} other{{count} filmes}}",
+  "homeWhatsNew": "O que há de novo?",
   "homePost": "Publicar",
   "homeThemeSwitch": "Alternar entre claro e escuro",
   "homeReplies": "{count, plural, =0{Responder} =1{1 resposta} other{{count} respostas}}",

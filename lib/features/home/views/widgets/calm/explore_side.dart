@@ -22,6 +22,9 @@ import 'calm_posts.dart';
 class ExploreShell {
   const ExploreShell({
     this.composing = false,
+    this.onCompose,
+    this.name,
+    this.avatarUrl,
     this.onCloseComposer,
     this.onNewList,
     this.pickVideo,
@@ -36,6 +39,13 @@ class ExploreShell {
   final int posted;
 
   final bool composing;
+
+  /// Opens the topic form from the line above the posts; no line without it.
+  final VoidCallback? onCompose;
+
+  /// The viewer, for the picture on that line.
+  final String? name;
+  final String? avatarUrl;
   final VoidCallback? onCloseComposer;
 
   final VoidCallback? onNewList;
@@ -168,6 +178,93 @@ class GuestWelcome extends StatelessWidget {
             ],
           ),
         ],
+      ),
+    );
+  }
+}
+
+/// The line above the posts: the viewer, "What's new?" and Post. All of it
+/// is one button that opens the topic form.
+class ComposeLine extends StatelessWidget {
+  const ComposeLine({
+    super.key,
+    required this.onTap,
+    this.name,
+    this.avatarUrl,
+  });
+
+  final VoidCallback onTap;
+  final String? name;
+  final String? avatarUrl;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        border: Border(bottom: BorderSide(color: HomeLook.line)),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.only(bottom: 10),
+        child: CalmTap(
+          key: const ValueKey('compose-line'),
+          onTap: onTap,
+          label: l10n.homeWhatsNew,
+          builder: (context, hovered) => ExcludeSemantics(
+            child: Padding(
+              padding: const EdgeInsets.symmetric(vertical: 8),
+              child: Row(
+                children: [
+                  TakeAvatar(name: name ?? '', url: avatarUrl, size: 40),
+                  const SizedBox(width: 14),
+                  Expanded(
+                    child: Text(
+                      l10n.homeWhatsNew,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: HomeLook.text(16, color: HomeLook.muted),
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  // Gives way when the text is very large.
+                  ConstrainedBox(
+                    constraints: BoxConstraints(
+                      minHeight: 40,
+                      maxWidth: MediaQuery.sizeOf(context).width * .45,
+                    ),
+                    child: DecoratedBox(
+                      decoration: BoxDecoration(
+                        color: hovered ? HomeLook.soft : null,
+                        borderRadius: BorderRadius.circular(20),
+                        border: Border.all(color: HomeLook.line, width: 1.5),
+                      ),
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 20,
+                          vertical: 8,
+                        ),
+                        child: Center(
+                          widthFactor: 1,
+                          heightFactor: 1,
+                          child: Text(
+                            l10n.homePost,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: HomeLook.text(
+                              15,
+                              weight: FontWeight.w600,
+                              color: HomeLook.ink,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
       ),
     );
   }

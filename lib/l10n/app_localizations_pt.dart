@@ -4493,6 +4493,9 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
+  String get homeWhatsNew => 'O que há de novo?';
+
+  @override
   String get homePost => 'Publicar';
 
   @override

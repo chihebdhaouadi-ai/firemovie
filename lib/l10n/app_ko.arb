@@ -1116,6 +1116,7 @@
   "profileStatsNoWatching": "영화를 본 영화로 표시하거나 볼 영화에 추가하면 여기에 보여요.",
   "profileStatsBiggestCollection": "가장 큰 컬렉션",
   "profileStatsFilmCount": "{count, plural, other{영화 {count}편}}",
+  "homeWhatsNew": "새로운 소식이 있나요?",
   "homePost": "게시",
   "homeThemeSwitch": "라이트와 다크 전환",
   "homeReplies": "{count, plural, =0{답글} other{답글 {count}개}}",

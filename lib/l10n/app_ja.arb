@@ -1116,6 +1116,7 @@
   "profileStatsNoWatching": "映画を鑑賞済みにするか、見たい映画に追加すると表示されます。",
   "profileStatsBiggestCollection": "一番大きいコレクション",
   "profileStatsFilmCount": "{count, plural, other{{count}本}}",
+  "homeWhatsNew": "最近どう？",
   "homePost": "投稿",
   "homeThemeSwitch": "ライトとダークを切り替え",
   "homeReplies": "{count, plural, =0{返信} other{返信{count}件}}",

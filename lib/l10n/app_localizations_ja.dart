@@ -4353,6 +4353,9 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
+  String get homeWhatsNew => '最近どう？';
+
+  @override
   String get homePost => '投稿';
 
   @override

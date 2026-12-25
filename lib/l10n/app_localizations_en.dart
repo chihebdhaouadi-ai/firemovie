@@ -4461,6 +4461,9 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get homeWhatsNew => 'What’s new?';
+
+  @override
   String get homePost => 'Post';
 
   @override

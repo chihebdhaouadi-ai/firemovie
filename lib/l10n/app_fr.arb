@@ -1225,6 +1225,7 @@
   "profileStatsNoWatching": "Marquez des films comme vus ou ajoutez-les à votre liste pour voir ceci.",
   "profileStatsBiggestCollection": "Votre plus grande collection",
   "profileStatsFilmCount": "{count, plural, =1{1 film} other{{count} films}}",
+  "homeWhatsNew": "Quoi de neuf ?",
   "homePost": "Publier",
   "homeSearchHint": "Rechercher des films",
   "homeThemeSwitch": "Basculer entre clair et sombre",

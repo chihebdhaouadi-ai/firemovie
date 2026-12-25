@@ -7,6 +7,7 @@ All notable changes to the FilmSage Flutter client. Format:
 ## [Unreleased]
 
 ### Changed
+- Explore (#61): a "What's new?" line with your picture at the top opens the form to write a topic.
 - Snow falls softly in the top bar (#60), on computer and phone; not for people who ask for reduced motion.
 - Explore (#59): friends' stories are gone from the page. They stay in Messages on wide windows.
 - Film page (#58): the three best liked takes, and a button for more. Related and similar films have no line under their titles.

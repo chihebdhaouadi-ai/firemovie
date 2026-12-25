@@ -1225,6 +1225,7 @@
   "profileStatsNoWatching": "Отмечайте фильмы как просмотренные или добавляйте в список, чтобы увидеть это.",
   "profileStatsBiggestCollection": "Ваша самая большая подборка",
   "profileStatsFilmCount": "{count, plural, =1{1 фильм} few{{count} фильма} many{{count} фильмов} other{{count} фильма}}",
+  "homeWhatsNew": "Что нового?",
   "homePost": "Опубликовать",
   "homeSearchHint": "Поиск фильмов",
   "homeThemeSwitch": "Переключить светлую и тёмную тему",

@@ -4540,6 +4540,9 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
+  String get homeWhatsNew => 'Что нового?';
+
+  @override
   String get homePost => 'Опубликовать';
 
   @override
