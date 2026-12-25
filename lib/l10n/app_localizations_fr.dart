@@ -2273,13 +2273,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get filmSimilar => 'Films similaires';
 
   @override
-  String get filmSimilarNote => 'Mêmes thèmes et genres';
-
-  @override
   String get filmRelated => 'Films liés';
-
-  @override
-  String get filmRelatedNote => 'Préquelles, suites et autres volets';
 
   @override
   String get filmSuggest => 'Recommander';

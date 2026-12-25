@@ -1321,17 +1321,9 @@
   "@filmSimilar": {
     "description": "Film page: a row of films."
   },
-  "filmSimilarNote": "Same themes and genres",
-  "@filmSimilarNote": {
-    "description": "Under filmSimilar."
-  },
   "filmRelated": "Related films",
   "@filmRelated": {
     "description": "Film page: a row of films."
-  },
-  "filmRelatedNote": "Prequels, sequels and other parts",
-  "@filmRelatedNote": {
-    "description": "Under filmRelated."
   },
   "filmSuggest": "Recommend",
   "filmListFailed": "Couldn't update your list. Try again.",

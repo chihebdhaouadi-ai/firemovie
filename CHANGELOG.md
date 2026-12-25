@@ -7,6 +7,7 @@ All notable changes to the FilmSage Flutter client. Format:
 ## [Unreleased]
 
 ### Changed
+- Film page (#58): the three best liked takes, and a button for more. Related and similar films have no line under their titles.
 - Film page (#57): related films are the other parts of a film's story, prequels and sequels in order, and come before similar films. Needs backend #77.
 - Film page (#56): the director stands beside the title and opens their page, genres are tinted, and the two large feeling quotes are gone. Buttons are To Watch (a clock), Watched, Recommend and Trailer. The best liked take is the Hot Take; replies stand beside the heart, and takes show no title there. "Suggest" is now "Recommend" where films are sent to friends.
 - Replies (#55): the lines start under a person's photo, curve into the photo of each answer and end at the last one. In list comments the words stand beside the photo, under the name.

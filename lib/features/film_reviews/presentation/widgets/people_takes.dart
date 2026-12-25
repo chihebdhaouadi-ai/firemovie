@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:bootstrap_icons/bootstrap_icons.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -9,6 +11,7 @@ import '../../../angel_bird/angel_bird_host.dart';
 import '../../../angel_bird/hold_gesture.dart';
 import '../../../debate/presentation/debate_waiting_page.dart';
 import '../../../../core/widgets/avatar_frame.dart';
+import '../../../home/views/widgets/calm/calm_controls.dart';
 import '../../../home/views/widgets/take_summary_card.dart'
     show absoluteApiUrl, relativeTakeTime;
 import '../../data/review_repository.dart';
@@ -27,9 +30,9 @@ import 'spoiler_shield.dart';
 import 'take_actions.dart';
 import 'translatable_text.dart';
 
-/// "What people said" on the film page: takes grouped per person, each
-/// person's takes on a thread, two at a time with a "show more" toggle.
-class PeopleTakes extends StatelessWidget {
+/// "What people said" on the film page: the best liked takes, and more on
+/// request, grouped per person.
+class PeopleTakes extends StatefulWidget {
   const PeopleTakes({
     super.key,
     required this.takes,
@@ -38,6 +41,7 @@ class PeopleTakes extends StatelessWidget {
     this.cover,
   });
 
+  /// Best liked first.
   final List<Take> takes;
   final String movieId;
 
@@ -73,8 +77,21 @@ class PeopleTakes extends StatelessWidget {
   }
 
   @override
+  State<PeopleTakes> createState() => _PeopleTakesState();
+}
+
+class _PeopleTakesState extends State<PeopleTakes> {
+  /// Shown at first, and how many come with each tap after that.
+  static const _first = 3;
+  static const _more = 10;
+
+  int _shown = _first;
+
+  @override
   Widget build(BuildContext context) {
-    final people = groupByPerson(takes);
+    final people =
+        PeopleTakes.groupByPerson(widget.takes.take(_shown).toList());
+    final hidden = widget.takes.length - _shown;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -86,19 +103,31 @@ class PeopleTakes extends StatelessWidget {
               child: Divider(height: 1, thickness: 1, color: LuxeColors.hair),
             ),
           _PersonTakes(
-            cover: cover,
+            cover: widget.cover,
             key: ValueKey(people[i].first.authorId),
             takes: people[i],
-            movieId: movieId,
-            repository: repository,
+            movieId: widget.movieId,
+            repository: widget.repository,
           ),
         ],
+        if (hidden > 0)
+          Padding(
+            padding: const EdgeInsets.only(top: 20),
+            child: CalmPill(
+              key: const ValueKey('film-more-takes'),
+              text: context.l10n.filmShowMoreTakes(math.min(hidden, _more)),
+              tone: CalmPillTone.soft,
+              expand: true,
+              onTap: () => setState(() => _shown += _more),
+            ),
+          ),
       ],
     );
   }
 }
 
-class _PersonTakes extends StatefulWidget {
+/// One person: who, how they felt, and their takes under each other.
+class _PersonTakes extends StatelessWidget {
   const _PersonTakes({
     super.key,
     required this.takes,
@@ -113,21 +142,10 @@ class _PersonTakes extends StatefulWidget {
   final TakeCoverInfo? cover;
 
   @override
-  State<_PersonTakes> createState() => _PersonTakesState();
-}
-
-class _PersonTakesState extends State<_PersonTakes> {
-  static const _visible = 2;
-  bool _expanded = false;
-
-  @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final takes = widget.takes;
     final first = takes.first;
     final feelings = PeopleTakes.personFeelings(takes);
-    final hidden = takes.length - _visible;
-    final shown = _expanded ? takes : takes.take(_visible).toList();
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -166,7 +184,7 @@ class _PersonTakesState extends State<_PersonTakes> {
                     ),
                   ),
                   const SizedBox(height: 2),
-                  _TakeMeta(take: shown.first),
+                  _TakeMeta(take: first),
                 ],
               ),
             ),
@@ -191,48 +209,22 @@ class _PersonTakesState extends State<_PersonTakes> {
           ],
         ),
         const SizedBox(height: 10),
-        for (var i = 0; i < shown.length; i++) ...[
+        for (var i = 0; i < takes.length; i++) ...[
           if (i > 0)
             Padding(
               padding: EdgeInsets.symmetric(vertical: 12),
               child: Divider(height: 1, thickness: 1, color: LuxeColors.hair),
             ),
           _ThreadTake(
-            cover: widget.cover,
-            key: ValueKey(shown[i].id),
-            take: shown[i],
-            movieId: widget.movieId,
-            repository: widget.repository,
+            cover: cover,
+            key: ValueKey(takes[i].id),
+            take: takes[i],
+            movieId: movieId,
+            repository: repository,
             // The first take's time sits under the name already.
             showMeta: i > 0,
           ),
         ],
-        if (hidden > 0)
-          Align(
-            alignment: AlignmentDirectional.centerStart,
-            child: TextButton.icon(
-              onPressed: () => setState(() => _expanded = !_expanded),
-              style: TextButton.styleFrom(
-                foregroundColor: LuxeColors.accent,
-                textStyle: const TextStyle(
-                  fontSize: 14,
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
-              iconAlignment: IconAlignment.end,
-              icon: Icon(
-                _expanded
-                    ? BootstrapIcons.chevron_up
-                    : BootstrapIcons.chevron_down,
-                size: 18,
-              ),
-              label: Text(
-                _expanded
-                    ? l10n.filmShowLessTakes
-                    : l10n.filmShowMoreTakes(hidden),
-              ),
-            ),
-          ),
       ],
     );
   }

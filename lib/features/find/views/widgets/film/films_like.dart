@@ -87,14 +87,12 @@ class _FilmsLikeRowsState extends State<FilmsLikeRows> {
           _Row(
             key: const ValueKey('film-related'),
             title: l10n.filmRelated,
-            note: l10n.filmRelatedNote,
             films: films.related,
           ),
         if (films == null || films.similar.isNotEmpty)
           _Row(
             key: const ValueKey('film-similar'),
             title: l10n.filmSimilar,
-            note: l10n.filmSimilarNote,
             films: films?.similar,
           ),
       ],
@@ -106,12 +104,10 @@ class _Row extends StatefulWidget {
   const _Row({
     super.key,
     required this.title,
-    required this.note,
     required this.films,
   });
 
   final String title;
-  final String note;
 
   /// Null while they are on their way.
   final List<Movie>? films;
@@ -186,13 +182,6 @@ class _RowState extends State<_Row> {
                       )
                     : null,
               ),
-              Transform.translate(
-                offset: const Offset(0, -8),
-                child: Text(widget.note,
-                    style:
-                        HomeLook.text(14, color: HomeLook.muted, height: 1.4)),
-              ),
-              const SizedBox(height: 6),
               SingleChildScrollView(
                 controller: _scroll,
                 scrollDirection: Axis.horizontal,

@@ -52,7 +52,7 @@ void main() {
     ]);
   });
 
-  testWidgets('shows two takes per person and reveals the rest',
+  testWidgets('shows the first three takes and more on request',
       (tester) async {
     await tester.pumpWidget(
       MaterialApp(
@@ -66,7 +66,8 @@ void main() {
               takes: [
                 _take(1, 10, 'Sam', top: true),
                 _take(2, 10, 'Sam'),
-                _take(3, 10, 'Sam'),
+                _take(3, 20, 'Lou'),
+                for (var id = 4; id <= 16; id++) _take(id, id + 100, 'P$id'),
               ],
             ),
           ),
@@ -78,14 +79,23 @@ void main() {
     // No take count under the name any more; the takes speak for themselves.
     expect(find.text(_en.filmTakeCount(3)), findsNothing);
     expect(find.text(_en.filmTopTake), findsOneWidget);
-    expect(find.textContaining('take 3'), findsNothing);
-
-    await tester.ensureVisible(find.text(_en.filmShowMoreTakes(1)));
-    await tester.tap(find.text(_en.filmShowMoreTakes(1)));
-    await tester.pump();
-
     expect(find.textContaining('take 3'), findsOneWidget);
-    expect(find.text(_en.filmShowLessTakes), findsOneWidget);
+    expect(find.textContaining('take 4'), findsNothing);
+
+    Future<void> more(int count) async {
+      final button = find.text(_en.filmShowMoreTakes(count));
+      await tester.ensureVisible(button);
+      await tester.tap(button);
+      await tester.pump();
+    }
+
+    await more(10);
+    expect(find.textContaining('take 13'), findsOneWidget);
+    expect(find.textContaining('take 14'), findsNothing);
+    // The last ones, and then nothing more to ask for.
+    await more(3);
+    expect(find.textContaining('take 16'), findsOneWidget);
+    expect(find.byKey(const ValueKey('film-more-takes')), findsNothing);
   });
 
   testWidgets('each take card shows its comments and opens the take page',

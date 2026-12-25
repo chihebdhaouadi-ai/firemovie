@@ -2195,13 +2195,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get filmSimilar => '비슷한 영화';
 
   @override
-  String get filmSimilarNote => '같은 주제와 장르';
-
-  @override
   String get filmRelated => '관련 영화';
-
-  @override
-  String get filmRelatedNote => '프리퀄, 속편, 시리즈의 다른 작품';
 
   @override
   String get filmSuggest => '추천';

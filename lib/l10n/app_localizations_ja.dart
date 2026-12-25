@@ -2194,13 +2194,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get filmSimilar => '似ている映画';
 
   @override
-  String get filmSimilarNote => 'テーマやジャンルが同じ映画';
-
-  @override
   String get filmRelated => '関連する映画';
-
-  @override
-  String get filmRelatedNote => '前日譚、続編、シリーズの作品';
 
   @override
   String get filmSuggest => 'すすめる';

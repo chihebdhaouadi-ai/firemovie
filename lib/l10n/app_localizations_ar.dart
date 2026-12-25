@@ -2230,13 +2230,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get filmSimilar => 'أفلام مشابهة';
 
   @override
-  String get filmSimilarNote => 'المواضيع والأنواع نفسها';
-
-  @override
   String get filmRelated => 'أفلام ذات صلة';
-
-  @override
-  String get filmRelatedNote => 'الأجزاء السابقة واللاحقة';
 
   @override
   String get filmSuggest => 'رشّح لصديق';
