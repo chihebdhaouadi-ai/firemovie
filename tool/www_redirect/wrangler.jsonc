@@ -1,0 +1,12 @@
+{
+  // www.bfilm.app only sends people to bfilm.app. Deploy from this folder with
+  // `npx wrangler deploy` (add WRANGLER_CACHE_DIR=/tmp/wrangler if it may not write
+  // to ~/node_modules); it does not change with releases of the app.
+  "$schema": "https://unpkg.com/wrangler/config-schema.json",
+  "name": "bfilm-www",
+  "main": "index.js",
+  "compatibility_date": "2026-12-22",
+  "routes": [{ "pattern": "www.bfilm.app", "custom_domain": true }],
+  "workers_dev": false,
+  "preview_urls": false
+}

@@ -168,6 +168,7 @@ The OAuth clients live in the `firemovies-d3c6b` Google Cloud project:
 `https://bfilm.app` is the Cloudflare Worker `bfilm-web`: static files only (`wrangler.jsonc`), so
 visits are free and unlimited. Cache rules are in `web/_headers`; unknown addresses open
 `index.html`. Limits on the free plan: 25 MiB a file, 20,000 files.
+`www.bfilm.app` redirects there through a second small Worker, `bfilm-www` (`tool/www_redirect/`).
 
 ```bash
 flutter build web --release
