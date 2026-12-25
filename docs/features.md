@@ -27,6 +27,7 @@ Legend: ✅ implemented and verified · 🟡 partial or unverified · 🧪 mock 
 | Feature | Status | Notes |
 |---|---|---|
 | Phone shell: top bar with bell and profile, bottom bar with names, bee menu to post | ✅ | #41. Run in a phone-size browser at 320, 390 and 768, light and dark, in four languages |
+| Falling snow in the top bar, every main page and both widths | ✅ | #60. `widgets/calm/snowfall.dart`: 20 frames a second, stops when covered or in the background, off with reduced motion. Tests turn it off with `Snowfall.enabled` |
 | Friends' stories: circles in Messages on wide windows (no longer on Explore, so phones have none); full-screen viewer | ✅ | `/api/takes/friends/stories/` (takes and comments, last 7 days). Watched state saved on the device (`lib/features/stories`) |
 | You tab: popular films, upcoming, popular with friends, trending topics, popular takes, friends' latest takes, articles | ✅ | `/api/films/popular/`, `/api/takes/topics/trending/`, `/api/takes/friends/takes/` |
 | Discussion page on wide windows: large post, nested replies, Top / Newest, folding, votes, J / K / R keys | ✅ | `wide_discussion.dart`. Run in the browser, light and dark; no new endpoints |

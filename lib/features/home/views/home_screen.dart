@@ -40,6 +40,7 @@ import '../../news/views/news_ticker_section.dart';
 import 'widgets/calm/calm_composer.dart';
 import 'widgets/calm/calm_top_bar.dart';
 import 'widgets/calm/phone_bars.dart';
+import 'widgets/calm/snowfall.dart';
 import '../../film_reviews/data/api_review_repository.dart';
 import '../../profile/views/challenge_editor_screen.dart';
 import '../../profile/views/challenge_screen.dart';
@@ -779,7 +780,8 @@ class _HomeScreenState extends State<HomeScreen> implements PageHost {
               if (!wide)
                 Align(
                   alignment: Alignment.topCenter,
-                  child: PhoneTopBar(
+                  child: Snowfall(
+                      child: PhoneTopBar(
                     onHome: _openExplore,
                     onSignIn: widget.signedIn ? null : () => _signIn(),
                     unread: _unreadCount,
@@ -787,12 +789,13 @@ class _HomeScreenState extends State<HomeScreen> implements PageHost {
                     avatarUrl: avatarUrl,
                     onNotifications: _openNotifications,
                     onProfile: () => openProfile(context),
-                  ),
+                  )),
                 )
               else
                 Align(
                   alignment: Alignment.topCenter,
-                  child: CalmTopBar(
+                  child: Snowfall(
+                      child: CalmTopBar(
                     showSearch:
                         pages.entries.lastOrNull?.address != AppAddress.search,
                     onSignIn: widget.signedIn ? null : () => _signIn(),
@@ -823,7 +826,7 @@ class _HomeScreenState extends State<HomeScreen> implements PageHost {
                     onPost: _openCalmComposer,
                     onProfile: () =>
                         _openFromNav(_NavPage.profile, openProfile),
-                  ),
+                  )),
                 ),
             ],
           ),

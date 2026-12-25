@@ -7,6 +7,7 @@ All notable changes to the FilmSage Flutter client. Format:
 ## [Unreleased]
 
 ### Changed
+- Snow falls softly in the top bar (#60), on computer and phone; not for people who ask for reduced motion.
 - Explore (#59): friends' stories are gone from the page. They stay in Messages on wide windows.
 - Film page (#58): the three best liked takes, and a button for more. Related and similar films have no line under their titles.
 - Film page (#57): related films are the other parts of a film's story, prequels and sequels in order, and come before similar films. Needs backend #77.
