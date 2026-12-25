@@ -11,6 +11,7 @@ All notable changes to the FilmSage Flutter client. Format:
 - The web app moves from Firebase Hosting to Cloudflare, at https://bfilm.app. The old address redirects to the same page. Links shared from the phone apps use that address, and Privacy names Cloudflare instead of Firebase.
 
 ### Added
+- Explore's filter (#52): narrow it by country and by production company too, with the most talked about ones to tap and how many posts each has, and combine them with a person. A person's filter now finds everything they worked on, whatever their job, and the topics about them. Needs backend #73.
 - Cloudflare's captcha, Turnstile, on sign-up and email sign-in (#48). It checks in the background and only shows a box when it is unsure. Privacy says so. Needs backend #72.
 - The app in German, Spanish, Portuguese (Brazil), Japanese and Korean (#47), also for translating posts (backend #70).
 - **Translate all** on a take or topic (#46): its title, text, poll answers and every reply in the reader's language, and back. For members. Translated for free through Cloudflare, 200 new texts a day for each member (backend #66, #68).

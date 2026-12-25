@@ -1,4 +1,5 @@
 import 'api_client.dart';
+import 'explore_choice.dart';
 import 'movie.dart';
 import 'movie_parser.dart';
 import 'suggestion.dart';
@@ -29,6 +30,14 @@ class FindRepository {
     );
     return Suggestion.listFromJson(json);
   }
+
+  /// The countries and production companies with posts, for Explore's filter;
+  /// countries are named in [language].
+  Future<ExploreChoices> fetchExploreChoices(String language) async =>
+      ExploreChoices.fromJson(await _client.getJson(
+        '/api/takes/explore/choices/',
+        query: {'lang': language},
+      ));
 
   Future<Movie> fetchDetail(String filmId) async {
     final json = await _client.getJson('/api/films/$filmId/');

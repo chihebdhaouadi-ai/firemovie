@@ -5491,7 +5491,43 @@ class AppLocalizationsKo extends AppLocalizations {
   String get exploreFilter => '필터';
 
   @override
-  String get exploreFilterHint => '영화, 감독, 배우';
+  String get exploreFilterHint => '영화, 인물, 국가, 제작사';
+
+  @override
+  String get exploreFilterCountry => '국가';
+
+  @override
+  String get exploreFilterCompany => '제작사';
+
+  @override
+  String exploreFilterAllChoices(int count) {
+    return '모두 보기 ($count)';
+  }
+
+  @override
+  String get exploreFilterFewer => '간단히 보기';
+
+  @override
+  String get exploreFilterNoMatch => '이 필터에 맞는 게시물이 아직 없어요.';
+
+  @override
+  String exploreFilterPosts(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '게시물 $count개',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get jobCinematographer => '촬영 감독';
+
+  @override
+  String get jobComposer => '음악';
+
+  @override
+  String get jobEditor => '편집';
 
   @override
   String exploreFilterClear(String name) {

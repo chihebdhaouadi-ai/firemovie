@@ -5673,7 +5673,45 @@ class AppLocalizationsPt extends AppLocalizations {
   String get exploreFilter => 'Filtrar';
 
   @override
-  String get exploreFilterHint => 'Filme, direção ou elenco';
+  String get exploreFilterHint => 'Filme, pessoa, país ou produtora';
+
+  @override
+  String get exploreFilterCountry => 'País';
+
+  @override
+  String get exploreFilterCompany => 'Produtora';
+
+  @override
+  String exploreFilterAllChoices(int count) {
+    return 'Ver tudo ($count)';
+  }
+
+  @override
+  String get exploreFilterFewer => 'Ver menos';
+
+  @override
+  String get exploreFilterNoMatch =>
+      'Ainda não há publicações com este filtro.';
+
+  @override
+  String exploreFilterPosts(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count publicações',
+      one: '$count publicação',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get jobCinematographer => 'Direção de fotografia';
+
+  @override
+  String get jobComposer => 'Música';
+
+  @override
+  String get jobEditor => 'Montagem';
 
   @override
   String exploreFilterClear(String name) {

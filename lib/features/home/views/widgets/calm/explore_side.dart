@@ -186,10 +186,10 @@ class GuestWelcome extends StatelessWidget {
               // Phones have it at the top of the page.
               if (onSignIn != null)
                 CalmPill(
-                key: const ValueKey('guest-sign-in'),
-                text: l10n.authSignIn,
-                onTap: onSignIn,
-              ),
+                  key: const ValueKey('guest-sign-in'),
+                  text: l10n.authSignIn,
+                  onTap: onSignIn,
+                ),
               CalmPill(
                 key: const ValueKey('guest-new-here'),
                 text: l10n.aboutNewHere,

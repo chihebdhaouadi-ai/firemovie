@@ -5724,7 +5724,46 @@ class AppLocalizationsRu extends AppLocalizations {
   String get exploreFilter => 'Фильтр';
 
   @override
-  String get exploreFilterHint => 'Фильм, режиссёр или актёр';
+  String get exploreFilterHint => 'Фильм, человек, страна или студия';
+
+  @override
+  String get exploreFilterCountry => 'Страна';
+
+  @override
+  String get exploreFilterCompany => 'Студия';
+
+  @override
+  String exploreFilterAllChoices(int count) {
+    return 'Показать все ($count)';
+  }
+
+  @override
+  String get exploreFilterFewer => 'Показать меньше';
+
+  @override
+  String get exploreFilterNoMatch => 'По этому фильтру пока ничего нет.';
+
+  @override
+  String exploreFilterPosts(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count публикации',
+      many: '$count публикаций',
+      few: '$count публикации',
+      one: '$count публикация',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get jobCinematographer => 'Оператор';
+
+  @override
+  String get jobComposer => 'Композитор';
+
+  @override
+  String get jobEditor => 'Монтаж';
 
   @override
   String exploreFilterClear(String name) {

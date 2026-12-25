@@ -5484,7 +5484,43 @@ class AppLocalizationsJa extends AppLocalizations {
   String get exploreFilter => '絞り込み';
 
   @override
-  String get exploreFilterHint => '映画、監督、俳優';
+  String get exploreFilterHint => '映画、人物、国、製作会社';
+
+  @override
+  String get exploreFilterCountry => '国';
+
+  @override
+  String get exploreFilterCompany => '製作会社';
+
+  @override
+  String exploreFilterAllChoices(int count) {
+    return 'すべて表示 ($count)';
+  }
+
+  @override
+  String get exploreFilterFewer => '表示を減らす';
+
+  @override
+  String get exploreFilterNoMatch => 'この条件に合う投稿はまだありません。';
+
+  @override
+  String exploreFilterPosts(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '投稿$count件',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get jobCinematographer => '撮影監督';
+
+  @override
+  String get jobComposer => '音楽';
+
+  @override
+  String get jobEditor => '編集';
 
   @override
   String exploreFilterClear(String name) {

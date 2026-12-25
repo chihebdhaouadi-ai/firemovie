@@ -9374,8 +9374,62 @@ abstract class AppLocalizations {
   /// No description provided for @exploreFilterHint.
   ///
   /// In en, this message translates to:
-  /// **'Film, director or actor'**
+  /// **'Film, person, country or production'**
   String get exploreFilterHint;
+
+  /// Explore's filter: the countries films come from; also what a found country is.
+  ///
+  /// In en, this message translates to:
+  /// **'Country'**
+  String get exploreFilterCountry;
+
+  /// Explore's filter: production companies; also what a found company is.
+  ///
+  /// In en, this message translates to:
+  /// **'Production'**
+  String get exploreFilterCompany;
+
+  /// Beside a filter with only its first choices showing.
+  ///
+  /// In en, this message translates to:
+  /// **'Show all {count}'**
+  String exploreFilterAllChoices(int count);
+
+  /// The same button once all show.
+  ///
+  /// In en, this message translates to:
+  /// **'Show fewer'**
+  String get exploreFilterFewer;
+
+  /// Explore narrowed by country, company and person, with nothing left.
+  ///
+  /// In en, this message translates to:
+  /// **'No posts match this filter yet.'**
+  String get exploreFilterNoMatch;
+
+  /// How many posts a country or company has.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{{count} post} other{{count} posts}}'**
+  String exploreFilterPosts(int count);
+
+  /// What someone in films is known as.
+  ///
+  /// In en, this message translates to:
+  /// **'Cinematographer'**
+  String get jobCinematographer;
+
+  /// What someone in films is known as.
+  ///
+  /// In en, this message translates to:
+  /// **'Composer'**
+  String get jobComposer;
+
+  /// What someone in films is known as: film editing.
+  ///
+  /// In en, this message translates to:
+  /// **'Editor'**
+  String get jobEditor;
 
   /// No description provided for @exploreFilterClear.
   ///

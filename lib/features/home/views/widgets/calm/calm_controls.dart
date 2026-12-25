@@ -180,7 +180,8 @@ class CalmPill extends StatelessWidget {
               mainAxisSize: expand ? MainAxisSize.max : MainAxisSize.min,
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                if (icon != null) Icon(icon, size: 19, color: iconColor ?? color),
+                if (icon != null)
+                  Icon(icon, size: 19, color: iconColor ?? color),
                 if (icon != null && (text != null || badge > 0))
                   const SizedBox(width: 7),
                 if (text != null)

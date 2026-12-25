@@ -94,8 +94,8 @@ class ExploreFeed {
           lists != null &&
               (kind == ExploreKind.all || kind == ExploreKind.lists),
           (before) async => [
-            for (final list in await lists!
-                .fetchExplore(before: before, subject: subject))
+            for (final list
+                in await lists!.fetchExplore(before: before, subject: subject))
               (list.id, ListEntry(list)),
           ],
         );

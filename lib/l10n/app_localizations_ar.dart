@@ -5624,7 +5624,48 @@ class AppLocalizationsAr extends AppLocalizations {
   String get exploreFilter => 'تصفية';
 
   @override
-  String get exploreFilterHint => 'فيلم أو مخرج أو ممثل';
+  String get exploreFilterHint => 'فيلم أو شخص أو بلد أو شركة إنتاج';
+
+  @override
+  String get exploreFilterCountry => 'البلد';
+
+  @override
+  String get exploreFilterCompany => 'شركة الإنتاج';
+
+  @override
+  String exploreFilterAllChoices(int count) {
+    return 'عرض الكل ($count)';
+  }
+
+  @override
+  String get exploreFilterFewer => 'عرض أقل';
+
+  @override
+  String get exploreFilterNoMatch => 'لا توجد منشورات تطابق هذا الفلتر بعد.';
+
+  @override
+  String exploreFilterPosts(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count منشور',
+      many: '$count منشورًا',
+      few: '$count منشورات',
+      two: 'منشوران',
+      one: 'منشور واحد',
+      zero: 'لا منشورات',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get jobCinematographer => 'مدير التصوير';
+
+  @override
+  String get jobComposer => 'الموسيقى التصويرية';
+
+  @override
+  String get jobEditor => 'المونتاج';
 
   @override
   String exploreFilterClear(String name) {

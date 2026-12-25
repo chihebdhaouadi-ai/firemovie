@@ -17,6 +17,7 @@ import 'package:film_wise_mobile/features/film_reviews/presentation/topic_detail
 import 'package:film_wise_mobile/features/film_reviews/presentation/widgets/post_tag.dart';
 import 'package:film_wise_mobile/features/film_reviews/presentation/widgets/take_heart.dart';
 import 'package:film_wise_mobile/features/film_reviews/presentation/widgets/topic_video.dart';
+import 'package:film_wise_mobile/features/find/data/explore_choice.dart';
 import 'package:film_wise_mobile/features/find/data/find_repository.dart';
 import 'package:film_wise_mobile/features/find/data/movie.dart';
 import 'package:film_wise_mobile/features/find/data/suggestion.dart';
@@ -203,6 +204,25 @@ class _Reviews implements ReviewRepository {
 class _Finder extends FindRepository {
   final asked = <String>[];
   bool fail = false;
+  final choicesAsked = <String>[];
+
+  @override
+  Future<ExploreChoices> fetchExploreChoices(String language) async {
+    choicesAsked.add(language);
+    if (fail) throw Exception('offline');
+    return ExploreChoices(
+      countries: const [
+        ExploreChoice(id: 'KR', name: 'South Korea', posts: 12),
+        ExploreChoice(id: 'JP', name: 'Japan', posts: 1),
+      ],
+      companies: [
+        const ExploreChoice(id: 'Q1', name: 'Barunson', posts: 4),
+        const ExploreChoice(id: 'Q2', name: 'Toho', posts: 3),
+        for (var i = 3; i < 12; i++)
+          ExploreChoice(id: 'Q$i', name: 'Studio $i', posts: 1),
+      ],
+    );
+  }
 
   static const _all = <Suggestion>[
     FilmSuggestion(Movie(id: 'ttParasite', title: 'Parasite', year: 2019)),
@@ -849,6 +869,93 @@ void main() {
       await tester.tap(find.text(_en.exploreFilterShowAll));
       await _settle(tester);
       expect(reviews.subjects.last, isNull);
+    });
+
+    testWidgets('a country, a company and a person go together',
+        (tester) async {
+      final reviews = _Reviews(explore: posts);
+      final finder = _Finder();
+      await _pump(tester, reviews, finder: finder);
+      expect(finder.choicesAsked, isEmpty);
+      await _tap(tester, 'explore-filter-button');
+      expect(finder.choicesAsked, ['en']);
+
+      // Tapped ones leave the panel open for more.
+      await _tap(tester, 'explore-choice-KR');
+      expect(reviews.subjects.last, const FeedSubject(country: 'KR'));
+      await _tap(tester, 'explore-choice-Q1');
+      expect(reviews.subjects.last,
+          const FeedSubject(country: 'KR', companyId: 'Q1'));
+      await _type(tester, 'bong');
+      await _tap(tester, 'subject-nm1');
+      expect(reviews.subjects.last,
+          const FeedSubject(personId: 'nm1', country: 'KR', companyId: 'Q1'));
+      expect(_key('explore-filter-panel'), findsNothing);
+
+      // Each goes on its own.
+      await _tap(tester, 'explore-country');
+      expect(reviews.subjects.last,
+          const FeedSubject(personId: 'nm1', companyId: 'Q1'));
+      await _tap(tester, 'explore-subject');
+      await _tap(tester, 'explore-company');
+      expect(reviews.subjects.last, isNull);
+    });
+
+    testWidgets('typing finds countries and companies', (tester) async {
+      final reviews = _Reviews(explore: posts);
+      await _pump(tester, reviews);
+      await _tap(tester, 'explore-filter-button');
+      // The start of any word in the name.
+      await _type(tester, 'kor');
+      expect(_key('subject-KR'), findsOneWidget);
+      expect(find.text('Country, 12 posts'), findsOneWidget);
+      await _type(tester, 'toh');
+      await _tap(tester, 'subject-Q2');
+      expect(reviews.subjects.last, const FeedSubject(companyId: 'Q2'));
+      expect(_key('explore-filter-panel'), findsNothing);
+    });
+
+    testWidgets('a film stands alone', (tester) async {
+      final reviews = _Reviews(explore: posts);
+      await _pump(tester, reviews);
+      await _tap(tester, 'explore-filter-button');
+      await _tap(tester, 'explore-choice-KR');
+      await _type(tester, 'paras');
+      await _tap(tester, 'subject-ttParasite');
+      expect(reviews.subjects.last, const FeedSubject.film('ttParasite'));
+      expect(_key('explore-country'), findsNothing);
+      await _tap(tester, 'explore-filter-button');
+      await _tap(tester, 'explore-choice-JP');
+      expect(reviews.subjects.last, const FeedSubject(country: 'JP'));
+      expect(_key('explore-subject'), findsNothing);
+    });
+
+    testWidgets('all companies open, and the chosen one stays in sight',
+        (tester) async {
+      await _pump(tester, _Reviews(explore: posts));
+      await _tap(tester, 'explore-filter-button');
+      expect(_key('explore-choice-Q11'), findsNothing);
+      await _tap(tester, 'explore-companies-all');
+      await _tap(tester, 'explore-choice-Q11');
+      await _tap(tester, 'explore-companies-all');
+      expect(_key('explore-choice-Q11'), findsOneWidget);
+      await _tap(tester, 'explore-choice-Q11');
+      expect(_key('explore-company'), findsNothing);
+    });
+
+    testWidgets('without the choices the search still works', (tester) async {
+      final reviews = _Reviews(explore: posts);
+      final finder = _Finder()..fail = true;
+      await _pump(tester, reviews, finder: finder);
+      await _tap(tester, 'explore-filter-button');
+      expect(_key('explore-countries'), findsNothing);
+      finder.fail = false;
+      await _type(tester, 'paras');
+      expect(_key('subject-ttParasite'), findsOneWidget);
+      // Opening it again asks again.
+      await _tap(tester, 'explore-filter-button');
+      await _tap(tester, 'explore-filter-button');
+      expect(_key('explore-countries'), findsOneWidget);
     });
 
     testWidgets('phones have it too', (tester) async {

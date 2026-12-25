@@ -21,9 +21,12 @@ String personJob(AppLocalizations l10n, TopicPerson person) =>
     switch (person.job) {
       '' => '',
       'Director' => l10n.jobDirector,
-      'Actor' => l10n.jobActor,
+      'Actor' || 'Actress' => l10n.jobActor,
       'Writer' => l10n.jobWriter,
       'Producer' => l10n.jobProducer,
+      'Cinematographer' => l10n.jobCinematographer,
+      'Composer' => l10n.jobComposer,
+      'Editor' => l10n.jobEditor,
       _ => l10n.jobCrew,
     };
 
@@ -74,6 +77,23 @@ class PersonPhoto extends StatelessWidget {
   }
 }
 
+/// Something else the field can find, known without asking the server.
+class SubjectExtra {
+  const SubjectExtra({
+    required this.id,
+    required this.name,
+    required this.detail,
+    required this.icon,
+    required this.onPicked,
+  });
+
+  final String id;
+  final String name;
+  final String detail;
+  final IconData icon;
+  final VoidCallback onPicked;
+}
+
 /// Finds a film or a person while typing. Down and Up move through the
 /// list, Enter picks, Escape empties the field.
 class SubjectSearch extends StatefulWidget {
@@ -83,12 +103,16 @@ class SubjectSearch extends StatefulWidget {
     required this.hint,
     required this.onPicked,
     this.filmsOnly = false,
+    this.extras,
   });
 
   final FindRepository finder;
   final String hint;
   final ValueChanged<Suggestion> onPicked;
   final bool filmsOnly;
+
+  /// More that goes with the words typed, listed first.
+  final List<SubjectExtra> Function(String query)? extras;
 
   @override
   State<SubjectSearch> createState() => _SubjectSearchState();
@@ -214,18 +238,27 @@ class _SubjectSearchState extends State<SubjectSearch> {
     super.dispose();
   }
 
+  List<SubjectExtra> get _extras => _query.length < SuggestionSearch.minLength
+      ? const []
+      : widget.extras?.call(_query) ?? const [];
+
   void _pick(Suggestion row) => widget.onPicked(row);
 
   void _pickMarked() {
+    final extras = _extras;
     final rows = _found ?? const <Suggestion>[];
-    if (_marked < rows.length) _pick(rows[_marked]);
+    if (_marked < extras.length) {
+      extras[_marked].onPicked();
+    } else if (_marked - extras.length < rows.length) {
+      _pick(rows[_marked - extras.length]);
+    }
   }
 
   KeyEventResult _onKey(FocusNode node, KeyEvent event) {
     if (event is KeyUpEvent || HardwareKeyboard.instance.isControlPressed) {
       return KeyEventResult.ignored;
     }
-    final count = _found?.length ?? 0;
+    final count = _extras.length + (_found?.length ?? 0);
     final key = event.logicalKey;
     if (count > 0 && key == LogicalKeyboardKey.arrowDown) {
       setState(() => _marked = (_marked + 1) % count);
@@ -248,6 +281,7 @@ class _SubjectSearchState extends State<SubjectSearch> {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final rows = _found;
+    final extras = _extras;
     OutlineInputBorder border(Color color, [double width = 1]) =>
         OutlineInputBorder(
           borderRadius: BorderRadius.circular(14),
@@ -296,7 +330,8 @@ class _SubjectSearchState extends State<SubjectSearch> {
             ),
           ),
         ),
-        if (_failed || (rows != null && rows.isEmpty && !_loading))
+        if (_failed ||
+            (rows != null && rows.isEmpty && extras.isEmpty && !_loading))
           Padding(
             padding: const EdgeInsets.only(top: 12),
             child: Semantics(
@@ -310,15 +345,28 @@ class _SubjectSearchState extends State<SubjectSearch> {
               ),
             ),
           ),
-        if (rows != null && rows.isNotEmpty) ...[
+        if (extras.isNotEmpty || (rows != null && rows.isNotEmpty)) ...[
           const SizedBox(height: 6),
-          for (final (i, row) in rows.indexed)
+          for (final (i, extra) in extras.indexed)
             MouseRegion(
               onEnter: (_) => setState(() => _marked = i),
+              child: _FoundRow(
+                id: extra.id,
+                name: extra.name,
+                detail: extra.detail,
+                picture: Icon(extra.icon, size: 20, color: HomeLook.muted),
+                query: _query,
+                marked: i == _marked,
+                onTap: extra.onPicked,
+              ),
+            ),
+          for (final (i, row) in (rows ?? const <Suggestion>[]).indexed)
+            MouseRegion(
+              onEnter: (_) => setState(() => _marked = extras.length + i),
               child: SuggestionRow(
                 row: row,
                 query: _query,
-                marked: i == _marked,
+                marked: extras.length + i == _marked,
                 onTap: () => _pick(row),
               ),
             ),
@@ -366,6 +414,39 @@ class SuggestionRow extends StatelessWidget {
           personJob(l10n, person),
         ),
     };
+    return _FoundRow(
+      id: id,
+      name: row.name,
+      detail: detail,
+      picture: picture,
+      query: query,
+      marked: marked,
+      onTap: onTap,
+    );
+  }
+}
+
+class _FoundRow extends StatelessWidget {
+  const _FoundRow({
+    required this.id,
+    required this.name,
+    required this.detail,
+    required this.picture,
+    required this.query,
+    required this.marked,
+    required this.onTap,
+  });
+
+  final String id;
+  final String name;
+  final String detail;
+  final Widget picture;
+  final String query;
+  final bool marked;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
     return CalmTap(
       key: ValueKey('subject-$id'),
       onTap: onTap,
@@ -385,7 +466,7 @@ class SuggestionRow extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text.rich(
-                    TextSpan(children: _emphasised(row.name, query)),
+                    TextSpan(children: _emphasised(name, query)),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: HomeLook.text(15, color: HomeLook.ink),
