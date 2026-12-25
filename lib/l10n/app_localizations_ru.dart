@@ -3698,7 +3698,7 @@ class AppLocalizationsRu extends AppLocalizations {
       'Темы, которые ты сохраняешь, появятся здесь.';
 
   @override
-  String get listShare => 'Поделиться списком';
+  String get listShare => 'Поделиться';
 
   @override
   String listFilmSeeAllTakes(int count) {
@@ -3725,7 +3725,10 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
-  String get listSave => 'Сохранить список';
+  String get listSave => 'Сохранить';
+
+  @override
+  String get listSavedNow => 'Сохранено';
 
   @override
   String get listUnsave => 'Убрать из сохранённого';

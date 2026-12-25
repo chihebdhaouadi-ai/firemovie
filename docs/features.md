@@ -83,7 +83,7 @@ Legend: ✅ implemented and verified · 🟡 partial or unverified · 🧪 mock 
 | Feature | Status | Notes |
 |---|---|---|
 | Make, edit, delete and post a list of films | ✅ | `/api/movie-lists/` |
-| List page: covers in a fan, numbered films, comments beside them on wide windows; heart (your own list too), Follow owner, ⋮ menu with Share / Edit / Delete or Save | 🟡 | Follow uses the existing friend-request lifecycle; list owner opens their public profile. Widget-tested; live follow action not exercised |
+| List page: each film's number in a circle on its cover, comments beside them on wide windows; heart (your own list too), Follow owner, ⋮ menu with Share / Edit / Delete or Save | 🟡 | Follow uses the existing friend-request lifecycle; list owner opens their public profile. Widget-tested; live follow action not exercised |
 | List comments like a topic's: first-reply preview with View all, photos, writer badge, @mentions, same comment box | 🟡 | Comment and reply authors open their profiles. "N comments" slides down until the comments are on screen. Widget-tested; live reply flow not exercised |
 
 ## Social (`lib/features/social`)

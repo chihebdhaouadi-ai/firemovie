@@ -3681,7 +3681,7 @@ class AppLocalizationsFr extends AppLocalizations {
       'Les sujets que tu enregistres apparaissent ici.';
 
   @override
-  String get listShare => 'Partager la liste';
+  String get listShare => 'Partager';
 
   @override
   String listFilmSeeAllTakes(int count) {
@@ -3707,7 +3707,10 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String get listSave => 'Enregistrer la liste';
+  String get listSave => 'Enregistrer';
+
+  @override
+  String get listSavedNow => 'Enregistrée';
 
   @override
   String get listUnsave => 'Retirer des enregistrées';

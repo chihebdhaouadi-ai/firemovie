@@ -3632,7 +3632,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get profileSavedEmpty => 'المواضيع التي تحفظها تظهر هنا.';
 
   @override
-  String get listShare => 'مشاركة القائمة';
+  String get listShare => 'مشاركة';
 
   @override
   String listFilmSeeAllTakes(int count) {
@@ -3657,7 +3657,10 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get listSave => 'حفظ القائمة';
+  String get listSave => 'حفظ';
+
+  @override
+  String get listSavedNow => 'محفوظة';
 
   @override
   String get listUnsave => 'إزالة من المحفوظات';

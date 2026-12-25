@@ -376,7 +376,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text(_en.listBy('ana')), findsOneWidget);
-    expect(find.text('Heat'), findsOneWidget);
+    expect(find.byKey(const ValueKey('wall-tt0000001')), findsOneWidget);
     await tester.tap(find.byKey(const Key('list-menu')));
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('list-menu-delete')), findsNothing);
@@ -658,11 +658,36 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('the save button says what it did', (tester) async {
+    final repo = FakeMovieListRepository(friends: [_list(5, 'Ana picks')]);
+    await tester.pumpWidget(_screen(_list(5, 'Ana picks'), repo));
+    await tester.pumpAndSettle();
+    final save = find.byKey(const Key('list-save'));
+    Finder saying(String text) =>
+        find.descendant(of: save, matching: find.text(text));
+    expect(saying(_en.listSave), findsOneWidget);
+    await tester.tap(save);
+    await tester.pumpAndSettle();
+    expect(saying(_en.listSavedNow), findsOneWidget);
+    await tester.tap(save);
+    await tester.pumpAndSettle();
+    expect(saying(_en.listSave), findsOneWidget);
+  });
+
   testWidgets('films are numbered in the order of the list', (tester) async {
     final repo = FakeMovieListRepository(friends: [_list(5, 'Ana picks')]);
     await tester.pumpWidget(_screen(_list(5, 'Ana picks'), repo));
     await tester.pumpAndSettle();
     expect(find.bySemanticsLabel('1. Heat'), findsOneWidget);
+    // The number stands low in the middle of the cover.
+    final film = find.byKey(const ValueKey('wall-tt0000002'));
+    Finder within(String text) =>
+        find.descendant(of: film, matching: find.text(text));
+    final number = tester.getCenter(within('2'));
+    expect(number.dx, closeTo(tester.getCenter(film).dx, 1));
+    expect(number.dy, greaterThan(tester.getCenter(film).dy));
+    // The title under it; the cover has it too while there is no picture.
+    expect(number.dy, lessThan(tester.getRect(within('Ronin').last).top));
     expect(find.bySemanticsLabel('2. Ronin'), findsOneWidget);
   });
 

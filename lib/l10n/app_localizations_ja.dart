@@ -3565,7 +3565,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get profileSavedEmpty => '保存したトピックがここに表示されます。';
 
   @override
-  String get listShare => 'リストをシェア';
+  String get listShare => 'シェア';
 
   @override
   String listFilmSeeAllTakes(int count) {
@@ -3590,7 +3590,10 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
-  String get listSave => 'リストを保存';
+  String get listSave => '保存';
+
+  @override
+  String get listSavedNow => '保存済み';
 
   @override
   String get listUnsave => '保存から外す';

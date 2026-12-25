@@ -192,7 +192,8 @@ class FakeMovieListRepository implements MovieListRepository {
 
   @override
   Future<List<MovieList>> fetchExplore(
-          {int? before, FeedSubject? subject}) async => [
+          {int? before, FeedSubject? subject}) async =>
+      [
         for (final list in _explore
             .skip(before == null
                 ? 0

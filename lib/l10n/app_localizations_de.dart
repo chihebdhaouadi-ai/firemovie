@@ -3706,7 +3706,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get profileSavedEmpty => 'Themen, die du dir merkst, stehen hier.';
 
   @override
-  String get listShare => 'Liste teilen';
+  String get listShare => 'Teilen';
 
   @override
   String listFilmSeeAllTakes(int count) {
@@ -3731,7 +3731,10 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
-  String get listSave => 'Liste merken';
+  String get listSave => 'Speichern';
+
+  @override
+  String get listSavedNow => 'Gespeichert';
 
   @override
   String get listUnsave => 'Nicht mehr merken';

@@ -594,8 +594,15 @@ void main() {
         tester.getSize(find.byKey(ValueKey('wall-tt$i'))),
     };
     expect(sizes, hasLength(1));
-    expect(find.text('1  Film 1', findRichText: true), findsOneWidget);
-    expect(find.text('5  Film 5', findRichText: true), findsOneWidget);
+    for (final place in [1, 5]) {
+      expect(
+        find.descendant(
+          of: find.byKey(ValueKey('wall-tt$place')),
+          matching: find.text('$place'),
+        ),
+        findsOneWidget,
+      );
+    }
   });
 
   testWidgets('the photo stands over the edge of the cover', (tester) async {

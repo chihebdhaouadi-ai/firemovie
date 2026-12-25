@@ -6320,7 +6320,7 @@ abstract class AppLocalizations {
   /// Top-right button on a list page: share it.
   ///
   /// In en, this message translates to:
-  /// **'Share list'**
+  /// **'Share'**
   String get listShare;
 
   /// No description provided for @listFilmSeeAllTakes.
@@ -6350,8 +6350,14 @@ abstract class AppLocalizations {
   /// Top-right button on someone else's list: save it to your profile.
   ///
   /// In en, this message translates to:
-  /// **'Save list'**
+  /// **'Save'**
   String get listSave;
+
+  /// The Save button on a list once it is saved.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved'**
+  String get listSavedNow;
 
   /// Tooltip of the Save button once the list is saved.
   ///

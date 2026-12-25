@@ -3671,7 +3671,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get profileSavedEmpty => 'Los temas que guardes aparecen aquí.';
 
   @override
-  String get listShare => 'Compartir lista';
+  String get listShare => 'Compartir';
 
   @override
   String listFilmSeeAllTakes(int count) {
@@ -3696,7 +3696,10 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String get listSave => 'Guardar lista';
+  String get listSave => 'Guardar';
+
+  @override
+  String get listSavedNow => 'Guardada';
 
   @override
   String get listUnsave => 'Quitar de guardados';

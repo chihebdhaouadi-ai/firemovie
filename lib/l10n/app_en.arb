@@ -2435,7 +2435,7 @@
   "@profileSavedEmpty": {
     "description": "Empty state of the saved topics section."
   },
-  "listShare": "Share list",
+  "listShare": "Share",
   "listFilmSeeAllTakes": "{count, plural, =1{See the take} other{See all {count} takes}}",
   "@listFilmSeeAllTakes": {
     "placeholders": {
@@ -2461,9 +2461,13 @@
       }
     }
   },
-  "listSave": "Save list",
+  "listSave": "Save",
   "@listSave": {
     "description": "Top-right button on someone else's list: save it to your profile."
+  },
+  "listSavedNow": "Saved",
+  "@listSavedNow": {
+    "description": "The Save button on a list once it is saved."
   },
   "listUnsave": "Remove from saved",
   "@listUnsave": {

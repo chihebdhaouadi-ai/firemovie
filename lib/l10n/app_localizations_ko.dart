@@ -3566,7 +3566,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get profileSavedEmpty => '저장한 토픽이 여기에 보여요.';
 
   @override
-  String get listShare => '리스트 공유';
+  String get listShare => '공유';
 
   @override
   String listFilmSeeAllTakes(int count) {
@@ -3591,7 +3591,10 @@ class AppLocalizationsKo extends AppLocalizations {
   }
 
   @override
-  String get listSave => '리스트 저장';
+  String get listSave => '저장';
+
+  @override
+  String get listSavedNow => '저장됨';
 
   @override
   String get listUnsave => '저장 취소';

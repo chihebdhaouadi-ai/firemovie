@@ -743,7 +743,7 @@ class _MovieListScreenState extends State<MovieListScreen> {
                   back,
                   const SizedBox(height: 12),
                   _header(l10n, roomy: true),
-                  const SizedBox(height: 48),
+                  const SizedBox(height: 36),
                   if (constraints.maxWidth >= 860)
                     Row(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -817,16 +817,10 @@ class _MovieListScreenState extends State<MovieListScreen> {
     );
   }
 
-  /// The list's covers in a fan, its name, who made it and what to do.
+  /// The list's name, who made it and what to do.
   Widget _header(AppLocalizations l10n, {required bool roomy}) {
     final list = _list;
     final count = _commentCount;
-    final posters = list.films.isEmpty
-        ? list.posters
-        : [
-            for (final film in list.films)
-              if (film.posterUrl case final url?) url,
-          ];
     final owner = CalmTap(
       key: const Key('list-owner-profile'),
       onTap: list.owner.id > 0 ? () => _openUser(list.owner.id) : null,
@@ -921,7 +915,8 @@ class _MovieListScreenState extends State<MovieListScreen> {
             icon: list.saved
                 ? BootstrapIcons.bookmark_fill
                 : BootstrapIcons.bookmark,
-            text: list.saved ? l10n.listUnsave : l10n.listSave,
+            text: list.saved ? l10n.listSavedNow : l10n.listSave,
+            tooltip: list.saved ? l10n.listUnsave : null,
             tone: list.saved ? CalmPillTone.accent : CalmPillTone.soft,
             selected: list.saved,
             onTap: _toggleSave,
@@ -929,7 +924,7 @@ class _MovieListScreenState extends State<MovieListScreen> {
         CalmPill(
           key: const Key('list-share'),
           icon: BootstrapIcons.send,
-          // Phones have room for the icon only.
+          // Phones have room for the icon only, in the longer languages.
           text: roomy ? l10n.listShare : null,
           label: l10n.listShare,
           tooltip: roomy ? null : l10n.listShare,
@@ -939,30 +934,16 @@ class _MovieListScreenState extends State<MovieListScreen> {
       ],
     );
     if (roomy) {
-      return Row(
-        children: [
-          PosterFan(posters: posters, posterWidth: 172),
-          const SizedBox(width: 44),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [name, const SizedBox(height: 22), actions],
-            ),
-          ),
-        ],
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [name, const SizedBox(height: 22), actions],
       );
     }
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Row(
-          children: [
-            PosterFan(posters: posters, posterWidth: 92),
-            const SizedBox(width: 18),
-            Expanded(child: name),
-          ],
-        ),
-        const SizedBox(height: 16),
+        name,
+        const SizedBox(height: 14),
         Wrap(
           spacing: 12,
           runSpacing: 8,

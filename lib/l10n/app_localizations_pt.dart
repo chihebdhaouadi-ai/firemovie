@@ -3669,7 +3669,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get profileSavedEmpty => 'Os tópicos que você salvar aparecem aqui.';
 
   @override
-  String get listShare => 'Compartilhar lista';
+  String get listShare => 'Compartilhar';
 
   @override
   String listFilmSeeAllTakes(int count) {
@@ -3694,7 +3694,10 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
-  String get listSave => 'Salvar lista';
+  String get listSave => 'Salvar';
+
+  @override
+  String get listSavedNow => 'Salva';
 
   @override
   String get listUnsave => 'Remover dos salvos';

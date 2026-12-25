@@ -144,30 +144,60 @@ class PosterWall extends StatelessWidget {
               aspectRatio: 2 / 3,
               child: CalmLift(
                 lifted: hovered,
-                child: CalmPoster(title: film.title, url: film.posterUrl),
+                child: film.position == null
+                    ? CalmPoster(title: film.title, url: film.posterUrl)
+                    : Stack(
+                        fit: StackFit.expand,
+                        children: [
+                          CalmPoster(title: film.title, url: film.posterUrl),
+                          Positioned(
+                            left: 0,
+                            right: 0,
+                            bottom: 8,
+                            child: Center(child: _Place(film.position!)),
+                          ),
+                        ],
+                      ),
               ),
             ),
             const SizedBox(height: 7),
-            Text.rich(
-              TextSpan(
-                children: [
-                  if (film.position case final position?)
-                    TextSpan(
-                      text: '$position  ',
-                      style: TextStyle(
-                        color: HomeLook.accent,
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ),
-                  TextSpan(text: film.title),
-                ],
-              ),
+            Text(
+              film.title,
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
               style: HomeLook.text(13,
                   weight: FontWeight.w500, color: HomeLook.ink, height: 1.25),
             ),
           ],
+        ),
+      );
+}
+
+/// A film's place in its list, in a circle of dark glass on the cover.
+class _Place extends StatelessWidget {
+  const _Place(this.position);
+
+  final int position;
+
+  @override
+  Widget build(BuildContext context) => Container(
+        width: 30,
+        height: 30,
+        padding: const EdgeInsets.symmetric(horizontal: 5),
+        alignment: Alignment.center,
+        decoration: BoxDecoration(
+          shape: BoxShape.circle,
+          color: const Color(0xCC000000),
+          border: Border.all(color: const Color(0x59FFFFFF)),
+        ),
+        // Three figures still fit.
+        child: FittedBox(
+          fit: BoxFit.scaleDown,
+          child: Text(
+            '$position',
+            style: HomeLook.text(14,
+                weight: FontWeight.w600, color: Colors.white, height: 1),
+          ),
         ),
       );
 }
@@ -349,64 +379,6 @@ class CoverShade extends StatelessWidget {
               ),
             ),
           ),
-        ),
-      ),
-    );
-  }
-}
-
-/// The first [posters] of a set, held like cards in a hand.
-class PosterFan extends StatelessWidget {
-  const PosterFan(
-      {super.key, required this.posters, required this.posterWidth});
-
-  final List<String> posters;
-  final double posterWidth;
-
-  @override
-  Widget build(BuildContext context) {
-    final shown = posters.take(3).toList();
-    final spread = posterWidth * .22;
-    Widget card(int index) {
-      // The first cover is in front, in the middle.
-      final side = switch (index) { 0 => 0.0, 1 => -1.0, _ => 1.0 };
-      return Transform.translate(
-        offset: Offset(side * spread, side.abs() * posterWidth * .05),
-        child: Transform.rotate(
-          angle: side * .12,
-          child: SizedBox(
-            width: posterWidth,
-            height: posterWidth * 1.5,
-            child: DecoratedBox(
-              // An edge of the page's colour keeps the cards apart.
-              decoration: BoxDecoration(
-                color: HomeLook.background,
-                borderRadius: BorderRadius.circular(posterWidth * .09),
-              ),
-              child: Padding(
-                padding: const EdgeInsets.all(3),
-                child: CalmPoster(
-                  title: '',
-                  url: shown.elementAtOrNull(index),
-                  radius: posterWidth * .075,
-                ),
-              ),
-            ),
-          ),
-        ),
-      );
-    }
-
-    return ExcludeSemantics(
-      child: SizedBox(
-        width: posterWidth + spread * (shown.length > 1 ? 2.6 : 0),
-        height: posterWidth * 1.72,
-        child: Stack(
-          alignment: Alignment.center,
-          children: [
-            for (var i = shown.length - 1; i > 0; i--) card(i),
-            card(0),
-          ],
         ),
       ),
     );

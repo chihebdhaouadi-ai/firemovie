@@ -3640,7 +3640,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get profileSavedEmpty => 'Topics you save show up here.';
 
   @override
-  String get listShare => 'Share list';
+  String get listShare => 'Share';
 
   @override
   String listFilmSeeAllTakes(int count) {
@@ -3666,7 +3666,10 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get listSave => 'Save list';
+  String get listSave => 'Save';
+
+  @override
+  String get listSavedNow => 'Saved';
 
   @override
   String get listUnsave => 'Remove from saved';
