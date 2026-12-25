@@ -55,7 +55,8 @@ void main() {
         onToggle: (_) {},
       ),
     );
-    expect(_intro(tester), '${_en.filmFeltBy(6)} ${_en.filmFeelingsHint}');
+    expect(_intro(tester), _en.filmFeelingsHint);
+    expect(find.text(_en.filmFeltBy(6)), findsOneWidget);
     expect(find.textContaining('“'), findsNothing);
   });
 
@@ -115,7 +116,7 @@ void main() {
     expect(find.text(_en.filmWatchCountry), findsOneWidget);
   });
 
-  testWidgets('long credits fold, and people with a page open it',
+  testWidgets('credits stay closed, and people with a page open it',
       (tester) async {
     final opened = <String>[];
     await _pump(
@@ -133,12 +134,26 @@ void main() {
       ),
     );
     expect(find.text('Actor 9'), findsNothing);
-    await tester.tap(find.text(_en.filmShowAll(9)));
-    await tester.pump();
+    await tester.tap(find.text(_en.filmCast));
+    await tester.pumpAndSettle();
     expect(find.text('Actor 9'), findsOneWidget);
 
     await tester.tap(find.text('Actor 1'));
     await tester.tap(find.text('Actor 2'));
     expect(opened, ['Actor 1']);
+
+    await tester.tap(find.text(_en.filmCast));
+    await tester.pumpAndSettle();
+    expect(find.text('Actor 9'), findsNothing);
+  });
+
+  testWidgets('every service shows, however many', (tester) async {
+    await _pump(
+      tester,
+      FilmWatch(providers: [
+        for (var i = 1; i <= 12; i++) StreamingProvider(name: 'Service $i'),
+      ]),
+    );
+    expect(find.textContaining('Service '), findsNWidgets(12));
   });
 }

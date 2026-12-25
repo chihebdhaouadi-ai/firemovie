@@ -11,6 +11,7 @@ import '../../../../film_reviews/domain/film_reaction.dart';
 import '../../../../film_reviews/domain/movie_review_summary.dart';
 import '../../../../film_reviews/presentation/reaction_labels.dart';
 import '../../../../home/views/widgets/calm/calm_controls.dart';
+import 'film_facts.dart' show FilmPanel;
 
 /// What the film did to people: every feeling with how many had it.
 /// Tapping one adds the viewer's own.
@@ -74,20 +75,30 @@ class _FilmFeelingsState extends State<FilmFeelings> {
     );
     final full = mine.length >= MovieReviewSummary.maxFeelings;
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
+    final quiet = HomeLook.text(15, color: HomeLook.muted, height: 1.4);
+
+    return FilmPanel(
+      title: l10n.filmExperience,
       children: [
-        Text(
-          [
-            if (people > 0) l10n.filmFeltBy(people),
-            mine.isEmpty
-                ? l10n.filmFeelingsHint
-                : l10n.filmFeelingsCount('${mine.length}'),
-          ].join(' '),
-          key: const ValueKey('film-felt'),
-          style: HomeLook.text(15, color: HomeLook.muted, height: 1.4),
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Expanded(
+              child: Text(
+                mine.isEmpty
+                    ? l10n.filmFeelingsHint
+                    : l10n.filmFeelingsCount('${mine.length}'),
+                key: const ValueKey('film-felt'),
+                style: quiet,
+              ),
+            ),
+            if (people > 0) ...[
+              const SizedBox(width: 12),
+              Text(l10n.filmFeltBy(people), style: quiet),
+            ],
+          ],
         ),
-        const SizedBox(height: 18),
+        const SizedBox(height: 14),
         for (var i = 0; i < _order.length; i += 2) ...[
           if (i > 0) const SizedBox(height: 8),
           IntrinsicHeight(

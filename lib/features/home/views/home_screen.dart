@@ -7,6 +7,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../../core/viewer.dart';
 import '../../../core/auth/auth_gate.dart';
 import '../../../core/layout/center_navigator.dart';
 import '../../../core/layout/window_size.dart';
@@ -289,6 +290,8 @@ class _HomeScreenState extends State<HomeScreen> implements PageHost {
     if (oldWidget.signedIn == widget.signedIn) return;
     // Signed in or out while Home is open: reload for the new state.
     _avatarUrl = null;
+    _myName = null;
+    Viewer.current.value = null;
     _unreadCount = 0;
     _myId = null;
     _unreadMessages = 0;
@@ -390,6 +393,7 @@ class _HomeScreenState extends State<HomeScreen> implements PageHost {
           _myName = me.username;
           _avatarUrl = me.avatarUrl;
         });
+        Viewer.current.value = (name: me.username, avatarUrl: me.avatarUrl);
       } on Exception {
         // The avatar keeps its icon fallback.
       }

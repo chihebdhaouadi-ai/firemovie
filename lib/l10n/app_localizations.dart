@@ -4019,10 +4019,16 @@ abstract class AppLocalizations {
   /// **'Couldn\'t update your list. Try again.'**
   String get filmListFailed;
 
+  /// No description provided for @filmExperience.
+  ///
+  /// In en, this message translates to:
+  /// **'Your experience'**
+  String get filmExperience;
+
   /// No description provided for @filmFeelingsHint.
   ///
   /// In en, this message translates to:
-  /// **'Pick up to 3 feelings.'**
+  /// **'Choose up to 3'**
   String get filmFeelingsHint;
 
   /// No description provided for @filmFeelingsCount.
@@ -8456,7 +8462,7 @@ abstract class AppLocalizations {
   /// No description provided for @filmFeltBy.
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, =1{1 person said how it felt.} other{{count} people said how it felt.}}'**
+  /// **'{count, plural, =1{1 person} other{{count} people}}'**
   String filmFeltBy(int count);
 
   /// No description provided for @collectionsEdit.

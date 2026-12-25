@@ -5,6 +5,7 @@ import 'package:intl/intl.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../../../../core/l10n_context.dart';
+import '../../../../../core/motion.dart';
 import '../../../../../core/theme/home_look.dart';
 import '../../../../../l10n/app_localizations.dart';
 import '../../../../home/views/widgets/calm/calm_controls.dart';
@@ -44,63 +45,58 @@ class FilmHeading extends StatelessWidget {
       );
 }
 
-/// A few [rows], and the rest on request.
-class _Folded extends StatefulWidget {
-  const _Folded({required this.rows, required this.limit});
+/// A box of the film page. They stand beside and under each other, so they
+/// share one look: your experience, the cast, the crew, where to watch.
+class FilmPanel extends StatelessWidget {
+  const FilmPanel({super.key, required this.title, required this.children});
 
-  final List<Widget> rows;
-  final int limit;
+  final String title;
+  final List<Widget> children;
+
+  static const radius = 16.0;
+
+  /// Space inside, less of it on phones.
+  static double inset(BuildContext context) =>
+      MediaQuery.sizeOf(context).width < 600 ? 14 : 20;
+
+  static BoxDecoration get look => BoxDecoration(
+        color: HomeLook.card,
+        borderRadius: BorderRadius.circular(radius),
+        border: Border.all(color: HomeLook.line),
+      );
+
+  static Widget heading(String title) => Semantics(
+        header: true,
+        child: Text(
+          title,
+          style: HomeLook.text(18,
+              weight: FontWeight.w600,
+              color: HomeLook.ink,
+              height: 1.25,
+              tracking: -.015),
+        ),
+      );
 
   @override
-  State<_Folded> createState() => _FoldedState();
-}
-
-class _FoldedState extends State<_Folded> {
-  bool _open = false;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = context.l10n;
-    // Never hides a single row behind a button of the same height.
-    final folds = widget.rows.length > widget.limit + 1;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        ...folds && !_open ? widget.rows.take(widget.limit) : widget.rows,
-        if (folds)
-          Align(
-            alignment: AlignmentDirectional.centerStart,
-            child: CalmTap(
-              onTap: () => setState(() => _open = !_open),
-              radius: 8,
-              builder: (context, hovered) => Padding(
-                padding: const EdgeInsets.symmetric(vertical: 12),
-                child: Text(
-                  _open
-                      ? l10n.filmShowLessTakes
-                      : l10n.filmShowAll(widget.rows.length),
-                  style: HomeLook.text(14,
-                          weight: FontWeight.w600, color: HomeLook.accent)
-                      .copyWith(
-                          decoration:
-                              hovered ? TextDecoration.underline : null),
-                ),
-              ),
-            ),
-          ),
-      ],
-    );
-  }
+  Widget build(BuildContext context) => Container(
+        decoration: look,
+        padding: EdgeInsets.all(inset(context)),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            heading(title),
+            const SizedBox(height: 6),
+            ...children,
+          ],
+        ),
+      );
 }
 
 /// Where the film can be watched: one row per service, with what it asks.
 class FilmWatch extends StatelessWidget {
-  const FilmWatch({super.key, required this.providers, this.limit = 5});
+  const FilmWatch({super.key, required this.providers});
 
   final List<StreamingProvider> providers;
-
-  /// Services shown before "Show all".
-  final int limit;
 
   @override
   Widget build(BuildContext context) {
@@ -110,20 +106,14 @@ class FilmWatch extends StatelessWidget {
     for (final provider in providers) {
       services.putIfAbsent(provider.name, () => []).add(provider);
     }
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
+    return FilmPanel(
+      title: l10n.overviewWhereToWatch,
       children: [
-        FilmHeading(l10n.overviewWhereToWatch),
         if (services.isEmpty)
           Text(l10n.overviewNoStreaming,
               style: HomeLook.text(15, color: HomeLook.muted))
         else ...[
-          _Folded(
-            limit: limit,
-            rows: [
-              for (final offers in services.values) _Service(offers: offers),
-            ],
-          ),
+          for (final offers in services.values) _Service(offers: offers),
           Padding(
             padding: const EdgeInsets.only(top: 4),
             // The server asks for the services of one country, the US.
@@ -245,9 +235,9 @@ class FilmCredit {
   final String? personId;
 }
 
-/// Cast or crew set as the end credits: the role on one side of the middle,
-/// the name on the other.
-class FilmCredits extends StatelessWidget {
+/// Cast or crew: its name alone until it is opened, then everyone set as the
+/// end credits, the role on one side of the middle and the name on the other.
+class FilmCredits extends StatefulWidget {
   const FilmCredits({
     super.key,
     required this.title,
@@ -259,19 +249,68 @@ class FilmCredits extends StatelessWidget {
   final List<FilmCredit> people;
   final ValueChanged<FilmCredit> onOpen;
 
-  static const _limit = 6;
+  @override
+  State<FilmCredits> createState() => _FilmCreditsState();
+}
+
+class _FilmCreditsState extends State<FilmCredits> {
+  bool _open = false;
 
   @override
-  Widget build(BuildContext context) => Column(
+  Widget build(BuildContext context) {
+    final inset = FilmPanel.inset(context);
+    return Container(
+      decoration: FilmPanel.look,
+      child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          FilmHeading(title),
-          _Folded(
-            limit: _limit,
-            rows: [for (final person in people) _row(person)],
+          Semantics(
+            expanded: _open,
+            child: CalmTap(
+              onTap: () => setState(() => _open = !_open),
+              radius: FilmPanel.radius,
+              builder: (context, hovered) => Container(
+                padding: EdgeInsets.all(inset),
+                decoration: BoxDecoration(
+                  color: hovered ? HomeLook.soft : null,
+                  borderRadius: BorderRadius.circular(FilmPanel.radius - 1),
+                ),
+                child: Row(
+                  children: [
+                    Expanded(child: FilmPanel.heading(widget.title)),
+                    const SizedBox(width: 12),
+                    AnimatedRotation(
+                      duration: calmMotion(HomeLook.open),
+                      curve: Curves.easeOut,
+                      turns: _open ? .5 : 0,
+                      child: Icon(BootstrapIcons.chevron_down,
+                          size: 16, color: HomeLook.muted),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+          AnimatedSize(
+            duration: calmMotion(HomeLook.open),
+            curve: Curves.easeOut,
+            alignment: Alignment.topCenter,
+            child: _open
+                ? Padding(
+                    padding: EdgeInsets.fromLTRB(inset, 0, inset, inset - 6),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        for (final person in widget.people) _row(person),
+                      ],
+                    ),
+                  )
+                : const SizedBox(width: double.infinity),
           ),
         ],
-      );
+      ),
+    );
+  }
 
   Widget _row(FilmCredit person) {
     Widget line(bool hovered) => Padding(
@@ -306,7 +345,7 @@ class FilmCredits extends StatelessWidget {
     return person.personId == null
         ? line(false)
         : CalmTap(
-            onTap: () => onOpen(person),
+            onTap: () => widget.onOpen(person),
             radius: 8,
             builder: (context, hovered) => line(hovered),
           );

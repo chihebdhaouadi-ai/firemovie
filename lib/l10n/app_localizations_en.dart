@@ -2253,7 +2253,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get filmListFailed => 'Couldn\'t update your list. Try again.';
 
   @override
-  String get filmFeelingsHint => 'Pick up to 3 feelings.';
+  String get filmExperience => 'Your experience';
+
+  @override
+  String get filmFeelingsHint => 'Choose up to 3';
 
   @override
   String filmFeelingsCount(String count) {
@@ -5071,8 +5074,8 @@ class AppLocalizationsEn extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count people said how it felt.',
-      one: '1 person said how it felt.',
+      other: '$count people',
+      one: '1 person',
     );
     return '$_temp0';
   }

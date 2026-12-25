@@ -122,8 +122,8 @@ void main() {
     );
 
     expect(find.byKey(const ValueKey('film-title')), findsOneWidget);
-    // Beside the title, and in the credits.
-    expect(find.textContaining('Quentin Tarantino'), findsNWidgets(2));
+    // Beside the title; the credits are closed.
+    expect(find.textContaining('Quentin Tarantino'), findsOneWidget);
     expect(find.text('DEMO'), findsNothing);
     expect(find.text('ARTICLES'), findsNothing);
     // Audience comes from the summary: 6 people.
@@ -229,36 +229,34 @@ void main() {
     expect(find.text(_en.filmAddTake), findsNothing);
   });
 
-  testWidgets('Share your take floats in while What people said is on screen',
+  testWidgets('Share your take is a line right under What people said',
       (tester) async {
-    await _pump(
-      tester,
-      reviewApi: ReviewApi(takes: [takeJson(body: 'A take')]),
-      size: const Size(390, 844),
-    );
-    Offset slide() => tester
-        .widget<AnimatedSlide>(
-          find.ancestor(
-            of: find.text(_en.filmShareYourTake),
-            matching: find.byType(AnimatedSlide),
-          ),
-        )
-        .offset;
+    for (final size in const [Size(390, 844), Size(1280, 1600)]) {
+      await _pump(
+        tester,
+        reviewApi: ReviewApi(takes: [takeJson(body: 'A take')]),
+        size: size,
+      );
+      final line = find.byKey(const ValueKey('film-add-take'));
+      await tester.scrollUntilVisible(
+        line,
+        300,
+        scrollable: find.byType(Scrollable).first,
+      );
+      await tester.pumpAndSettle();
+      final top = tester.getRect(line).top;
+      expect(top,
+          greaterThan(tester.getRect(find.text(_en.reviewTakesTitle)).top));
+      expect(top, lessThan(tester.getRect(find.textContaining('A take')).top));
 
-    // At the top of the page the section is far below: the button waits.
-    expect(slide(), isNot(Offset.zero));
-
-    await tester.scrollUntilVisible(
-      find.text(_en.reviewTakesTitle),
-      400,
-      scrollable: find.byType(Scrollable).first,
-    );
-    await tester.pumpAndSettle();
-    expect(slide(), Offset.zero);
-
-    await tester.tap(find.text(_en.filmShareYourTake));
-    await tester.pumpAndSettle();
-    expect(find.byType(BottomSheet), findsOneWidget);
+      await tester.ensureVisible(line);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(_en.homePost));
+      await tester.pumpAndSettle();
+      // A sheet on phones, a pop-up on wide windows.
+      expect(find.text(_en.takeSpoilerNo), findsOneWidget);
+      await tester.pumpWidget(const SizedBox());
+    }
   });
 
   testWidgets('the director stands beside the title and opens their page',
@@ -349,9 +347,12 @@ void main() {
     expect(shown(), 1);
   });
 
-  testWidgets('the credits and where to watch need no tabs', (tester) async {
+  testWidgets('the credits open from their titles', (tester) async {
     await _pump(tester, reviewApi: ReviewApi());
+    expect(find.text('Uma Thurman'), findsNothing);
 
+    await _tapText(tester, _en.filmCast);
+    await _tapText(tester, _en.filmCrew);
     expect(find.text('Uma Thurman'), findsOneWidget);
     expect(find.text('Mia Wallace'), findsOneWidget);
     expect(find.text('Director, Writer'), findsOneWidget);
@@ -371,11 +372,17 @@ void main() {
     }
     expect(tester.getTopLeft(find.byKey(const ValueKey('film-watchlist'))).dx,
         title.dx);
-    // What people felt, with the facts beside it.
-    final felt = tester.getRect(find.byKey(const ValueKey('film-felt')));
+    // Your experience and the cast start on one line; then the crew, and
+    // where to watch.
+    final felt = tester.getRect(find.text(_en.filmExperience));
+    final cast = tester.getRect(find.text(_en.filmCast));
+    final crew = tester.getRect(find.text(_en.filmCrew));
     final watch = tester.getRect(find.text(_en.overviewWhereToWatch));
-    expect(watch.left, greaterThan(felt.right));
-    expect((watch.top - felt.top).abs(), lessThan(24));
+    expect(cast.left, greaterThan(felt.right));
+    expect(cast.top, felt.top);
+    expect(crew.top, greaterThan(cast.bottom));
+    expect(watch.top, greaterThan(crew.bottom));
+    expect([crew.left, watch.left], everyElement(cast.left));
     await tester.tap(find.byKey(const ValueKey('film-watched')));
     await tester.pumpAndSettle();
     expect((await lists.fetchAll()).watched, isNotEmpty);

@@ -385,8 +385,8 @@ class _ThreadTake extends StatelessWidget {
                         ],
                       ),
                     ),
-                    const SizedBox(height: 10),
                     // The one reaction on takes, and the way to the replies.
+                    // Their tap areas already leave room above them.
                     Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [

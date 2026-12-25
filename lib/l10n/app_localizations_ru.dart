@@ -2290,7 +2290,10 @@ class AppLocalizationsRu extends AppLocalizations {
       'Не удалось обновить список. Попробуйте ещё раз.';
 
   @override
-  String get filmFeelingsHint => 'Выберите до 3 чувств.';
+  String get filmExperience => 'Ваши впечатления';
+
+  @override
+  String get filmFeelingsHint => 'Выберите до 3';
 
   @override
   String filmFeelingsCount(String count) {
@@ -5152,10 +5155,10 @@ class AppLocalizationsRu extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count человека поделились чувствами.',
-      many: '$count человек поделились чувствами.',
-      few: '$count человека поделились чувствами.',
-      one: '$count человек поделился чувствами.',
+      other: '$count человека',
+      many: '$count человек',
+      few: '$count человека',
+      one: '$count человек',
     );
     return '$_temp0';
   }

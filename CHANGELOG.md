@@ -7,6 +7,7 @@ All notable changes to the FilmSage Flutter client. Format:
 ## [Unreleased]
 
 ### Changed
+- Film page (#62): "Share your take" is a line under What people said, also on phones; Cast and Crew are boxes that open when tapped, beside Your experience, with every streaming service below; likes sit closer to the text.
 - Explore (#61): a "What's new?" line with your picture at the top opens the form to write a topic.
 - Snow falls softly in the top bar (#60), on computer and phone; not for people who ask for reduced motion.
 - Explore (#59): friends' stories are gone from the page. They stay in Messages on wide windows.

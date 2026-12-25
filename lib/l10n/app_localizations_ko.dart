@@ -2204,7 +2204,10 @@ class AppLocalizationsKo extends AppLocalizations {
   String get filmListFailed => '리스트를 변경하지 못했어요. 다시 시도하세요.';
 
   @override
-  String get filmFeelingsHint => '느낌을 3개까지 고르세요.';
+  String get filmExperience => '나의 경험';
+
+  @override
+  String get filmFeelingsHint => '3개까지 선택';
 
   @override
   String filmFeelingsCount(String count) {
@@ -4947,7 +4950,7 @@ class AppLocalizationsKo extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count명이 느낌을 남겼어요.',
+      other: '$count명',
     );
     return '$_temp0';
   }

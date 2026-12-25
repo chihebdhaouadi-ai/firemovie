@@ -15,6 +15,7 @@ import '../../find/data/find_repository.dart';
 import '../../movie_lists/data/movie_list_repository.dart';
 import 'tabs/explore_tab.dart';
 import 'widgets/calm/calm_composer.dart';
+import 'widgets/calm/compose_line.dart';
 import 'widgets/calm/explore_side.dart';
 import 'widgets/calm/films_shelf.dart';
 
@@ -149,6 +150,7 @@ class _ExplorePageState extends State<ExplorePage> {
                   Padding(
                     padding: EdgeInsets.only(top: phone ? 6 : 0, bottom: 10),
                     child: ComposeLine(
+                      text: l10n.homeWhatsNew,
                       onTap: compose,
                       name: shell.name,
                       avatarUrl: shell.avatarUrl,

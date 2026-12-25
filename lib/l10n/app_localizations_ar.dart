@@ -2239,7 +2239,10 @@ class AppLocalizationsAr extends AppLocalizations {
   String get filmListFailed => 'تعذّر تحديث قائمتك. حاول مجددًا.';
 
   @override
-  String get filmFeelingsHint => 'اختر حتى 3 مشاعر.';
+  String get filmExperience => 'تجربتك';
+
+  @override
+  String get filmFeelingsHint => 'اختر حتى 3';
 
   @override
   String filmFeelingsCount(String count) {
@@ -5058,11 +5061,11 @@ class AppLocalizationsAr extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count شخص شاركوا شعورهم.',
-      many: '$count شخصًا شاركوا شعورهم.',
-      few: '$count أشخاص شاركوا شعورهم.',
-      two: 'شخصان شاركا شعورهما.',
-      one: 'شخص واحد شارك شعوره.',
+      other: '$count شخص',
+      many: '$count شخصًا',
+      few: '$count أشخاص',
+      two: 'شخصان',
+      one: 'شخص واحد',
     );
     return '$_temp0';
   }

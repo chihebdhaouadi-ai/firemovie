@@ -12,7 +12,7 @@ import 'package:film_wise_mobile/features/home/data/home_repository.dart';
 import 'package:film_wise_mobile/features/home/views/home_screen.dart';
 import 'package:film_wise_mobile/features/home/views/tabs/explore_tab.dart';
 import 'package:film_wise_mobile/features/home/views/widgets/calm/calm_composer.dart';
-import 'package:film_wise_mobile/features/home/views/widgets/calm/explore_side.dart';
+import 'package:film_wise_mobile/features/home/views/widgets/calm/compose_line.dart';
 import 'package:film_wise_mobile/features/home/views/widgets/calm/phone_bars.dart';
 import 'package:film_wise_mobile/features/home/views/widgets/desktop_side_nav.dart';
 import 'package:film_wise_mobile/features/messaging/data/messaging_models.dart';

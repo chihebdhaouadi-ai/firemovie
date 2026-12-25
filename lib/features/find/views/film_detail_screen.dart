@@ -8,12 +8,14 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../../features/home/views/widgets/calm/calm_controls.dart';
+import '../../../features/home/views/widgets/calm/compose_line.dart';
 import '../../../core/motion.dart';
 import '../../../core/theme/home_look.dart';
 import '../../../core/widgets/brand.dart';
 import '../../../core/layout/window_size.dart';
 import '../../../core/widgets/app_sheet.dart';
 import '../../../core/session.dart';
+import '../../../core/viewer.dart';
 import '../../../core/routing/app_address.dart';
 import '../../../core/auth/auth_gate.dart';
 import '../../../core/l10n_context.dart';
@@ -112,8 +114,6 @@ class _FilmDetailScreenState extends State<FilmDetailScreen> {
 
   /// Whether the title has scrolled away, so the phone's top bar shows it.
   final _title = ValueNotifier(false);
-  bool _shareButtonVisible = false;
-  bool _shareCheckPending = false;
 
   /// Feelings tapped but not yet saved; saves run one at a time.
   List<FilmReaction>? _draftFeelings;
@@ -363,56 +363,37 @@ class _FilmDetailScreenState extends State<FilmDetailScreen> {
         backgroundColor: _pageBackground,
         body: BlocBuilder<MovieReviewsCubit, MovieReviewsState>(
           builder: (context, state) {
-            // Wide windows have the button beside the section's title.
-            final canShare = !_isWide && _canShare(state);
-            _scheduleShareCheck();
-            return Stack(
-              children: [
-                NotificationListener<ScrollNotification>(
-                  onNotification: (note) {
-                    if (note.metrics.axis == Axis.vertical) {
-                      _title.value = note.metrics.pixels > 90;
-                    }
-                    _scheduleShareCheck();
-                    return false;
-                  },
-                  child: CustomScrollView(
-                    slivers: [
-                      if (!_isWide) _topBar(movie, l10n),
-                      SliverToBoxAdapter(
-                        child: Center(
-                          child: ConstrainedBox(
-                            constraints: const BoxConstraints(maxWidth: 1080),
-                            child: Padding(
-                              padding: EdgeInsets.fromLTRB(20, _isWide ? 16 : 4,
-                                  20, canShare ? 110 : 56),
-                              child: LayoutBuilder(
-                                builder: (context, constraints) => _content(
-                                  movie,
-                                  l10n,
-                                  state,
-                                  constraints.maxWidth,
-                                ),
-                              ),
+            return NotificationListener<ScrollNotification>(
+              onNotification: (note) {
+                if (note.metrics.axis == Axis.vertical) {
+                  _title.value = note.metrics.pixels > 90;
+                }
+                return false;
+              },
+              child: CustomScrollView(
+                slivers: [
+                  if (!_isWide) _topBar(movie, l10n),
+                  SliverToBoxAdapter(
+                    child: Center(
+                      child: ConstrainedBox(
+                        constraints: const BoxConstraints(maxWidth: 1080),
+                        child: Padding(
+                          padding:
+                              EdgeInsets.fromLTRB(20, _isWide ? 16 : 4, 20, 56),
+                          child: LayoutBuilder(
+                            builder: (context, constraints) => _content(
+                              movie,
+                              l10n,
+                              state,
+                              constraints.maxWidth,
                             ),
                           ),
                         ),
                       ),
-                    ],
-                  ),
-                ),
-                if (canShare)
-                  PositionedDirectional(
-                    start: 0,
-                    end: 0,
-                    bottom: 0,
-                    child: _FloatingShareButton(
-                      visible: _shareButtonVisible,
-                      label: l10n.filmShareYourTake,
-                      onTap: _openTakeComposer,
                     ),
                   ),
-              ],
+                ],
+              ),
             );
           },
         ),
@@ -452,7 +433,7 @@ class _FilmDetailScreenState extends State<FilmDetailScreen> {
         ),
       );
 
-  static const _sideWidth = 280.0;
+  static const _sideWidth = 320.0;
 
   Widget _content(
     Movie movie,
@@ -501,15 +482,14 @@ class _FilmDetailScreenState extends State<FilmDetailScreen> {
                   ],
                 ),
               ),
-              const SizedBox(width: 56),
+              const SizedBox(width: 40),
               SizedBox(
                 width: _sideWidth,
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    _watch(movie),
-                    const SizedBox(height: 40),
                     ..._credits(movie, l10n),
+                    _watch(movie),
                   ],
                 ),
               ),
@@ -525,14 +505,12 @@ class _FilmDetailScreenState extends State<FilmDetailScreen> {
         header,
         const SizedBox(height: 40),
         feelings,
-        gap,
-        // Short here, so the takes are not far away.
-        _watch(movie, limit: 3),
+        const SizedBox(height: 12),
+        ..._credits(movie, l10n),
+        _watch(movie),
         if (friends != null) ...[gap, friends],
         gap,
         takes,
-        gap,
-        ..._credits(movie, l10n),
         ..._more(movie),
         if (footer != null) ...[gap, footer],
       ],
@@ -867,11 +845,10 @@ class _FilmDetailScreenState extends State<FilmDetailScreen> {
           ),
       };
 
-  Widget _watch(Movie movie, {int limit = 5}) => _detail == null
+  Widget _watch(Movie movie) => _detail == null
       ? const SizedBox.shrink()
       : FilmWatch(
           providers: movie.watchProviders?.available ?? const [],
-          limit: limit,
         );
 
   List<Widget> _credits(Movie movie, AppLocalizations l10n) {
@@ -880,8 +857,11 @@ class _FilmDetailScreenState extends State<FilmDetailScreen> {
     if (movie.cast.isEmpty && movie.crew.isEmpty) {
       return [
         if (_detail != null)
-          Text(l10n.overviewNoCastCrew,
-              style: HomeLook.text(15, color: HomeLook.muted)),
+          Padding(
+            padding: const EdgeInsets.only(bottom: 12),
+            child: Text(l10n.overviewNoCastCrew,
+                style: HomeLook.text(15, color: HomeLook.muted)),
+          ),
       ];
     }
     return [
@@ -898,8 +878,7 @@ class _FilmDetailScreenState extends State<FilmDetailScreen> {
               ),
           ],
         ),
-      if (movie.cast.isNotEmpty && movie.crew.isNotEmpty)
-        const SizedBox(height: 40),
+      if (movie.cast.isNotEmpty) const SizedBox(height: 12),
       if (movie.crew.isNotEmpty)
         FilmCredits(
           title: l10n.filmCrew,
@@ -913,6 +892,7 @@ class _FilmDetailScreenState extends State<FilmDetailScreen> {
               ),
           ],
         ),
+      if (movie.crew.isNotEmpty) const SizedBox(height: 12),
     ];
   }
 
@@ -958,52 +938,27 @@ class _FilmDetailScreenState extends State<FilmDetailScreen> {
         !takes.value.any((take) => take.isMine && take.tag == TakeTag.review);
   }
 
-  /// Shows the floating "Share your take" button while any part of "What
-  /// people said" is on screen, and hides it once the section scrolls away.
-  /// Checks after the frame: scroll notifications can arrive mid-layout,
-  /// when the section's size cannot be read yet.
-  void _scheduleShareCheck() {
-    if (_shareCheckPending) return;
-    _shareCheckPending = true;
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      _shareCheckPending = false;
-      if (mounted) _updateShareButton();
-    });
-    WidgetsBinding.instance.ensureVisualUpdate();
-  }
-
-  void _updateShareButton() {
-    final box = _takesKey.currentContext?.findRenderObject() as RenderBox?;
-    var visible = false;
-    if (box != null && box.attached && box.hasSize) {
-      final top = box.localToGlobal(Offset.zero).dy;
-      final bottom = top + box.size.height;
-      final screen = MediaQuery.sizeOf(context).height;
-      // Appears once the section's title is comfortably in view.
-      visible = top < screen - 120 && bottom > 80;
-    }
-    if (visible != _shareButtonVisible) {
-      setState(() => _shareButtonVisible = visible);
-    }
-  }
-
   Widget _takesSection(AppLocalizations l10n, MovieReviewsState state) {
     final movie = _detail ?? widget.movie;
     return Column(
       key: _takesKey,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        FilmHeading(
-          l10n.reviewTakesTitle,
-          trailing: _isWide && _canShare(state)
-              ? CalmPill(
-                  key: const ValueKey('film-add-take'),
-                  text: l10n.filmShareYourTake,
-                  tone: CalmPillTone.accent,
-                  onTap: _openTakeComposer,
-                )
-              : null,
-        ),
+        FilmHeading(l10n.reviewTakesTitle),
+        if (_canShare(state))
+          Padding(
+            padding: const EdgeInsets.only(bottom: 20),
+            child: ValueListenableBuilder(
+              valueListenable: Viewer.current,
+              builder: (context, viewer, _) => ComposeLine(
+                key: const ValueKey('film-add-take'),
+                text: l10n.filmShareYourTake,
+                name: viewer?.name,
+                avatarUrl: viewer?.avatarUrl,
+                onTap: _openTakeComposer,
+              ),
+            ),
+          ),
         switch (state.takes) {
           AsyncLoading() => const Padding(
               padding: EdgeInsets.symmetric(vertical: 24),
@@ -1106,75 +1061,6 @@ class _Genre extends StatelessWidget {
 
 extension on Set<String> {
   void toggle(String value, bool add) => add ? this.add(value) : remove(value);
-}
-
-/// "Share your take", floating over the bottom of the page while "What
-/// people said" is on screen. Slides up into view and back down.
-class _FloatingShareButton extends StatelessWidget {
-  const _FloatingShareButton({
-    required this.visible,
-    required this.label,
-    required this.onTap,
-  });
-
-  final bool visible;
-  final String label;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final reduceMotion = MediaQuery.disableAnimationsOf(context);
-    final duration =
-        reduceMotion ? Duration.zero : const Duration(milliseconds: 260);
-
-    return IgnorePointer(
-      ignoring: !visible,
-      child: AnimatedSlide(
-        duration: duration,
-        curve: Curves.easeOutCubic,
-        offset: visible ? Offset.zero : const Offset(0, 1.2),
-        child: AnimatedOpacity(
-          duration: duration,
-          opacity: visible ? 1 : 0,
-          child: DecoratedBox(
-            // Fades the page out under the button so it reads as floating.
-            decoration: BoxDecoration(
-              gradient: LinearGradient(
-                begin: Alignment.topCenter,
-                end: Alignment.bottomCenter,
-                colors: [
-                  _pageBackground.withValues(alpha: 0),
-                  _pageBackground.withValues(alpha: .92),
-                ],
-              ),
-            ),
-            child: SafeArea(
-              top: false,
-              minimum: const EdgeInsets.only(bottom: 12),
-              child: Center(
-                heightFactor: 1,
-                child: ConstrainedBox(
-                  constraints: BoxConstraints(
-                    maxWidth: context.tokens.maxContentWidth,
-                  ),
-                  child: Padding(
-                    padding: const EdgeInsets.fromLTRB(20, 24, 20, 0),
-                    child: CalmPill(
-                      text: label,
-                      tone: CalmPillTone.accent,
-                      height: 52,
-                      expand: true,
-                      onTap: onTap,
-                    ),
-                  ),
-                ),
-              ),
-            ),
-          ),
-        ),
-      ),
-    );
-  }
 }
 
 /// Bottom sheet to share a take (up to [_maxTakeLength] characters). Pops
