@@ -1510,6 +1510,13 @@ class AppLocalizationsAr extends AppLocalizations {
       'تعذّر الوصول إلى الخادم. تحقّق من اتصالك وحاول مرة أخرى.';
 
   @override
+  String get authCaptchaPrompt => 'أكّد أنك إنسان للمتابعة.';
+
+  @override
+  String get authErrorCaptcha =>
+      'لم ينجح التحقق الأمني. تحقّق من اتصالك وحاول مرة أخرى.';
+
+  @override
   String get authErrorGoogle =>
       'تعذّر تسجيل الدخول باستخدام Google. حاول مرة أخرى.';
 
@@ -5550,7 +5557,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get privacyTranslate =>
-      'ينقل طلبات التطبيق إلى خادمنا، ويترجم المنشور عندما تطلب ذلك. يتلقى المترجم النص، لا اسمك.';
+      'ينقل طلبات التطبيق إلى خادمنا، ويترجم المنشور عندما تطلب ذلك. يتلقى المترجم النص، لا اسمك. وعند إنشاء حساب أو تسجيل الدخول، يتحقق من أنك إنسان باستخدام تفاصيل تقنية من متصفحك وعنوانك على الإنترنت.';
 
   @override
   String get privacyDevice => 'ما يبقى على جهازك';

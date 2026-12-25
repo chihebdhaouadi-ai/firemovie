@@ -1,4 +1,5 @@
 import 'package:film_wise_mobile/account/blocs/login_bloc.dart';
+import 'package:film_wise_mobile/account/captcha/captcha.dart';
 import 'package:film_wise_mobile/account/data/google_auth.dart';
 import 'package:film_wise_mobile/account/data/login_repo.dart';
 import 'package:film_wise_mobile/core/show_spoilers.dart';
@@ -110,6 +111,7 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
         create: (context) => LoginBLoc(
           context.read<LoginRepo>(),
           google: const GoogleSignInAuth(),
+          captcha: Captcha.fromEnvironment(),
         ),
         child: const Login(),
       ),

@@ -1516,6 +1516,13 @@ class AppLocalizationsEn extends AppLocalizations {
       'Could not reach the server. Check your connection and try again.';
 
   @override
+  String get authCaptchaPrompt => 'Confirm that you’re human to continue.';
+
+  @override
+  String get authErrorCaptcha =>
+      'The security check did not work. Check your connection and try again.';
+
+  @override
   String get authErrorGoogle =>
       'Could not sign in with Google. Please try again.';
 
@@ -5562,7 +5569,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get privacyTranslate =>
-      'Passes the app’s requests to our server, and translates a post when you ask for it. The translator receives the text of the post, not your name.';
+      'Passes the app’s requests to our server, and translates a post when you ask for it. The translator receives the text of the post, not your name. When you sign up or sign in, it checks that you are a person, using technical details of your browser and your internet address.';
 
   @override
   String get privacyDevice => 'What stays on your device';

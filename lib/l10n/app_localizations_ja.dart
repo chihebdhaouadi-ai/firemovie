@@ -1486,6 +1486,12 @@ class AppLocalizationsJa extends AppLocalizations {
   String get authErrorNetwork => 'サーバーに接続できません。接続を確認して、もう一度お試しください。';
 
   @override
+  String get authCaptchaPrompt => '続けるには、人間であることを確認してください。';
+
+  @override
+  String get authErrorCaptcha => 'セキュリティチェックができませんでした。接続を確認して、もう一度お試しください。';
+
+  @override
   String get authErrorGoogle => 'Googleでログインできませんでした。もう一度お試しください。';
 
   @override
@@ -5412,7 +5418,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get privacyTranslate =>
-      'アプリの通信をサーバーに届け、頼まれたときに投稿を翻訳します。翻訳機能が受け取るのは投稿の文章だけで、名前は受け取りません。';
+      'アプリの通信をサーバーに届け、頼まれたときに投稿を翻訳します。翻訳機能が受け取るのは投稿の文章だけで、名前は受け取りません。登録やログインのときは、ブラウザの技術的な情報とインターネットアドレスを使って、人間かどうかを確認します。';
 
   @override
   String get privacyDevice => '端末に残るもの';

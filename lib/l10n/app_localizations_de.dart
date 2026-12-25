@@ -1544,6 +1544,14 @@ class AppLocalizationsDe extends AppLocalizations {
       'Der Server ist nicht erreichbar. Prüfe deine Verbindung und versuch es noch einmal.';
 
   @override
+  String get authCaptchaPrompt =>
+      'Bestätige, dass du ein Mensch bist, um fortzufahren.';
+
+  @override
+  String get authErrorCaptcha =>
+      'Die Sicherheitsprüfung hat nicht geklappt. Prüfe deine Verbindung und versuch es noch einmal.';
+
+  @override
   String get authErrorGoogle =>
       'Die Anmeldung mit Google hat nicht geklappt. Bitte versuch es noch einmal.';
 
@@ -5648,7 +5656,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get privacyTranslate =>
-      'Leitet die Anfragen der App an unseren Server weiter und übersetzt einen Beitrag, wenn du darum bittest. Die Übersetzung erhält den Text des Beitrags, nicht deinen Namen.';
+      'Leitet die Anfragen der App an unseren Server weiter und übersetzt einen Beitrag, wenn du darum bittest. Die Übersetzung erhält den Text des Beitrags, nicht deinen Namen. Beim Registrieren und Anmelden prüft es anhand technischer Angaben deines Browsers und deiner Internetadresse, ob du ein Mensch bist.';
 
   @override
   String get privacyDevice => 'Was auf deinem Gerät bleibt';

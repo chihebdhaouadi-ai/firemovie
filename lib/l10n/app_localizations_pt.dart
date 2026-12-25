@@ -1533,6 +1533,14 @@ class AppLocalizationsPt extends AppLocalizations {
       'Não foi possível acessar o servidor. Confira sua conexão e tente de novo.';
 
   @override
+  String get authCaptchaPrompt =>
+      'Confirme que você é uma pessoa para continuar.';
+
+  @override
+  String get authErrorCaptcha =>
+      'A verificação de segurança não funcionou. Confira sua conexão e tente de novo.';
+
+  @override
   String get authErrorGoogle =>
       'Não foi possível entrar com o Google. Tente de novo.';
 
@@ -5598,7 +5606,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get privacyTranslate =>
-      'Leva os pedidos do app ao nosso servidor e traduz uma publicação quando você pede. O tradutor recebe o texto, não o seu nome.';
+      'Leva os pedidos do app ao nosso servidor e traduz uma publicação quando você pede. O tradutor recebe o texto, não o seu nome. Quando você cria a conta ou entra, ele verifica se você é uma pessoa, usando dados técnicos do seu navegador e o seu endereço de internet.';
 
   @override
   String get privacyDevice => 'O que fica no seu aparelho';

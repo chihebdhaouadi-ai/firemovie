@@ -37,7 +37,7 @@
     ],
     "headers": [
       {
-        "source": "/@(index.html|main.dart.js|flutter_bootstrap.js|flutter_service_worker.js|version.json|manifest.json)",
+        "source": "/@(index.html|captcha.html|main.dart.js|flutter_bootstrap.js|flutter_service_worker.js|version.json|manifest.json)",
         "headers": [
           {
             "key": "Cache-Control",

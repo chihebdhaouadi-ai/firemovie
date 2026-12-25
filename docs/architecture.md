@@ -163,6 +163,27 @@ The OAuth clients live in the `firemovies-d3c6b` Google Cloud project:
 - **Android**: the SHA-1 of every signing key (debug, release, Play) must be added to the
   Android app in Firebase. Without it Google closes the chooser as if it was cancelled.
 
+## Captcha (Cloudflare Turnstile)
+
+Sign-up and email sign-in send a Turnstile token as `captcha_token` (#48, backend #72). Google
+sign-in does not. Code in `lib/account/captcha/`:
+
+- `web/captcha.html` runs the widget and is hosted with the web app. On the web it is an iframe; iOS,
+  Android and macOS open `<ApiConfig.webUrl>/captcha.html` in a web view, since Turnstile only runs
+  on a page of a site listed for the widget. **Deploy the web app before releasing the others.**
+- `Captcha` holds one single-use token for the action being done (`login`, `register`). `LoginBLoc`
+  takes it when the form is sent, waits up to 20 seconds if it is not there yet, and starts a new
+  check after every refusal. The box only shows when Cloudflare asks for a click.
+- `--dart-define=TURNSTILE_SITE_KEY=...` turns it on. **Every released build needs it** once the
+  backend has its secret key, or email sign-in is refused. Windows and Linux have no web view and
+  send no token.
+- In the Cloudflare dashboard the widget (mode Managed) lists the hostnames it may run on:
+  `firemovies-d3c6b.web.app`, and any domain added later.
+
+```bash
+flutter build web --release --dart-define=TURNSTILE_SITE_KEY=<site key>
+```
+
 ## Firebase
 
 `firebase_core`, `firebase_auth`, `firebase_database` and `cloud_firestore` are dependencies

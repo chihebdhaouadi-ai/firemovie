@@ -1486,6 +1486,12 @@ class AppLocalizationsKo extends AppLocalizations {
   String get authErrorNetwork => '서버에 연결할 수 없어요. 연결을 확인하고 다시 시도하세요.';
 
   @override
+  String get authCaptchaPrompt => '계속하려면 사람인지 확인해 주세요.';
+
+  @override
+  String get authErrorCaptcha => '보안 확인을 하지 못했어요. 연결을 확인하고 다시 시도하세요.';
+
+  @override
   String get authErrorGoogle => 'Google로 로그인하지 못했어요. 다시 시도하세요.';
 
   @override
@@ -5418,7 +5424,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get privacyTranslate =>
-      '앱의 요청을 저희 서버에 전달하고, 요청하면 게시물을 번역해요. 번역기는 게시물 내용만 받고 이름은 받지 않아요.';
+      '앱의 요청을 저희 서버에 전달하고, 요청하면 게시물을 번역해요. 번역기는 게시물 내용만 받고 이름은 받지 않아요. 가입하거나 로그인할 때 브라우저의 기술 정보와 인터넷 주소로 사람인지 확인해요.';
 
   @override
   String get privacyDevice => '기기에 남는 것';

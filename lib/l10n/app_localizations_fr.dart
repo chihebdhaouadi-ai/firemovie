@@ -1541,6 +1541,13 @@ class AppLocalizationsFr extends AppLocalizations {
       'Impossible de joindre le serveur. Vérifie ta connexion et réessaie.';
 
   @override
+  String get authCaptchaPrompt => 'Confirme que tu es humain pour continuer.';
+
+  @override
+  String get authErrorCaptcha =>
+      'La vérification de sécurité n’a pas fonctionné. Vérifie ta connexion et réessaie.';
+
+  @override
   String get authErrorGoogle => 'Connexion avec Google impossible. Réessaie.';
 
   @override
@@ -5618,7 +5625,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get privacyTranslate =>
-      'Transmet les demandes de l’app à notre serveur et traduit une publication quand vous le demandez. Le traducteur reçoit le texte, pas votre nom.';
+      'Transmet les demandes de l’app à notre serveur et traduit une publication quand vous le demandez. Le traducteur reçoit le texte, pas votre nom. Quand vous vous inscrivez ou vous connectez, il vérifie que vous êtes une personne, à partir de détails techniques de votre navigateur et de votre adresse internet.';
 
   @override
   String get privacyDevice => 'Ce qui reste sur votre appareil';

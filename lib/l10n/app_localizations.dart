@@ -2723,6 +2723,18 @@ abstract class AppLocalizations {
   /// **'Could not reach the server. Check your connection and try again.'**
   String get authErrorNetwork;
 
+  /// No description provided for @authCaptchaPrompt.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm that you’re human to continue.'**
+  String get authCaptchaPrompt;
+
+  /// No description provided for @authErrorCaptcha.
+  ///
+  /// In en, this message translates to:
+  /// **'The security check did not work. Check your connection and try again.'**
+  String get authErrorCaptcha;
+
   /// No description provided for @authErrorGoogle.
   ///
   /// In en, this message translates to:
@@ -9278,7 +9290,7 @@ abstract class AppLocalizations {
   /// No description provided for @privacyTranslate.
   ///
   /// In en, this message translates to:
-  /// **'Passes the app’s requests to our server, and translates a post when you ask for it. The translator receives the text of the post, not your name.'**
+  /// **'Passes the app’s requests to our server, and translates a post when you ask for it. The translator receives the text of the post, not your name. When you sign up or sign in, it checks that you are a person, using technical details of your browser and your internet address.'**
   String get privacyTranslate;
 
   /// No description provided for @privacyDevice.

@@ -1531,6 +1531,14 @@ class AppLocalizationsEs extends AppLocalizations {
       'No se pudo conectar con el servidor. Revisa tu conexión e inténtalo de nuevo.';
 
   @override
+  String get authCaptchaPrompt =>
+      'Confirma que eres una persona para continuar.';
+
+  @override
+  String get authErrorCaptcha =>
+      'La comprobación de seguridad no funcionó. Revisa tu conexión e inténtalo de nuevo.';
+
+  @override
   String get authErrorGoogle =>
       'No se pudo iniciar sesión con Google. Inténtalo de nuevo.';
 
@@ -5600,7 +5608,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get privacyTranslate =>
-      'Pasa las peticiones de la app a nuestro servidor y traduce una publicación cuando lo pides. El traductor recibe el texto, no tu nombre.';
+      'Pasa las peticiones de la app a nuestro servidor y traduce una publicación cuando lo pides. El traductor recibe el texto, no tu nombre. Cuando te registras o inicias sesión, comprueba que eres una persona con datos técnicos de tu navegador y tu dirección de internet.';
 
   @override
   String get privacyDevice => 'Qué se queda en tu dispositivo';

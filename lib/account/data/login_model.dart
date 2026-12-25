@@ -7,12 +7,16 @@ class Login {
   /// The form field the server complains about, such as `username`.
   String field;
 
+  /// Why the server refused, such as `captcha_failed`, or empty.
+  String errorCode;
+
   Login({
     required this.message,
     required this.feature,
     required this.status,
     this.token = '',
     this.field = '',
+    this.errorCode = '',
   });
 }
 

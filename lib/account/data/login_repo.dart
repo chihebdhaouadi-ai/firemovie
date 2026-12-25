@@ -9,18 +9,21 @@ import 'login_model.dart';
 class LoginRepo {
   static const _timeout = Duration(seconds: 30);
 
-  Future<Login> login(LoginEntity entity) {
+  /// [captcha] is a token of `Captcha`, where the captcha is set up.
+  Future<Login> login(LoginEntity entity, {String? captcha}) {
     return _post('/api/account/login', {
       'email': entity.email,
       'password': entity.password,
+      if (captcha != null) 'captcha_token': captcha,
     });
   }
 
-  Future<Login> register(RegisterEntity entity) {
+  Future<Login> register(RegisterEntity entity, {String? captcha}) {
     return _post('/api/account/register', {
       'username': entity.username,
       'email': entity.email,
       'password': entity.password,
+      if (captcha != null) 'captcha_token': captcha,
     });
   }
 
@@ -54,6 +57,7 @@ class LoginRepo {
       feature: _text(json['feature']),
       status: status is int ? status : response.statusCode,
       token: _text(json['token']),
+      errorCode: _text(json['code']),
       field: switch (json['message']) {
         final Map<String, dynamic> errors when errors.isNotEmpty =>
           errors.keys.first,

@@ -26,7 +26,13 @@ final class GooglePasswordRequired extends LoginState {
   final bool wrongPassword;
 }
 
-enum LoginErrorKind { invalidCredentials, registerFailed, google, network }
+enum LoginErrorKind {
+  invalidCredentials,
+  registerFailed,
+  captcha,
+  google,
+  network
+}
 
 final class LoginFailed extends LoginState {
   const LoginFailed(this.kind, {this.serverMessage, this.field = ''});

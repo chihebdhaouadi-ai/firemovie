@@ -15,6 +15,7 @@ Legend: ✅ implemented and verified · 🟡 partial or unverified · 🧪 mock 
 | Create account | 🟡 | Form and `POST /api/account/register` exist; not exercised |
 | About pages: New here? guide, Our story, Privacy (`lib/features/about/`) | ✅ | Four languages. Widget-tested and looked at in the browser. Privacy describes what the app and its server really do: update it, and `PrivacyPage.changed`, with any change to what is stored or sent. No contact address yet (`CONTACT_EMAIL`) |
 | Guest browsing | ✅ | On the web guests read Home, Explore, discussions, films, people in films, public lists and film search (backend #36). Hearts, votes, replies, saves, shares, reports, lists and posting ask to sign in (`signInFirst`), then carry on; profiles are for members. Run in the browser |
+| Captcha on sign-up and email sign-in (Cloudflare Turnstile) | 🟡 | Off until built with `TURNSTILE_SITE_KEY`. Runs in the background and shows a box only when Cloudflare asks. `lib/account/captcha/`, `docs/architecture.md`. Backend #72 |
 | Session restore on launch | ✅ | `AuthCubit.restore()` reads the token from `shared_preferences` before the first frame; signed-in web reloads and direct `/login` opens start at Home |
 | Auto sign-out on HTTP 401 | 🟡 | `Session.onUnauthorized` wiring exists; not exercised |
 | Continue with Google | 🟡 | iOS, Android and web. `GoogleAuth` gets an ID token, `POST /api/account/google` checks it. An email that already has an account needs its password once. Needs the Google Cloud setup in `docs/architecture.md` |

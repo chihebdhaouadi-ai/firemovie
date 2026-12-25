@@ -7,6 +7,7 @@ All notable changes to the FilmSage Flutter client. Format:
 ## [Unreleased]
 
 ### Added
+- Cloudflare's captcha, Turnstile, on sign-up and email sign-in (#48), in builds with `--dart-define=TURNSTILE_SITE_KEY=...`. It checks in the background and only shows a box when it is unsure. Privacy says so. Needs backend #72.
 - The app in German, Spanish, Portuguese (Brazil), Japanese and Korean (#47), also for translating posts (backend #70).
 - **Translate all** on a take or topic (#46): its title, text, poll answers and every reply in the reader's language, and back. For members. Translated for free through Cloudflare, 200 new texts a day for each member (backend #66, #68).
 - Translate works in release builds, for free, through Cloudflare (firemovie-backend#66). Long takes get 30 seconds. Privacy names Cloudflare instead of OpenRouter.

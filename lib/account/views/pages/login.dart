@@ -13,6 +13,8 @@ import '../../../l10n/app_localizations.dart';
 import '../../blocs/login_bloc.dart';
 import '../../blocs/login_event.dart';
 import '../../blocs/login_state.dart';
+import '../../captcha/captcha.dart';
+import '../../captcha/captcha_view.dart';
 import '../../data/auth_entity.dart';
 import '../widgets/auth_shell.dart';
 import '../widgets/google_auth_button.dart';
@@ -226,6 +228,13 @@ class _LoginState extends State<Login> {
                     _AuthStep.account => _accountFields(l10n),
                     _AuthStep.username => _usernameFields(l10n),
                   },
+                  if (context.read<LoginBLoc>().captcha case final captcha?)
+                    CaptchaView(
+                      key: const ValueKey('auth-captcha'),
+                      captcha: captcha,
+                      action:
+                          signIn ? CaptchaAction.login : CaptchaAction.register,
+                    ),
                   if (_error case final error?) ...[
                     const SizedBox(height: 16),
                     _Notice(
@@ -384,6 +393,7 @@ class _LoginState extends State<Login> {
 String _errorText(AppLocalizations l10n, LoginErrorKind kind) => switch (kind) {
       LoginErrorKind.invalidCredentials => l10n.authErrorInvalidCredentials,
       LoginErrorKind.registerFailed => l10n.authErrorRegisterFailed,
+      LoginErrorKind.captcha => l10n.authErrorCaptcha,
       LoginErrorKind.google => l10n.authErrorGoogle,
       LoginErrorKind.network => l10n.authErrorNetwork,
     };
