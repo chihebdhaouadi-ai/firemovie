@@ -12,24 +12,19 @@ import '../../../../film_reviews/domain/take.dart';
 import '../../../../film_reviews/domain/take_tag.dart';
 import '../../../../film_reviews/presentation/widgets/take_heart.dart'
     show heartColor, heartCount;
-import '../../../../stories/data/friend_story.dart';
-import '../../../../stories/views/story_circles.dart';
 import '../../../data/home_models.dart';
 import '../take_summary_card.dart' show TakeAvatar, relativeTakeTime;
 import 'calm_controls.dart';
 import 'calm_posts.dart';
 
 /// What the wide shell hands to Explore: the composer it opens from the top
-/// bar, friends' stories, and the ways in for guests.
+/// bar, and the ways in for guests.
 class ExploreShell {
   const ExploreShell({
     this.composing = false,
     this.onCloseComposer,
     this.onNewList,
     this.pickVideo,
-    this.stories = const [],
-    this.isStorySeen,
-    this.onOpenStory,
     this.guest = false,
     this.onJoin,
     this.onSignIn,
@@ -47,9 +42,6 @@ class ExploreShell {
 
   /// Overrides the composer's video picker, for tests.
   final Future<XFile?> Function()? pickVideo;
-  final List<FriendStory> stories;
-  final bool Function(FriendStory story)? isStorySeen;
-  final ValueChanged<int>? onOpenStory;
 
   /// Guests get a short welcome above the posts.
   final bool guest;
@@ -57,18 +49,16 @@ class ExploreShell {
   final VoidCallback? onSignIn;
 }
 
-/// The quiet column beside Explore: friends' stories, what people are
-/// talking about, the next film on the viewer's watchlist and a Pro link.
+/// The quiet column beside Explore: what people are talking about, and links
+/// to Pro and the about pages.
 class ExploreSide extends StatelessWidget {
   const ExploreSide({
     super.key,
     required this.reviews,
-    this.shell = const ExploreShell(),
     this.recent = const [],
   });
 
   final ReviewRepository reviews;
-  final ExploreShell shell;
 
   /// The newest posts in the feed beside it.
   final List<FeedItem> recent;
@@ -92,11 +82,6 @@ class ExploreSide extends StatelessWidget {
     final l10n = context.l10n;
     final talks = talking(recent);
     final sections = [
-      if (shell.stories.isNotEmpty)
-        _SideSection(
-          title: l10n.storiesTitle,
-          child: ExploreStories(shell: shell),
-        ),
       if (talks.isNotEmpty)
         _SideSection(
           title: l10n.homePeopleTalking,
@@ -120,21 +105,6 @@ class ExploreSide extends StatelessWidget {
       ],
     );
   }
-}
-
-/// Friends' story circles, in the side column or above the feed.
-class ExploreStories extends StatelessWidget {
-  const ExploreStories({super.key, required this.shell});
-
-  final ExploreShell shell;
-
-  @override
-  Widget build(BuildContext context) => StoryStrip(
-        stories: shell.stories,
-        isSeen: shell.isStorySeen ?? (_) => false,
-        onOpen: (index) => shell.onOpenStory?.call(index),
-        collapse: 0,
-      );
 }
 
 /// What BFilm is, in two lines, with the ways in. Quiet, so the

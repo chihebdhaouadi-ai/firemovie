@@ -45,7 +45,7 @@ class ExplorePage extends StatefulWidget {
   /// The films between the posts; null leaves them out.
   final Widget? shelf;
 
-  /// The composer, stories and guest welcome.
+  /// The composer and guest welcome.
   final ExploreShell shell;
 
   /// Film search for the composer; the API when left out.
@@ -123,7 +123,6 @@ class _ExplorePageState extends State<ExplorePage> {
             side: withSide
                 ? ExploreSide(
                     reviews: _reviews,
-                    shell: shell,
                     recent: _recent,
                   )
                 : null,
@@ -131,10 +130,6 @@ class _ExplorePageState extends State<ExplorePage> {
               key: const ValueKey('explore-feed-column'),
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                if (!withSide && shell.stories.isNotEmpty) ...[
-                  SizedBox(height: phone ? 8 : 20),
-                  ExploreStories(shell: shell),
-                ],
                 // The bottom bar already says where you are.
                 if (!phone)
                   Padding(

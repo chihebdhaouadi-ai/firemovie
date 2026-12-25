@@ -5,6 +5,7 @@ import 'package:film_wise_mobile/core/theme/home_look.dart';
 import 'package:film_wise_mobile/core/widgets/paper_grain.dart';
 import 'package:film_wise_mobile/features/articles/data/article.dart';
 import 'package:film_wise_mobile/features/articles/data/article_repository.dart';
+import 'package:film_wise_mobile/features/film_reviews/domain/take_tag.dart';
 import 'package:film_wise_mobile/features/home/bloc/home_bloc.dart';
 import 'package:film_wise_mobile/features/home/bloc/home_screen_event.dart';
 import 'package:film_wise_mobile/features/home/data/home_repository.dart';
@@ -15,11 +16,15 @@ import 'package:film_wise_mobile/features/home/views/widgets/desktop_side_nav.da
 import 'package:film_wise_mobile/features/messaging/data/messaging_models.dart';
 import 'package:film_wise_mobile/features/messaging/data/messaging_repository.dart';
 import 'package:film_wise_mobile/features/messaging/views/inbox_tab.dart';
+import 'package:film_wise_mobile/features/stories/data/friend_story.dart';
+import 'package:film_wise_mobile/features/stories/data/story_repository.dart';
+import 'package:film_wise_mobile/features/stories/views/story_circles.dart';
 import 'package:film_wise_mobile/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 /// The logo with its name; the phone bar's button has the bee alone.
 final _logo =
@@ -32,6 +37,27 @@ class _NoArticles implements ArticleRepository {
 
   @override
   Future<List<LatestArticle>> fetchLatest() async => const [];
+}
+
+class _OneStory implements StoryRepository {
+  int asked = 0;
+
+  @override
+  Future<List<FriendStory>> fetchFriendStories() async {
+    asked++;
+    return [
+      FriendStory(userId: 2, username: 'friend', items: [
+        StoryItem(
+          kind: StoryKind.take,
+          id: 1,
+          takeId: 1,
+          tag: TakeTag.review,
+          body: 'Loved it',
+          createdAt: DateTime.utc(2026, 11, 17),
+        ),
+      ]),
+    ];
+  }
 }
 
 const _me = ChatUser(id: 1, username: 'me');
@@ -93,6 +119,53 @@ Future<void> _pumpHome(WidgetTester tester, Size size) async {
 }
 
 void main() {
+  for (final size in const [Size(390, 844), Size(1440, 900)]) {
+    testWidgets('Explore shows no friends\' stories at ${size.width}',
+        (tester) async {
+      SharedPreferences.setMockInitialValues({});
+      tester.view.physicalSize = size;
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      final bloc = HomeBloc(
+        repository: FakeHomeRepository(),
+        gateway: FakePointsGateway(),
+      )..add(const HomeStarted());
+      addTearDown(bloc.close);
+      final stories = _OneStory();
+      await tester.pumpWidget(MaterialApp(
+        theme: AppTheme.dark(),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: BlocProvider.value(
+          value: bloc,
+          child: HomeScreen(
+            articles: const _NoArticles(),
+            messaging: _messaging(),
+            stories: stories,
+          ),
+        ),
+      ));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 100));
+
+      expect(stories.asked, greaterThan(0));
+      expect(find.byType(ExploreTab), findsOneWidget);
+      expect(find.byType(StoryStrip), findsNothing);
+      expect(find.text(_en.storiesTitle), findsNothing);
+
+      // Wide windows still have them in Messages.
+      if (size.width > 1000) {
+        await tester.tap(find.descendant(
+          of: find.byKey(const ValueKey('desktop-side-nav')),
+          matching: find.text(_en.homeInboxTitle),
+        ));
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 400));
+        expect(find.byType(StoryStrip), findsOneWidget);
+      }
+    });
+  }
+
   test('window size classes follow the Material 3 breakpoints', () {
     expect(WindowSizeClass.forWidth(390), WindowSizeClass.compact);
     expect(WindowSizeClass.forWidth(700), WindowSizeClass.medium);
