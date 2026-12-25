@@ -2280,13 +2280,13 @@ class AppLocalizationsRu extends AppLocalizations {
   String get filmSimilar => 'Похожие фильмы';
 
   @override
-  String get filmSimilarNote => 'Те же темы и жанры, другие авторы';
+  String get filmSimilarNote => 'Те же темы и жанры';
 
   @override
   String get filmRelated => 'Связанные фильмы';
 
   @override
-  String get filmRelatedNote => 'Та же серия, режиссёр, сценаристы или актёры';
+  String get filmRelatedNote => 'Приквелы, сиквелы и другие части';
 
   @override
   String get filmSuggest => 'Посоветовать';

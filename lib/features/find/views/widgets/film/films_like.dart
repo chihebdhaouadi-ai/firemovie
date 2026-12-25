@@ -14,8 +14,8 @@ import '../../../data/find_repository.dart';
 import '../../../data/movie.dart';
 import 'film_facts.dart';
 
-/// Where to go on from a film: films like it, then films it shares people or
-/// a story with. A row without films is left out, and both when they cannot
+/// Where to go on from a film: the other parts of its story, then films like
+/// it. A row without films is left out, and both when they cannot
 /// be read.
 class FilmsLikeRows extends StatefulWidget {
   const FilmsLikeRows({
@@ -82,19 +82,20 @@ class _FilmsLikeRowsState extends State<FilmsLikeRows> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
+        // Few films have other parts, so their place is not held.
+        if (films != null && films.related.isNotEmpty)
+          _Row(
+            key: const ValueKey('film-related'),
+            title: l10n.filmRelated,
+            note: l10n.filmRelatedNote,
+            films: films.related,
+          ),
         if (films == null || films.similar.isNotEmpty)
           _Row(
             key: const ValueKey('film-similar'),
             title: l10n.filmSimilar,
             note: l10n.filmSimilarNote,
             films: films?.similar,
-          ),
-        if (films == null || films.related.isNotEmpty)
-          _Row(
-            key: const ValueKey('film-related'),
-            title: l10n.filmRelated,
-            note: l10n.filmRelatedNote,
-            films: films?.related,
           ),
       ],
     );

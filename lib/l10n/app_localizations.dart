@@ -4004,7 +4004,7 @@ abstract class AppLocalizations {
   /// Under filmSimilar.
   ///
   /// In en, this message translates to:
-  /// **'Same themes and genres, by other people'**
+  /// **'Same themes and genres'**
   String get filmSimilarNote;
 
   /// Film page: a row of films.
@@ -4016,7 +4016,7 @@ abstract class AppLocalizations {
   /// Under filmRelated.
   ///
   /// In en, this message translates to:
-  /// **'Same series, director, writers or cast'**
+  /// **'Prequels, sequels and other parts'**
   String get filmRelatedNote;
 
   /// No description provided for @filmSuggest.

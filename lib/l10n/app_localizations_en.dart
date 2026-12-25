@@ -2244,13 +2244,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get filmSimilar => 'Similar films';
 
   @override
-  String get filmSimilarNote => 'Same themes and genres, by other people';
+  String get filmSimilarNote => 'Same themes and genres';
 
   @override
   String get filmRelated => 'Related films';
 
   @override
-  String get filmRelatedNote => 'Same series, director, writers or cast';
+  String get filmRelatedNote => 'Prequels, sequels and other parts';
 
   @override
   String get filmSuggest => 'Recommend';

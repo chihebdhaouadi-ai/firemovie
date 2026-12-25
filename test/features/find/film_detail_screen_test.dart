@@ -319,6 +319,9 @@ void main() {
     expect(find.text('Snatch'), findsOneWidget);
     expect(find.text('Jackie Brown'), findsOneWidget);
     expect(films.asked, 2);
+    // The other parts of the story come first.
+    expect(tester.getTopLeft(find.text(_en.filmRelated)).dy,
+        lessThan(tester.getTopLeft(find.text(_en.filmSimilar)).dy));
   });
 
   testWidgets('without such films the page has no rows for them',

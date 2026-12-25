@@ -122,10 +122,10 @@ class FilmsLike {
   /// False while the server still looks for them.
   final bool ready;
 
-  /// Share themes and genres; by somebody else.
+  /// Share themes and genres.
   final List<Movie> similar;
 
-  /// Share the series, the director, writers or cast.
+  /// Prequels, sequels and the rest of the series, oldest first.
   final List<Movie> related;
 }
 

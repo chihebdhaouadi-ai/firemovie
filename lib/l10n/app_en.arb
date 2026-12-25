@@ -1321,7 +1321,7 @@
   "@filmSimilar": {
     "description": "Film page: a row of films."
   },
-  "filmSimilarNote": "Same themes and genres, by other people",
+  "filmSimilarNote": "Same themes and genres",
   "@filmSimilarNote": {
     "description": "Under filmSimilar."
   },
@@ -1329,7 +1329,7 @@
   "@filmRelated": {
     "description": "Film page: a row of films."
   },
-  "filmRelatedNote": "Same series, director, writers or cast",
+  "filmRelatedNote": "Prequels, sequels and other parts",
   "@filmRelatedNote": {
     "description": "Under filmRelated."
   },
