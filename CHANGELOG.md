@@ -227,6 +227,7 @@ All notable changes to the FilmSage Flutter client. Format:
   tab on the film page is gone.
 
 ### Fixed
+- A long feeling no longer runs out of its label on a take's card (#47).
 - Devices in a language the app does not have get English instead of Arabic (#47).
 - A heart given on a card in Explore shows on the post's own page too (#35).
 - The guest "Sign in" button opened "Create account" (#23).

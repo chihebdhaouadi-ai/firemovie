@@ -824,7 +824,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get reviewReactionBrokeHeart => '가슴이 아팠어요';
 
   @override
-  String get reviewReactionBlewMind => '머리를 한 대 맞은 듯해요';
+  String get reviewReactionBlewMind => '소름 돋았어요';
 
   @override
   String get reviewReactionMadeCry => '울었어요';

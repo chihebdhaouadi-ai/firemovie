@@ -843,28 +843,28 @@ class AppLocalizationsDe extends AppLocalizations {
   String get reviewReactionLoved => 'Geliebt';
 
   @override
-  String get reviewReactionBrokeHeart => 'Hat mir das Herz gebrochen';
+  String get reviewReactionBrokeHeart => 'Herzzerreißend';
 
   @override
-  String get reviewReactionBlewMind => 'Hat mich umgehauen';
+  String get reviewReactionBlewMind => 'Umwerfend';
 
   @override
-  String get reviewReactionMadeCry => 'Hat mich zum Weinen gebracht';
+  String get reviewReactionMadeCry => 'Zum Weinen';
 
   @override
-  String get reviewReactionShocked => 'Hat mich schockiert';
+  String get reviewReactionShocked => 'Schockierend';
 
   @override
-  String get reviewReactionMadeLaugh => 'Hat mich zum Lachen gebracht';
+  String get reviewReactionMadeLaugh => 'Zum Lachen';
 
   @override
-  String get reviewReactionBored => 'Hat mich gelangweilt';
+  String get reviewReactionBored => 'Langweilig';
 
   @override
-  String get reviewReactionDisappointed => 'Hat mich enttäuscht';
+  String get reviewReactionDisappointed => 'Enttäuschend';
 
   @override
-  String get reviewReactionMadeThink => 'Hat mich nachdenklich gemacht';
+  String get reviewReactionMadeThink => 'Zum Nachdenken';
 
   @override
   String get reviewReactionMasterpiece => 'Meisterwerk';
@@ -5487,7 +5487,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get guideFeel =>
-      'Es gibt zehn Gefühle, von „Geliebt“ bis „Hat mich gelangweilt“. Wähle bis zu drei. Auf jeder Filmseite steht, was der Film mit anderen gemacht hat.';
+      'Es gibt zehn Gefühle, von „Geliebt“ bis „Langweilig“. Wähle bis zu drei. Auf jeder Filmseite steht, was der Film mit anderen gemacht hat.';
 
   @override
   String get guideTakeTitle => 'Schreib eine Meinung';

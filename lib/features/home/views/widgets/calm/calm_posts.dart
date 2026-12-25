@@ -558,9 +558,11 @@ class _CalmTakeCardState extends State<CalmTakeCard>
                     children: [
                       FeelingIcon(feeling: feeling, size: 17),
                       const SizedBox(width: 6),
-                      Text(reactionLabel(l10n, feeling),
-                          style: HomeLook.text(14,
-                              weight: FontWeight.w600, color: HomeLook.ink)),
+                      Flexible(
+                        child: Text(reactionLabel(l10n, feeling),
+                            style: HomeLook.text(14,
+                                weight: FontWeight.w600, color: HomeLook.ink)),
+                      ),
                     ],
                   ),
                 ),
