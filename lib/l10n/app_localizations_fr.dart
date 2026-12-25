@@ -5603,9 +5603,6 @@ class AppLocalizationsFr extends AppLocalizations {
       'Chacune de ces entreprises a une seule tâche. Quand votre appareil s’adresse directement à l’une d’elles, elle voit votre adresse IP, comme n’importe quel site.';
 
   @override
-  String get privacyFirebase => 'Livre le site à votre navigateur.';
-
-  @override
   String get privacyRender =>
       'Fait tourner notre serveur et notre base de données.';
 
@@ -5625,7 +5622,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get privacyTranslate =>
-      'Transmet les demandes de l’app à notre serveur et traduit une publication quand vous le demandez. Le traducteur reçoit le texte, pas votre nom. Quand vous vous inscrivez ou vous connectez, il vérifie que vous êtes une personne, à partir de détails techniques de votre navigateur et de votre adresse internet.';
+      'Livre le site à votre navigateur. Transmet les demandes de l’app à notre serveur et traduit une publication quand vous le demandez. Le traducteur reçoit le texte, pas votre nom. Quand vous vous inscrivez ou vous connectez, il vérifie que vous êtes une personne, à partir de détails techniques de votre navigateur et de votre adresse internet.';
 
   @override
   String get privacyDevice => 'Ce qui reste sur votre appareil';

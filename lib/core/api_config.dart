@@ -24,7 +24,7 @@ abstract final class ApiConfig {
     return _defaultBaseUrl;
   }
 
-  static const String _defaultWebUrl = 'https://firemovies-d3c6b.web.app';
+  static const String _defaultWebUrl = 'https://bfilm.app';
 
   /// Where the web app is served, without a trailing slash: shared links
   /// point here. In the browser that is the site being used; elsewhere

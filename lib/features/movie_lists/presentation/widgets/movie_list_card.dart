@@ -165,7 +165,8 @@ class _MovieListCardState extends State<MovieListCard> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          PosterRow(posters: list.posters),
+                          PosterRow(
+                              posters: list.posters, total: list.filmCount),
                           const SizedBox(height: 12),
                           Text(
                             list.name,

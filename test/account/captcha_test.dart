@@ -235,7 +235,7 @@ void main() {
     captcha.dispose();
   });
 
-  test('without a site key there is no captcha', () {
+  test('debug runs and tests have no captcha', () {
     expect(Captcha.fromEnvironment(), isNull);
   });
 

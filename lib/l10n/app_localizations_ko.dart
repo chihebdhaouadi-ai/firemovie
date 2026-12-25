@@ -5405,9 +5405,6 @@ class AppLocalizationsKo extends AppLocalizations {
       '각 회사가 한 가지 일을 맡아요. 기기가 이 회사들과 직접 연결되면 다른 웹사이트처럼 IP 주소가 전달돼요.';
 
   @override
-  String get privacyFirebase => '웹사이트를 브라우저에 전달해요.';
-
-  @override
   String get privacyRender => '서버와 데이터베이스를 운영해요.';
 
   @override
@@ -5424,7 +5421,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get privacyTranslate =>
-      '앱의 요청을 저희 서버에 전달하고, 요청하면 게시물을 번역해요. 번역기는 게시물 내용만 받고 이름은 받지 않아요. 가입하거나 로그인할 때 브라우저의 기술 정보와 인터넷 주소로 사람인지 확인해요.';
+      '웹사이트를 브라우저에 전달해요. 앱의 요청을 저희 서버에 전달하고, 요청하면 게시물을 번역해요. 번역기는 게시물 내용만 받고 이름은 받지 않아요. 가입하거나 로그인할 때 브라우저의 기술 정보와 인터넷 주소로 사람인지 확인해요.';
 
   @override
   String get privacyDevice => '기기에 남는 것';

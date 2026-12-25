@@ -7,6 +7,7 @@ import 'package:flutter/material.dart';
 import '../../../../core/session.dart';
 import '../../../../core/auth/auth_gate.dart';
 import '../../../../core/l10n_context.dart';
+import '../../../../l10n/app_localizations.dart';
 import '../../../../core/widgets/luxe_palette.dart';
 import '../../../../core/theme/home_look.dart';
 import '../../../film_reviews/presentation/widgets/post_tag.dart';
@@ -22,7 +23,6 @@ import '../../../movie_lists/presentation/list_thread_comment.dart';
 import '../../../movie_lists/presentation/widgets/share_list_sheet.dart';
 import '../../../profile/views/profile_screen.dart';
 import 'explore_thread_sheet.dart';
-import 'list_film_popup.dart';
 import 'take_summary_card.dart' show TakeAvatar, relativeTakeTime;
 
 class ExploreMovieListCard extends StatefulWidget {
@@ -166,22 +166,6 @@ class _ExploreMovieListCardState extends State<ExploreMovieListCard> {
     ));
   }
 
-  /// A cover opens its film's pop-up; the "+N" cover opens the whole list.
-  void _openCover(int index) {
-    final last = math.min(_list.posters.length, 5) - 1;
-    if (index == last && _list.filmCount > last + 1) {
-      widget.onOpenList();
-      return;
-    }
-    unawaited(showListFilmPopup(
-      context,
-      list: _list,
-      index: index,
-      lists: widget.repository,
-      reviews: widget.reviews,
-    ));
-  }
-
   Future<void> _share() => showShareListSheet(
         context,
         list: _list,
@@ -250,6 +234,30 @@ class _ExploreMovieListCardState extends State<ExploreMovieListCard> {
             maxLines: 1,
             style: HomeLook.text(14, color: HomeLook.muted),
           );
+    // Anywhere on the card opens the list; its buttons keep their own taps.
+    return MouseRegion(
+      cursor: SystemMouseCursors.click,
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        // Screen readers have the covers and the title for this.
+        excludeFromSemantics: true,
+        onTap: widget.onOpenList,
+        child: _card(l10n, list,
+            narrow: narrow, name: name, kind: kind, age: age, photo: photo),
+      ),
+    );
+  }
+
+  Widget _card(
+    AppLocalizations l10n,
+    MovieList list, {
+    required bool narrow,
+    required Widget name,
+    required Widget kind,
+    required Widget age,
+    required double photo,
+  }) {
+    final owner = list.owner;
     return Padding(
       key: Key('explore-list-${list.id}'),
       padding: EdgeInsets.symmetric(vertical: narrow ? 12 : 20),
@@ -319,13 +327,14 @@ class _ExploreMovieListCardState extends State<ExploreMovieListCard> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                InkWell(
-                  key: Key('explore-list-posters-${list.id}'),
+                Semantics(
+                  button: true,
+                  label: '${l10n.exploreCollectionOpen}: ${list.name}',
                   onTap: widget.onOpenList,
-                  borderRadius: BorderRadius.circular(12),
                   child: PosterRow(
+                    key: Key('explore-list-posters-${list.id}'),
                     posters: list.posters,
-                    onPosterTap: _openCover,
+                    total: list.filmCount,
                   ),
                 ),
                 const SizedBox(height: 12),

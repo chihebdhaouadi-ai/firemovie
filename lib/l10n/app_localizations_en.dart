@@ -5548,9 +5548,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'These companies do one job each. When your device talks to one of them directly, it sees your IP address, as any website does.';
 
   @override
-  String get privacyFirebase => 'Delivers the website to your browser.';
-
-  @override
   String get privacyRender => 'Runs our server and our database.';
 
   @override
@@ -5569,7 +5566,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get privacyTranslate =>
-      'Passes the app’s requests to our server, and translates a post when you ask for it. The translator receives the text of the post, not your name. When you sign up or sign in, it checks that you are a person, using technical details of your browser and your internet address.';
+      'Delivers the website to your browser. Passes the app’s requests to our server, and translates a post when you ask for it. The translator receives the text of the post, not your name. When you sign up or sign in, it checks that you are a person, using technical details of your browser and your internet address.';
 
   @override
   String get privacyDevice => 'What stays on your device';

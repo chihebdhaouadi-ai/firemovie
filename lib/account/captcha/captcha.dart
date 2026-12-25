@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 
 import 'captcha_frame.dart';
@@ -30,10 +31,15 @@ typedef CaptchaFrameBuilder = Widget Function({
 class Captcha extends ChangeNotifier {
   Captcha({required this.siteKey, this.frame = CaptchaFrame.new});
 
-  /// Null without `--dart-define=TURNSTILE_SITE_KEY=...` and on Windows and
-  /// Linux, which have no web view: the forms then send no token.
+  /// BFilm's widget in the Cloudflare dashboard. It only runs on bfilm.app.
+  static const _bfilmSiteKey = '0x4AAAAAAHBSAPbxhUa64RrW';
+
+  /// Null in debug runs, where `--dart-define=TURNSTILE_SITE_KEY=...` turns it
+  /// on, and on Windows and Linux, which have no web view: the forms then send
+  /// no token.
   static Captcha? fromEnvironment() {
-    const siteKey = String.fromEnvironment('TURNSTILE_SITE_KEY');
+    const siteKey = String.fromEnvironment('TURNSTILE_SITE_KEY',
+        defaultValue: kReleaseMode ? _bfilmSiteKey : '');
     if (siteKey.isEmpty || !captchaFrameSupported) return null;
     return Captcha(siteKey: siteKey);
   }

@@ -176,12 +176,13 @@ class PosterWall extends StatelessWidget {
 /// overlap a little when there are many; the one under the mouse comes
 /// forward, so none stays hidden.
 class PosterRow extends StatefulWidget {
-  const PosterRow({super.key, required this.posters, this.onPosterTap});
+  const PosterRow({super.key, required this.posters, this.total = 0});
 
   final List<String> posters;
 
-  /// Called with a cover's position; the covers are only a picture without.
-  final ValueChanged<int>? onPosterTap;
+  /// How many films the set has. With more than there are covers, the row
+  /// fades out at its end and says how many are left.
+  final int total;
 
   static const _most = 5;
 
@@ -228,7 +229,6 @@ class _PosterRowState extends State<PosterRow> {
           }
 
           Widget cover(int index) {
-            final tap = widget.onPosterTap;
             final poster = DecoratedBox(
               decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(radius),
@@ -253,28 +253,124 @@ class _PosterRowState extends State<PosterRow> {
               top: 0,
               bottom: 0,
               width: width,
-              child: tap == null || posters.isEmpty
-                  ? poster
-                  : GestureDetector(onTap: () => tap(index), child: poster),
+              child: poster,
             );
           }
 
           final raised = _raised;
+          final row = Stack(
+            clipBehavior: Clip.none,
+            children: [
+              for (var i = count - 1; i >= 0; i--)
+                if (i != raised) cover(i),
+              if (raised != null && raised < count) cover(raised),
+            ],
+          );
+          final more = posters.isEmpty ? 0 : widget.total - posters.length;
           return MouseRegion(
             opaque: false,
             onHover: (event) => _raise(at(event.localPosition)),
             onExit: (_) => _raise(null),
             child: SizedBox(
               height: width * 1.5,
-              child: Stack(
-                clipBehavior: Clip.none,
-                children: [
-                  for (var i = count - 1; i >= 0; i--)
-                    if (i != raised) cover(i),
-                  if (raised != null && raised < count) cover(raised),
-                ],
-              ),
+              child: more <= 0
+                  ? row
+                  : _GoesOn(
+                      more: more,
+                      end: step * (count - 1) + width,
+                      fade: width * (count == 1 ? .7 : 1.2),
+                      child: row,
+                    ),
             ),
+          );
+        },
+      );
+}
+
+/// A row of covers that dissolves into the page at [end], over the last [fade]
+/// of it, with how many films are still to come where it does.
+class _GoesOn extends StatelessWidget {
+  const _GoesOn({
+    required this.more,
+    required this.end,
+    required this.fade,
+    required this.child,
+  });
+
+  final int more;
+  final double end;
+  final double fade;
+  final Widget child;
+
+  static const _shadow = 14.0;
+
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(
+        builder: (context, constraints) {
+          final wide = constraints.maxWidth;
+          return Stack(
+            fit: StackFit.expand,
+            clipBehavior: Clip.none,
+            children: [
+              // Reaches past the covers, so their shadow fades with them.
+              Positioned.fill(
+                left: -_shadow,
+                right: -_shadow,
+                top: -_shadow,
+                bottom: -_shadow,
+                child: ShaderMask(
+                  blendMode: BlendMode.dstIn,
+                  // Slow at first, so no edge shows where it starts; gone
+                  // before the number.
+                  shaderCallback: (bounds) => LinearGradient(
+                    begin: AlignmentDirectional.centerStart,
+                    end: AlignmentDirectional.centerEnd,
+                    colors: const [
+                      Color(0xFF000000),
+                      Color(0xE0000000),
+                      Color(0x80000000),
+                      Color(0x26000000),
+                      Color(0x00000000),
+                    ],
+                    stops: [
+                      for (final part in const [0.0, .18, .4, .6, .74])
+                        ((_shadow + end - fade * (1 - part)) /
+                                (wide + 2 * _shadow))
+                            .clamp(0.0, 1.0),
+                    ],
+                  ).createShader(bounds,
+                      textDirection: Directionality.of(context)),
+                  child: Padding(
+                    padding: const EdgeInsets.all(_shadow),
+                    child: child,
+                  ),
+                ),
+              ),
+              PositionedDirectional(
+                start: end - fade * .34,
+                width: fade * .34,
+                top: 0,
+                bottom: 0,
+                // The number of films is said in words beside the title.
+                child: ExcludeSemantics(
+                  child: Center(
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Text(
+                        '+$more',
+                        key: const ValueKey('poster-row-more'),
+                        // The plus leads in Arabic too.
+                        textDirection: TextDirection.ltr,
+                        style: HomeLook.text((fade * .15).clamp(16.0, 26.0),
+                            weight: FontWeight.w600,
+                            color: HomeLook.ink,
+                            tracking: -.01),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ],
           );
         },
       );

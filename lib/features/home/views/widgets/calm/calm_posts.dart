@@ -22,6 +22,7 @@ import '../../../../film_reviews/presentation/widgets/feeling_motion.dart';
 import '../../../../film_reviews/presentation/widgets/take_actions.dart';
 import '../../../../film_reviews/presentation/widgets/take_heart.dart';
 import '../../../../film_reviews/presentation/widgets/take_photo.dart';
+import '../../../../film_reviews/presentation/widgets/spoiler_shield.dart';
 import '../../../../film_reviews/presentation/widgets/take_text_block.dart';
 import '../../../../film_reviews/presentation/widgets/topic_video.dart';
 import '../../../../person/views/person_screen.dart';
@@ -793,14 +794,6 @@ class _WordsState extends State<_Words> with FollowsShowSpoilers {
   Widget build(BuildContext context) {
     final item = widget.item;
     final take = item.take;
-    if (take.spoiler && !take.isMine && !_revealed && !showSpoilers) {
-      return CalmSpoilerCover(
-        onShow: () {
-          setState(() => _revealed = true);
-          widget.onRevealed?.call();
-        },
-      );
-    }
     final body = take.body.trim();
     TextStyle style(double size) => size >= widget.headlineFrom
         ? HomeLook.text(size,
@@ -809,6 +802,18 @@ class _WordsState extends State<_Words> with FollowsShowSpoilers {
             height: 1.3,
             tracking: -.015)
         : HomeLook.text(size, color: HomeLook.body, height: 1.5);
+    if (take.spoiler && !take.isMine && !_revealed && !showSpoilers) {
+      return CalmSpoilerCover(
+        take: take,
+        titleStyle: style(widget.titleSize)
+            .copyWith(fontWeight: FontWeight.w700, color: HomeLook.ink),
+        bodyStyle: style(widget.bodySize),
+        onShow: () {
+          setState(() => _revealed = true);
+          widget.onRevealed?.call();
+        },
+      );
+    }
     final scene = [
       if (take.scene.isNotEmpty) take.scene,
       if (take.timecode.isNotEmpty) take.timecode,
@@ -857,42 +862,37 @@ class _WordsState extends State<_Words> with FollowsShowSpoilers {
   }
 }
 
-/// Stands in for a spoiler until the reader asks to see it.
+/// A spoiler's own words out of focus until the reader asks to see them. Only
+/// its first lines, and nothing else that comes with it.
 class CalmSpoilerCover extends StatelessWidget {
-  const CalmSpoilerCover({super.key, required this.onShow});
+  const CalmSpoilerCover({
+    super.key,
+    required this.take,
+    required this.onShow,
+    required this.titleStyle,
+    required this.bodyStyle,
+  });
 
+  final Take take;
   final VoidCallback onShow;
+  final TextStyle titleStyle;
+  final TextStyle bodyStyle;
 
   @override
   Widget build(BuildContext context) {
-    final l10n = context.l10n;
-    return CalmTap(
+    final body = take.body.trim();
+    return OutOfFocus(
       key: const ValueKey('calm-spoiler'),
-      onTap: onShow,
-      radius: 18,
-      builder: (context, hovered) => Container(
-        padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 22),
-        decoration: BoxDecoration(
-          color: HomeLook.soft,
-          borderRadius: BorderRadius.circular(18),
-        ),
-        child: Row(
-          children: [
-            Expanded(
-              child: Text(
-                l10n.spoilerAlert,
-                style: HomeLook.text(16,
-                    weight: FontWeight.w600, color: HomeLook.ink, height: 1.4),
-              ),
-            ),
-            const SizedBox(width: 16),
-            Text(
-              l10n.homeSpoilerShow,
-              style: HomeLook.text(16,
-                  weight: FontWeight.w600, color: HomeLook.accent),
-            ),
-          ],
-        ),
+      onShown: onShow,
+      child: TakeTextBlock(
+        take: take,
+        gap: 8,
+        titleStyle: titleStyle,
+        titleMaxLines: 2,
+        body: body.isEmpty
+            ? null
+            : Text(body,
+                maxLines: 4, overflow: TextOverflow.clip, style: bodyStyle),
       ),
     );
   }

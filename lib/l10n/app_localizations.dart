@@ -9251,12 +9251,6 @@ abstract class AppLocalizations {
   /// **'These companies do one job each. When your device talks to one of them directly, it sees your IP address, as any website does.'**
   String get privacyHelpersLead;
 
-  /// No description provided for @privacyFirebase.
-  ///
-  /// In en, this message translates to:
-  /// **'Delivers the website to your browser.'**
-  String get privacyFirebase;
-
   /// No description provided for @privacyRender.
   ///
   /// In en, this message translates to:
@@ -9290,7 +9284,7 @@ abstract class AppLocalizations {
   /// No description provided for @privacyTranslate.
   ///
   /// In en, this message translates to:
-  /// **'Passes the app’s requests to our server, and translates a post when you ask for it. The translator receives the text of the post, not your name. When you sign up or sign in, it checks that you are a person, using technical details of your browser and your internet address.'**
+  /// **'Delivers the website to your browser. Passes the app’s requests to our server, and translates a post when you ask for it. The translator receives the text of the post, not your name. When you sign up or sign in, it checks that you are a person, using technical details of your browser and your internet address.'**
   String get privacyTranslate;
 
   /// No description provided for @privacyDevice.

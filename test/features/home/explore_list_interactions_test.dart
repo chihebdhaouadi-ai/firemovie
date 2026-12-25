@@ -131,19 +131,48 @@ Future<void> _pump(WidgetTester tester, Widget child,
 }
 
 void main() {
-  testWidgets('tapping a cover shows that film with its takes', (tester) async {
-    final reviews = _Reviews();
+  testWidgets('covers, title and the card itself open the list',
+      (tester) async {
+    var opened = 0;
     await _pump(
       tester,
       ExploreMovieListCard(
         list: _list,
         repository: _Lists(),
-        reviews: reviews,
-        onOpenList: () {},
+        reviews: _Reviews(),
+        onOpenList: () => opened++,
+      ),
+    );
+    await tester.tap(find.byKey(const ValueKey('movie-list-poster-0')));
+    await tester.tap(find.byKey(const ValueKey('movie-list-poster-1')));
+    await tester.tap(find.byKey(const Key('explore-list-title-9')));
+    // Beside the name, where nothing else is.
+    final card = tester.getRect(find.byKey(const Key('explore-list-9')));
+    final title =
+        tester.getRect(find.byKey(const Key('explore-list-title-9')));
+    await tester.tapAt(Offset(card.right - 20, title.center.dy));
+    await tester.tapAt(Offset(card.center.dx, card.top + 4));
+    expect(opened, 5);
+    // The buttons keep their own taps.
+    await tester.tap(find.byKey(const Key('explore-list-like-9')));
+    await tester.pump();
+    expect(opened, 5);
+  });
+
+  testWidgets('a film of a list pops up with its takes', (tester) async {
+    final reviews = _Reviews();
+    await _pump(
+      tester,
+      Builder(
+        builder: (context) => TextButton(
+          onPressed: () => showListFilmPopup(context,
+              list: _list, index: 0, lists: _Lists(), reviews: reviews),
+          child: const Text('open'),
+        ),
       ),
     );
 
-    await tester.tap(find.byKey(const ValueKey('movie-list-poster-0')));
+    await tester.tap(find.text('open'));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 300));
 

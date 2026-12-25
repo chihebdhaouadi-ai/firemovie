@@ -11,7 +11,7 @@ Flutter app (this repo)  ──HTTPS / JSON, DRF token──►  Django REST API
                                                          ├─ S3 (Bucketeer) for uploaded media
                                                          └─ RapidAPI (online-movie-database, imdb232), OMDb,
                                                             Cloudflare Workers AI (translation)
-Firebase Hosting  ──serves──►  Flutter web build (firemovies-d3c6b.web.app)
+Cloudflare  ──serves──►  Flutter web build (bfilm.app)
 ```
 
 The app never talks to third-party movie APIs directly; every external call goes through
@@ -81,7 +81,7 @@ account starts with `if (Session.isGuest && !await signInFirst(context, reason))
 wraps every route through `MaterialApp.builder` so the hold-to-ask bird can appear anywhere.
 
 The web build uses real paths (no `#`), so the host must serve `index.html` for unknown paths
-(`firebase.json` does). Take links use `ApiConfig.webUrl` (`--dart-define=WEB_BASE_URL`).
+(`wrangler.jsonc` does). Take links use `ApiConfig.webUrl` (`--dart-define=WEB_BASE_URL`).
 
 Phones (`lib/features/home/views/widgets/calm/phone_bars.dart`): `PhoneTopBar` has the wordmark,
 notifications and the profile (guests: Sign in); `PhoneNavBar` has Explore, Search, the bee,
@@ -158,7 +158,7 @@ The OAuth clients live in the `firemovies-d3c6b` Google Cloud project:
 
 - **iOS**: client id in `google_auth.dart`, reversed as a URL scheme in `ios/Runner/Info.plist`.
 - **Web**: every origin must be listed under the web client's Authorized JavaScript origins
-  (`https://firemovies-d3c6b.web.app`; for local runs `http://localhost` and
+  (`https://bfilm.app`; for local runs `http://localhost` and
   `http://localhost:<port>`, with `flutter run --web-port <port>`).
 - **Android**: the SHA-1 of every signing key (debug, release, Play) must be added to the
   Android app in Firebase. Without it Google closes the chooser as if it was cancelled.
@@ -174,21 +174,33 @@ sign-in does not. Code in `lib/account/captcha/`:
 - `Captcha` holds one single-use token for the action being done (`login`, `register`). `LoginBLoc`
   takes it when the form is sent, waits up to 20 seconds if it is not there yet, and starts a new
   check after every refusal. The box only shows when Cloudflare asks for a click.
-- `--dart-define=TURNSTILE_SITE_KEY=...` turns it on. **Every released build needs it** once the
-  backend has its secret key, or email sign-in is refused. Windows and Linux have no web view and
-  send no token.
-- In the Cloudflare dashboard the widget (mode Managed) lists the hostnames it may run on:
-  `firemovies-d3c6b.web.app`, and any domain added later.
+- Release builds use BFilm's site key, which is public (`captcha.dart`). Debug runs have no captcha.
+  `--dart-define=TURNSTILE_SITE_KEY=...` overrides both; empty turns it off. The key only works on
+  `bfilm.app`, so a release build served from localhost needs a test key (`.env.example`).
+- The backend refuses email sign-in without a token once it has the secret key. Windows and Linux
+  have no web view and send no token.
+- The widget is in the Cloudflare dashboard under Turnstile (mode Managed, hostname `bfilm.app`). A
+  new address for the web app must be added there first.
+
+## Web hosting
+
+`https://bfilm.app` is the Cloudflare Worker `bfilm-web`: static files only (`wrangler.jsonc`), so
+visits are free and unlimited. Cache rules are in `web/_headers`; unknown addresses open
+`index.html`. Limits on the free plan: 25 MiB a file, 20,000 files.
+`www.bfilm.app` redirects there through a second small Worker, `bfilm-www` (`tool/www_redirect/`).
 
 ```bash
-flutter build web --release --dart-define=TURNSTILE_SITE_KEY=<site key>
+flutter build web --release
+npx wrangler deploy        # needs `npx wrangler login` once
 ```
 
 ## Firebase
 
 `firebase_core`, `firebase_auth`, `firebase_database` and `cloud_firestore` are dependencies
 and `lib/firebase_options.dart` is generated, but **`Firebase.initializeApp` is never called**.
-Firebase is used only for **Hosting** of the web build. The SDKs add a large Swift Package
+Firebase used to host the web build. Its old address,
+`firemovies-d3c6b.web.app`, only redirects to the same page on `bfilm.app` (`firebase.json`,
+`tool/firebase_redirect/`): never publish the app there again, or the redirect is gone. The SDKs add a large Swift Package
 graph to iOS builds. Tracked as tech debt.
 
 ## Legacy code

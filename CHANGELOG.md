@@ -6,8 +6,11 @@ All notable changes to the FilmSage Flutter client. Format:
 
 ## [Unreleased]
 
+### Changed
+- The web app moves from Firebase Hosting to Cloudflare, at https://bfilm.app. The old address redirects to the same page. Links shared from the phone apps use that address, and Privacy names Cloudflare instead of Firebase.
+
 ### Added
-- Cloudflare's captcha, Turnstile, on sign-up and email sign-in (#48), in builds with `--dart-define=TURNSTILE_SITE_KEY=...`. It checks in the background and only shows a box when it is unsure. Privacy says so. Needs backend #72.
+- Cloudflare's captcha, Turnstile, on sign-up and email sign-in (#48). It checks in the background and only shows a box when it is unsure. Privacy says so. Needs backend #72.
 - The app in German, Spanish, Portuguese (Brazil), Japanese and Korean (#47), also for translating posts (backend #70).
 - **Translate all** on a take or topic (#46): its title, text, poll answers and every reply in the reader's language, and back. For members. Translated for free through Cloudflare, 200 new texts a day for each member (backend #66, #68).
 - Translate works in release builds, for free, through Cloudflare (firemovie-backend#66). Long takes get 30 seconds. Privacy names Cloudflare instead of OpenRouter.
@@ -30,6 +33,8 @@ All notable changes to the FilmSage Flutter client. Format:
 - People make their own watch challenges (#29): public or private, 2 to 30 films, sent to friends as a chat card. Everyone in a challenge stands on a strip of film at the number of films they have watched, with an activity list. The Challenges page is redesigned, and its search covers everyone's public challenges by name, person or film. Its Not started and Trending filters are gone: new ones have their own groups, most joined this week first. Marking films watched moved from the page's posters to the challenge's own page. Needs firemovie-backend#46.
 
 ### Changed
+- Spoilers are out of focus instead of behind a grey box, with a small glass button; a tap brings the words into focus (#49).
+- A list with more films than covers fades out at its end and says how many are left. Its covers, title and card all open the list; a cover no longer opens the film's pop-up (#49).
 - All text is set in IBM Plex Sans, and IBM Plex Sans Arabic for Arabic, in place of Inter (#45).
 - The BFilm logo is the name alone, without the bee's head (#44). The bee stays as the Post button, in the loader and on the sign-in page.
 - Release builds reach the API through a Cloudflare Worker that caches what guests read (firemovie-backend#60).

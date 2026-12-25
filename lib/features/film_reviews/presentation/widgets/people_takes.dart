@@ -326,6 +326,8 @@ class _ThreadTake extends StatelessWidget {
           onTap: () => _openDetail(context),
           borderRadius: _cardRadius,
           child: Stack(
+            // A spoiler's blur runs out past the words, with no cut edge.
+            clipBehavior: Clip.none,
             children: [
               Padding(
                 // Room at the top end for the ⋮ button.
@@ -340,7 +342,6 @@ class _ThreadTake extends StatelessWidget {
                     ],
                     SpoilerShield(
                       hidden: take.spoiler,
-                      borderRadius: const BorderRadius.all(Radius.circular(10)),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [

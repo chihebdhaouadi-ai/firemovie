@@ -23,45 +23,26 @@
     }
   },
   "hosting": {
-    "public": "build/web",
+    "public": "tool/firebase_redirect",
     "ignore": [
-      "firebase.json",
-      "**/.*",
-      "**/node_modules/**"
+      "**/.*"
+    ],
+    "redirects": [
+      {
+        "source": "/",
+        "destination": "https://bfilm.app/",
+        "type": 301
+      },
+      {
+        "regex": "^/(?P<page>.*)$",
+        "destination": "https://bfilm.app/:page",
+        "type": 301
+      }
     ],
     "rewrites": [
       {
         "source": "**",
         "destination": "/index.html"
-      }
-    ],
-    "headers": [
-      {
-        "source": "/@(index.html|captcha.html|main.dart.js|flutter_bootstrap.js|flutter_service_worker.js|version.json|manifest.json)",
-        "headers": [
-          {
-            "key": "Cache-Control",
-            "value": "no-cache"
-          }
-        ]
-      },
-      {
-        "source": "/promo/**",
-        "headers": [
-          {
-            "key": "Cache-Control",
-            "value": "no-cache"
-          }
-        ]
-      },
-      {
-        "source": "/",
-        "headers": [
-          {
-            "key": "Cache-Control",
-            "value": "no-cache"
-          }
-        ]
       }
     ]
   }

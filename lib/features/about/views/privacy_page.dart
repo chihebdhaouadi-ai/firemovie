@@ -51,13 +51,12 @@ class PrivacyPage extends StatelessWidget implements AddressedPage {
           _words(l10n.privacyHelpersLead),
           const SizedBox(height: 4),
           for (final (name, what) in [
-            ('Firebase', l10n.privacyFirebase),
+            ('Cloudflare', l10n.privacyTranslate),
             ('Render', l10n.privacyRender),
             ('Supabase', l10n.privacySupabase),
             ('Google', l10n.privacyGoogle),
             ('YouTube', l10n.privacyYoutube),
             ('Amazon, TMDB', l10n.privacyPosters),
-            ('Cloudflare', l10n.privacyTranslate),
           ])
             _Helper(name: name, what: what),
         ]),

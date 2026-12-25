@@ -5635,9 +5635,6 @@ class AppLocalizationsDe extends AppLocalizations {
       'Diese Firmen haben jeweils eine Aufgabe. Wenn dein Gerät direkt mit einer von ihnen spricht, sieht sie deine IP-Adresse, wie jede Website.';
 
   @override
-  String get privacyFirebase => 'Liefert die Website an deinen Browser.';
-
-  @override
   String get privacyRender => 'Betreibt unseren Server und unsere Datenbank.';
 
   @override
@@ -5656,7 +5653,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get privacyTranslate =>
-      'Leitet die Anfragen der App an unseren Server weiter und übersetzt einen Beitrag, wenn du darum bittest. Die Übersetzung erhält den Text des Beitrags, nicht deinen Namen. Beim Registrieren und Anmelden prüft es anhand technischer Angaben deines Browsers und deiner Internetadresse, ob du ein Mensch bist.';
+      'Liefert die Website an deinen Browser. Leitet die Anfragen der App an unseren Server weiter und übersetzt einen Beitrag, wenn du darum bittest. Die Übersetzung erhält den Text des Beitrags, nicht deinen Namen. Beim Registrieren und Anmelden prüft es anhand technischer Angaben deines Browsers und deiner Internetadresse, ob du ein Mensch bist.';
 
   @override
   String get privacyDevice => 'Was auf deinem Gerät bleibt';
