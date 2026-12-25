@@ -16,7 +16,9 @@ import '../../../film_reviews/presentation/widgets/take_heart.dart'
     show heartColor;
 import '../../../movie_lists/data/movie_list.dart';
 import '../../../movie_lists/data/movie_list_repository.dart';
-import 'calm/calm_poster.dart' show PosterRow;
+import '../../../find/data/movie.dart';
+import '../../../find/views/film_detail_screen.dart';
+import 'calm/cover_reel.dart';
 import '../../../film_reviews/data/review_repository.dart';
 import '../../../film_reviews/domain/take.dart';
 import '../../../movie_lists/presentation/list_thread_comment.dart';
@@ -170,6 +172,25 @@ class _ExploreMovieListCardState extends State<ExploreMovieListCard> {
         context,
         list: _list,
         repository: widget.repository,
+      );
+
+  Future<List<ListFilm>> _films() async => _list.films.isNotEmpty
+      ? _list.films
+      : (await widget.repository.fetchList(_list.id)).films;
+
+  void _openFilm(ListFilm film) => unawaited(
+        Navigator.of(context).push<void>(
+          MaterialPageRoute<void>(
+            builder: (_) => FilmDetailScreen(
+              movie: Movie(
+                id: film.filmId,
+                title: film.title,
+                posterUrl: film.posterUrl,
+              ),
+              reviewRepository: widget.reviews,
+            ),
+          ),
+        ),
       );
 
   void _openOwnerProfile() {
@@ -331,10 +352,12 @@ class _ExploreMovieListCardState extends State<ExploreMovieListCard> {
                   button: true,
                   label: '${l10n.exploreCollectionOpen}: ${list.name}',
                   onTap: widget.onOpenList,
-                  child: PosterRow(
+                  child: CoverReel(
                     key: Key('explore-list-posters-${list.id}'),
                     posters: list.posters,
                     total: list.filmCount,
+                    loadFilms: _films,
+                    onOpenFilm: _openFilm,
                   ),
                 ),
                 const SizedBox(height: 12),

@@ -181,7 +181,7 @@ class PosterRow extends StatefulWidget {
   final List<String> posters;
 
   /// How many films the set has. With more than there are covers, the row
-  /// fades out at its end and says how many are left.
+  /// has a soft shade at its end.
   final int total;
 
   static const _most = 5;
@@ -266,114 +266,93 @@ class _PosterRowState extends State<PosterRow> {
               if (raised != null && raised < count) cover(raised),
             ],
           );
-          final more = posters.isEmpty ? 0 : widget.total - posters.length;
+          final goesOn = posters.isNotEmpty && widget.total > posters.length;
           return MouseRegion(
             opaque: false,
             onHover: (event) => _raise(at(event.localPosition)),
             onExit: (_) => _raise(null),
             child: SizedBox(
               height: width * 1.5,
-              child: more <= 0
-                  ? row
-                  : _GoesOn(
-                      more: more,
-                      end: step * (count - 1) + width,
-                      fade: width * (count == 1 ? .7 : 1.2),
-                      child: row,
-                    ),
+              child: goesOn
+                  ? Stack(
+                      fit: StackFit.expand,
+                      clipBehavior: Clip.none,
+                      children: [
+                        row,
+                        CoverShade(
+                          width: width * .8,
+                          from: step * (count - 1) + width - 1.5,
+                          radius: radius,
+                        ),
+                      ],
+                    )
+                  : row,
             ),
           );
         },
       );
 }
 
-/// A row of covers that dissolves into the page at [end], over the last [fade]
-/// of it, with how many films are still to come where it does.
-class _GoesOn extends StatelessWidget {
-  const _GoesOn({
-    required this.more,
-    required this.end,
-    required this.fade,
-    required this.child,
+/// A soft black shade over the covers at one side of a row: there are more.
+/// Stands in a [Stack] over them.
+class CoverShade extends StatelessWidget {
+  const CoverShade({
+    super.key,
+    required this.width,
+    this.from,
+    this.strength = 1,
+    this.atStart = false,
+    this.radius = 0,
   });
 
-  final int more;
-  final double end;
-  final double fade;
-  final Widget child;
+  final double width;
 
-  static const _shadow = 14.0;
+  /// Where the covers end, from the row's start; its end when null.
+  final double? from;
+
+  /// 0 when there is nothing more on that side, 1 from a little on.
+  final double strength;
+  final bool atStart;
+
+  /// The corners of the cover it ends on.
+  final double radius;
 
   @override
-  Widget build(BuildContext context) => LayoutBuilder(
-        builder: (context, constraints) {
-          final wide = constraints.maxWidth;
-          return Stack(
-            fit: StackFit.expand,
-            clipBehavior: Clip.none,
-            children: [
-              // Reaches past the covers, so their shadow fades with them.
-              Positioned.fill(
-                left: -_shadow,
-                right: -_shadow,
-                top: -_shadow,
-                bottom: -_shadow,
-                child: ShaderMask(
-                  blendMode: BlendMode.dstIn,
-                  // Slow at first, so no edge shows where it starts; gone
-                  // before the number.
-                  shaderCallback: (bounds) => LinearGradient(
-                    begin: AlignmentDirectional.centerStart,
-                    end: AlignmentDirectional.centerEnd,
-                    colors: const [
-                      Color(0xFF000000),
-                      Color(0xE0000000),
-                      Color(0x80000000),
-                      Color(0x26000000),
-                      Color(0x00000000),
-                    ],
-                    stops: [
-                      for (final part in const [0.0, .18, .4, .6, .74])
-                        ((_shadow + end - fade * (1 - part)) /
-                                (wide + 2 * _shadow))
-                            .clamp(0.0, 1.0),
-                    ],
-                  ).createShader(bounds,
-                      textDirection: Directionality.of(context)),
-                  child: Padding(
-                    padding: const EdgeInsets.all(_shadow),
-                    child: child,
-                  ),
-                ),
+  Widget build(BuildContext context) {
+    final from = this.from;
+    return PositionedDirectional(
+      start: atStart ? 0 : (from == null ? null : from - width),
+      end: atStart || from != null ? null : 0,
+      top: 0,
+      bottom: 0,
+      width: width,
+      child: IgnorePointer(
+        child: Opacity(
+          opacity: strength.clamp(0.0, 1.0),
+          child: DecoratedBox(
+            decoration: BoxDecoration(
+              borderRadius: BorderRadiusDirectional.horizontal(
+                  end: Radius.circular(radius)),
+              gradient: LinearGradient(
+                begin: atStart
+                    ? AlignmentDirectional.centerEnd
+                    : AlignmentDirectional.centerStart,
+                end: atStart
+                    ? AlignmentDirectional.centerStart
+                    : AlignmentDirectional.centerEnd,
+                colors: const [
+                  Color(0x00000000),
+                  Color(0x26000000),
+                  Color(0x80000000),
+                ],
+                stops: const [0, .5, 1],
               ),
-              PositionedDirectional(
-                start: end - fade * .34,
-                width: fade * .34,
-                top: 0,
-                bottom: 0,
-                // The number of films is said in words beside the title.
-                child: ExcludeSemantics(
-                  child: Center(
-                    child: FittedBox(
-                      fit: BoxFit.scaleDown,
-                      child: Text(
-                        '+$more',
-                        key: const ValueKey('poster-row-more'),
-                        // The plus leads in Arabic too.
-                        textDirection: TextDirection.ltr,
-                        style: HomeLook.text((fade * .15).clamp(16.0, 26.0),
-                            weight: FontWeight.w600,
-                            color: HomeLook.ink,
-                            tracking: -.01),
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-            ],
-          );
-        },
-      );
+            ),
+          ),
+        ),
+      ),
+    );
+  }
 }
 
 /// The first [posters] of a set, held like cards in a hand.

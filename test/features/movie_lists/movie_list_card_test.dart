@@ -227,36 +227,34 @@ void main() {
     expect(order().last, const ValueKey('movie-list-poster-0'));
   });
 
-  testWidgets('the row says how many films are left, and only then fades',
+  testWidgets('the row has a shade at its end when the list goes on',
       (tester) async {
     for (final direction in TextDirection.values) {
-      for (final (total, more) in [(13, '+9'), (4, null), (0, null)]) {
+      for (final (total, goesOn) in [(13, true), (4, false), (0, false)]) {
         await tester.pumpWidget(MaterialApp(
           home: Directionality(
             textDirection: direction,
             child: Center(
               child: SizedBox(
                 width: 340,
-                child:
-                    PosterRow(posters: List.filled(4, ''), total: total),
+                child: PosterRow(posters: List.filled(4, ''), total: total),
               ),
             ),
           ),
         ));
-        final left = find.byKey(const ValueKey('poster-row-more'));
-        expect(find.byType(ShaderMask),
-            more == null ? findsNothing : findsOneWidget);
-        if (more == null) {
-          expect(left, findsNothing);
-          continue;
-        }
-        expect(tester.widget<Text>(left).data, more);
-        // At the end the covers run out on.
+        // Only the shade: no number.
+        expect(find.textContaining('+'), findsNothing);
+        final shade = find.descendant(
+            of: find.byType(CoverShade), matching: find.byType(DecoratedBox));
+        expect(shade, goesOn ? findsOneWidget : findsNothing);
+        if (!goesOn) continue;
         final row = tester.getRect(find.byType(PosterRow));
-        final x = tester.getCenter(left).dx;
+        final end = tester.getRect(shade);
         expect(
-          direction == TextDirection.ltr ? row.right - x : x - row.left,
-          lessThan(60),
+          direction == TextDirection.ltr
+              ? row.right - end.right
+              : end.left - row.left,
+          closeTo(0, 3),
         );
       }
     }

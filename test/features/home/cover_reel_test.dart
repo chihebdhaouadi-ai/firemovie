@@ -1,0 +1,187 @@
+import 'package:film_wise_mobile/core/theme/app_theme.dart';
+import 'package:film_wise_mobile/features/home/views/widgets/calm/cover_reel.dart';
+import 'package:film_wise_mobile/features/movie_lists/data/movie_list.dart';
+import 'package:film_wise_mobile/l10n/app_localizations.dart';
+import 'package:flutter/gestures.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+Finder _key(String key) => find.byKey(ValueKey(key));
+
+Finder _cover(int index) => _key('movie-list-poster-$index');
+
+void main() {
+  late List<ListFilm> opened;
+  late int asked;
+  late int taps;
+  late bool offline;
+
+  setUp(() {
+    opened = [];
+    asked = 0;
+    taps = 0;
+    offline = false;
+  });
+
+  Future<void> pump(
+    WidgetTester tester, {
+    int total = 12,
+    TextDirection direction = TextDirection.ltr,
+  }) async {
+    await tester.pumpWidget(MaterialApp(
+      theme: AppTheme.dark(),
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      supportedLocales: AppLocalizations.supportedLocales,
+      home: Directionality(
+        textDirection: direction,
+        child: Scaffold(
+          body: Center(
+            child: SizedBox(
+              width: 600,
+              child: GestureDetector(
+                onTap: () => taps++,
+                child: CoverReel(
+                  posters: List.filled(total < 4 ? total : 4, ''),
+                  total: total,
+                  loadFilms: () async {
+                    asked++;
+                    if (offline) throw Exception('offline');
+                    return [
+                      for (var i = 0; i < total; i++)
+                        ListFilm(filmId: 'tt$i', title: 'Film $i'),
+                    ];
+                  },
+                  onOpenFilm: opened.add,
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    ));
+    await tester.pumpAndSettle();
+  }
+
+  testWidgets('the row scrolls to the last film', (tester) async {
+    await pump(tester);
+    expect(asked, 0);
+    expect(_cover(11), findsNothing);
+    await tester.drag(find.byType(CoverReel), const Offset(-300, 0));
+    await tester.pumpAndSettle();
+    expect(asked, 1);
+    await tester.fling(find.byType(CoverReel), const Offset(-500, 0), 6000);
+    await tester.pumpAndSettle();
+    expect(_cover(11), findsOneWidget);
+    expect(tester.getRect(_cover(11)).right,
+        closeTo(tester.getRect(find.byType(CoverReel)).right, .5));
+    expect(find.text('Film 11'), findsOneWidget);
+    expect((asked, taps), (1, 0));
+  });
+
+  testWidgets('holding pops the film up, and sliding goes through them',
+      (tester) async {
+    await pump(tester);
+    final finger = await tester.startGesture(tester.getCenter(_cover(1)));
+    await tester.pump(const Duration(milliseconds: 400));
+    await tester.pumpAndSettle();
+    expect(_key('film-peek'), findsOneWidget);
+    expect(tester.widget<Text>(_key('film-peek-title')).data, 'Film 1');
+    // The same finger, still down.
+    await finger.moveBy(const Offset(-180, 0));
+    await tester.pumpAndSettle();
+    expect(tester.widget<Text>(_key('film-peek-title')).data, 'Film 3');
+    await finger.up();
+    await tester.pumpAndSettle();
+    expect(tester.widget<Text>(_key('film-peek-title')).data, 'Film 3');
+    // It stays; now it scrolls like any row.
+    await tester.drag(_key('film-peek'), const Offset(-300, 0));
+    await tester.pumpAndSettle();
+    expect(tester.widget<Text>(_key('film-peek-title')).data, 'Film 4');
+    await tester.tap(_key('film-peek-open'));
+    await tester.pumpAndSettle();
+    expect(opened.single.filmId, 'tt4');
+    expect(_key('film-peek'), findsNothing);
+    expect(taps, 0);
+  });
+
+  testWidgets('Escape, the page behind and Back close it', (tester) async {
+    await pump(tester);
+    Future<void> hold() async {
+      await tester.longPress(_cover(0));
+      await tester.pumpAndSettle();
+      expect(_key('film-peek'), findsOneWidget);
+    }
+
+    await hold();
+    await tester.sendKeyEvent(LogicalKeyboardKey.arrowRight);
+    await tester.pumpAndSettle();
+    expect(tester.widget<Text>(_key('film-peek-title')).data, 'Film 1');
+    await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+    await tester.pumpAndSettle();
+    expect(_key('film-peek'), findsNothing);
+
+    await hold();
+    await tester.tapAt(const Offset(20, 580));
+    await tester.pumpAndSettle();
+    expect(_key('film-peek'), findsNothing);
+
+    await hold();
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+    expect(_key('film-peek'), findsNothing);
+    expect(find.byType(CoverReel), findsOneWidget);
+  });
+
+  testWidgets('a tap is for the card, and a mouse has arrows', (tester) async {
+    await pump(tester);
+    await tester.tap(_cover(1));
+    expect(taps, 1);
+    expect(_key('reel-next'), findsNothing);
+    final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
+    await mouse.addPointer(location: tester.getCenter(_cover(1)));
+    await mouse.moveBy(const Offset(4, 0));
+    await tester.pumpAndSettle();
+    expect(_key('reel-back'), findsNothing);
+    await tester.tap(_key('reel-next'));
+    await tester.pumpAndSettle();
+    expect(_key('reel-back'), findsOneWidget);
+    expect(taps, 1);
+  });
+
+  testWidgets('a short list stands still, without shade or arrows',
+      (tester) async {
+    await pump(tester, total: 3);
+    await tester.drag(find.byType(CoverReel), const Offset(-300, 0));
+    await tester.pumpAndSettle();
+    expect(tester.getRect(_cover(0)).left,
+        closeTo(tester.getRect(find.byType(CoverReel)).left, .5));
+    expect(_key('reel-next'), findsNothing);
+  });
+
+  testWidgets('offline, the next touch asks again', (tester) async {
+    offline = true;
+    await pump(tester);
+    await tester.drag(find.byType(CoverReel), const Offset(-100, 0));
+    await tester.pumpAndSettle();
+    offline = false;
+    await tester.drag(find.byType(CoverReel), const Offset(-100, 0));
+    await tester.pumpAndSettle();
+    expect(asked, 2);
+    expect(find.text('Film 4'), findsOneWidget);
+  });
+
+  testWidgets('right to left it runs the other way', (tester) async {
+    await pump(tester, direction: TextDirection.rtl);
+    expect(tester.getRect(_cover(0)).right,
+        closeTo(tester.getRect(find.byType(CoverReel)).right, .5));
+    await tester.drag(find.byType(CoverReel), const Offset(300, 0));
+    await tester.pumpAndSettle();
+    final finger = await tester.startGesture(tester.getCenter(_cover(4)));
+    await tester.pump(const Duration(milliseconds: 400));
+    await tester.pumpAndSettle();
+    expect(tester.widget<Text>(_key('film-peek-title')).data, 'Film 4');
+    await finger.up();
+    await tester.pumpAndSettle();
+  });
+}
