@@ -184,8 +184,9 @@ sign-in does not. Code in `lib/account/captcha/`:
 
 ## Web hosting
 
-`https://bfilm.app` is the Cloudflare Worker `bfilm-web`: static files only (`wrangler.jsonc`), so
-visits are free and unlimited. Cache rules are in `web/_headers`; unknown addresses open
+`https://bfilm.app` is the Cloudflare Worker `bfilm-web`: static files (`wrangler.jsonc`), so
+visits are free and unlimited, and one helper, `cloudflare/web.js`, for `/logos/<file>.png`: streaming
+service logos, whose own host blocks web apps. Only `/logos/` counts as Worker requests. Cache rules are in `web/_headers`; unknown addresses open
 `index.html`. Limits on the free plan: 25 MiB a file, 20,000 files.
 `www.bfilm.app` redirects there through a second small Worker, `bfilm-www` (`tool/www_redirect/`).
 

@@ -1,4 +1,5 @@
 import 'movie.dart';
+import '../../../core/service_logo.dart';
 
 /// Parses movie payloads returned by the backend search/detail proxy.
 abstract final class MovieParser {
@@ -129,7 +130,10 @@ abstract final class MovieParser {
           if (name.isNotEmpty) {
             out.add(StreamingProvider(
               name: name,
-              logoUrl: _httpsUrl(row['logo_url']),
+              logoUrl: switch (_httpsUrl(row['logo_url'])) {
+                final logo? => serviceLogoUrl(logo),
+                null => null,
+              },
               url: _httpsUrl(row['url']),
               offer: ProviderOffer.fromApi(row['type']),
               price:

@@ -1,4 +1,5 @@
 import 'package:equatable/equatable.dart';
+import '../../../core/service_logo.dart';
 
 /// A streaming service the user can browse films by, from
 /// `GET /api/films/providers/`.
@@ -10,7 +11,9 @@ class StreamingService extends Equatable {
     return StreamingService(
       id: (json['id'] as num?)?.toInt() ?? 0,
       name: json['name'] is String ? json['name'] as String : '',
-      logoUrl: logo is String && logo.startsWith('https://') ? logo : null,
+      logoUrl: logo is String && logo.startsWith('https://')
+          ? serviceLogoUrl(logo)
+          : null,
     );
   }
 

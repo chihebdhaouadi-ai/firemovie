@@ -1,3 +1,4 @@
+import 'package:film_wise_mobile/core/service_logo.dart';
 import 'package:film_wise_mobile/core/theme/app_theme.dart';
 import 'package:film_wise_mobile/features/film_reviews/domain/film_reaction.dart';
 import 'package:film_wise_mobile/features/film_reviews/domain/movie_review_summary.dart';
@@ -145,6 +146,14 @@ void main() {
     await tester.tap(find.text(_en.filmCast));
     await tester.pumpAndSettle();
     expect(find.text('Actor 9'), findsNothing);
+  });
+
+  test('on the web, service logos come from our own address', () {
+    const logo = 'https://cdn.watchmode.com/provider_logos/youtube_100px.png';
+    expect(Uri.parse(serviceLogoUrl(logo, web: true)).path,
+        '/logos/youtube_100px.png');
+    expect(serviceLogoUrl(logo, web: false), logo);
+    expect(serviceLogoUrl('https://a.b/c.png', web: true), 'https://a.b/c.png');
   });
 
   testWidgets('every service shows, however many', (tester) async {

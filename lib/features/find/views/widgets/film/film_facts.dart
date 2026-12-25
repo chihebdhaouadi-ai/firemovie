@@ -192,9 +192,11 @@ class _Service extends StatelessWidget {
               ],
             ),
           ),
-          if (url != null)
+          if (url != null) ...[
+            const SizedBox(width: 10),
             Icon(BootstrapIcons.box_arrow_up_right,
                 size: 13, color: HomeLook.muted),
+          ],
         ],
       ),
     );
