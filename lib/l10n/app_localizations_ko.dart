@@ -2159,7 +2159,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get browseLanguageSv => '스웨덴어';
 
   @override
-  String get overviewPlayTrailer => '예고편 재생';
+  String get overviewPlayTrailer => '예고편';
 
   @override
   String get overviewTrailerUnavailable => '예고편을 열지 못했어요.';
@@ -2187,6 +2187,21 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get overviewCloseTrailer => '예고편 닫기';
+
+  @override
+  String get filmToWatch => '볼 영화';
+
+  @override
+  String get filmSimilar => '비슷한 영화';
+
+  @override
+  String get filmSimilarNote => '같은 주제와 장르, 다른 감독의 영화';
+
+  @override
+  String get filmRelated => '관련 영화';
+
+  @override
+  String get filmRelatedNote => '같은 시리즈, 감독, 각본 또는 출연진';
 
   @override
   String get filmSuggest => '추천';
@@ -2225,7 +2240,7 @@ class AppLocalizationsKo extends AppLocalizations {
   }
 
   @override
-  String get filmTopTake => '인기 감상';
+  String get filmTopTake => '핫한 감상';
 
   @override
   String filmShowMoreTakes(int count) {

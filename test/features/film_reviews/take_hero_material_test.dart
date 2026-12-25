@@ -7,7 +7,8 @@ import 'package:flutter_test/flutter_test.dart';
 // The shuttle must provide its own Material, or the InkWell throws
 // "No Material widget found" during the transition.
 void main() {
-  testWidgets('hero flight of a tappable card does not need a Material ancestor',
+  testWidgets(
+      'hero flight of a tappable card does not need a Material ancestor',
       (tester) async {
     await tester.binding.setSurfaceSize(const Size(400, 800));
     addTearDown(() => tester.binding.setSurfaceSize(null));

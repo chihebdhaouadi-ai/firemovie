@@ -2243,7 +2243,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get browseLanguageSv => 'Шведский';
 
   @override
-  String get overviewPlayTrailer => 'Смотреть трейлер';
+  String get overviewPlayTrailer => 'Трейлер';
 
   @override
   String get overviewTrailerUnavailable => 'Не удалось открыть трейлер.';
@@ -2272,6 +2272,21 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get overviewCloseTrailer => 'Закрыть трейлер';
+
+  @override
+  String get filmToWatch => 'Буду смотреть';
+
+  @override
+  String get filmSimilar => 'Похожие фильмы';
+
+  @override
+  String get filmSimilarNote => 'Те же темы и жанры, другие авторы';
+
+  @override
+  String get filmRelated => 'Связанные фильмы';
+
+  @override
+  String get filmRelatedNote => 'Та же серия, режиссёр, сценаристы или актёры';
 
   @override
   String get filmSuggest => 'Посоветовать';
@@ -2314,7 +2329,7 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
-  String get filmTopTake => 'ЛУЧШЕЕ МНЕНИЕ';
+  String get filmTopTake => 'Горячее мнение';
 
   @override
   String filmShowMoreTakes(int count) {

@@ -16,9 +16,8 @@ import '../../../../social/views/user_search_screen.dart';
 import '../../../../upcoming/data/upcoming_film.dart';
 import '../../../../upcoming/data/upcoming_repository.dart';
 import '../../../data/home_models.dart';
-import '../../home_navigation.dart';
-import '../film_tile.dart';
 import 'calm_controls.dart';
+import 'shelf_poster.dart';
 
 /// What [FilmsShelf] can show.
 enum FilmsShelfTab { popular, friends, soon }
@@ -51,9 +50,6 @@ class FilmsShelf extends StatefulWidget {
 
 class _FilmsShelfState extends State<FilmsShelf>
     with AutomaticKeepAliveClientMixin {
-  static const _posterWidth = 104.0;
-  static const _gap = 12.0;
-
   final _scroll = ScrollController();
   FilmsShelfTab _tab = FilmsShelfTab.popular;
 
@@ -257,10 +253,16 @@ class _FilmsShelfState extends State<FilmsShelf>
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 if (films == null)
-                  for (var i = 0; i < 6; i++) _slot(i, const _Waiting())
+                  for (var i = 0; i < 6; i++) _slot(i, const ShelfWaiting())
                 else
                   for (final (i, film) in films.indexed)
-                    _slot(i, _Poster(film)),
+                    _slot(
+                        i,
+                        ShelfPoster(
+                          key: ValueKey('films-shelf-${film.film.imdbId}'),
+                          film: film.film,
+                          note: film.note,
+                        )),
               ],
             ),
           ),
@@ -269,79 +271,7 @@ class _FilmsShelfState extends State<FilmsShelf>
   }
 
   Widget _slot(int index, Widget child) => Padding(
-        padding: EdgeInsetsDirectional.only(start: index == 0 ? 0 : _gap),
-        child: SizedBox(width: _posterWidth, child: child),
-      );
-}
-
-class _Poster extends StatelessWidget {
-  const _Poster(this.item);
-
-  final _ShelfFilm item;
-
-  @override
-  Widget build(BuildContext context) {
-    final film = item.film;
-    return CalmTap(
-      key: ValueKey('films-shelf-${film.imdbId}'),
-      onTap: () => openOverview(context, film),
-      radius: 8,
-      label: '${film.displayTitle}, ${item.note}',
-      builder: (context, hovered) => Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          DecoratedBox(
-            position: DecorationPosition.foreground,
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(8),
-              border: Border.all(color: HomeLook.line),
-            ),
-            child: FilmPoster(
-              film: film,
-              width: _FilmsShelfState._posterWidth,
-              radius: 8,
-            ),
-          ),
-          const SizedBox(height: 8),
-          Text(
-            film.displayTitle,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: HomeLook.text(14,
-                    weight: FontWeight.w600, color: HomeLook.ink, height: 1.3)
-                .copyWith(
-                    decoration: hovered ? TextDecoration.underline : null),
-          ),
-          Text(
-            item.note,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: HomeLook.text(13, color: HomeLook.muted, height: 1.4),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-/// Holds a poster's place, so nothing jumps when the films arrive.
-class _Waiting extends StatelessWidget {
-  const _Waiting();
-
-  @override
-  Widget build(BuildContext context) => Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Container(
-            height: _FilmsShelfState._posterWidth * 1.5,
-            decoration: BoxDecoration(
-              color: HomeLook.soft,
-              borderRadius: BorderRadius.circular(8),
-            ),
-          ),
-          const SizedBox(height: 8),
-          Text(' ', style: HomeLook.text(14, height: 1.3)),
-          Text(' ', style: HomeLook.text(13, height: 1.4)),
-        ],
+        padding: EdgeInsetsDirectional.only(start: index == 0 ? 0 : shelfGap),
+        child: SizedBox(width: shelfPosterWidth, child: child),
       );
 }

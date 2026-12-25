@@ -2194,7 +2194,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get browseLanguageSv => 'السويدية';
 
   @override
-  String get overviewPlayTrailer => 'تشغيل الإعلان';
+  String get overviewPlayTrailer => 'الإعلان';
 
   @override
   String get overviewTrailerUnavailable => 'تعذّر فتح الإعلان.';
@@ -2224,7 +2224,23 @@ class AppLocalizationsAr extends AppLocalizations {
   String get overviewCloseTrailer => 'إغلاق الإعلان';
 
   @override
-  String get filmSuggest => 'اقترح';
+  String get filmToWatch => 'للمشاهدة';
+
+  @override
+  String get filmSimilar => 'أفلام مشابهة';
+
+  @override
+  String get filmSimilarNote => 'المواضيع والأنواع نفسها من صنّاع آخرين';
+
+  @override
+  String get filmRelated => 'أفلام ذات صلة';
+
+  @override
+  String get filmRelatedNote =>
+      'السلسلة أو المخرج أو الكتّاب أو الممثلون أنفسهم';
+
+  @override
+  String get filmSuggest => 'رشّح لصديق';
 
   @override
   String get filmListFailed => 'تعذّر تحديث قائمتك. حاول مجددًا.';
@@ -2261,7 +2277,7 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get filmTopTake => 'أفضل رأي';
+  String get filmTopTake => 'رأي ساخن';
 
   @override
   String filmShowMoreTakes(int count) {

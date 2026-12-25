@@ -2229,7 +2229,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get browseLanguageSv => 'Sueco';
 
   @override
-  String get overviewPlayTrailer => 'Ver tráiler';
+  String get overviewPlayTrailer => 'Tráiler';
 
   @override
   String get overviewTrailerUnavailable => 'No se pudo abrir el tráiler.';
@@ -2258,6 +2258,21 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get overviewCloseTrailer => 'Cerrar tráiler';
+
+  @override
+  String get filmToWatch => 'Por ver';
+
+  @override
+  String get filmSimilar => 'Películas similares';
+
+  @override
+  String get filmSimilarNote => 'Mismos temas y géneros, de otras personas';
+
+  @override
+  String get filmRelated => 'Películas relacionadas';
+
+  @override
+  String get filmRelatedNote => 'Misma saga, dirección, guion o reparto';
 
   @override
   String get filmSuggest => 'Recomendar';
@@ -2298,7 +2313,7 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String get filmTopTake => 'OPINIÓN DESTACADA';
+  String get filmTopTake => 'Opinión candente';
 
   @override
   String filmShowMoreTakes(int count) {

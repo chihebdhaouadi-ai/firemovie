@@ -7,6 +7,7 @@ import 'package:film_wise_mobile/features/find/data/in_memory_lists_repository.d
 import 'package:film_wise_mobile/features/find/data/lists_repository.dart';
 import 'package:film_wise_mobile/features/find/data/movie.dart';
 import 'package:film_wise_mobile/features/find/views/film_detail_screen.dart';
+import 'package:film_wise_mobile/features/person/views/person_screen.dart';
 import 'package:film_wise_mobile/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -23,6 +24,14 @@ class _FakeFindRepository extends FindRepository {
 
   @override
   Future<List<String>> fetchStills(String filmId) async => const [];
+
+  /// One answer for each time it is asked; the last stays.
+  List<FilmsLike> like = const [FilmsLike()];
+  int asked = 0;
+
+  @override
+  Future<FilmsLike> fetchFilmsLike(String filmId) async =>
+      like[(asked++).clamp(0, like.length - 1)];
 }
 
 /// Lists fake that can be told to fail, to check the rollback.
@@ -55,6 +64,8 @@ Future<void> _pump(
   ReactionsRepository? reactions,
   Size size = const Size(800, 2400),
   Locale? locale,
+  Movie movie = _movie,
+  _FakeFindRepository? films,
 }) async {
   tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1;
@@ -73,8 +84,8 @@ Future<void> _pump(
         child: child!,
       ),
       home: FilmDetailScreen(
-        movie: _movie,
-        repository: _FakeFindRepository(_movie),
+        movie: movie,
+        repository: films ?? _FakeFindRepository(movie),
         reviewRepository: reviewRepositoryFor(reviewApi.client),
         listsRepository: lists ?? InMemoryListsRepository(),
         reactionsRepository: reactions ?? FakeReactionsRepository(),
@@ -138,7 +149,7 @@ void main() {
   testWidgets('a failed list change rolls back and says so', (tester) async {
     await _pump(tester, reviewApi: ReviewApi(), lists: _FailingLists());
 
-    await _tapText(tester, _en.homeWatchlistTitle);
+    await _tapText(tester, _en.filmToWatch);
 
     expect(find.text(_en.filmListFailed), findsOneWidget);
   });
@@ -248,6 +259,73 @@ void main() {
     await tester.tap(find.text(_en.filmShareYourTake));
     await tester.pumpAndSettle();
     expect(find.byType(BottomSheet), findsOneWidget);
+  });
+
+  testWidgets('the director stands beside the title and opens their page',
+      (tester) async {
+    // Short names: the test font is wide.
+    const film = Movie(
+      id: 'tt1',
+      title: 'Matrix',
+      genres: ['Action', 'Sci-Fi'],
+      director: 'Lana W',
+      crew: [
+        CrewMember(name: 'Lana W', job: 'Director', personId: '11'),
+        CrewMember(name: 'Lilly W', job: 'Writer, Director'),
+        CrewMember(name: 'Bill Pope', job: 'Director of Photography'),
+      ],
+    );
+    expect([for (final one in film.directors) one.name], ['Lana W', 'Lilly W']);
+    await _pump(tester,
+        reviewApi: ReviewApi(), movie: film, size: const Size(1280, 1600));
+    final title = tester.getRect(find.byKey(const ValueKey('film-title')));
+    final director = find.byKey(const ValueKey('film-director-11'));
+    expect(tester.getRect(director).left, greaterThan(title.right));
+    expect(tester.getRect(director).center.dy,
+        inInclusiveRange(title.top, title.bottom));
+    expect(find.text('Sci-Fi'), findsOneWidget);
+    await tester.tap(director);
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
+    expect(find.byType(PersonScreen), findsOneWidget);
+  });
+
+  testWidgets('the trailer is the last button', (tester) async {
+    await _pump(tester, reviewApi: ReviewApi(), size: const Size(1280, 1600));
+    final places = [
+      for (final key in ['watchlist', 'watched', 'suggest', 'trailer'])
+        tester.getTopLeft(find.byKey(ValueKey('film-$key'))).dx,
+    ];
+    expect(places, [...places]..sort());
+    expect(find.text('To Watch'), findsOneWidget);
+    expect(find.text('Recommend'), findsOneWidget);
+  });
+
+  testWidgets('similar and related films come once the server has them',
+      (tester) async {
+    final films = _FakeFindRepository(_movie)
+      ..like = const [
+        FilmsLike(ready: false),
+        FilmsLike(
+          similar: [Movie(id: 'tt5', title: 'Snatch', year: 2000)],
+          related: [Movie(id: 'tt6', title: 'Jackie Brown', year: 1997)],
+        ),
+      ];
+    await _pump(tester, reviewApi: ReviewApi(), films: films);
+    expect(find.text(_en.filmSimilar), findsOneWidget);
+    expect(find.text('Snatch'), findsNothing);
+    await tester.pump(const Duration(seconds: 5));
+    await tester.pumpAndSettle();
+    expect(find.text('Snatch'), findsOneWidget);
+    expect(find.text('Jackie Brown'), findsOneWidget);
+    expect(films.asked, 2);
+  });
+
+  testWidgets('without such films the page has no rows for them',
+      (tester) async {
+    await _pump(tester, reviewApi: ReviewApi());
+    expect(find.text(_en.filmSimilar), findsNothing);
+    expect(find.text(_en.filmRelated), findsNothing);
   });
 
   testWidgets('phones keep back and the title at the top while scrolling',

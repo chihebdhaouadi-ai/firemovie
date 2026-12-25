@@ -60,8 +60,7 @@ Future<void> _pump(
 Finder _reactionButton(AppLocalizations l10n) =>
     find.widgetWithText(FilledButton, l10n.reviewReactionTapToReact);
 
-Finder _pickerItem(FilmReaction reaction) =>
-    find.text(reactionEmoji(reaction));
+Finder _pickerItem(FilmReaction reaction) => find.text(reactionEmoji(reaction));
 
 Future<void> _openPicker(WidgetTester tester, AppLocalizations l10n) async {
   await tester.tap(_reactionButton(l10n));

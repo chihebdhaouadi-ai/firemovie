@@ -7,6 +7,7 @@ All notable changes to the FilmSage Flutter client. Format:
 ## [Unreleased]
 
 ### Changed
+- Film page (#56): the director stands beside the title and opens their page, genres are tinted, and the two large feeling quotes are gone. Buttons are To Watch (a clock), Watched, Recommend and Trailer. The best liked take is the Hot Take; replies stand beside the heart, and takes show no title there. "Suggest" is now "Recommend" where films are sent to friends.
 - Replies (#55): the lines start under a person's photo, curve into the photo of each answer and end at the last one. In list comments the words stand beside the photo, under the name.
 - List page (#54): the name stands at the top without the three covers, each film has its number in a circle on its cover, and the buttons say Save and Share.
 - Lists in Explore (#53): the covers scroll through all films, with a soft black shade where there is more instead of a number; they load as soon as the list appears. Hold a cover and the film pops up large, with the others beside it to swipe; keep holding and slide to run through them. Open takes you to the film.
@@ -14,6 +15,7 @@ All notable changes to the FilmSage Flutter client. Format:
 - The web app moves from Firebase Hosting to Cloudflare, at https://bfilm.app. The old address redirects to the same page. Links shared from the phone apps use that address, and Privacy names Cloudflare instead of Firebase.
 
 ### Added
+- Film page (#56): rows of similar and related films. Needs backend #75.
 - Explore's filter (#52): narrow it by country and by production company too, with the most talked about ones to tap and how many posts each has, and combine them with a person. A person's filter now finds everything they worked on, whatever their job, and the topics about them. Needs backend #73.
 - Cloudflare's captcha, Turnstile, on sign-up and email sign-in (#48). It checks in the background and only shows a box when it is unsure. Privacy says so. Needs backend #72.
 - The app in German, Spanish, Portuguese (Brazil), Japanese and Korean (#47), also for translating posts (backend #70).

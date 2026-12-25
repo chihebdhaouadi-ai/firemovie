@@ -12,8 +12,7 @@ import '../../../../film_reviews/domain/movie_review_summary.dart';
 import '../../../../film_reviews/presentation/reaction_labels.dart';
 import '../../../../home/views/widgets/calm/calm_controls.dart';
 
-/// What the film did to people: the two strongest feelings as quotes, like
-/// the ones printed on a poster, then every feeling with how many had it.
+/// What the film did to people: every feeling with how many had it.
 /// Tapping one adds the viewer's own.
 class FilmFeelings extends StatefulWidget {
   const FilmFeelings({
@@ -73,78 +72,48 @@ class _FilmFeelingsState extends State<FilmFeelings> {
       0,
       widget.summary.total - (saved.isEmpty ? 0 : 1) + (mine.isEmpty ? 0 : 1),
     );
-    final felt = [
-      for (final feeling in _order)
-        if (countOf(feeling) > 0) feeling,
-    ]..sort((a, b) {
-        final byCount = countOf(b).compareTo(countOf(a));
-        return byCount != 0
-            ? byCount
-            : _order.indexOf(a).compareTo(_order.indexOf(b));
-      });
     final full = mine.length >= MovieReviewSummary.maxFeelings;
 
-    return LayoutBuilder(
-      builder: (context, constraints) => Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Semantics(
-            header: true,
-            child: Text(
-              felt.isEmpty
-                  ? l10n.reviewReactionTitle
-                  : [
-                      for (final feeling in felt.take(2))
-                        l10n.reviewQuote(reactionLabel(l10n, feeling)),
-                    ].join('\n'),
-              key: const ValueKey('film-felt'),
-              style: HomeLook.text(
-                constraints.maxWidth < 480 ? 23 : 30,
-                weight: FontWeight.w700,
-                color: HomeLook.ink,
-                height: 1.14,
-                tracking: -.035,
-              ),
-            ),
-          ),
-          const SizedBox(height: 10),
-          Text(
-            [
-              if (people > 0) l10n.filmFeltBy(people),
-              mine.isEmpty
-                  ? l10n.filmFeelingsHint
-                  : l10n.filmFeelingsCount('${mine.length}'),
-            ].join(' '),
-            style: HomeLook.text(15, color: HomeLook.muted, height: 1.4),
-          ),
-          const SizedBox(height: 18),
-          for (var i = 0; i < _order.length; i += 2) ...[
-            if (i > 0) const SizedBox(height: 8),
-            IntrinsicHeight(
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  for (final (side, feeling)
-                      in _order.skip(i).take(2).indexed) ...[
-                    if (side > 0) const SizedBox(width: 8),
-                    Expanded(
-                      child: _Feeling(
-                        feeling: feeling,
-                        count: countOf(feeling),
-                        share: people == 0 ? 0 : countOf(feeling) / people,
-                        mine: mine.contains(feeling),
-                        onTap: full && !mine.contains(feeling)
-                            ? null
-                            : () => widget.onToggle(feeling),
-                      ),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Text(
+          [
+            if (people > 0) l10n.filmFeltBy(people),
+            mine.isEmpty
+                ? l10n.filmFeelingsHint
+                : l10n.filmFeelingsCount('${mine.length}'),
+          ].join(' '),
+          key: const ValueKey('film-felt'),
+          style: HomeLook.text(15, color: HomeLook.muted, height: 1.4),
+        ),
+        const SizedBox(height: 18),
+        for (var i = 0; i < _order.length; i += 2) ...[
+          if (i > 0) const SizedBox(height: 8),
+          IntrinsicHeight(
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                for (final (side, feeling)
+                    in _order.skip(i).take(2).indexed) ...[
+                  if (side > 0) const SizedBox(width: 8),
+                  Expanded(
+                    child: _Feeling(
+                      feeling: feeling,
+                      count: countOf(feeling),
+                      share: people == 0 ? 0 : countOf(feeling) / people,
+                      mine: mine.contains(feeling),
+                      onTap: full && !mine.contains(feeling)
+                          ? null
+                          : () => widget.onToggle(feeling),
                     ),
-                  ],
+                  ),
                 ],
-              ),
+              ],
             ),
-          ],
+          ),
         ],
-      ),
+      ],
     );
   }
 }

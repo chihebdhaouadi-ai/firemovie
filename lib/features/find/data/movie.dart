@@ -78,6 +78,18 @@ class Movie extends Equatable {
 
   String get displayTitle => title.isEmpty ? id : title;
 
+  /// Everyone who directed it, with their pages when they have one.
+  List<CrewMember> get directors {
+    final named = [
+      for (final member in crew)
+        if (member.job.split(',').any((job) => job.trim() == 'Director'))
+          member,
+    ];
+    return named.isNotEmpty
+        ? named
+        : [if (director case final name?) CrewMember(name: name)];
+  }
+
   @override
   List<Object?> get props => [
         id,
@@ -97,6 +109,24 @@ class Movie extends Equatable {
         cast,
         crew,
       ];
+}
+
+/// Films to go on with from a film.
+class FilmsLike {
+  const FilmsLike({
+    this.ready = true,
+    this.similar = const [],
+    this.related = const [],
+  });
+
+  /// False while the server still looks for them.
+  final bool ready;
+
+  /// Share themes and genres; by somebody else.
+  final List<Movie> similar;
+
+  /// Share the series, the director, writers or cast.
+  final List<Movie> related;
 }
 
 /// An actor and the character they play.

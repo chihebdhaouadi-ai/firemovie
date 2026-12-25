@@ -2246,13 +2246,13 @@ abstract class AppLocalizations {
   /// No description provided for @suggestMovieAction.
   ///
   /// In en, this message translates to:
-  /// **'Suggest a movie'**
+  /// **'Recommend a movie'**
   String get suggestMovieAction;
 
   /// No description provided for @suggestionTitle.
   ///
   /// In en, this message translates to:
-  /// **'Suggest a movie'**
+  /// **'Recommend a movie'**
   String get suggestionTitle;
 
   /// No description provided for @suggestionSearchHint.
@@ -2288,7 +2288,7 @@ abstract class AppLocalizations {
   /// No description provided for @suggestionPickMovie.
   ///
   /// In en, this message translates to:
-  /// **'Pick a movie to suggest.'**
+  /// **'Pick a movie to recommend.'**
   String get suggestionPickMovie;
 
   /// No description provided for @suggestionChangeMovie.
@@ -2312,7 +2312,7 @@ abstract class AppLocalizations {
   /// No description provided for @suggestionNoFriends.
   ///
   /// In en, this message translates to:
-  /// **'Add friends first to send them suggestions.'**
+  /// **'Add friends first to recommend movies to them.'**
   String get suggestionNoFriends;
 
   /// No description provided for @suggestionFriendsFailed.
@@ -2330,31 +2330,31 @@ abstract class AppLocalizations {
   /// No description provided for @suggestionSend.
   ///
   /// In en, this message translates to:
-  /// **'Send suggestion'**
+  /// **'Send recommendation'**
   String get suggestionSend;
 
   /// No description provided for @suggestionSent.
   ///
   /// In en, this message translates to:
-  /// **'Suggestion sent.'**
+  /// **'Recommendation sent.'**
   String get suggestionSent;
 
   /// No description provided for @suggestionFailed.
   ///
   /// In en, this message translates to:
-  /// **'Couldn\'t send the suggestion. Try again.'**
+  /// **'Couldn\'t send the recommendation. Try again.'**
   String get suggestionFailed;
 
   /// No description provided for @suggestionNotFriends.
   ///
   /// In en, this message translates to:
-  /// **'You can only suggest movies to friends. Update your selection and try again.'**
+  /// **'You can only recommend movies to friends. Update your selection and try again.'**
   String get suggestionNotFriends;
 
   /// No description provided for @notificationMovieSuggestion.
   ///
   /// In en, this message translates to:
-  /// **'{name} suggested {title} to you.'**
+  /// **'{name} recommended {title} to you.'**
   String notificationMovieSuggestion(String name, String title);
 
   /// No description provided for @notificationsTitle.
@@ -3932,7 +3932,7 @@ abstract class AppLocalizations {
   /// No description provided for @overviewPlayTrailer.
   ///
   /// In en, this message translates to:
-  /// **'Play trailer'**
+  /// **'Trailer'**
   String get overviewPlayTrailer;
 
   /// No description provided for @overviewTrailerUnavailable.
@@ -3989,10 +3989,40 @@ abstract class AppLocalizations {
   /// **'Close trailer'**
   String get overviewCloseTrailer;
 
+  /// Film page: puts the film on the watchlist. As short as Watched.
+  ///
+  /// In en, this message translates to:
+  /// **'To Watch'**
+  String get filmToWatch;
+
+  /// Film page: a row of films.
+  ///
+  /// In en, this message translates to:
+  /// **'Similar films'**
+  String get filmSimilar;
+
+  /// Under filmSimilar.
+  ///
+  /// In en, this message translates to:
+  /// **'Same themes and genres, by other people'**
+  String get filmSimilarNote;
+
+  /// Film page: a row of films.
+  ///
+  /// In en, this message translates to:
+  /// **'Related films'**
+  String get filmRelated;
+
+  /// Under filmRelated.
+  ///
+  /// In en, this message translates to:
+  /// **'Same series, director, writers or cast'**
+  String get filmRelatedNote;
+
   /// No description provided for @filmSuggest.
   ///
   /// In en, this message translates to:
-  /// **'Suggest'**
+  /// **'Recommend'**
   String get filmSuggest;
 
   /// No description provided for @filmListFailed.
@@ -4046,7 +4076,7 @@ abstract class AppLocalizations {
   /// No description provided for @filmTopTake.
   ///
   /// In en, this message translates to:
-  /// **'TOP TAKE'**
+  /// **'Hot Take'**
   String get filmTopTake;
 
   /// No description provided for @filmShowMoreTakes.

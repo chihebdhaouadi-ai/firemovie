@@ -1242,10 +1242,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get searchPeopleFailed => 'Couldn\'t search right now. Try again.';
 
   @override
-  String get suggestMovieAction => 'Suggest a movie';
+  String get suggestMovieAction => 'Recommend a movie';
 
   @override
-  String get suggestionTitle => 'Suggest a movie';
+  String get suggestionTitle => 'Recommend a movie';
 
   @override
   String get suggestionSearchHint => 'Search a movie title';
@@ -1263,7 +1263,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get suggestionMovieSection => 'Movie';
 
   @override
-  String get suggestionPickMovie => 'Pick a movie to suggest.';
+  String get suggestionPickMovie => 'Pick a movie to recommend.';
 
   @override
   String get suggestionChangeMovie => 'Change movie';
@@ -1276,7 +1276,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get suggestionNoFriends =>
-      'Add friends first to send them suggestions.';
+      'Add friends first to recommend movies to them.';
 
   @override
   String get suggestionFriendsFailed => 'Couldn\'t load your friends.';
@@ -1285,21 +1285,22 @@ class AppLocalizationsEn extends AppLocalizations {
   String get suggestionCommentHint => 'Add a comment (optional)';
 
   @override
-  String get suggestionSend => 'Send suggestion';
+  String get suggestionSend => 'Send recommendation';
 
   @override
-  String get suggestionSent => 'Suggestion sent.';
+  String get suggestionSent => 'Recommendation sent.';
 
   @override
-  String get suggestionFailed => 'Couldn\'t send the suggestion. Try again.';
+  String get suggestionFailed =>
+      'Couldn\'t send the recommendation. Try again.';
 
   @override
   String get suggestionNotFriends =>
-      'You can only suggest movies to friends. Update your selection and try again.';
+      'You can only recommend movies to friends. Update your selection and try again.';
 
   @override
   String notificationMovieSuggestion(String name, String title) {
-    return '$name suggested $title to you.';
+    return '$name recommended $title to you.';
   }
 
   @override
@@ -2207,7 +2208,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get browseLanguageSv => 'Swedish';
 
   @override
-  String get overviewPlayTrailer => 'Play trailer';
+  String get overviewPlayTrailer => 'Trailer';
 
   @override
   String get overviewTrailerUnavailable => 'Couldn\'t open the trailer.';
@@ -2237,7 +2238,22 @@ class AppLocalizationsEn extends AppLocalizations {
   String get overviewCloseTrailer => 'Close trailer';
 
   @override
-  String get filmSuggest => 'Suggest';
+  String get filmToWatch => 'To Watch';
+
+  @override
+  String get filmSimilar => 'Similar films';
+
+  @override
+  String get filmSimilarNote => 'Same themes and genres, by other people';
+
+  @override
+  String get filmRelated => 'Related films';
+
+  @override
+  String get filmRelatedNote => 'Same series, director, writers or cast';
+
+  @override
+  String get filmSuggest => 'Recommend';
 
   @override
   String get filmListFailed => 'Couldn\'t update your list. Try again.';
@@ -2274,7 +2290,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get filmTopTake => 'TOP TAKE';
+  String get filmTopTake => 'Hot Take';
 
   @override
   String filmShowMoreTakes(int count) {

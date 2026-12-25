@@ -2158,7 +2158,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get browseLanguageSv => 'スウェーデン語';
 
   @override
-  String get overviewPlayTrailer => '予告編を見る';
+  String get overviewPlayTrailer => '予告編';
 
   @override
   String get overviewTrailerUnavailable => '予告編を開けませんでした。';
@@ -2186,6 +2186,21 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get overviewCloseTrailer => '予告編を閉じる';
+
+  @override
+  String get filmToWatch => '観たい';
+
+  @override
+  String get filmSimilar => '似ている映画';
+
+  @override
+  String get filmSimilarNote => 'テーマやジャンルが同じ、別の作り手の映画';
+
+  @override
+  String get filmRelated => '関連する映画';
+
+  @override
+  String get filmRelatedNote => '同じシリーズ、監督、脚本、キャスト';
 
   @override
   String get filmSuggest => 'すすめる';
@@ -2224,7 +2239,7 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
-  String get filmTopTake => '注目の感想';
+  String get filmTopTake => 'ホットな感想';
 
   @override
   String filmShowMoreTakes(int count) {

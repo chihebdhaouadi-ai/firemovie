@@ -327,7 +327,8 @@ void main() {
     expect(find.byKey(const Key('take-top-delete')), findsNothing);
   });
 
-  testWidgets('saving someone else\'s topic fills the bookmark and says where it went',
+  testWidgets(
+      'saving someone else\'s topic fills the bookmark and says where it went',
       (tester) async {
     final reviews = _TopicReviews();
     await _pump(

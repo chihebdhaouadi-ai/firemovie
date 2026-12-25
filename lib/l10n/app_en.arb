@@ -710,25 +710,25 @@
   "searchPeopleMinChars": "Type at least 2 characters.",
   "searchPeopleEmpty": "No users found.",
   "searchPeopleFailed": "Couldn't search right now. Try again.",
-  "suggestMovieAction": "Suggest a movie",
-  "suggestionTitle": "Suggest a movie",
+  "suggestMovieAction": "Recommend a movie",
+  "suggestionTitle": "Recommend a movie",
   "suggestionSearchHint": "Search a movie title",
   "suggestionSearchMinChars": "Type at least 2 characters.",
   "suggestionSearchEmpty": "No movies found.",
   "suggestionSearchFailed": "Couldn't search right now. Try again.",
   "suggestionMovieSection": "Movie",
-  "suggestionPickMovie": "Pick a movie to suggest.",
+  "suggestionPickMovie": "Pick a movie to recommend.",
   "suggestionChangeMovie": "Change movie",
   "suggestionRecipientsSection": "Send to",
   "suggestionSelectAll": "Select all",
-  "suggestionNoFriends": "Add friends first to send them suggestions.",
+  "suggestionNoFriends": "Add friends first to recommend movies to them.",
   "suggestionFriendsFailed": "Couldn't load your friends.",
   "suggestionCommentHint": "Add a comment (optional)",
-  "suggestionSend": "Send suggestion",
-  "suggestionSent": "Suggestion sent.",
-  "suggestionFailed": "Couldn't send the suggestion. Try again.",
-  "suggestionNotFriends": "You can only suggest movies to friends. Update your selection and try again.",
-  "notificationMovieSuggestion": "{name} suggested {title} to you.",
+  "suggestionSend": "Send recommendation",
+  "suggestionSent": "Recommendation sent.",
+  "suggestionFailed": "Couldn't send the recommendation. Try again.",
+  "suggestionNotFriends": "You can only recommend movies to friends. Update your selection and try again.",
+  "notificationMovieSuggestion": "{name} recommended {title} to you.",
   "@notificationMovieSuggestion": {
     "placeholders": {
       "name": {
@@ -1303,7 +1303,7 @@
   "browseLanguageJa": "Japanese",
   "browseLanguageZh": "Chinese",
   "browseLanguageSv": "Swedish",
-  "overviewPlayTrailer": "Play trailer",
+  "overviewPlayTrailer": "Trailer",
   "overviewTrailerUnavailable": "Couldn't open the trailer.",
   "overviewLoading": "Loading…",
   "overviewNoCastCrew": "No cast and crew information yet.",
@@ -1313,7 +1313,27 @@
   "overviewOfferRent": "Rent",
   "overviewOfferBuy": "Buy",
   "overviewCloseTrailer": "Close trailer",
-  "filmSuggest": "Suggest",
+  "filmToWatch": "To Watch",
+  "@filmToWatch": {
+    "description": "Film page: puts the film on the watchlist. As short as Watched."
+  },
+  "filmSimilar": "Similar films",
+  "@filmSimilar": {
+    "description": "Film page: a row of films."
+  },
+  "filmSimilarNote": "Same themes and genres, by other people",
+  "@filmSimilarNote": {
+    "description": "Under filmSimilar."
+  },
+  "filmRelated": "Related films",
+  "@filmRelated": {
+    "description": "Film page: a row of films."
+  },
+  "filmRelatedNote": "Same series, director, writers or cast",
+  "@filmRelatedNote": {
+    "description": "Under filmRelated."
+  },
+  "filmSuggest": "Recommend",
   "filmListFailed": "Couldn't update your list. Try again.",
   "filmFeelingsHint": "Pick up to 3 feelings.",
   "filmFeelingsCount": "{count} of 3 picked",
@@ -1329,7 +1349,7 @@
       }
     }
   },
-  "filmTopTake": "TOP TAKE",
+  "filmTopTake": "Hot Take",
   "filmShowMoreTakes": "{count, plural, =1{Show 1 more take} other{Show {count} more takes}}",
   "@filmShowMoreTakes": {
     "placeholders": {

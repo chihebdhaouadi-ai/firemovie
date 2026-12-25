@@ -60,8 +60,8 @@ class _Host extends StatelessWidget {
                       recentStore: _FakeRecentStore(),
                     ),
                     settings: const RouteSettings(
-                      arguments: FindFilmRouteArgs(
-                          target: AddTarget.top5, slot: 1),
+                      arguments:
+                          FindFilmRouteArgs(target: AddTarget.top5, slot: 1),
                     ),
                   ),
                 );
@@ -109,9 +109,11 @@ void main() {
     expect(tester.takeException(), isNull);
 
     // Diagnostic: what's on screen now?
-    debugPrint('FindFilmScreen present: ${find.byType(FindFilmScreen).evaluate().length}');
+    debugPrint(
+        'FindFilmScreen present: ${find.byType(FindFilmScreen).evaluate().length}');
     debugPrint('GO_FIND present: ${find.text('GO_FIND').evaluate().length}');
-    debugPrint('Text widgets: ${find.byType(Text).evaluate().map((e) => (e.widget as Text).data).toSet()}');
+    debugPrint(
+        'Text widgets: ${find.byType(Text).evaluate().map((e) => (e.widget as Text).data).toSet()}');
 
     // The HOME screen (magenta sentinel) must be visible, not a black screen.
     expect(find.text('GO_FIND'), findsOneWidget);

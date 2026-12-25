@@ -174,8 +174,7 @@ class SharedChallenge extends Equatable {
   });
 
   factory SharedChallenge.fromPayload(Map<String, dynamic> payload) {
-    final challenge =
-        payload['challenge'] as Map<String, dynamic>? ?? const {};
+    final challenge = payload['challenge'] as Map<String, dynamic>? ?? const {};
     return SharedChallenge(
       key: challenge['key'] as String? ?? '',
       name: challenge['name'] as String? ?? '',

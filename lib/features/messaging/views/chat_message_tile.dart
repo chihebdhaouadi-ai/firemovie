@@ -57,7 +57,8 @@ String messageSnippet(AppLocalizations l10n, ChatMessage m,
     MessageKind.poll => '${l10n.chatPoll}: ${m.poll?.question ?? ''}',
     MessageKind.take => takeCardSnippet(l10n, m.sharedTake, mine: mine),
     MessageKind.list => m.sharedList?.name ?? l10n.chatListShared,
-    MessageKind.challenge => m.sharedChallenge?.name ?? l10n.chatChallengeShared,
+    MessageKind.challenge =>
+      m.sharedChallenge?.name ?? l10n.chatChallengeShared,
     _ => '',
   };
 }

@@ -43,6 +43,7 @@ import '../../person/views/person_screen.dart';
 import '../data/movie.dart';
 import 'widgets/film/film_facts.dart';
 import 'widgets/film/film_feelings.dart';
+import 'widgets/film/films_like.dart';
 import 'widgets/trailer_player_dialog.dart';
 import '../../../core/theme/app_icons.dart';
 
@@ -514,6 +515,7 @@ class _FilmDetailScreenState extends State<FilmDetailScreen> {
               ),
             ],
           ),
+          ..._more(movie),
         ],
       );
     }
@@ -531,10 +533,26 @@ class _FilmDetailScreenState extends State<FilmDetailScreen> {
         takes,
         gap,
         ..._credits(movie, l10n),
+        ..._more(movie),
         if (footer != null) ...[gap, footer],
       ],
     );
   }
+
+  /// Once the film is known here; before, the server has nothing to go by.
+  List<Widget> _more(Movie movie) => [
+        if (_detail != null)
+          FilmsLikeRows(filmId: movie.id, repository: _repository),
+      ];
+
+  void _openPerson(String id, String name, String subtitle) => unawaited(
+        Navigator.of(context).push<void>(
+          MaterialPageRoute<void>(
+            builder: (_) =>
+                PersonScreen(personId: id, name: name, subtitle: subtitle),
+          ),
+        ),
+      );
 
   /// The poster, what the film is, and everything to do with it.
   Widget _header(Movie movie, AppLocalizations l10n, double width) {
@@ -545,14 +563,13 @@ class _FilmDetailScreenState extends State<FilmDetailScreen> {
     final facts = [
       if (movie.year != null) '${movie.year}',
       if (movie.runtime case final minutes?) l10n.findDetailsRuntime(minutes),
-      ...movie.genres,
     ].join(', ');
-
-    final name = Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        if (known)
-          Semantics(
+    final factsLine =
+        Text(facts, style: HomeLook.text(15, color: HomeLook.muted));
+    final directors = movie.directors;
+    final title = !known
+        ? null
+        : Semantics(
             header: true,
             child: Text(
               movie.title,
@@ -567,6 +584,26 @@ class _FilmDetailScreenState extends State<FilmDetailScreen> {
                 tracking: -.035,
               ),
             ),
+          );
+
+    final name = Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        if (title != null)
+          // The director beside the title, or under a long one.
+          Wrap(
+            spacing: 16,
+            runSpacing: 6,
+            crossAxisAlignment: WrapCrossAlignment.end,
+            children: [
+              title,
+              if (directors.isNotEmpty)
+                _Directors(
+                  people: directors,
+                  size: roomy ? 20 : 17,
+                  onOpen: _openPerson,
+                ),
+            ],
           )
         else
           // Holds the title's place.
@@ -578,27 +615,25 @@ class _FilmDetailScreenState extends State<FilmDetailScreen> {
               borderRadius: BorderRadius.circular(10),
             ),
           ),
-        if (facts.isNotEmpty) ...[
-          SizedBox(height: roomy ? 14 : 10),
-          Text(facts,
-              style: HomeLook.text(15, color: HomeLook.muted, height: 1.4)),
+        if (!roomy && facts.isNotEmpty) ...[
+          const SizedBox(height: 10),
+          factsLine,
         ],
-        if (movie.director case final director?) ...[
-          const SizedBox(height: 4),
-          Text.rich(
-            TextSpan(
-              text: '${l10n.findDirectedBy} ',
-              children: [
-                TextSpan(
-                  text: director,
-                  style: TextStyle(
-                    color: HomeLook.ink,
-                    fontWeight: FontWeight.w600,
-                  ),
+        if ((roomy && facts.isNotEmpty) || movie.genres.isNotEmpty) ...[
+          SizedBox(height: roomy ? 16 : 10),
+          Wrap(
+            spacing: 6,
+            runSpacing: 6,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            children: [
+              // Phones have the facts on a line of their own.
+              if (roomy && facts.isNotEmpty)
+                Padding(
+                  padding: const EdgeInsetsDirectional.only(end: 6),
+                  child: factsLine,
                 ),
-              ],
-            ),
-            style: HomeLook.text(15, color: HomeLook.muted, height: 1.4),
+              for (final genre in movie.genres) _Genre(genre),
+            ],
           ),
         ],
       ],
@@ -777,8 +812,8 @@ class _FilmDetailScreenState extends State<FilmDetailScreen> {
     final buttons = [
       action(
         'watchlist',
-        watchlist ? BootstrapIcons.bookmark_fill : BootstrapIcons.bookmark,
-        l10n.homeWatchlistTitle,
+        watchlist ? BootstrapIcons.clock_fill : BootstrapIcons.clock,
+        l10n.filmToWatch,
         toggle(FilmListId.watchlist),
         on: watchlist,
       ),
@@ -789,10 +824,10 @@ class _FilmDetailScreenState extends State<FilmDetailScreen> {
         toggle(FilmListId.watched),
         on: watched,
       ),
+      action('suggest', BootstrapIcons.person_heart, l10n.filmSuggest,
+          () => _openSuggest(movie)),
       action('trailer', BootstrapIcons.play, l10n.overviewPlayTrailer,
           () => _openTrailer(movie)),
-      action('suggest', BootstrapIcons.send, l10n.filmSuggest,
-          () => _openSuggest(movie)),
     ];
     if (!twoByTwo) return Wrap(spacing: 8, runSpacing: 8, children: buttons);
     return Column(
@@ -840,15 +875,8 @@ class _FilmDetailScreenState extends State<FilmDetailScreen> {
         );
 
   List<Widget> _credits(Movie movie, AppLocalizations l10n) {
-    void open(FilmCredit person) => Navigator.of(context).push<void>(
-          MaterialPageRoute<void>(
-            builder: (_) => PersonScreen(
-              personId: person.personId!,
-              name: person.name,
-              subtitle: person.role,
-            ),
-          ),
-        );
+    void open(FilmCredit person) =>
+        _openPerson(person.personId!, person.name, person.role);
     if (movie.cast.isEmpty && movie.crew.isEmpty) {
       return [
         if (_detail != null)
@@ -1008,6 +1036,72 @@ class _FilmDetailScreenState extends State<FilmDetailScreen> {
       ],
     );
   }
+}
+
+/// Who made the film, as large as a second title; each name opens their page.
+class _Directors extends StatelessWidget {
+  const _Directors({
+    required this.people,
+    required this.size,
+    required this.onOpen,
+  });
+
+  final List<CrewMember> people;
+  final double size;
+  final void Function(String id, String name, String job) onOpen;
+
+  @override
+  Widget build(BuildContext context) => Wrap(
+        spacing: 6,
+        crossAxisAlignment: WrapCrossAlignment.center,
+        children: [
+          Text(context.l10n.findDirectedBy,
+              style: HomeLook.text(15, color: HomeLook.muted, height: 1.4)),
+          for (final (index, person) in people.indexed)
+            _name(person, last: index == people.length - 1),
+        ],
+      );
+
+  Widget _name(CrewMember person, {required bool last}) {
+    Widget text(bool hovered) => Text(
+          last ? person.name : '${person.name},',
+          style: HomeLook.text(size,
+                  weight: FontWeight.w600,
+                  color: HomeLook.ink,
+                  height: 1.3,
+                  tracking: -.015)
+              .copyWith(
+            decoration: hovered ? TextDecoration.underline : null,
+          ),
+        );
+    final id = person.personId;
+    if (id == null) return text(false);
+    return CalmTap(
+      key: ValueKey('film-director-$id'),
+      onTap: () => onOpen(id, person.name, person.job),
+      radius: 6,
+      builder: (context, hovered) => text(hovered),
+    );
+  }
+}
+
+/// One of the film's genres, a little tinted.
+class _Genre extends StatelessWidget {
+  const _Genre(this.name);
+
+  final String name;
+
+  @override
+  Widget build(BuildContext context) => Container(
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+        decoration: BoxDecoration(
+          color: HomeLook.accent.withValues(alpha: .16),
+          borderRadius: BorderRadius.circular(8),
+        ),
+        child: Text(name,
+            style: HomeLook.text(14,
+                weight: FontWeight.w500, color: HomeLook.accent, height: 1.3)),
+      );
 }
 
 extension on Set<String> {

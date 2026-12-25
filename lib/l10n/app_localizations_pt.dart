@@ -2225,7 +2225,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get browseLanguageSv => 'Sueco';
 
   @override
-  String get overviewPlayTrailer => 'Ver trailer';
+  String get overviewPlayTrailer => 'Trailer';
 
   @override
   String get overviewTrailerUnavailable => 'Não foi possível abrir o trailer.';
@@ -2256,7 +2256,22 @@ class AppLocalizationsPt extends AppLocalizations {
   String get overviewCloseTrailer => 'Fechar trailer';
 
   @override
-  String get filmSuggest => 'Indicar';
+  String get filmToWatch => 'Quero ver';
+
+  @override
+  String get filmSimilar => 'Filmes parecidos';
+
+  @override
+  String get filmSimilarNote => 'Mesmos temas e gêneros, de outras pessoas';
+
+  @override
+  String get filmRelated => 'Filmes relacionados';
+
+  @override
+  String get filmRelatedNote => 'Mesma série, direção, roteiro ou elenco';
+
+  @override
+  String get filmSuggest => 'Recomendar';
 
   @override
   String get filmListFailed =>
@@ -2294,7 +2309,7 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
-  String get filmTopTake => 'OPINIÃO EM DESTAQUE';
+  String get filmTopTake => 'Opinião quente';
 
   @override
   String filmShowMoreTakes(int count) {

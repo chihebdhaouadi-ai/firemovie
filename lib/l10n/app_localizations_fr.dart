@@ -1258,10 +1258,10 @@ class AppLocalizationsFr extends AppLocalizations {
       'Recherche impossible pour le moment. Réessaie.';
 
   @override
-  String get suggestMovieAction => 'Suggérer un film';
+  String get suggestMovieAction => 'Recommander un film';
 
   @override
-  String get suggestionTitle => 'Suggérer un film';
+  String get suggestionTitle => 'Recommander un film';
 
   @override
   String get suggestionSearchHint => 'Rechercher le titre d’un film';
@@ -1280,7 +1280,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get suggestionMovieSection => 'Film';
 
   @override
-  String get suggestionPickMovie => 'Choisis un film à suggérer.';
+  String get suggestionPickMovie => 'Choisis un film à recommander.';
 
   @override
   String get suggestionChangeMovie => 'Changer de film';
@@ -1302,10 +1302,10 @@ class AppLocalizationsFr extends AppLocalizations {
   String get suggestionCommentHint => 'Ajoute un commentaire (facultatif)';
 
   @override
-  String get suggestionSend => 'Envoyer la suggestion';
+  String get suggestionSend => 'Envoyer la recommandation';
 
   @override
-  String get suggestionSent => 'Suggestion envoyée.';
+  String get suggestionSent => 'Recommandation envoyée.';
 
   @override
   String get suggestionFailed =>
@@ -1317,7 +1317,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String notificationMovieSuggestion(String name, String title) {
-    return '$name t’a suggéré $title.';
+    return '$name t’a recommandé $title.';
   }
 
   @override
@@ -2235,7 +2235,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get browseLanguageSv => 'Suédois';
 
   @override
-  String get overviewPlayTrailer => 'Lire la bande-annonce';
+  String get overviewPlayTrailer => 'Bande-annonce';
 
   @override
   String get overviewTrailerUnavailable =>
@@ -2267,7 +2267,23 @@ class AppLocalizationsFr extends AppLocalizations {
   String get overviewCloseTrailer => 'Fermer la bande-annonce';
 
   @override
-  String get filmSuggest => 'Suggérer';
+  String get filmToWatch => 'À voir';
+
+  @override
+  String get filmSimilar => 'Films similaires';
+
+  @override
+  String get filmSimilarNote => 'Mêmes thèmes et genres, par d’autres';
+
+  @override
+  String get filmRelated => 'Films liés';
+
+  @override
+  String get filmRelatedNote =>
+      'Même série, réalisation, scénario ou distribution';
+
+  @override
+  String get filmSuggest => 'Recommander';
 
   @override
   String get filmListFailed =>
@@ -2305,7 +2321,7 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String get filmTopTake => 'MEILLEUR AVIS';
+  String get filmTopTake => 'Avis brûlant';
 
   @override
   String filmShowMoreTakes(int count) {

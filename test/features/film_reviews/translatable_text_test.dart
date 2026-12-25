@@ -60,7 +60,8 @@ void main() {
   testWidgets('translates on tap and toggles back to the original',
       (tester) async {
     final repository = FakeTranslationRepository(
-      result: const TranslatedText(text: 'Very good film', sourceLanguage: 'fr'),
+      result:
+          const TranslatedText(text: 'Very good film', sourceLanguage: 'fr'),
     );
     await _pump(tester, repository);
 

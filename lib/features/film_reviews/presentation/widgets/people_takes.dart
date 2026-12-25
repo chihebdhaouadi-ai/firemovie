@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../core/l10n_context.dart';
+import '../../../../core/theme/app_palette.dart';
 import '../../../../core/widgets/luxe_palette.dart';
 import '../../../angel_bird/angel_bird_host.dart';
 import '../../../angel_bird/hold_gesture.dart';
@@ -14,6 +15,7 @@ import '../../data/review_repository.dart';
 import '../../domain/film_reaction.dart';
 import '../../domain/movie_review_summary.dart';
 import '../../domain/take.dart';
+import '../../domain/take_tag.dart';
 import '../reaction_labels.dart';
 import '../../../home/data/home_models.dart';
 import '../topic_detail_screen.dart';
@@ -349,7 +351,11 @@ class _ThreadTake extends StatelessWidget {
                             TakePhoto(url: take.imageUrl!),
                             const SizedBox(height: 8),
                           ],
-                          if (take.title.trim().isNotEmpty) ...[
+                          // A topic's title is what it asks; a take speaks
+                          // for itself.
+                          if (take.title.trim().isNotEmpty &&
+                              (take.tag != TakeTag.review ||
+                                  take.body.trim().isEmpty)) ...[
                             Text(
                               take.title.trim(),
                               key: ValueKey('take-title-${take.id}'),
@@ -388,18 +394,25 @@ class _ThreadTake extends StatelessWidget {
                       ),
                     ),
                     const SizedBox(height: 10),
-                    // The one reaction on takes: a heart.
-                    Align(
-                      alignment: AlignmentDirectional.centerStart,
-                      child: Builder(builder: (context) {
-                        // The film page's state, when this list sits on it.
-                        final cubit = context.read<MovieReviewsCubit?>();
-                        return TakeHeart(
+                    // The one reaction on takes, and the way to the replies.
+                    Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Builder(builder: (context) {
+                          // The film page's state, when this list sits on it.
+                          final cubit = context.read<MovieReviewsCubit?>();
+                          return TakeHeart(
+                            take: take,
+                            reviews: repository ?? cubit?.repository,
+                            onChanged: cubit?.takeChanged,
+                          );
+                        }),
+                        const SizedBox(width: 6),
+                        _Replies(
                           take: take,
-                          reviews: repository ?? cubit?.repository,
-                          onChanged: cubit?.takeChanged,
-                        );
-                      }),
+                          onTap: () => _openDetail(context),
+                        ),
+                      ],
                     ),
                   ],
                 ),
@@ -432,8 +445,62 @@ class _ThreadTake extends StatelessWidget {
   }
 }
 
-/// A take's quiet details on one line: when it was posted, how many
-/// comments it has, and the TOP TAKE mark.
+/// A hot take's own colour.
+Color get _flame => themed(const Color(0xFFFF9A4D), const Color(0xFFB4490A));
+
+/// How many replies a take has, beside its heart; opens them.
+class _Replies extends StatelessWidget {
+  const _Replies({required this.take, required this.onTap});
+
+  final Take take;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final label = context.l10n.filmTakeComments(take.commentCount);
+    return Tooltip(
+      message: label,
+      child: Semantics(
+        button: true,
+        label: label,
+        onTap: onTap,
+        excludeSemantics: true,
+        child: InkResponse(
+          key: Key('take-replies-${take.id}'),
+          onTap: onTap,
+          radius: 24,
+          child: ConstrainedBox(
+            // As the heart beside it.
+            constraints: const BoxConstraints(minHeight: 44, minWidth: 44),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 6),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Icon(BootstrapIcons.chat, size: 18, color: LuxeColors.muted),
+                  const SizedBox(width: 6),
+                  Text(
+                    '${take.commentCount}',
+                    style: TextStyle(
+                      color: LuxeColors.text,
+                      fontSize: 18 * .76,
+                      fontWeight: FontWeight.w700,
+                      fontFeatures: const [FontFeature.tabularFigures()],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// A take's quiet details on one line: when it was posted, and whether it is
+/// the hot one.
 class _TakeMeta extends StatelessWidget {
   const _TakeMeta({required this.take});
 
@@ -445,48 +512,34 @@ class _TakeMeta extends StatelessWidget {
     final createdAt = take.createdAt;
     final isTop = take.isMostHelpful && !take.isMine;
     final muted = TextStyle(color: LuxeColors.muted, fontSize: 12.5);
-    final dot = Text(' · ', style: muted);
 
     return Wrap(
       crossAxisAlignment: WrapCrossAlignment.center,
       children: [
         if (createdAt != null)
           Text(relativeTakeTime(context, createdAt), style: muted),
-        if (take.commentCount > 0) ...[
-          if (createdAt != null) dot,
-          Semantics(
-            label: l10n.filmTakeComments(take.commentCount),
-            excludeSemantics: true,
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Icon(
-                  BootstrapIcons.chat,
-                  size: 13,
-                  color: LuxeColors.muted,
-                ),
-                const SizedBox(width: 3),
-                Text('${take.commentCount}', style: muted),
-              ],
-            ),
-          ),
-        ],
         if (isTop) ...[
           const SizedBox(width: 8),
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
             decoration: BoxDecoration(
-              color: LuxeColors.accent.withValues(alpha: .16),
+              color: _flame.withValues(alpha: .14),
               borderRadius: const BorderRadius.all(Radius.circular(6)),
             ),
-            child: Text(
-              l10n.filmTopTake,
-              style: TextStyle(
-                color: LuxeColors.accentHi,
-                fontSize: 11,
-                fontWeight: FontWeight.w700,
-                letterSpacing: .6,
-              ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(BootstrapIcons.fire, size: 12, color: _flame),
+                const SizedBox(width: 4),
+                Text(
+                  l10n.filmTopTake,
+                  style: TextStyle(
+                    color: _flame,
+                    fontSize: 12,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ],
             ),
           ),
         ],

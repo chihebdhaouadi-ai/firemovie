@@ -4,6 +4,7 @@ import 'package:film_wise_mobile/core/widgets/avatar_frame.dart';
 import 'package:film_wise_mobile/features/film_reviews/data/review_parser.dart';
 import 'package:film_wise_mobile/features/film_reviews/domain/film_reaction.dart';
 import 'package:film_wise_mobile/features/film_reviews/domain/take.dart';
+import 'package:film_wise_mobile/features/film_reviews/domain/take_tag.dart';
 import 'package:film_wise_mobile/features/film_reviews/presentation/topic_detail_screen.dart';
 import 'package:film_wise_mobile/features/film_reviews/presentation/widgets/people_takes.dart';
 import 'package:film_wise_mobile/l10n/app_localizations.dart';
@@ -107,8 +108,12 @@ void main() {
       ),
     );
 
-    // Comments sit on the line under the name: an icon and the count.
+    // Replies stand beside the heart: an icon and the count.
     expect(find.bySemanticsLabel(_en.filmTakeComments(3)), findsOneWidget);
+    final heart = tester.getRect(find.byKey(const Key('take-heart-7')));
+    final replies = tester.getRect(find.byKey(const Key('take-replies-7')));
+    expect(replies.center.dy, heart.center.dy);
+    expect(replies.left, greaterThan(heart.left));
     // A heart is the only reaction; no up / draw / down.
     expect(find.byKey(const Key('take-heart-7')), findsOneWidget);
     for (final kind in ['up', 'draw', 'down']) {
@@ -119,6 +124,42 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.byType(TopicDetailScreen), findsOneWidget);
+  });
+
+  testWidgets('a take shows no title, a topic keeps its question',
+      (tester) async {
+    Take titled(int id, TakeTag tag) => Take(
+          id: id,
+          authorId: id,
+          authorName: 'Sam',
+          isMine: false,
+          reaction: null,
+          title: 'Title $id',
+          body: 'body $id',
+          votes: const {},
+          myVotes: const {},
+          commentCount: 0,
+          isMostHelpful: false,
+          tag: tag,
+        );
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AppTheme.dark(),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: Scaffold(
+          body: SingleChildScrollView(
+            child: PeopleTakes(
+              movieId: 'tt1',
+              takes: [titled(1, TakeTag.review), titled(2, TakeTag.question)],
+            ),
+          ),
+        ),
+      ),
+    );
+    expect(find.text('Title 1'), findsNothing);
+    expect(find.textContaining('body 1'), findsOneWidget);
+    expect(find.text('Title 2'), findsOneWidget);
   });
 
   test('a take carries its author\'s current feelings', () {

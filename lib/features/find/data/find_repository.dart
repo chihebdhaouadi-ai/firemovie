@@ -44,6 +44,20 @@ class FindRepository {
     return MovieParser.detail(json);
   }
 
+  Future<FilmsLike> fetchFilmsLike(String filmId) async {
+    final json = await _client.getJson('/api/films/$filmId/more/');
+    List<Movie> films(String key) => [
+          if (json[key] case final List<dynamic> rows)
+            for (final row in rows)
+              if (row is Map<String, dynamic>) MovieParser.searchResult(row),
+        ];
+    return FilmsLike(
+      ready: json['ready'] != false,
+      similar: films('similar'),
+      related: films('related'),
+    );
+  }
+
   Future<List<String>> fetchStills(String filmId) async {
     final json = await _client.getJson('/api/films/$filmId/stills/');
     return MovieParser.stills(json);

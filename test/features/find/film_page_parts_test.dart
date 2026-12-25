@@ -37,11 +37,12 @@ MovieReviewSummary _summary(
       ],
     );
 
-String _headline(WidgetTester tester) =>
+String _intro(WidgetTester tester) =>
     tester.widget<Text>(find.byKey(const ValueKey('film-felt'))).data!;
 
 void main() {
-  testWidgets('the two strongest feelings are quoted', (tester) async {
+  testWidgets('feelings say how many people had them, without quotes',
+      (tester) async {
     await _pump(
       tester,
       FilmFeelings(
@@ -54,7 +55,8 @@ void main() {
         onToggle: (_) {},
       ),
     );
-    expect(_headline(tester), '“Made me cry”\n“Shocked me”');
+    expect(_intro(tester), '${_en.filmFeltBy(6)} ${_en.filmFeelingsHint}');
+    expect(find.textContaining('“'), findsNothing);
   });
 
   testWidgets('without feelings it asks', (tester) async {
@@ -62,7 +64,7 @@ void main() {
       tester,
       FilmFeelings(summary: _summary({}), mine: const [], onToggle: (_) {}),
     );
-    expect(_headline(tester), _en.reviewReactionTitle);
+    expect(_intro(tester), _en.filmFeelingsHint);
   });
 
   testWidgets('a tap counts at once and nothing jumps', (tester) async {
@@ -79,7 +81,6 @@ void main() {
 
     expect(find.descendant(of: cry, matching: find.text('3')), findsOneWidget);
     expect(tester.getTopLeft(cry), before);
-    expect(_headline(tester), startsWith('“Made me cry”'));
     expect(find.textContaining(_en.filmFeltBy(3)), findsOneWidget);
   });
 
