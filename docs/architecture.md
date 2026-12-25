@@ -158,7 +158,7 @@ The OAuth clients live in the `firemovies-d3c6b` Google Cloud project:
 
 - **iOS**: client id in `google_auth.dart`, reversed as a URL scheme in `ios/Runner/Info.plist`.
 - **Web**: every origin must be listed under the web client's Authorized JavaScript origins
-  (`https://bfilm.app`, and the old `https://firemovies-d3c6b.web.app` while it is up; for local runs `http://localhost` and
+  (`https://bfilm.app`; for local runs `http://localhost` and
   `http://localhost:<port>`, with `flutter run --web-port <port>`).
 - **Android**: the SHA-1 of every signing key (debug, release, Play) must be added to the
   Android app in Firebase. Without it Google closes the chooser as if it was cancelled.
@@ -179,7 +179,9 @@ npx wrangler deploy        # needs `npx wrangler login` once
 
 `firebase_core`, `firebase_auth`, `firebase_database` and `cloud_firestore` are dependencies
 and `lib/firebase_options.dart` is generated, but **`Firebase.initializeApp` is never called**.
-Firebase used to host the web build and keeps the old address, `firemovies-d3c6b.web.app`. The SDKs add a large Swift Package
+Firebase used to host the web build. Its old address,
+`firemovies-d3c6b.web.app`, only redirects to the same page on `bfilm.app` (`firebase.json`,
+`tool/firebase_redirect/`): never publish the app there again, or the redirect is gone. The SDKs add a large Swift Package
 graph to iOS builds. Tracked as tech debt.
 
 ## Legacy code
