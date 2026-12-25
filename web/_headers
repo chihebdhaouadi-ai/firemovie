@@ -1,0 +1,11 @@
+# Cache rules on Cloudflare. Everything else is checked for a new version on every
+# visit, which is Cloudflare's default (max-age=0, must-revalidate).
+/assets/*
+  ! Cache-Control
+  Cache-Control: public, max-age=3600
+/canvaskit/*
+  ! Cache-Control
+  Cache-Control: public, max-age=3600
+/icons/*
+  ! Cache-Control
+  Cache-Control: public, max-age=3600

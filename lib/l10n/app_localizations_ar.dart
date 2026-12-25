@@ -5530,9 +5530,6 @@ class AppLocalizationsAr extends AppLocalizations {
       'لكل شركة من هذه الشركات مهمة واحدة. عندما يتصل جهازك بإحداها مباشرة، ترى عنوان IP الخاص بك، كأي موقع.';
 
   @override
-  String get privacyFirebase => 'يوصل الموقع إلى متصفحك.';
-
-  @override
   String get privacyRender => 'يشغّل خادمنا وقاعدة بياناتنا.';
 
   @override
@@ -5550,7 +5547,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get privacyTranslate =>
-      'ينقل طلبات التطبيق إلى خادمنا، ويترجم المنشور عندما تطلب ذلك. يتلقى المترجم النص، لا اسمك.';
+      'يوصل الموقع إلى متصفحك. ينقل طلبات التطبيق إلى خادمنا، ويترجم المنشور عندما تطلب ذلك. يتلقى المترجم النص، لا اسمك.';
 
   @override
   String get privacyDevice => 'ما يبقى على جهازك';

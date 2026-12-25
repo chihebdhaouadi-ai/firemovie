@@ -5393,9 +5393,6 @@ class AppLocalizationsJa extends AppLocalizations {
       'それぞれが1つの役割を担っています。端末が直接つながると、ほかのウェブサイトと同じようにIPアドレスが伝わります。';
 
   @override
-  String get privacyFirebase => 'ウェブサイトをブラウザに届けます。';
-
-  @override
   String get privacyRender => 'サーバーとデータベースを動かします。';
 
   @override
@@ -5412,7 +5409,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get privacyTranslate =>
-      'アプリの通信をサーバーに届け、頼まれたときに投稿を翻訳します。翻訳機能が受け取るのは投稿の文章だけで、名前は受け取りません。';
+      'ウェブサイトをブラウザに届けます。アプリの通信をサーバーに届け、頼まれたときに投稿を翻訳します。翻訳機能が受け取るのは投稿の文章だけで、名前は受け取りません。';
 
   @override
   String get privacyDevice => '端末に残るもの';

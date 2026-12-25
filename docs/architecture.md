@@ -11,7 +11,7 @@ Flutter app (this repo)  ──HTTPS / JSON, DRF token──►  Django REST API
                                                          ├─ S3 (Bucketeer) for uploaded media
                                                          └─ RapidAPI (online-movie-database, imdb232), OMDb,
                                                             Cloudflare Workers AI (translation)
-Firebase Hosting  ──serves──►  Flutter web build (firemovies-d3c6b.web.app)
+Cloudflare  ──serves──►  Flutter web build (bfilm.app)
 ```
 
 The app never talks to third-party movie APIs directly; every external call goes through
@@ -81,7 +81,7 @@ account starts with `if (Session.isGuest && !await signInFirst(context, reason))
 wraps every route through `MaterialApp.builder` so the hold-to-ask bird can appear anywhere.
 
 The web build uses real paths (no `#`), so the host must serve `index.html` for unknown paths
-(`firebase.json` does). Take links use `ApiConfig.webUrl` (`--dart-define=WEB_BASE_URL`).
+(`wrangler.jsonc` does). Take links use `ApiConfig.webUrl` (`--dart-define=WEB_BASE_URL`).
 
 Phones (`lib/features/home/views/widgets/calm/phone_bars.dart`): `PhoneTopBar` has the wordmark,
 notifications and the profile (guests: Sign in); `PhoneNavBar` has Explore, Search, the bee,
@@ -158,16 +158,27 @@ The OAuth clients live in the `firemovies-d3c6b` Google Cloud project:
 
 - **iOS**: client id in `google_auth.dart`, reversed as a URL scheme in `ios/Runner/Info.plist`.
 - **Web**: every origin must be listed under the web client's Authorized JavaScript origins
-  (`https://firemovies-d3c6b.web.app`; for local runs `http://localhost` and
+  (`https://bfilm.app`, and the old `https://firemovies-d3c6b.web.app` while it is up; for local runs `http://localhost` and
   `http://localhost:<port>`, with `flutter run --web-port <port>`).
 - **Android**: the SHA-1 of every signing key (debug, release, Play) must be added to the
   Android app in Firebase. Without it Google closes the chooser as if it was cancelled.
+
+## Web hosting
+
+`https://bfilm.app` is the Cloudflare Worker `bfilm-web`: static files only (`wrangler.jsonc`), so
+visits are free and unlimited. Cache rules are in `web/_headers`; unknown addresses open
+`index.html`. Limits on the free plan: 25 MiB a file, 20,000 files.
+
+```bash
+flutter build web --release
+npx wrangler deploy        # needs `npx wrangler login` once
+```
 
 ## Firebase
 
 `firebase_core`, `firebase_auth`, `firebase_database` and `cloud_firestore` are dependencies
 and `lib/firebase_options.dart` is generated, but **`Firebase.initializeApp` is never called**.
-Firebase is used only for **Hosting** of the web build. The SDKs add a large Swift Package
+Firebase used to host the web build and keeps the old address, `firemovies-d3c6b.web.app`. The SDKs add a large Swift Package
 graph to iOS builds. Tracked as tech debt.
 
 ## Legacy code

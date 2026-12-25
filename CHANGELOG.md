@@ -6,6 +6,9 @@ All notable changes to the FilmSage Flutter client. Format:
 
 ## [Unreleased]
 
+### Changed
+- The web app moves from Firebase Hosting to Cloudflare, at https://bfilm.app. Links shared from the phone apps use that address, and Privacy names Cloudflare instead of Firebase.
+
 ### Added
 - The app in German, Spanish, Portuguese (Brazil), Japanese and Korean (#47), also for translating posts (backend #70).
 - **Translate all** on a take or topic (#46): its title, text, poll answers and every reply in the reader's language, and back. For members. Translated for free through Cloudflare, 200 new texts a day for each member (backend #66, #68).

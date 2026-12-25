@@ -5576,9 +5576,6 @@ class AppLocalizationsPt extends AppLocalizations {
       'Cada uma destas empresas faz uma tarefa. Quando seu aparelho fala direto com uma delas, ela vê seu endereço IP, como qualquer site.';
 
   @override
-  String get privacyFirebase => 'Entrega o site ao seu navegador.';
-
-  @override
   String get privacyRender => 'Hospeda nosso servidor e nosso banco de dados.';
 
   @override
@@ -5598,7 +5595,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get privacyTranslate =>
-      'Leva os pedidos do app ao nosso servidor e traduz uma publicação quando você pede. O tradutor recebe o texto, não o seu nome.';
+      'Entrega o site ao seu navegador. Leva os pedidos do app ao nosso servidor e traduz uma publicação quando você pede. O tradutor recebe o texto, não o seu nome.';
 
   @override
   String get privacyDevice => 'O que fica no seu aparelho';
