@@ -639,7 +639,13 @@ class _WideDiscussionState extends State<WideDiscussion> with FollowsShowSpoiler
         !take.isMine &&
         !_spoilerShown &&
         !showSpoilers) {
+      final body = take.body.trim();
       return CalmSpoilerCover(
+        take: take,
+        titleStyle: HomeLook.headline(take.title.trim().length, narrow: narrow),
+        bodyStyle: take.title.trim().isEmpty && body.length <= 160
+            ? HomeLook.headline(body.length, narrow: narrow)
+            : HomeLook.text(18, color: HomeLook.body, height: 1.6),
         onShow: () => setState(() => _spoilerShown = true),
       );
     }

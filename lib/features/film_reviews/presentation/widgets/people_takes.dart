@@ -340,7 +340,6 @@ class _ThreadTake extends StatelessWidget {
                     ],
                     SpoilerShield(
                       hidden: take.spoiler,
-                      borderRadius: const BorderRadius.all(Radius.circular(10)),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [

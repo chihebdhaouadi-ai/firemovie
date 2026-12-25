@@ -450,10 +450,13 @@ void main() {
       tester,
       _Reviews(explore: [_item(1, 'Se7en', 'It is in the box', spoiler: true)]),
     );
-    expect(find.text('It is in the box'), findsNothing);
+    expect(find.text('It is in the box').hitTestable(), findsNothing);
     expect(find.text(_en.spoilerAlert), findsOneWidget);
     await _tap(tester, 'calm-spoiler');
-    expect(find.text('It is in the box'), findsOneWidget);
+    await tester.pump(const Duration(milliseconds: 500));
+    await tester.pump();
+    expect(find.text('It is in the box').hitTestable(), findsOneWidget);
+    expect(find.text(_en.spoilerAlert), findsNothing);
   });
 
   testWidgets('a poll shows results only after voting', (tester) async {
@@ -869,7 +872,7 @@ void main() {
           _item(1, 'Se7en', 'It is in the box', spoiler: true),
         ]),
       );
-      expect(find.text('It is in the box'), findsNothing);
+      expect(find.text('It is in the box').hitTestable(), findsNothing);
       await _tap(tester, 'explore-filter-button');
       await _tap(tester, 'show-spoilers');
       expect(find.text('It is in the box'), findsOneWidget);

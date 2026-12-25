@@ -29,6 +29,8 @@ All notable changes to the FilmSage Flutter client. Format:
 - People make their own watch challenges (#29): public or private, 2 to 30 films, sent to friends as a chat card. Everyone in a challenge stands on a strip of film at the number of films they have watched, with an activity list. The Challenges page is redesigned, and its search covers everyone's public challenges by name, person or film. Its Not started and Trending filters are gone: new ones have their own groups, most joined this week first. Marking films watched moved from the page's posters to the challenge's own page. Needs firemovie-backend#46.
 
 ### Changed
+- Spoilers are out of focus instead of behind a grey box, with a small glass button; a tap brings the words into focus (#49).
+- A list with more films than covers fades out at its end and says how many are left. Its covers, title and card all open the list; a cover no longer opens the film's pop-up (#49).
 - All text is set in IBM Plex Sans, and IBM Plex Sans Arabic for Arabic, in place of Inter (#45).
 - The BFilm logo is the name alone, without the bee's head (#44). The bee stays as the Post button, in the loader and on the sign-in page.
 - Release builds reach the API through a Cloudflare Worker that caches what guests read (firemovie-backend#60).

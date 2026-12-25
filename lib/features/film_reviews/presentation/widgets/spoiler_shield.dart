@@ -5,26 +5,171 @@ import 'package:flutter/material.dart';
 
 import '../../../../core/show_spoilers.dart';
 import '../../../../core/l10n_context.dart';
+import '../../../../core/motion.dart';
 import '../../../../core/theme/app_palette.dart';
+import '../../../../core/theme/home_look.dart';
 import '../../../../core/widgets/luxe_palette.dart';
+import '../../../home/views/widgets/calm/calm_controls.dart';
 
-Color get _veil => themed(const Color(0xB30A0E1F), const Color(0xCCE9E4DA));
+/// Words nobody has asked to see yet: out of focus, with a small glass button
+/// on them. A tap brings them into focus, then [onShown] is called.
+class OutOfFocus extends StatefulWidget {
+  const OutOfFocus({super.key, required this.child, required this.onShown});
 
-/// Blurs [child] behind a "Contains spoilers · Tap to reveal" veil while
-/// [hidden]. A tap reveals it for as long as this widget lives; the reveal is
-/// not remembered.
+  /// The spoiler itself, or the first lines of it.
+  final Widget child;
+  final VoidCallback onShown;
+
+  @override
+  State<OutOfFocus> createState() => _OutOfFocusState();
+}
+
+class _OutOfFocusState extends State<OutOfFocus>
+    with SingleTickerProviderStateMixin {
+  /// Far enough out that even a headline cannot be read.
+  static const _blur = 12.0;
+
+  /// 0 out of focus, 1 sharp.
+  late final _focus = AnimationController(vsync: this);
+  bool _asked = false;
+
+  Future<void> _show() async {
+    if (_asked) return;
+    _asked = true;
+    _focus.duration = calmMotion(const Duration(milliseconds: 420));
+    if (_focus.duration == Duration.zero) {
+      _focus.value = 1;
+    } else {
+      await _focus
+          .animateTo(1, curve: Curves.easeInOutCubic)
+          .orCancel
+          .catchError((_) {});
+    }
+    if (mounted) widget.onShown();
+  }
+
+  @override
+  void dispose() {
+    _focus.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    return CalmTap(
+      onTap: _show,
+      radius: 14,
+      label: '${l10n.spoilerAlert}. ${l10n.homeSpoilerShow}',
+      builder: (context, hovered) => AnimatedBuilder(
+        animation: _focus,
+        // Neither a pointer nor a screen reader gets to the words before.
+        child: IgnorePointer(child: ExcludeSemantics(child: widget.child)),
+        builder: (context, words) {
+          final blur = _blur * (1 - _focus.value);
+          return ConstrainedBox(
+            // The button fits over a single line too.
+            constraints: const BoxConstraints(minHeight: 76),
+            child: Stack(
+              alignment: Alignment.center,
+              children: [
+                SizedBox(
+                  width: double.infinity,
+                  child: ImageFiltered(
+                    enabled: blur > .05,
+                    // No hard edge: the blur runs out into the page.
+                    imageFilter: ImageFilter.blur(
+                        sigmaX: blur, sigmaY: blur, tileMode: TileMode.decal),
+                    child: words,
+                  ),
+                ),
+                Opacity(
+                  opacity: (1 - _focus.value * 2.5).clamp(0.0, 1.0),
+                  child: _GlassPill(hovered: hovered),
+                ),
+              ],
+            ),
+          );
+        },
+      ),
+    );
+  }
+}
+
+class _GlassPill extends StatelessWidget {
+  const _GlassPill({required this.hovered});
+
+  final bool hovered;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final shape = BorderRadius.circular(22);
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 6),
+      child: FittedBox(
+        fit: BoxFit.scaleDown,
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            borderRadius: shape,
+            boxShadow: const [
+              BoxShadow(
+                  color: Color(0x1F000000),
+                  blurRadius: 24,
+                  offset: Offset(0, 6)),
+            ],
+          ),
+          child: ClipRRect(
+            borderRadius: shape,
+            child: BackdropFilter(
+              filter: ImageFilter.blur(sigmaX: 16, sigmaY: 16),
+              child: AnimatedContainer(
+                duration: calmMotion(HomeLook.hover),
+                height: 44,
+                padding: const EdgeInsets.symmetric(horizontal: 18),
+                decoration: BoxDecoration(
+                  color: themed(
+                    Colors.white.withValues(alpha: hovered ? .2 : .12),
+                    Colors.white.withValues(alpha: hovered ? .92 : .72),
+                  ),
+                  borderRadius: shape,
+                  border: Border.all(
+                    color: themed(
+                        const Color(0x33FFFFFF), const Color(0xF2FFFFFF)),
+                  ),
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(BootstrapIcons.eye_slash,
+                        size: 17, color: HomeLook.muted),
+                    const SizedBox(width: 9),
+                    Text(l10n.spoilerAlert,
+                        style: HomeLook.text(15,
+                            weight: FontWeight.w500, color: HomeLook.ink)),
+                    const SizedBox(width: 16),
+                    Text(l10n.homeSpoilerShow,
+                        style: HomeLook.text(15,
+                            weight: FontWeight.w600, color: HomeLook.accent)),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Keeps [child] out of focus while [hidden]. A tap reveals it for as long as
+/// this widget lives; the reveal is not remembered.
 class SpoilerShield extends StatefulWidget {
-  const SpoilerShield({
-    super.key,
-    required this.hidden,
-    required this.child,
-    this.borderRadius = const BorderRadius.all(Radius.circular(14)),
-  });
+  const SpoilerShield({super.key, required this.hidden, required this.child});
 
   /// Whether the content is a spoiler the reader has not chosen to see.
   final bool hidden;
   final Widget child;
-  final BorderRadius borderRadius;
 
   @override
   State<SpoilerShield> createState() => _SpoilerShieldState();
@@ -42,78 +187,14 @@ class _SpoilerShieldState extends State<SpoilerShield>
   }
 
   @override
-  Widget build(BuildContext context) {
-    if (!widget.hidden || _revealed || showSpoilers) return widget.child;
-    final l10n = context.l10n;
-
-    final label = Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 16),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(
-            BootstrapIcons.eye_slash_fill,
-            color: LuxeColors.accentHi,
-            size: 22,
-          ),
-          const SizedBox(height: 6),
-          Text(
-            l10n.spoilerAlert,
-            textAlign: TextAlign.center,
-            style: TextStyle(
-              color: LuxeColors.text,
-              fontSize: 15,
-              fontWeight: FontWeight.w700,
-            ),
-          ),
-          const SizedBox(height: 2),
-          Text(
-            l10n.exploreSpoilerReveal,
-            textAlign: TextAlign.center,
-            style: TextStyle(color: LuxeColors.muted, fontSize: 13),
-          ),
-        ],
-      ),
-    );
-
-    return LayoutBuilder(
-      builder: (context, constraints) => SizedBox(
-        // The veil spans the full width, not just a short line of text.
-        width: constraints.hasBoundedWidth ? constraints.maxWidth : null,
-        child: Semantics(
-          button: true,
-          label: '${l10n.spoilerAlert}. ${l10n.exploreSpoilerReveal}',
-          excludeSemantics: true,
-          onTap: _reveal,
-          child: GestureDetector(
-            key: const Key('spoiler-reveal'),
-            behavior: HitTestBehavior.opaque,
-            onTap: _reveal,
-            child: ClipRRect(
-              borderRadius: widget.borderRadius,
-              // Both the content and the label size the stack, so the label
-              // always fits, even under a one-line take or large text.
-              child: Stack(
-                alignment: Alignment.center,
-                children: [
-                  IgnorePointer(
-                    child: ImageFiltered(
-                      imageFilter: ImageFilter.blur(sigmaX: 9, sigmaY: 9),
-                      child: widget.child,
-                    ),
-                  ),
-                  Positioned.fill(child: ColoredBox(color: _veil)),
-                  label,
-                ],
-              ),
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-
-  void _reveal() => setState(() => _revealed = true);
+  Widget build(BuildContext context) =>
+      !widget.hidden || _revealed || showSpoilers
+          ? widget.child
+          : OutOfFocus(
+              key: const Key('spoiler-reveal'),
+              onShown: () => setState(() => _revealed = true),
+              child: widget.child,
+            );
 }
 
 /// The author's required answer to "Does it have spoilers?". [value] is

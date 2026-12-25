@@ -192,7 +192,7 @@ class _ListTile extends StatelessWidget {
       builder: (context, hovered) => Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          PosterRow(posters: list.posters),
+          PosterRow(posters: list.posters, total: list.filmCount),
           const SizedBox(height: 10),
           Text(
             list.name,

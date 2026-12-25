@@ -226,4 +226,39 @@ void main() {
     await tester.pump();
     expect(order().last, const ValueKey('movie-list-poster-0'));
   });
+
+  testWidgets('the row says how many films are left, and only then fades',
+      (tester) async {
+    for (final direction in TextDirection.values) {
+      for (final (total, more) in [(13, '+9'), (4, null), (0, null)]) {
+        await tester.pumpWidget(MaterialApp(
+          home: Directionality(
+            textDirection: direction,
+            child: Center(
+              child: SizedBox(
+                width: 340,
+                child:
+                    PosterRow(posters: List.filled(4, ''), total: total),
+              ),
+            ),
+          ),
+        ));
+        final left = find.byKey(const ValueKey('poster-row-more'));
+        expect(find.byType(ShaderMask),
+            more == null ? findsNothing : findsOneWidget);
+        if (more == null) {
+          expect(left, findsNothing);
+          continue;
+        }
+        expect(tester.widget<Text>(left).data, more);
+        // At the end the covers run out on.
+        final row = tester.getRect(find.byType(PosterRow));
+        final x = tester.getCenter(left).dx;
+        expect(
+          direction == TextDirection.ltr ? row.right - x : x - row.left,
+          lessThan(60),
+        );
+      }
+    }
+  });
 }
