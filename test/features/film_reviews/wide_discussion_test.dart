@@ -6,8 +6,12 @@ import 'package:film_wise_mobile/features/film_reviews/domain/take.dart';
 import 'package:film_wise_mobile/features/film_reviews/domain/take_tag.dart';
 import 'package:film_wise_mobile/features/film_reviews/domain/topic_vote.dart';
 import 'package:film_wise_mobile/features/film_reviews/presentation/topic_detail_screen.dart';
+import 'package:film_wise_mobile/features/film_reviews/presentation/widgets/comment_thread.dart';
+import 'package:film_wise_mobile/features/film_reviews/presentation/widgets/thread_lines.dart';
 import 'package:film_wise_mobile/features/film_reviews/presentation/widgets/wide_discussion.dart';
 import 'package:film_wise_mobile/features/home/data/home_models.dart';
+import 'package:film_wise_mobile/features/home/views/widgets/take_summary_card.dart'
+    show TakeAvatar;
 import 'package:film_wise_mobile/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -203,6 +207,99 @@ void main() {
     await tester.pumpAndSettle();
     expect(_key('discussion-reply-2'), findsNothing);
     expect(find.text(_en.reviewShowReplies(3)), findsOneWidget);
+  });
+
+  testWidgets('lines go from photo to photo and end at the last answer',
+      (tester) async {
+    await _pump(tester, size: const Size(1280, 2000));
+    Finder paint(int id) => find.ancestor(
+          of: _key('discussion-reply-$id'),
+          matching: find.byWidgetPredicate((widget) =>
+              widget is CustomPaint && widget.foregroundPainter is ThreadLines),
+        );
+    ThreadLines lines(int id) =>
+        tester.widget<CustomPaint>(paint(id)).foregroundPainter! as ThreadLines;
+    Rect photo(int id) => tester
+        .getRect(find.descendant(
+            of: _key('discussion-reply-$id'),
+            matching: find.byType(TakeAvatar)))
+        .shift(-tester.getTopLeft(paint(id)));
+
+    // 1 is answered by 2 and 3, 3 by 4; nobody answers 5.
+    expect(lines(1).into, isNull);
+    expect(lines(1).stem, closeTo(photo(1).center.dx, 1));
+    expect(lines(2).into, lines(1).stem);
+    expect(lines(2).goesOn, isTrue);
+    expect(lines(2).stem, isNull);
+    expect(lines(3).goesOn, isFalse);
+    expect(lines(4).into, lines(3).stem);
+    // 1's line has ended at 3.
+    expect(lines(4).passing, isEmpty);
+    expect((lines(5).into, lines(5).stem), (null, null));
+    for (final id in [2, 3, 4]) {
+      expect(lines(id).photoMiddle, closeTo(photo(id).center.dy, 1.5));
+      expect(lines(id).photoStart, closeTo(photo(id).left, .5));
+    }
+
+    await tester.tap(_key('discussion-fold-3'));
+    await tester.pumpAndSettle();
+    expect(lines(3).stem, isNull);
+  });
+
+  testWidgets('a line goes by the answers of an answer', (tester) async {
+    await _pump(
+      tester,
+      size: const Size(1280, 2000),
+      comments: [
+        _reply(1, 'Opinion'),
+        _reply(2, 'Answer', to: 1),
+        _reply(3, 'Under it', to: 2),
+        _reply(4, 'Another answer', to: 1),
+      ],
+    );
+    final lines = tester
+        .widgetList<CustomPaint>(find.byType(CustomPaint))
+        .map((paint) => paint.foregroundPainter)
+        .whereType<ThreadLines>()
+        .toList();
+    expect(lines[2].passing, [lines[0].stem]);
+    expect(lines[3].passing, isEmpty);
+  });
+
+  testWidgets('comments on lists have the same lines', (tester) async {
+    for (final direction in TextDirection.values) {
+      await tester.pumpWidget(MaterialApp(
+        theme: AppTheme.dark(),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: Directionality(
+          textDirection: direction,
+          child: Scaffold(
+            body: SingleChildScrollView(
+              child: SizedBox(
+                width: 320,
+                child: CommentThread(comments: _thread(), onReply: (_) {}),
+              ),
+            ),
+          ),
+        ),
+      ));
+      await tester.pumpAndSettle();
+      double x(int id) =>
+          tester.getCenter(find.byKey(Key('comment-avatar-$id'))).dx;
+      final sign = direction == TextDirection.ltr ? 1 : -1;
+      expect((x(2) - x(1)) * sign, greaterThan(20));
+      expect(x(3), x(2));
+      expect((x(4) - x(3)) * sign, greaterThan(20));
+      final answers = tester
+          .widgetList<CustomPaint>(find.byType(CustomPaint))
+          .map((paint) => paint.painter)
+          .whereType<ThreadLines>()
+          .where((lines) => lines.into != null)
+          .toList();
+      expect([for (final lines in answers) lines.goesOn], [true, false, false]);
+      expect(tester.takeException(), isNull);
+    }
   });
 
   testWidgets('J and K step through the replies and stop at the ends',

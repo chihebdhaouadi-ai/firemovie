@@ -17,9 +17,17 @@ import 'mention_suggestions.dart';
 import '../../../../core/widgets/avatar_frame.dart';
 import '../../../home/views/widgets/take_summary_card.dart' show absoluteApiUrl;
 import 'take_photo.dart';
+import 'thread_lines.dart';
 import 'translatable_text.dart';
 
-const _maxIndentDepth = 5;
+/// Answers deeper than this are not set in further: words need the room.
+const _maxIndentDepth = 3;
+
+/// From the middle of a photo to the photos of its answers.
+const _toAnswers = 16.0;
+
+/// Over an answer.
+const _replyGap = 10.0;
 
 class CommentThread extends StatelessWidget {
   const CommentThread({
@@ -199,8 +207,14 @@ class _CommentNode extends StatefulWidget {
     required this.animateReplies,
     this.highlightId,
     this.highlightKey,
+    this.line,
+    this.lineGoesOn = false,
   });
 
+  /// The line from the photo this answers, from this node's start edge; null
+  /// without one.
+  final double? line;
+  final bool lineGoesOn;
   final int? highlightId;
   final GlobalKey? highlightKey;
   final TakeComment comment;
@@ -231,6 +245,7 @@ class _CommentNodeState extends State<_CommentNode> {
     final l10n = context.l10n;
     final comment = widget.comment;
     final top = widget.depth == 0;
+    final photo = top ? 40.0 : 32.0;
     final children = widget.tree.childrenOf(comment.id);
     final initial =
         comment.authorName.isEmpty ? '?' : comment.authorName[0].toUpperCase();
@@ -247,11 +262,11 @@ class _CommentNodeState extends State<_CommentNode> {
           onTap: openProfile,
           borderRadius: BorderRadius.circular(24),
           child: SizedBox.square(
-            dimension: top ? 40 : 32,
+            dimension: photo,
             child: Center(
               child: AvatarFrame(
                 key: Key('comment-avatar-${comment.id}'),
-                size: top ? 40 : 32,
+                size: photo,
                 avatarUrl: absoluteApiUrl(comment.authorAvatarUrl),
                 initial: initial,
                 backgroundColor: LuxeColors.surface2,
@@ -323,26 +338,22 @@ class _CommentNodeState extends State<_CommentNode> {
 
     final canToggleReplies = children.isNotEmpty &&
         (!widget.previewFirstReply || children.length > 1 || !_collapsed);
-    final body = Column(
+    final words = Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        header,
-        const SizedBox(height: 6),
+        const SizedBox(height: 2),
         if (comment.body.isNotEmpty)
-          Padding(
-            padding: const EdgeInsets.only(left: 2),
-            child: TranslatableText(
-              text: comment.body,
-              style: TextStyle(
-                color: LuxeColors.text,
-                fontSize: 15,
-                height: 1.45,
-              ),
+          TranslatableText(
+            text: comment.body,
+            style: TextStyle(
+              color: LuxeColors.text,
+              fontSize: 15,
+              height: 1.45,
             ),
           ),
         if (comment.imageUrl case final url?)
           Padding(
-            padding: const EdgeInsets.only(top: 8, left: 2),
+            padding: const EdgeInsets.only(top: 8),
             child: ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 260),
               child: GestureDetector(
@@ -376,7 +387,19 @@ class _CommentNodeState extends State<_CommentNode> {
           ),
       ],
     );
+    final body = Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        header,
+        // Under the name, so the line to the answers has the photo's side.
+        Padding(
+          padding: EdgeInsetsDirectional.only(start: photo + 10),
+          child: words,
+        ),
+      ],
+    );
 
+    final setIn = widget.depth < _maxIndentDepth;
     final Widget? repliesBlock;
     if (children.isEmpty || (_collapsed && !widget.previewFirstReply)) {
       repliesBlock = null;
@@ -405,34 +428,40 @@ class _CommentNodeState extends State<_CommentNode> {
                 highlightId: widget.highlightId,
                 highlightKey: widget.highlightKey,
                 animateReplies: widget.animateReplies,
+                line: setIn ? -_toAnswers : null,
+                lineGoesOn: index < visibleReplies.length - 1,
               ),
             ),
         ],
       );
-      repliesBlock = widget.depth < _maxIndentDepth
-          ? Container(
-              margin: const EdgeInsets.only(top: 10, left: 2),
-              padding: const EdgeInsets.only(left: 14),
-              decoration: BoxDecoration(
-                border: Border(
-                  left: BorderSide(
-                    color: LuxeColors.hair,
-                    width: 2,
-                  ),
-                ),
-              ),
+      repliesBlock = setIn
+          ? Padding(
+              padding:
+                  EdgeInsetsDirectional.only(start: photo / 2 + _toAnswers),
               child: replies,
             )
           : replies;
     }
 
+    final own = comment.id == widget.highlightId
+        ? _CommentFlash(key: widget.highlightKey, child: body)
+        : body;
+    final direction = Directionality.of(context);
     final content = Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        if (comment.id == widget.highlightId)
-          _CommentFlash(key: widget.highlightKey, child: body)
+        if (repliesBlock != null && setIn)
+          CustomPaint(
+            painter: ThreadLines(
+              direction: direction,
+              stem: photo / 2,
+              stemTop: photo + ThreadLines.gap,
+            ),
+            // As wide as there is room, so right to left starts at the edge.
+            child: SizedBox(width: double.infinity, child: own),
+          )
         else
-          body,
+          own,
         if (repliesBlock != null) repliesBlock,
       ],
     );
@@ -446,7 +475,21 @@ class _CommentNodeState extends State<_CommentNode> {
             ),
             child: content,
           )
-        : Padding(padding: const EdgeInsets.only(top: 10), child: content);
+        : CustomPaint(
+            painter: ThreadLines(
+              direction: direction,
+              into: widget.line,
+              goesOn: widget.lineGoesOn,
+              photoMiddle: _replyGap + photo / 2,
+            ),
+            child: SizedBox(
+              width: double.infinity,
+              child: Padding(
+                padding: const EdgeInsets.only(top: _replyGap),
+                child: content,
+              ),
+            ),
+          );
   }
 
   String _relativeTime(AppLocalizations l10n, DateTime createdAt) {

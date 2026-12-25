@@ -36,6 +36,7 @@ import 'take_heart.dart';
 import 'take_photo.dart';
 import 'take_text_block.dart';
 import 'topic_video.dart';
+import 'thread_lines.dart';
 import 'translatable_text.dart';
 
 /// One reply as the page lists it: how deep it answers, and how many
@@ -161,7 +162,8 @@ class WideDiscussion extends StatefulWidget {
   State<WideDiscussion> createState() => _WideDiscussionState();
 }
 
-class _WideDiscussionState extends State<WideDiscussion> with FollowsShowSpoilers {
+class _WideDiscussionState extends State<WideDiscussion>
+    with FollowsShowSpoilers {
   static const _width = 780.0;
 
   final _scroll = ScrollController();
@@ -202,8 +204,7 @@ class _WideDiscussionState extends State<WideDiscussion> with FollowsShowSpoiler
         if (_take.body.trim().isNotEmpty) 'body',
         if (_take.scene.trim().isNotEmpty) 'scene',
         for (final option in _take.pollOptions) 'option:${option.id}',
-        for (final row
-            in replyRows(widget.comments ?? const [], byTop: _byTop))
+        for (final row in replyRows(widget.comments ?? const [], byTop: _byTop))
           if (row.comment.body.trim().isNotEmpty) 'comment:${row.comment.id}',
       ];
 
@@ -635,10 +636,7 @@ class _WideDiscussionState extends State<WideDiscussion> with FollowsShowSpoiler
   Widget _words(bool narrow) {
     final l10n = context.l10n;
     final take = _take;
-    if (take.spoiler &&
-        !take.isMine &&
-        !_spoilerShown &&
-        !showSpoilers) {
+    if (take.spoiler && !take.isMine && !_spoilerShown && !showSpoilers) {
       final body = take.body.trim();
       return CalmSpoilerCover(
         take: take,
@@ -860,10 +858,11 @@ class _WideDiscussionState extends State<WideDiscussion> with FollowsShowSpoiler
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        for (final row in rows)
+        for (final (index, row) in rows.indexed)
           _Reply(
             key: _keys.putIfAbsent(row.comment.id, GlobalKey.new),
             row: row,
+            next: [for (final later in rows.skip(index + 1)) later.depth],
             translation: _translation.part('comment:${row.comment.id}'),
             showStance: _take.tag == TakeTag.review,
             current: row.comment.id == _current,
@@ -929,6 +928,7 @@ class _Person extends StatelessWidget {
     required this.onTap,
     this.avatarUrl,
     this.detail,
+    this.photoOnTop = false,
   });
 
   final String name;
@@ -937,6 +937,9 @@ class _Person extends StatelessWidget {
   final String? avatarUrl;
   final String? detail;
 
+  /// Keeps the photo at the top beside taller words.
+  final bool photoOnTop;
+
   @override
   Widget build(BuildContext context) => Align(
         alignment: AlignmentDirectional.centerStart,
@@ -944,6 +947,9 @@ class _Person extends StatelessWidget {
           onTap: onTap,
           builder: (context, hovered) => Row(
             mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: photoOnTop && detail != null
+                ? CrossAxisAlignment.start
+                : CrossAxisAlignment.center,
             children: [
               TakeAvatar(name: name, url: avatarUrl, size: size),
               const SizedBox(width: 12),
@@ -981,11 +987,12 @@ class _Person extends StatelessWidget {
 }
 
 /// One reply: who, what they said and what to do with it. Answers are set in
-/// under the reply they answer, joined by a line.
+/// under the reply they answer, joined to its photo by a curved line.
 class _Reply extends StatelessWidget {
   const _Reply({
     super.key,
     required this.row,
+    required this.next,
     required this.showStance,
     required this.current,
     required this.folded,
@@ -1000,6 +1007,9 @@ class _Reply extends StatelessWidget {
   final TranslatedText? translation;
 
   final ReplyRow row;
+
+  /// How deep the replies under this one are, for the lines between them.
+  final List<int> next;
   final bool showStance;
   final bool current;
   final bool folded;
@@ -1013,6 +1023,23 @@ class _Reply extends StatelessWidget {
   /// Deeper answers stay at this level, so lines never get too short.
   static const _maxDepth = 4;
 
+  static const _photo = 36.0;
+  static const _pad = 12.0;
+  static const _margin = 4.0;
+
+  static double _photoAt(int level) => level * _indent + _pad;
+  static double _lineAt(int level) => _photoAt(level) + _photo / 2;
+
+  /// Whether another answer hangs on the line at [level] further down.
+  bool _goesOn(int level) {
+    for (final depth in next) {
+      final shown = depth.clamp(0, _maxDepth);
+      if (shown <= level) return false;
+      if (shown == level + 1) return true;
+    }
+    return false;
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
@@ -1023,86 +1050,89 @@ class _Reply extends StatelessWidget {
       if (comment.isWriter) l10n.reviewWriterBadge,
       if (createdAt != null) relativeTakeTime(context, createdAt),
     ].join(', ');
-    return Stack(
-      children: [
-        for (var level = 0; level < depth; level++)
-          PositionedDirectional(
-            start: level * _indent + 17,
-            top: 0,
-            bottom: 0,
-            width: 1,
-            child: ColoredBox(color: HomeLook.line),
+    const middle = _margin + _pad + _photo / 2;
+    return CustomPaint(
+      foregroundPainter: ThreadLines(
+        direction: Directionality.of(context),
+        passing: [
+          for (var level = 0; level < depth - 1; level++)
+            if (_goesOn(level)) _lineAt(level),
+        ],
+        into: depth == 0 ? null : _lineAt(depth - 1),
+        goesOn: depth > 0 && _goesOn(depth - 1),
+        photoStart: _photoAt(depth),
+        photoMiddle: middle,
+        stem: _goesOn(depth) ? _lineAt(depth) : null,
+        stemTop: middle + _photo / 2 + ThreadLines.gap,
+      ),
+      child: Padding(
+        padding: EdgeInsetsDirectional.only(start: depth * _indent),
+        child: AnimatedContainer(
+          key: ValueKey('discussion-reply-${comment.id}'),
+          duration: calmMotion(HomeLook.hover),
+          margin: const EdgeInsets.symmetric(vertical: _margin),
+          padding: const EdgeInsets.fromLTRB(_pad, _pad, _pad, 6),
+          decoration: BoxDecoration(
+            color: current ? HomeLook.soft : HomeLook.soft.withValues(alpha: 0),
+            borderRadius: BorderRadius.circular(16),
           ),
-        Padding(
-          padding: EdgeInsetsDirectional.only(start: depth * _indent),
-          child: AnimatedContainer(
-            key: ValueKey('discussion-reply-${comment.id}'),
-            duration: calmMotion(HomeLook.hover),
-            margin: const EdgeInsets.symmetric(vertical: 4),
-            padding: const EdgeInsets.fromLTRB(12, 12, 12, 6),
-            decoration: BoxDecoration(
-              color:
-                  current ? HomeLook.soft : HomeLook.soft.withValues(alpha: 0),
-              borderRadius: BorderRadius.circular(16),
-            ),
-            child: Semantics(
-              container: true,
-              selected: current,
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  Row(
-                    children: [
-                      Flexible(
-                        child: _Person(
-                          name: comment.authorName,
-                          avatarUrl: comment.authorAvatarUrl,
-                          size: 36,
-                          detail: notes.isEmpty ? null : notes,
-                          onTap: onOpenAuthor,
+          child: Semantics(
+            container: true,
+            selected: current,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Row(
+                  children: [
+                    Flexible(
+                      child: _Person(
+                        name: comment.authorName,
+                        avatarUrl: comment.authorAvatarUrl,
+                        size: _photo,
+                        photoOnTop: true,
+                        detail: notes.isEmpty ? null : notes,
+                        onTap: onOpenAuthor,
+                      ),
+                    ),
+                    if (showStance && comment.stance != null)
+                      Padding(
+                        padding: const EdgeInsetsDirectional.only(start: 12),
+                        child: Text(
+                          _stance(l10n, comment.stance!),
+                          style: HomeLook.text(13,
+                              weight: FontWeight.w600, color: HomeLook.accent),
                         ),
                       ),
-                      if (showStance && comment.stance != null)
-                        Padding(
-                          padding: const EdgeInsetsDirectional.only(start: 12),
-                          child: Text(
-                            _stance(l10n, comment.stance!),
-                            style: HomeLook.text(13,
-                                weight: FontWeight.w600,
-                                color: HomeLook.accent),
-                          ),
+                  ],
+                ),
+                Padding(
+                  padding: const EdgeInsetsDirectional.only(start: 48),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      if (comment.body.isNotEmpty) ...[
+                        const SizedBox(height: 6),
+                        TranslatableText(
+                          text: comment.body,
+                          page: translation,
+                          style: HomeLook.text(16,
+                              color: HomeLook.body, height: 1.6),
+                          linkStyle: HomeLook.text(13, color: HomeLook.muted),
                         ),
+                      ],
+                      if (comment.imageUrl case final url?) ...[
+                        const SizedBox(height: 8),
+                        _Photo(url: url),
+                      ],
+                      _actions(l10n),
                     ],
                   ),
-                  Padding(
-                    padding: const EdgeInsetsDirectional.only(start: 48),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        if (comment.body.isNotEmpty) ...[
-                          const SizedBox(height: 6),
-                          TranslatableText(
-                            text: comment.body,
-                            page: translation,
-                            style: HomeLook.text(16,
-                                color: HomeLook.body, height: 1.6),
-                            linkStyle: HomeLook.text(13, color: HomeLook.muted),
-                          ),
-                        ],
-                        if (comment.imageUrl case final url?) ...[
-                          const SizedBox(height: 8),
-                          _Photo(url: url),
-                        ],
-                        _actions(l10n),
-                      ],
-                    ),
-                  ),
-                ],
-              ),
+                ),
+              ],
             ),
           ),
         ),
-      ],
+      ),
     );
   }
 

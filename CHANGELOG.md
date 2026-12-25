@@ -7,6 +7,7 @@ All notable changes to the FilmSage Flutter client. Format:
 ## [Unreleased]
 
 ### Changed
+- Replies (#55): the lines start under a person's photo, curve into the photo of each answer and end at the last one. In list comments the words stand beside the photo, under the name.
 - List page (#54): the name stands at the top without the three covers, each film has its number in a circle on its cover, and the buttons say Save and Share.
 - Lists in Explore (#53): the covers scroll through all films, with a soft black shade where there is more instead of a number; they load as soon as the list appears. Hold a cover and the film pops up large, with the others beside it to swipe; keep holding and slide to run through them. Open takes you to the film.
 - The sign-in promo (#51): strips of film covers, the BFilm logo and five calm 3D scenes in a violet star light, instead of the bee and its seven scenes. Its titles come into focus like opening credits, and the pause button stops everything.
