@@ -65,7 +65,9 @@ void main() {
 
   testWidgets('the row scrolls to the last film', (tester) async {
     await pump(tester);
-    expect(asked, 0);
+    // Before anyone touches it, the cover cut off at the end is filled too.
+    expect(asked, 1);
+    expect(find.text('Film 4'), findsOneWidget);
     expect(_cover(11), findsNothing);
     await tester.drag(find.byType(CoverReel), const Offset(-300, 0));
     await tester.pumpAndSettle();
@@ -152,6 +154,8 @@ void main() {
   testWidgets('a short list stands still, without shade or arrows',
       (tester) async {
     await pump(tester, total: 3);
+    // It came with all its covers.
+    expect(asked, 0);
     await tester.drag(find.byType(CoverReel), const Offset(-300, 0));
     await tester.pumpAndSettle();
     expect(tester.getRect(_cover(0)).left,
@@ -159,15 +163,29 @@ void main() {
     expect(_key('reel-next'), findsNothing);
   });
 
-  testWidgets('offline, the next touch asks again', (tester) async {
+  testWidgets('a failed load is tried again by itself', (tester) async {
     offline = true;
     await pump(tester);
-    await tester.drag(find.byType(CoverReel), const Offset(-100, 0));
+    expect(find.text('Film 4'), findsNothing);
+    offline = false;
+    await tester.pump(const Duration(seconds: 5));
     await tester.pumpAndSettle();
+    expect(asked, 2);
+    expect(find.text('Film 4'), findsOneWidget);
+    // And that was all.
+    await tester.pump(const Duration(minutes: 1));
+    expect(asked, 2);
+  });
+
+  testWidgets('still offline, the next touch asks again', (tester) async {
+    offline = true;
+    await pump(tester);
+    await tester.pump(const Duration(seconds: 5));
+    expect(asked, 2);
     offline = false;
     await tester.drag(find.byType(CoverReel), const Offset(-100, 0));
     await tester.pumpAndSettle();
-    expect(asked, 2);
+    expect(asked, 3);
     expect(find.text('Film 4'), findsOneWidget);
   });
 

@@ -19,7 +19,7 @@ import 'film_peek.dart';
 /// cover pops its film up ([FilmPeek]).
 ///
 /// A list arrives with its first [posters] only; the others are asked for
-/// with [loadFilms] when someone reaches for the row.
+/// with [loadFilms] as soon as the row is there, so none stays empty.
 class CoverReel extends StatefulWidget {
   const CoverReel({
     super.key,
@@ -49,6 +49,7 @@ class _CoverReelState extends State<CoverReel> {
   /// Covers of a longer list are cut off at the end, so the row goes on.
   static const _cut = .45;
   static const _hold = Duration(milliseconds: 320);
+  static const _again = Duration(seconds: 4);
 
   final _scroll = ScrollController();
   late final ValueNotifier<List<ListFilm>> _films =
@@ -57,6 +58,7 @@ class _CoverReelState extends State<CoverReel> {
   bool _mouse = false;
   int? _raised;
   FilmPeek? _peek;
+  Timer? _retry;
 
   /// What the list came with; films without a name are not loaded yet.
   static List<ListFilm> _known(CoverReel reel) => [
@@ -69,6 +71,21 @@ class _CoverReelState extends State<CoverReel> {
       ];
 
   @override
+  void initState() {
+    super.initState();
+    _fill();
+  }
+
+  /// Covers are missing: ask now, and once more when that fails. After that
+  /// the next touch does.
+  void _fill() {
+    _retry?.cancel();
+    if (widget.posters.length >= widget.total) return;
+    unawaited(_reach());
+    _retry = Timer(_again, () => unawaited(_reach()));
+  }
+
+  @override
   void didUpdateWidget(CoverReel old) {
     super.didUpdateWidget(old);
     if (old.total != widget.total ||
@@ -77,11 +94,13 @@ class _CoverReelState extends State<CoverReel> {
       _asked = false;
       _raised = null;
       _films.value = _known(widget);
+      _fill();
     }
   }
 
   @override
   void dispose() {
+    _retry?.cancel();
     _peek?.close();
     _scroll.dispose();
     _films.dispose();
@@ -95,6 +114,7 @@ class _CoverReelState extends State<CoverReel> {
     try {
       final films = await widget.loadFilms();
       if (!mounted || !identical(_films.value, shown) || films.isEmpty) return;
+      _retry?.cancel();
       setState(() => _films.value = films);
     } catch (_) {
       // The next touch tries again.
@@ -246,8 +266,7 @@ class _CoverReelState extends State<CoverReel> {
             child: Listener(
               onPointerDown: (_) => unawaited(_reach()),
               child: MouseRegion(
-                onEnter: (event) {
-                  if (event.kind != PointerDeviceKind.mouse) return;
+                onEnter: (_) {
                   unawaited(_reach());
                   setState(() => _mouse = true);
                 },

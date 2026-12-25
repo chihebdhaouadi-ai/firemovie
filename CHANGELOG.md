@@ -7,7 +7,7 @@ All notable changes to the FilmSage Flutter client. Format:
 ## [Unreleased]
 
 ### Changed
-- Lists in Explore (#53): the covers scroll through all films, with a soft black shade where there is more instead of a number. Hold a cover and the film pops up large, with the others beside it to swipe; keep holding and slide to run through them. Open takes you to the film.
+- Lists in Explore (#53): the covers scroll through all films, with a soft black shade where there is more instead of a number; they load as soon as the list appears. Hold a cover and the film pops up large, with the others beside it to swipe; keep holding and slide to run through them. Open takes you to the film.
 - The sign-in promo (#51): strips of film covers, the BFilm logo and five calm 3D scenes in a violet star light, instead of the bee and its seven scenes. Its titles come into focus like opening credits, and the pause button stops everything.
 - The web app moves from Firebase Hosting to Cloudflare, at https://bfilm.app. The old address redirects to the same page. Links shared from the phone apps use that address, and Privacy names Cloudflare instead of Firebase.
 
