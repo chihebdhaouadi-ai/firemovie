@@ -339,78 +339,6 @@ class _GroupSheetState extends State<_GroupSheet> {
   }
 }
 
-/// Every private topic, plus a row to start a new one.
-Future<void> showTopicsSheet(
-  BuildContext context, {
-  required List<Conversation> topics,
-  required ValueChanged<Conversation> onOpen,
-  required VoidCallback onNew,
-}) {
-  final l10n = context.l10n;
-  return showAppSheet<void>(
-    context: context,
-    backgroundColor: LuxeColors.bg,
-    isScrollControlled: true,
-    shape: _sheetShape,
-    builder: (sheet) => SafeArea(
-      child: ConstrainedBox(
-        constraints: BoxConstraints(
-          maxHeight: MediaQuery.sizeOf(sheet).height * .7,
-        ),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            _SheetTitle(l10n.inboxPrivateTopics),
-            Flexible(
-              child: ListView(
-                shrinkWrap: true,
-                children: [
-                  for (final topic in topics)
-                    ListTile(
-                      leading:
-                          Icon(BootstrapIcons.lock, color: LuxeColors.text),
-                      title: Text(topic.title,
-                          style: TextStyle(
-                              color: LuxeColors.text,
-                              fontWeight: FontWeight.w600)),
-                      subtitle: topic.lastMessage == null
-                          ? null
-                          : Text(
-                              topic.lastMessage!.body,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: TextStyle(color: LuxeColors.muted),
-                            ),
-                      trailing:
-                          topic.unread > 0 ? _CountPill(topic.unread) : null,
-                      onTap: () {
-                        Navigator.of(sheet).pop();
-                        onOpen(topic);
-                      },
-                    ),
-                  ListTile(
-                    key: const Key('topics-new'),
-                    leading:
-                        Icon(BootstrapIcons.plus_lg, color: LuxeColors.text),
-                    title: Text(l10n.inboxNewTopic,
-                        style: TextStyle(color: LuxeColors.text)),
-                    onTap: () {
-                      Navigator.of(sheet).pop();
-                      onNew();
-                    },
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(height: 8),
-          ],
-        ),
-      ),
-    ),
-  );
-}
-
 class _SheetTitle extends StatelessWidget {
   const _SheetTitle(this.text);
 
@@ -455,29 +383,5 @@ class _FriendAvatar extends StatelessWidget {
         framed: false,
         animate: false,
         ringWidth: 0,
-      );
-}
-
-/// A small dark pill with a count, used for unread messages.
-class _CountPill extends StatelessWidget {
-  const _CountPill(this.count);
-
-  final int count;
-
-  @override
-  Widget build(BuildContext context) => Container(
-        padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
-        decoration: BoxDecoration(
-          color: LuxeColors.text,
-          borderRadius: BorderRadius.circular(10),
-        ),
-        child: Text(
-          '$count',
-          style: TextStyle(
-            color: LuxeColors.bg,
-            fontSize: 12,
-            fontWeight: FontWeight.w700,
-          ),
-        ),
       );
 }

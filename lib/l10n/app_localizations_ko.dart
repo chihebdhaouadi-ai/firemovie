@@ -2527,6 +2527,27 @@ class AppLocalizationsKo extends AppLocalizations {
   String get storiesTitle => '친구들의 스토리';
 
   @override
+  String get inboxUnreadFilter => '안 읽음';
+
+  @override
+  String get chatDraft => '임시 저장';
+
+  @override
+  String get chatNewMessages => '새 메시지';
+
+  @override
+  String get chatSearchHere => '이 채팅에서 검색';
+
+  @override
+  String get chatSearchPrevious => '이전 결과';
+
+  @override
+  String get chatSearchNext => '다음 결과';
+
+  @override
+  String get chatToNewest => '최신 메시지로 이동';
+
+  @override
   String get inboxSearch => '검색';
 
   @override
@@ -2685,12 +2706,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get chatMenu => '그룹 메뉴';
 
   @override
-  String get chatShareGroup => '그룹 공유';
-
-  @override
-  String get chatBoostGroup => '그룹 부스트';
-
-  @override
   String get chatReport => '신고';
 
   @override
@@ -2698,16 +2713,6 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get chatShareBody => '그룹을 대화방에 보내세요.';
-
-  @override
-  String chatSharedTo(String name) {
-    return '$name에 공유했어요';
-  }
-
-  @override
-  String chatBoosted(String name) {
-    return '$name 부스트를 시작했어요';
-  }
 
   @override
   String get chatReportTitle => '이 그룹 신고';

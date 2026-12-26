@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:bootstrap_icons/bootstrap_icons.dart';
 import 'package:flutter/material.dart';
 
@@ -172,127 +174,132 @@ class _GroupInfoScreenState extends State<GroupInfoScreen> {
           ),
         ),
       ),
-      body: ListView(
-        padding: const EdgeInsets.fromLTRB(20, 12, 20, 32),
-        children: [
-          Center(
-            child: ConversationAvatar(
-              key: const Key('group-info-photo'),
-              conversation: convo,
-              meId: meId,
-              size: 96,
+      body: LayoutBuilder(builder: (context, box) {
+        final side = math.max(20.0, (box.maxWidth - 640) / 2);
+        return ListView(
+          // A readable width on wide windows.
+          padding: EdgeInsets.fromLTRB(side, 12, side, 32),
+          children: [
+            Center(
+              child: ConversationAvatar(
+                key: const Key('group-info-photo'),
+                conversation: convo,
+                meId: meId,
+                size: 96,
+              ),
             ),
-          ),
-          const SizedBox(height: 14),
-          Text(
-            convo.title,
-            key: const Key('group-info-title'),
-            textAlign: TextAlign.center,
-            style: TextStyle(
-              color: LuxeColors.text,
-              fontSize: 22,
-              fontWeight: FontWeight.w700,
-            ),
-          ),
-          const SizedBox(height: 4),
-          Text(
-            convo.isTopic
-                ? '${l10n.chatPrivateTopic} · ${l10n.inboxMembers(members.length)}'
-                : l10n.inboxMembers(members.length),
-            textAlign: TextAlign.center,
-            style: TextStyle(color: LuxeColors.muted, fontSize: 13),
-          ),
-          const SizedBox(height: 24),
-          _SectionLabel(l10n.groupInfoDescription),
-          const SizedBox(height: 8),
-          Container(
-            key: const Key('group-info-description'),
-            padding: const EdgeInsets.all(14),
-            decoration: BoxDecoration(
-              color: LuxeColors.surface,
-              borderRadius: BorderRadius.circular(16),
-              border: Border.all(color: LuxeColors.hair),
-            ),
-            child: Text(
-              convo.description.isEmpty
-                  ? l10n.groupInfoNoDescription
-                  : convo.description,
+            const SizedBox(height: 14),
+            Text(
+              convo.title,
+              key: const Key('group-info-title'),
+              textAlign: TextAlign.center,
               style: TextStyle(
-                color: convo.description.isEmpty
-                    ? LuxeColors.muted
-                    : LuxeColors.text,
-                fontSize: 14,
-                height: 1.4,
+                color: LuxeColors.text,
+                fontSize: 22,
+                fontWeight: FontWeight.w700,
               ),
             ),
-          ),
-          const SizedBox(height: 24),
-          _SectionLabel(l10n.groupInfoMembers(members.length)),
-          const SizedBox(height: 8),
-          TextField(
-            key: const Key('group-member-search'),
-            onChanged: (value) => setState(() => _query = value),
-            style: TextStyle(color: LuxeColors.text),
-            decoration: InputDecoration(
-              hintText: l10n.groupInfoSearch,
-              hintStyle: TextStyle(color: LuxeColors.muted),
-              prefixIcon: Icon(BootstrapIcons.search,
-                  size: 15, color: LuxeColors.muted),
-              filled: true,
-              fillColor: LuxeColors.surface,
-              isDense: true,
-              contentPadding: const EdgeInsets.symmetric(vertical: 12),
-              border: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(999),
-                borderSide: BorderSide(color: LuxeColors.hair),
-              ),
-              enabledBorder: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(999),
-                borderSide: BorderSide(color: LuxeColors.hair),
-              ),
+            const SizedBox(height: 4),
+            Text(
+              convo.isTopic
+                  ? '${l10n.chatPrivateTopic} · ${l10n.inboxMembers(members.length)}'
+                  : l10n.inboxMembers(members.length),
+              textAlign: TextAlign.center,
+              style: TextStyle(color: LuxeColors.muted, fontSize: 13),
             ),
-          ),
-          const SizedBox(height: 4),
-          if (shown.isEmpty)
-            Padding(
-              padding: const EdgeInsets.symmetric(vertical: 20),
+            const SizedBox(height: 24),
+            _SectionLabel(l10n.groupInfoDescription),
+            const SizedBox(height: 8),
+            Container(
+              key: const Key('group-info-description'),
+              padding: const EdgeInsets.all(14),
+              decoration: BoxDecoration(
+                color: LuxeColors.surface,
+                borderRadius: BorderRadius.circular(16),
+                border: Border.all(color: LuxeColors.hair),
+              ),
               child: Text(
-                l10n.groupInfoNoMatch(_query),
-                textAlign: TextAlign.center,
-                style: TextStyle(color: LuxeColors.muted),
+                convo.description.isEmpty
+                    ? l10n.groupInfoNoDescription
+                    : convo.description,
+                style: TextStyle(
+                  color: convo.description.isEmpty
+                      ? LuxeColors.muted
+                      : LuxeColors.text,
+                  fontSize: 14,
+                  height: 1.4,
+                ),
               ),
             ),
-          for (final member in shown)
-            ListTile(
-              key: Key('group-member-${member.id}'),
-              contentPadding: EdgeInsets.zero,
-              onTap: member.id == meId ? null : () => _tap(member),
-              leading: AvatarFrame(
-                size: 40,
-                avatarUrl: member.avatarUrl,
-                initial: member.initial,
-                framed: false,
-                animate: false,
-                ringWidth: 0,
+            const SizedBox(height: 24),
+            _SectionLabel(l10n.groupInfoMembers(members.length)),
+            const SizedBox(height: 8),
+            TextField(
+              key: const Key('group-member-search'),
+              onChanged: (value) => setState(() => _query = value),
+              style: TextStyle(color: LuxeColors.text),
+              decoration: InputDecoration(
+                hintText: l10n.groupInfoSearch,
+                hintStyle: TextStyle(color: LuxeColors.muted),
+                prefixIcon: Icon(BootstrapIcons.search,
+                    size: 15, color: LuxeColors.muted),
+                filled: true,
+                fillColor: LuxeColors.surface,
+                isDense: true,
+                contentPadding: const EdgeInsets.symmetric(vertical: 12),
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(999),
+                  borderSide: BorderSide(color: LuxeColors.hair),
+                ),
+                enabledBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(999),
+                  borderSide: BorderSide(color: LuxeColors.hair),
+                ),
               ),
-              title: Text(
-                member.id == meId ? l10n.groupInfoYou : member.username,
-                style: TextStyle(color: LuxeColors.text, fontSize: 15),
+            ),
+            const SizedBox(height: 4),
+            if (shown.isEmpty)
+              Padding(
+                padding: const EdgeInsets.symmetric(vertical: 20),
+                child: Text(
+                  l10n.groupInfoNoMatch(_query),
+                  textAlign: TextAlign.center,
+                  style: TextStyle(color: LuxeColors.muted),
+                ),
               ),
-              trailing: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  if (member.id == convo.createdById) MemberTag(text: ownerTag),
-                  if (member.id != meId) ...[
-                    const SizedBox(width: 6),
-                    Icon(BootstrapIcons.chevron_right,
-                        size: 16, color: LuxeColors.muted),
+            for (final member in shown)
+              ListTile(
+                key: Key('group-member-${member.id}'),
+                contentPadding: EdgeInsets.zero,
+                onTap: member.id == meId ? null : () => _tap(member),
+                leading: AvatarFrame(
+                  size: 40,
+                  avatarUrl: member.avatarUrl,
+                  initial: member.initial,
+                  framed: false,
+                  animate: false,
+                  ringWidth: 0,
+                ),
+                title: Text(
+                  member.id == meId ? l10n.groupInfoYou : member.username,
+                  style: TextStyle(color: LuxeColors.text, fontSize: 15),
+                ),
+                trailing: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    if (member.id == convo.createdById)
+                      MemberTag(text: ownerTag),
+                    if (member.id != meId) ...[
+                      const SizedBox(width: 6),
+                      Icon(BootstrapIcons.chevron_right,
+                          size: 16, color: LuxeColors.muted),
+                    ],
                   ],
-                ],
+                ),
               ),
-            ),
-        ],
-      ),
+          ],
+        );
+      }),
     );
   }
 }

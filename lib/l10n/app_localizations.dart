@@ -4535,6 +4535,48 @@ abstract class AppLocalizations {
   /// **'Friends\' stories'**
   String get storiesTitle;
 
+  /// No description provided for @inboxUnreadFilter.
+  ///
+  /// In en, this message translates to:
+  /// **'Unread'**
+  String get inboxUnreadFilter;
+
+  /// No description provided for @chatDraft.
+  ///
+  /// In en, this message translates to:
+  /// **'Draft'**
+  String get chatDraft;
+
+  /// No description provided for @chatNewMessages.
+  ///
+  /// In en, this message translates to:
+  /// **'New messages'**
+  String get chatNewMessages;
+
+  /// No description provided for @chatSearchHere.
+  ///
+  /// In en, this message translates to:
+  /// **'Search in this chat'**
+  String get chatSearchHere;
+
+  /// No description provided for @chatSearchPrevious.
+  ///
+  /// In en, this message translates to:
+  /// **'Previous result'**
+  String get chatSearchPrevious;
+
+  /// No description provided for @chatSearchNext.
+  ///
+  /// In en, this message translates to:
+  /// **'Next result'**
+  String get chatSearchNext;
+
+  /// No description provided for @chatToNewest.
+  ///
+  /// In en, this message translates to:
+  /// **'Go to the newest message'**
+  String get chatToNewest;
+
   /// No description provided for @inboxSearch.
   ///
   /// In en, this message translates to:
@@ -4835,18 +4877,6 @@ abstract class AppLocalizations {
   /// **'Group menu'**
   String get chatMenu;
 
-  /// No description provided for @chatShareGroup.
-  ///
-  /// In en, this message translates to:
-  /// **'Share group'**
-  String get chatShareGroup;
-
-  /// No description provided for @chatBoostGroup.
-  ///
-  /// In en, this message translates to:
-  /// **'Boost group'**
-  String get chatBoostGroup;
-
   /// No description provided for @chatReport.
   ///
   /// In en, this message translates to:
@@ -4864,18 +4894,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Send the group to a conversation.'**
   String get chatShareBody;
-
-  /// No description provided for @chatSharedTo.
-  ///
-  /// In en, this message translates to:
-  /// **'Shared to {name}'**
-  String chatSharedTo(String name);
-
-  /// No description provided for @chatBoosted.
-  ///
-  /// In en, this message translates to:
-  /// **'Boost started for {name}'**
-  String chatBoosted(String name);
 
   /// No description provided for @chatReportTitle.
   ///

@@ -1,17 +1,19 @@
-import 'package:cached_network_image/cached_network_image.dart';
 import 'package:bootstrap_icons/bootstrap_icons.dart';
 import 'dart:async';
 
 import 'package:flutter/material.dart';
 
 import '../../../core/theme/home_look.dart';
+import '../../../l10n/app_localizations.dart';
+import '../../home/views/widgets/calm/calm_controls.dart';
 import '../../../core/widgets/brand.dart';
 import '../../../core/auth/sign_in_prompt.dart';
 import '../../../core/l10n_context.dart';
 import '../../../core/motion.dart' show scrollEffectsEnabled;
 import '../../../core/widgets/luxe_palette.dart';
 import '../../../core/widgets/scroll_exit_effect.dart';
-import '../../home/views/widgets/take_summary_card.dart' show relativeTakeTime;
+import '../../home/views/widgets/take_summary_card.dart'
+    show TakeAvatar, relativeTakeTime;
 import '../../profile/views/profile_screen.dart';
 import '../../stories/data/friend_story.dart';
 import '../../stories/views/story_circles.dart'
@@ -21,12 +23,13 @@ import '../../social/data/social_repository.dart';
 import '../../social/views/user_search_screen.dart';
 import '../data/messaging_models.dart';
 import '../data/messaging_repository.dart';
+import 'chat_drafts.dart';
+import 'chat_look.dart';
 import 'chat_message_tile.dart' show messageSnippet, systemText;
 import 'chat_options.dart';
 import 'chat_screen.dart';
 import 'conversation_avatar.dart';
 import 'inbox_sheets.dart';
-import '../../../core/stable_image_key.dart';
 
 /// How often the inbox list refreshes while it is open.
 const inboxPollInterval = Duration(seconds: 15);
@@ -38,7 +41,38 @@ const inboxTwoPaneWidth = 760.0;
 /// Width of the conversation list in the two-pane layout.
 const _listPaneWidth = 340.0;
 
-enum _InboxFilter { all, friends, groups, topics }
+/// The folders. Each has its own icon and its own count of new messages.
+enum _InboxFilter {
+  all(BootstrapIcons.chat_dots, BootstrapIcons.chat_dots_fill),
+  unread(BootstrapIcons.envelope, BootstrapIcons.envelope_fill),
+  friends(BootstrapIcons.person, BootstrapIcons.person_fill),
+  groups(BootstrapIcons.people, BootstrapIcons.people_fill),
+  topics(BootstrapIcons.lock, BootstrapIcons.lock_fill);
+
+  const _InboxFilter(this.icon, this.selectedIcon);
+
+  final IconData icon;
+  final IconData selectedIcon;
+
+  bool holds(Conversation c) => switch (this) {
+        all => true,
+        unread => c.looksUnread,
+        friends => c.isDirect,
+        groups => c.kind == ConversationKind.group,
+        topics => c.isTopic,
+      };
+
+  String label(AppLocalizations l10n) => switch (this) {
+        all => l10n.inboxAllFilter,
+        unread => l10n.inboxUnreadFilter,
+        friends => l10n.homeTabFriends,
+        groups => l10n.inboxGroupsFilter,
+        topics => l10n.inboxTopicsFilter,
+      };
+}
+
+/// Width of the folders at the side of the wide inbox.
+const _foldersWidth = 76.0;
 
 /// Height of the search / unread / add friend / + row.
 const inboxActionsHeight = 44.0;
@@ -220,7 +254,6 @@ class InboxTab extends StatefulWidget {
     this.signedIn = true,
     this.active = true,
     this.onUnreadChanged,
-    this.onConversationsChanged,
     this.actionsController,
     this.fullHeight = false,
     this.stories = const [],
@@ -241,10 +274,6 @@ class InboxTab extends StatefulWidget {
   /// Total unread messages, reported after every refresh.
   final ValueChanged<int>? onUnreadChanged;
 
-  /// Every chat, reported after every refresh (the home screen's group rail
-  /// shows the groups).
-  final ValueChanged<List<Conversation>>? onConversationsChanged;
-
   /// When set, the action row is handed to this controller for the parent
   /// to place (pinned under the home tabs) instead of sitting above the list.
   final InboxActionsController? actionsController;
@@ -261,10 +290,12 @@ class _InboxTabState extends State<InboxTab> {
   List<Conversation> _conversations = const [];
   bool _loading = true;
   bool _failed = false;
-  bool _searching = false;
-  bool _unreadOnly = false;
   _InboxFilter _filter = _InboxFilter.all;
   String _query = '';
+  final _search = TextEditingController();
+
+  /// Asked for once someone searches, to start chats with friends too.
+  List<SocialUser>? _friendList;
   Timer? _poll;
 
   /// The chat open in the right pane (two-pane layout only).
@@ -302,6 +333,7 @@ class _InboxTabState extends State<InboxTab> {
   void dispose() {
     widget.actionsController?._detach(_buildActions);
     _poll?.cancel();
+    _search.dispose();
     super.dispose();
   }
 
@@ -315,7 +347,6 @@ class _InboxTabState extends State<InboxTab> {
         _failed = false;
       });
       widget.onUnreadChanged?.call(_unreadIn(conversations));
-      widget.onConversationsChanged?.call(conversations);
     } on Exception {
       if (mounted) {
         setState(() {
@@ -331,25 +362,50 @@ class _InboxTabState extends State<InboxTab> {
       .where((c) => !c.muted)
       .fold<int>(0, (sum, c) => sum + c.unread);
 
-  int get _unread => _unreadIn(_conversations);
+  int _countIn(_InboxFilter folder) =>
+      _unreadIn(_conversations.where(folder.holds).toList());
 
-  List<Conversation> get _topics =>
-      _conversations.where((c) => c.isTopic).toList();
-
+  /// The folder's chats; while searching, every chat with the words in its
+  /// name, its people or its last message.
   List<Conversation> get _visible {
-    final conversations = switch (_filter) {
-      _InboxFilter.all => _conversations.where((c) => !c.isTopic),
-      _InboxFilter.friends =>
-        _conversations.where((c) => c.kind == ConversationKind.direct),
-      _InboxFilter.groups =>
-        _conversations.where((c) => c.kind == ConversationKind.group),
-      _InboxFilter.topics => _conversations.where((c) => c.isTopic),
-    };
     final query = _query.trim().toLowerCase();
-    return conversations
-        .where((c) => query.isEmpty || c.title.toLowerCase().contains(query))
-        .where((c) => !_unreadOnly || c.looksUnread)
+    if (query.isEmpty) return _conversations.where(_filter.holds).toList();
+    bool has(String text) => text.toLowerCase().contains(query);
+    return _conversations
+        .where((c) =>
+            has(c.title) ||
+            c.others(widget.meId).any((m) => has(m.username)) ||
+            has(c.lastMessage?.body ?? ''))
         .toList();
+  }
+
+  /// Friends found by the search who have no chat in the list yet.
+  List<SocialUser> get _foundFriends {
+    final query = _query.trim().toLowerCase();
+    if (query.isEmpty) return const [];
+    final here = {
+      for (final c in _conversations)
+        if (c.isDirect) ...c.others(widget.meId).map((m) => m.id),
+    };
+    return [
+      for (final friend in _friendList ?? const <SocialUser>[])
+        if (friend.username.toLowerCase().contains(query) &&
+            !here.contains(friend.id))
+          friend,
+    ];
+  }
+
+  Future<void> _onQuery(String value) async {
+    setState(() => _query = value);
+    if (value.trim().isEmpty || _friendList != null) return;
+    _friendList = const [];
+    final friends = await _friends();
+    if (mounted) setState(() => _friendList = friends);
+  }
+
+  void _clearSearch() {
+    _search.clear();
+    setState(() => _query = '');
   }
 
   Future<void> _open(Conversation conversation) async {
@@ -362,6 +418,8 @@ class _InboxTabState extends State<InboxTab> {
       ];
       if (_wide) _selected = conversation;
     });
+    // The dot on Inbox goes as soon as the last one is read.
+    widget.onUnreadChanged?.call(_unreadIn(_conversations));
     // Wide layout: the chat opens in the right pane.
     if (_wide) return;
     await Navigator.of(context).push<void>(
@@ -501,31 +559,40 @@ class _InboxTabState extends State<InboxTab> {
     }
   }
 
-  void _openTopics() {
-    unawaited(showTopicsSheet(
-      context,
-      topics: _topics,
-      onOpen: _open,
-      onNew: () => _newGroup(ConversationKind.topic),
-    ));
-  }
-
-  Widget _buildActions(BuildContext context, [double scale = 1]) =>
-      InboxActions(
-        scale: scale,
-        searching: _searching,
-        unreadCount: _unread,
-        unreadOnly: _unreadOnly,
-        onSearchOpen: () => setState(() => _searching = true),
-        onSearchClose: () => setState(() {
-          _searching = false;
-          _query = '';
-        }),
-        onQuery: (value) => setState(() => _query = value),
-        onToggleUnread: () => setState(() => _unreadOnly = !_unreadOnly),
-        onAddFriend: _addFriend,
-        onCreate: _create,
+  Widget _buildActions(BuildContext context, [double scale = 1]) => SizedBox(
+        height: inboxActionsHeight * scale,
+        child: Row(
+          children: [
+            Expanded(child: _searchField(context)),
+            const SizedBox(width: 8),
+            ..._buttons(context),
+          ],
+        ),
       );
+
+  Widget _searchField(BuildContext context) => InboxSearchField(
+        controller: _search,
+        hint: context.l10n.inboxSearch,
+        onChanged: _onQuery,
+        onClear: _clearSearch,
+      );
+
+  List<Widget> _buttons(BuildContext context) => [
+        _RoundButton(
+          key: const Key('inbox-add-friend'),
+          label: context.l10n.inboxAddFriend,
+          onTap: _addFriend,
+          child: const Icon(BootstrapIcons.person_plus),
+        ),
+        const SizedBox(width: 8),
+        _RoundButton(
+          key: const Key('inbox-create'),
+          label: context.l10n.inboxCreate,
+          onTap: _create,
+          strong: true,
+          child: const Icon(BootstrapIcons.pencil_square),
+        ),
+      ];
 
   @override
   Widget build(BuildContext context) {
@@ -548,12 +615,8 @@ class _InboxTabState extends State<InboxTab> {
     }
 
     final visible = _visible;
-    final filterLabel = switch (_filter) {
-      _InboxFilter.all => l10n.inboxAllChats,
-      _InboxFilter.friends => l10n.homeTabFriends,
-      _InboxFilter.groups => l10n.inboxGroupsFilter,
-      _InboxFilter.topics => l10n.inboxPrivateTopics,
-    };
+    final found = _foundFriends;
+    final searching = _query.trim().isNotEmpty;
     final Widget list;
     if (_loading) {
       list = const Padding(
@@ -571,162 +634,173 @@ class _InboxTabState extends State<InboxTab> {
           child: Text(l10n.homeSectionErrorRetry),
         ),
       );
-    } else if (_filter == _InboxFilter.topics && _topics.isEmpty) {
-      list = _Message(title: l10n.inboxNoTopics);
-    } else if (_filter == _InboxFilter.all &&
-        _conversations.where((c) => !c.isTopic).isEmpty) {
-      list = _Message(title: l10n.inboxEmptyTitle, body: l10n.inboxEmptyBody);
-    } else if (visible.isEmpty) {
+    } else if (searching && visible.isEmpty && found.isEmpty) {
       list = _Message(title: l10n.inboxNoResults);
+    } else if (!searching && _conversations.isEmpty) {
+      list = _Message(title: l10n.inboxEmptyTitle, body: l10n.inboxEmptyBody);
+    } else if (!searching && visible.isEmpty) {
+      list = _filter == _InboxFilter.topics
+          ? _Message(
+              title: l10n.inboxNoTopics,
+              action: CalmPill(
+                key: const Key('topics-new'),
+                text: l10n.inboxNewTopic,
+                tone: CalmPillTone.soft,
+                onTap: () => _newGroup(ConversationKind.topic),
+              ),
+            )
+          : _Message(title: l10n.inboxNoResults);
     } else {
-      list = Column(
-        children: [
-          for (final conversation in visible)
-            ConversationTile(
-              key: ValueKey('conversation-${conversation.id}'),
-              conversation: conversation,
-              meId: widget.meId,
-              selected: _wide && conversation.id == _selected?.id,
-              onTap: () => _open(conversation),
-              onOptions: () => _options(conversation),
-            ),
-        ],
+      list = ListenableBuilder(
+        listenable: ChatDrafts.instance,
+        builder: (context, _) => Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            for (final conversation in visible)
+              ConversationTile(
+                key: ValueKey('conversation-${conversation.id}'),
+                conversation: conversation,
+                meId: widget.meId,
+                selected: _wide && conversation.id == _selected?.id,
+                draft: ChatDrafts.instance.of(conversation.id),
+                flush: !_wide,
+                onTap: () => _open(conversation),
+                onOptions: () => _options(conversation),
+              ),
+            if (found.isNotEmpty) ...[
+              Padding(
+                padding: const EdgeInsetsDirectional.fromSTEB(16, 16, 16, 6),
+                child: Text(
+                  l10n.homeTabFriends,
+                  style: HomeLook.text(14,
+                      weight: FontWeight.w600, color: HomeLook.muted),
+                ),
+              ),
+              for (final friend in found)
+                _FriendRow(
+                  key: ValueKey('inbox-friend-${friend.id}'),
+                  friend: friend,
+                  onTap: () {
+                    _clearSearch();
+                    unawaited(
+                        _run(() => widget.repository.openDirect(friend.id)));
+                  },
+                ),
+            ],
+          ],
+        ),
       );
     }
 
-    final listPane = Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        if (pinned == null) ...[
-          ScrollExitEffect(
-            exitInset: widget.exitInset,
-            maxShrink: 0,
-            child: _buildActions(context),
-          ),
-          const SizedBox(height: 12),
-        ],
-        _InboxFilterBar(
-          selected: _filter,
-          onSelected: (filter) => setState(() => _filter = filter),
-        ),
-        if (_query.isEmpty && _filter == _InboxFilter.all)
-          ScrollExitEffect(
-            exitInset: widget.exitInset,
-            maxShrink: 0,
-            child: PrivateTopicsCard(
-              topics: _topics,
-              meId: widget.meId,
-              onTap: _openTopics,
-            ),
-          ),
-        if (_query.isEmpty && !_loading && !_failed && visible.isNotEmpty)
-          Padding(
-            padding: const EdgeInsetsDirectional.fromSTEB(8, 18, 8, 4),
-            child: Text(
-              filterLabel,
-              style: HomeLook.text(14,
-                  weight: FontWeight.w600, color: HomeLook.muted),
-            ),
-          ),
-        // Chats fade under the header but keep their width.
-        ScrollExitEffect(
-          exitInset: widget.exitInset,
-          maxShrink: 0,
-          child: list,
-        ),
-      ],
-    );
+    void choose(_InboxFilter filter) => setState(() => _filter = filter);
 
     return LayoutBuilder(
       builder: (context, box) {
         _wide = widget.fullHeight || box.maxWidth >= inboxTwoPaneWidth;
         final selected = _selected;
+        final Widget chat = selected == null
+            ? _EmptyPane(text: l10n.inboxSelectChat, onNew: _newMessage)
+            : ChatScreen(
+                key: ValueKey('chat-pane-${selected.id}'),
+                conversation: selected,
+                repository: widget.repository,
+                meId: widget.meId,
+                embedded: true,
+                onChanged: () => unawaited(_load()),
+                loadFriends: friendLoader(widget.social),
+                onLeft: () {
+                  setState(() => _selected = null);
+                  unawaited(_load());
+                },
+              );
+        final line = BorderDirectional(end: BorderSide(color: HomeLook.line));
+
         if (widget.fullHeight && box.maxHeight.isFinite) {
-          final hasChats = !_loading && !_failed && visible.isNotEmpty;
           return Row(
             key: const Key('inbox-full-height-layout'),
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               Container(
+                key: const Key('inbox-folders'),
+                width: _foldersWidth,
+                decoration: BoxDecoration(border: line),
+                child: ListView(
+                  padding: const EdgeInsets.symmetric(vertical: 12),
+                  children: [
+                    for (final folder in _InboxFilter.values)
+                      _Folder(
+                        folder: folder,
+                        // All would repeat what the others say.
+                        count:
+                            folder == _InboxFilter.all ? 0 : _countIn(folder),
+                        selected: folder == _filter,
+                        onTap: () => choose(folder),
+                      ),
+                  ],
+                ),
+              ),
+              Container(
                 key: const Key('inbox-list-pane'),
                 width: _listPaneWidth,
-                decoration: BoxDecoration(
-                  border: BorderDirectional(
-                    end: BorderSide(color: LuxeColors.hair),
-                  ),
-                ),
+                decoration: BoxDecoration(border: line),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    if (widget.stories.isNotEmpty)
-                      Padding(
-                        padding: const EdgeInsetsDirectional.symmetric(
-                          horizontal: 16,
-                        ),
-                        child: SizedBox(
-                          height: storyStripHeight,
-                          child: StoryStrip(
-                            stories: widget.stories,
-                            isSeen: widget.isStorySeen ?? (_) => false,
-                            onOpen: widget.onOpenStory ?? (_) {},
-                            collapse: 0,
-                          ),
-                        ),
-                      ),
                     Padding(
-                      padding: const EdgeInsetsDirectional.fromSTEB(
-                        16,
-                        8,
-                        16,
-                        8,
+                      padding:
+                          const EdgeInsetsDirectional.fromSTEB(16, 14, 16, 12),
+                      child: Row(
+                        children: [
+                          Expanded(
+                            child: Semantics(
+                              header: true,
+                              child: Text(
+                                l10n.homeInboxTitle,
+                                key: const Key('inbox-title'),
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: HomeLook.text(22,
+                                    weight: FontWeight.w700,
+                                    color: HomeLook.ink,
+                                    tracking: -.02),
+                              ),
+                            ),
+                          ),
+                          ..._buttons(context),
+                        ],
                       ),
-                      child: _buildActions(context),
                     ),
-                    _InboxFilterBar(
-                      selected: _filter,
-                      onSelected: (filter) => setState(() => _filter = filter),
-                      horizontalPadding: 16,
-                      topPadding: 4,
+                    Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 16),
+                      child: SizedBox(
+                        height: inboxActionsHeight,
+                        child: _searchField(context),
+                      ),
                     ),
-                    if (_query.isEmpty && _filter == _InboxFilter.all)
-                      Padding(
-                        padding: const EdgeInsetsDirectional.fromSTEB(
-                          8,
-                          8,
-                          8,
-                          4,
-                        ),
-                        child: PrivateTopicsCard(
-                          topics: _topics,
-                          meId: widget.meId,
-                          onTap: _openTopics,
-                        ),
-                      ),
-                    if (_query.isEmpty &&
-                        !_loading &&
-                        !_failed &&
-                        visible.isNotEmpty)
-                      Padding(
-                        padding: const EdgeInsetsDirectional.fromSTEB(
-                          16,
-                          12,
-                          16,
-                          4,
-                        ),
-                        child: Text(
-                          filterLabel,
-                          style: HomeLook.text(14,
-                              weight: FontWeight.w600, color: HomeLook.muted),
-                        ),
-                      ),
+                    const SizedBox(height: 8),
                     Expanded(
-                      child: hasChats
-                          ? ListView(
-                              key: const Key('inbox-chat-list'),
-                              padding: const EdgeInsets.only(bottom: 16),
-                              children: [list],
-                            )
-                          : Center(child: list),
+                      child: ListView(
+                        key: const Key('inbox-chat-list'),
+                        padding: const EdgeInsets.only(bottom: 16),
+                        children: [
+                          // Scrolls away with the chats.
+                          if (widget.stories.isNotEmpty && !searching)
+                            Padding(
+                              padding:
+                                  const EdgeInsets.symmetric(horizontal: 16),
+                              child: SizedBox(
+                                height: storyStripHeight,
+                                child: StoryStrip(
+                                  stories: widget.stories,
+                                  isSeen: widget.isStorySeen ?? (_) => false,
+                                  onOpen: widget.onOpenStory ?? (_) {},
+                                  collapse: 0,
+                                ),
+                              ),
+                            ),
+                          list,
+                        ],
+                      ),
                     ),
                   ],
                 ),
@@ -734,25 +808,36 @@ class _InboxTabState extends State<InboxTab> {
               Expanded(
                 child: SizedBox.expand(
                   key: const Key('inbox-conversation-pane'),
-                  child: selected == null
-                      ? _EmptyPane(text: l10n.inboxSelectChat)
-                      : ChatScreen(
-                          key: ValueKey('chat-pane-${selected.id}'),
-                          conversation: selected,
-                          repository: widget.repository,
-                          meId: widget.meId,
-                          embedded: true,
-                          loadFriends: friendLoader(widget.social),
-                          onLeft: () {
-                            setState(() => _selected = null);
-                            unawaited(_load());
-                          },
-                        ),
+                  child: chat,
                 ),
               ),
             ],
           );
         }
+
+        final listPane = Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            if (pinned == null) ...[
+              _buildActions(context),
+              const SizedBox(height: 12),
+            ],
+            // Searching looks everywhere, so the folders step aside.
+            if (!searching)
+              _FolderTabs(
+                selected: _filter,
+                countOf: _countIn,
+                onSelected: choose,
+              ),
+            const SizedBox(height: 6),
+            // Chats fade under the header but keep their width.
+            ScrollExitEffect(
+              exitInset: widget.exitInset,
+              maxShrink: 0,
+              child: list,
+            ),
+          ],
+        );
         if (!_wide) return listPane;
         // The chat pane fills the window down to just above the bottom
         // bar, and stays at least tall enough to read a conversation.
@@ -763,33 +848,11 @@ class _InboxTabState extends State<InboxTab> {
           children: [
             Container(
               width: _listPaneWidth,
-              decoration: BoxDecoration(
-                border: BorderDirectional(
-                  end: BorderSide(color: LuxeColors.hair),
-                ),
-              ),
+              decoration: BoxDecoration(border: line),
               child: listPane,
             ),
             const SizedBox(width: 16),
-            Expanded(
-              child: SizedBox(
-                height: paneHeight,
-                child: selected == null
-                    ? _EmptyPane(text: l10n.inboxSelectChat)
-                    : ChatScreen(
-                        key: ValueKey('chat-pane-${selected.id}'),
-                        conversation: selected,
-                        repository: widget.repository,
-                        meId: widget.meId,
-                        embedded: true,
-                        loadFriends: friendLoader(widget.social),
-                        onLeft: () {
-                          setState(() => _selected = null);
-                          unawaited(_load());
-                        },
-                      ),
-              ),
-            ),
+            Expanded(child: SizedBox(height: paneHeight, child: chat)),
           ],
         );
       },
@@ -797,300 +860,289 @@ class _InboxTabState extends State<InboxTab> {
   }
 }
 
-class _InboxFilterBar extends StatelessWidget {
-  const _InboxFilterBar({
-    required this.selected,
-    required this.onSelected,
-    this.horizontalPadding = 8,
-    this.topPadding = 8,
-  });
+/// New messages in a folder, in a small round badge.
+class _Count extends StatelessWidget {
+  const _Count(this.count);
 
-  final _InboxFilter selected;
-  final ValueChanged<_InboxFilter> onSelected;
-  final double horizontalPadding;
-  final double topPadding;
+  final int count;
 
   @override
-  Widget build(BuildContext context) {
-    final l10n = context.l10n;
-    final filters = <(_InboxFilter, String)>[
-      (_InboxFilter.all, l10n.inboxAllFilter),
-      (_InboxFilter.friends, l10n.homeTabFriends),
-      (_InboxFilter.groups, l10n.inboxGroupsFilter),
-      (_InboxFilter.topics, l10n.inboxTopicsFilter),
-    ];
-
-    return SingleChildScrollView(
-      scrollDirection: Axis.horizontal,
-      padding: EdgeInsetsDirectional.fromSTEB(
-        horizontalPadding,
-        topPadding,
-        horizontalPadding,
-        4,
-      ),
-      child: Row(
-        children: [
-          for (var i = 0; i < filters.length; i++) ...[
-            if (i > 0) const SizedBox(width: 8),
-            _InboxFilterChip(
-              filter: filters[i].$1,
-              label: filters[i].$2,
-              selected: selected == filters[i].$1,
-              onTap: () => onSelected(filters[i].$1),
-            ),
-          ],
-        ],
-      ),
-    );
-  }
+  Widget build(BuildContext context) => Container(
+        constraints: const BoxConstraints(minWidth: 20, minHeight: 20),
+        padding: const EdgeInsets.symmetric(horizontal: 6),
+        alignment: Alignment.center,
+        decoration: BoxDecoration(
+          color: HomeLook.accent,
+          borderRadius: BorderRadius.circular(10),
+        ),
+        child: Text(
+          count > 99 ? '99+' : '$count',
+          style: HomeLook.text(12,
+              weight: FontWeight.w700, color: HomeLook.onAccent),
+        ),
+      );
 }
 
-class _InboxFilterChip extends StatelessWidget {
-  const _InboxFilterChip({
-    required this.filter,
-    required this.label,
+/// One folder at the side of the wide inbox.
+class _Folder extends StatelessWidget {
+  const _Folder({
+    required this.folder,
+    required this.count,
     required this.selected,
     required this.onTap,
   });
 
-  final _InboxFilter filter;
-  final String label;
+  final _InboxFilter folder;
+  final int count;
   final bool selected;
   final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
-    return Semantics(
-      button: true,
-      selected: selected,
-      label: label,
+    final l10n = context.l10n;
+    final label = folder.label(l10n);
+    return CalmTap(
+      key: Key('inbox-filter-${folder.name}'),
       onTap: onTap,
-      excludeSemantics: true,
-      child: Material(
-        color: selected ? LuxeColors.text : LuxeColors.surface2,
-        shape: StadiumBorder(
-          side: BorderSide(
-            color: selected ? LuxeColors.text : LuxeColors.hair,
-          ),
-        ),
-        child: InkWell(
-          key: Key('inbox-filter-${filter.name}'),
-          borderRadius: BorderRadius.circular(24),
-          onTap: onTap,
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-            child: Text(
-              label,
-              style: TextStyle(
-                color: selected ? LuxeColors.bg : LuxeColors.muted,
-                fontSize: 13,
-                fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
+      label: count > 0 ? '$label, ${l10n.inboxUnreadLabel(count)}' : label,
+      selected: selected,
+      builder: (context, hovered) {
+        final color = selected
+            ? HomeLook.accent
+            : hovered
+                ? HomeLook.ink
+                : HomeLook.muted;
+        return Padding(
+          padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 4),
+          child: Column(
+            children: [
+              SizedBox(
+                width: 52,
+                height: 28,
+                child: Stack(
+                  alignment: Alignment.center,
+                  children: [
+                    Icon(selected ? folder.selectedIcon : folder.icon,
+                        size: 23, color: color),
+                    if (count > 0)
+                      PositionedDirectional(
+                          top: 0, end: 0, child: _Count(count)),
+                  ],
+                ),
               ),
+              const SizedBox(height: 4),
+              Text(
+                label,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: HomeLook.text(12,
+                    weight: FontWeight.w600, color: color, height: 1.3),
+              ),
+            ],
+          ),
+        );
+      },
+    );
+  }
+}
+
+/// The folders on phones: words in a row, with the open one underlined.
+class _FolderTabs extends StatelessWidget {
+  const _FolderTabs({
+    required this.selected,
+    required this.countOf,
+    required this.onSelected,
+  });
+
+  final _InboxFilter selected;
+  final int Function(_InboxFilter folder) countOf;
+  final ValueChanged<_InboxFilter> onSelected;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        border: Border(bottom: BorderSide(color: HomeLook.line)),
+      ),
+      child: SingleChildScrollView(
+        scrollDirection: Axis.horizontal,
+        child: Row(
+          children: [
+            for (final folder in _InboxFilter.values)
+              _tab(l10n, folder, countOf(folder)),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _tab(AppLocalizations l10n, _InboxFilter folder, int count) {
+    final on = folder == selected;
+    final label = folder.label(l10n);
+    return CalmTap(
+      key: Key('inbox-filter-${folder.name}'),
+      onTap: () => onSelected(folder),
+      label: count > 0 ? '$label, ${l10n.inboxUnreadLabel(count)}' : label,
+      selected: on,
+      builder: (context, hovered) => Container(
+        constraints: const BoxConstraints(minHeight: 44),
+        padding: const EdgeInsets.symmetric(horizontal: 10),
+        decoration: BoxDecoration(
+          border: Border(
+            bottom: BorderSide(
+              width: 2,
+              color:
+                  on ? HomeLook.accent : HomeLook.accent.withValues(alpha: 0),
             ),
           ),
+        ),
+        child: Row(
+          children: [
+            Text(
+              label,
+              style: HomeLook.text(15,
+                  weight: FontWeight.w600,
+                  color: on || hovered ? HomeLook.ink : HomeLook.muted),
+            ),
+            // All repeats what the others say.
+            if (count > 0 && folder != _InboxFilter.all) ...[
+              const SizedBox(width: 6),
+              _Count(count),
+            ],
+          ],
         ),
       ),
     );
   }
 }
 
-/// The right pane before a chat is picked.
-class _EmptyPane extends StatelessWidget {
-  const _EmptyPane({required this.text});
+/// The search at the top of the inbox, always there.
+class InboxSearchField extends StatelessWidget {
+  const InboxSearchField({
+    super.key,
+    required this.controller,
+    required this.hint,
+    required this.onChanged,
+    required this.onClear,
+  });
 
-  final String text;
+  final TextEditingController controller;
+  final String hint;
+  final ValueChanged<String> onChanged;
+  final VoidCallback onClear;
 
   @override
-  Widget build(BuildContext context) => DecoratedBox(
-        key: const Key('chat-pane-empty'),
-        decoration: BoxDecoration(color: LuxeColors.bg),
-        child: Center(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Icon(BootstrapIcons.chat_square_text,
-                  size: 34, color: LuxeColors.muted),
-              const SizedBox(height: 8),
-              Text(
-                text,
-                textAlign: TextAlign.center,
-                style: TextStyle(color: LuxeColors.muted, fontSize: 15),
-              ),
-            ],
+  Widget build(BuildContext context) {
+    OutlineInputBorder border(Color color) => OutlineInputBorder(
+          borderRadius: BorderRadius.circular(22),
+          borderSide: BorderSide(color: color),
+        );
+    return ValueListenableBuilder(
+      valueListenable: controller,
+      builder: (context, value, _) => TextField(
+        key: const Key('inbox-search-field'),
+        controller: controller,
+        onChanged: onChanged,
+        textInputAction: TextInputAction.search,
+        textAlignVertical: TextAlignVertical.center,
+        style: HomeLook.text(15, color: HomeLook.ink),
+        decoration: InputDecoration(
+          hintText: hint,
+          hintStyle: HomeLook.text(15, color: HomeLook.muted),
+          prefixIcon:
+              Icon(BootstrapIcons.search, size: 16, color: HomeLook.muted),
+          suffixIcon: value.text.isEmpty
+              ? null
+              : IconButton(
+                  key: const Key('inbox-search-clear'),
+                  tooltip: context.l10n.inboxCloseSearch,
+                  iconSize: 16,
+                  onPressed: onClear,
+                  icon:
+                      Icon(BootstrapIcons.x_circle_fill, color: HomeLook.muted),
+                ),
+          isDense: true,
+          contentPadding: EdgeInsets.zero,
+          filled: true,
+          fillColor: HomeLook.soft,
+          border: border(Colors.transparent),
+          enabledBorder: border(Colors.transparent),
+          focusedBorder: border(HomeLook.accent),
+        ),
+      ),
+    );
+  }
+}
+
+/// A friend found by the search; tapping starts a chat.
+class _FriendRow extends StatelessWidget {
+  const _FriendRow({super.key, required this.friend, required this.onTap});
+
+  final SocialUser friend;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 8),
+        child: CalmTap(
+          onTap: onTap,
+          radius: 14,
+          builder: (context, hovered) => Container(
+            height: 56,
+            padding: const EdgeInsets.symmetric(horizontal: 8),
+            decoration: BoxDecoration(
+              color: hovered ? HomeLook.soft : null,
+              borderRadius: BorderRadius.circular(14),
+            ),
+            child: Row(
+              children: [
+                TakeAvatar(
+                    name: friend.username, url: friend.avatarUrl, size: 40),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Text(
+                    friend.username,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: HomeLook.text(15,
+                        weight: FontWeight.w600, color: HomeLook.ink),
+                  ),
+                ),
+              ],
+            ),
           ),
         ),
       );
 }
 
-/// Search, the unread filter, add friend and the + button; search turns the
-/// row into a text field.
-class InboxActions extends StatelessWidget {
-  const InboxActions({
-    super.key,
-    required this.searching,
-    required this.unreadCount,
-    required this.unreadOnly,
-    required this.onSearchOpen,
-    required this.onSearchClose,
-    required this.onQuery,
-    required this.onToggleUnread,
-    required this.onAddFriend,
-    required this.onCreate,
-    this.scale = 1,
-  });
+/// The right pane before a chat is picked.
+class _EmptyPane extends StatelessWidget {
+  const _EmptyPane({required this.text, required this.onNew});
 
-  final bool searching;
-  final int unreadCount;
-  final bool unreadOnly;
-  final VoidCallback onSearchOpen;
-  final VoidCallback onSearchClose;
-  final ValueChanged<String> onQuery;
-  final VoidCallback onToggleUnread;
-  final VoidCallback onAddFriend;
-  final VoidCallback onCreate;
-
-  /// Shrinks the whole row (the pinned bar uses it as the chats scroll).
-  final double scale;
+  final String text;
+  final VoidCallback onNew;
 
   @override
-  Widget build(BuildContext context) {
-    final l10n = context.l10n;
-    return SizedBox(
-      height: inboxActionsHeight * scale,
-      child: AnimatedSwitcher(
-        duration: const Duration(milliseconds: 200),
-        child: searching
-            ? Row(
-                key: const ValueKey('search'),
-                crossAxisAlignment: CrossAxisAlignment.center,
-                children: [
-                  Expanded(
-                    child: TextField(
-                      key: const Key('inbox-search-field'),
-                      autofocus: true,
-                      onChanged: onQuery,
-                      style: TextStyle(
-                          color: LuxeColors.text, fontSize: 14 * scale),
-                      decoration: InputDecoration(
-                        hintText: l10n.inboxSearchHint,
-                        hintStyle: TextStyle(
-                            color: LuxeColors.muted, fontSize: 14 * scale),
-                        prefixIcon: Icon(BootstrapIcons.search,
-                            color: LuxeColors.muted, size: 18 * scale),
-                        prefixIconConstraints: BoxConstraints(
-                            minWidth: 44 * scale, minHeight: 44 * scale),
-                        contentPadding: EdgeInsets.symmetric(
-                            horizontal: 12 * scale, vertical: 12 * scale),
-                        isDense: true,
-                        filled: true,
-                        fillColor: LuxeColors.surface,
-                        border: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(14 * scale),
-                          borderSide: BorderSide(color: LuxeColors.hair),
-                        ),
-                        enabledBorder: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(14 * scale),
-                          borderSide: BorderSide(color: LuxeColors.hair),
-                        ),
-                      ),
-                    ),
-                  ),
-                  IconButton(
-                    tooltip: l10n.inboxCloseSearch,
-                    onPressed: onSearchClose,
-                    iconSize: 18 * scale,
-                    icon: Icon(BootstrapIcons.x_lg, color: LuxeColors.text),
-                  ),
-                ],
-              )
-            : Row(
-                key: const ValueKey('buttons'),
-                children: [
-                  _RoundButton(
-                    scale: scale,
-                    key: const Key('inbox-search'),
-                    label: l10n.inboxSearch,
-                    onTap: onSearchOpen,
-                    child: const Icon(BootstrapIcons.search),
-                  ),
-                  const SizedBox(width: 8),
-                  _RoundButton(
-                    scale: scale,
-                    key: const Key('inbox-unread'),
-                    label: l10n.inboxUnreadOnly,
-                    selected: unreadOnly,
-                    onTap: onToggleUnread,
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Icon(unreadOnly
-                            ? BootstrapIcons.envelope_exclamation
-                            : BootstrapIcons.envelope),
-                        if (unreadCount > 0) ...[
-                          SizedBox(width: 6 * scale),
-                          Text('$unreadCount'),
-                        ],
-                      ],
-                    ),
-                  ),
-                  const SizedBox(width: 8),
-                  // As wide as its words, with room left before the +.
-                  Expanded(
-                    child: Align(
-                      alignment: AlignmentDirectional.centerStart,
-                      child: _RoundButton(
-                        scale: scale,
-                        key: const Key('inbox-add-friend'),
-                        label: l10n.inboxAddFriend,
-                        onTap: onAddFriend,
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            const Icon(BootstrapIcons.person_plus),
-                            const SizedBox(width: 8),
-                            Flexible(
-                              child: Text(
-                                l10n.inboxAddFriend,
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
-                  ),
-                  const SizedBox(width: 8),
-                  Tooltip(
-                    message: l10n.inboxCreate,
-                    child: Semantics(
-                      button: true,
-                      label: l10n.inboxCreate,
-                      // The tap area is excluded below; keep its action for screen readers.
-                      onTap: onCreate,
-                      excludeSemantics: true,
-                      child: Material(
-                        color: LuxeColors.text,
-                        borderRadius: BorderRadius.circular(22 * scale),
-                        child: InkWell(
-                          key: const Key('inbox-create'),
-                          borderRadius: BorderRadius.circular(22 * scale),
-                          onTap: onCreate,
-                          child: SizedBox(
-                            width: inboxActionsHeight * scale,
-                            height: inboxActionsHeight * scale,
-                            child: Icon(BootstrapIcons.plus_lg,
-                                color: LuxeColors.bg, size: 19 * scale),
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
-                ],
+  Widget build(BuildContext context) => ChatPaper(
+        key: const Key('chat-pane-empty'),
+        child: Center(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              ChatChip(text),
+              const SizedBox(height: 8),
+              CalmPill(
+                key: const Key('inbox-empty-new'),
+                icon: BootstrapIcons.pencil_square,
+                text: context.l10n.inboxNewMessage,
+                tone: CalmPillTone.accent,
+                onTap: onNew,
               ),
-      ),
-    );
-  }
+            ],
+          ),
+        ),
+      );
 }
 
 class _RoundButton extends StatelessWidget {
@@ -1099,195 +1151,45 @@ class _RoundButton extends StatelessWidget {
     required this.label,
     required this.onTap,
     required this.child,
-    this.selected = false,
-    this.scale = 1,
+    this.strong = false,
   });
 
   final String label;
   final VoidCallback onTap;
   final Widget child;
-  final bool selected;
-  final double scale;
+
+  /// The main thing to do here.
+  final bool strong;
 
   @override
   Widget build(BuildContext context) {
-    final fg = selected ? LuxeColors.bg : LuxeColors.text;
+    final fg = strong ? LuxeColors.bg : LuxeColors.text;
     return Tooltip(
       message: label,
       child: Semantics(
         button: true,
-        selected: selected,
         label: label,
         child: Material(
-          color: selected ? LuxeColors.text : HomeLook.soft,
+          color: strong ? LuxeColors.text : HomeLook.soft,
           shape: const StadiumBorder(),
           child: InkWell(
             customBorder: const StadiumBorder(),
             onTap: onTap,
             child: Container(
-              height: inboxActionsHeight * scale,
-              constraints: BoxConstraints(minWidth: inboxActionsHeight * scale),
-              padding: EdgeInsets.symmetric(horizontal: 14 * scale),
+              height: inboxActionsHeight,
+              constraints: BoxConstraints(minWidth: inboxActionsHeight),
+              padding: EdgeInsets.symmetric(horizontal: 13),
               child: Center(
                 widthFactor: 1,
                 child: IconTheme(
-                  data: IconThemeData(color: fg, size: 18 * scale),
+                  data: IconThemeData(color: fg, size: 18),
                   child: DefaultTextStyle(
-                    style: HomeLook.text(14 * scale,
-                        weight: FontWeight.w600, color: fg),
+                    style:
+                        HomeLook.text(14, weight: FontWeight.w600, color: fg),
                     child: child,
                   ),
                 ),
               ),
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-/// The dark card above the list that opens every private topic.
-class PrivateTopicsCard extends StatelessWidget {
-  const PrivateTopicsCard({
-    super.key,
-    required this.topics,
-    required this.meId,
-    required this.onTap,
-  });
-
-  final List<Conversation> topics;
-  final int? meId;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = context.l10n;
-    final unread = topics.fold<int>(0, (sum, t) => sum + t.unread);
-    final latest = topics.isEmpty ? null : topics.first;
-    final preview = latest == null
-        ? l10n.inboxNoTopics
-        : latest.lastMessage == null
-            ? latest.title
-            : '${latest.title}: ${latest.lastMessage!.body}';
-    final members = <ChatUser>{
-      for (final topic in topics) ...topic.others(meId),
-    }.take(3).toList();
-    final fg = LuxeColors.text;
-
-    return Semantics(
-      button: true,
-      label: unread > 0
-          ? '${l10n.inboxPrivateTopics}, ${l10n.inboxUnreadLabel(unread)}'
-          : l10n.inboxPrivateTopics,
-      // The tap area is excluded below; keep its action for screen readers.
-      onTap: onTap,
-      excludeSemantics: true,
-      child: Material(
-        color: LuxeColors.surface2,
-        borderRadius: BorderRadius.circular(18),
-        elevation: 0,
-        child: InkWell(
-          key: const Key('private-topics'),
-          borderRadius: BorderRadius.circular(18),
-          hoverColor: LuxeColors.text.withValues(alpha: .06),
-          onTap: onTap,
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-            child: Row(
-              children: [
-                if (members.isNotEmpty) ...[
-                  SizedBox(
-                    width: 32.0 + 22 * (members.length - 1),
-                    height: 32,
-                    child: Stack(
-                      children: [
-                        for (var i = 0; i < members.length; i++)
-                          PositionedDirectional(
-                            start: i * 22.0,
-                            child: Container(
-                              width: 32,
-                              height: 32,
-                              alignment: Alignment.center,
-                              decoration: BoxDecoration(
-                                shape: BoxShape.circle,
-                                color: LuxeColors.surface,
-                                border: Border.all(
-                                    color: LuxeColors.text, width: 2),
-                              ),
-                              child: Text(
-                                members[i].initial,
-                                style: TextStyle(
-                                  color: LuxeColors.text,
-                                  fontWeight: FontWeight.w700,
-                                  fontSize: 13,
-                                ),
-                              ),
-                            ),
-                          ),
-                      ],
-                    ),
-                  ),
-                  const SizedBox(width: 12),
-                ],
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Row(
-                        children: [
-                          Icon(BootstrapIcons.lock_fill, size: 13, color: fg),
-                          const SizedBox(width: 6),
-                          Flexible(
-                            child: Text(
-                              l10n.inboxPrivateTopics,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: TextStyle(
-                                color: fg,
-                                fontSize: 15,
-                                fontWeight: FontWeight.w700,
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 3),
-                      Text(
-                        preview,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(
-                          color: fg.withValues(alpha: .72),
-                          fontSize: 14,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                if (unread > 0)
-                  Container(
-                    constraints:
-                        const BoxConstraints(minWidth: 22, minHeight: 22),
-                    padding: const EdgeInsets.symmetric(horizontal: 7),
-                    alignment: Alignment.center,
-                    decoration: BoxDecoration(
-                      color: const Color(0xFFC8432F),
-                      borderRadius: BorderRadius.circular(11),
-                    ),
-                    child: Text(
-                      '$unread',
-                      style: const TextStyle(
-                        color: Colors.white,
-                        fontSize: 12,
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ),
-                  )
-                else
-                  Icon(BootstrapIcons.chevron_right,
-                      size: 18, color: fg.withValues(alpha: .7)),
-              ],
             ),
           ),
         ),
@@ -1305,7 +1207,15 @@ class ConversationTile extends StatelessWidget {
     required this.onTap,
     this.onOptions,
     this.selected = false,
+    this.draft,
+    this.flush = false,
   });
+
+  /// Phones: lines up with the page instead of standing in from it.
+  final bool flush;
+
+  /// Words typed there and not sent.
+  final String? draft;
 
   final Conversation conversation;
   final int? meId;
@@ -1341,24 +1251,49 @@ class ConversationTile extends StatelessWidget {
         preview = text;
       }
     }
+    // The open chat is filled with the accent, so its words change with it.
+    final ink = selected ? HomeLook.onAccent : LuxeColors.text;
+    final quiet =
+        selected ? HomeLook.onAccent.withValues(alpha: .78) : LuxeColors.muted;
     // Muted chats keep a quiet grey badge.
-    final badgeColor = conversation.muted ? LuxeColors.muted : LuxeColors.text;
+    final badgeColor = selected
+        ? HomeLook.onAccent
+        : conversation.muted
+            ? LuxeColors.muted
+            : HomeLook.accent;
+    final badgeText = selected
+        ? HomeLook.accent
+        : conversation.muted
+            ? LuxeColors.bg
+            : HomeLook.onAccent;
+    final draft = selected ? null : this.draft?.trim();
+    // Direct chats: whether my last message was read.
+    final sentByMe = conversation.isDirect &&
+        last != null &&
+        !last.isSystem &&
+        !last.deleted &&
+        last.sender.id == meId;
+    final seenAt = conversation.seenAt;
+    final read = sentByMe && seenAt != null && !last.createdAt.isAfter(seenAt);
 
     return SizedBox(
       height: 68,
       child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 8),
+        padding: EdgeInsets.symmetric(horizontal: flush ? 0 : 8),
         child: Material(
-          color: selected ? LuxeColors.surface2 : Colors.transparent,
+          color: selected ? HomeLook.accent : Colors.transparent,
           borderRadius: BorderRadius.circular(14),
           child: InkWell(
             borderRadius: BorderRadius.circular(14),
-            hoverColor: LuxeColors.surface2.withValues(alpha: .75),
+            // Never see-through: the fade from the grey would pass through black.
+            hoverColor: selected ? HomeLook.accent : HomeLook.soft,
+            focusColor: selected ? HomeLook.accent : HomeLook.soft,
             onTap: onTap,
             onLongPress: onOptions,
             onSecondaryTap: onOptions,
             child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
+              padding:
+                  EdgeInsets.symmetric(horizontal: flush ? 2 : 8, vertical: 8),
               child: Row(
                 children: [
                   ConversationAvatar(
@@ -1380,7 +1315,7 @@ class ConversationTile extends StatelessWidget {
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
                                 style: TextStyle(
-                                  color: LuxeColors.text,
+                                  color: ink,
                                   fontSize: 15,
                                   fontWeight: unread
                                       ? FontWeight.w700
@@ -1395,41 +1330,68 @@ class ConversationTile extends StatelessWidget {
                                 child: Icon(BootstrapIcons.bell_slash,
                                     key: const Key('conversation-muted'),
                                     size: 13,
-                                    color: LuxeColors.muted),
+                                    color: quiet),
                               ),
                             ],
                           ],
                         ),
                         const SizedBox(height: 3),
-                        Text(
-                          preview,
+                        Text.rich(
+                          TextSpan(children: [
+                            if (draft != null && draft.isNotEmpty) ...[
+                              TextSpan(
+                                text: '${l10n.chatDraft}: ',
+                                style: TextStyle(color: ChatLook.danger),
+                              ),
+                              TextSpan(text: draft),
+                            ] else
+                              TextSpan(text: preview),
+                          ]),
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: TextStyle(
-                            color: unread ? LuxeColors.text : LuxeColors.muted,
-                            fontSize: 13.5,
+                            color: unread ? ink : quiet,
+                            fontSize: 14,
                           ),
                         ),
                       ],
                     ),
                   ),
                   const SizedBox(width: 8),
-                  SizedBox(
-                    width: 56,
+                  ConstrainedBox(
+                    constraints: const BoxConstraints(minWidth: 20),
                     child: Column(
                       mainAxisAlignment: MainAxisAlignment.center,
                       crossAxisAlignment: CrossAxisAlignment.end,
                       children: [
-                        Text(
-                          relativeTakeTime(context, conversation.updatedAt),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: TextStyle(
-                            color: unread ? LuxeColors.text : LuxeColors.muted,
-                            fontSize: 12,
-                            fontWeight:
-                                unread ? FontWeight.w600 : FontWeight.w400,
-                          ),
+                        Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            if (sentByMe) ...[
+                              Icon(
+                                read
+                                    ? BootstrapIcons.check2_all
+                                    : BootstrapIcons.check2,
+                                key: Key(read
+                                    ? 'conversation-read'
+                                    : 'conversation-sent'),
+                                size: 15,
+                                color: selected ? ink : HomeLook.accent,
+                                semanticLabel: read ? l10n.chatSeen : null,
+                              ),
+                              const SizedBox(width: 3),
+                            ],
+                            Text(
+                              relativeTakeTime(context, conversation.updatedAt),
+                              maxLines: 1,
+                              style: TextStyle(
+                                color: unread ? ink : quiet,
+                                fontSize: 12.5,
+                                fontWeight:
+                                    unread ? FontWeight.w600 : FontWeight.w400,
+                              ),
+                            ),
+                          ],
                         ),
                         const SizedBox(height: 5),
                         if (conversation.unread > 0)
@@ -1451,9 +1413,9 @@ class ConversationTile extends StatelessWidget {
                               child: Text(
                                 '${conversation.unread}',
                                 style: TextStyle(
-                                  color: LuxeColors.bg,
-                                  fontSize: 11,
-                                  fontWeight: FontWeight.w600,
+                                  color: badgeText,
+                                  fontSize: 12,
+                                  fontWeight: FontWeight.w700,
                                 ),
                               ),
                             ),
@@ -1479,7 +1441,7 @@ class ConversationTile extends StatelessWidget {
                             child: Icon(BootstrapIcons.pin_angle_fill,
                                 key: const Key('conversation-pinned'),
                                 size: 14,
-                                color: LuxeColors.muted),
+                                color: quiet),
                           )
                         else
                           const SizedBox(height: 20),
@@ -1489,272 +1451,6 @@ class ConversationTile extends StatelessWidget {
                 ],
               ),
             ),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-/// The full-height rail of group chats at the side of the home screen. It
-/// slides in item by item when the Inbox tab opens and folds away sideways
-/// (fading out) on the other tabs. The first item shows every chat.
-class GroupRail extends StatefulWidget {
-  const GroupRail({
-    super.key,
-    required this.visible,
-    required this.groups,
-    required this.onOpen,
-    required this.onAll,
-    this.width = 54,
-  });
-
-  /// Shown on the Inbox tab only.
-  final bool visible;
-  final List<Conversation> groups;
-  final ValueChanged<Conversation> onOpen;
-  final VoidCallback onAll;
-  final double width;
-
-  @override
-  State<GroupRail> createState() => _GroupRailState();
-}
-
-class _GroupRailState extends State<GroupRail>
-    with SingleTickerProviderStateMixin {
-  late final AnimationController _enter = AnimationController(
-    vsync: this,
-    duration: const Duration(milliseconds: 600),
-  );
-
-  @override
-  void initState() {
-    super.initState();
-    if (widget.visible) _enter.forward();
-  }
-
-  @override
-  void didUpdateWidget(covariant GroupRail oldWidget) {
-    super.didUpdateWidget(oldWidget);
-    if (widget.visible && !oldWidget.visible) {
-      _enter.forward(from: 0);
-    } else if (!widget.visible && oldWidget.visible) {
-      _enter.reverse();
-    }
-  }
-
-  @override
-  void dispose() {
-    _enter.dispose();
-    super.dispose();
-  }
-
-  Widget _stagger(int index, Widget child) {
-    final reduce = MediaQuery.of(context).disableAnimations;
-    if (reduce) return child;
-    final start = (index * .08).clamp(0.0, .6);
-    final curve = CurvedAnimation(
-      parent: _enter,
-      curve: Interval(start, (start + .5).clamp(0.0, 1.0),
-          curve: Curves.easeOutCubic),
-    );
-    return AnimatedBuilder(
-      animation: curve,
-      child: child,
-      builder: (context, child) => Opacity(
-        opacity: curve.value,
-        child: Transform.translate(
-          offset: Offset(-20 * (1 - curve.value), 0),
-          child: child,
-        ),
-      ),
-    );
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = context.l10n;
-    final reduce = MediaQuery.of(context).disableAnimations;
-    final rail = Container(
-      width: widget.width,
-      decoration: BoxDecoration(
-        border: BorderDirectional(end: BorderSide(color: LuxeColors.hair)),
-      ),
-      child: ListView(
-        padding: EdgeInsets.fromLTRB(
-          0,
-          12,
-          0,
-          16 + MediaQuery.paddingOf(context).bottom,
-        ),
-        children: [
-          Padding(
-            padding: const EdgeInsets.symmetric(vertical: 6),
-            child: _stagger(
-              0,
-              _RailItem(
-                key: const Key('rail-all'),
-                railWidth: widget.width,
-                label: l10n.inboxAllChats,
-                selected: true,
-                onTap: widget.onAll,
-                child: Icon(BootstrapIcons.chat_fill,
-                    color: LuxeColors.bg, size: 20),
-              ),
-            ),
-          ),
-          for (var i = 0; i < widget.groups.length; i++)
-            Padding(
-              padding: const EdgeInsets.symmetric(vertical: 6),
-              child: _stagger(
-                i + 1,
-                _RailItem(
-                  key: Key('rail-group-${widget.groups[i].id}'),
-                  railWidth: widget.width,
-                  label: widget.groups[i].title,
-                  badge: widget.groups[i].muted ? 0 : widget.groups[i].unread,
-                  onTap: () => widget.onOpen(widget.groups[i]),
-                  child: _RailGroupPicture(group: widget.groups[i]),
-                ),
-              ),
-            ),
-        ],
-      ),
-    );
-
-    // Folds sideways: the width shrinks to nothing while the rail fades.
-    return TweenAnimationBuilder<double>(
-      tween: Tween<double>(end: widget.visible ? 1 : 0),
-      duration: reduce ? Duration.zero : const Duration(milliseconds: 340),
-      curve: const Cubic(.32, .72, 0, 1),
-      child: rail,
-      builder: (context, t, child) => IgnorePointer(
-        ignoring: !widget.visible,
-        child: ClipRect(
-          child: Align(
-            alignment: AlignmentDirectional.centerStart,
-            widthFactor: t,
-            child: Opacity(opacity: t, child: child),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-/// A group in the rail: its photo when it has one, else its first letter.
-class _RailGroupPicture extends StatelessWidget {
-  const _RailGroupPicture({required this.group});
-
-  final Conversation group;
-
-  @override
-  Widget build(BuildContext context) {
-    final letter = Text(
-      group.title.isEmpty ? '?' : group.title[0].toUpperCase(),
-      style: TextStyle(
-        color: LuxeColors.text,
-        fontWeight: FontWeight.w700,
-        fontSize: 15,
-      ),
-    );
-    final photo = group.photoUrl;
-    if (photo == null || photo.isEmpty) return letter;
-    return ClipOval(
-      child: CachedNetworkImage(
-        key: Key('rail-photo-${group.id}'),
-        imageUrl: photo,
-        cacheKey: stableImageKey(photo),
-        width: 48,
-        height: 48,
-        fit: BoxFit.cover,
-        placeholder: (_, __) => Center(child: letter),
-        errorWidget: (_, __, ___) => Center(child: letter),
-      ),
-    );
-  }
-}
-
-class _RailItem extends StatelessWidget {
-  const _RailItem({
-    super.key,
-    required this.label,
-    required this.onTap,
-    required this.child,
-    required this.railWidth,
-    this.selected = false,
-    this.badge = 0,
-  });
-
-  final String label;
-  final VoidCallback onTap;
-  final Widget child;
-  final double railWidth;
-  final bool selected;
-  final int badge;
-
-  @override
-  Widget build(BuildContext context) {
-    return Tooltip(
-      message: label,
-      child: Semantics(
-        button: true,
-        selected: selected,
-        label: label,
-        // The tap area is excluded below; keep its action for screen readers.
-        onTap: onTap,
-        excludeSemantics: true,
-        child: SizedBox(
-          height: 60,
-          child: Stack(
-            alignment: Alignment.center,
-            children: [
-              GestureDetector(
-                behavior: HitTestBehavior.opaque,
-                onTap: onTap,
-                child: SizedBox(
-                  width: railWidth,
-                  height: 60,
-                  child: Center(
-                    child: AnimatedContainer(
-                      duration: const Duration(milliseconds: 180),
-                      width: 48,
-                      height: 48,
-                      alignment: Alignment.center,
-                      decoration: BoxDecoration(
-                        color: selected ? LuxeColors.text : LuxeColors.surface2,
-                        borderRadius: BorderRadius.circular(selected ? 14 : 24),
-                      ),
-                      child: child,
-                    ),
-                  ),
-                ),
-              ),
-              if (badge > 0)
-                PositionedDirectional(
-                  end: (railWidth - 48) / 2 - 3,
-                  bottom: 7,
-                  child: Container(
-                    constraints:
-                        const BoxConstraints(minWidth: 18, minHeight: 18),
-                    alignment: Alignment.center,
-                    padding: const EdgeInsets.symmetric(horizontal: 5),
-                    decoration: BoxDecoration(
-                      color: const Color(0xFFC8432F),
-                      borderRadius: BorderRadius.circular(9),
-                      border: Border.all(color: LuxeColors.bg, width: 2),
-                    ),
-                    child: Text(
-                      '$badge',
-                      style: const TextStyle(
-                        color: Colors.white,
-                        fontSize: 11,
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ),
-                  ),
-                ),
-            ],
           ),
         ),
       ),

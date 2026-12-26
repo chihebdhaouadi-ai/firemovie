@@ -2526,6 +2526,27 @@ class AppLocalizationsJa extends AppLocalizations {
   String get storiesTitle => '友達のストーリー';
 
   @override
+  String get inboxUnreadFilter => '未読';
+
+  @override
+  String get chatDraft => '下書き';
+
+  @override
+  String get chatNewMessages => '新着メッセージ';
+
+  @override
+  String get chatSearchHere => 'このチャットを検索';
+
+  @override
+  String get chatSearchPrevious => '前の結果';
+
+  @override
+  String get chatSearchNext => '次の結果';
+
+  @override
+  String get chatToNewest => '最新のメッセージへ';
+
+  @override
   String get inboxSearch => '検索';
 
   @override
@@ -2684,12 +2705,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get chatMenu => 'グループメニュー';
 
   @override
-  String get chatShareGroup => 'グループをシェア';
-
-  @override
-  String get chatBoostGroup => 'グループをブースト';
-
-  @override
   String get chatReport => '報告';
 
   @override
@@ -2697,16 +2712,6 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get chatShareBody => 'グループを会話に送ります。';
-
-  @override
-  String chatSharedTo(String name) {
-    return '$nameにシェアしました';
-  }
-
-  @override
-  String chatBoosted(String name) {
-    return '$nameのブーストを開始しました';
-  }
 
   @override
   String get chatReportTitle => 'このグループを報告';

@@ -6,8 +6,11 @@ import 'package:flutter/material.dart';
 import '../../../core/l10n_context.dart';
 import '../../../core/widgets/avatar_frame.dart';
 import '../../../core/widgets/luxe_palette.dart';
+import '../../../core/motion.dart';
+import '../../../core/theme/home_look.dart';
 import '../../../l10n/app_localizations.dart';
 import '../data/messaging_models.dart';
+import 'chat_look.dart';
 import 'chat_video.dart';
 import 'emoji_panel.dart';
 import 'list_card.dart';
@@ -97,18 +100,14 @@ class SystemLine extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Padding(
-        padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 24),
-        child: Text(
-          systemText(context.l10n, message, meId),
-          textAlign: TextAlign.center,
-          style: TextStyle(color: LuxeColors.muted, fontSize: 13),
-        ),
+        padding: const EdgeInsets.symmetric(horizontal: 24),
+        child: ChatChip(systemText(context.l10n, message, meId)),
       );
 }
 
-/// One message. Others' messages sit on the start side with their avatar,
-/// name and time; my own sit on the end side with just the time, my text in
-/// a soft bubble. Grouped messages (same sender in a row) skip the header.
+/// One message, in a bubble: others' on the start side with their name and
+/// picture (in groups), mine in green on the end side, with the time inside.
+/// Grouped messages (same sender in a row) share one name and one picture.
 class MessageTile extends StatelessWidget {
   const MessageTile({
     super.key,
@@ -116,6 +115,9 @@ class MessageTile extends StatelessWidget {
     required this.meId,
     required this.members,
     this.grouped = false,
+    this.endsRun = true,
+    this.direct = false,
+    this.seen,
     this.highlighted = false,
     this.lifted = false,
     this.onHold,
@@ -130,6 +132,17 @@ class MessageTile extends StatelessWidget {
   final int? meId;
   final List<ChatUser> members;
   final bool grouped;
+
+  /// Whether the next message is from someone else or much later: the
+  /// bubble gets its corner and the sender's picture.
+  final bool endsRun;
+
+  /// Two people need no names or pictures beside every message.
+  final bool direct;
+
+  /// My messages in a direct chat: whether the friend read it. Null shows
+  /// nothing.
+  final bool? seen;
 
   /// Flashes after jumping to it.
   final bool highlighted;
@@ -148,81 +161,145 @@ class MessageTile extends StatelessWidget {
     final l10n = context.l10n;
     final m = message;
     final mine = m.sender.id == meId;
-    final content = <Widget>[
-      if (!grouped && !mine)
-        Row(
-          children: [
-            Flexible(
-              child: Text(
-                m.sender.username,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: TextStyle(
-                  color: LuxeColors.text,
-                  fontWeight: FontWeight.w700,
-                  fontSize: 15,
-                ),
-              ),
-            ),
-          ],
-        ),
-      if (m.pinned)
-        Text('📌 ${l10n.chatPinned}',
-            style: TextStyle(color: LuxeColors.muted, fontSize: 12)),
-      if (m.replyTo case final reply?)
-        _ReplyQuote(reply: reply, onTap: () => onOpenReply?.call(reply.id)),
-      if (m.deleted)
-        Row(
-          key: Key('message-deleted-${m.id}'),
+    final quiet = mine ? ChatLook.mineQuiet : LuxeColors.muted;
+    final posts = m.deleted ? const <Widget>[] : _post(context);
+    final words = m.deleted || m.body.isNotEmpty;
+    final named = !grouped && !mine && !direct;
+
+    // When it was sent, whether it was changed and whether it was read.
+    Widget meta(Color color) => Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(BootstrapIcons.slash_circle,
-                size: 13, color: LuxeColors.muted),
-            const SizedBox(width: 6),
-            Flexible(
-              child: Text(
-                l10n.chatMessageDeleted,
-                style: TextStyle(
-                  color: LuxeColors.muted,
-                  fontStyle: FontStyle.italic,
-                ),
+            if (m.pinned && !m.deleted) ...[
+              Icon(BootstrapIcons.pin_angle_fill,
+                  size: 11, color: color, semanticLabel: l10n.chatPinned),
+              const SizedBox(width: 4),
+            ],
+            if (m.edited && !m.deleted) ...[
+              Text(
+                l10n.chatEdited,
+                key: Key('message-edited-${m.id}'),
+                style: TextStyle(color: color, fontSize: 12),
               ),
-            ),
+              const SizedBox(width: 4),
+            ],
+            Text(clockTime(m.createdAt),
+                style: TextStyle(color: color, fontSize: 12)),
+            if (seen case final seen? when !m.deleted) ...[
+              const SizedBox(width: 3),
+              Icon(
+                seen ? BootstrapIcons.check2_all : BootstrapIcons.check2,
+                key: seen ? Key('message-seen-${m.id}') : null,
+                size: 14,
+                color: color,
+                semanticLabel: seen ? l10n.chatSeen : null,
+              ),
+            ],
           ],
-        )
-      else ...[
-        ..._post(context),
-        if (m.body.isNotEmpty)
-          mine
-              ? Container(
-                  margin: const EdgeInsets.only(top: 2),
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-                  decoration: BoxDecoration(
-                    color: LuxeColors.surface2,
-                    borderRadius: BorderRadius.circular(16),
-                  ),
-                  child: MentionText(
+        );
+
+    final name = Text(
+      m.sender.username,
+      maxLines: 1,
+      overflow: TextOverflow.ellipsis,
+      style: TextStyle(
+        color: HomeLook.accent,
+        fontWeight: FontWeight.w700,
+        fontSize: 14,
+      ),
+    );
+    final quote = m.replyTo == null || m.deleted
+        ? null
+        : _ReplyQuote(
+            reply: m.replyTo!,
+            mine: mine,
+            onTap: () => onOpenReply?.call(m.replyTo!.id),
+          );
+
+    Widget bubble(Widget child) {
+      const round = Radius.circular(ChatLook.bubbleRadius);
+      final corner = endsRun ? const Radius.circular(4) : round;
+      return DecoratedBox(
+        decoration: BoxDecoration(
+          color: mine ? ChatLook.mine : ChatLook.theirs,
+          borderRadius: BorderRadiusDirectional.only(
+            topStart: round,
+            topEnd: round,
+            bottomStart: mine ? round : corner,
+            bottomEnd: mine ? corner : round,
+          ),
+        ),
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(12, 7, 12, 7),
+          child: child,
+        ),
+      );
+    }
+
+    final content = <Widget>[
+      // A picture, film or poll stands on its own, with what belongs to it
+      // on small papers of its own.
+      if (posts.isNotEmpty) ...[
+        if (named || quote != null)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 2),
+            child: bubble(Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [if (named) name, if (quote != null) quote],
+            )),
+          ),
+        ...posts,
+      ],
+      if (words)
+        bubble(Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            if (posts.isEmpty && named) name,
+            if (posts.isEmpty && quote != null) quote,
+            Wrap(
+              spacing: 10,
+              alignment: WrapAlignment.end,
+              crossAxisAlignment: WrapCrossAlignment.end,
+              children: [
+                if (m.deleted)
+                  Text(
+                    l10n.chatMessageDeleted,
+                    key: Key('message-deleted-${m.id}'),
+                    style: TextStyle(
+                      color: quiet,
+                      fontSize: 16,
+                      height: 1.4,
+                      fontStyle: FontStyle.italic,
+                    ),
+                  )
+                else
+                  MentionText(
                     text: m.body,
                     members: members,
                     onMention: onMention,
                   ),
-                )
-              : MentionText(
-                  text: m.body,
-                  members: members,
-                  onMention: onMention,
-                ),
-        if (m.edited)
-          Text(
-            l10n.chatEdited,
-            key: Key('message-edited-${m.id}'),
-            style: TextStyle(color: LuxeColors.muted, fontSize: 11),
+                meta(quiet),
+              ],
+            ),
+          ],
+        ))
+      else
+        Padding(
+          padding: const EdgeInsets.only(top: 2),
+          child: DecoratedBox(
+            decoration: BoxDecoration(
+              color: ChatLook.chip,
+              borderRadius: BorderRadius.circular(10),
+            ),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+              child: meta(ChatLook.onChip),
+            ),
           ),
-      ],
+        ),
       if (m.reactions.isNotEmpty && !m.deleted)
         Padding(
-          padding: const EdgeInsets.only(top: 6),
+          padding: const EdgeInsets.only(top: 4),
           child: Wrap(
             spacing: 6,
             runSpacing: 6,
@@ -237,13 +314,6 @@ class MessageTile extends StatelessWidget {
             ],
           ),
         ),
-      Padding(
-        padding: const EdgeInsets.only(top: 4),
-        child: Text(
-          clockTime(m.createdAt),
-          style: TextStyle(color: LuxeColors.muted, fontSize: 11),
-        ),
-      ),
     ];
 
     return GestureDetector(
@@ -251,66 +321,51 @@ class MessageTile extends StatelessWidget {
       onLongPress: onHold,
       onSecondaryTap: onHold,
       child: AnimatedContainer(
-        duration: const Duration(milliseconds: 300),
-        margin: EdgeInsets.only(top: grouped ? 0 : 6),
-        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
+        duration: calmMotion(const Duration(milliseconds: 300)),
+        padding: EdgeInsets.fromLTRB(4, grouped ? 1.5 : 5, 4, 1.5),
         decoration: BoxDecoration(
-          color: lifted
-              ? LuxeColors.bg
-              : highlighted
-                  ? LuxeColors.surface
-                  : Colors.transparent,
+          color: highlighted
+              ? HomeLook.accent.withValues(alpha: .28)
+              : HomeLook.accent.withValues(alpha: 0),
           borderRadius: BorderRadius.circular(14),
-          border: lifted
-              ? Border.all(color: LuxeColors.text, width: 2)
-              : m.pinned
-                  ? BorderDirectional(
-                      start: mine
-                          ? BorderSide.none
-                          : BorderSide(color: LuxeColors.text, width: 3),
-                      end: mine
-                          ? BorderSide(color: LuxeColors.text, width: 3)
-                          : BorderSide.none,
-                    )
-                  : null,
         ),
-        child: mine
-            ? Padding(
-                // Keeps my messages from running the full width.
-                padding: const EdgeInsetsDirectional.only(start: 56),
-                child: Align(
-                  alignment: AlignmentDirectional.centerEnd,
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.end,
-                    children: content,
-                  ),
-                ),
-              )
-            : Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  SizedBox(
-                    width: 38,
-                    child: grouped
-                        ? null
-                        : AvatarFrame(
-                            size: 38,
-                            avatarUrl: m.sender.avatarUrl,
-                            initial: m.sender.initial,
-                            framed: false,
-                            animate: false,
-                            ringWidth: 0,
-                          ),
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: content,
-                    ),
-                  ),
-                ],
+        child: Row(
+          mainAxisAlignment:
+              mine ? MainAxisAlignment.end : MainAxisAlignment.start,
+          crossAxisAlignment: CrossAxisAlignment.end,
+          children: [
+            if (!mine && !direct) ...[
+              SizedBox(
+                width: 34,
+                child: endsRun
+                    ? AvatarFrame(
+                        size: 34,
+                        avatarUrl: m.sender.avatarUrl,
+                        initial: m.sender.initial,
+                        backgroundColor: ChatLook.face,
+                        framed: false,
+                        animate: false,
+                        ringWidth: 0,
+                      )
+                    : null,
               ),
+              const SizedBox(width: 8),
+            ],
+            // Keeps a message from running the full width.
+            if (mine) const SizedBox(width: 48),
+            Flexible(
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 540),
+                child: Column(
+                  crossAxisAlignment:
+                      mine ? CrossAxisAlignment.end : CrossAxisAlignment.start,
+                  children: content,
+                ),
+              ),
+            ),
+            if (!mine) const SizedBox(width: 32),
+          ],
+        ),
       ),
     );
   }
@@ -457,8 +512,14 @@ class _MentionTextState extends State<MentionText> {
 }
 
 class _ReplyQuote extends StatelessWidget {
-  const _ReplyQuote({required this.reply, required this.onTap});
+  const _ReplyQuote({
+    required this.reply,
+    required this.onTap,
+    required this.mine,
+  });
 
+  /// In one of my bubbles.
+  final bool mine;
   final ReplyPreview reply;
   final VoidCallback onTap;
 
@@ -481,25 +542,38 @@ class _ReplyQuote extends StatelessWidget {
           key: Key('reply-quote-${reply.id}'),
           onTap: onTap,
           child: Container(
-            margin: const EdgeInsets.only(top: 2, bottom: 4),
-            padding: const EdgeInsetsDirectional.only(start: 8),
+            margin: const EdgeInsets.only(top: 3, bottom: 4),
+            padding: const EdgeInsetsDirectional.fromSTEB(8, 3, 10, 4),
             decoration: BoxDecoration(
+              color: HomeLook.accent.withValues(alpha: .14),
+              borderRadius: BorderRadius.circular(6),
               border: BorderDirectional(
-                start: BorderSide(color: LuxeColors.hair, width: 3),
+                start: BorderSide(color: HomeLook.accent, width: 3),
               ),
             ),
-            child: Text.rich(
-              TextSpan(children: [
-                const TextSpan(text: '↳ '),
-                TextSpan(
-                  text: '${reply.sender} ',
-                  style: const TextStyle(fontWeight: FontWeight.w700),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  reply.sender,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    color: HomeLook.accent,
+                    fontSize: 13.5,
+                    fontWeight: FontWeight.w700,
+                  ),
                 ),
-                TextSpan(text: snippet),
-              ]),
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: TextStyle(color: LuxeColors.muted, fontSize: 13),
+                Text(
+                  snippet,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    color: mine ? ChatLook.mineQuiet : LuxeColors.muted,
+                    fontSize: 14,
+                  ),
+                ),
+              ],
             ),
           ),
         ));
@@ -521,15 +595,15 @@ class _ReactionChip extends StatelessWidget {
           child: Container(
             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
             decoration: BoxDecoration(
-              color: LuxeColors.surface,
+              color: reaction.me ? HomeLook.accent : ChatLook.theirs,
               borderRadius: BorderRadius.circular(999),
-              border: Border.all(
-                color: reaction.me ? LuxeColors.text : LuxeColors.hair,
-              ),
             ),
             child: Text(
               '${reaction.emoji} ${reaction.count}',
-              style: TextStyle(color: LuxeColors.text, fontSize: 14),
+              style: TextStyle(
+                color: reaction.me ? HomeLook.onAccent : LuxeColors.text,
+                fontSize: 14,
+              ),
             ),
           ),
         ),
@@ -875,6 +949,7 @@ class PollCard extends StatelessWidget {
                     child: ClipRRect(
                       borderRadius: BorderRadius.circular(11),
                       child: Stack(
+                        alignment: AlignmentDirectional.centerStart,
                         children: [
                           FractionallySizedBox(
                             widthFactor:
@@ -930,19 +1005,17 @@ class PinnedBar extends StatelessWidget {
     final label = pinned.length > 1
         ? l10n.chatPinnedCount(pinned.length)
         : l10n.chatPinned;
-    return Material(
-      color: LuxeColors.surface,
+    return ChatBar(
+      radius: 16,
       child: InkWell(
         key: const Key('pinned-bar'),
         onTap: onTap,
-        child: Container(
+        child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-          decoration: BoxDecoration(
-            border: Border(bottom: BorderSide(color: LuxeColors.hair)),
-          ),
           child: Row(
             children: [
-              const Text('📌'),
+              Icon(BootstrapIcons.pin_angle_fill,
+                  size: 15, color: HomeLook.accent),
               const SizedBox(width: 10),
               Expanded(
                 child: Text.rich(

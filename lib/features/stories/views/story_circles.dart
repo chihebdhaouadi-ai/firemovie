@@ -57,6 +57,8 @@ class StoryRing extends StatelessWidget {
         child: AvatarFrame(
           size: size - 2 * (ring + gap),
           avatarUrl: story.avatarUrl,
+          // White letters need it in light mode too.
+          backgroundColor: const Color(0xFF41604B),
           initial:
               story.username.isEmpty ? '' : story.username[0].toUpperCase(),
           framed: false,

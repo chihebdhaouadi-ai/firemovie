@@ -17,7 +17,6 @@ import 'package:film_wise_mobile/features/home/views/widgets/calm/phone_bars.dar
 import 'package:film_wise_mobile/features/home/views/widgets/desktop_side_nav.dart';
 import 'package:film_wise_mobile/features/messaging/data/messaging_models.dart';
 import 'package:film_wise_mobile/features/messaging/data/messaging_repository.dart';
-import 'package:film_wise_mobile/features/messaging/views/inbox_tab.dart';
 import 'package:film_wise_mobile/features/stories/data/friend_story.dart';
 import 'package:film_wise_mobile/features/stories/data/story_repository.dart';
 import 'package:film_wise_mobile/features/stories/views/story_circles.dart';
@@ -419,14 +418,14 @@ void main() {
       ));
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 700));
-      await tester.tap(find.text(_en.homeInboxTitle));
+      await tester.tap(find.text(_en.homeInboxTitle).first);
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 700));
 
       final layout = find.byKey(const Key('inbox-full-height-layout'));
       final listPane = find.byKey(const Key('inbox-list-pane'));
       final conversationPane = find.byKey(const Key('inbox-conversation-pane'));
-      final groupRail = find.byType(GroupRail);
+      final groupRail = find.byKey(const Key('inbox-folders'));
       expect(find.byKey(const ValueKey('desktop-right-rail')), findsNothing);
       expect(layout, findsOneWidget);
       // Everything sits under the signed-in top bar.
@@ -441,8 +440,7 @@ void main() {
       expect(tester.getSize(groupRail).height, height);
       expect(tester.getSize(conversationPane).height, height);
       final actionKeys = [
-        const Key('inbox-search'),
-        const Key('inbox-unread'),
+        const Key('inbox-search-field'),
         const Key('inbox-add-friend'),
         const Key('inbox-create'),
       ];
@@ -451,7 +449,7 @@ void main() {
       }
       expect(
         tester.getTopLeft(find.byKey(actionKeys.first)).dx,
-        tester.getTopLeft(find.byKey(const Key('inbox-filter-all'))).dx,
+        tester.getTopLeft(find.byKey(const Key('inbox-title'))).dx,
       );
       expect(
         tester.getSize(find.byKey(const ValueKey('conversation-10'))).height,
@@ -474,7 +472,7 @@ void main() {
               find.byKey(const Key('chat-message-list')),
             )
             .padding,
-        const EdgeInsets.fromLTRB(10, 8, 10, 80),
+        const EdgeInsets.fromLTRB(10, 76, 10, 10),
       );
       expect(
         tester.getSize(find.byKey(const ValueKey('chat-pane-10'))).height,

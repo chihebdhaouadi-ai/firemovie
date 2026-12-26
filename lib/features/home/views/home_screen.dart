@@ -2,7 +2,6 @@ import 'package:bootstrap_icons/bootstrap_icons.dart';
 import 'dart:async';
 import 'dart:math' as math;
 
-import 'package:flutter/foundation.dart' show listEquals;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -58,9 +57,7 @@ import '../../stories/data/friend_story.dart';
 import '../../stories/data/story_repository.dart';
 import '../../stories/views/story_viewer_screen.dart';
 import '../../messaging/data/messaging_repository.dart';
-import '../../messaging/data/messaging_models.dart';
-import '../../messaging/views/chat_options.dart';
-import '../../messaging/views/chat_screen.dart';
+import '../../messaging/views/chat_drafts.dart';
 import '../../messaging/views/inbox_tab.dart';
 import '../../../core/widgets/scroll_exit_effect.dart' show ExitInset;
 
@@ -140,7 +137,6 @@ class _HomeScreenState extends State<HomeScreen> implements PageHost {
   int _unreadCount = 0;
   int? _myId;
   int _unreadMessages = 0;
-  List<Conversation> _groups = const [];
   List<FriendStory> _stories = const [];
   final SeenStories _seenStories = SeenStories();
 
@@ -292,6 +288,7 @@ class _HomeScreenState extends State<HomeScreen> implements PageHost {
     _avatarUrl = null;
     _myName = null;
     Viewer.current.value = null;
+    ChatDrafts.instance.clear();
     _unreadCount = 0;
     _myId = null;
     _unreadMessages = 0;
@@ -355,29 +352,14 @@ class _HomeScreenState extends State<HomeScreen> implements PageHost {
       final chats = await messaging.conversations();
       if (!mounted) return;
       setState(() {
-        _unreadMessages = chats.fold<int>(0, (sum, chat) => sum + chat.unread);
-        _groups = chats.where((c) => c.kind == ConversationKind.group).toList();
+        // As in the Inbox: muted chats stay quiet.
+        _unreadMessages = chats
+            .where((chat) => !chat.muted)
+            .fold<int>(0, (sum, chat) => sum + chat.unread);
       });
     } on Exception {
       // The Inbox tab keeps no unread dot.
     }
-  }
-
-  /// Opens a group chat from the side rail.
-  Future<void> _openChat(Conversation chat) async {
-    final messaging = widget.messaging;
-    if (messaging == null) return;
-    await Navigator.of(_navContext).push<void>(
-      MaterialPageRoute<void>(
-        builder: (_) => ChatScreen(
-          conversation: chat,
-          repository: messaging,
-          meId: _myId,
-          loadFriends: friendLoader(widget.social),
-        ),
-      ),
-    );
-    if (mounted) unawaited(_loadUnreadMessages());
   }
 
   Future<void> _loadNavData() async {
@@ -684,14 +666,6 @@ class _HomeScreenState extends State<HomeScreen> implements PageHost {
                       setState(() => _unreadMessages = count);
                     }
                   },
-                  onConversationsChanged: (chats) {
-                    final groups = chats
-                        .where((c) => c.kind == ConversationKind.group)
-                        .toList();
-                    if (!listEquals(groups, _groups)) {
-                      setState(() => _groups = groups);
-                    }
-                  },
                   stories: _stories,
                   isStorySeen: _seenStories.isSeen,
                   onOpenStory: _openStory,
@@ -749,17 +723,6 @@ class _HomeScreenState extends State<HomeScreen> implements PageHost {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   if (size.hasSideNav) belowBar(_sideNav(size)),
-                  // Group chats down the side of the whole page, on the Inbox
-                  // tab only; it folds away on the others.
-                  // Phones keep the room for the chats; Groups is a filter there.
-                  if (wide && widget.messaging != null && widget.signedIn)
-                    belowBar(GroupRail(
-                      visible: _tab == HomeTab.friends && !_exploring,
-                      groups: _groups,
-                      onOpen: _openChat,
-                      onAll: () => _selectTab(HomeTab.friends),
-                      width: 76,
-                    )),
                   Expanded(
                     child: Padding(
                       padding: EdgeInsets.only(top: barHeight),
@@ -904,7 +867,6 @@ class _HomeBody extends StatelessWidget {
     this.social,
     this.meId,
     this.onUnreadMessagesChanged,
-    this.onConversationsChanged,
     this.visitedTabs = const {},
     this.refreshGeneration = 0,
     this.onPullRefresh,
@@ -936,7 +898,6 @@ class _HomeBody extends StatelessWidget {
   final SocialRepository? social;
   final int? meId;
   final ValueChanged<int>? onUnreadMessagesChanged;
-  final ValueChanged<List<Conversation>>? onConversationsChanged;
 
   @override
   Widget build(BuildContext context) {
@@ -1109,7 +1070,6 @@ class _HomeBody extends StatelessWidget {
               signedIn: signedIn,
               active: this.tab == HomeTab.friends,
               onUnreadChanged: onUnreadMessagesChanged,
-              onConversationsChanged: onConversationsChanged,
               actionsController: fullHeightInbox ? null : inboxActions,
               fullHeight: fullHeightInbox,
               stories: fullHeightInbox ? stories : const [],

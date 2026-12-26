@@ -4,13 +4,20 @@ import 'package:bootstrap_icons/bootstrap_icons.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:intl/intl.dart' show DateFormat;
 import 'package:url_launcher/url_launcher.dart';
 
+import '../../../core/layout/window_size.dart';
+import '../../../core/theme/app_icons.dart';
+import '../../../core/theme/home_look.dart';
+import '../../../core/widgets/app_sheet.dart' show LastClick;
 import '../../../core/widgets/brand.dart';
 import '../../../core/l10n_context.dart';
 import '../../../core/widgets/luxe_palette.dart';
 import '../data/messaging_models.dart';
 import '../data/messaging_repository.dart';
+import 'chat_drafts.dart';
+import 'chat_look.dart';
 import 'chat_message_tile.dart';
 import 'chat_options.dart';
 import 'chat_sheets.dart';
@@ -47,7 +54,12 @@ class ChatScreen extends StatefulWidget {
     this.searchMovies = searchFilms,
     this.onLeft,
     this.loadFriends,
+    this.onChanged,
   });
+
+  /// Something was sent, changed or deleted here, so a list beside the chat
+  /// can show it at once.
+  final VoidCallback? onChanged;
 
   final Conversation conversation;
   final MessagingRepository repository;
@@ -85,7 +97,7 @@ final class _ReactionPanel extends _Panel {
 
 class _ChatScreenState extends State<ChatScreen> {
   final _composer = TextEditingController();
-  final _focus = FocusNode();
+  late final _focus = FocusNode(onKeyEvent: _onKey);
   final _scroll = ScrollController();
   final List<ChatMessage> _messages = [];
   final Map<int, GlobalKey> _keys = {};
@@ -100,7 +112,20 @@ class _ChatScreenState extends State<ChatScreen> {
   _Panel? _panel;
   String? _mentionQuery;
   int? _flashId;
+  Timer? _flash;
   int _pinIndex = 0;
+
+  /// The first message that was new when the chat opened.
+  int? _firstNewId;
+
+  /// Reading older messages: new ones wait under the button that goes down.
+  bool _away = false;
+  int _waiting = 0;
+
+  /// Search in this chat: null while it is closed.
+  String? _find;
+  final _finder = TextEditingController();
+  int _findIndex = 0;
 
   int? get _me => widget.meId;
   bool get _isOwner => _convo.isOwner(_me);
@@ -108,7 +133,11 @@ class _ChatScreenState extends State<ChatScreen> {
   @override
   void initState() {
     super.initState();
-    _composer.addListener(_watchMention);
+    _composer
+      ..text = ChatDrafts.instance.of(_convo.id) ?? ''
+      ..addListener(_watchMention)
+      ..addListener(_keepDraft);
+    _scroll.addListener(_watchScroll);
     unawaited(_load());
     _poll = Timer.periodic(chatPollInterval, (_) => unawaited(_refresh()));
   }
@@ -116,10 +145,68 @@ class _ChatScreenState extends State<ChatScreen> {
   @override
   void dispose() {
     _poll?.cancel();
+    _flash?.cancel();
     _composer.dispose();
     _focus.dispose();
     _scroll.dispose();
+    _finder.dispose();
     super.dispose();
+  }
+
+  void _keepDraft() {
+    // Words of a message being changed are not a new message.
+    if (_editing == null) ChatDrafts.instance.keep(_convo.id, _composer.text);
+  }
+
+  void _watchScroll() {
+    final position = _scroll.position;
+    final away = position.maxScrollExtent - position.pixels > 160;
+    if (away == _away) return;
+    setState(() {
+      _away = away;
+      if (!away) _waiting = 0;
+    });
+  }
+
+  double _viewport = 0;
+
+  /// The keyboard or the emoji box took room: the newest message stays in
+  /// view for whoever was looking at it.
+  bool _stayAtEnd(ScrollMetricsNotification note) {
+    final viewport = note.metrics.viewportDimension;
+    final smaller = viewport < _viewport;
+    _viewport = viewport;
+    if (smaller && !_away) _scrollToEnd(animate: false);
+    return false;
+  }
+
+  /// Enter sends and Shift + Enter starts a line where there is a keyboard;
+  /// Escape lets go of what is being done.
+  KeyEventResult _onKey(FocusNode node, KeyEvent event) {
+    if (event is! KeyDownEvent) return KeyEventResult.ignored;
+    if (event.logicalKey == LogicalKeyboardKey.escape) {
+      if (_panel != null) {
+        setState(() => _panel = null);
+      } else if (_editing != null) {
+        _cancelEdit();
+      } else if (_replyTo != null) {
+        setState(() => _replyTo = null);
+      } else {
+        return KeyEventResult.ignored;
+      }
+      return KeyEventResult.handled;
+    }
+    final enter = event.logicalKey == LogicalKeyboardKey.enter ||
+        event.logicalKey == LogicalKeyboardKey.numpadEnter;
+    // While Japanese or Korean is being put together, Enter picks a word.
+    final composing = _composer.value.composing;
+    if (!enter ||
+        HardwareKeyboard.instance.isShiftPressed ||
+        (composing.isValid && !composing.isCollapsed)) {
+      return KeyEventResult.ignored;
+    }
+    unawaited(_send());
+    return KeyEventResult.handled;
   }
 
   GlobalKey _keyFor(int id) => _keys.putIfAbsent(id, GlobalKey.new);
@@ -133,12 +220,38 @@ class _ChatScreenState extends State<ChatScreen> {
           ..clear()
           ..addAll(messages);
         _loading = false;
+        _firstNewId = _firstNewIn(messages);
       });
-      _scrollToEnd(animate: false);
+      _scrollToStart();
     } on Exception {
       if (mounted) setState(() => _loading = false);
     }
     unawaited(_refreshConversation());
+  }
+
+  /// The chat knows how many are new; the last that many from others are.
+  int? _firstNewIn(List<ChatMessage> messages) {
+    var left = widget.conversation.unread;
+    int? first;
+    for (final m in messages.reversed) {
+      if (left == 0) break;
+      if (m.sender.id == _me || m.isSystem) continue;
+      first = m.id;
+      left--;
+    }
+    return first;
+  }
+
+  /// Opens at the new messages, or at the end when there are none.
+  void _scrollToStart() {
+    final first = _firstNewId;
+    if (first == null) return _scrollToEnd(animate: false);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final target = _keys[first]?.currentContext;
+      if (target != null) {
+        unawaited(Scrollable.ensureVisible(target, alignment: .3));
+      }
+    });
   }
 
   /// Reloads the latest page, so new messages, reactions, pins and poll
@@ -148,14 +261,16 @@ class _ChatScreenState extends State<ChatScreen> {
     try {
       final messages = await widget.repository.messages(_convo.id);
       if (!mounted) return;
-      final grew = messages.isNotEmpty &&
-          (_messages.isEmpty || messages.last.id != _messages.last.id);
+      final last = _messages.isEmpty ? 0 : _messages.last.id;
+      final fresh = messages.where((m) => m.id > last).length;
       setState(() {
         _messages
           ..clear()
           ..addAll(messages);
+        if (_away) _waiting += fresh;
       });
-      if (grew) _scrollToEnd();
+      // Whoever is reading older messages stays there.
+      if (fresh > 0 && !_away) _scrollToEnd();
     } on Exception {
       // Try again on the next tick.
     }
@@ -190,6 +305,7 @@ class _ChatScreenState extends State<ChatScreen> {
         _messages.add(message);
       }
     });
+    widget.onChanged?.call();
   }
 
   Future<void> _send() async {
@@ -208,6 +324,7 @@ class _ChatScreenState extends State<ChatScreen> {
         _composer.clear();
         _replyTo = null;
         _mentionQuery = null;
+        _firstNewId = null;
       });
       _scrollToEnd();
       final tagged = mentionedNames(text, _convo.others(_me));
@@ -227,10 +344,7 @@ class _ChatScreenState extends State<ChatScreen> {
       final updated = await widget.repository.editMessage(editing.id, text);
       if (!mounted) return;
       _put(updated);
-      setState(() {
-        _editing = null;
-        _composer.clear();
-      });
+      _endEdit();
     } on Exception {
       _toast(failed);
     } finally {
@@ -249,9 +363,12 @@ class _ChatScreenState extends State<ChatScreen> {
     _focus.requestFocus();
   }
 
-  void _cancelEdit() => setState(() {
+  void _cancelEdit() => _endEdit();
+
+  /// Brings back what was being written before the change.
+  void _endEdit() => setState(() {
+        _composer.text = ChatDrafts.instance.of(_convo.id) ?? '';
         _editing = null;
-        _composer.clear();
       });
 
   Future<void> _deleteMessage(ChatMessage message) async {
@@ -347,7 +464,7 @@ class _ChatScreenState extends State<ChatScreen> {
       rect: rect,
       lifted: SizedBox(
         width: rect.width,
-        child: _tile(message, grouped: false, lifted: true),
+        child: _tile(message, grouped: false),
       ),
       reactions: limited ? message.allowedReactions : defaultReactions,
       allowMore: !limited,
@@ -360,6 +477,7 @@ class _ChatScreenState extends State<ChatScreen> {
       canEdit: live && mine && message.kind == MessageKind.text && canWrite,
       canDelete: live && (mine || _isOwner),
       canReport: live && !mine,
+      at: WindowSizeClass.of(context).hasSideNav ? LastClick.position : null,
     );
     if (!mounted || result == null) return;
     switch (result) {
@@ -395,8 +513,9 @@ class _ChatScreenState extends State<ChatScreen> {
     unawaited(Scrollable.ensureVisible(target,
         alignment: .2, duration: const Duration(milliseconds: 250)));
     setState(() => _flashId = id);
-    Future<void>.delayed(const Duration(milliseconds: 1400), () {
-      if (mounted && _flashId == id) setState(() => _flashId = null);
+    _flash?.cancel();
+    _flash = Timer(const Duration(milliseconds: 1400), () {
+      if (mounted) setState(() => _flashId = null);
     });
   }
 
@@ -492,10 +611,13 @@ class _ChatScreenState extends State<ChatScreen> {
     }
     switch (pick) {
       case PickedEmoji(:final emoji):
-        final text = _composer.text + emoji;
+        final text = _composer.text;
+        final at = _composer.selection;
+        final start = at.isValid ? at.start : text.length;
+        final end = at.isValid ? at.end : text.length;
         _composer.value = TextEditingValue(
-          text: text,
-          selection: TextSelection.collapsed(offset: text.length),
+          text: text.replaceRange(start, end, emoji),
+          selection: TextSelection.collapsed(offset: start + emoji.length),
         );
       case PickedGif(:final name):
         await _sendPost(OutgoingPost(
@@ -549,23 +671,13 @@ class _ChatScreenState extends State<ChatScreen> {
   }
 
   Future<void> _menu(String action) async {
-    final l10n = context.l10n;
     switch (action) {
-      case 'share':
-        final all = await widget.repository.conversations();
-        if (!mounted) return;
-        final target = await showShareSheet(
-          context,
-          targets: all.where((c) => c.id != _convo.id).toList(),
-          meId: _me,
-        );
-        if (target != null && mounted) _toast(l10n.chatSharedTo(target.title));
-      case 'boost':
-        _toast(l10n.chatBoosted(_convo.title));
       case 'report':
         await _report();
       case 'leave':
         await _leave();
+      case 'info':
+        await _openInfo();
       case 'add':
         await _addMembers();
       case 'profile':
@@ -731,13 +843,17 @@ class _ChatScreenState extends State<ChatScreen> {
     });
   }
 
-  Widget _tile(ChatMessage m, {required bool grouped, bool lifted = false}) =>
+  Widget _tile(ChatMessage m, {required bool grouped, bool endsRun = true}) =>
       MessageTile(
         message: m,
         meId: _me,
         members: _convo.members,
         grouped: grouped,
-        lifted: lifted,
+        endsRun: endsRun,
+        direct: _convo.isDirect,
+        seen: _convo.isDirect && m.sender.id == _me
+            ? _convo.seenAt != null && !m.createdAt.isAfter(_convo.seenAt!)
+            : null,
         highlighted: _flashId == m.id,
         onHold: () => _hold(m),
         onReaction: (emoji) => _react(m, emoji),
@@ -756,17 +872,71 @@ class _ChatScreenState extends State<ChatScreen> {
         !prev.isSystem &&
         m.replyTo == null &&
         prev.sender.id == m.sender.id &&
+        m.id != _firstNewId &&
+        _sameDay(prev.createdAt, m.createdAt) &&
         m.createdAt.difference(prev.createdAt).inMinutes < 5;
   }
 
-  /// Direct chats: my last message was read by the friend.
-  bool get _seen {
-    final seenAt = _convo.seenAt;
-    if (!_convo.isDirect || seenAt == null || _messages.isEmpty) return false;
-    final last =
-        _messages.lastWhere((m) => !m.isSystem, orElse: () => _messages.last);
-    return last.sender.id == _me && !last.createdAt.isAfter(seenAt);
+  static bool _sameDay(DateTime a, DateTime b) =>
+      DateUtils.isSameDay(a.toLocal(), b.toLocal());
+
+  /// "Today", "Yesterday" or the date, above the first message of a day.
+  String? _dayBefore(int index) {
+    final time = _messages[index].createdAt;
+    if (index > 0 && _sameDay(_messages[index - 1].createdAt, time)) {
+      return null;
+    }
+    final l10n = context.l10n;
+    final now = DateTime.now();
+    final day = time.toLocal();
+    if (_sameDay(now, day)) return l10n.activityToday;
+    if (_sameDay(DateTime(now.year, now.month, now.day - 1, 12), day)) {
+      return l10n.notificationsTimeYesterday;
+    }
+    final locale = Localizations.localeOf(context).toLanguageTag();
+    return day.year == now.year
+        ? DateFormat.MMMMd(locale).format(day)
+        : DateFormat.yMMMMd(locale).format(day);
   }
+
+  /// The messages with the words of the search, newest first.
+  List<ChatMessage> get _hits {
+    final words = _find?.trim().toLowerCase() ?? '';
+    if (words.isEmpty) return const [];
+    return [
+      for (final m in _messages.reversed)
+        if (!m.deleted &&
+            !m.isSystem &&
+            messageSnippet(context.l10n, m).toLowerCase().contains(words))
+          m,
+    ];
+  }
+
+  void _onFind(String words) {
+    setState(() {
+      _find = words;
+      _findIndex = 0;
+    });
+    _showHit();
+  }
+
+  /// [step] 1 goes to an older hit, -1 to a newer one.
+  void _moveHit(int step) {
+    final count = _hits.length;
+    if (count == 0) return;
+    setState(() => _findIndex = (_findIndex + step) % count);
+    _showHit();
+  }
+
+  void _showHit() {
+    final hits = _hits;
+    if (hits.isNotEmpty) _jumpTo(hits[_findIndex].id);
+  }
+
+  void _closeFind() => setState(() {
+        _find = null;
+        _finder.clear();
+      });
 
   Widget? _voteCard() {
     final vote = _convo.vote;
@@ -854,7 +1024,7 @@ class _ChatScreenState extends State<ChatScreen> {
     final Widget menu = PopupMenuButton<String>(
       key: const Key('chat-menu'),
       tooltip: l10n.chatMenu,
-      icon: Icon(BootstrapIcons.three_dots_vertical, color: LuxeColors.text),
+      icon: Icon(BootstrapIcons.three_dots, size: 18, color: LuxeColors.text),
       color: LuxeColors.bg,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(20),
@@ -865,12 +1035,9 @@ class _ChatScreenState extends State<ChatScreen> {
         if (friend != null)
           _menuItem('profile', BootstrapIcons.person, l10n.chatViewProfileMenu),
         if (!convo.isDirect) ...[
+          _menuItem('info', BootstrapIcons.info_circle, l10n.chatOpenInfo),
           if (_isOwner && widget.loadFriends != null)
             _menuItem('add', BootstrapIcons.person_plus, l10n.chatAddMembers),
-          _menuItem(
-              'share', BootstrapIcons.box_arrow_up_right, l10n.chatShareGroup),
-          _menuItem(
-              'boost', BootstrapIcons.lightning_charge, l10n.chatBoostGroup),
         ],
         _menuItem(
           ChatOption.mute.name,
@@ -899,133 +1066,296 @@ class _ChatScreenState extends State<ChatScreen> {
       ],
     );
 
-    final pinned = _messages.where((m) => m.pinned).toList();
+    final pinned = _messages.where((m) => m.pinned && !m.deleted).toList();
     final voteCard = _voteCard();
+    // The bars at the top float over the messages.
+    final top = _headerHeight + (pinned.isEmpty ? 0 : 52);
     final list = _loading
         ? const Center(child: BeeLoader())
         : _messages.isEmpty && voteCard == null
-            ? Center(
-                child: Text(
-                  l10n.chatStart,
-                  style: TextStyle(color: LuxeColors.muted),
-                ),
-              )
-            : SingleChildScrollView(
-                key: const Key('chat-message-list'),
-                controller: _scroll,
-                padding: const EdgeInsets.fromLTRB(10, 8, 10, 80),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    for (var i = 0; i < _messages.length; i++)
-                      KeyedSubtree(
-                        key: _keyFor(_messages[i].id),
-                        child: _messages[i].isSystem
-                            ? SystemLine(message: _messages[i], meId: _me)
-                            : _tile(_messages[i], grouped: _grouped(i)),
+            ? Center(child: ChatChip(l10n.chatStart))
+            : NotificationListener<ScrollMetricsNotification>(
+                onNotification: _stayAtEnd,
+                child: SingleChildScrollView(
+                  key: const Key('chat-message-list'),
+                  controller: _scroll,
+                  // Goes on under the message field, over the paper.
+                  clipBehavior: Clip.none,
+                  padding: EdgeInsets.fromLTRB(10, top + 4, 10, 10),
+                  child: Center(
+                    child: ConstrainedBox(
+                      constraints: const BoxConstraints(maxWidth: 860),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          for (var i = 0; i < _messages.length; i++) ...[
+                            if (_dayBefore(i) case final day?) ChatChip(day),
+                            if (_messages[i].id == _firstNewId)
+                              ChatChip(
+                                l10n.chatNewMessages,
+                                key: const Key('chat-new-line'),
+                              ),
+                            KeyedSubtree(
+                              key: _keyFor(_messages[i].id),
+                              child: _messages[i].isSystem
+                                  ? SystemLine(message: _messages[i], meId: _me)
+                                  : _tile(
+                                      _messages[i],
+                                      grouped: _grouped(i),
+                                      endsRun: i == _messages.length - 1 ||
+                                          !_grouped(i + 1),
+                                    ),
+                            ),
+                          ],
+                          if (voteCard != null) voteCard,
+                        ],
                       ),
-                    if (_seen)
-                      Padding(
-                        key: const Key('chat-seen'),
-                        padding:
-                            const EdgeInsetsDirectional.only(end: 8, top: 2),
-                        child: Text(
-                          l10n.chatSeen,
-                          textAlign: TextAlign.end,
-                          style:
-                              TextStyle(color: LuxeColors.muted, fontSize: 11),
-                        ),
-                      ),
-                    if (voteCard != null) voteCard,
-                  ],
+                    ),
+                  ),
                 ),
               );
 
-    final body = Column(
-      children: [
-        if (pinned.isNotEmpty) PinnedBar(pinned: pinned, onTap: _jumpToPinned),
-        Expanded(
-          child: GestureDetector(
-            onTap: () {
-              if (_panel != null) setState(() => _panel = null);
-            },
-            child: list,
-          ),
-        ),
-        if (convo.block != ChatBlock.none)
-          _BlockedBanner(
-            text: convo.block == ChatBlock.byMe
-                ? l10n.chatYouBlocked(friend?.username ?? '')
-                : l10n.chatBlockedYou,
-            actionLabel:
-                convo.block == ChatBlock.byMe ? l10n.chatUnblockShort : null,
-            onAction: () => _option(ChatOption.block),
-          )
-        else
-          _Composer(
-            controller: _composer,
-            focus: _focus,
-            sending: _sending,
-            editing: _editing,
-            onCancelEdit: _cancelEdit,
-            replyTo: _replyTo,
-            mentionQuery: _mentionQuery,
-            members: convo.others(_me),
-            onCancelReply: () => setState(() => _replyTo = null),
-            onMention: _insertMention,
-            onSend: _send,
-            onAttach: _attach,
-            onEmoji: _togglePanel,
-          ),
-        if (_panel != null && convo.block == ChatBlock.none)
-          EmojiPanel(
+    final wide = WindowSizeClass.of(context).hasSideNav;
+    final panel = _panel == null || convo.block != ChatBlock.none
+        ? null
+        : EmojiPanel(
             key: ValueKey(_panel is _ReactionPanel),
             emojiOnly: _panel is _ReactionPanel,
             onPick: _picked,
             onClose: () => setState(() => _panel = null),
+          );
+
+    final body = ClipRect(
+      child: Column(
+        children: [
+          Expanded(
+            child: Stack(
+              clipBehavior: Clip.none,
+              children: [
+                Positioned.fill(
+                  child: GestureDetector(
+                    onTap: () {
+                      if (_panel != null) setState(() => _panel = null);
+                    },
+                    child: list,
+                  ),
+                ),
+                Positioned(
+                  top: 0,
+                  left: 0,
+                  right: 0,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      _header(titleRow, menu),
+                      if (pinned.isNotEmpty)
+                        Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 12),
+                          child:
+                              PinnedBar(pinned: pinned, onTap: _jumpToPinned),
+                        ),
+                    ],
+                  ),
+                ),
+                if (_away)
+                  PositionedDirectional(
+                    end: 14,
+                    bottom: 8,
+                    child: _DownButton(
+                      count: _waiting,
+                      onTap: () => _scrollToEnd(),
+                    ),
+                  ),
+                // On wide windows it opens over the chat, by its button.
+                if (wide && panel != null)
+                  PositionedDirectional(
+                    end: 12,
+                    bottom: 4,
+                    width: 360,
+                    child: DecoratedBox(
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(24),
+                        boxShadow: const [
+                          BoxShadow(color: Color(0x40000000), blurRadius: 24),
+                        ],
+                      ),
+                      child: ClipRRect(
+                        borderRadius: BorderRadius.circular(24),
+                        child: panel,
+                      ),
+                    ),
+                  ),
+              ],
+            ),
           ),
-      ],
+          if (convo.block != ChatBlock.none)
+            _BlockedBanner(
+              text: convo.block == ChatBlock.byMe
+                  ? l10n.chatYouBlocked(friend?.username ?? '')
+                  : l10n.chatBlockedYou,
+              actionLabel:
+                  convo.block == ChatBlock.byMe ? l10n.chatUnblockShort : null,
+              onAction: () => _option(ChatOption.block),
+            )
+          else
+            _Composer(
+              controller: _composer,
+              focus: _focus,
+              sending: _sending,
+              editing: _editing,
+              onCancelEdit: _cancelEdit,
+              replyTo: _replyTo,
+              mentionQuery: _mentionQuery,
+              members: convo.others(_me),
+              onCancelReply: () => setState(() => _replyTo = null),
+              onMention: _insertMention,
+              onSend: _send,
+              onAttach: _attach,
+              onEmoji: _togglePanel,
+            ),
+          if (!wide && panel != null) panel,
+        ],
+      ),
     );
 
-    if (widget.embedded) {
-      return DecoratedBox(
-        decoration: BoxDecoration(
-          color: LuxeColors.bg,
-        ),
-        child: Column(
+    if (widget.embedded) return ChatPaper(child: body);
+    final dark = Theme.of(context).brightness == Brightness.dark;
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: dark ? SystemUiOverlayStyle.light : SystemUiOverlayStyle.dark,
+      child: Scaffold(
+        backgroundColor: ChatLook.paperBottom,
+        body: ChatPaper(child: SafeArea(bottom: false, child: body)),
+      ),
+    );
+  }
+
+  static const _headerHeight = 72.0;
+
+  /// Who it is, search and the menu, floating over the messages. Searching
+  /// takes the whole bar.
+  Widget _header(Widget titleRow, Widget menu) {
+    final l10n = context.l10n;
+    Widget button(String key, String label, IconData icon, VoidCallback? tap) =>
+        IconButton(
+          key: Key(key),
+          tooltip: label,
+          iconSize: 18,
+          onPressed: tap,
+          icon: Icon(icon),
+          color: LuxeColors.text,
+        );
+    final hits = _find == null ? const <ChatMessage>[] : _hits;
+    return SizedBox(
+      key: const Key('chat-pane-header'),
+      height: _headerHeight,
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
+        child: Row(
           children: [
-            SizedBox(
-              key: const Key('chat-pane-header'),
-              height: 72,
-              child: Padding(
-                padding: const EdgeInsetsDirectional.fromSTEB(16, 0, 8, 0),
-                child: Row(
-                  children: [Expanded(child: titleRow), menu],
+            if (!widget.embedded) ...[
+              ChatBar(
+                child: SizedBox.square(
+                  dimension: 52,
+                  child: IconButton(
+                    key: const Key('chat-back'),
+                    tooltip: l10n.overviewBack,
+                    icon: Icon(AppIcons.backFor(context), size: 22),
+                    color: LuxeColors.text,
+                    onPressed: () => Navigator.maybePop(context),
+                  ),
                 ),
               ),
-            ),
-            Divider(height: 1, color: LuxeColors.hair),
-            Expanded(child: body),
+              const SizedBox(width: 8),
+            ],
+            if (_find == null) ...[
+              Expanded(
+                child: ChatBar(
+                  child: SizedBox(
+                    height: 52,
+                    child: Padding(
+                      padding: const EdgeInsetsDirectional.only(start: 8),
+                      child: titleRow,
+                    ),
+                  ),
+                ),
+              ),
+              const SizedBox(width: 8),
+              ChatBar(
+                child: SizedBox(
+                  height: 52,
+                  child: Row(
+                    children: [
+                      button('chat-find', l10n.chatSearchHere,
+                          BootstrapIcons.search, () => _onFind('')),
+                      menu,
+                    ],
+                  ),
+                ),
+              ),
+            ] else
+              Expanded(
+                child: ChatBar(
+                  child: SizedBox(
+                    height: 52,
+                    child: Row(
+                      children: [
+                        const SizedBox(width: 18),
+                        Expanded(
+                          child: CallbackShortcuts(
+                            bindings: {
+                              const SingleActivator(LogicalKeyboardKey.escape):
+                                  _closeFind,
+                            },
+                            child: TextField(
+                              key: const Key('chat-find-field'),
+                              controller: _finder,
+                              autofocus: true,
+                              onChanged: _onFind,
+                              onSubmitted: (_) => _moveHit(1),
+                              textInputAction: TextInputAction.search,
+                              style: HomeLook.text(16, color: LuxeColors.text),
+                              decoration: InputDecoration(
+                                hintText: l10n.chatSearchHere,
+                                hintMaxLines: 1,
+                                hintStyle:
+                                    HomeLook.text(16, color: LuxeColors.muted),
+                                border: InputBorder.none,
+                                enabledBorder: InputBorder.none,
+                                focusedBorder: InputBorder.none,
+                                filled: false,
+                                isDense: true,
+                              ),
+                            ),
+                          ),
+                        ),
+                        if (_find!.trim().isNotEmpty)
+                          Text(
+                            hits.isEmpty
+                                ? '0'
+                                : '${_findIndex % hits.length + 1}/${hits.length}',
+                            key: const Key('chat-find-count'),
+                            style: HomeLook.text(14, color: LuxeColors.muted),
+                          ),
+                        button(
+                            'chat-find-older',
+                            l10n.chatSearchNext,
+                            BootstrapIcons.chevron_up,
+                            hits.isEmpty ? null : () => _moveHit(1)),
+                        button(
+                            'chat-find-newer',
+                            l10n.chatSearchPrevious,
+                            BootstrapIcons.chevron_down,
+                            hits.isEmpty ? null : () => _moveHit(-1)),
+                        button('chat-find-close', l10n.inboxCloseSearch,
+                            BootstrapIcons.x_lg, _closeFind),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
           ],
         ),
-      );
-    }
-
-    return Scaffold(
-      backgroundColor: LuxeColors.bg,
-      appBar: AppBar(
-        backgroundColor: LuxeColors.bg,
-        surfaceTintColor: Colors.transparent,
-        foregroundColor: LuxeColors.text,
-        titleSpacing: 0,
-        title: titleRow,
-        actions: [menu],
-        bottom: PreferredSize(
-          preferredSize: const Size.fromHeight(1),
-          child: Divider(height: 1, color: LuxeColors.hair),
-        ),
       ),
-      body: body,
     );
   }
 
@@ -1037,12 +1367,11 @@ class _ChatScreenState extends State<ChatScreen> {
         child: Row(
           children: [
             Icon(icon,
-                size: 16,
-                color: danger ? const Color(0xFFB3402F) : LuxeColors.text),
+                size: 16, color: danger ? ChatLook.danger : LuxeColors.text),
             const SizedBox(width: 12),
             Text(label,
                 style: TextStyle(
-                    color: danger ? const Color(0xFFB3402F) : LuxeColors.text)),
+                    color: danger ? ChatLook.danger : LuxeColors.text)),
           ],
         ),
       );
@@ -1131,12 +1460,12 @@ class _Composer extends StatelessWidget {
           if (editing != null)
             Container(
               key: const Key('edit-bar'),
-              margin: const EdgeInsets.symmetric(horizontal: 14),
+              margin: const EdgeInsets.fromLTRB(68, 0, 68, 6),
               padding: const EdgeInsetsDirectional.fromSTEB(14, 2, 2, 2),
               decoration: BoxDecoration(
-                color: LuxeColors.surface,
-                borderRadius:
-                    const BorderRadius.vertical(top: Radius.circular(16)),
+                color: ChatLook.bar,
+                borderRadius: BorderRadius.circular(16),
+                border: Border.all(color: HomeLook.line),
               ),
               child: Row(
                 children: [
@@ -1162,12 +1491,12 @@ class _Composer extends StatelessWidget {
           if (reply != null && editing == null)
             Container(
               key: const Key('reply-bar'),
-              margin: const EdgeInsets.symmetric(horizontal: 14),
+              margin: const EdgeInsets.fromLTRB(68, 0, 68, 6),
               padding: const EdgeInsetsDirectional.fromSTEB(14, 2, 2, 2),
               decoration: BoxDecoration(
-                color: LuxeColors.surface,
-                borderRadius:
-                    const BorderRadius.vertical(top: Radius.circular(16)),
+                color: ChatLook.bar,
+                borderRadius: BorderRadius.circular(16),
+                border: Border.all(color: HomeLook.line),
               ),
               child: Row(
                 children: [
@@ -1196,51 +1525,103 @@ class _Composer extends StatelessWidget {
                 ],
               ),
             ),
-          Container(
-            margin: const EdgeInsets.fromLTRB(12, 0, 12, 10),
-            padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
-            decoration: BoxDecoration(
-              color: LuxeColors.surface,
-              borderRadius: BorderRadius.circular(26),
-              border: Border.all(color: LuxeColors.hair),
-            ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(12, 0, 12, 10),
             child: Row(
+              crossAxisAlignment: CrossAxisAlignment.end,
               children: [
-                IconButton(
-                  key: const Key('chat-attach'),
-                  tooltip: l10n.chatAdd,
-                  onPressed: editing == null ? onAttach : null,
-                  icon: Icon(BootstrapIcons.plus_lg, color: LuxeColors.text),
-                ),
-                Expanded(
-                  child: TextField(
-                    key: const Key('chat-composer'),
-                    controller: controller,
-                    focusNode: focus,
-                    minLines: 1,
-                    maxLines: 4,
-                    textInputAction: TextInputAction.send,
-                    onSubmitted: (_) => onSend(),
-                    style: TextStyle(color: LuxeColors.text),
-                    decoration: InputDecoration(
-                      hintText: l10n.chatHint,
-                      hintStyle: TextStyle(color: LuxeColors.muted),
-                      border: InputBorder.none,
+                ChatBar(
+                  child: SizedBox.square(
+                    dimension: 48,
+                    child: IconButton(
+                      key: const Key('chat-attach'),
+                      tooltip: l10n.chatAdd,
+                      onPressed: editing == null ? onAttach : null,
+                      iconSize: 19,
+                      icon: Icon(BootstrapIcons.paperclip,
+                          color: LuxeColors.text),
                     ),
                   ),
                 ),
-                IconButton(
-                  key: const Key('chat-emoji'),
-                  tooltip: l10n.chatEmojiButton,
-                  onPressed: onEmoji,
-                  icon:
-                      Icon(BootstrapIcons.emoji_smile, color: LuxeColors.text),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: ChatBar(
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.end,
+                      children: [
+                        const SizedBox(width: 18),
+                        Expanded(
+                          child: TextField(
+                            key: const Key('chat-composer'),
+                            controller: controller,
+                            focusNode: focus,
+                            minLines: 1,
+                            maxLines: 5,
+                            textInputAction: TextInputAction.send,
+                            onSubmitted: (_) => onSend(),
+                            style: HomeLook.text(16,
+                                color: LuxeColors.text, height: 1.35),
+                            decoration: InputDecoration(
+                              hintText: l10n.chatHint,
+                              hintMaxLines: 1,
+                              hintStyle: HomeLook.text(16,
+                                  color: LuxeColors.muted, height: 1.35),
+                              border: InputBorder.none,
+                              enabledBorder: InputBorder.none,
+                              focusedBorder: InputBorder.none,
+                              filled: false,
+                              isDense: true,
+                              contentPadding:
+                                  const EdgeInsets.symmetric(vertical: 13),
+                            ),
+                          ),
+                        ),
+                        SizedBox.square(
+                          dimension: 48,
+                          child: IconButton(
+                            key: const Key('chat-emoji'),
+                            tooltip: l10n.chatEmojiButton,
+                            onPressed: onEmoji,
+                            iconSize: 20,
+                            icon: Icon(BootstrapIcons.emoji_smile,
+                                color: LuxeColors.muted),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
                 ),
-                IconButton(
-                  key: const Key('chat-send'),
-                  tooltip: l10n.chatSend,
-                  onPressed: sending ? null : onSend,
-                  icon: Icon(BootstrapIcons.send_fill, color: LuxeColors.text),
+                const SizedBox(width: 8),
+                // Green once there is something to send.
+                ValueListenableBuilder(
+                  valueListenable: controller,
+                  builder: (context, value, _) {
+                    final ready = value.text.trim().isNotEmpty;
+                    return Material(
+                      color: ready ? HomeLook.accent : ChatLook.bar,
+                      shape: CircleBorder(
+                        side: ready
+                            ? BorderSide.none
+                            : BorderSide(color: HomeLook.line),
+                      ),
+                      clipBehavior: Clip.antiAlias,
+                      child: SizedBox.square(
+                        dimension: 48,
+                        child: IconButton(
+                          key: const Key('chat-send'),
+                          tooltip: l10n.chatSend,
+                          onPressed: sending ? null : onSend,
+                          iconSize: 19,
+                          icon: Icon(
+                            editing == null
+                                ? BootstrapIcons.send_fill
+                                : BootstrapIcons.check_lg,
+                            color: ready ? HomeLook.onAccent : LuxeColors.muted,
+                          ),
+                        ),
+                      ),
+                    );
+                  },
                 ),
               ],
             ),
@@ -1272,9 +1653,9 @@ class _BlockedBanner extends StatelessWidget {
           padding: const EdgeInsetsDirectional.fromSTEB(16, 6, 6, 6),
           constraints: const BoxConstraints(minHeight: 52),
           decoration: BoxDecoration(
-            color: LuxeColors.surface,
+            color: ChatLook.bar,
             borderRadius: BorderRadius.circular(26),
-            border: Border.all(color: LuxeColors.hair),
+            border: Border.all(color: HomeLook.line),
           ),
           child: Row(
             children: [
@@ -1291,6 +1672,34 @@ class _BlockedBanner extends StatelessWidget {
                   child: Text(label, style: TextStyle(color: LuxeColors.text)),
                 ),
             ],
+          ),
+        ),
+      );
+}
+
+/// Back to the newest message, with how many arrived meanwhile.
+class _DownButton extends StatelessWidget {
+  const _DownButton({required this.count, required this.onTap});
+
+  final int count;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) => Badge(
+        isLabelVisible: count > 0,
+        label: Text('$count'),
+        backgroundColor: HomeLook.accent,
+        textColor: HomeLook.onAccent,
+        child: ChatBar(
+          child: SizedBox.square(
+            dimension: 44,
+            child: IconButton(
+              key: const Key('chat-down'),
+              tooltip: context.l10n.chatToNewest,
+              iconSize: 18,
+              onPressed: onTap,
+              icon: Icon(BootstrapIcons.chevron_down, color: LuxeColors.text),
+            ),
           ),
         ),
       );

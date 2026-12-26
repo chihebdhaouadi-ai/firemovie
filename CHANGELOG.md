@@ -7,6 +7,7 @@ All notable changes to the FilmSage Flutter client. Format:
 ## [Unreleased]
 
 ### Changed
+- Inbox (#65): a new design. Folders with counts, a search that is always there and also finds friends, green bubbles on paper with film drawings, days, a New messages line, read marks, search in a chat, drafts, Enter to send, menus at the mouse. New messages no longer pull you down while you read older ones. "Share group" and "Boost group", which did nothing, are gone.
 - Films shelf (#64): the tabs are called Popular Films and Upcoming.
 - Where to watch (#63): the logos of all streaming services load on the web.
 - Film page (#62): "Share your take" is a line under What people said, also on phones; Cast and Crew are boxes that open when tapped, beside Your experience, with every streaming service below; likes sit closer to the text.

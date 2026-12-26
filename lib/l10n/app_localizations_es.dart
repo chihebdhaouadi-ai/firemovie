@@ -2613,6 +2613,27 @@ class AppLocalizationsEs extends AppLocalizations {
   String get storiesTitle => 'Historias de amigos';
 
   @override
+  String get inboxUnreadFilter => 'No leídos';
+
+  @override
+  String get chatDraft => 'Borrador';
+
+  @override
+  String get chatNewMessages => 'Mensajes nuevos';
+
+  @override
+  String get chatSearchHere => 'Buscar en este chat';
+
+  @override
+  String get chatSearchPrevious => 'Resultado anterior';
+
+  @override
+  String get chatSearchNext => 'Resultado siguiente';
+
+  @override
+  String get chatToNewest => 'Ir al último mensaje';
+
+  @override
   String get inboxSearch => 'Buscar';
 
   @override
@@ -2771,12 +2792,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get chatMenu => 'Menú del grupo';
 
   @override
-  String get chatShareGroup => 'Compartir grupo';
-
-  @override
-  String get chatBoostGroup => 'Impulsar grupo';
-
-  @override
   String get chatReport => 'Denunciar';
 
   @override
@@ -2784,16 +2799,6 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get chatShareBody => 'Envía el grupo a una conversación.';
-
-  @override
-  String chatSharedTo(String name) {
-    return 'Compartido con $name';
-  }
-
-  @override
-  String chatBoosted(String name) {
-    return 'Impulso iniciado para $name';
-  }
 
   @override
   String get chatReportTitle => 'Denunciar este grupo';

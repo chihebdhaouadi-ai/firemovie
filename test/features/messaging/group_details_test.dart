@@ -6,7 +6,6 @@ import 'package:film_wise_mobile/features/messaging/data/messaging_repository.da
 import 'package:film_wise_mobile/features/messaging/views/chat_screen.dart';
 import 'package:film_wise_mobile/features/messaging/views/group_info_screen.dart';
 import 'package:film_wise_mobile/features/messaging/views/inbox_sheets.dart';
-import 'package:film_wise_mobile/features/messaging/views/inbox_tab.dart';
 import 'package:film_wise_mobile/features/social/data/social_models.dart';
 import 'package:film_wise_mobile/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
@@ -194,40 +193,5 @@ void main() {
     await tester.tap(find.byKey(const Key('member-profile')));
     await tester.pumpAndSettle();
     expect(opened, [3]);
-  });
-
-  testWidgets('the side rail shows a group photo, else its letter',
-      (tester) async {
-    final withPhoto = Conversation(
-      id: 21,
-      kind: ConversationKind.group,
-      title: 'Heist club',
-      members: const [_me, _ana],
-      updatedAt: _t,
-      photoUrl: 'http://example.test/heist.png',
-    );
-    final plain = Conversation(
-      id: 22,
-      kind: ConversationKind.group,
-      title: 'noir',
-      members: const [_me, _ben],
-      updatedAt: _t,
-    );
-    await tester.pumpWidget(_app(Scaffold(
-      body: Row(children: [
-        GroupRail(
-          visible: true,
-          groups: [withPhoto, plain],
-          onOpen: (_) {},
-          onAll: () {},
-        ),
-        const Expanded(child: SizedBox()),
-      ]),
-    )));
-    await tester.pump(const Duration(seconds: 1));
-
-    expect(find.byKey(const Key('rail-photo-21')), findsOneWidget);
-    expect(find.byKey(const Key('rail-photo-22')), findsNothing);
-    expect(find.text('N'), findsOneWidget);
   });
 }

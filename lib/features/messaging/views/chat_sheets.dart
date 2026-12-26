@@ -8,12 +8,15 @@ import 'package:image_picker/image_picker.dart';
 
 import '../../../core/widgets/app_sheet.dart';
 import '../../../core/l10n_context.dart';
+import '../../../core/layout/window_size.dart';
+import '../../../core/motion.dart';
+import '../../../core/theme/home_look.dart';
 import '../../../core/widgets/avatar_frame.dart';
 import '../../../core/widgets/luxe_palette.dart';
 import '../../find/data/find_repository.dart';
 import '../data/messaging_models.dart';
+import 'chat_look.dart';
 import 'chat_message_tile.dart';
-import 'conversation_avatar.dart';
 import 'emoji_panel.dart';
 
 /// Largest photo or video a member may send.
@@ -356,31 +359,171 @@ enum AttachChoice { photo, video, movie, poll }
 
 Future<AttachChoice?> showAttachSheet(BuildContext context) {
   final l10n = context.l10n;
-  return _sheet<AttachChoice>(
+  return showChatMenu<AttachChoice>(
     context,
-    (context) => SheetBody(
-      title: l10n.chatAddTitle,
-      children: [
-        for (final (choice, label, detail) in [
-          (AttachChoice.photo, l10n.chatPhoto, l10n.chatPhotoBody),
-          (AttachChoice.video, l10n.chatVideo, l10n.chatVideoBody),
-          (AttachChoice.movie, l10n.chatMovie, l10n.chatMovieBody),
-          (AttachChoice.poll, l10n.chatPoll, l10n.chatPollBody),
-        ])
-          SheetOption(
-            key: Key('attach-${choice.name}'),
-            label: label,
-            detail: detail,
-            onTap: () => Navigator.of(context).pop(choice),
-          ),
-        SheetButton(
-          label: l10n.chatCancel,
-          outlined: true,
-          onTap: () => Navigator.of(context).pop(),
+    title: l10n.chatAddTitle,
+    items: [
+      for (final (choice, icon, label, detail) in [
+        (
+          AttachChoice.photo,
+          BootstrapIcons.image,
+          l10n.chatPhoto,
+          l10n.chatPhotoBody
         ),
-      ],
+        (
+          AttachChoice.video,
+          BootstrapIcons.camera_video,
+          l10n.chatVideo,
+          l10n.chatVideoBody
+        ),
+        (
+          AttachChoice.movie,
+          BootstrapIcons.film,
+          l10n.chatMovie,
+          l10n.chatMovieBody
+        ),
+        (
+          AttachChoice.poll,
+          BootstrapIcons.bar_chart,
+          l10n.chatPoll,
+          l10n.chatPollBody
+        ),
+      ])
+        ChatMenuItem(
+          key: Key('attach-${choice.name}'),
+          value: choice,
+          icon: icon,
+          label: label,
+          detail: detail,
+        ),
+    ],
+  );
+}
+
+/// One line of a chat menu.
+class ChatMenuItem<T> {
+  const ChatMenuItem({
+    required this.value,
+    required this.icon,
+    required this.label,
+    this.detail,
+    this.danger = false,
+    this.key,
+  });
+
+  final T value;
+  final IconData icon;
+  final String label;
+
+  /// A few more words, shown on phones.
+  final String? detail;
+  final bool danger;
+  final Key? key;
+}
+
+/// A short list of things to do: at the mouse on wide windows, from the
+/// bottom on phones.
+Future<T?> showChatMenu<T>(
+  BuildContext context, {
+  required String title,
+  required List<ChatMenuItem<T>> items,
+}) {
+  final wide = WindowSizeClass.of(context).hasSideNav;
+  return showAppSheet<T>(
+    menu: true,
+    context: context,
+    isScrollControlled: true,
+    backgroundColor: LuxeColors.bg,
+    shape: const RoundedRectangleBorder(
+      borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+    ),
+    builder: (context) => SafeArea(
+      child: SingleChildScrollView(
+        padding: EdgeInsets.fromLTRB(6, wide ? 0 : 16, 6, wide ? 6 : 12),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            if (!wide)
+              Padding(
+                padding: const EdgeInsets.fromLTRB(14, 0, 14, 8),
+                child: Text(
+                  title,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: HomeLook.heading,
+                ),
+              ),
+            for (final item in items)
+              ChatMenuRow(
+                key: item.key,
+                icon: item.icon,
+                label: item.label,
+                detail: wide ? null : item.detail,
+                danger: item.danger,
+                onTap: () => Navigator.of(context).pop(item.value),
+              ),
+          ],
+        ),
+      ),
     ),
   );
+}
+
+/// How a line of a chat menu looks.
+class ChatMenuRow extends StatelessWidget {
+  const ChatMenuRow({
+    super.key,
+    required this.icon,
+    required this.label,
+    required this.onTap,
+    this.detail,
+    this.danger = false,
+  });
+
+  final IconData icon;
+  final String label;
+  final String? detail;
+  final bool danger;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final color = danger ? ChatLook.danger : LuxeColors.text;
+    return Material(
+      type: MaterialType.transparency,
+      child: InkWell(
+        borderRadius: BorderRadius.circular(12),
+        onTap: onTap,
+        child: Container(
+          constraints: const BoxConstraints(minHeight: 44),
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+          child: Row(
+            children: [
+              Icon(icon, size: 18, color: color),
+              const SizedBox(width: 14),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(label, style: TextStyle(color: color, fontSize: 15)),
+                    if (detail case final detail?)
+                      Text(
+                        detail,
+                        style: TextStyle(
+                            color: LuxeColors.muted,
+                            fontSize: 13,
+                            height: 1.35),
+                      ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
 }
 
 /// Finds films by title for the movie card.
@@ -741,49 +884,6 @@ class _PostSheetState extends State<_PostSheet> {
   }
 }
 
-/// Picks a conversation to share the group to.
-Future<Conversation?> showShareSheet(
-  BuildContext context, {
-  required List<Conversation> targets,
-  required int? meId,
-}) {
-  final l10n = context.l10n;
-  return _sheet<Conversation>(
-    context,
-    (context) => SheetBody(
-      title: l10n.chatShareGroup,
-      body: l10n.chatShareBody,
-      children: [
-        for (final target in targets)
-          InkWell(
-            key: Key('share-${target.id}'),
-            borderRadius: BorderRadius.circular(16),
-            onTap: () => Navigator.of(context).pop(target),
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-              child: Row(
-                children: [
-                  ConversationAvatar(
-                      conversation: target, meId: meId, size: 38),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: Text(target.title,
-                        style: TextStyle(color: LuxeColors.text)),
-                  ),
-                ],
-              ),
-            ),
-          ),
-        SheetButton(
-          label: l10n.chatCancel,
-          outlined: true,
-          onTap: () => Navigator.of(context).pop(),
-        ),
-      ],
-    ),
-  );
-}
-
 /// Asks why the group is being reported; true once a reason is picked.
 /// Why a chat or message is reported; returns the reason sent to the server
 /// ("spam", "harassment", "hate", "nsfw" or "other"), or null.
@@ -1030,7 +1130,8 @@ final class HoldReport extends HoldResult {
 }
 
 /// Lifts a held message above a dimmed screen, with a bar of reactions above
-/// it and a menu below (Telegram style).
+/// it and a menu below. With [at], the mouse, both open there and the message
+/// stays where it is.
 Future<HoldResult?> showHoldMenu(
   BuildContext context, {
   required Rect rect,
@@ -1046,35 +1147,56 @@ Future<HoldResult?> showHoldMenu(
   bool canEdit = false,
   bool canDelete = false,
   bool canReport = false,
+  Offset? at,
 }) {
   final l10n = context.l10n;
   return Navigator.of(context).push<HoldResult>(PageRouteBuilder<HoldResult>(
     opaque: false,
     barrierDismissible: true,
-    barrierColor: Colors.black38,
-    transitionDuration: const Duration(milliseconds: 150),
+    barrierColor: at == null ? Colors.black38 : Colors.transparent,
+    transitionDuration: calmMotion(const Duration(milliseconds: 150)),
     pageBuilder: (context, _, __) {
       final size = MediaQuery.sizeOf(context);
       final pad = MediaQuery.paddingOf(context);
       final barWidth = (reactions.length + (allowMore ? 1 : 0)) * 44.0 + 20;
-      final menuItems = <(String, HoldResult, Key)>[
+      final menuItems = <(IconData, String, HoldResult, Key)>[
         if (canReply)
-          (l10n.chatReply, const HoldReply(), const Key('hold-reply')),
-        if (canCopy) (l10n.chatCopy, const HoldCopy(), const Key('hold-copy')),
-        if (canEdit) (l10n.chatEdit, const HoldEdit(), const Key('hold-edit')),
+          (
+            BootstrapIcons.reply,
+            l10n.chatReply,
+            const HoldReply(),
+            const Key('hold-reply')
+          ),
+        if (canCopy)
+          (
+            BootstrapIcons.copy,
+            l10n.chatCopy,
+            const HoldCopy(),
+            const Key('hold-copy')
+          ),
+        if (canEdit)
+          (
+            BootstrapIcons.pencil,
+            l10n.chatEdit,
+            const HoldEdit(),
+            const Key('hold-edit')
+          ),
         if (canPin)
           (
+            BootstrapIcons.pin_angle,
             pinned ? l10n.chatUnpin : l10n.chatPin,
             const HoldPin(),
             const Key('hold-pin'),
           ),
         if (otherName != null) ...[
           (
+            BootstrapIcons.at,
             l10n.chatMention(otherName),
             const HoldMention(),
             const Key('hold-mention')
           ),
           (
+            BootstrapIcons.person,
             l10n.chatViewProfile,
             const HoldProfile(),
             const Key('hold-profile')
@@ -1082,22 +1204,26 @@ Future<HoldResult?> showHoldMenu(
         ],
         if (canReport)
           (
+            BootstrapIcons.flag,
             l10n.chatReportMessage,
             const HoldReport(),
             const Key('hold-report')
           ),
         if (canDelete)
           (
+            BootstrapIcons.trash,
             l10n.chatDeleteMessage,
             const HoldDelete(),
             const Key('hold-delete')
           ),
       ];
       final menuHeight = menuItems.length * 44.0 + 12;
-      final left = (rect.left + 36).clamp(8.0, size.width - 228);
-      final barLeft = (rect.left + 36).clamp(8.0, size.width - barWidth - 8);
-      final barTop = (rect.top - 62).clamp(pad.top + 8, size.height - 120);
-      final menuTop = (rect.bottom + 8)
+      final x = at?.dx ?? rect.left + 36;
+      final left = x.clamp(8.0, size.width - 248);
+      final barLeft = x.clamp(8.0, size.width - barWidth - 8);
+      final barTop = (at == null ? rect.top - 62 : at.dy - 60).clamp(
+          pad.top + 8, size.height - 120 - (at == null ? 0 : menuHeight));
+      final menuTop = (at == null ? rect.bottom + 8 : barTop + 62)
           .clamp(pad.top + 70, size.height - pad.bottom - menuHeight - 8);
       return Stack(
         children: [
@@ -1107,14 +1233,15 @@ Future<HoldResult?> showHoldMenu(
               onTap: () => Navigator.of(context).pop(),
             ),
           ),
-          Positioned(
-            left: rect.left,
-            top: rect.top.clamp(pad.top, size.height - rect.height),
-            width: rect.width,
-            child: IgnorePointer(
-                child:
-                    Material(type: MaterialType.transparency, child: lifted)),
-          ),
+          if (at == null)
+            Positioned(
+              left: rect.left,
+              top: rect.top.clamp(pad.top, size.height - rect.height),
+              width: rect.width,
+              child: IgnorePointer(
+                  child:
+                      Material(type: MaterialType.transparency, child: lifted)),
+            ),
           if (canReact)
             Positioned(
               left: barLeft.toDouble(),
@@ -1169,7 +1296,7 @@ Future<HoldResult?> showHoldMenu(
           Positioned(
             left: left.toDouble(),
             top: menuTop.toDouble(),
-            width: 220,
+            width: 240,
             child: Material(
               color: LuxeColors.bg,
               elevation: 8,
@@ -1182,21 +1309,13 @@ Future<HoldResult?> showHoldMenu(
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    for (final (label, result, key) in menuItems)
-                      InkWell(
+                    for (final (icon, label, result, key) in menuItems)
+                      ChatMenuRow(
                         key: key,
-                        borderRadius: BorderRadius.circular(12),
+                        icon: icon,
+                        label: label,
+                        danger: result is HoldDelete,
                         onTap: () => Navigator.of(context).pop(result),
-                        child: Container(
-                          height: 44,
-                          alignment: AlignmentDirectional.centerStart,
-                          padding: const EdgeInsets.symmetric(horizontal: 12),
-                          child: Text(label,
-                              style: TextStyle(
-                                  color: result is HoldDelete
-                                      ? const Color(0xFFB3402F)
-                                      : LuxeColors.text)),
-                        ),
                       ),
                   ],
                 ),

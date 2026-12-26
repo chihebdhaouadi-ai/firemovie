@@ -1,3 +1,4 @@
+import 'package:bootstrap_icons/bootstrap_icons.dart';
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -75,31 +76,35 @@ Future<ChatOption?> showChatOptionsSheet(
   required Conversation conversation,
   required int? meId,
 }) {
-  final l10n = context.l10n;
   final friend = directFriend(conversation, meId);
-  return showChatSheet<ChatOption>(
+  return showChatMenu<ChatOption>(
     context,
-    (context) => SheetBody(
-      title: conversation.title,
-      children: [
-        for (final (option, label, danger) in chatOptionLabels(
-          context,
-          conversation: conversation,
-          friend: friend,
-        ))
-          SheetOption(
-            key: Key('chat-option-${option.name}'),
-            label: label,
-            danger: danger,
-            onTap: () => Navigator.of(context).pop(option),
-          ),
-        SheetButton(
-          label: l10n.chatCancel,
-          outlined: true,
-          onTap: () => Navigator.of(context).pop(),
+    title: conversation.title,
+    items: [
+      for (final (option, label, danger) in chatOptionLabels(
+        context,
+        conversation: conversation,
+        friend: friend,
+      ))
+        ChatMenuItem(
+          key: Key('chat-option-${option.name}'),
+          value: option,
+          icon: switch (option) {
+            ChatOption.pin => BootstrapIcons.pin_angle,
+            ChatOption.mute => conversation.muted
+                ? BootstrapIcons.bell
+                : BootstrapIcons.bell_slash,
+            ChatOption.unread => conversation.looksUnread
+                ? BootstrapIcons.envelope_open
+                : BootstrapIcons.envelope,
+            ChatOption.clear => BootstrapIcons.eraser,
+            ChatOption.block => BootstrapIcons.slash_circle,
+            ChatOption.delete => BootstrapIcons.trash,
+          },
+          label: label,
+          danger: danger,
         ),
-      ],
-    ),
+    ],
   );
 }
 

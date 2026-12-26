@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import '../../../core/widgets/avatar_frame.dart';
 import '../../../core/widgets/luxe_palette.dart';
 import '../data/messaging_models.dart';
+import 'chat_look.dart';
 import '../../../core/stable_image_key.dart';
 
 /// The picture for a chat: the friend's avatar, a group icon, or a lock for
@@ -30,6 +31,7 @@ class ConversationAvatar extends StatelessWidget {
         size: size,
         avatarUrl: friend?.avatarUrl,
         initial: friend?.initial ?? '?',
+        backgroundColor: ChatLook.face,
         framed: false,
         animate: false,
         ringWidth: 0,

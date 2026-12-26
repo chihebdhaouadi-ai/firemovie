@@ -1576,6 +1576,13 @@
     }
   },
   "storiesTitle": "Friends' stories",
+  "inboxUnreadFilter": "Unread",
+  "chatDraft": "Draft",
+  "chatNewMessages": "New messages",
+  "chatSearchHere": "Search in this chat",
+  "chatSearchPrevious": "Previous result",
+  "chatSearchNext": "Next result",
+  "chatToNewest": "Go to the newest message",
   "inboxSearch": "Search",
   "inboxSearchHint": "Search conversations",
   "inboxCloseSearch": "Close search",
@@ -1654,27 +1661,9 @@
   "chatPrivateTopic": "Private topic · only members can see it",
   "inboxSelectChat": "Pick a conversation to start chatting",
   "chatMenu": "Group menu",
-  "chatShareGroup": "Share group",
-  "chatBoostGroup": "Boost group",
   "chatReport": "Report",
   "chatLeaveGroup": "Leave group",
   "chatShareBody": "Send the group to a conversation.",
-  "chatSharedTo": "Shared to {name}",
-  "@chatSharedTo": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
-  "chatBoosted": "Boost started for {name}",
-  "@chatBoosted": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
   "chatReportTitle": "Report this group",
   "chatReportBody": "Tell us what is wrong. Members are not notified.",
   "chatReportSpam": "Spam or scam",

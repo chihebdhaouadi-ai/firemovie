@@ -2632,6 +2632,27 @@ class AppLocalizationsRu extends AppLocalizations {
   String get storiesTitle => 'Истории друзей';
 
   @override
+  String get inboxUnreadFilter => 'Новые';
+
+  @override
+  String get chatDraft => 'Черновик';
+
+  @override
+  String get chatNewMessages => 'Новые сообщения';
+
+  @override
+  String get chatSearchHere => 'Поиск в этом чате';
+
+  @override
+  String get chatSearchPrevious => 'Предыдущий результат';
+
+  @override
+  String get chatSearchNext => 'Следующий результат';
+
+  @override
+  String get chatToNewest => 'К последнему сообщению';
+
+  @override
   String get inboxSearch => 'Поиск';
 
   @override
@@ -2790,12 +2811,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String get chatMenu => 'Меню группы';
 
   @override
-  String get chatShareGroup => 'Поделиться группой';
-
-  @override
-  String get chatBoostGroup => 'Продвинуть группу';
-
-  @override
   String get chatReport => 'Пожаловаться';
 
   @override
@@ -2803,16 +2818,6 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get chatShareBody => 'Отправьте группу в чат.';
-
-  @override
-  String chatSharedTo(String name) {
-    return 'Отправлено в $name';
-  }
-
-  @override
-  String chatBoosted(String name) {
-    return 'Продвижение $name запущено';
-  }
 
   @override
   String get chatReportTitle => 'Пожаловаться на группу';

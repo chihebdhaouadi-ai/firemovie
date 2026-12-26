@@ -242,7 +242,7 @@ void main() {
         tester,
         _repo(direct: _direct(seenAt: _t.add(const Duration(minutes: 5)))),
         _direct(seenAt: _t.add(const Duration(minutes: 5))));
-    expect(find.byKey(const Key('chat-seen')), findsOneWidget);
+    expect(find.byKey(const Key('message-seen-2')), findsOneWidget);
     await _done(tester);
   });
 
