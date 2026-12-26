@@ -697,8 +697,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
       CalmPillTone tone,
       VoidCallback? onTap, [
       IconData? icon,
+      Key? key,
     ]) =>
         CalmPill(
+            key: key,
             text: text,
             icon: icon,
             tone: tone,
@@ -707,7 +709,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
       Friendship.self => const [],
       Friendship.none => [
           pill(l10n.friendAdd, CalmPillTone.accent, _addFriend,
-              BootstrapIcons.person_plus),
+              BootstrapIcons.person_plus, const ValueKey('tour-add-friend')),
         ],
       Friendship.outgoing => [
           pill(l10n.friendCancelRequest, CalmPillTone.soft, _onCancel),

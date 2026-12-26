@@ -226,6 +226,7 @@ Widget _homeRoute(BuildContext context) => BlocProvider<HomeBloc>(
           stories: ApiStoryRepository(),
           messaging: ApiMessagingRepository(),
           signedIn: auth is AuthAuthenticated,
+          showTour: kIsWeb,
         ),
       ),
     );

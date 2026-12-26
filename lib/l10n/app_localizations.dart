@@ -9838,6 +9838,420 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Some of this couldn\'t be translated.'**
   String get translatePartly;
+
+  /// No description provided for @tourPick.
+  ///
+  /// In en, this message translates to:
+  /// **'Bzzz! I\'m the BFilm bee. Which language shall we chat in? Choose, and I\'ll pretend I was born speaking it.'**
+  String get tourPick;
+
+  /// No description provided for @tourWelcome.
+  ///
+  /// In en, this message translates to:
+  /// **'Welcome, honoured first users!'**
+  String get tourWelcome;
+
+  /// No description provided for @tourAbout.
+  ///
+  /// In en, this message translates to:
+  /// **'BFilm is a home for people who love films: say what you think, see what friends felt, keep your lists and find tonight\'s movie. We are so happy you\'re the very first to try it. I even polished my antennae.'**
+  String get tourAbout;
+
+  /// No description provided for @tourStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Start the tour'**
+  String get tourStart;
+
+  /// No description provided for @tourNext.
+  ///
+  /// In en, this message translates to:
+  /// **'Next'**
+  String get tourNext;
+
+  /// No description provided for @tourBack.
+  ///
+  /// In en, this message translates to:
+  /// **'Back'**
+  String get tourBack;
+
+  /// No description provided for @tourMore.
+  ///
+  /// In en, this message translates to:
+  /// **'Tell me more'**
+  String get tourMore;
+
+  /// No description provided for @tourSkip.
+  ///
+  /// In en, this message translates to:
+  /// **'Skip to the questions'**
+  String get tourSkip;
+
+  /// No description provided for @tourSkipAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Close the tour'**
+  String get tourSkipAll;
+
+  /// No description provided for @tourReplay.
+  ///
+  /// In en, this message translates to:
+  /// **'Take the tour'**
+  String get tourReplay;
+
+  /// No description provided for @tourComposeSay.
+  ///
+  /// In en, this message translates to:
+  /// **'This line is where stories begin. Tap it and tell the world what you thought of a film.'**
+  String get tourComposeSay;
+
+  /// No description provided for @tourComposeMore.
+  ///
+  /// In en, this message translates to:
+  /// **'A take, a question, a poll, even a video. Spoilers stay blurred until someone dares to tap. I once spoiled an ending. They still don\'t talk to me.'**
+  String get tourComposeMore;
+
+  /// No description provided for @tourSearchSay.
+  ///
+  /// In en, this message translates to:
+  /// **'Lost a film? Search here: films, crew and members, all in one place.'**
+  String get tourSearchSay;
+
+  /// No description provided for @tourSearchMore.
+  ///
+  /// In en, this message translates to:
+  /// **'Press the / key and I\'ll jump straight to it. Faster than me chasing a picnic.'**
+  String get tourSearchMore;
+
+  /// No description provided for @tourFilmsSay.
+  ///
+  /// In en, this message translates to:
+  /// **'These posters are a door each. Behind it: the story, the cast, where to watch and the trailer.'**
+  String get tourFilmsSay;
+
+  /// No description provided for @tourFilmsMore.
+  ///
+  /// In en, this message translates to:
+  /// **'On a film\'s page you can pick up to 3 feelings. “Hungry” is not one. I asked.'**
+  String get tourFilmsMore;
+
+  /// No description provided for @tourInboxSay.
+  ///
+  /// In en, this message translates to:
+  /// **'Your chats live here, one to one or in groups.'**
+  String get tourInboxSay;
+
+  /// No description provided for @tourInboxMore.
+  ///
+  /// In en, this message translates to:
+  /// **'Send a film straight into a chat. “You HAVE to see this” finally has a button.'**
+  String get tourInboxMore;
+
+  /// No description provided for @tourListsSay.
+  ///
+  /// In en, this message translates to:
+  /// **'Collections: your Top 5, what you watched, what you\'ll watch and your own lists.'**
+  String get tourListsSay;
+
+  /// No description provided for @tourListsMore.
+  ///
+  /// In en, this message translates to:
+  /// **'Can\'t decide tonight? Pick at random from your watchlist and blame me.'**
+  String get tourListsMore;
+
+  /// No description provided for @tourChallengesSay.
+  ///
+  /// In en, this message translates to:
+  /// **'Challenges: finish a whole film saga, one film at a time.'**
+  String get tourChallengesSay;
+
+  /// No description provided for @tourChallengesMore.
+  ///
+  /// In en, this message translates to:
+  /// **'Dare a friend. They get a card, then reminders. Popcorn not included. I ate it.'**
+  String get tourChallengesMore;
+
+  /// No description provided for @tourBellSay.
+  ///
+  /// In en, this message translates to:
+  /// **'The bell tells you who answered, who mentioned you and who wants to be friends.'**
+  String get tourBellSay;
+
+  /// No description provided for @tourBellMore.
+  ///
+  /// In en, this message translates to:
+  /// **'A red number means someone has thoughts about your thoughts.'**
+  String get tourBellMore;
+
+  /// No description provided for @tourPostSay.
+  ///
+  /// In en, this message translates to:
+  /// **'In a hurry? This button opens the composer from any page.'**
+  String get tourPostSay;
+
+  /// No description provided for @tourPostMore.
+  ///
+  /// In en, this message translates to:
+  /// **'Write it while it\'s hot. Unlike honey, opinions go stale.'**
+  String get tourPostMore;
+
+  /// No description provided for @tourThemeSay.
+  ///
+  /// In en, this message translates to:
+  /// **'Night owl or early bee? This switches light and dark.'**
+  String get tourThemeSay;
+
+  /// No description provided for @tourThemeMore.
+  ///
+  /// In en, this message translates to:
+  /// **'Dark for the cinema, light for pretending you\'re working.'**
+  String get tourThemeMore;
+
+  /// No description provided for @tourProfileSay.
+  ///
+  /// In en, this message translates to:
+  /// **'And this is you: takes, stats, badges and your cover.'**
+  String get tourProfileSay;
+
+  /// No description provided for @tourProfileMore.
+  ///
+  /// In en, this message translates to:
+  /// **'Earn badges like “Changed my mind”. I never got that one. I\'m always right.'**
+  String get tourProfileMore;
+
+  /// No description provided for @tourAskTrip.
+  ///
+  /// In en, this message translates to:
+  /// **'Before I buzz off: how was the journey?'**
+  String get tourAskTrip;
+
+  /// No description provided for @tourAskBetter.
+  ///
+  /// In en, this message translates to:
+  /// **'What should we improve? Honesty only, I have a stinger.'**
+  String get tourAskBetter;
+
+  /// No description provided for @tourAskHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Confusing, missing, ugly, lovely…'**
+  String get tourAskHint;
+
+  /// No description provided for @tourAskFriend.
+  ///
+  /// In en, this message translates to:
+  /// **'Last one: would you invite a friend?'**
+  String get tourAskFriend;
+
+  /// No description provided for @tourYes.
+  ///
+  /// In en, this message translates to:
+  /// **'Yes'**
+  String get tourYes;
+
+  /// No description provided for @tourMaybe.
+  ///
+  /// In en, this message translates to:
+  /// **'Maybe'**
+  String get tourMaybe;
+
+  /// No description provided for @tourNotYet.
+  ///
+  /// In en, this message translates to:
+  /// **'Not yet'**
+  String get tourNotYet;
+
+  /// No description provided for @tourSend.
+  ///
+  /// In en, this message translates to:
+  /// **'Send'**
+  String get tourSend;
+
+  /// No description provided for @tourBye.
+  ///
+  /// In en, this message translates to:
+  /// **'Thank you! You were wonderful company. The app is yours now. If you miss me, tap the little bee. Bzz-bye!'**
+  String get tourBye;
+
+  /// No description provided for @tourCopy.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy my answers'**
+  String get tourCopy;
+
+  /// No description provided for @tourCopied.
+  ///
+  /// In en, this message translates to:
+  /// **'Copied! Paste it in a message to whoever invited you.'**
+  String get tourCopied;
+
+  /// No description provided for @tourStay.
+  ///
+  /// In en, this message translates to:
+  /// **'Stay in the app'**
+  String get tourStay;
+
+  /// No description provided for @tourExploreSay.
+  ///
+  /// In en, this message translates to:
+  /// **'This is Explore, the town square. All, Takes, Topics and Lists: pick your flavour.'**
+  String get tourExploreSay;
+
+  /// No description provided for @tourExploreMore.
+  ///
+  /// In en, this message translates to:
+  /// **'Takes are opinions on films, Topics are conversations, Lists are films someone stacked with love. The filter narrows it all down.'**
+  String get tourExploreMore;
+
+  /// No description provided for @tourWatchTask.
+  ///
+  /// In en, this message translates to:
+  /// **'Your first quest! Find any film with the search bar, open it and press “To watch”. I\'ll wait. I have snacks.'**
+  String get tourWatchTask;
+
+  /// No description provided for @tourWatchHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Click the search bar, type a title such as Matrix, pick the film, then press the clock button.'**
+  String get tourWatchHint;
+
+  /// No description provided for @tourWatchDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Look at you! It\'s saved. It waits in Collections, under To watch, until movie night.'**
+  String get tourWatchDone;
+
+  /// No description provided for @tourOpenTask.
+  ///
+  /// In en, this message translates to:
+  /// **'Quest two: open Challenges, on the left. Heroes this way.'**
+  String get tourOpenTask;
+
+  /// No description provided for @tourOpenHint.
+  ///
+  /// In en, this message translates to:
+  /// **'It\'s the trophy. Shiny, hard to miss.'**
+  String get tourOpenHint;
+
+  /// No description provided for @tourOpenDone.
+  ///
+  /// In en, this message translates to:
+  /// **'You found the arena. Sagas, sorted by kind.'**
+  String get tourOpenDone;
+
+  /// No description provided for @tourJoinTask.
+  ///
+  /// In en, this message translates to:
+  /// **'Quest three: pick a saga you like and press Join.'**
+  String get tourJoinTask;
+
+  /// No description provided for @tourJoinHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Open a card, then press the Join button. Its films drop into your watchlist by themselves.'**
+  String get tourJoinHint;
+
+  /// No description provided for @tourJoinDone.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'re in! Every film of that saga is now on your To watch list.'**
+  String get tourJoinDone;
+
+  /// No description provided for @tourPretendTask.
+  ///
+  /// In en, this message translates to:
+  /// **'Now let\'s pretend you watched one. Tick the little circle on a film.'**
+  String get tourPretendTask;
+
+  /// No description provided for @tourPretendHint.
+  ///
+  /// In en, this message translates to:
+  /// **'It really marks the film on your account. Tick it again, or press Undo, to take it back.'**
+  String get tourPretendHint;
+
+  /// No description provided for @tourPretendDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Boom! It moved to Watched, and your face just walked forward on the film strip.'**
+  String get tourPretendDone;
+
+  /// No description provided for @tourTrackSay.
+  ///
+  /// In en, this message translates to:
+  /// **'This strip is the race. Each face stands at the number of films watched, so you see who\'s ahead.'**
+  String get tourTrackSay;
+
+  /// No description provided for @tourTrackMore.
+  ///
+  /// In en, this message translates to:
+  /// **'Finish every film and you\'ve won. Lose and… well, there is popcorn.'**
+  String get tourTrackMore;
+
+  /// No description provided for @tourFriendTask.
+  ///
+  /// In en, this message translates to:
+  /// **'Last quest: make a friend. Search for {name}, open the profile and send a friend request.'**
+  String tourFriendTask(String name);
+
+  /// No description provided for @tourFriendHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Type {name} in the search bar, pick the member, then press Add friend.'**
+  String tourFriendHint(String name);
+
+  /// No description provided for @tourFriendDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Request sent! {name} will be thrilled. Probably. I\'d be.'**
+  String tourFriendDone(String name);
+
+  /// No description provided for @tourSkipTask.
+  ///
+  /// In en, this message translates to:
+  /// **'Skip this task'**
+  String get tourSkipTask;
+
+  /// No description provided for @tourHide.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide'**
+  String get tourHide;
+
+  /// No description provided for @tourGuest.
+  ///
+  /// In en, this message translates to:
+  /// **'Some quests need an account. Create one and call me back to play them all.'**
+  String get tourGuest;
+
+  /// No description provided for @tourSendNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Your answers go to the BFilm team, with your username if you\'re signed in.'**
+  String get tourSendNote;
+
+  /// No description provided for @tourSent.
+  ///
+  /// In en, this message translates to:
+  /// **'Your answers reached the team. ✓'**
+  String get tourSent;
+
+  /// No description provided for @tourSendFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'I couldn\'t send your answers. Try again, or copy them and send them to whoever invited you.'**
+  String get tourSendFailed;
+
+  /// No description provided for @tourRetry.
+  ///
+  /// In en, this message translates to:
+  /// **'Try again'**
+  String get tourRetry;
+
+  /// No description provided for @privacyKeepReview.
+  ///
+  /// In en, this message translates to:
+  /// **'A review of the guided tour, if you send one: your answers and language, with your account if you\'re signed in. Only the BFilm team reads it.'**
+  String get privacyKeepReview;
 }
 
 class _AppLocalizationsDelegate

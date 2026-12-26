@@ -148,6 +148,7 @@ class _ExplorePageState extends State<ExplorePage> {
                   ),
                 if (shell.onCompose case final compose? when !shell.composing)
                   Padding(
+                    key: const ValueKey('tour-compose'),
                     padding: EdgeInsets.only(top: phone ? 6 : 0, bottom: 10),
                     child: ComposeLine(
                       text: l10n.homeWhatsNew,

@@ -5757,4 +5757,226 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get translatePartly => '일부는 번역하지 못했어요.';
+
+  @override
+  String get tourPick =>
+      '붕붕! 저는 BFilm 꿀벌이에요. 어떤 언어로 수다 떨까요? 고르시면 태어날 때부터 한 척할게요.';
+
+  @override
+  String get tourWelcome => '어서 오세요, 소중한 첫 사용자님!';
+
+  @override
+  String get tourAbout =>
+      'BFilm은 영화를 사랑하는 사람들의 집이에요. 생각을 말하고, 친구들의 느낌을 보고, 목록을 만들고, 오늘 밤 볼 영화를 찾아요. 첫 번째로 와 주셔서 정말 기뻐요. 더듬이까지 닦았답니다.';
+
+  @override
+  String get tourStart => '투어 시작';
+
+  @override
+  String get tourNext => '다음';
+
+  @override
+  String get tourBack => '이전';
+
+  @override
+  String get tourMore => '더 알려줘';
+
+  @override
+  String get tourSkip => '질문으로 가기';
+
+  @override
+  String get tourSkipAll => '투어 닫기';
+
+  @override
+  String get tourReplay => '투어 보기';
+
+  @override
+  String get tourComposeSay => '모든 건 이 한 줄에서 시작해요. 눌러서 영화에 대한 생각을 들려주세요.';
+
+  @override
+  String get tourComposeMore =>
+      '감상, 질문, 투표, 영상까지. 스포일러는 누가 용기 낼 때까지 흐려요. 결말을 말했다가 아직도 따돌림 중이에요.';
+
+  @override
+  String get tourSearchSay => '영화를 찾으세요? 영화, 제작진, 회원을 여기서 한 번에.';
+
+  @override
+  String get tourSearchMore => '/ 키를 누르면 바로 뛰어갈게요. 소풍 가는 저보다 빨라요.';
+
+  @override
+  String get tourFilmsSay => '포스터 하나하나가 문이에요. 줄거리, 출연진, 볼 수 있는 곳, 예고편이 있어요.';
+
+  @override
+  String get tourFilmsMore => '영화 페이지에서 감정을 3개까지 골라요. ‘배고픔’은 없어요. 물어봤어요.';
+
+  @override
+  String get tourInboxSay => '대화는 여기에 있어요. 1:1도, 그룹도.';
+
+  @override
+  String get tourInboxMore => '영화를 대화로 바로 보내요. ‘이건 꼭 봐!’ 버튼이 드디어 생겼어요.';
+
+  @override
+  String get tourListsSay => '컬렉션: Top 5, 본 영화, 볼 영화, 내 목록.';
+
+  @override
+  String get tourListsMore => '오늘 못 고르겠으면 목록에서 랜덤으로 뽑고 제 탓을 하세요.';
+
+  @override
+  String get tourChallengesSay => '챌린지: 시리즈 전체를 한 편씩 완주해요.';
+
+  @override
+  String get tourChallengesMore => '친구에게 도전하세요. 카드와 알림이 가요. 팝콘은 없어요. 제가 먹었어요.';
+
+  @override
+  String get tourBellSay => '종 모양은 답글, 멘션, 친구 요청을 알려줘요.';
+
+  @override
+  String get tourBellMore => '빨간 숫자는 내 의견에 의견이 있는 사람이 있다는 뜻.';
+
+  @override
+  String get tourPostSay => '급하세요? 이 버튼은 어느 페이지에서든 글쓰기를 열어요.';
+
+  @override
+  String get tourPostMore => '뜨거울 때 쓰세요. 꿀과 달리 의견은 식어요.';
+
+  @override
+  String get tourThemeSay => '올빼미형? 아침 꿀벌형? 여기서 밝기를 바꿔요.';
+
+  @override
+  String get tourThemeMore => '영화관 느낌은 어둡게, 일하는 척은 밝게.';
+
+  @override
+  String get tourProfileSay => '그리고 이게 나예요. 감상, 통계, 배지, 커버.';
+
+  @override
+  String get tourProfileMore => '‘생각이 바뀌었어요’ 같은 배지를 모으세요. 전 못 받았어요. 늘 옳거든요.';
+
+  @override
+  String get tourAskTrip => '날아가기 전에, 여행은 어땠나요?';
+
+  @override
+  String get tourAskBetter => '무엇을 고쳐야 할까요? 솔직하게요, 저는 침이 있어요.';
+
+  @override
+  String get tourAskHint => '헷갈림, 부족함, 별로, 좋음…';
+
+  @override
+  String get tourAskFriend => '마지막: 친구를 초대하시겠어요?';
+
+  @override
+  String get tourYes => '네';
+
+  @override
+  String get tourMaybe => '아마도';
+
+  @override
+  String get tourNotYet => '아직은';
+
+  @override
+  String get tourSend => '보내기';
+
+  @override
+  String get tourBye =>
+      '고마워요! 정말 즐거웠어요. 이제 앱은 당신 거예요. 보고 싶으면 작은 꿀벌을 누르세요. 붕바이!';
+
+  @override
+  String get tourCopy => '내 답변 복사';
+
+  @override
+  String get tourCopied => '복사했어요! 초대해 준 분에게 보내는 메시지에 붙여 넣으세요.';
+
+  @override
+  String get tourStay => '앱에 남기';
+
+  @override
+  String get tourExploreSay =>
+      '여기는 ‘둘러보기’, 마을 광장이에요. 전체, 감상, 토픽, 리스트 중 골라 보세요.';
+
+  @override
+  String get tourExploreMore =>
+      '감상은 영화에 대한 의견, 토픽은 대화, 리스트는 애정으로 쌓은 영화예요. 필터로 좁힐 수 있어요.';
+
+  @override
+  String get tourWatchTask =>
+      '첫 번째 퀘스트! 검색에서 영화를 찾아 열고 ‘볼 영화’를 눌러요. 기다릴게요. 간식 있어요.';
+
+  @override
+  String get tourWatchHint =>
+      '검색창을 누르고 Matrix 같은 제목을 입력한 뒤 영화를 고르고 시계 버튼을 눌러요.';
+
+  @override
+  String get tourWatchDone => '대단해요! 저장됐어요. 영화의 밤까지 컬렉션의 ‘볼 영화’에서 기다려요.';
+
+  @override
+  String get tourOpenTask => '퀘스트 2: 왼쪽의 ‘챌린지’를 열어요. 영웅은 이쪽.';
+
+  @override
+  String get tourOpenHint => '트로피 버튼이에요. 반짝여서 못 지나쳐요.';
+
+  @override
+  String get tourOpenDone => '경기장을 찾았네요. 시리즈가 종류별로 정리돼 있어요.';
+
+  @override
+  String get tourJoinTask => '퀘스트 3: 마음에 드는 시리즈를 골라 ‘참여’를 눌러요.';
+
+  @override
+  String get tourJoinHint => '카드를 열고 ‘참여’를 눌러요. 작품들이 ‘볼 영화’에 자동으로 들어가요.';
+
+  @override
+  String get tourJoinDone => '참여 완료! 시리즈 전체가 ‘볼 영화’에 담겼어요.';
+
+  @override
+  String get tourPretendTask => '이제 하나 봤다고 해 봐요. 영화의 작은 동그라미를 체크하세요.';
+
+  @override
+  String get tourPretendHint => '내 계정에 실제로 표시돼요. 다시 누르거나 ‘실행 취소’로 되돌려요.';
+
+  @override
+  String get tourPretendDone => '짠! ‘본 영화’로 옮겨졌고, 내 얼굴이 필름 위에서 앞으로 갔어요.';
+
+  @override
+  String get tourTrackSay => '이 필름이 경주예요. 얼굴은 본 편수 위치에 서서 누가 앞서는지 보여요.';
+
+  @override
+  String get tourTrackMore => '전부 보면 승리. 지면… 팝콘이 있어요.';
+
+  @override
+  String tourFriendTask(String name) {
+    return '마지막 퀘스트: 친구 만들기. $name 님을 검색해 프로필에서 친구 요청을 보내요.';
+  }
+
+  @override
+  String tourFriendHint(String name) {
+    return '검색창에 $name 입력, 회원을 고른 뒤 ‘추가’를 눌러요.';
+  }
+
+  @override
+  String tourFriendDone(String name) {
+    return '요청 완료! $name 님이 좋아할 거예요. 저라면 그래요.';
+  }
+
+  @override
+  String get tourSkipTask => '이 퀘스트 건너뛰기';
+
+  @override
+  String get tourHide => '숨기기';
+
+  @override
+  String get tourGuest => '일부 퀘스트는 계정이 필요해요. 만든 뒤 저를 다시 불러 주세요.';
+
+  @override
+  String get tourSendNote => '답변은 BFilm 팀에게 전달돼요. 로그인 상태면 사용자 이름도 함께요.';
+
+  @override
+  String get tourSent => '답변이 팀에 도착했어요. ✓';
+
+  @override
+  String get tourSendFailed => '보내지 못했어요. 다시 시도하거나, 복사해서 초대해 준 분께 보내 주세요.';
+
+  @override
+  String get tourRetry => '다시 시도';
+
+  @override
+  String get privacyKeepReview =>
+      '투어 후기(보낸 경우): 답변과 언어, 로그인 상태면 계정도 저장해요. BFilm 팀만 읽어요.';
 }

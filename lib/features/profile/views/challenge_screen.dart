@@ -405,6 +405,7 @@ class _ChallengeScreenState extends State<ChallengeScreen> {
     required bool wide,
   }) {
     final films = Column(
+      key: const ValueKey('tour-films'),
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         FilmHeading(l10n.challengeFilms),
@@ -433,10 +434,13 @@ class _ChallengeScreenState extends State<ChallengeScreen> {
           ],
           _header(l10n, challenge, wide: wide),
           const SizedBox(height: 32),
-          ChallengeTrack(
-            total: challenge.total,
-            watched: challenge.watched,
-            members: _members,
+          KeyedSubtree(
+            key: const ValueKey('tour-track'),
+            child: ChallengeTrack(
+              total: challenge.total,
+              watched: challenge.watched,
+              members: _members,
+            ),
           ),
           const SizedBox(height: 10),
           Text(

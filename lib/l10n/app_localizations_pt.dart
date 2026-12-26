@@ -5944,4 +5944,257 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get translatePartly => 'Uma parte não pôde ser traduzida.';
+
+  @override
+  String get tourPick =>
+      'Bzzz! Sou a abelha do BFilm. Em que língua conversamos? Escolha, e vou fingir que nasci falando.';
+
+  @override
+  String get tourWelcome => 'Boas-vindas, honrados primeiros utilizadores!';
+
+  @override
+  String get tourAbout =>
+      'O BFilm é a casa de quem ama cinema: diga o que pensa, veja o que os amigos sentiram, guarde as suas listas e encontre o filme desta noite. Estamos tão felizes por você ser dos primeiros. Até poli as antenas.';
+
+  @override
+  String get tourStart => 'Começar o passeio';
+
+  @override
+  String get tourNext => 'Seguinte';
+
+  @override
+  String get tourBack => 'Voltar';
+
+  @override
+  String get tourMore => 'Conte-me mais';
+
+  @override
+  String get tourSkip => 'Ir às perguntas';
+
+  @override
+  String get tourSkipAll => 'Fechar o passeio';
+
+  @override
+  String get tourReplay => 'Fazer o passeio';
+
+  @override
+  String get tourComposeSay =>
+      'Tudo começa nesta linha. Toque e conte ao mundo o que achou de um filme.';
+
+  @override
+  String get tourComposeMore =>
+      'Uma opinião, uma pergunta, uma sondagem, até um vídeo. Spoilers ficam desfocados até alguém arriscar. Já contei um final. Ainda não me falam.';
+
+  @override
+  String get tourSearchSay =>
+      'Procura um filme? Aqui: filmes, equipa e membros num só lugar.';
+
+  @override
+  String get tourSearchMore =>
+      'Carregue na tecla / e eu salto para lá. Mais rápida que eu atrás de um piquenique.';
+
+  @override
+  String get tourFilmsSay =>
+      'Cada cartaz é uma porta. Atrás: história, elenco, onde ver e trailer.';
+
+  @override
+  String get tourFilmsMore =>
+      'Na página de um filme escolha até 3 emoções. “Fome” não é uma. Perguntei.';
+
+  @override
+  String get tourInboxSay =>
+      'As suas conversas moram aqui, a dois ou em grupo.';
+
+  @override
+  String get tourInboxMore =>
+      'Envie um filme para a conversa. “Você TEM de ver isto” já tem botão.';
+
+  @override
+  String get tourListsSay =>
+      'Coleções: o seu Top 5, vistos, para ver e as suas listas.';
+
+  @override
+  String get tourListsMore => 'Indeciso hoje? Sorteie da sua lista e culpe-me.';
+
+  @override
+  String get tourChallengesSay =>
+      'Desafios: termine uma saga inteira, filme a filme.';
+
+  @override
+  String get tourChallengesMore =>
+      'Desafie um amigo. Recebe um cartão e lembretes. Pipocas não incluídas. Comi-as.';
+
+  @override
+  String get tourBellSay =>
+      'O sino diz quem respondeu, quem o mencionou e quem quer ser seu amigo.';
+
+  @override
+  String get tourBellMore =>
+      'Um número vermelho: alguém tem opinião sobre a sua opinião.';
+
+  @override
+  String get tourPostSay =>
+      'Com pressa? Este botão abre o editor em qualquer página.';
+
+  @override
+  String get tourPostMore =>
+      'Escreva a quente. Ao contrário do mel, as opiniões estragam.';
+
+  @override
+  String get tourThemeSay =>
+      'Coruja ou abelha madrugadora? Aqui muda entre claro e escuro.';
+
+  @override
+  String get tourThemeMore =>
+      'Escuro para o cinema, claro para fingir que trabalha.';
+
+  @override
+  String get tourProfileSay =>
+      'E este é você: opiniões, estatísticas, medalhas e capa.';
+
+  @override
+  String get tourProfileMore =>
+      'Ganhe medalhas como “Mudei de ideia”. Nunca ganhei essa. Tenho sempre razão.';
+
+  @override
+  String get tourAskTrip => 'Antes de zumbir embora: como foi a viagem?';
+
+  @override
+  String get tourAskBetter =>
+      'O que devemos melhorar? Só sinceridade, tenho ferrão.';
+
+  @override
+  String get tourAskHint => 'Confuso, falta, feio, lindo…';
+
+  @override
+  String get tourAskFriend => 'A última: convidaria um amigo?';
+
+  @override
+  String get tourYes => 'Sim';
+
+  @override
+  String get tourMaybe => 'Talvez';
+
+  @override
+  String get tourNotYet => 'Ainda não';
+
+  @override
+  String get tourSend => 'Enviar';
+
+  @override
+  String get tourBye =>
+      'Obrigada! Foi uma companhia maravilhosa. A app agora é sua. Se sentir saudades, toque na abelhinha. Bzz-tchau!';
+
+  @override
+  String get tourCopy => 'Copiar as respostas';
+
+  @override
+  String get tourCopied => 'Copiado! Cole numa mensagem a quem o convidou.';
+
+  @override
+  String get tourStay => 'Ficar na app';
+
+  @override
+  String get tourExploreSay =>
+      'Este é o Explorar, a praça da aldeia. Tudo, Opiniões, Temas e Listas: escolha o sabor.';
+
+  @override
+  String get tourExploreMore =>
+      'As opiniões falam de filmes, os temas são conversas, as listas são filmes empilhados com carinho. O filtro afina tudo.';
+
+  @override
+  String get tourWatchTask =>
+      'Primeira missão! Procure um filme, abra-o e carregue em “Para ver”. Eu espero. Tenho petiscos.';
+
+  @override
+  String get tourWatchHint =>
+      'Clique na pesquisa, escreva um título como Matrix, escolha o filme e carregue no relógio.';
+
+  @override
+  String get tourWatchDone =>
+      'Muito bem! Guardado. Espera nas Coleções, em Para ver, até à noite de cinema.';
+
+  @override
+  String get tourOpenTask =>
+      'Missão dois: abra os Desafios, à esquerda. Heróis por aqui.';
+
+  @override
+  String get tourOpenHint => 'É o troféu. Brilha, não há como falhar.';
+
+  @override
+  String get tourOpenDone => 'Encontrou a arena. Sagas organizadas por tipo.';
+
+  @override
+  String get tourJoinTask =>
+      'Missão três: escolha uma saga e carregue em Participar.';
+
+  @override
+  String get tourJoinHint =>
+      'Abra um cartão e carregue em Participar. Os filmes vão sozinhos para a lista Para ver.';
+
+  @override
+  String get tourJoinDone =>
+      'Está dentro! Todos os filmes da saga estão na lista Para ver.';
+
+  @override
+  String get tourPretendTask =>
+      'Agora finjamos que viu um. Marque o circulozinho de um filme.';
+
+  @override
+  String get tourPretendHint =>
+      'Fica mesmo marcado na sua conta. Marque de novo, ou Anular, para voltar atrás.';
+
+  @override
+  String get tourPretendDone =>
+      'Pum! Passou para Vistos e a sua cara avançou na fita.';
+
+  @override
+  String get tourTrackSay =>
+      'Esta fita é a corrida. Cada cara está no número de filmes vistos: vê-se quem vai à frente.';
+
+  @override
+  String get tourTrackMore => 'Veja todos e ganha. Senão… há sempre pipocas.';
+
+  @override
+  String tourFriendTask(String name) {
+    return 'Última missão: um amigo. Procure $name, abra o perfil e envie um pedido.';
+  }
+
+  @override
+  String tourFriendHint(String name) {
+    return 'Escreva $name na pesquisa, escolha o membro e carregue em Adicionar.';
+  }
+
+  @override
+  String tourFriendDone(String name) {
+    return 'Pedido enviado! $name vai adorar. Acho eu. Eu adorava.';
+  }
+
+  @override
+  String get tourSkipTask => 'Saltar esta missão';
+
+  @override
+  String get tourHide => 'Esconder';
+
+  @override
+  String get tourGuest =>
+      'Algumas missões precisam de conta. Crie uma e chame-me para as jogar todas.';
+
+  @override
+  String get tourSendNote =>
+      'As suas respostas vão para a equipa BFilm, com o seu nome de utilizador se tiver sessão iniciada.';
+
+  @override
+  String get tourSent => 'As suas respostas chegaram à equipa. ✓';
+
+  @override
+  String get tourSendFailed =>
+      'Não consegui enviar. Tente outra vez, ou copie as respostas e envie-as a quem o convidou.';
+
+  @override
+  String get tourRetry => 'Tentar de novo';
+
+  @override
+  String get privacyKeepReview =>
+      'A sua opinião sobre o passeio, se a enviar: respostas e língua, com a sua conta se tiver sessão iniciada. Só a equipa BFilm a lê.';
 }

@@ -77,7 +77,10 @@ class CalmTopBar extends StatelessWidget {
             child: Center(
               child: ConstrainedBox(
                 constraints: const BoxConstraints(maxWidth: 480),
-                child: showSearch ? search : const SizedBox.shrink(),
+                child: showSearch
+                    ? KeyedSubtree(
+                        key: const ValueKey('tour-search'), child: search)
+                    : const SizedBox.shrink(),
               ),
             ),
           ),

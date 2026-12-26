@@ -60,6 +60,7 @@ import '../../messaging/views/inbox_tab.dart';
 import '../../../core/widgets/scroll_exit_effect.dart' show ExitInset;
 import '../../../core/widgets/under_top_bar.dart';
 import '../../profile/views/widgets/challenge_friend.dart';
+import '../../tour/views/tour_layer.dart';
 
 /// How wide the home page may grow on the Inbox tab (desktop, tablets).
 const _inboxMaxWidth = 1200.0;
@@ -85,6 +86,7 @@ const _loadingState = HomeLoaded(
 class HomeScreen extends StatefulWidget {
   const HomeScreen({
     super.key,
+    this.showTour = false,
     this.reviews,
     this.profile,
     this.social,
@@ -93,6 +95,9 @@ class HomeScreen extends StatefulWidget {
     this.messaging,
     this.signedIn = true,
   });
+
+  /// Whether the bee may show newcomers around.
+  final bool showTour;
 
   final ReviewRepository? reviews;
 
@@ -408,6 +413,19 @@ class _HomeScreenState extends State<HomeScreen> implements PageHost {
     }
   }
 
+  /// The page the bee is talking about. Guests stay on Explore.
+  void _openForTour(TourPlace place) {
+    if (place == TourPlace.explore || !widget.signedIn) {
+      _openExplore();
+    } else if (place == TourPlace.inbox) {
+      _selectTab(HomeTab.friends);
+    } else if (place == TourPlace.collections) {
+      _selectTab(HomeTab.films);
+    } else {
+      _openFromNav(_NavPage.challenges, openChallenges);
+    }
+  }
+
   void _openExplore() {
     _popCenterToRoot();
     // Browsing reviews and takes is open to guests.
@@ -570,6 +588,7 @@ class _HomeScreenState extends State<HomeScreen> implements PageHost {
         DesktopNavItem(
           icon: BootstrapIcons.compass,
           selectedIcon: BootstrapIcons.compass_fill,
+          id: 'explore',
           label: l10n.homeTabExplore,
           selected: _exploring && onRoot,
           onTap: _openExplore,
@@ -578,6 +597,7 @@ class _HomeScreenState extends State<HomeScreen> implements PageHost {
           DesktopNavItem(
             icon: BootstrapIcons.chat,
             selectedIcon: BootstrapIcons.chat_fill,
+            id: 'inbox',
             label: l10n.homeInboxTitle,
             selected: onTab && _tab == HomeTab.friends,
             dot: _unreadMessages > 0,
@@ -588,6 +608,7 @@ class _HomeScreenState extends State<HomeScreen> implements PageHost {
           DesktopNavItem(
             icon: BootstrapIcons.collection,
             selectedIcon: BootstrapIcons.collection_fill,
+            id: 'collections',
             label: l10n.homeCollectionsTitle,
             selected: onTab && _tab == HomeTab.films,
             onTap: () => _selectTab(HomeTab.films),
@@ -596,6 +617,7 @@ class _HomeScreenState extends State<HomeScreen> implements PageHost {
           DesktopNavItem(
             icon: BootstrapIcons.trophy,
             selectedIcon: BootstrapIcons.trophy_fill,
+            id: 'challenges',
             label: l10n.navChallenges,
             selected: page == _NavPage.challenges,
             onTap: () => _openFromNav(_NavPage.challenges, openChallenges),
@@ -705,7 +727,7 @@ class _HomeScreenState extends State<HomeScreen> implements PageHost {
           padding: EdgeInsets.only(top: barHeight),
           child: child,
         );
-    return Scaffold(
+    final scaffold = Scaffold(
       backgroundColor: HomeLook.background,
       body: SafeArea(
           bottom: false,
@@ -846,6 +868,13 @@ class _HomeScreenState extends State<HomeScreen> implements PageHost {
                 ),
               ],
             ),
+    );
+    if (!widget.showTour) return scaffold;
+    return TourLayer(
+      onOpen: _openForTour,
+      signedIn: widget.signedIn,
+      address: () => pages.entries.lastOrNull?.address,
+      child: scaffold,
     );
   }
 }

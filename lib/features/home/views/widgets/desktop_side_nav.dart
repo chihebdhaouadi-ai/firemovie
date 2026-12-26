@@ -12,6 +12,7 @@ import 'calm/calm_controls.dart';
 /// One destination in [DesktopSideNav].
 class DesktopNavItem {
   const DesktopNavItem({
+    this.id,
     required this.icon,
     required this.label,
     required this.onTap,
@@ -22,6 +23,8 @@ class DesktopNavItem {
     this.avatarUrl,
   });
 
+  /// Names the row for the guided tour.
+  final String? id;
   final IconData icon;
 
   /// Filled variant shown while [selected].
@@ -104,7 +107,12 @@ class DesktopSideNav extends StatelessWidget {
               ],
               for (final item in items)
                 calm
-                    ? _CalmNavRow(item: item, showLabel: showLabels)
+                    ? KeyedSubtree(
+                        key: item.id == null
+                            ? null
+                            : ValueKey('tour-nav-${item.id}'),
+                        child: _CalmNavRow(item: item, showLabel: showLabels),
+                      )
                     : _NavRow(item: item, showLabel: showLabels),
               if (action case final action?) ...[
                 SizedBox(height: tokens.spaceMd),

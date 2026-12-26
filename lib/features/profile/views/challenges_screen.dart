@@ -351,6 +351,7 @@ class _ChallengesScreenState extends State<ChallengesScreen> {
         (null, _sagas('done', l10n.challengesFilterCompleted, done)),
     ];
     return Column(
+      key: const ValueKey('tour-sagas'),
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         for (final (index, (title, content)) in groups.indexed) ...[
