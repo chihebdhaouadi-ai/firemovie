@@ -5752,15 +5752,22 @@ class AppLocalizationsDe extends AppLocalizations {
   String get exploreFilterCountry => 'Land';
 
   @override
+  String get exploreFilterAny => 'Alle';
+
+  @override
+  String get exploreFilterFindCountry => 'Land suchen';
+
+  @override
+  String get exploreFilterFindCompany => 'Produktion suchen';
+
+  @override
+  String get exploreFilterClearAll => 'Alles löschen';
+
+  @override
+  String get exploreFilterDone => 'Fertig';
+
+  @override
   String get exploreFilterCompany => 'Produktion';
-
-  @override
-  String exploreFilterAllChoices(int count) {
-    return 'Alle $count zeigen';
-  }
-
-  @override
-  String get exploreFilterFewer => 'Weniger zeigen';
 
   @override
   String get exploreFilterNoMatch =>

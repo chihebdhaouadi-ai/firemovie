@@ -5653,15 +5653,22 @@ class AppLocalizationsAr extends AppLocalizations {
   String get exploreFilterCountry => 'البلد';
 
   @override
+  String get exploreFilterAny => 'الكل';
+
+  @override
+  String get exploreFilterFindCountry => 'ابحث عن بلد';
+
+  @override
+  String get exploreFilterFindCompany => 'ابحث عن شركة إنتاج';
+
+  @override
+  String get exploreFilterClearAll => 'مسح الكل';
+
+  @override
+  String get exploreFilterDone => 'تم';
+
+  @override
   String get exploreFilterCompany => 'شركة الإنتاج';
-
-  @override
-  String exploreFilterAllChoices(int count) {
-    return 'عرض الكل ($count)';
-  }
-
-  @override
-  String get exploreFilterFewer => 'عرض أقل';
 
   @override
   String get exploreFilterNoMatch => 'لا توجد منشورات تطابق هذا الفلتر بعد.';

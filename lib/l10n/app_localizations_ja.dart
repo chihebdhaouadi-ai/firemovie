@@ -5513,15 +5513,22 @@ class AppLocalizationsJa extends AppLocalizations {
   String get exploreFilterCountry => '国';
 
   @override
+  String get exploreFilterAny => 'すべて';
+
+  @override
+  String get exploreFilterFindCountry => '国を検索';
+
+  @override
+  String get exploreFilterFindCompany => '製作会社を検索';
+
+  @override
+  String get exploreFilterClearAll => 'すべてクリア';
+
+  @override
+  String get exploreFilterDone => '完了';
+
+  @override
   String get exploreFilterCompany => '製作会社';
-
-  @override
-  String exploreFilterAllChoices(int count) {
-    return 'すべて表示 ($count)';
-  }
-
-  @override
-  String get exploreFilterFewer => '表示を減らす';
 
   @override
   String get exploreFilterNoMatch => 'この条件に合う投稿はまだありません。';

@@ -9437,23 +9437,41 @@ abstract class AppLocalizations {
   /// **'Country'**
   String get exploreFilterCountry;
 
+  /// No description provided for @exploreFilterAny.
+  ///
+  /// In en, this message translates to:
+  /// **'Any'**
+  String get exploreFilterAny;
+
+  /// No description provided for @exploreFilterFindCountry.
+  ///
+  /// In en, this message translates to:
+  /// **'Find a country'**
+  String get exploreFilterFindCountry;
+
+  /// No description provided for @exploreFilterFindCompany.
+  ///
+  /// In en, this message translates to:
+  /// **'Find a production'**
+  String get exploreFilterFindCompany;
+
+  /// No description provided for @exploreFilterClearAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear all'**
+  String get exploreFilterClearAll;
+
+  /// No description provided for @exploreFilterDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get exploreFilterDone;
+
   /// Explore's filter: production companies; also what a found company is.
   ///
   /// In en, this message translates to:
   /// **'Production'**
   String get exploreFilterCompany;
-
-  /// Beside a filter with only its first choices showing.
-  ///
-  /// In en, this message translates to:
-  /// **'Show all {count}'**
-  String exploreFilterAllChoices(int count);
-
-  /// The same button once all show.
-  ///
-  /// In en, this message translates to:
-  /// **'Show fewer'**
-  String get exploreFilterFewer;
 
   /// Explore narrowed by country, company and person, with nothing left.
   ///

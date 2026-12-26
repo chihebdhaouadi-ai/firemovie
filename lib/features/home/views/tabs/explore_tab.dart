@@ -573,12 +573,12 @@ class _ExploreTabState extends State<ExploreTab> {
   /// The open filter, then what it is set to.
   Widget _filter() => Padding(
         padding: EdgeInsets.symmetric(horizontal: _wide ? 0 : 16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            ValueListenableBuilder<bool>(
-              valueListenable: _filterOpen,
-              builder: (context, open, _) => open
+        child: ValueListenableBuilder<bool>(
+          valueListenable: _filterOpen,
+          builder: (context, open, _) => Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              open
                   ? Padding(
                       padding: const EdgeInsets.only(bottom: 20),
                       child: CalmReveal(
@@ -587,6 +587,7 @@ class _ExploreTabState extends State<ExploreTab> {
                           choices: _choices,
                           filter: _narrowed,
                           onChanged: _narrow,
+                          onDone: () => _filterOpen.value = false,
                           onFound: (filter) {
                             _filterOpen.value = false;
                             _narrow(filter);
@@ -595,16 +596,17 @@ class _ExploreTabState extends State<ExploreTab> {
                       ),
                     )
                   : const SizedBox.shrink(),
-            ),
-            if (!_narrowed.isEmpty)
-              Padding(
-                padding: const EdgeInsets.only(bottom: 20),
-                child: ExploreFilterChips(
-                  filter: _narrowed,
-                  onChanged: _narrow,
+              if (open ? _narrowed.subject != null : !_narrowed.isEmpty)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 20),
+                  child: ExploreFilterChips(
+                    filter: _narrowed,
+                    onChanged: _narrow,
+                    subjectOnly: open,
+                  ),
                 ),
-              ),
-          ],
+            ],
+          ),
         ),
       );
 
@@ -653,7 +655,7 @@ class _ExploreTabState extends State<ExploreTab> {
                 withLists: widget.showCommunityLists,
                 onSelected: _show,
                 filterOpen: _filterOpen,
-                filtered: !_narrowed.isEmpty,
+                filters: _narrowed.count,
               ),
             ),
           ),
@@ -729,7 +731,7 @@ class _Filters extends StatelessWidget {
     required this.withLists,
     required this.onSelected,
     required this.filterOpen,
-    required this.filtered,
+    required this.filters,
   });
 
   final ExploreKind selected;
@@ -737,8 +739,8 @@ class _Filters extends StatelessWidget {
   final ValueChanged<ExploreKind> onSelected;
   final ValueNotifier<bool> filterOpen;
 
-  /// Something is chosen.
-  final bool filtered;
+  /// How many things are chosen.
+  final int filters;
 
   static String _label(AppLocalizations l10n, ExploreKind kind) =>
       switch (kind) {
@@ -781,17 +783,20 @@ class _Filters extends StatelessWidget {
                 listenable: filterOpen,
                 builder: (context, _) => CalmPill(
                   key: const ValueKey('explore-filter-button'),
-                  icon: filtered
+                  icon: filters > 0
                       ? BootstrapIcons.funnel_fill
                       : BootstrapIcons.funnel,
                   // The smallest phones keep the kinds on one line.
                   text: MediaQuery.sizeOf(context).width < 370
                       ? null
                       : l10n.exploreFilter,
-                  label: l10n.exploreFilter,
+                  label: filters > 0
+                      ? '${l10n.exploreFilter}, $filters'
+                      : l10n.exploreFilter,
+                  badge: filters,
                   tone: CalmPillTone.outline,
                   height: 40,
-                  selected: filterOpen.value || filtered,
+                  selected: filterOpen.value || filters > 0,
                   onTap: () => filterOpen.value = !filterOpen.value,
                 ),
               ),

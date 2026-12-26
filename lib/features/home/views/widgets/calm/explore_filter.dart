@@ -2,8 +2,11 @@ import 'dart:async';
 
 import 'package:bootstrap_icons/bootstrap_icons.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import '../../../../../core/l10n_context.dart';
+import '../../../../../core/layout/window_size.dart';
+import '../../../../../core/motion.dart';
 import '../../../../../core/show_spoilers.dart';
 import '../../../../../core/theme/home_look.dart';
 import '../../../../film_reviews/domain/feed_subject.dart';
@@ -23,7 +26,10 @@ class ExploreFilter {
   final ExploreChoice? country;
   final ExploreChoice? company;
 
-  bool get isEmpty => subject == null && country == null && company == null;
+  bool get isEmpty => count == 0;
+
+  /// How many things it is narrowed by.
+  int get count => [subject, country, company].nonNulls.length;
 
   /// For the feeds; null keeps everything.
   FeedSubject? get feedSubject => switch (subject) {
@@ -54,9 +60,9 @@ class ExploreFilter {
 }
 
 /// Narrows Explore: one field that finds a film, a person, a country or a
-/// production company, the most talked about of the last two to tap, and
-/// whether spoilers show.
-class ExploreFilterPanel extends StatelessWidget {
+/// production company, a chooser for each of the last two, and whether
+/// spoilers show. Small while closed, so the posts it changes stay in view.
+class ExploreFilterPanel extends StatefulWidget {
   const ExploreFilterPanel({
     super.key,
     required this.finder,
@@ -64,6 +70,7 @@ class ExploreFilterPanel extends StatelessWidget {
     required this.filter,
     required this.onChanged,
     required this.onFound,
+    required this.onDone,
   });
 
   final FindRepository finder;
@@ -78,6 +85,30 @@ class ExploreFilterPanel extends StatelessWidget {
   /// Something typed for was picked.
   final ValueChanged<ExploreFilter> onFound;
 
+  /// Closes the panel.
+  final VoidCallback onDone;
+
+  @override
+  State<ExploreFilterPanel> createState() => _ExploreFilterPanelState();
+}
+
+/// The lists that open under the choosers, one at a time.
+enum _List { countries, companies }
+
+class _ExploreFilterPanelState extends State<ExploreFilterPanel> {
+  _List? _open;
+
+  ExploreFilter get filter => widget.filter;
+
+  void _toggle(_List list) =>
+      setState(() => _open = _open == list ? null : list);
+
+  /// Choosing says enough: the list closes, the panel stays for more.
+  void _choose(ExploreFilter filter) {
+    setState(() => _open = null);
+    widget.onChanged(filter);
+  }
+
   /// The countries and companies that go with what is typed: names that start
   /// with it, or have a word that does.
   List<SubjectExtra> _matching(BuildContext context, String query) {
@@ -87,7 +118,7 @@ class ExploreFilterPanel extends StatelessWidget {
       return name.startsWith(query) || name.contains(' $query');
     }
 
-    final choices = this.choices ?? const ExploreChoices();
+    final choices = widget.choices ?? const ExploreChoices();
     return [
       for (final country in choices.countries.where(fits).take(2))
         SubjectExtra(
@@ -96,7 +127,7 @@ class ExploreFilterPanel extends StatelessWidget {
           detail:
               '${l10n.exploreFilterCountry}, ${l10n.exploreFilterPosts(country.posts)}',
           icon: BootstrapIcons.globe2,
-          onPicked: () => onFound(filter.withCountry(country)),
+          onPicked: () => widget.onFound(filter.withCountry(country)),
         ),
       for (final company in choices.companies.where(fits).take(3))
         SubjectExtra(
@@ -105,7 +136,7 @@ class ExploreFilterPanel extends StatelessWidget {
           detail:
               '${l10n.exploreFilterCompany}, ${l10n.exploreFilterPosts(company.posts)}',
           icon: BootstrapIcons.camera_reels,
-          onPicked: () => onFound(filter.withCompany(company)),
+          onPicked: () => widget.onFound(filter.withCompany(company)),
         ),
     ];
   }
@@ -113,7 +144,9 @@ class ExploreFilterPanel extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final choices = this.choices;
+    final choices = widget.choices;
+    final countries = choices?.countries ?? const <ExploreChoice>[];
+    final companies = choices?.companies ?? const <ExploreChoice>[];
     return Container(
       key: const ValueKey('explore-filter-panel'),
       padding: const EdgeInsets.fromLTRB(16, 16, 16, 10),
@@ -131,31 +164,100 @@ class ExploreFilterPanel extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             SubjectSearch(
-              finder: finder,
+              finder: widget.finder,
               hint: l10n.exploreFilterHint,
-              onPicked: (found) => onFound(filter.withSubject(found)),
+              onPicked: (found) => widget.onFound(filter.withSubject(found)),
               extras: (query) => _matching(context, query),
             ),
-            if (choices != null && choices.countries.isNotEmpty)
-              _Choices(
-                key: const ValueKey('explore-countries'),
-                title: l10n.exploreFilterCountry,
-                choices: choices.countries,
-                selected: filter.country,
-                onSelected: (country) => onChanged(filter.withCountry(country)),
+            const SizedBox(height: 10),
+            Row(
+              children: [
+                Expanded(
+                  child: _Chooser(
+                    key: const ValueKey('explore-countries'),
+                    title: l10n.exploreFilterCountry,
+                    icon: const Icon(BootstrapIcons.globe2),
+                    selected: filter.country,
+                    flags: true,
+                    open: _open == _List.countries,
+                    onTap: countries.isEmpty
+                        ? null
+                        : () => _toggle(_List.countries),
+                    onClear: () => _choose(filter.withCountry(null)),
+                  ),
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: _Chooser(
+                    key: const ValueKey('explore-companies'),
+                    title: l10n.exploreFilterCompany,
+                    icon: const Icon(BootstrapIcons.camera_reels),
+                    selected: filter.company,
+                    open: _open == _List.companies,
+                    onTap: companies.isEmpty
+                        ? null
+                        : () => _toggle(_List.companies),
+                    onClear: () => _choose(filter.withCompany(null)),
+                  ),
+                ),
+              ],
+            ),
+            if (_open case final list?)
+              CalmReveal(
+                key: ValueKey(list),
+                child: switch (list) {
+                  _List.countries => _ChoiceList(
+                      choices: countries,
+                      hint: l10n.exploreFilterFindCountry,
+                      selected: filter.country,
+                      flags: true,
+                      onSelected: (it) => _choose(filter.withCountry(it)),
+                      onClose: () => _toggle(list),
+                    ),
+                  _List.companies => _ChoiceList(
+                      choices: companies,
+                      hint: l10n.exploreFilterFindCompany,
+                      selected: filter.company,
+                      onSelected: (it) => _choose(filter.withCompany(it)),
+                      onClose: () => _toggle(list),
+                    ),
+                },
               ),
-            if (choices != null && choices.companies.isNotEmpty)
-              _Choices(
-                key: const ValueKey('explore-companies'),
-                title: l10n.exploreFilterCompany,
-                choices: choices.companies,
-                selected: filter.company,
-                onSelected: (company) => onChanged(filter.withCompany(company)),
-              ),
-            const SizedBox(height: 14),
-            Divider(height: 1, color: HomeLook.line),
             const SizedBox(height: 6),
             const _SpoilerSwitch(),
+            if (!filter.isEmpty)
+              Padding(
+                padding: const EdgeInsets.only(top: 6, bottom: 4),
+                child: Row(
+                  children: [
+                    CalmPill(
+                      key: const ValueKey('explore-filter-clear'),
+                      text: l10n.exploreFilterClearAll,
+                      height: 40,
+                      onTap: () => _choose(const ExploreFilter()),
+                    ),
+                    const Spacer(),
+                    CalmPill(
+                      key: const ValueKey('explore-filter-done'),
+                      text: l10n.exploreFilterDone,
+                      tone: CalmPillTone.accent,
+                      height: 40,
+                      onTap: widget.onDone,
+                    ),
+                  ],
+                ),
+              ),
+            // Browsers fetch the flags when they first meet one; met here,
+            // they are ready by the time the list opens.
+            Offstage(
+              child: ExcludeSemantics(
+                child: Row(
+                  children: [
+                    for (final country in countries.take(4)) _Flag(country.id),
+                  ],
+                ),
+              ),
+            ),
           ],
         ),
       ),
@@ -163,121 +265,309 @@ class ExploreFilterPanel extends StatelessWidget {
   }
 }
 
-/// The first few of a kind to tap, and the way to all of them.
-class _Choices extends StatefulWidget {
-  const _Choices({
+/// A country's flag, or a globe for one that has none any more.
+class _Flag extends StatelessWidget {
+  const _Flag(this.code);
+
+  final String code;
+
+  @override
+  Widget build(BuildContext context) {
+    if (!RegExp(r'^[A-Z]{2}$').hasMatch(code)) {
+      return Icon(BootstrapIcons.globe2, size: 17, color: HomeLook.muted);
+    }
+    // Two letters from the block that fonts draw as flags.
+    return Text(
+      String.fromCharCodes(code.codeUnits.map((unit) => unit + 0x1F1A5)),
+      style: const TextStyle(fontSize: 18, height: 1.1),
+    );
+  }
+}
+
+/// What is chosen of a kind, and the way to its list.
+class _Chooser extends StatelessWidget {
+  const _Chooser({
     super.key,
     required this.title,
-    required this.choices,
+    required this.icon,
     required this.selected,
-    required this.onSelected,
+    required this.open,
+    required this.onTap,
+    required this.onClear,
+    this.flags = false,
   });
 
   final String title;
-  final List<ExploreChoice> choices;
+  final Widget icon;
   final ExploreChoice? selected;
+  final bool open;
+  final bool flags;
 
-  /// Null when the selected one is tapped again.
-  final ValueChanged<ExploreChoice?> onSelected;
-
-  @override
-  State<_Choices> createState() => _ChoicesState();
-}
-
-class _ChoicesState extends State<_Choices> {
-  bool _all = false;
+  /// Null until the choices arrive.
+  final VoidCallback? onTap;
+  final VoidCallback onClear;
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final choices = widget.choices;
-    // Phones keep one row to swipe, so the posts are not pushed far down.
-    final phone = MediaQuery.sizeOf(context).width < 600;
-    final few = phone ? 10 : 7;
-    final first = choices.take(few).toList();
-    final selected = widget.selected;
-    final pills = [
-      for (final choice in [
-        // What is chosen is always there to undo.
-        if (!_all &&
-            selected != null &&
-            first.every((choice) => choice.id != selected.id))
-          selected,
-        ...(_all ? choices : first),
-      ])
-        _ChoicePill(
-          choice: choice,
-          selected: choice.id == selected?.id,
-          onTap: () =>
-              widget.onSelected(choice.id == selected?.id ? null : choice),
-        ),
-    ];
-    final wrapped = Wrap(spacing: 8, runSpacing: 8, children: pills);
-    return Padding(
-      padding: const EdgeInsets.only(top: 18),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
+    final selected = this.selected;
+    final id = (key! as ValueKey<String>).value;
+    // Two side by side on a phone: the name gets every point there is.
+    final tight = selected != null && MediaQuery.sizeOf(context).width < 600;
+    return Container(
+      constraints: const BoxConstraints(minHeight: 56),
+      decoration: BoxDecoration(
+        color: selected == null ? null : HomeLook.accent.withValues(alpha: .16),
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(
+            color: open || selected != null ? HomeLook.accent : HomeLook.line),
+      ),
+      child: Row(
         children: [
-          Row(
-            children: [
-              Expanded(
-                child: Semantics(
-                  header: true,
-                  child: Text(widget.title,
-                      style: HomeLook.text(14,
-                          weight: FontWeight.w600, color: HomeLook.ink)),
-                ),
-              ),
-              if (choices.length > few)
-                CalmTap(
-                  key: ValueKey('${(widget.key! as ValueKey).value}-all'),
-                  onTap: () => setState(() => _all = !_all),
-                  radius: 10,
-                  builder: (context, hovered) => Padding(
-                    padding:
-                        const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
-                    child: Text(
-                      _all
-                          ? l10n.exploreFilterFewer
-                          : l10n.exploreFilterAllChoices(choices.length),
-                      style: HomeLook.text(14,
-                          weight: FontWeight.w500,
-                          color: hovered ? HomeLook.ink : HomeLook.muted),
+          Expanded(
+            child: Semantics(
+              expanded: open,
+              child: CalmTap(
+                key: ValueKey('$id-open'),
+                onTap: onTap,
+                radius: 14,
+                label: '$title, ${selected?.name ?? l10n.exploreFilterAny}',
+                builder: (context, hovered) => Opacity(
+                  opacity: onTap == null ? .5 : 1,
+                  child: Padding(
+                    padding: EdgeInsetsDirectional.fromSTEB(
+                        tight ? 10 : 14, 8, selected == null ? 14 : 2, 8),
+                    child: Row(
+                      children: [
+                        SizedBox(
+                          width: 24,
+                          child: Center(
+                            child: selected != null && flags
+                                ? _Flag(selected.id)
+                                : IconTheme(
+                                    data: IconThemeData(
+                                      size: 17,
+                                      color: selected == null
+                                          ? HomeLook.muted
+                                          : HomeLook.accent,
+                                    ),
+                                    child: icon,
+                                  ),
+                          ),
+                        ),
+                        SizedBox(width: tight ? 7 : 10),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Text(
+                                title,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: HomeLook.text(13,
+                                    color: HomeLook.muted, height: 1.3),
+                              ),
+                              Text(
+                                selected?.name ?? l10n.exploreFilterAny,
+                                // Phones have little room beside the flag.
+                                maxLines: 2,
+                                overflow: TextOverflow.ellipsis,
+                                style: HomeLook.text(15,
+                                    weight: FontWeight.w600,
+                                    color: HomeLook.ink,
+                                    height: 1.3),
+                              ),
+                            ],
+                          ),
+                        ),
+                        if (selected == null) ...[
+                          const SizedBox(width: 6),
+                          AnimatedRotation(
+                            duration: calmMotion(HomeLook.open),
+                            turns: open ? .5 : 0,
+                            child: Icon(BootstrapIcons.chevron_down,
+                                size: 14,
+                                color: hovered ? HomeLook.ink : HomeLook.muted),
+                          ),
+                        ],
+                      ],
                     ),
                   ),
                 ),
-            ],
+              ),
+            ),
           ),
-          const SizedBox(height: 6),
-          if (_all)
-            ConstrainedBox(
-              // The posts stay in reach under a long list.
-              constraints: const BoxConstraints(maxHeight: 260),
-              child: SingleChildScrollView(primary: false, child: wrapped),
-            )
-          else if (phone)
-            SingleChildScrollView(
-              scrollDirection: Axis.horizontal,
-              // Runs to the panel's edges.
-              clipBehavior: Clip.none,
-              child: Row(spacing: 8, children: pills),
-            )
-          else
-            wrapped,
+          if (selected != null)
+            CalmTap(
+              key: ValueKey('$id-clear'),
+              onTap: onClear,
+              radius: 14,
+              label: l10n.exploreFilterClear(selected.name),
+              tooltip: l10n.exploreFilterClear(selected.name),
+              builder: (context, hovered) => SizedBox(
+                width: tight ? 34 : 44,
+                height: 54,
+                child: Icon(BootstrapIcons.x_lg,
+                    size: 13, color: hovered ? HomeLook.ink : HomeLook.muted),
+              ),
+            ),
         ],
       ),
     );
   }
 }
 
-class _ChoicePill extends StatelessWidget {
-  const _ChoicePill({
+/// Every choice of a kind, the most talked about first, with a field that
+/// narrows the list while typing.
+class _ChoiceList extends StatefulWidget {
+  const _ChoiceList({
+    required this.choices,
+    required this.hint,
+    required this.selected,
+    required this.onSelected,
+    required this.onClose,
+    this.flags = false,
+  });
+
+  final List<ExploreChoice> choices;
+  final String hint;
+  final ExploreChoice? selected;
+  final bool flags;
+
+  /// Null when the chosen one is tapped again.
+  final ValueChanged<ExploreChoice?> onSelected;
+  final VoidCallback onClose;
+
+  @override
+  State<_ChoiceList> createState() => _ChoiceListState();
+}
+
+class _ChoiceListState extends State<_ChoiceList> {
+  String _query = '';
+
+  List<ExploreChoice> get _shown {
+    final query = SuggestionSearch.normal(_query);
+    if (query.isEmpty) return widget.choices;
+    // Names that start with the words come before ones that only hold them.
+    final starts = <ExploreChoice>[], holds = <ExploreChoice>[];
+    for (final choice in widget.choices) {
+      final name = choice.name.toLowerCase();
+      if (name.startsWith(query)) {
+        starts.add(choice);
+      } else if (name.contains(query)) {
+        holds.add(choice);
+      }
+    }
+    return [...starts, ...holds];
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final shown = _shown;
+    Widget row(ExploreChoice choice) => _ChoiceRow(
+          choice: choice,
+          flag: widget.flags,
+          selected: choice.id == widget.selected?.id,
+          onTap: () => widget
+              .onSelected(choice.id == widget.selected?.id ? null : choice),
+        );
+    return CallbackShortcuts(
+      bindings: {
+        const SingleActivator(LogicalKeyboardKey.escape): widget.onClose,
+      },
+      child: Container(
+        key: const ValueKey('explore-choices'),
+        margin: const EdgeInsets.only(top: 10),
+        decoration: BoxDecoration(
+          color: HomeLook.background,
+          borderRadius: BorderRadius.circular(14),
+          border: Border.all(color: HomeLook.line),
+        ),
+        clipBehavior: Clip.antiAlias,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            if (widget.choices.length > 8) ...[
+              TextField(
+                key: const ValueKey('explore-choices-find'),
+                // Phones would cover the list with their keyboard.
+                autofocus: WindowSizeClass.of(context).hasSideNav,
+                autocorrect: false,
+                enableSuggestions: false,
+                cursorColor: HomeLook.accent,
+                textInputAction: TextInputAction.done,
+                style: HomeLook.text(15, color: HomeLook.ink),
+                onChanged: (words) => setState(() => _query = words),
+                onSubmitted: (_) {
+                  if (_query.trim().isNotEmpty && shown.isNotEmpty) {
+                    widget.onSelected(shown.first);
+                  }
+                },
+                decoration: InputDecoration(
+                  hintText: widget.hint,
+                  hintStyle: HomeLook.text(15, color: HomeLook.muted),
+                  isDense: true,
+                  filled: false,
+                  border: InputBorder.none,
+                  enabledBorder: InputBorder.none,
+                  focusedBorder: InputBorder.none,
+                  contentPadding: const EdgeInsets.symmetric(vertical: 14),
+                  prefixIcon: Icon(BootstrapIcons.search,
+                      size: 15, color: HomeLook.muted),
+                ),
+              ),
+              Divider(height: 1, color: HomeLook.line),
+            ],
+            if (shown.isEmpty)
+              Padding(
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 14, vertical: 18),
+                child: Text(l10n.exploreFilterNothing(_query.trim()),
+                    style: HomeLook.text(15, color: HomeLook.muted)),
+              )
+            else
+              ConstrainedBox(
+                // The posts stay in reach under a long list.
+                constraints: const BoxConstraints(maxHeight: 244),
+                child: LayoutBuilder(builder: (context, box) {
+                  final across = box.maxWidth >= 520 ? 2 : 1;
+                  return ListView.builder(
+                    primary: false,
+                    shrinkWrap: true,
+                    padding: const EdgeInsets.all(6),
+                    itemCount: (shown.length / across).ceil(),
+                    itemBuilder: (context, i) => Row(
+                      children: [
+                        for (var k = i * across; k < (i + 1) * across; k++)
+                          Expanded(
+                            child: k < shown.length
+                                ? row(shown[k])
+                                : const SizedBox.shrink(),
+                          ),
+                      ],
+                    ),
+                  );
+                }),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _ChoiceRow extends StatelessWidget {
+  const _ChoiceRow({
     required this.choice,
+    required this.flag,
     required this.selected,
     required this.onTap,
   });
 
   final ExploreChoice choice;
+  final bool flag;
   final bool selected;
   final VoidCallback onTap;
 
@@ -285,39 +575,44 @@ class _ChoicePill extends StatelessWidget {
   Widget build(BuildContext context) => CalmTap(
         key: ValueKey('explore-choice-${choice.id}'),
         onTap: onTap,
-        radius: 19,
+        radius: 10,
         selected: selected,
         label:
             '${choice.name}, ${context.l10n.exploreFilterPosts(choice.posts)}',
         builder: (context, hovered) => Container(
-          constraints: const BoxConstraints(minHeight: 38),
-          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+          constraints: const BoxConstraints(minHeight: 44),
+          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
           decoration: BoxDecoration(
             color: selected
-                ? HomeLook.accent
+                ? HomeLook.accent.withValues(alpha: .16)
                 : hovered
                     ? HomeLook.soft
                     : null,
-            borderRadius: BorderRadius.circular(19),
-            border: Border.all(
-                color: selected ? HomeLook.accent : HomeLook.line, width: 1),
+            borderRadius: BorderRadius.circular(10),
           ),
-          child: Text.rich(
-            TextSpan(
-              text: choice.name,
-              children: [
-                TextSpan(
-                  text: '  ${choice.posts}',
-                  style: HomeLook.text(13,
-                      color: selected ? HomeLook.onAccent : HomeLook.muted),
-                ),
+          child: Row(
+            children: [
+              if (flag) ...[
+                SizedBox(width: 26, child: Center(child: _Flag(choice.id))),
+                const SizedBox(width: 10),
               ],
-            ),
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: HomeLook.text(14,
-                weight: FontWeight.w500,
-                color: selected ? HomeLook.onAccent : HomeLook.ink),
+              Expanded(
+                child: Text(
+                  choice.name,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: HomeLook.text(15,
+                      weight: selected ? FontWeight.w600 : FontWeight.w500,
+                      color: HomeLook.ink),
+                ),
+              ),
+              const SizedBox(width: 10),
+              if (selected)
+                Icon(BootstrapIcons.check_lg, size: 15, color: HomeLook.accent)
+              else
+                Text('${choice.posts}',
+                    style: HomeLook.text(13, color: HomeLook.muted)),
+            ],
           ),
         ),
       );
@@ -357,10 +652,14 @@ class ExploreFilterChips extends StatelessWidget {
     super.key,
     required this.filter,
     required this.onChanged,
+    this.subjectOnly = false,
   });
 
   final ExploreFilter filter;
   final ValueChanged<ExploreFilter> onChanged;
+
+  /// The open panel shows the country and the company itself.
+  final bool subjectOnly;
 
   @override
   Widget build(BuildContext context) => Wrap(
@@ -385,14 +684,17 @@ class ExploreFilterChips extends StatelessWidget {
               },
               onClear: () => onChanged(filter.withSubject(null)),
             ),
-          if (filter.country case final country?)
+          if (filter.country case final country? when !subjectOnly)
             _Chip(
               key: const ValueKey('explore-country'),
               name: country.name,
-              picture: const _ChipIcon(BootstrapIcons.globe2),
+              picture: Padding(
+                padding: const EdgeInsetsDirectional.only(start: 10),
+                child: _Flag(country.id),
+              ),
               onClear: () => onChanged(filter.withCountry(null)),
             ),
-          if (filter.company case final company?)
+          if (filter.company case final company? when !subjectOnly)
             _Chip(
               key: const ValueKey('explore-company'),
               name: company.name,

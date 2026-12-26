@@ -199,6 +199,7 @@ class CalmPill extends StatelessWidget {
                       ),
                     ),
                   ),
+                if (badge > 0 && text != null) const SizedBox(width: 7),
                 if (badge > 0)
                   Text(
                     badge > 99 ? '99+' : '$badge',

@@ -7,6 +7,7 @@ All notable changes to the FilmSage Flutter client. Format:
 ## [Unreleased]
 
 ### Changed
+- Explore filter (#66): a much smaller form. Country and Production are two choosers that open a list with flags, counts and its own search; the button says how many filters are on; Clear all and Done.
 - Inbox (#65): a new design. Folders with counts, a search that is always there and also finds friends, green bubbles on paper with film drawings, days, a New messages line, read marks, search in a chat, drafts, Enter to send, menus at the mouse. New messages no longer pull you down while you read older ones. "Share group" and "Boost group", which did nothing, are gone. On computers, choosing something in the new-chat menu no longer empties the page.
 - Films shelf (#64): the tabs are called Popular Films and Upcoming.
 - Where to watch (#63): the logos of all streaming services load on the web.

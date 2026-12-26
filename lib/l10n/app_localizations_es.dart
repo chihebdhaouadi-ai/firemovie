@@ -5704,15 +5704,22 @@ class AppLocalizationsEs extends AppLocalizations {
   String get exploreFilterCountry => 'País';
 
   @override
+  String get exploreFilterAny => 'Todos';
+
+  @override
+  String get exploreFilterFindCountry => 'Buscar un país';
+
+  @override
+  String get exploreFilterFindCompany => 'Buscar una productora';
+
+  @override
+  String get exploreFilterClearAll => 'Borrar todo';
+
+  @override
+  String get exploreFilterDone => 'Listo';
+
+  @override
   String get exploreFilterCompany => 'Productora';
-
-  @override
-  String exploreFilterAllChoices(int count) {
-    return 'Ver todo ($count)';
-  }
-
-  @override
-  String get exploreFilterFewer => 'Ver menos';
 
   @override
   String get exploreFilterNoMatch =>

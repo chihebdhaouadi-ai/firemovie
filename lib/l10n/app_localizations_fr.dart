@@ -5721,15 +5721,22 @@ class AppLocalizationsFr extends AppLocalizations {
   String get exploreFilterCountry => 'Pays';
 
   @override
+  String get exploreFilterAny => 'Tous';
+
+  @override
+  String get exploreFilterFindCountry => 'Chercher un pays';
+
+  @override
+  String get exploreFilterFindCompany => 'Chercher une production';
+
+  @override
+  String get exploreFilterClearAll => 'Tout effacer';
+
+  @override
+  String get exploreFilterDone => 'OK';
+
+  @override
   String get exploreFilterCompany => 'Production';
-
-  @override
-  String exploreFilterAllChoices(int count) {
-    return 'Tout afficher ($count)';
-  }
-
-  @override
-  String get exploreFilterFewer => 'Afficher moins';
 
   @override
   String get exploreFilterNoMatch =>

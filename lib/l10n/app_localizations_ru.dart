@@ -5753,15 +5753,22 @@ class AppLocalizationsRu extends AppLocalizations {
   String get exploreFilterCountry => 'Страна';
 
   @override
+  String get exploreFilterAny => 'Любая';
+
+  @override
+  String get exploreFilterFindCountry => 'Найти страну';
+
+  @override
+  String get exploreFilterFindCompany => 'Найти студию';
+
+  @override
+  String get exploreFilterClearAll => 'Сбросить всё';
+
+  @override
+  String get exploreFilterDone => 'Готово';
+
+  @override
   String get exploreFilterCompany => 'Студия';
-
-  @override
-  String exploreFilterAllChoices(int count) {
-    return 'Показать все ($count)';
-  }
-
-  @override
-  String get exploreFilterFewer => 'Показать меньше';
 
   @override
   String get exploreFilterNoMatch => 'По этому фильтру пока ничего нет.';

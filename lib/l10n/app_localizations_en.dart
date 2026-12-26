@@ -5666,15 +5666,22 @@ class AppLocalizationsEn extends AppLocalizations {
   String get exploreFilterCountry => 'Country';
 
   @override
+  String get exploreFilterAny => 'Any';
+
+  @override
+  String get exploreFilterFindCountry => 'Find a country';
+
+  @override
+  String get exploreFilterFindCompany => 'Find a production';
+
+  @override
+  String get exploreFilterClearAll => 'Clear all';
+
+  @override
+  String get exploreFilterDone => 'Done';
+
+  @override
   String get exploreFilterCompany => 'Production';
-
-  @override
-  String exploreFilterAllChoices(int count) {
-    return 'Show all $count';
-  }
-
-  @override
-  String get exploreFilterFewer => 'Show fewer';
 
   @override
   String get exploreFilterNoMatch => 'No posts match this filter yet.';

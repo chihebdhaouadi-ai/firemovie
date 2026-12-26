@@ -5520,15 +5520,22 @@ class AppLocalizationsKo extends AppLocalizations {
   String get exploreFilterCountry => '국가';
 
   @override
+  String get exploreFilterAny => '전체';
+
+  @override
+  String get exploreFilterFindCountry => '국가 찾기';
+
+  @override
+  String get exploreFilterFindCompany => '제작사 찾기';
+
+  @override
+  String get exploreFilterClearAll => '모두 지우기';
+
+  @override
+  String get exploreFilterDone => '완료';
+
+  @override
   String get exploreFilterCompany => '제작사';
-
-  @override
-  String exploreFilterAllChoices(int count) {
-    return '모두 보기 ($count)';
-  }
-
-  @override
-  String get exploreFilterFewer => '간단히 보기';
 
   @override
   String get exploreFilterNoMatch => '이 필터에 맞는 게시물이 아직 없어요.';
