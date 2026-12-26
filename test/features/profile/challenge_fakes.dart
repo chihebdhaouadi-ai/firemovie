@@ -19,13 +19,15 @@ WatchChallenge challenge(
   bool invited = false,
   bool private = false,
   String frame = '',
+  String group = '',
   List<String> films = const ['Heat', 'Ronin', 'Thief'],
 }) =>
     WatchChallenge(
       key: key,
       name: name,
       frame: frame,
-      owner: name == null ? null : (mine ? meUser : ana),
+      group: group,
+      owner: name == null || group.isNotEmpty ? null : (mine ? meUser : ana),
       isMine: mine,
       invited: invited,
       isPrivate: private,

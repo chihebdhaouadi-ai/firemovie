@@ -4420,6 +4420,21 @@ class AppLocalizationsJa extends AppLocalizations {
   String get composerHelpScene => 'ひとつの場面を名前つきで語ります。';
 
   @override
+  String get sagaGroupHeroes => 'スーパーヒーロー';
+
+  @override
+  String get sagaGroupScifi => 'SF・ファンタジー';
+
+  @override
+  String get sagaGroupAction => 'アクション・冒険';
+
+  @override
+  String get sagaGroupDrama => '犯罪・ドラマ';
+
+  @override
+  String get sagaSearch => 'シリーズか映画を検索';
+
+  @override
   String get homePost => '投稿';
 
   @override

@@ -4608,6 +4608,21 @@ class AppLocalizationsRu extends AppLocalizations {
   String get composerHelpScene => 'Обсуди одну сцену и назови её.';
 
   @override
+  String get sagaGroupHeroes => 'Супергерои';
+
+  @override
+  String get sagaGroupScifi => 'Фантастика и фэнтези';
+
+  @override
+  String get sagaGroupAction => 'Боевики и приключения';
+
+  @override
+  String get sagaGroupDrama => 'Криминал и драма';
+
+  @override
+  String get sagaSearch => 'Найти сагу или фильм';
+
+  @override
   String get homePost => 'Опубликовать';
 
   @override

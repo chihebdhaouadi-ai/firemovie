@@ -4608,6 +4608,21 @@ class AppLocalizationsDe extends AppLocalizations {
       'Sprich über eine bestimmte Szene, mit ihrem Namen.';
 
   @override
+  String get sagaGroupHeroes => 'Superhelden';
+
+  @override
+  String get sagaGroupScifi => 'Science-Fiction und Fantasy';
+
+  @override
+  String get sagaGroupAction => 'Action und Abenteuer';
+
+  @override
+  String get sagaGroupDrama => 'Krimi und Drama';
+
+  @override
+  String get sagaSearch => 'Saga oder Film suchen';
+
+  @override
   String get homePost => 'Posten';
 
   @override

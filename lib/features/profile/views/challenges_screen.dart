@@ -20,6 +20,7 @@ import 'challenge_screen.dart';
 import 'widgets/challenge_card.dart';
 import 'widgets/challenge_friend.dart';
 import 'widgets/challenge_search.dart';
+import 'widgets/saga_groups.dart';
 
 /// Which challenges the page lists.
 enum ChallengeFilter { all, joined, completed }
@@ -69,6 +70,9 @@ class _ChallengesScreenState extends State<ChallengesScreen> {
   List<ChallengeEvent> _activity = const [];
   bool _failed = false;
   ChallengeFilter _filter = ChallengeFilter.all;
+
+  /// The kinds of sagas shown whole rather than their best known.
+  final _whole = <String>{};
 
   /// What the page shows results for: the words chosen, while the field may
   /// already hold others.
@@ -322,11 +326,12 @@ class _ChallengesScreenState extends State<ChallengesScreen> {
     ];
     final going = [
       for (final c in all)
-        if (c.inProgress && !c.invited) c,
+        // Films seen by chance do not count: everyone has some of a saga.
+        if (c.joined && !c.completed && !c.invited) c,
     ];
     final rest = [
       for (final c in curated)
-        if (c.notStarted) c,
+        if (!c.joined && !c.completed) c,
     ];
     final done = [
       for (final c in all)
@@ -337,8 +342,13 @@ class _ChallengesScreenState extends State<ChallengesScreen> {
         (l10n.challengesGroupInvites, _cards(invited, invited: true)),
       if (going.isNotEmpty) (l10n.challengesGroupContinue, _cards(going)),
       if (showActivity) (null, _activityList(l10n, 3)),
-      if (rest.isNotEmpty) (null, _cards(rest)),
-      if (done.isNotEmpty) (l10n.challengesFilterCompleted, _cards(done)),
+      for (final group in sagaGroups(rest).entries)
+        (
+          null,
+          _sagas(group.key, sagaGroupName(l10n, group.key), group.value),
+        ),
+      if (done.isNotEmpty)
+        (null, _sagas('done', l10n.challengesFilterCompleted, done)),
     ];
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -352,6 +362,35 @@ class _ChallengesScreenState extends State<ChallengesScreen> {
     );
   }
 
+  /// One kind of sagas: a first row of them, and the rest on request.
+  Widget _sagas(String group, String name, List<WatchChallenge> sagas) =>
+      LayoutBuilder(builder: (context, constraints) {
+        final l10n = context.l10n;
+        final whole = _whole.contains(group);
+        // Whole rows, however many columns [_cards] makes of the width.
+        final few = _columns(constraints.maxWidth) == 2 ? 4 : 3;
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            if (name.isNotEmpty)
+              FilmHeading(
+                name,
+                trailing: sagas.length <= few
+                    ? null
+                    : CalmPill(
+                        key: ValueKey('sagas-more-$group'),
+                        text: whole
+                            ? l10n.filmShowLessTakes
+                            : '${l10n.overviewSeeAll} ${sagas.length}',
+                        onTap: () => setState(() =>
+                            whole ? _whole.remove(group) : _whole.add(group)),
+                      ),
+              ),
+            _cards(whole || name.isEmpty ? sagas : sagas.take(few).toList()),
+          ],
+        );
+      });
+
   Widget _results(AppLocalizations l10n, List<WatchChallenge> curated) {
     final shown =
         searchChallenges([..._mine, ...curated], l10n: l10n, query: _query);
@@ -362,9 +401,11 @@ class _ChallengesScreenState extends State<ChallengesScreen> {
     );
   }
 
+  static int _columns(double width) => (width / 340).floor().clamp(1, 3);
+
   Widget _cards(List<WatchChallenge> challenges, {bool invited = false}) =>
       LayoutBuilder(builder: (context, constraints) {
-        final columns = (constraints.maxWidth / 340).floor().clamp(1, 3);
+        final columns = _columns(constraints.maxWidth);
         if (challenges.length == 1 && columns > 1) {
           return _card(challenges.single, invited: invited, beside: true);
         }

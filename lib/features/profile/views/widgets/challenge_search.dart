@@ -30,7 +30,7 @@ List<WatchChallenge> searchChallenges(
   final words = query.trim().toLowerCase().split(RegExp(r'\s+'));
   final found = <WatchChallenge>[];
   for (final c in challenges) {
-    final copy = c.isCurated ? challengeCopy(l10n, c.key) : null;
+    final copy = c.name == null ? challengeCopy(l10n, c.key) : null;
     final shown = [
       challengeName(l10n, c),
       copy?.blurb,

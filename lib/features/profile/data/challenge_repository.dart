@@ -41,8 +41,8 @@ class ChallengeFilm {
 
 /// A watch challenge: watch every film in [films].
 ///
-/// Curated ones unlock a profile [frame] and are named by the app; people
-/// make the others, with a [name] and an [owner].
+/// Curated ones are film sagas, by [group]; the first three unlock a profile
+/// [frame] and are named by the app. People make the others, with an [owner].
 class WatchChallenge {
   const WatchChallenge({
     required this.key,
@@ -51,6 +51,7 @@ class WatchChallenge {
     required this.joined,
     required this.completed,
     this.frame = '',
+    this.group = '',
     this.films = const [],
     this.participants = 0,
     this.recentJoins = 0,
@@ -69,6 +70,7 @@ class WatchChallenge {
   factory WatchChallenge.fromJson(Map<String, dynamic> json) => WatchChallenge(
         key: json['key'] as String,
         frame: json['frame'] as String? ?? '',
+        group: json['group'] as String? ?? '',
         total: json['total'] as int? ?? 0,
         watched: json['watched'] as int? ?? 0,
         joined: json['joined'] as bool? ?? false,
@@ -107,6 +109,9 @@ class WatchChallenge {
 
   /// The profile frame it unlocks; empty when it has none.
   final String frame;
+
+  /// Which kind of films a saga is, such as 'horror'; empty for people's.
+  final String group;
   final int total;
   final int watched;
   final bool joined;
@@ -119,7 +124,7 @@ class WatchChallenge {
   /// Joins in the last week.
   final int recentJoins;
 
-  /// Null for curated ones: the app has their names in every language.
+  /// Null for the few the app names itself, in every language.
   final String? name;
   final String description;
 
@@ -141,7 +146,10 @@ class WatchChallenge {
   /// The film a search found it by, when nothing else on the card shows why.
   final String? match;
 
-  bool get isCurated => name == null;
+  /// A saga of the app's own, not one somebody made ('c12').
+  bool get isCurated => !_madeByPeople.hasMatch(key);
+
+  static final _madeByPeople = RegExp(r'^c\d+$');
 
   /// Started (joined or a film already watched) but not finished.
   bool get inProgress => !completed && (joined || watched > 0);
@@ -189,6 +197,7 @@ class WatchChallenge {
       WatchChallenge(
         key: key,
         frame: frame,
+        group: group,
         total: total,
         watched: watched ?? this.watched,
         joined: joined,

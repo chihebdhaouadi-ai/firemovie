@@ -4513,6 +4513,21 @@ class AppLocalizationsAr extends AppLocalizations {
   String get composerHelpScene => 'تحدث عن مشهد واحد مع ذكر اسمه.';
 
   @override
+  String get sagaGroupHeroes => 'الأبطال الخارقون';
+
+  @override
+  String get sagaGroupScifi => 'الخيال العلمي والفانتازيا';
+
+  @override
+  String get sagaGroupAction => 'الأكشن والمغامرة';
+
+  @override
+  String get sagaGroupDrama => 'الجريمة والدراما';
+
+  @override
+  String get sagaSearch => 'ابحث عن سلسلة أو فيلم';
+
+  @override
   String get homePost => 'نشر';
 
   @override

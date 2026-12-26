@@ -4529,6 +4529,21 @@ class AppLocalizationsEn extends AppLocalizations {
   String get composerHelpScene => 'Talk about one scene, with its name.';
 
   @override
+  String get sagaGroupHeroes => 'Superheroes';
+
+  @override
+  String get sagaGroupScifi => 'Science fiction and fantasy';
+
+  @override
+  String get sagaGroupAction => 'Action and adventure';
+
+  @override
+  String get sagaGroupDrama => 'Crime and drama';
+
+  @override
+  String get sagaSearch => 'Search a saga or a film';
+
+  @override
   String get homePost => 'Post';
 
   @override

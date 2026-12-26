@@ -7709,6 +7709,36 @@ abstract class AppLocalizations {
   /// **'Talk about one scene, with its name.'**
   String get composerHelpScene;
 
+  /// No description provided for @sagaGroupHeroes.
+  ///
+  /// In en, this message translates to:
+  /// **'Superheroes'**
+  String get sagaGroupHeroes;
+
+  /// No description provided for @sagaGroupScifi.
+  ///
+  /// In en, this message translates to:
+  /// **'Science fiction and fantasy'**
+  String get sagaGroupScifi;
+
+  /// No description provided for @sagaGroupAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Action and adventure'**
+  String get sagaGroupAction;
+
+  /// No description provided for @sagaGroupDrama.
+  ///
+  /// In en, this message translates to:
+  /// **'Crime and drama'**
+  String get sagaGroupDrama;
+
+  /// No description provided for @sagaSearch.
+  ///
+  /// In en, this message translates to:
+  /// **'Search a saga or a film'**
+  String get sagaSearch;
+
   /// No description provided for @homePost.
   ///
   /// In en, this message translates to:

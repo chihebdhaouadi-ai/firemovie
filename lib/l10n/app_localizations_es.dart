@@ -4566,6 +4566,21 @@ class AppLocalizationsEs extends AppLocalizations {
       'Habla de una escena concreta, con su nombre.';
 
   @override
+  String get sagaGroupHeroes => 'Superhéroes';
+
+  @override
+  String get sagaGroupScifi => 'Ciencia ficción y fantasía';
+
+  @override
+  String get sagaGroupAction => 'Acción y aventura';
+
+  @override
+  String get sagaGroupDrama => 'Crimen y drama';
+
+  @override
+  String get sagaSearch => 'Busca una saga o película';
+
+  @override
   String get homePost => 'Publicar';
 
   @override

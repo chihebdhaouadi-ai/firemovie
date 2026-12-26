@@ -1,3 +1,4 @@
+import 'package:bootstrap_icons/bootstrap_icons.dart';
 import 'package:flutter/material.dart';
 
 import '../../../../core/l10n_context.dart';
@@ -10,6 +11,7 @@ import '../../../movie_lists/presentation/widgets/share_list_sheet.dart';
 import '../../../social/data/social_repository.dart';
 import '../../data/challenge_repository.dart';
 import 'challenge_card.dart' show challengeName;
+import 'challenge_search.dart' show searchChallenges;
 
 /// Picks a saga, then the friends to challenge with it. They hear of it in
 /// the chat and their notifications, and are reminded until they finish.
@@ -54,50 +56,80 @@ class _SagaSheet extends StatefulWidget {
 class _SagaSheetState extends State<_SagaSheet> {
   late Future<List<WatchChallenge>> _sagas = widget.repository.fetchAll();
 
+  String _query = '';
+
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    return SafeArea(
-      child: SingleChildScrollView(
-        padding: const EdgeInsets.fromLTRB(16, 4, 16, 16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Padding(
-              padding: const EdgeInsets.fromLTRB(8, 4, 8, 10),
-              child: Semantics(
-                header: true,
-                child: Text(l10n.challengePickSaga,
-                    style: HomeLook.text(20,
-                        weight: FontWeight.w700, color: HomeLook.ink)),
+    // The same height whatever is found, so the field stays where it is.
+    return Padding(
+      padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
+      child: SafeArea(
+        child: SizedBox(
+          height: (MediaQuery.sizeOf(context).height * .7).clamp(300, 640),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Padding(
+                padding: const EdgeInsets.fromLTRB(24, 8, 24, 12),
+                child: Semantics(
+                  header: true,
+                  child: Text(l10n.challengePickSaga,
+                      style: HomeLook.text(20,
+                          weight: FontWeight.w700, color: HomeLook.ink)),
+                ),
               ),
-            ),
-            FutureBuilder(
-              future: _sagas,
-              builder: (context, answer) {
-                if (answer.hasError) {
-                  return CalmEmpty(
-                    text: l10n.challengesLoadFailed,
-                    action: l10n.homeSectionErrorRetry,
-                    onAction: () =>
-                        setState(() => _sagas = widget.repository.fetchAll()),
-                  );
-                }
-                final sagas = answer.data;
-                if (sagas == null) {
-                  return const Padding(
-                    padding: EdgeInsets.all(32),
-                    child: Center(child: BeeLoader()),
-                  );
-                }
-                return Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [for (final saga in sagas) _saga(context, saga)],
-                );
-              },
-            ),
-          ],
+              Padding(
+                padding: const EdgeInsets.fromLTRB(24, 0, 24, 8),
+                child: TextField(
+                  key: const ValueKey('saga-search'),
+                  onChanged: (value) => setState(() => _query = value.trim()),
+                  style: HomeLook.text(16, color: HomeLook.ink),
+                  decoration: InputDecoration(
+                    hintText: l10n.sagaSearch,
+                    hintStyle: HomeLook.text(16, color: HomeLook.muted),
+                    prefixIcon: Icon(BootstrapIcons.search,
+                        size: 18, color: HomeLook.muted),
+                    filled: true,
+                    fillColor: HomeLook.soft,
+                    border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(12),
+                      borderSide: BorderSide.none,
+                    ),
+                  ),
+                ),
+              ),
+              Expanded(
+                child: FutureBuilder(
+                  future: _sagas,
+                  builder: (context, answer) {
+                    if (answer.hasError) {
+                      return CalmEmpty(
+                        text: l10n.challengesLoadFailed,
+                        action: l10n.homeSectionErrorRetry,
+                        onAction: () => setState(
+                            () => _sagas = widget.repository.fetchAll()),
+                      );
+                    }
+                    final all = answer.data;
+                    if (all == null) return const Center(child: BeeLoader());
+                    final sagas = _query.isEmpty
+                        ? all
+                        : searchChallenges(all, l10n: l10n, query: _query);
+                    if (sagas.isEmpty) {
+                      return CalmEmpty(
+                          text: l10n.challengesNothingFound(_query));
+                    }
+                    return ListView.builder(
+                      padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+                      itemCount: sagas.length,
+                      itemBuilder: (context, i) => _saga(context, sagas[i]),
+                    );
+                  },
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );

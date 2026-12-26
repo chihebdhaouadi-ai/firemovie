@@ -4422,6 +4422,21 @@ class AppLocalizationsKo extends AppLocalizations {
   String get composerHelpScene => '한 장면을 이름과 함께 이야기해요.';
 
   @override
+  String get sagaGroupHeroes => '슈퍼히어로';
+
+  @override
+  String get sagaGroupScifi => 'SF와 판타지';
+
+  @override
+  String get sagaGroupAction => '액션과 모험';
+
+  @override
+  String get sagaGroupDrama => '범죄와 드라마';
+
+  @override
+  String get sagaSearch => '시리즈나 영화 검색';
+
+  @override
   String get homePost => '게시';
 
   @override

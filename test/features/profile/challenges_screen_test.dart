@@ -290,6 +290,45 @@ void main() {
     expect(find('heist mockingjay'), isEmpty);
   });
 
+  final sagas = [
+    for (var i = 1; i <= 5; i++)
+      challenge('horror_$i', name: 'Scary $i', group: 'horror', watched: i % 2),
+    challenge('bond', name: 'Bond', group: 'action', films: const ['Dr. No']),
+  ];
+
+  testWidgets('sagas stand by kind, the best known first', (tester) async {
+    when(repository.fetchAll).thenAnswer((_) async => sagas);
+    when(repository.fetchMine).thenAnswer((_) async => const []);
+    await pump(tester);
+    expect(find.text('Horror'), findsOneWidget);
+    expect(find.text(l10n.sagaGroupAction), findsOneWidget);
+    // One film seen does not make it one you take part in.
+    expect(find.text(l10n.challengesGroupContinue), findsNothing);
+    expect(card('horror_5'), findsNothing);
+    await tester.tap(find.byKey(const ValueKey('sagas-more-horror')));
+    await tester.pumpAndSettle();
+    expect(card('horror_5'), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('sagas-more-horror')));
+    await tester.pumpAndSettle();
+    expect(card('horror_5'), findsNothing);
+  });
+
+  testWidgets('choosing a saga: found by its name or a film', (tester) async {
+    when(repository.fetchAll).thenAnswer((_) async => sagas);
+    await pump(tester);
+    await tester.tap(find.text(l10n.challengeFriend));
+    await tester.pumpAndSettle();
+    Finder offered(String key) => find.byKey(ValueKey('challenge-saga-$key'));
+    final search = find.byKey(const ValueKey('saga-search'));
+    await tester.enterText(search, 'dr. no');
+    await tester.pumpAndSettle();
+    expect(offered('bond'), findsOneWidget);
+    expect(offered('horror_1'), findsNothing);
+    await tester.enterText(search, 'zzz');
+    await tester.pumpAndSettle();
+    expect(find.text(l10n.challengesNothingFound('zzz')), findsOneWidget);
+  });
+
   testWidgets('challenging a friend: a saga, then who', (tester) async {
     final social = _Social();
     when(social.connections).thenAnswer((_) async => const Connections(

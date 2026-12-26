@@ -4581,6 +4581,21 @@ class AppLocalizationsFr extends AppLocalizations {
   String get composerHelpScene => 'Parle d’une scène précise, avec son nom.';
 
   @override
+  String get sagaGroupHeroes => 'Super-héros';
+
+  @override
+  String get sagaGroupScifi => 'Science-fiction et fantasy';
+
+  @override
+  String get sagaGroupAction => 'Action et aventure';
+
+  @override
+  String get sagaGroupDrama => 'Policier et drame';
+
+  @override
+  String get sagaSearch => 'Cherche une saga ou un film';
+
+  @override
   String get homePost => 'Publier';
 
   @override

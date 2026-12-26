@@ -507,7 +507,7 @@ class _ChallengeScreenState extends State<ChallengeScreen> {
     final name = challengeName(l10n, challenge);
     final owner = challenge.owner;
     final copy =
-        challenge.isCurated ? challengeCopy(l10n, challenge.key) : null;
+        challenge.name == null ? challengeCopy(l10n, challenge.key) : null;
     final about = copy?.blurb ?? challenge.description;
     final next = challenge.nextFilm;
     return Column(
