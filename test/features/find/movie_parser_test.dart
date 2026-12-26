@@ -3,6 +3,25 @@ import 'package:film_wise_mobile/features/find/data/movie_parser.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
+  test('the age rating is an age where it has one, and survives copies', () {
+    String? age(String? rated) =>
+        Movie(id: 'tt1', title: 'Casino', rated: rated).ageRating;
+    expect([
+      for (final r in ['R', 'PG-13', 'TV-MA', 'NC-17', 'PG', 'G', null]) age(r)
+    ], [
+      '17+',
+      '13+',
+      '17+',
+      '18+',
+      'PG',
+      'G',
+      null
+    ]);
+    const film = Movie(id: 'tt1', title: 'Casino', rated: 'R');
+    expect(film.withInLists(const ['watched']).rated, 'R');
+    expect(film.withWatchProviders(const WatchProviders()).rated, 'R');
+  });
+
   group('MovieParser.searchPage', () {
     test('parses a page of results including in_lists badges', () {
       final json = {

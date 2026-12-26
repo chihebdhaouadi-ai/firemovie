@@ -72,7 +72,7 @@ class _MyTakesSectionState extends State<MyTakesSection> {
                             builder: (_) => const FindFilmScreen()),
                       ),
                     )
-                  : ProfileTakes(items: items, reviews: _reviews),
+                  : TakesByDay(items: items, reviews: _reviews),
     );
   }
 }

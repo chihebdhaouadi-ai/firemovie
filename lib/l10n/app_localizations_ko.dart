@@ -163,7 +163,7 @@ class AppLocalizationsKo extends AppLocalizations {
   }
 
   @override
-  String get homeTop5Title => '내 톱 5';
+  String get homeTop5Title => '내 최애 다섯 편';
 
   @override
   String get homeTop5AddLabel => '톱 5에 영화 추가';
@@ -1067,7 +1067,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get profileStatWatched => 'Watched';
 
   @override
-  String get profileStatWatchlist => 'Watchlist';
+  String get profileStatWatchlist => 'To Watch';
 
   @override
   String get profileStatReviews => '감상';
@@ -3920,7 +3920,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get profileSavedHint => '저장한 토픽과 리스트가 여기에 보여요.';
 
   @override
-  String get profileTopFive => '톱 5';
+  String get profileTopFive => '내 최애 다섯 편';
 
   @override
   String get challengesIntro =>
@@ -4363,7 +4363,63 @@ class AppLocalizationsKo extends AppLocalizations {
   }
 
   @override
-  String get homeWhatsNew => '새로운 소식이 있나요?';
+  String get homeWhatsNew => '지금 떠오르는 영화는?';
+
+  @override
+  String get challengeFriend => '친구에게 도전장 보내기';
+
+  @override
+  String get challengePickSaga => '어떤 시리즈?';
+
+  @override
+  String get challengeRemindNote => '끝내거나 거절할 때까지 며칠마다 친구에게 알림이 가요.';
+
+  @override
+  String challengeFrom(String name) {
+    return '$name님이 도전장을 보냈어요.';
+  }
+
+  @override
+  String get challengeNoReminders => '괜찮아요';
+
+  @override
+  String notificationChallenge(String name, String title) {
+    return '$name님이 $title 도전장을 보냈어요.';
+  }
+
+  @override
+  String notificationChallengeReminder(String name, String title) {
+    return '알림: $name님이 $title 완주를 기다리고 있어요.';
+  }
+
+  @override
+  String get viewAsList => '목록으로 보기';
+
+  @override
+  String get viewAsCalendar => '달력으로 보기';
+
+  @override
+  String get calendarNothing => '이날은 아무것도 없어요.';
+
+  @override
+  String ageRatingNote(String code) {
+    return '미국 등급 $code';
+  }
+
+  @override
+  String get composerHelp => '이건 뭔가요?';
+
+  @override
+  String get composerHelpDiscussion => '영화나 인물에 대해 이야기를 시작해요.';
+
+  @override
+  String get composerHelpQuestion => '답을 듣고 싶은 걸 물어보세요.';
+
+  @override
+  String get composerHelpPoll => '선택지 2~4개로 투표를 받아요.';
+
+  @override
+  String get composerHelpScene => '한 장면을 이름과 함께 이야기해요.';
 
   @override
   String get homePost => '게시';
@@ -4447,10 +4503,10 @@ class AppLocalizationsKo extends AppLocalizations {
   String get homeComposerAddChoice => '선택지 추가';
 
   @override
-  String get homeComposerSpoilers => '스포일러 가리기';
+  String get homeComposerSpoilers => '스포일러 포함';
 
   @override
-  String get homeComposerNewList => '리스트 만들기';
+  String get homeComposerNewList => '목록 만들기';
 
   @override
   String get homeComposerCancel => '취소';
@@ -4975,7 +5031,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get collectionsWatchlistEmpty => '뭘 볼지 모르는 저녁을 위해 영화를 저장해 두세요.';
 
   @override
-  String get challengesLead => '영화를 골라 친구들과 함께 보세요.';
+  String get challengesLead => '좋아하는 시리즈를 친구와 함께 따라가세요.';
 
   @override
   String get challengeNew => '새 챌린지';

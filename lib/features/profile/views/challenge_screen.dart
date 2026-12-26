@@ -19,6 +19,7 @@ import '../../home/data/home_repository.dart';
 import '../../home/views/home_navigation.dart' show filmPage;
 import '../../home/views/widgets/calm/calm_controls.dart';
 import '../../home/views/widgets/calm/calm_poster.dart';
+import '../../home/views/widgets/take_summary_card.dart' show TakeAvatar;
 import '../../movie_lists/presentation/widgets/share_list_sheet.dart';
 import '../../social/data/social_models.dart';
 import '../../social/data/social_repository.dart';
@@ -248,11 +249,13 @@ class _ChallengeScreenState extends State<ChallengeScreen> {
   }
 
   Future<void> _share(WatchChallenge challenge) {
-    final name = challengeName(context.l10n, challenge);
+    final l10n = context.l10n;
+    final name = challengeName(l10n, challenge);
     return showShareSheet(
       context,
       name: name,
       social: widget.social,
+      note: l10n.challengeRemindNote,
       send: (recipientIds, message) => _repository.share(
         challenge.key,
         recipientIds: recipientIds,
@@ -423,6 +426,11 @@ class _ChallengeScreenState extends State<ChallengeScreen> {
       builder: (context, constraints) => Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
+          if (challenge.challengedBy case final friend?
+              when !challenge.completed) ...[
+            _dared(l10n, friend),
+            const SizedBox(height: 24),
+          ],
           _header(l10n, challenge, wide: wide),
           const SizedBox(height: 32),
           ChallengeTrack(
@@ -458,6 +466,38 @@ class _ChallengeScreenState extends State<ChallengeScreen> {
       ),
     );
   }
+
+  /// Who sent it, and the way to stop the reminders.
+  Widget _dared(AppLocalizations l10n, SocialUser friend) => Container(
+        key: const ValueKey('challenge-from'),
+        padding: const EdgeInsetsDirectional.fromSTEB(14, 8, 8, 8),
+        decoration: BoxDecoration(
+          color: HomeLook.accent.withValues(alpha: .16),
+          borderRadius: BorderRadius.circular(16),
+        ),
+        child: Row(
+          children: [
+            TakeAvatar(name: friend.username, url: friend.avatarUrl, size: 32),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Text(l10n.challengeFrom(friend.username),
+                  style: HomeLook.text(15,
+                      weight: FontWeight.w500, color: HomeLook.ink)),
+            ),
+            CalmPill(
+              key: const ValueKey('challenge-no-reminders'),
+              text: l10n.challengeNoReminders,
+              onTap: _busy
+                  ? null
+                  : () async {
+                      final done = await _try(
+                          () => _repository.decline(widget.challengeKey));
+                      if (done && mounted) await _load();
+                    },
+            ),
+          ],
+        ),
+      );
 
   Widget _header(
     AppLocalizations l10n,

@@ -171,6 +171,9 @@ class ActivityPage {
   final List<Film> sharedFilms;
 }
 
+/// One thing done in a month, in short: when, and the cover of its film.
+typedef ActivityMark = ({DateTime at, String? posterUrl});
+
 /// Everything done on one day. Films come together by what was done with them,
 /// where the first of them stands.
 class ActivityDay {

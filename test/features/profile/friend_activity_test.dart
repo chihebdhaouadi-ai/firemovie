@@ -28,6 +28,29 @@ class _Profiles extends ProfileRepository {
     if (answer is ActivityPage) return answer;
     throw answer;
   }
+
+  final days = <DateTime>[];
+
+  @override
+  Future<List<ActivityMark>> fetchActivityMonth(
+          int userId, DateTime month) async =>
+      month.month == _today.month
+          ? [
+              (at: _today, posterUrl: null),
+              (at: _today, posterUrl: null),
+              if (_today.day > 1)
+                (
+                  at: DateTime(_today.year, _today.month, 1, 12),
+                  posterUrl: null
+                ),
+            ]
+          : [];
+
+  @override
+  Future<List<ActivityItem>> fetchActivityDay(int userId, DateTime day) async {
+    days.add(day);
+    return [_item('watched', 90 + day.day, film: 'Day ${day.day}', at: day)];
+  }
 }
 
 Map<String, dynamic> _film(String title) =>
@@ -108,6 +131,27 @@ Future<void> _pump(
 }
 
 void main() {
+  testWidgets('the calendar opens on the last busy day and tells any other',
+      (tester) async {
+    final profiles = _Profiles([
+      ActivityPage(items: [_item('watched', 1, film: 'Heat')]),
+    ]);
+    await _pump(tester, profiles);
+    await tester.tap(find.byKey(const ValueKey('view-calendar')));
+    await tester.pumpAndSettle();
+    expect(find.text('Heat'), findsNothing);
+    expect(find.text('Day ${_today.day}'), findsWidgets);
+    if (_today.day > 1) {
+      await tester.tap(find.byKey(const ValueKey('calendar-day-1')));
+      await tester.pumpAndSettle();
+      expect(find.text('Day 1'), findsWidgets);
+      expect(find.text('Day ${_today.day}'), findsNothing);
+    }
+    await tester.tap(find.byKey(const ValueKey('view-list')));
+    await tester.pumpAndSettle();
+    expect(find.text('Heat'), findsWidgets);
+  });
+
   test('films of one day come together, words stay apart', () {
     final yesterday = _today.subtract(const Duration(days: 1));
     final days = activityDays([

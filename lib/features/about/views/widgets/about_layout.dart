@@ -48,13 +48,13 @@ class AboutLinks extends StatelessWidget {
   /// The page these links stand on.
   final AboutPage? except;
 
-  /// Smaller and never wrapped, for the narrow column beside the feed.
+  /// Never wrapped, for the narrow column beside the feed.
   final bool oneLine;
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final size = oneLine ? 12.0 : 13.0;
+    final size = oneLine ? 14.0 : 13.0;
     final links = [
       AboutLink(
         key: const ValueKey('calm-pro-link'),
@@ -77,7 +77,7 @@ class AboutLinks extends StatelessWidget {
       alignment: AlignmentDirectional.centerStart,
       child: FittedBox(
         fit: BoxFit.scaleDown,
-        child: Row(spacing: 14, children: links),
+        child: Row(spacing: 13, children: links),
       ),
     );
   }

@@ -7,6 +7,9 @@ All notable changes to the FilmSage Flutter client. Format:
 ## [Unreleased]
 
 ### Changed
+- Challenges (#69): only the app's own sagas, without frames as prizes or other people's challenges; ones already joined stay. "Challenge your friend" replaces New challenge: the friend is told, and reminded every 3 days until they finish or say no. Needs backend #79.
+- Someone's collections (#69): My five faves, then Watched, To Watch and Lists as tabs.
+- Names (#69): To Watch instead of Watchlist, Add To Watch (not shown for a watched film), Contains spoilers, Create a List, What film is on your mind?
 - Explore (#68): takes lie open on the page like topics, with one thin line between all posts. The top bar is see-through and blurs the page that scrolls under it (Explore, film, profile and list pages).
 - The guests' card on Explore has a Christmas look (#67) from 1 December to 10 January: a gift, a lit tree, a swinging star and snow.
 - Explore filter (#66): a much smaller form. Country and Production are two choosers that open a list with flags, counts and its own search; the button says how many filters are on; Clear all and Done.
@@ -27,6 +30,9 @@ All notable changes to the FilmSage Flutter client. Format:
 - The web app moves from Firebase Hosting to Cloudflare, at https://bfilm.app. The old address redirects to the same page. Links shared from the phone apps use that address, and Privacy names Cloudflare instead of Firebase.
 
 ### Added
+- Film page (#69): the age rating after the genres, as an age (17+) or the US code when it names none (PG). Needs backend #79.
+- Profile (#69): Takes and Activity also show as a calendar; a day wears the cover of a film from it, and tapping it tells what was done. Needs backend #79.
+- The form for a topic (#69): a ? that tells what each kind is for.
 - Film page (#56): rows of similar and related films. Needs backend #75.
 - Explore's filter (#52): narrow it by country and by production company too, with the most talked about ones to tap and how many posts each has, and combine them with a person. A person's filter now finds everything they worked on, whatever their job, and the topics about them. Needs backend #73.
 - Cloudflare's captcha, Turnstile, on sign-up and email sign-in (#48). It checks in the background and only shows a box when it is unsure. Privacy says so. Needs backend #72.

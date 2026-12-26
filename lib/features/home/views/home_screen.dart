@@ -42,8 +42,6 @@ import 'widgets/calm/calm_top_bar.dart';
 import 'widgets/calm/phone_bars.dart';
 import 'widgets/calm/snowfall.dart';
 import '../../film_reviews/data/api_review_repository.dart';
-import '../../profile/views/challenge_editor_screen.dart';
-import '../../profile/views/challenge_screen.dart';
 import 'widgets/calm/explore_side.dart';
 import 'widgets/desktop_right_rail.dart';
 import 'widgets/desktop_side_nav.dart';
@@ -61,6 +59,7 @@ import '../../messaging/views/chat_drafts.dart';
 import '../../messaging/views/inbox_tab.dart';
 import '../../../core/widgets/scroll_exit_effect.dart' show ExitInset;
 import '../../../core/widgets/under_top_bar.dart';
+import '../../profile/views/widgets/challenge_friend.dart';
 
 /// How wide the home page may grow on the Inbox tab (desktop, tablets).
 const _inboxMaxWidth = 1200.0;
@@ -505,21 +504,8 @@ class _HomeScreenState extends State<HomeScreen> implements PageHost {
       case PostChoice.list:
         await _openNewList();
       case PostChoice.challenge:
-        final navigator = Navigator.of(context, rootNavigator: true);
-        final repository = ChallengeRepository();
-        final made = await navigator.push<WatchChallenge>(
-          ChallengeEditorScreen.route(repository: repository),
-        );
-        if (made == null || !mounted) return;
-        await navigator.push<void>(
-          MaterialPageRoute<void>(
-            builder: (_) => ChallengeScreen(
-              challengeKey: made.key,
-              initial: made,
-              repository: repository,
-            ),
-          ),
-        );
+        await challengeFriend(context,
+            repository: ChallengeRepository(), social: widget.social);
     }
   }
 

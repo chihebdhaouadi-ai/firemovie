@@ -13,20 +13,21 @@ import '../../find/data/recent_searches_store.dart';
 import '../../find/views/widgets/film/film_facts.dart' show FilmHeading;
 import '../../home/data/home_repository.dart';
 import '../../home/views/widgets/calm/calm_controls.dart';
+import '../../social/data/social_repository.dart';
 import '../data/challenge_repository.dart';
 import '../data/profile_repository.dart';
-import 'challenge_editor_screen.dart';
 import 'challenge_screen.dart';
 import 'widgets/challenge_card.dart';
+import 'widgets/challenge_friend.dart';
 import 'widgets/challenge_search.dart';
 
 /// Which challenges the page lists.
-enum ChallengeFilter { all, joined, mine, completed }
+enum ChallengeFilter { all, joined, completed }
 
-/// Every watch challenge: those you were invited to and those you are in,
-/// then the curated ones that win a frame and the public ones people made.
-/// Searching looks through all of them. Wide windows show what the others in
-/// your challenges did beside them; phones a few lines of it.
+/// The sagas to watch with friends: those you were invited to and those you
+/// are in, then the rest. Challenges people made themselves only show to those
+/// already in them. Wide windows show what the others in your challenges did
+/// beside them; phones a few lines of it.
 class ChallengesScreen extends StatefulWidget implements AddressedPage {
   @override
   String? get address => AppAddress.challenges;
@@ -37,7 +38,11 @@ class ChallengesScreen extends StatefulWidget implements AddressedPage {
     this.profiles,
     this.home,
     this.recent,
+    this.social,
   });
+
+  /// Whom you can challenge; the real API when left out.
+  final SocialRepository? social;
 
   /// Where challenges load from; the real API when left out.
   final ChallengeRepository? repository;
@@ -57,19 +62,13 @@ class _ChallengesScreenState extends State<ChallengesScreen> {
   late final ChallengeRepository _repository =
       widget.repository ?? ChallengeRepository();
   final _search = TextEditingController();
-  Timer? _debounce;
 
   /// Null until loaded.
   List<WatchChallenge>? _curated;
   List<WatchChallenge> _mine = const [];
-  List<WatchChallenge> _public = const [];
   List<ChallengeEvent> _activity = const [];
   bool _failed = false;
   ChallengeFilter _filter = ChallengeFilter.all;
-
-  /// What the server found for [_foundFor]; null while it looks.
-  List<WatchChallenge>? _found;
-  String _foundFor = '';
 
   /// What the page shows results for: the words chosen, while the field may
   /// already hold others.
@@ -85,7 +84,6 @@ class _ChallengesScreenState extends State<ChallengesScreen> {
 
   @override
   void dispose() {
-    _debounce?.cancel();
     _search.dispose();
     super.dispose();
   }
@@ -97,16 +95,14 @@ class _ChallengesScreenState extends State<ChallengesScreen> {
       if (mounted) setState(() => _activity = events);
     }).catchError((Object _) {}));
     try {
-      final [curated, mine, public] = await Future.wait([
+      final [curated, mine] = await Future.wait([
         _repository.fetchAll(),
         _repository.fetchMine(),
-        _repository.browse(),
       ]);
       if (!mounted) return;
       setState(() {
         _curated = curated;
         _mine = mine;
-        _public = public;
       });
     } catch (_) {
       // Coming back to the page, what it showed is better than an error.
@@ -114,39 +110,12 @@ class _ChallengesScreenState extends State<ChallengesScreen> {
     }
   }
 
-  /// Looks up what is typed, for the suggestions.
-  void _onTyped(String _) {
-    _debounce?.cancel();
-    setState(() {
-      if (_typed.isEmpty) _query = '';
-    });
-    final query = _typed;
-    if (query.isEmpty || query == _foundFor) return;
-    _debounce = Timer(const Duration(milliseconds: 250), () => _find(query));
-  }
+  void _onTyped(String _) => setState(() {
+        if (_typed.isEmpty) _query = '';
+      });
 
   /// Shows the page's results for what is typed.
-  void _onSearch() {
-    _debounce?.cancel();
-    final query = _typed;
-    setState(() => _query = query);
-    if (query.isNotEmpty && query != _foundFor) unawaited(_find(query));
-  }
-
-  Future<void> _find(String query) async {
-    List<WatchChallenge> found;
-    try {
-      found = await _repository.browse(query);
-    } catch (_) {
-      // Yours and the curated ones are still searched here.
-      found = const [];
-    }
-    if (!mounted || query != _typed) return;
-    setState(() {
-      _found = found;
-      _foundFor = query;
-    });
-  }
+  void _onSearch() => setState(() => _query = _typed);
 
   Future<void> _open(String key, {WatchChallenge? challenge}) async {
     await Navigator.of(context).push<void>(
@@ -162,16 +131,10 @@ class _ChallengesScreenState extends State<ChallengesScreen> {
     );
     if (!mounted) return;
     unawaited(_load());
-    if (_query.isNotEmpty) unawaited(_find(_query));
   }
 
-  Future<void> _create() async {
-    final made =
-        await Navigator.of(context, rootNavigator: true).push<WatchChallenge>(
-      ChallengeEditorScreen.route(repository: _repository),
-    );
-    if (made != null && mounted) await _open(made.key, challenge: made);
-  }
+  Future<void> _challenge() =>
+      challengeFriend(context, repository: _repository, social: widget.social);
 
   Future<void> _answer(WatchChallenge challenge, {required bool join}) async {
     final messenger = ScaffoldMessenger.of(context);
@@ -256,11 +219,11 @@ class _ChallengesScreenState extends State<ChallengesScreen> {
     );
     final create = CalmPill(
       key: const Key('challenge-new'),
-      icon: BootstrapIcons.plus_lg,
-      text: l10n.challengeNew,
+      icon: BootstrapIcons.trophy,
+      text: l10n.challengeFriend,
       tone: CalmPillTone.accent,
       expand: !roomy,
-      onTap: _create,
+      onTap: _challenge,
     );
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -281,10 +244,9 @@ class _ChallengesScreenState extends State<ChallengesScreen> {
         const SizedBox(height: 20),
         ChallengeSearch(
           controller: _search,
-          known: [..._mine, ...?_curated, ..._public],
-          // The last answer helps until the next one comes.
-          found: _found ?? const [],
-          searching: _typed.isNotEmpty && _foundFor != _typed,
+          known: [..._mine, ...?_curated],
+          found: const [],
+          searching: false,
           recent: widget.recent,
           onTyped: _onTyped,
           onSearch: _onSearch,
@@ -299,7 +261,6 @@ class _ChallengesScreenState extends State<ChallengesScreen> {
             label: (filter) => switch (filter) {
               ChallengeFilter.all => l10n.challengesFilterAll,
               ChallengeFilter.joined => l10n.challengesFilterJoined,
-              ChallengeFilter.mine => l10n.challengesFilterMine,
               ChallengeFilter.completed => l10n.challengesFilterCompleted,
             },
             onSelected: (filter) => setState(() => _filter = filter),
@@ -344,18 +305,12 @@ class _ChallengesScreenState extends State<ChallengesScreen> {
         for (final c in all)
           if (switch (_filter) {
             ChallengeFilter.joined => c.joined,
-            ChallengeFilter.mine => c.isMine,
             _ => c.completed && !c.invited,
           })
             c,
       ];
       if (shown.isNotEmpty) return _cards(shown);
       return switch (_filter) {
-        ChallengeFilter.mine => CalmEmpty(
-            text: l10n.challengesNothingMine,
-            action: l10n.challengeNew,
-            onAction: _create,
-          ),
         ChallengeFilter.joined => CalmEmpty(text: l10n.challengesNothingJoined),
         _ => CalmEmpty(text: l10n.challengesNothingDone),
       };
@@ -369,7 +324,7 @@ class _ChallengesScreenState extends State<ChallengesScreen> {
       for (final c in all)
         if (c.inProgress && !c.invited) c,
     ];
-    final frames = [
+    final rest = [
       for (final c in curated)
         if (c.notStarted) c,
     ];
@@ -382,17 +337,7 @@ class _ChallengesScreenState extends State<ChallengesScreen> {
         (l10n.challengesGroupInvites, _cards(invited, invited: true)),
       if (going.isNotEmpty) (l10n.challengesGroupContinue, _cards(going)),
       if (showActivity) (null, _activityList(l10n, 3)),
-      if (frames.isNotEmpty) (l10n.challengesGroupFrames, _cards(frames)),
-      (
-        l10n.challengesGroupPeople,
-        _public.isEmpty
-            ? CalmEmpty(
-                text: l10n.challengesPeopleEmpty,
-                action: l10n.challengeNew,
-                onAction: _create,
-              )
-            : _cards(_public),
-      ),
+      if (rest.isNotEmpty) (null, _cards(rest)),
       if (done.isNotEmpty) (l10n.challengesFilterCompleted, _cards(done)),
     ];
     return Column(
@@ -407,30 +352,13 @@ class _ChallengesScreenState extends State<ChallengesScreen> {
     );
   }
 
-  /// Yours and the curated ones at once, the others when the server answers.
   Widget _results(AppLocalizations l10n, List<WatchChallenge> curated) {
-    final here =
+    final shown =
         searchChallenges([..._mine, ...curated], l10n: l10n, query: _query);
-    final keys = {for (final c in here) c.key};
-    final searching = _foundFor != _query;
-    final shown = [
-      ...here,
-      // The last answer stays while the next one is on its way.
-      for (final c in _found ?? const <WatchChallenge>[])
-        if (!searching && keys.add(c.key)) c,
-    ];
     if (shown.isNotEmpty) return _cards(shown);
-    if (searching) {
-      return const Padding(
-        padding: EdgeInsets.only(top: 48),
-        child: Center(child: BeeLoader()),
-      );
-    }
     return CalmEmpty(
       key: const Key('challenges-empty'),
       text: l10n.challengesNothingFound(_query),
-      action: l10n.challengeNew,
-      onAction: _create,
     );
   }
 

@@ -611,7 +611,9 @@ class _FilmDetailScreenState extends State<FilmDetailScreen> {
           const SizedBox(height: 10),
           factsLine,
         ],
-        if ((roomy && facts.isNotEmpty) || movie.genres.isNotEmpty) ...[
+        if ((roomy && facts.isNotEmpty) ||
+            movie.genres.isNotEmpty ||
+            movie.ageRating != null) ...[
           SizedBox(height: roomy ? 16 : 10),
           Wrap(
             spacing: 6,
@@ -625,6 +627,8 @@ class _FilmDetailScreenState extends State<FilmDetailScreen> {
                   child: factsLine,
                 ),
               for (final genre in movie.genres) _Genre(genre),
+              if (movie.ageRating case final age?)
+                _AgeRating(age, code: movie.rated!),
             ],
           ),
         ],
@@ -1071,6 +1075,39 @@ class _Genre extends StatelessWidget {
             style: HomeLook.text(14,
                 weight: FontWeight.w500, color: HomeLook.accent, height: 1.3)),
       );
+}
+
+/// Who the film is for, set apart from the genres by its outline.
+class _AgeRating extends StatelessWidget {
+  const _AgeRating(this.age, {required this.code});
+
+  final String age;
+
+  /// As the film's own rating is called.
+  final String code;
+
+  @override
+  Widget build(BuildContext context) {
+    final note = context.l10n.ageRatingNote(code);
+    return Tooltip(
+      message: note,
+      child: Semantics(
+        label: note,
+        excludeSemantics: true,
+        child: Container(
+          key: const ValueKey('film-age-rating'),
+          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(8),
+            border: Border.all(color: HomeLook.muted),
+          ),
+          child: Text(age,
+              style: HomeLook.text(14,
+                  weight: FontWeight.w700, color: HomeLook.ink, height: 1.3)),
+        ),
+      ),
+    );
+  }
 }
 
 extension on Set<String> {

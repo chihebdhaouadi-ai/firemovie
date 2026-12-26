@@ -169,7 +169,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get homeTop5Title => 'Your Top 5';
+  String get homeTop5Title => 'My five faves';
 
   @override
   String get homeTop5AddLabel => 'Add a film to your Top 5';
@@ -219,7 +219,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get homeFriendsReviewsTitle => 'Friends\' latest takes';
 
   @override
-  String get homeMyTakesTitle => 'My takes';
+  String get homeMyTakesTitle => 'My Takes';
 
   @override
   String get homeComingSoon => 'Coming soon';
@@ -475,7 +475,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get homeWatchedTitle => 'Watched';
 
   @override
-  String get homeWatchlistTitle => 'Watchlist';
+  String get homeWatchlistTitle => 'To Watch';
 
   @override
   String get homePopularTitle => 'Popular With Friends';
@@ -1082,7 +1082,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get profileStatWatched => 'Watched';
 
   @override
-  String get profileStatWatchlist => 'Watchlist';
+  String get profileStatWatchlist => 'To Watch';
 
   @override
   String get profileStatReviews => 'Takes';
@@ -3510,7 +3510,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get myListsTitle => 'My lists';
+  String get myListsTitle => 'My Lists';
 
   @override
   String get myListsHint => 'Lists you made and posted';
@@ -3831,7 +3831,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get challengesTitle => 'Watch challenges';
+  String get challengesTitle => 'Watch Challenges';
 
   @override
   String get challengesSubtitle =>
@@ -3925,7 +3925,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get challengeWatched => 'Watched';
 
   @override
-  String get challengeQueued => 'On your watchlist';
+  String get challengeQueued => 'In To Watch';
 
   @override
   String get challengeTodo => 'Not watched yet';
@@ -4002,7 +4002,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get profileSavedHint => 'Topics and lists you save show up here.';
 
   @override
-  String get profileTopFive => 'Top 5';
+  String get profileTopFive => 'My five faves';
 
   @override
   String get challengesIntro =>
@@ -4469,7 +4469,64 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get homeWhatsNew => 'What’s new?';
+  String get homeWhatsNew => 'What film is on your mind?';
+
+  @override
+  String get challengeFriend => 'Challenge your friend';
+
+  @override
+  String get challengePickSaga => 'Which saga?';
+
+  @override
+  String get challengeRemindNote =>
+      'Your friend gets a reminder every few days until they finish or say no.';
+
+  @override
+  String challengeFrom(String name) {
+    return '$name challenged you to watch this.';
+  }
+
+  @override
+  String get challengeNoReminders => 'No thanks';
+
+  @override
+  String notificationChallenge(String name, String title) {
+    return '$name challenged you to watch $title.';
+  }
+
+  @override
+  String notificationChallengeReminder(String name, String title) {
+    return 'Reminder: $name is waiting for you to finish $title.';
+  }
+
+  @override
+  String get viewAsList => 'Show as a list';
+
+  @override
+  String get viewAsCalendar => 'Show as a calendar';
+
+  @override
+  String get calendarNothing => 'Nothing on this day.';
+
+  @override
+  String ageRatingNote(String code) {
+    return 'Rated $code in the United States';
+  }
+
+  @override
+  String get composerHelp => 'What are these?';
+
+  @override
+  String get composerHelpDiscussion => 'Start a talk about a film or a person.';
+
+  @override
+  String get composerHelpQuestion => 'Ask something you want answered.';
+
+  @override
+  String get composerHelpPoll => 'Give 2 to 4 choices and let people vote.';
+
+  @override
+  String get composerHelpScene => 'Talk about one scene, with its name.';
 
   @override
   String get homePost => 'Post';
@@ -4504,10 +4561,10 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get homeAddWatchlist => 'Add to watchlist';
+  String get homeAddWatchlist => 'Add To Watch';
 
   @override
-  String get homeOnWatchlist => 'On your watchlist';
+  String get homeOnWatchlist => 'In To Watch';
 
   @override
   String get homePeopleTalking => 'People are talking';
@@ -4554,10 +4611,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get homeComposerAddChoice => 'Add a choice';
 
   @override
-  String get homeComposerSpoilers => 'Hide spoilers';
+  String get homeComposerSpoilers => 'Contains spoilers';
 
   @override
-  String get homeComposerNewList => 'Make a list';
+  String get homeComposerNewList => 'Create a List';
 
   @override
   String get homeComposerCancel => 'Cancel';
@@ -5101,8 +5158,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'Save films here for the evenings you don’t know what to watch.';
 
   @override
-  String get challengesLead =>
-      'Pick a set of films and watch them with your friends.';
+  String get challengesLead => 'Track your favorite sagas with friends.';
 
   @override
   String get challengeNew => 'New challenge';
@@ -5359,10 +5415,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get profileTheirNoFilms => 'No films or lists here yet.';
 
   @override
-  String get aboutNewHere => 'New here?';
+  String get aboutNewHere => 'New Here?';
 
   @override
-  String get aboutStory => 'Our story';
+  String get aboutStory => 'Our Story';
 
   @override
   String get aboutPrivacy => 'Privacy';
@@ -5755,7 +5811,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get shelfPopular => 'Popular Films';
 
   @override
-  String get shelfFriends => 'With friends';
+  String get shelfFriends => 'With Friends';
 
   @override
   String get shelfSoon => 'Upcoming';

@@ -57,8 +57,7 @@ class ChallengeCard extends StatelessWidget {
       WatchChallenge(:final match?) => l10n.challengeIncludes(match),
       _ when c.completed => l10n.challengeCompleted,
       _ when active && next != null => l10n.challengeNext(next.title),
-      _ when c.isCurated =>
-        l10n.challengeWins(challengeCopy(l10n, c.key).reward),
+      _ when c.isCurated => '',
       _ => c.description,
     };
     return CalmTap(

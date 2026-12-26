@@ -253,6 +253,7 @@ Future<void> _pump(
   double width = 1240,
   List<MovieList> lists = const [],
   List<Film> watchlist = const [],
+  List<Film> watched = const [],
   bool composing = false,
   bool guest = false,
   XFile? video,
@@ -265,6 +266,7 @@ Future<void> _pump(
   final bloc = HomeBloc(
     repository: FakeHomeRepository(seed: {
       HomeList.watchlist: [...watchlist],
+      HomeList.watched: [...watched],
     }),
     gateway: FakePointsGateway(),
   )..add(const HomeStarted());
@@ -506,6 +508,25 @@ void main() {
     );
     await _tap(tester, 'calm-watchlist-ttHeat');
     expect(find.text(_en.homeAddWatchlist), findsOneWidget);
+  });
+
+  testWidgets('a film already watched offers no Add To Watch', (tester) async {
+    await _pump(
+      tester,
+      _Reviews(explore: [_item(1, 'Heat', 'Hi'), _item(2, 'Pulp', 'Yo')]),
+      watched: const [Film(imdbId: 'ttHeat', title: 'Heat')],
+    );
+    expect(_key('calm-watchlist-ttHeat').hitTestable(), findsNothing);
+    expect(_key('calm-watchlist-ttPulp'), findsOneWidget);
+  });
+
+  testWidgets('the ? tells what each kind of topic is for', (tester) async {
+    await _pump(tester, _Reviews(explore: []), composing: true);
+    expect(_key('calm-composer-help-text'), findsNothing);
+    await _tap(tester, 'calm-composer-help');
+    expect(_key('calm-composer-help-text'), findsOneWidget);
+    await _tap(tester, 'calm-composer-help');
+    expect(_key('calm-composer-help-text'), findsNothing);
   });
 
   testWidgets('the side column: people are talking, then links on one line',

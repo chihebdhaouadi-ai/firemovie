@@ -170,7 +170,7 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
-  String get homeTop5Title => 'Deine Top 5';
+  String get homeTop5Title => 'Meine fünf Lieblinge';
 
   @override
   String get homeTop5AddLabel => 'Einen Film zu deinen Top 5 hinzufügen';
@@ -479,7 +479,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get homeWatchedTitle => 'Gesehen';
 
   @override
-  String get homeWatchlistTitle => 'Watchlist';
+  String get homeWatchlistTitle => 'Vormerken';
 
   @override
   String get homePopularTitle => 'Beliebt bei Freunden';
@@ -1097,7 +1097,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get profileStatWatched => 'Watched';
 
   @override
-  String get profileStatWatchlist => 'Watchlist';
+  String get profileStatWatchlist => 'To Watch';
 
   @override
   String get profileStatReviews => 'Meinungen';
@@ -3992,7 +3992,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get challengeWatched => 'Gesehen';
 
   @override
-  String get challengeQueued => 'Auf deiner Watchlist';
+  String get challengeQueued => 'Vorgemerkt';
 
   @override
   String get challengeTodo => 'Noch nicht gesehen';
@@ -4072,7 +4072,7 @@ class AppLocalizationsDe extends AppLocalizations {
       'Themen und Listen, die du dir merkst, stehen hier.';
 
   @override
-  String get profileTopFive => 'Top 5';
+  String get profileTopFive => 'Meine fünf Lieblinge';
 
   @override
   String get challengesIntro =>
@@ -4544,7 +4544,68 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
-  String get homeWhatsNew => 'Was gibt’s Neues?';
+  String get homeWhatsNew => 'Welcher Film beschäftigt dich?';
+
+  @override
+  String get challengeFriend => 'Fordere einen Freund heraus';
+
+  @override
+  String get challengePickSaga => 'Welche Saga?';
+
+  @override
+  String get challengeRemindNote =>
+      'Dein Freund wird alle paar Tage erinnert, bis er fertig ist oder ablehnt.';
+
+  @override
+  String challengeFrom(String name) {
+    return '$name fordert dich heraus, das zu schauen.';
+  }
+
+  @override
+  String get challengeNoReminders => 'Nein danke';
+
+  @override
+  String notificationChallenge(String name, String title) {
+    return '$name fordert dich heraus: Schau $title.';
+  }
+
+  @override
+  String notificationChallengeReminder(String name, String title) {
+    return 'Erinnerung: $name wartet darauf, dass du $title beendest.';
+  }
+
+  @override
+  String get viewAsList => 'Als Liste zeigen';
+
+  @override
+  String get viewAsCalendar => 'Als Kalender zeigen';
+
+  @override
+  String get calendarNothing => 'Nichts an diesem Tag.';
+
+  @override
+  String ageRatingNote(String code) {
+    return 'In den USA mit $code eingestuft';
+  }
+
+  @override
+  String get composerHelp => 'Was ist das?';
+
+  @override
+  String get composerHelpDiscussion =>
+      'Starte ein Gespräch über einen Film oder eine Person.';
+
+  @override
+  String get composerHelpQuestion =>
+      'Stell eine Frage, auf die du Antworten willst.';
+
+  @override
+  String get composerHelpPoll =>
+      'Gib 2 bis 4 Antworten vor und lass abstimmen.';
+
+  @override
+  String get composerHelpScene =>
+      'Sprich über eine bestimmte Szene, mit ihrem Namen.';
 
   @override
   String get homePost => 'Posten';
@@ -4579,10 +4640,10 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
-  String get homeAddWatchlist => 'Auf die Watchlist';
+  String get homeAddWatchlist => 'Zu „Vormerken“ hinzufügen';
 
   @override
-  String get homeOnWatchlist => 'Auf deiner Watchlist';
+  String get homeOnWatchlist => 'Vorgemerkt';
 
   @override
   String get homePeopleTalking => 'Darüber wird geredet';
@@ -4629,7 +4690,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get homeComposerAddChoice => 'Antwort hinzufügen';
 
   @override
-  String get homeComposerSpoilers => 'Spoiler verdecken';
+  String get homeComposerSpoilers => 'Enthält Spoiler';
 
   @override
   String get homeComposerNewList => 'Liste erstellen';
@@ -5182,8 +5243,7 @@ class AppLocalizationsDe extends AppLocalizations {
       'Merk dir hier Filme für Abende, an denen du nicht weißt, was du schauen sollst.';
 
   @override
-  String get challengesLead =>
-      'Wähle ein paar Filme und schau sie mit deinen Freunden.';
+  String get challengesLead => 'Verfolge deine Lieblingssagas mit Freunden.';
 
   @override
   String get challengeNew => 'Neue Challenge';

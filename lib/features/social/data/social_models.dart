@@ -40,6 +40,10 @@ enum NotificationKind {
 
   /// A friend tagged the viewer with `@name` in a comment.
   takeMention,
+
+  /// A friend challenged the viewer to watch a saga.
+  challenge,
+  challengeReminder,
 }
 
 /// The take a share or mention leads to.
@@ -111,8 +115,12 @@ class NotificationItem {
     this.take,
     this.commentId,
     this.message = '',
+    this.challengeKey = '',
     this.createdAt,
   });
+
+  /// Challenges: which one; [message] is what it is called.
+  final String challengeKey;
 
   final int id;
   final NotificationKind kind;
@@ -143,6 +151,7 @@ class NotificationItem {
         take: take,
         commentId: commentId,
         message: message,
+        challengeKey: challengeKey,
         createdAt: createdAt,
       );
 }
@@ -182,6 +191,8 @@ NotificationItem? _notification(Map<String, dynamic> json) {
     'movie_suggestion' => NotificationKind.movieSuggestion,
     'take_shared' => NotificationKind.takeShared,
     'take_mention' => NotificationKind.takeMention,
+    'challenge' => NotificationKind.challenge,
+    'challenge_reminder' => NotificationKind.challengeReminder,
     _ => null,
   };
   if (kind == null) return null;
@@ -208,6 +219,7 @@ NotificationItem? _notification(Map<String, dynamic> json) {
     take: take,
     commentId: json['comment_id'] as int?,
     message: json['message'] as String? ?? '',
+    challengeKey: json['challenge_key'] as String? ?? '',
     createdAt:
         DateTime.tryParse(json['created_at'] as String? ?? '')?.toLocal(),
   );

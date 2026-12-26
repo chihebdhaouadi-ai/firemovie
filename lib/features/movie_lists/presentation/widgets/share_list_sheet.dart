@@ -43,6 +43,7 @@ Future<void> showShareSheet(
   required String name,
   required SendToFriends send,
   SocialRepository? social,
+  String? note,
 }) async {
   if (Session.isGuest &&
       !await signInFirst(context, context.l10n.authReasonShare)) {
@@ -60,6 +61,7 @@ Future<void> showShareSheet(
       name: name,
       send: send,
       social: social ?? SocialRepository(),
+      note: note,
     ),
   );
   if (sent != null && sent > 0) {
@@ -73,7 +75,11 @@ class ShareListSheet extends StatefulWidget {
     required this.name,
     required this.send,
     required this.social,
+    this.note,
   });
+
+  /// What sending leads to, under the title.
+  final String? note;
 
   final String name;
   final SendToFriends send;
@@ -222,6 +228,14 @@ class _ShareListSheetState extends State<ShareListSheet> {
               overflow: TextOverflow.ellipsis,
               style: TextStyle(color: LuxeColors.muted, fontSize: 14),
             ),
+            if (widget.note case final note?) ...[
+              const SizedBox(height: 8),
+              Text(
+                note,
+                style: TextStyle(
+                    color: LuxeColors.text, fontSize: 14, height: 1.4),
+              ),
+            ],
             const SizedBox(height: 12),
             body,
             if (friends != null && friends.isNotEmpty) ...[

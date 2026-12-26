@@ -39,6 +39,7 @@ class Movie extends Equatable {
     this.overview,
     this.runtime,
     this.voteAverage,
+    this.rated,
     this.watchProviders,
     this.inLists = const [],
     this.trailerUrl,
@@ -57,6 +58,9 @@ class Movie extends Equatable {
   final String? overview;
   final int? runtime;
   final double? voteAverage;
+
+  /// The US age rating, such as PG-13; null when it has none.
+  final String? rated;
   final WatchProviders? watchProviders;
   final List<String> inLists;
 
@@ -77,6 +81,18 @@ class Movie extends Equatable {
   bool get isWatchlist => inLists.contains('watchlist');
 
   String get displayTitle => title.isEmpty ? id : title;
+
+  /// Who it is for, as an age everyone understands. Ratings that name no age,
+  /// such as PG, stand as they are.
+  String? get ageRating => switch (rated) {
+        null => null,
+        'PG-13' || 'TV-13' => '13+',
+        'TV-14' => '14+',
+        'R' || 'TV-MA' => '17+',
+        'NC-17' || 'X' => '18+',
+        'TV-Y7' || 'TV-Y7-FV' => '7+',
+        final rated => rated,
+      };
 
   /// Everyone who directed it, with their pages when they have one.
   List<CrewMember> get directors {
@@ -102,6 +118,7 @@ class Movie extends Equatable {
         overview,
         runtime,
         voteAverage,
+        rated,
         watchProviders,
         inLists,
         trailerUrl,

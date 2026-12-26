@@ -167,7 +167,7 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
-  String get homeTop5Title => 'Твой топ-5';
+  String get homeTop5Title => 'Мои пять любимых';
 
   @override
   String get homeTop5AddLabel => 'Добавить фильм в твой топ-5';
@@ -476,7 +476,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get homeWatchedTitle => 'Просмотрено';
 
   @override
-  String get homeWatchlistTitle => 'Хочу посмотреть';
+  String get homeWatchlistTitle => 'Буду смотреть';
 
   @override
   String get homePopularTitle => 'Популярное у друзей';
@@ -1099,7 +1099,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get profileStatWatched => 'Просмотрено';
 
   @override
-  String get profileStatWatchlist => 'Хочу посмотреть';
+  String get profileStatWatchlist => 'Буду смотреть';
 
   @override
   String get profileStatReviews => 'Мнения';
@@ -3989,7 +3989,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get challengeWatched => 'Просмотрено';
 
   @override
-  String get challengeQueued => 'В списке «Буду смотреть»';
+  String get challengeQueued => 'В «Буду смотреть»';
 
   @override
   String get challengeTodo => 'Ещё не смотрели';
@@ -4067,7 +4067,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get profileSavedHint => 'Здесь появятся сохранённые темы и списки.';
 
   @override
-  String get profileTopFive => 'Топ 5';
+  String get profileTopFive => 'Мои пять любимых';
 
   @override
   String get challengesIntro =>
@@ -4548,7 +4548,64 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
-  String get homeWhatsNew => 'Что нового?';
+  String get homeWhatsNew => 'О каком фильме ты думаешь?';
+
+  @override
+  String get challengeFriend => 'Брось вызов другу';
+
+  @override
+  String get challengePickSaga => 'Какая сага?';
+
+  @override
+  String get challengeRemindNote =>
+      'Друг будет получать напоминание раз в несколько дней, пока не закончит или не откажется.';
+
+  @override
+  String challengeFrom(String name) {
+    return '$name бросает тебе вызов посмотреть это.';
+  }
+
+  @override
+  String get challengeNoReminders => 'Нет, спасибо';
+
+  @override
+  String notificationChallenge(String name, String title) {
+    return '$name бросает тебе вызов: посмотри «$title».';
+  }
+
+  @override
+  String notificationChallengeReminder(String name, String title) {
+    return 'Напоминание: $name ждёт, когда ты закончишь «$title».';
+  }
+
+  @override
+  String get viewAsList => 'Показать списком';
+
+  @override
+  String get viewAsCalendar => 'Показать календарём';
+
+  @override
+  String get calendarNothing => 'В этот день ничего нет.';
+
+  @override
+  String ageRatingNote(String code) {
+    return 'Рейтинг $code в США';
+  }
+
+  @override
+  String get composerHelp => 'Что это такое?';
+
+  @override
+  String get composerHelpDiscussion => 'Начни разговор о фильме или человеке.';
+
+  @override
+  String get composerHelpQuestion => 'Задай вопрос, на который хочешь ответ.';
+
+  @override
+  String get composerHelpPoll => 'Дай 2–4 варианта, и пусть люди голосуют.';
+
+  @override
+  String get composerHelpScene => 'Обсуди одну сцену и назови её.';
 
   @override
   String get homePost => 'Опубликовать';
@@ -4585,10 +4642,10 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
-  String get homeAddWatchlist => 'В список к просмотру';
+  String get homeAddWatchlist => 'Добавить в «Буду смотреть»';
 
   @override
-  String get homeOnWatchlist => 'В вашем списке';
+  String get homeOnWatchlist => 'В «Буду смотреть»';
 
   @override
   String get homePeopleTalking => 'Сейчас обсуждают';
@@ -4635,7 +4692,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get homeComposerAddChoice => 'Добавить вариант';
 
   @override
-  String get homeComposerSpoilers => 'Скрыть спойлеры';
+  String get homeComposerSpoilers => 'Содержит спойлеры';
 
   @override
   String get homeComposerNewList => 'Создать список';
@@ -5185,7 +5242,7 @@ class AppLocalizationsRu extends AppLocalizations {
       'Сохраняйте сюда фильмы на вечер, когда не знаете, что посмотреть.';
 
   @override
-  String get challengesLead => 'Выбери фильмы и смотри их вместе с друзьями.';
+  String get challengesLead => 'Следи за любимыми сагами вместе с друзьями.';
 
   @override
   String get challengeNew => 'Новый челлендж';

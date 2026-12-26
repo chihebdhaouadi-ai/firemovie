@@ -100,6 +100,9 @@ class _CalmComposerState extends State<CalmComposer> {
   bool _videoReady = false;
   bool _spoiler = false;
 
+  /// What the kinds are for is showing.
+  bool _help = false;
+
   bool _posting = false;
   String? _error;
 
@@ -320,22 +323,38 @@ class _CalmComposerState extends State<CalmComposer> {
         Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Wrap(
-              spacing: 8,
-              runSpacing: 8,
-              children: [
-                for (final kind in _kinds)
-                  CalmPill(
-                    key: ValueKey('calm-composer-kind-${kind.apiValue}'),
-                    icon: topicIcon(kind),
-                    text: topicTagLabel(l10n, kind),
-                    tone: CalmPillTone.outline,
-                    height: 38,
-                    selected: kind == _kind,
-                    onTap: () => _chooseKind(kind),
-                  ),
-              ],
-            ),
+            Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Expanded(
+                  child: Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                children: [
+                  for (final kind in _kinds)
+                    CalmPill(
+                      key: ValueKey('calm-composer-kind-${kind.apiValue}'),
+                      icon: topicIcon(kind),
+                      text: topicTagLabel(l10n, kind),
+                      tone: CalmPillTone.outline,
+                      height: 38,
+                      selected: kind == _kind,
+                      onTap: () => _chooseKind(kind),
+                    ),
+                ],
+              )),
+              const SizedBox(width: 8),
+              CalmPill(
+                key: const ValueKey('calm-composer-help'),
+                icon: _help
+                    ? BootstrapIcons.question_circle_fill
+                    : BootstrapIcons.question_circle,
+                label: l10n.composerHelp,
+                tooltip: l10n.composerHelp,
+                height: 38,
+                selected: _help,
+                onTap: () => setState(() => _help = !_help),
+              )
+            ]),
+            if (_help) const _KindHelp(),
             const SizedBox(height: 22),
             _field(
               key: const ValueKey('calm-composer-title'),
@@ -815,6 +834,65 @@ class _CalmComposerState extends State<CalmComposer> {
           _postButton(),
         ],
       ],
+    );
+  }
+}
+
+/// What each kind of topic is for, one line each.
+class _KindHelp extends StatelessWidget {
+  const _KindHelp();
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    return CalmReveal(
+      child: Container(
+        key: const ValueKey('calm-composer-help-text'),
+        margin: const EdgeInsets.only(top: 14),
+        padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
+        decoration: BoxDecoration(
+          color: HomeLook.soft,
+          borderRadius: BorderRadius.circular(14),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            for (final (kind, text) in [
+              (TakeTag.discussion, l10n.composerHelpDiscussion),
+              (TakeTag.question, l10n.composerHelpQuestion),
+              (TakeTag.poll, l10n.composerHelpPoll),
+              (TakeTag.scene, l10n.composerHelpScene),
+            ])
+              Padding(
+                padding: const EdgeInsets.symmetric(vertical: 7),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Padding(
+                      padding: const EdgeInsets.only(top: 2),
+                      child: Icon(topicIcon(kind),
+                          size: 16, color: HomeLook.accent),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Text.rich(
+                        TextSpan(children: [
+                          TextSpan(
+                            text: '${topicTagLabel(l10n, kind)}  ',
+                            style: HomeLook.text(15,
+                                weight: FontWeight.w600, color: HomeLook.ink),
+                          ),
+                          TextSpan(text: text),
+                        ]),
+                        style: HomeLook.text(15, height: 1.4),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+          ],
+        ),
+      ),
     );
   }
 }

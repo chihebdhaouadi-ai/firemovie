@@ -163,7 +163,7 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
-  String get homeTop5Title => 'あなたのトップ5';
+  String get homeTop5Title => 'お気に入り5本';
 
   @override
   String get homeTop5AddLabel => 'トップ5に映画を追加';
@@ -463,7 +463,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get homeWatchedTitle => '鑑賞済み';
 
   @override
-  String get homeWatchlistTitle => '見たい映画';
+  String get homeWatchlistTitle => '観たい';
 
   @override
   String get homePopularTitle => '友達に人気';
@@ -1067,7 +1067,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get profileStatWatched => 'Watched';
 
   @override
-  String get profileStatWatchlist => 'Watchlist';
+  String get profileStatWatchlist => 'To Watch';
 
   @override
   String get profileStatReviews => '感想';
@@ -3844,7 +3844,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get challengeWatched => '鑑賞済み';
 
   @override
-  String get challengeQueued => '見たい映画にあります';
+  String get challengeQueued => '「観たい」に追加済み';
 
   @override
   String get challengeTodo => 'まだ見ていません';
@@ -3920,7 +3920,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get profileSavedHint => '保存したトピックとリストがここに表示されます。';
 
   @override
-  String get profileTopFive => 'トップ5';
+  String get profileTopFive => 'お気に入り5本';
 
   @override
   String get challengesIntro =>
@@ -4361,7 +4361,63 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
-  String get homeWhatsNew => '最近どう？';
+  String get homeWhatsNew => 'いま気になる映画は？';
+
+  @override
+  String get challengeFriend => '友達に挑戦を送る';
+
+  @override
+  String get challengePickSaga => 'どのシリーズ？';
+
+  @override
+  String get challengeRemindNote => '終えるか断るまで、数日ごとに友達へお知らせが届きます。';
+
+  @override
+  String challengeFrom(String name) {
+    return '$nameさんから挑戦が届いています。';
+  }
+
+  @override
+  String get challengeNoReminders => 'やめておく';
+
+  @override
+  String notificationChallenge(String name, String title) {
+    return '$nameさんが「$title」の挑戦を送りました。';
+  }
+
+  @override
+  String notificationChallengeReminder(String name, String title) {
+    return 'お知らせ：$nameさんは「$title」の完走を待っています。';
+  }
+
+  @override
+  String get viewAsList => 'リストで表示';
+
+  @override
+  String get viewAsCalendar => 'カレンダーで表示';
+
+  @override
+  String get calendarNothing => 'この日は何もありません。';
+
+  @override
+  String ageRatingNote(String code) {
+    return 'アメリカでの区分：$code';
+  }
+
+  @override
+  String get composerHelp => 'これは何？';
+
+  @override
+  String get composerHelpDiscussion => '映画や人について話を始めます。';
+
+  @override
+  String get composerHelpQuestion => '答えてほしいことを聞きます。';
+
+  @override
+  String get composerHelpPoll => '2〜4つの選択肢で投票してもらいます。';
+
+  @override
+  String get composerHelpScene => 'ひとつの場面を名前つきで語ります。';
 
   @override
   String get homePost => '投稿';
@@ -4395,10 +4451,10 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
-  String get homeAddWatchlist => '見たい映画に追加';
+  String get homeAddWatchlist => '「観たい」に追加';
 
   @override
-  String get homeOnWatchlist => '見たい映画にあります';
+  String get homeOnWatchlist => '「観たい」に追加済み';
 
   @override
   String get homePeopleTalking => 'いま話題';
@@ -4445,10 +4501,10 @@ class AppLocalizationsJa extends AppLocalizations {
   String get homeComposerAddChoice => '選択肢を追加';
 
   @override
-  String get homeComposerSpoilers => 'ネタバレを隠す';
+  String get homeComposerSpoilers => 'ネタバレあり';
 
   @override
-  String get homeComposerNewList => 'リストを作る';
+  String get homeComposerNewList => 'リストを作成';
 
   @override
   String get homeComposerCancel => 'キャンセル';
@@ -4971,7 +5027,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get collectionsWatchlistEmpty => '何を見るか迷う夜のために、映画を保存しておきましょう。';
 
   @override
-  String get challengesLead => '映画を選んで、友達と一緒に見ましょう。';
+  String get challengesLead => '好きなシリーズを友達と一緒に追いかけよう。';
 
   @override
   String get challengeNew => '新しいチャレンジ';

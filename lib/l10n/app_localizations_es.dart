@@ -167,7 +167,7 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String get homeTop5Title => 'Tu Top 5';
+  String get homeTop5Title => 'Mis cinco favoritas';
 
   @override
   String get homeTop5AddLabel => 'Añadir una película a tu Top 5';
@@ -1087,7 +1087,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get profileStatWatched => 'Watched';
 
   @override
-  String get profileStatWatchlist => 'Watchlist';
+  String get profileStatWatchlist => 'To Watch';
 
   @override
   String get profileStatReviews => 'Opiniones';
@@ -3955,7 +3955,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get challengeWatched => 'Vista';
 
   @override
-  String get challengeQueued => 'En tu lista Por ver';
+  String get challengeQueued => 'En «Por ver»';
 
   @override
   String get challengeTodo => 'Aún sin ver';
@@ -4034,7 +4034,7 @@ class AppLocalizationsEs extends AppLocalizations {
       'Los temas y listas que guardes aparecen aquí.';
 
   @override
-  String get profileTopFive => 'Top 5';
+  String get profileTopFive => 'Mis cinco favoritas';
 
   @override
   String get challengesIntro =>
@@ -4504,7 +4504,66 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String get homeWhatsNew => '¿Qué hay de nuevo?';
+  String get homeWhatsNew => '¿Qué película tienes en mente?';
+
+  @override
+  String get challengeFriend => 'Reta a tu amigo';
+
+  @override
+  String get challengePickSaga => '¿Qué saga?';
+
+  @override
+  String get challengeRemindNote =>
+      'Tu amigo recibe un recordatorio cada pocos días hasta que termine o diga que no.';
+
+  @override
+  String challengeFrom(String name) {
+    return '$name te reta a ver esto.';
+  }
+
+  @override
+  String get challengeNoReminders => 'No, gracias';
+
+  @override
+  String notificationChallenge(String name, String title) {
+    return '$name te reta a ver $title.';
+  }
+
+  @override
+  String notificationChallengeReminder(String name, String title) {
+    return 'Recordatorio: $name espera que termines $title.';
+  }
+
+  @override
+  String get viewAsList => 'Ver como lista';
+
+  @override
+  String get viewAsCalendar => 'Ver como calendario';
+
+  @override
+  String get calendarNothing => 'Nada en este día.';
+
+  @override
+  String ageRatingNote(String code) {
+    return 'Clasificada $code en Estados Unidos';
+  }
+
+  @override
+  String get composerHelp => '¿Qué es esto?';
+
+  @override
+  String get composerHelpDiscussion =>
+      'Abre una charla sobre una película o una persona.';
+
+  @override
+  String get composerHelpQuestion => 'Haz una pregunta que quieras resolver.';
+
+  @override
+  String get composerHelpPoll => 'Da de 2 a 4 opciones y deja que voten.';
+
+  @override
+  String get composerHelpScene =>
+      'Habla de una escena concreta, con su nombre.';
 
   @override
   String get homePost => 'Publicar';
@@ -4539,10 +4598,10 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String get homeAddWatchlist => 'Añadir a Por ver';
+  String get homeAddWatchlist => 'Añadir a «Por ver»';
 
   @override
-  String get homeOnWatchlist => 'En tu lista Por ver';
+  String get homeOnWatchlist => 'En «Por ver»';
 
   @override
   String get homePeopleTalking => 'De qué habla la gente';
@@ -4589,7 +4648,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get homeComposerAddChoice => 'Añadir una respuesta';
 
   @override
-  String get homeComposerSpoilers => 'Ocultar spoilers';
+  String get homeComposerSpoilers => 'Contiene spoilers';
 
   @override
   String get homeComposerNewList => 'Crear una lista';
@@ -5136,7 +5195,7 @@ class AppLocalizationsEs extends AppLocalizations {
       'Guarda aquí películas para esas noches en que no sabes qué ver.';
 
   @override
-  String get challengesLead => 'Elige varias películas y vedlas entre amigos.';
+  String get challengesLead => 'Sigue tus sagas favoritas con amigos.';
 
   @override
   String get challengeNew => 'Nuevo reto';

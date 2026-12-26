@@ -3,7 +3,6 @@ import 'dart:math' as math;
 
 import 'package:bootstrap_icons/bootstrap_icons.dart';
 import 'package:flutter/material.dart';
-import 'package:intl/intl.dart';
 
 import '../../../../core/l10n_context.dart';
 import '../../../../core/routing/app_address.dart';
@@ -19,6 +18,7 @@ import '../../../home/views/widgets/calm/calm_controls.dart';
 import '../../../home/views/widgets/calm/calm_poster.dart';
 import '../../data/friend_activity.dart';
 import '../../data/profile_repository.dart';
+import 'day_calendar.dart';
 import 'profile_loading.dart';
 
 /// A friend's days with films: what they watched, wrote and liked, with the
@@ -47,6 +47,7 @@ class _FriendActivityState extends State<FriendActivity> {
   String? _next;
   bool _loading = false;
   bool _failed = false;
+  bool _calendar = false;
 
   @override
   void initState() {
@@ -110,40 +111,64 @@ class _FriendActivityState extends State<FriendActivity> {
             key: const ValueKey('friend-activity'),
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              if (widget.isOwn)
-                Padding(
-                  padding: const EdgeInsets.only(bottom: 24),
-                  child: Row(
-                    children: [
+              Padding(
+                padding: const EdgeInsets.only(bottom: 16),
+                child: Row(
+                  children: [
+                    if (widget.isOwn) ...[
                       Icon(BootstrapIcons.people,
                           size: 16, color: HomeLook.muted),
                       const SizedBox(width: 8),
-                      Expanded(
-                        child: Text(l10n.activityOwnNote,
-                            style: HomeLook.text(15, color: HomeLook.muted)),
-                      ),
                     ],
+                    Expanded(
+                      child: widget.isOwn
+                          ? Text(l10n.activityOwnNote,
+                              style: HomeLook.text(15, color: HomeLook.muted))
+                          : const SizedBox.shrink(),
+                    ),
+                    const SizedBox(width: 12),
+                    CalendarSwitch(
+                      calendar: _calendar,
+                      onChanged: (value) => setState(() => _calendar = value),
+                    ),
+                  ],
+                ),
+              ),
+              if (_calendar)
+                DayCalendar(
+                  latest: _items.first.at,
+                  earliest: _next == null ? _items.last.at : null,
+                  load: (month) => widget.repository
+                      .fetchActivityMonth(widget.userId, month),
+                  day: (context, day) => _DayStory(
+                    day: day,
+                    userId: widget.userId,
+                    repository: widget.repository,
+                    showSpoilers: showSpoilers,
                   ),
-                )
-              else if (first.sharedFilms.isNotEmpty) ...[
+                ),
+              if (!_calendar &&
+                  !widget.isOwn &&
+                  first.sharedFilms.isNotEmpty) ...[
                 FilmHeading(l10n.activityShared(first.sharedCount)),
                 _SharedFilms(films: first.sharedFilms),
                 const SizedBox(height: 40),
               ],
-              for (final (i, day) in days.indexed) ...[
-                if (i > 0)
-                  Divider(
-                      height: wide ? 57 : 49,
-                      thickness: 1,
-                      color: HomeLook.line),
-                _Day(
-                  day: day,
-                  wide: wide,
-                  personId: widget.userId,
-                  showSpoilers: showSpoilers,
-                ),
-              ],
-              if (_next != null)
+              if (!_calendar)
+                for (final (i, day) in days.indexed) ...[
+                  if (i > 0)
+                    Divider(
+                        height: wide ? 57 : 49,
+                        thickness: 1,
+                        color: HomeLook.line),
+                  _Day(
+                    day: day,
+                    wide: wide,
+                    personId: widget.userId,
+                    showSpoilers: showSpoilers,
+                  ),
+                ],
+              if (!_calendar && _next != null)
                 Padding(
                   padding: const EdgeInsets.only(top: 32),
                   child: Center(
@@ -161,6 +186,59 @@ class _FriendActivityState extends State<FriendActivity> {
       ),
     );
   }
+}
+
+/// All of one day, asked for when the calendar opens it.
+class _DayStory extends StatefulWidget {
+  const _DayStory({
+    required this.day,
+    required this.userId,
+    required this.repository,
+    required this.showSpoilers,
+  });
+
+  final DateTime day;
+  final int userId;
+  final ProfileRepository repository;
+  final bool showSpoilers;
+
+  @override
+  State<_DayStory> createState() => _DayStoryState();
+}
+
+class _DayStoryState extends State<_DayStory> {
+  late Future<List<ActivityItem>> _items = _ask();
+
+  Future<List<ActivityItem>> _ask() =>
+      widget.repository.fetchActivityDay(widget.userId, widget.day);
+
+  @override
+  Widget build(BuildContext context) => FutureBuilder(
+        future: _items,
+        builder: (context, answer) {
+          final l10n = context.l10n;
+          if (answer.connectionState != ConnectionState.done) {
+            return const ProfileLoading();
+          }
+          if (answer.hasError) {
+            return CalmEmpty(
+              text: l10n.homeSectionErrorTitle,
+              action: l10n.profileRetry,
+              onAction: () => setState(() => _items = _ask()),
+            );
+          }
+          final days = activityDays(answer.data ?? const []);
+          if (days.isEmpty) return CalmEmpty(text: l10n.calendarNothing);
+          return CalmReveal(
+            child: _Day(
+              day: days.first,
+              wide: false,
+              personId: widget.userId,
+              showSpoilers: widget.showSpoilers,
+            ),
+          );
+        },
+      );
 }
 
 /// The films two friends have in common, laid over each other like tickets
@@ -240,32 +318,9 @@ class _Day extends StatelessWidget {
   final int personId;
   final bool showSpoilers;
 
-  /// The day in a word when it is near, and its date.
-  static (String, String?) _name(BuildContext context, DateTime day) {
-    final l10n = context.l10n;
-    final locale = Localizations.localeOf(context).toString();
-    final now = DateTime.now();
-    // By the calendar: a day with a clock change is not 24 hours long.
-    final ago = DateTime.utc(now.year, now.month, now.day)
-        .difference(DateTime.utc(day.year, day.month, day.day))
-        .inDays;
-    final date = day.year == now.year || ago < 7
-        ? DateFormat.MMMMd(locale).format(day)
-        : DateFormat.yMMMMd(locale).format(day);
-    return switch (ago) {
-      <= 0 => (l10n.activityToday, date),
-      1 => (l10n.notificationsTimeYesterday, date),
-      < 7 => (
-          toBeginningOfSentenceCase(DateFormat.EEEE(locale).format(day)),
-          date
-        ),
-      _ => (date, null),
-    };
-  }
-
   @override
   Widget build(BuildContext context) {
-    final (name, date) = _name(context, day.day);
+    final (name, date) = dayName(context, day.day);
     final title = Semantics(
       header: true,
       child: Text(name,

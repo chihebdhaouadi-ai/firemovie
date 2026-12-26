@@ -17,6 +17,9 @@ import '../../film_reviews/presentation/open_take.dart';
 import '../../find/data/movie.dart';
 import '../data/social_models.dart';
 import '../data/social_repository.dart';
+import '../../profile/views/challenge_screen.dart';
+import '../../profile/views/widgets/watch_challenge_card.dart'
+    show challengeCopy;
 
 /// Which notifications a tab shows.
 enum _Tab { all, takes, mentions, requests }
@@ -135,6 +138,12 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
 
   void _open(NotificationItem item) {
     _markRead(item);
+    if (item.challengeKey.isNotEmpty) {
+      Navigator.of(context).push<void>(MaterialPageRoute<void>(
+        builder: (_) => ChallengeScreen(challengeKey: item.challengeKey),
+      ));
+      return;
+    }
     final take = item.take;
     if (take == null) {
       widget.onOpenUser(item.actor);
@@ -540,12 +549,21 @@ class _NotificationRow extends StatelessWidget {
   final VoidCallback? onAccept;
   final VoidCallback? onDecline;
 
+  /// The app has its own names for the sagas, in the viewer's language.
+  String _saga(AppLocalizations l10n) {
+    final known = challengeCopy(l10n, item.challengeKey).title;
+    return known == item.challengeKey ? item.message : known;
+  }
+
   IconData get _badge => switch (item.kind) {
         NotificationKind.friendRequest => BootstrapIcons.person_plus,
         NotificationKind.friendAccepted => BootstrapIcons.person_check,
         NotificationKind.movieSuggestion => BootstrapIcons.film,
         NotificationKind.takeShared => BootstrapIcons.card_text,
         NotificationKind.takeMention => BootstrapIcons.at,
+        NotificationKind.challenge ||
+        NotificationKind.challengeReminder =>
+          BootstrapIcons.trophy,
       };
 
   @override
@@ -560,9 +578,16 @@ class _NotificationRow extends StatelessWidget {
         l10n.notificationMovieSuggestion(name, suggestion?.title ?? ''),
       NotificationKind.takeShared => l10n.notificationTakeShared(name),
       NotificationKind.takeMention => l10n.notificationTakeMention(name),
+      NotificationKind.challenge =>
+        l10n.notificationChallenge(name, _saga(l10n)),
+      NotificationKind.challengeReminder =>
+        l10n.notificationChallengeReminder(name, _saga(l10n)),
     };
-    final note =
-        item.message.isNotEmpty ? item.message : (suggestion?.comment ?? '');
+    final note = item.challengeKey.isNotEmpty
+        ? ''
+        : item.message.isNotEmpty
+            ? item.message
+            : (suggestion?.comment ?? '');
     final take = item.take;
     final takeBody = take?.body ?? '';
     final spoiler = (take?.spoiler ?? false) && !ShowSpoilers.current.value;

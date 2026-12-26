@@ -415,7 +415,7 @@ abstract class AppLocalizations {
   /// No description provided for @homeTop5Title.
   ///
   /// In en, this message translates to:
-  /// **'Your Top 5'**
+  /// **'My five faves'**
   String get homeTop5Title;
 
   /// No description provided for @homeTop5AddLabel.
@@ -511,7 +511,7 @@ abstract class AppLocalizations {
   /// No description provided for @homeMyTakesTitle.
   ///
   /// In en, this message translates to:
-  /// **'My takes'**
+  /// **'My Takes'**
   String get homeMyTakesTitle;
 
   /// No description provided for @homeComingSoon.
@@ -913,7 +913,7 @@ abstract class AppLocalizations {
   /// No description provided for @homeWatchlistTitle.
   ///
   /// In en, this message translates to:
-  /// **'Watchlist'**
+  /// **'To Watch'**
   String get homeWatchlistTitle;
 
   /// No description provided for @homePopularTitle.
@@ -1958,7 +1958,7 @@ abstract class AppLocalizations {
   /// No description provided for @profileStatWatchlist.
   ///
   /// In en, this message translates to:
-  /// **'Watchlist'**
+  /// **'To Watch'**
   String get profileStatWatchlist;
 
   /// No description provided for @profileStatReviews.
@@ -6134,7 +6134,7 @@ abstract class AppLocalizations {
   /// Movie lists: myListsTitle
   ///
   /// In en, this message translates to:
-  /// **'My lists'**
+  /// **'My Lists'**
   String get myListsTitle;
 
   /// Movie lists: myListsHint
@@ -6644,7 +6644,7 @@ abstract class AppLocalizations {
   /// No description provided for @challengesTitle.
   ///
   /// In en, this message translates to:
-  /// **'Watch challenges'**
+  /// **'Watch Challenges'**
   String get challengesTitle;
 
   /// No description provided for @challengesSubtitle.
@@ -6788,7 +6788,7 @@ abstract class AppLocalizations {
   /// No description provided for @challengeQueued.
   ///
   /// In en, this message translates to:
-  /// **'On your watchlist'**
+  /// **'In To Watch'**
   String get challengeQueued;
 
   /// No description provided for @challengeTodo.
@@ -6926,7 +6926,7 @@ abstract class AppLocalizations {
   /// No description provided for @profileTopFive.
   ///
   /// In en, this message translates to:
-  /// **'Top 5'**
+  /// **'My five faves'**
   String get profileTopFive;
 
   /// No description provided for @challengesIntro.
@@ -7610,8 +7610,104 @@ abstract class AppLocalizations {
   /// No description provided for @homeWhatsNew.
   ///
   /// In en, this message translates to:
-  /// **'What’s new?'**
+  /// **'What film is on your mind?'**
   String get homeWhatsNew;
+
+  /// No description provided for @challengeFriend.
+  ///
+  /// In en, this message translates to:
+  /// **'Challenge your friend'**
+  String get challengeFriend;
+
+  /// No description provided for @challengePickSaga.
+  ///
+  /// In en, this message translates to:
+  /// **'Which saga?'**
+  String get challengePickSaga;
+
+  /// No description provided for @challengeRemindNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Your friend gets a reminder every few days until they finish or say no.'**
+  String get challengeRemindNote;
+
+  /// No description provided for @challengeFrom.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} challenged you to watch this.'**
+  String challengeFrom(String name);
+
+  /// No description provided for @challengeNoReminders.
+  ///
+  /// In en, this message translates to:
+  /// **'No thanks'**
+  String get challengeNoReminders;
+
+  /// No description provided for @notificationChallenge.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} challenged you to watch {title}.'**
+  String notificationChallenge(String name, String title);
+
+  /// No description provided for @notificationChallengeReminder.
+  ///
+  /// In en, this message translates to:
+  /// **'Reminder: {name} is waiting for you to finish {title}.'**
+  String notificationChallengeReminder(String name, String title);
+
+  /// No description provided for @viewAsList.
+  ///
+  /// In en, this message translates to:
+  /// **'Show as a list'**
+  String get viewAsList;
+
+  /// No description provided for @viewAsCalendar.
+  ///
+  /// In en, this message translates to:
+  /// **'Show as a calendar'**
+  String get viewAsCalendar;
+
+  /// No description provided for @calendarNothing.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing on this day.'**
+  String get calendarNothing;
+
+  /// No description provided for @ageRatingNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Rated {code} in the United States'**
+  String ageRatingNote(String code);
+
+  /// No description provided for @composerHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'What are these?'**
+  String get composerHelp;
+
+  /// No description provided for @composerHelpDiscussion.
+  ///
+  /// In en, this message translates to:
+  /// **'Start a talk about a film or a person.'**
+  String get composerHelpDiscussion;
+
+  /// No description provided for @composerHelpQuestion.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask something you want answered.'**
+  String get composerHelpQuestion;
+
+  /// No description provided for @composerHelpPoll.
+  ///
+  /// In en, this message translates to:
+  /// **'Give 2 to 4 choices and let people vote.'**
+  String get composerHelpPoll;
+
+  /// No description provided for @composerHelpScene.
+  ///
+  /// In en, this message translates to:
+  /// **'Talk about one scene, with its name.'**
+  String get composerHelpScene;
 
   /// No description provided for @homePost.
   ///
@@ -7646,13 +7742,13 @@ abstract class AppLocalizations {
   /// No description provided for @homeAddWatchlist.
   ///
   /// In en, this message translates to:
-  /// **'Add to watchlist'**
+  /// **'Add To Watch'**
   String get homeAddWatchlist;
 
   /// No description provided for @homeOnWatchlist.
   ///
   /// In en, this message translates to:
-  /// **'On your watchlist'**
+  /// **'In To Watch'**
   String get homeOnWatchlist;
 
   /// No description provided for @homePeopleTalking.
@@ -7718,13 +7814,13 @@ abstract class AppLocalizations {
   /// No description provided for @homeComposerSpoilers.
   ///
   /// In en, this message translates to:
-  /// **'Hide spoilers'**
+  /// **'Contains spoilers'**
   String get homeComposerSpoilers;
 
   /// No description provided for @homeComposerNewList.
   ///
   /// In en, this message translates to:
-  /// **'Make a list'**
+  /// **'Create a List'**
   String get homeComposerNewList;
 
   /// No description provided for @homeComposerCancel.
@@ -8510,7 +8606,7 @@ abstract class AppLocalizations {
   /// No description provided for @challengesLead.
   ///
   /// In en, this message translates to:
-  /// **'Pick a set of films and watch them with your friends.'**
+  /// **'Track your favorite sagas with friends.'**
   String get challengesLead;
 
   /// No description provided for @challengeNew.
@@ -8936,13 +9032,13 @@ abstract class AppLocalizations {
   /// No description provided for @aboutNewHere.
   ///
   /// In en, this message translates to:
-  /// **'New here?'**
+  /// **'New Here?'**
   String get aboutNewHere;
 
   /// No description provided for @aboutStory.
   ///
   /// In en, this message translates to:
-  /// **'Our story'**
+  /// **'Our Story'**
   String get aboutStory;
 
   /// No description provided for @aboutPrivacy.
@@ -9590,7 +9686,7 @@ abstract class AppLocalizations {
   /// No description provided for @shelfFriends.
   ///
   /// In en, this message translates to:
-  /// **'With friends'**
+  /// **'With Friends'**
   String get shelfFriends;
 
   /// No description provided for @shelfSoon.

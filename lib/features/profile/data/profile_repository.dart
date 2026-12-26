@@ -32,6 +32,38 @@ class ProfileRepository {
         query: {if (before != null) 'before': before},
       ));
 
+  static Map<String, String> _span(DateTime from, DateTime to) => {
+        'from': from.toUtc().toIso8601String(),
+        'to': to.toUtc().toIso8601String(),
+      };
+
+  /// All they did on [day], by this device's clock.
+  Future<List<ActivityItem>> fetchActivityDay(int userId, DateTime day) async =>
+      ActivityPage.fromJson(await _client.getJson(
+        '/api/account/users/$userId/activity',
+        query: _span(DateTime(day.year, day.month, day.day),
+            DateTime(day.year, day.month, day.day + 1)),
+      ))
+          .items;
+
+  /// What they did in the month of [month] in short, newest first.
+  Future<List<ActivityMark>> fetchActivityMonth(
+      int userId, DateTime month) async {
+    final body = await _client.getJson(
+      '/api/account/users/$userId/activity/calendar',
+      query: _span(DateTime(month.year, month.month),
+          DateTime(month.year, month.month + 1)),
+    );
+    return [
+      for (final row in body['items'] as List? ?? const [])
+        if (row is Map<String, dynamic>)
+          (
+            at: DateTime.parse(row['created_at'] as String).toLocal(),
+            posterUrl: row['poster_url'] as String?,
+          ),
+    ];
+  }
+
   Future<void> saveBio(String bio) async {
     await _client.patchJson('/api/account/profile', body: {'bio': bio});
   }

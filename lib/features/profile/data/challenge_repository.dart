@@ -60,6 +60,7 @@ class WatchChallenge {
     this.owner,
     this.isMine = false,
     this.invited = false,
+    this.challengedBy,
     this.faces = const [],
     this.posters = const [],
     this.match,
@@ -83,6 +84,10 @@ class WatchChallenge {
         },
         isMine: json['is_mine'] as bool? ?? false,
         invited: json['invited'] as bool? ?? false,
+        challengedBy: switch (json['challenged_by']) {
+          final Map<String, dynamic> friend => SocialUser.fromJson(friend),
+          _ => null,
+        },
         match: json['match'] as String?,
         faces: [
           for (final face in json['faces'] as List? ?? const [])
@@ -125,6 +130,9 @@ class WatchChallenge {
 
   /// Asked to join, not answered yet.
   final bool invited;
+
+  /// The friend who sent it to you; reminders go on while it is there.
+  final SocialUser? challengedBy;
 
   /// A few others who take part, friends first.
   final List<SocialUser> faces;
@@ -194,6 +202,7 @@ class WatchChallenge {
         owner: owner,
         isMine: isMine,
         invited: invited,
+        challengedBy: challengedBy,
         faces: faces,
         posters: posters,
         match: match ?? this.match,
@@ -339,7 +348,7 @@ class ChallengeRepository {
 
   Future<void> leave(String key) => _client.delete('$_base$key/join/');
 
-  /// Turns an invitation down.
+  /// Turns an invitation, or a friend's challenge and its reminders, down.
   Future<void> decline(String key) => _client.delete('$_base$key/invite/');
 
   /// Sends it into the chat with each friend; returns how many. [title] is

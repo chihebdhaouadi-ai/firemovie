@@ -177,6 +177,15 @@ class CalmWatchlistButton extends StatelessWidget {
           .firstOrNull;
     });
     final on = saved != null;
+    // Seen already: nothing left to put off.
+    final watched = context.select<HomeBloc, bool>((bloc) {
+      final state = bloc.state;
+      if (state is! HomeLoaded) return false;
+      final section = state.sections[HomeList.watched];
+      return section is SectionContent &&
+          section.films.any((other) => other.imdbId == film.imdbId);
+    });
+    if (watched && !on) return const SizedBox.shrink();
     return CalmPill(
       key: ValueKey('calm-watchlist-${film.imdbId}'),
       text: iconOnly

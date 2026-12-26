@@ -3,6 +3,8 @@ import 'package:film_wise_mobile/features/profile/data/challenge_repository.dart
 import 'package:film_wise_mobile/features/profile/views/challenges_screen.dart';
 import 'package:film_wise_mobile/l10n/app_localizations.dart';
 import 'package:film_wise_mobile/features/profile/views/widgets/challenge_search.dart';
+import 'package:film_wise_mobile/features/social/data/social_models.dart';
+import 'package:film_wise_mobile/features/social/data/social_repository.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -27,6 +29,8 @@ final _done = challenge('batman',
 final _frame =
     challenge('hunger_games', frame: 'tribute', films: const ['Mockingjay']);
 final _public = challenge('c4', name: 'Minds that bend');
+
+class _Social extends Mock implements SocialRepository {}
 
 void main() {
   final l10n = lookupAppLocalizations(const Locale('en'));
@@ -68,6 +72,7 @@ void main() {
     WidgetTester tester, {
     Size size = const Size(1200, 3000),
     Locale locale = const Locale('en'),
+    SocialRepository? social,
   }) async {
     tester.view.physicalSize = size;
     tester.view.devicePixelRatio = 1;
@@ -77,7 +82,8 @@ void main() {
       locale: locale,
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,
-      home: ChallengesScreen(repository: repository, home: FakeHome()),
+      home: ChallengesScreen(
+          repository: repository, home: FakeHome(), social: social),
     ));
     await tester.pumpAndSettle();
   }
@@ -88,14 +94,17 @@ void main() {
       RegExp(r'^challenge-(c\d|batman|hunger_games)$')
           .hasMatch((w.key! as ValueKey<String>).value));
 
-  testWidgets('invitations, yours, frames, people, then finished',
+  testWidgets('invitations, yours, the other sagas, then finished',
       (tester) async {
     await pump(tester);
     double top(String key) => tester.getTopLeft(card(key)).dy;
     expect(top('c3'), lessThan(top('c1')));
     expect(top('c1'), lessThan(top('hunger_games')));
-    expect(top('hunger_games'), lessThan(top('c4')));
-    expect(top('c4'), lessThan(top('batman')));
+    expect(top('hunger_games'), lessThan(top('batman')));
+    // Other people's stay out, and no card names a frame.
+    expect(card('c4'), findsNothing);
+    verifyNever(() => repository.browse(any()));
+    expect(find.text(l10n.challengeWins(l10n.frameTributeTitle)), findsNothing);
     // The next film of one you are in.
     expect(find.text(l10n.challengeNext('Ronin')), findsOneWidget);
     // What others did.
@@ -113,9 +122,6 @@ void main() {
 
     await choose(ChallengeFilter.joined);
     expect(cards(), findsNWidgets(2));
-    await choose(ChallengeFilter.mine);
-    expect(cards(), findsOneWidget);
-    expect(card('c2'), findsOneWidget);
     await choose(ChallengeFilter.completed);
     expect(cards(), findsOneWidget);
     expect(card('batman'), findsOneWidget);
@@ -138,10 +144,7 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  testWidgets('search looks in yours, the curated and everyone\'s',
-      (tester) async {
-    when(() => repository.browse('dark'))
-        .thenAnswer((_) async => [_public.withMatch('Dark City')]);
+  testWidgets('search looks in yours and the sagas', (tester) async {
     await pump(tester);
     await type(tester, 'dark');
     // The page waits until something is chosen.
@@ -153,22 +156,19 @@ void main() {
     expect(card('batman'), findsOneWidget);
     expect(
         find.text(l10n.challengeIncludes('The Dark Knight')), findsOneWidget);
-    expect(card('c4'), findsOneWidget);
-    expect(find.text(l10n.challengeIncludes('Dark City')), findsOneWidget);
+    expect(card('c4'), findsNothing);
 
     await tester.tap(find.byKey(const Key('challenges-search-clear')));
     await tester.pumpAndSettle();
     expect(card('c1'), findsOneWidget);
   });
 
-  testWidgets('search that finds nothing offers to make one', (tester) async {
-    when(() => repository.browse('zzz')).thenAnswer((_) async => const []);
+  testWidgets('search that finds nothing says so', (tester) async {
     await pump(tester);
     await type(tester, 'zzz');
     expect(find.byKey(const Key('challenge-suggest-nothing')), findsOneWidget);
     await press(tester, LogicalKeyboardKey.enter);
     expect(find.text(l10n.challengesNothingFound('zzz')), findsOneWidget);
-    expect(find.byKey(const ValueKey('calm-empty-action')), findsOneWidget);
   });
 
   testWidgets('before typing: popular ones, and what was searched before',
@@ -288,6 +288,34 @@ void main() {
     expect(find('heist ronin'), ['c1']);
     expect(find('ana_films'), ['c1']);
     expect(find('heist mockingjay'), isEmpty);
+  });
+
+  testWidgets('challenging a friend: a saga, then who', (tester) async {
+    final social = _Social();
+    when(social.connections).thenAnswer((_) async => const Connections(
+          following: [],
+          followers: [],
+          friends: [bo],
+        ));
+    when(() => repository.share(any(),
+        recipientIds: any(named: 'recipientIds'),
+        title: any(named: 'title'),
+        message: any(named: 'message'))).thenAnswer((_) async => 1);
+    await pump(tester, social: social);
+    await tester.tap(find.text(l10n.challengeFriend));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('challenge-saga-hunger_games')));
+    await tester.pumpAndSettle();
+    expect(find.text(l10n.challengeRemindNote), findsOneWidget);
+    await tester.tap(find.byKey(ValueKey('share-list-friend-${bo.id}')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('share-list-send')));
+    await tester.pumpAndSettle();
+    verify(() => repository.share('hunger_games',
+        recipientIds: [bo.id],
+        title: l10n.challengeHungerGamesTitle,
+        message: '')).called(1);
+    expect(find.byType(ChallengesScreen), findsOneWidget);
   });
 
   testWidgets('an invitation can be accepted or turned down', (tester) async {

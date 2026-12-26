@@ -14,8 +14,11 @@ import '../../../movie_lists/presentation/movie_list_screen.dart';
 import '../../data/public_profile_content.dart';
 import 'profile_takes.dart';
 
-/// Someone else's films and lists, their five favourites first.
-class PublicProfileCollections extends StatelessWidget {
+enum _Part { watched, watchlist, lists }
+
+/// Someone else's collections, laid out as your own: their five favourites,
+/// then one shelf at a time of what they watched, want to watch and listed.
+class PublicProfileCollections extends StatefulWidget {
   const PublicProfileCollections(
       {super.key,
       required this.content,
@@ -27,69 +30,92 @@ class PublicProfileCollections extends StatelessWidget {
   final bool showTopFive;
 
   @override
+  State<PublicProfileCollections> createState() =>
+      _PublicProfileCollectionsState();
+}
+
+class _PublicProfileCollectionsState extends State<PublicProfileCollections> {
+  _Part? _chosen;
+
+  List<Film> _films(HomeList kind) =>
+      widget.content.shelves[kind] ?? const <Film>[];
+
+  @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final top = showTopFive
-        ? content.shelves[HomeList.top5] ?? const <Film>[]
-        : const <Film>[];
+    final top = widget.showTopFive ? _films(HomeList.top5) : const <Film>[];
+    final watched = _films(HomeList.watched);
+    final watchlist = _films(HomeList.watchlist);
+    final lists = widget.content.lists;
     final parts = [
-      if (top.isNotEmpty)
-        _Shelf(
-          key: const ValueKey('profile-top5'),
-          title: l10n.profileTopFive,
-          films: top.take(5).toList(),
-          ranked: true,
-        ),
-      for (final (kind, title) in [
-        (HomeList.watched, l10n.homeWatchedTitle),
-        (HomeList.watchlist, l10n.homeWatchlistTitle),
-      ])
-        if (content.shelves[kind] ?? const <Film>[] case final films
-            when films.isNotEmpty)
-          _Shelf(key: ValueKey('shelf-$kind'), title: title, films: films),
-      if (content.lists.isNotEmpty)
-        Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            FilmHeading(l10n.profileFilterLists),
-            ListWall(
-              lists: content.lists,
-              showOwner: false,
-              onOpen: (list) => Navigator.of(context).push<void>(
-                MaterialPageRoute(
-                  builder: (_) => MovieListScreen(
-                    list: list,
-                    repository: movieLists ?? ApiMovieListRepository(),
-                  ),
-                ),
-              ),
-            ),
-          ],
-        ),
+      if (watched.isNotEmpty) _Part.watched,
+      if (watchlist.isNotEmpty) _Part.watchlist,
+      if (lists.isNotEmpty) _Part.lists,
     ];
-    if (parts.isEmpty) return CalmEmpty(text: l10n.profileTheirNoFilms);
+    if (parts.isEmpty && top.isEmpty) {
+      return CalmEmpty(text: l10n.profileTheirNoFilms);
+    }
+    final part = parts.contains(_chosen) ? _chosen : parts.firstOrNull;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        for (final (i, part) in parts.indexed) ...[
-          if (i > 0) const SizedBox(height: 40),
-          part,
+        if (top.isNotEmpty)
+          _Shelf(
+            key: const ValueKey('profile-top5'),
+            title: l10n.profileTopFive,
+            films: top.take(5).toList(),
+            ranked: true,
+          ),
+        if (part != null) ...[
+          if (top.isNotEmpty) const SizedBox(height: 40),
+          CalmTabs<_Part>(
+            values: parts,
+            selected: part,
+            label: (part) => switch (part) {
+              _Part.watched => '${l10n.homeWatchedTitle} ${watched.length}',
+              _Part.watchlist =>
+                '${l10n.homeWatchlistTitle} ${watchlist.length}',
+              _Part.lists => '${l10n.profileFilterLists} ${lists.length}',
+            },
+            keyOf: (part) => 'profile-part-${part.name}',
+            onSelected: (part) => setState(() => _chosen = part),
+          ),
+          const SizedBox(height: 18),
+          switch (part) {
+            _Part.watched =>
+              _Shelf(key: const ValueKey('shelf-watched'), films: watched),
+            _Part.watchlist =>
+              _Shelf(key: const ValueKey('shelf-watchlist'), films: watchlist),
+            _Part.lists => ListWall(
+                lists: lists,
+                showOwner: false,
+                onOpen: (list) => Navigator.of(context).push<void>(
+                  MaterialPageRoute(
+                    builder: (_) => MovieListScreen(
+                      list: list,
+                      repository: widget.movieLists ?? ApiMovieListRepository(),
+                    ),
+                  ),
+                ),
+              ),
+          },
         ],
       ],
     );
   }
 }
 
-/// One row of films, and the rest of them on request.
+/// A few rows of films, and the rest of them on request.
 class _Shelf extends StatefulWidget {
   const _Shelf({
     super.key,
-    required this.title,
+    this.title,
     required this.films,
     this.ranked = false,
   });
 
-  final String title;
+  /// Left out under a tab that says it.
+  final String? title;
   final List<Film> films;
 
   /// The order is theirs: every film shows, with its place.
@@ -109,20 +135,11 @@ class _ShelfState extends State<_Shelf> {
     return LayoutBuilder(
       builder: (context, constraints) {
         final columns = PosterWall.columnsFor(constraints.maxWidth);
-        // Two short rows on phones, one long one elsewhere.
-        final few = columns < 5 ? columns * 2 : columns;
+        final few = columns * (columns < 5 ? 3 : 2);
         return Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            FilmHeading(
-              widget.ranked ? widget.title : '${widget.title} ${films.length}',
-              trailing: widget.ranked || films.length <= few
-                  ? null
-                  : CalmPill(
-                      text: _all ? l10n.filmShowLessTakes : l10n.overviewSeeAll,
-                      onTap: () => setState(() => _all = !_all),
-                    ),
-            ),
+            if (widget.title case final title?) FilmHeading(title),
             PosterWall(
               films: [
                 for (final (i, film)
@@ -144,6 +161,18 @@ class _ShelfState extends State<_Shelf> {
                 ),
               ),
             ),
+            if (!widget.ranked && films.length > few)
+              Padding(
+                padding: const EdgeInsets.only(top: 20),
+                child: Center(
+                  child: CalmPill(
+                    key: const ValueKey('shelf-more'),
+                    text: _all ? l10n.filmShowLessTakes : l10n.overviewSeeAll,
+                    tone: CalmPillTone.soft,
+                    onTap: () => setState(() => _all = !_all),
+                  ),
+                ),
+              ),
           ],
         );
       },
@@ -160,7 +189,7 @@ class PublicProfileTakes extends StatelessWidget {
   @override
   Widget build(BuildContext context) => content.takes.isEmpty
       ? CalmEmpty(text: context.l10n.profileTheirNoTakes)
-      : ProfileTakes(
+      : TakesByDay(
           items: content.takes,
           reviews: reviews ?? ApiReviewRepository(),
         );
