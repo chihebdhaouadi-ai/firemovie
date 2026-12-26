@@ -4587,6 +4587,12 @@ class AppLocalizationsEs extends AppLocalizations {
   String get challengeFriends => 'Amigos';
 
   @override
+  String get composerThink => '¿Qué te pareció?';
+
+  @override
+  String get composerSpoilers => 'Spoilers';
+
+  @override
   String get homePost => 'Publicar';
 
   @override
@@ -4794,7 +4800,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get composerTitle => 'Título';
 
   @override
-  String get composerSubject => '¿De qué película o persona se trata?';
+  String get composerSubject => 'Busca una película o a alguien del equipo';
 
   @override
   String get composerSubjectOptional => 'Película o persona (opcional)';
@@ -5868,7 +5874,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get postSheetChallengeBody => 'Ve varias películas con tus amigos';
 
   @override
-  String get composerPageTitle => 'Nuevo tema';
+  String get composerPageTitle => 'Nueva publicación';
 
   @override
   String get shelfPopular => 'Películas populares';

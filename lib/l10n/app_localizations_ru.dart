@@ -4629,6 +4629,12 @@ class AppLocalizationsRu extends AppLocalizations {
   String get challengeFriends => 'Друзья';
 
   @override
+  String get composerThink => 'Что думаешь?';
+
+  @override
+  String get composerSpoilers => 'Спойлеры';
+
+  @override
   String get homePost => 'Опубликовать';
 
   @override
@@ -4838,7 +4844,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get composerTitle => 'Заголовок';
 
   @override
-  String get composerSubject => 'О каком фильме или человеке?';
+  String get composerSubject => 'Найди фильм или человека';
 
   @override
   String get composerSubjectOptional => 'Фильм или человек (необязательно)';
@@ -5915,7 +5921,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get postSheetChallengeBody => 'Смотри подборку фильмов с друзьями';
 
   @override
-  String get composerPageTitle => 'Новая тема';
+  String get composerPageTitle => 'Новый пост';
 
   @override
   String get shelfPopular => 'Популярные фильмы';

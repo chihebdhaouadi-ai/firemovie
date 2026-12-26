@@ -4602,6 +4602,12 @@ class AppLocalizationsFr extends AppLocalizations {
   String get challengeFriends => 'Amis';
 
   @override
+  String get composerThink => 'Qu’en as-tu pensé ?';
+
+  @override
+  String get composerSpoilers => 'Spoilers';
+
+  @override
   String get homePost => 'Publier';
 
   @override
@@ -4809,8 +4815,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get composerTitle => 'Titre';
 
   @override
-  String get composerSubject =>
-      'De quel film ou de quelle personne s\'agit-il ?';
+  String get composerSubject => 'Cherche un film ou un membre de l’équipe';
 
   @override
   String get composerSubjectOptional => 'Film ou personne (facultatif)';
@@ -5885,7 +5890,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get postSheetChallengeBody => 'Regarde une série de films entre amis';
 
   @override
-  String get composerPageTitle => 'Nouveau sujet';
+  String get composerPageTitle => 'Nouvelle publication';
 
   @override
   String get shelfPopular => 'Films populaires';

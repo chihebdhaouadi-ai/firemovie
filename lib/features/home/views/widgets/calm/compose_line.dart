@@ -42,19 +42,7 @@ class ComposeLine extends StatelessWidget {
               padding: const EdgeInsets.symmetric(vertical: 8),
               child: Row(
                 children: [
-                  if (name case final name?)
-                    TakeAvatar(name: name, url: avatarUrl, size: 40)
-                  else
-                    Container(
-                      width: 40,
-                      height: 40,
-                      decoration: BoxDecoration(
-                        color: HomeLook.soft,
-                        shape: BoxShape.circle,
-                      ),
-                      child: Icon(BootstrapIcons.person,
-                          size: 20, color: HomeLook.muted),
-                    ),
+                  WriterFace(name: name, url: avatarUrl, size: 40),
                   const SizedBox(width: 14),
                   Expanded(
                     child: Text(
@@ -105,6 +93,28 @@ class ComposeLine extends StatelessWidget {
           ),
         ),
       ),
+    );
+  }
+}
+
+/// The photo of whoever is about to write; a plain figure for guests.
+class WriterFace extends StatelessWidget {
+  const WriterFace({super.key, this.name, this.url, required this.size});
+
+  final String? name;
+  final String? url;
+  final double size;
+
+  @override
+  Widget build(BuildContext context) {
+    if (name case final name?) {
+      return TakeAvatar(name: name, url: url, size: size);
+    }
+    return Container(
+      width: size,
+      height: size,
+      decoration: BoxDecoration(color: HomeLook.soft, shape: BoxShape.circle),
+      child: Icon(BootstrapIcons.person, size: size / 2, color: HomeLook.muted),
     );
   }
 }

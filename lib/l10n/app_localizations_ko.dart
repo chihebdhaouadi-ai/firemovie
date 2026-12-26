@@ -4443,6 +4443,12 @@ class AppLocalizationsKo extends AppLocalizations {
   String get challengeFriends => '친구';
 
   @override
+  String get composerThink => '어떻게 봤어요?';
+
+  @override
+  String get composerSpoilers => '스포일러';
+
+  @override
   String get homePost => '게시';
 
   @override
@@ -4645,7 +4651,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get composerTitle => '제목';
 
   @override
-  String get composerSubject => '어떤 영화나 인물에 대한 글인가요?';
+  String get composerSubject => '영화나 제작진 검색';
 
   @override
   String get composerSubjectOptional => '영화 또는 인물 (선택)';
@@ -5677,7 +5683,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get postSheetChallengeBody => '친구들과 여러 영화 보기';
 
   @override
-  String get composerPageTitle => '새 토픽';
+  String get composerPageTitle => '새 글';
 
   @override
   String get shelfPopular => '인기 영화';

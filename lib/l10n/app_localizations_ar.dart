@@ -4533,6 +4533,12 @@ class AppLocalizationsAr extends AppLocalizations {
   String get challengeFriends => 'الأصدقاء';
 
   @override
+  String get composerThink => 'ما رأيك؟';
+
+  @override
+  String get composerSpoilers => 'حرق للأحداث';
+
+  @override
   String get homePost => 'نشر';
 
   @override
@@ -4745,7 +4751,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get composerTitle => 'العنوان';
 
   @override
-  String get composerSubject => 'عن أي فيلم أو شخص؟';
+  String get composerSubject => 'ابحث عن فيلم أو أحد صنّاعه';
 
   @override
   String get composerSubjectOptional => 'فيلم أو شخص (اختياري)';
@@ -5816,7 +5822,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get postSheetChallengeBody => 'شاهد مجموعة أفلام مع أصدقائك';
 
   @override
-  String get composerPageTitle => 'موضوع جديد';
+  String get composerPageTitle => 'منشور جديد';
 
   @override
   String get shelfPopular => 'أفلام رائجة';

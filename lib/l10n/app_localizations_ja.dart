@@ -4441,6 +4441,12 @@ class AppLocalizationsJa extends AppLocalizations {
   String get challengeFriends => '友達';
 
   @override
+  String get composerThink => 'どう思った？';
+
+  @override
+  String get composerSpoilers => 'ネタバレ';
+
+  @override
   String get homePost => '投稿';
 
   @override
@@ -4641,7 +4647,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get composerTitle => 'タイトル';
 
   @override
-  String get composerSubject => 'どの映画、または誰についてですか？';
+  String get composerSubject => '映画やスタッフを検索';
 
   @override
   String get composerSubjectOptional => '映画または人（任意）';
@@ -5670,7 +5676,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get postSheetChallengeBody => '友達と映画を見る';
 
   @override
-  String get composerPageTitle => '新しいトピック';
+  String get composerPageTitle => '新しい投稿';
 
   @override
   String get shelfPopular => '人気の映画';

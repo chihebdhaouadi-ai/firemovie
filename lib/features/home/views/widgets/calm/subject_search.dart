@@ -104,7 +104,11 @@ class SubjectSearch extends StatefulWidget {
     required this.onPicked,
     this.filmsOnly = false,
     this.extras,
+    this.bare = false,
   });
+
+  /// Only the words and the icon, without a box round them.
+  final bool bare;
 
   final FindRepository finder;
   final String hint;
@@ -282,11 +286,12 @@ class _SubjectSearchState extends State<SubjectSearch> {
     final l10n = context.l10n;
     final rows = _found;
     final extras = _extras;
-    OutlineInputBorder border(Color color, [double width = 1]) =>
-        OutlineInputBorder(
-          borderRadius: BorderRadius.circular(14),
-          borderSide: BorderSide(color: color, width: width),
-        );
+    InputBorder border(Color color, [double width = 1]) => widget.bare
+        ? InputBorder.none
+        : OutlineInputBorder(
+            borderRadius: BorderRadius.circular(14),
+            borderSide: BorderSide(color: color, width: width),
+          );
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -314,8 +319,16 @@ class _SubjectSearchState extends State<SubjectSearch> {
                 enabledBorder: border(HomeLook.muted),
                 focusedBorder: border(HomeLook.accent, 2),
                 contentPadding: const EdgeInsets.symmetric(vertical: 14),
-                prefixIcon: Icon(BootstrapIcons.search,
-                    size: 17, color: HomeLook.muted),
+                prefixIcon: widget.bare
+                    ? Padding(
+                        padding: const EdgeInsetsDirectional.only(end: 14),
+                        child: Icon(BootstrapIcons.search,
+                            size: 18, color: HomeLook.muted),
+                      )
+                    : Icon(BootstrapIcons.search,
+                        size: 17, color: HomeLook.muted),
+                prefixIconConstraints:
+                    widget.bare ? const BoxConstraints() : null,
                 suffixIcon: _loading
                     ? Padding(
                         padding: const EdgeInsets.all(15),

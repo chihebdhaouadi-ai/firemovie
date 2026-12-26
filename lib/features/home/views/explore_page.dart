@@ -167,6 +167,8 @@ class _ExplorePageState extends State<ExplorePage> {
                         onPosted: (_) => _onPosted(),
                         onClose: () => shell.onCloseComposer?.call(),
                         onNewList: shell.onNewList,
+                        name: shell.name,
+                        avatarUrl: shell.avatarUrl,
                         pickVideo: shell.pickVideo,
                       ),
                     ),

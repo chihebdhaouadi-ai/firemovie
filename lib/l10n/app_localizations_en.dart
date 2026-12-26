@@ -4549,6 +4549,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get challengeFriends => 'Friends';
 
   @override
+  String get composerThink => 'What did you think?';
+
+  @override
+  String get composerSpoilers => 'Spoilers';
+
+  @override
   String get homePost => 'Post';
 
   @override
@@ -4755,7 +4761,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get composerTitle => 'Title';
 
   @override
-  String get composerSubject => 'Which film or person is it about?';
+  String get composerSubject => 'Search a film or crew member';
 
   @override
   String get composerSubjectOptional => 'Film or person (optional)';
@@ -5825,7 +5831,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get postSheetChallengeBody => 'Watch a set of films with friends';
 
   @override
-  String get composerPageTitle => 'New topic';
+  String get composerPageTitle => 'New post';
 
   @override
   String get shelfPopular => 'Popular Films';

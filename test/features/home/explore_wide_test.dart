@@ -698,6 +698,19 @@ void main() {
       expect(reviews.sent, ['poll null Which? Why. A|B']);
     });
 
+    testWidgets('icons choose a scene or a poll, and take it back',
+        (tester) async {
+      await _pump(tester, _Reviews(), composing: true);
+      expect(find.text(_en.composerPageTitle), findsOneWidget);
+      await _tap(tester, 'calm-composer-scene-icon');
+      expect(_key('calm-composer-scene'), findsOneWidget);
+      await _tap(tester, 'calm-composer-poll-icon');
+      expect(_key('calm-composer-scene'), findsNothing);
+      expect(_key('calm-composer-option-0'), findsOneWidget);
+      await _tap(tester, 'calm-composer-poll-icon');
+      expect(_key('calm-composer-option-0'), findsNothing);
+    });
+
     testWidgets('a failure shows beside Post and keeps the words',
         (tester) async {
       final reviews = _Reviews()..postError = Exception('offline');

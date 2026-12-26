@@ -512,20 +512,28 @@ class _HomeScreenState extends State<HomeScreen> implements PageHost {
   Future<void> _writeTopic() async {
     final navigator = Navigator.of(context, rootNavigator: true);
     var posted = false;
+    var list = false;
     await navigator.push<void>(
       MaterialPageRoute<void>(
         fullscreenDialog: true,
         builder: (context) => CalmComposer(
           page: true,
+          name: _myName,
+          avatarUrl: Viewer.current.value?.avatarUrl,
           reviews: widget.reviews ?? ApiReviewRepository(),
           onPosted: (_) {
             posted = true;
             Navigator.of(context).pop();
           },
           onClose: () => Navigator.of(context).pop(),
+          onNewList: () {
+            list = true;
+            Navigator.of(context).pop();
+          },
         ),
       ),
     );
+    if (list && mounted) return _openNewList();
     if (!posted || !mounted) return;
     setState(() => _posted++);
     if (!_exploring) _openExplore();

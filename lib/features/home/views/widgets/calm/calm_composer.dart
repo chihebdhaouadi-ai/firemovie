@@ -6,6 +6,8 @@ import 'package:flutter/services.dart';
 import 'package:image_picker/image_picker.dart';
 
 import '../../../../../core/l10n_context.dart';
+import '../../../../../core/motion.dart';
+import '../../../../../core/theme/app_palette.dart';
 import '../../../../../core/theme/home_look.dart';
 import '../../../../../l10n/app_localizations.dart';
 import '../../../../film_reviews/data/review_repository.dart';
@@ -19,14 +21,15 @@ import '../../../data/home_models.dart';
 import '../film_tile.dart';
 import 'calm_controls.dart';
 import 'calm_posts.dart' show topicIcon;
+import 'compose_line.dart' show WriterFace;
 import 'subject_search.dart';
 
 /// Starting a topic in the page, in one step: its kind, a title, details, and
 /// what it is about: a film, a person or a video. A photo is extra. Takes are
 /// written on their film's page.
 ///
-/// What is still missing shows right here, next to the Post button, and
-/// nothing typed is lost. Escape closes, Ctrl or Cmd with Enter posts.
+/// Nothing in it is boxed: words, small icons and one button. What is still
+/// missing shows by the Post button, and nothing typed is lost. Escape closes, Ctrl or Cmd with Enter posts.
 class CalmComposer extends StatefulWidget {
   const CalmComposer({
     super.key,
@@ -37,11 +40,17 @@ class CalmComposer extends StatefulWidget {
     this.pickPhoto,
     this.pickVideo,
     this.onNewList,
+    this.name,
+    this.avatarUrl,
     this.page = false,
   });
 
-  /// Fills a phone's screen, with Post at the top where the keyboard never
-  /// covers it. Otherwise a card in the page.
+  /// Who writes; nobody for guests.
+  final String? name;
+  final String? avatarUrl;
+
+  /// Fills a phone's screen, with Post in a bar that stays above the
+  /// keyboard. Otherwise a card in the page.
   final bool page;
 
   final ReviewRepository reviews;
@@ -323,46 +332,27 @@ class _CalmComposerState extends State<CalmComposer> {
         Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Expanded(
-                  child: Wrap(
-                spacing: 8,
-                runSpacing: 8,
-                children: [
-                  for (final kind in _kinds)
-                    CalmPill(
-                      key: ValueKey('calm-composer-kind-${kind.apiValue}'),
-                      icon: topicIcon(kind),
-                      text: topicTagLabel(l10n, kind),
-                      tone: CalmPillTone.outline,
-                      height: 38,
-                      selected: kind == _kind,
-                      onTap: () => _chooseKind(kind),
-                    ),
-                ],
-              )),
-              const SizedBox(width: 8),
-              CalmPill(
-                key: const ValueKey('calm-composer-help'),
-                icon: _help
-                    ? BootstrapIcons.question_circle_fill
-                    : BootstrapIcons.question_circle,
-                label: l10n.composerHelp,
-                tooltip: l10n.composerHelp,
-                height: 38,
-                selected: _help,
-                onTap: () => setState(() => _help = !_help),
-              )
-            ]),
+            Wrap(
+              spacing: 20,
+              children: [
+                for (final kind in _kinds)
+                  _KindWord(
+                    key: ValueKey('calm-composer-kind-${kind.apiValue}'),
+                    text: topicTagLabel(l10n, kind),
+                    selected: kind == _kind,
+                    onTap: () => _chooseKind(kind),
+                  ),
+              ],
+            ),
             if (_help) const _KindHelp(),
-            const SizedBox(height: 22),
+            const SizedBox(height: 10),
             _field(
               key: const ValueKey('calm-composer-title'),
               controller: _title,
               focusNode: _titleFocus,
               label: l10n.composerTitle,
               hint: _isPoll ? l10n.homeComposerPollHint : l10n.composerTitle,
-              style: HomeLook.text(20,
+              style: HomeLook.text(22,
                   weight: FontWeight.w600,
                   color: HomeLook.ink,
                   height: 1.3,
@@ -372,19 +362,24 @@ class _CalmComposerState extends State<CalmComposer> {
               // One headline: Enter does not break it.
               singleParagraph: true,
             ),
-            const SizedBox(height: 12),
+            const SizedBox(height: 14),
             _field(
               key: const ValueKey('calm-composer-body'),
               controller: _body,
               label: l10n.composerDetails,
-              hint: l10n.composerDetails,
+              hint: _kind == TakeTag.discussion || _isScene
+                  ? l10n.composerThink
+                  : l10n.composerDetails,
               style: HomeLook.text(17, color: HomeLook.ink, height: 1.48),
-              minLines: 2,
               maxLines: 8,
             ),
-            const SizedBox(height: 16),
+            if (_isPoll) ..._pollFields(),
+            const SizedBox(height: 14),
+            _icons(),
+            const SizedBox(height: 6),
             if (subject == null)
               SubjectSearch(
+                bare: true,
                 finder: _finder,
                 filmsOnly: _isScene,
                 hint: _isScene
@@ -398,9 +393,11 @@ class _CalmComposerState extends State<CalmComposer> {
                 }),
               )
             else
-              _subjectRow(subject),
+              Padding(
+                padding: const EdgeInsets.symmetric(vertical: 6),
+                child: _subjectRow(subject),
+              ),
             if (_isScene) ..._sceneFields(),
-            if (_isPoll) ..._pollFields(),
             if (_video case final video?) ...[
               const SizedBox(height: 16),
               Stack(
@@ -452,19 +449,6 @@ class _CalmComposerState extends State<CalmComposer> {
                 ],
               ),
             ],
-            const SizedBox(height: 18),
-            _tools(),
-            if (_dirty)
-              if (_missing(l10n) case final missing?)
-                Padding(
-                  padding: const EdgeInsets.only(top: 10),
-                  child: Text(
-                    missing,
-                    key: const ValueKey('calm-composer-missing'),
-                    textAlign: widget.page ? TextAlign.start : TextAlign.end,
-                    style: HomeLook.text(13, color: HomeLook.muted),
-                  ),
-                ),
             if (_posting && _video != null)
               Padding(
                 padding: const EdgeInsets.only(top: 14),
@@ -510,20 +494,63 @@ class _CalmComposerState extends State<CalmComposer> {
     );
   }
 
+  /// The form under the writer's name, between the bar and the footer.
   Widget _frame(Widget form) {
+    final written = Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        ExcludeSemantics(
+          child: WriterFace(name: widget.name, url: widget.avatarUrl, size: 44),
+        ),
+        const SizedBox(width: 14),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              if (widget.name case final name?)
+                Text(
+                  name,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: HomeLook.text(16,
+                      weight: FontWeight.w600, color: HomeLook.ink),
+                ),
+              form,
+            ],
+          ),
+        ),
+      ],
+    );
     if (!widget.page) {
       return Container(
         key: const ValueKey('calm-composer'),
-        padding: const EdgeInsets.all(24),
+        padding: const EdgeInsets.fromLTRB(24, 14, 24, 20),
         decoration: BoxDecoration(
           color: HomeLook.card,
-          borderRadius: BorderRadius.circular(22),
-          border: Border.all(color: HomeLook.line),
+          borderRadius: BorderRadius.circular(26),
+          // White on paper needs its edge; the dark card does not.
+          border:
+              Border.all(color: themed(const Color(0x00000000), HomeLook.line)),
         ),
-        child: form,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            _bar(),
+            const SizedBox(height: 14),
+            written,
+            const SizedBox(height: 28),
+            _footer(),
+          ],
+        ),
       );
     }
-    final l10n = context.l10n;
+    Widget column(Widget child) => Center(
+          heightFactor: 1,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 620),
+            child: child,
+          ),
+        );
     // Going back with a gesture or the browser asks about the draft too.
     return PopScope(
       canPop: !_dirty,
@@ -535,51 +562,191 @@ class _CalmComposerState extends State<CalmComposer> {
         backgroundColor: HomeLook.background,
         body: SafeArea(
           child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               Padding(
-                padding: const EdgeInsetsDirectional.fromSTEB(6, 6, 16, 6),
-                child: Row(
-                  children: [
-                    CalmPill(
-                      key: const ValueKey('calm-composer-cancel'),
-                      icon: BootstrapIcons.x_lg,
-                      iconColor: HomeLook.ink,
-                      label: l10n.homeComposerCancel,
-                      onTap: _posting ? null : () => unawaited(_close()),
-                    ),
-                    const SizedBox(width: 4),
-                    Expanded(
-                      child: Semantics(
-                        header: true,
-                        child: Text(
-                          l10n.composerPageTitle,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: HomeLook.heading,
-                        ),
-                      ),
-                    ),
-                    _postButton(),
-                  ],
-                ),
+                padding: const EdgeInsets.fromLTRB(16, 6, 16, 6),
+                child: column(_bar()),
               ),
               Expanded(
                 child: SingleChildScrollView(
                   keyboardDismissBehavior:
                       ScrollViewKeyboardDismissBehavior.onDrag,
-                  padding: const EdgeInsets.fromLTRB(16, 12, 16, 32),
-                  child: Center(
-                    child: ConstrainedBox(
-                      constraints: const BoxConstraints(maxWidth: 620),
-                      child: form,
-                    ),
-                  ),
+                  padding: const EdgeInsets.fromLTRB(16, 14, 16, 24),
+                  child: column(written),
                 ),
+              ),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
+                child: column(_footer()),
               ),
             ],
           ),
         ),
       ),
+    );
+  }
+
+  /// Cancel, what this is, and what the kinds are for.
+  Widget _bar() {
+    final l10n = context.l10n;
+    return Row(
+      children: [
+        Expanded(
+          child: Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: CalmTap(
+              key: const ValueKey('calm-composer-cancel'),
+              onTap: _posting ? null : () => unawaited(_close()),
+              radius: 8,
+              builder: (context, hovered) => ConstrainedBox(
+                constraints: const BoxConstraints(minHeight: 44),
+                child: Align(
+                  widthFactor: 1,
+                  heightFactor: 1,
+                  child: Text(
+                    l10n.homeComposerCancel,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: HomeLook.text(16, color: HomeLook.ink).copyWith(
+                        decoration: hovered ? TextDecoration.underline : null),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+        Semantics(
+          header: true,
+          child: Text(
+            l10n.composerPageTitle,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style:
+                HomeLook.text(17, weight: FontWeight.w600, color: HomeLook.ink),
+          ),
+        ),
+        Expanded(
+          child: Align(
+            alignment: AlignmentDirectional.centerEnd,
+            // The circle, not its touch area, ends with the button below.
+            child: Transform.translate(
+              offset: Offset(
+                  Directionality.of(context) == TextDirection.rtl ? -12 : 12,
+                  0),
+              child: CalmPill(
+                key: const ValueKey('calm-composer-help'),
+                icon: _help
+                    ? BootstrapIcons.question_circle_fill
+                    : BootstrapIcons.question_circle,
+                iconColor: _help ? HomeLook.accent : HomeLook.ink,
+                label: l10n.composerHelp,
+                tooltip: l10n.composerHelp,
+                selected: _help,
+                onTap: () => setState(() => _help = !_help),
+              ),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
+  /// What can be added, as icons. A scene and a poll are kinds of their own,
+  /// so theirs choose the kind, and take it back on a second tap.
+  Widget _icons() {
+    final l10n = context.l10n;
+    Widget icon(
+      String key,
+      IconData icon,
+      String label,
+      VoidCallback? onTap, {
+      bool? selected,
+    }) =>
+        CalmPill(
+          key: ValueKey('calm-composer-$key'),
+          icon: icon,
+          label: label,
+          tooltip: label,
+          selected: selected,
+          onTap: _posting ? null : onTap,
+        );
+    void toggle(TakeTag kind) =>
+        _chooseKind(_kind == kind ? TakeTag.discussion : kind);
+    final onNewList = widget.onNewList;
+    return Transform.translate(
+      // The first icon stands under the words, not its touch area.
+      offset:
+          Offset(Directionality.of(context) == TextDirection.rtl ? 12 : -12, 0),
+      child: Wrap(
+        spacing: 8,
+        children: [
+          icon('photo', BootstrapIcons.card_image, l10n.createSubjectPhotoShort,
+              _isPoll ? null : () => unawaited(_pickPhoto())),
+          icon('video', BootstrapIcons.camera_video, l10n.chatVideo,
+              _isPoll ? null : () => unawaited(_pickVideo())),
+          icon('scene-icon', BootstrapIcons.film,
+              topicTagLabel(l10n, TakeTag.scene), () => toggle(TakeTag.scene),
+              selected: _isScene),
+          icon('poll-icon', BootstrapIcons.text_left,
+              topicTagLabel(l10n, TakeTag.poll), () => toggle(TakeTag.poll),
+              selected: _isPoll),
+          // Leaves the form, so not once something is written.
+          if (onNewList != null)
+            icon('list', BootstrapIcons.list_ul, l10n.homeComposerNewList,
+                _dirty ? null : onNewList),
+        ],
+      ),
+    );
+  }
+
+  /// What is still missing, then Spoilers and Post.
+  Widget _footer() {
+    final l10n = context.l10n;
+    final missing = _dirty ? _missing(l10n) : null;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        if (missing != null)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 10),
+            child: Text(
+              missing,
+              key: const ValueKey('calm-composer-missing'),
+              textAlign: TextAlign.end,
+              style: HomeLook.text(13, color: HomeLook.muted),
+            ),
+          ),
+        Row(
+          mainAxisAlignment: MainAxisAlignment.end,
+          children: [
+            // Counts down only near the end, where it helps.
+            if (_left <= 60)
+              Padding(
+                padding: const EdgeInsetsDirectional.only(end: 16),
+                child: Text(
+                  '$_left',
+                  style: HomeLook.text(14,
+                      weight: FontWeight.w600,
+                      color: _left < 0
+                          ? Theme.of(context).colorScheme.error
+                          : HomeLook.muted),
+                ),
+              ),
+            Flexible(
+              child: _SpoilerSwitch(
+                key: const ValueKey('calm-composer-spoiler'),
+                on: _spoiler,
+                onChanged: _posting
+                    ? null
+                    : (value) => setState(() => _spoiler = value),
+              ),
+            ),
+            const SizedBox(width: 16),
+            _postButton(),
+          ],
+        ),
+      ],
     );
   }
 
@@ -589,7 +756,7 @@ class _CalmComposerState extends State<CalmComposer> {
       key: const ValueKey('calm-composer-post'),
       text: _posting ? l10n.homeComposerPosting : l10n.homePost,
       tone: CalmPillTone.ink,
-      height: widget.page ? 40 : 44,
+      height: 46,
       onTap: _ready && !_posting ? () => unawaited(_post()) : null,
     );
   }
@@ -605,14 +772,12 @@ class _CalmComposerState extends State<CalmComposer> {
     int maxLines = 1,
     int? maxLength,
     ValueChanged<String>? onChanged,
-    bool boxed = false,
+    bool lined = false,
     bool singleParagraph = false,
   }) {
-    final border = boxed
-        ? OutlineInputBorder(
-            borderRadius: BorderRadius.circular(14),
-            borderSide: BorderSide(color: HomeLook.muted),
-          )
+    InputBorder border(Color color, [double width = 1]) => lined
+        ? UnderlineInputBorder(
+            borderSide: BorderSide(color: color, width: width))
         : InputBorder.none;
     return Semantics(
       label: label,
@@ -633,16 +798,11 @@ class _CalmComposerState extends State<CalmComposer> {
           hintStyle: style.copyWith(color: HomeLook.muted),
           filled: false,
           counterText: '',
-          border: border,
-          enabledBorder: border,
-          focusedBorder: boxed
-              ? OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(14),
-                  borderSide: BorderSide(color: HomeLook.accent, width: 2),
-                )
-              : InputBorder.none,
-          contentPadding: boxed
-              ? const EdgeInsets.symmetric(horizontal: 16, vertical: 14)
+          border: border(HomeLook.line),
+          enabledBorder: border(HomeLook.line),
+          focusedBorder: border(HomeLook.accent, 2),
+          contentPadding: lined
+              ? const EdgeInsets.symmetric(vertical: 12)
               : EdgeInsets.zero,
           isDense: true,
         ),
@@ -668,16 +828,21 @@ class _CalmComposerState extends State<CalmComposer> {
             hint: l10n.homeComposerChoice(i + 1),
             style: HomeLook.text(16, color: HomeLook.ink),
             maxLength: _optionLimit,
-            boxed: true,
+            lined: true,
           ),
         ),
       if (_options.length < _maxOptions)
         Align(
           alignment: AlignmentDirectional.centerStart,
-          child: CalmPill(
-            icon: BootstrapIcons.plus,
-            text: l10n.homeComposerAddChoice,
-            onTap: () => setState(() => _options.add(TextEditingController())),
+          child: Transform.translate(
+            offset: Offset(
+                Directionality.of(context) == TextDirection.rtl ? 14 : -14, 0),
+            child: CalmPill(
+              icon: BootstrapIcons.plus,
+              text: l10n.homeComposerAddChoice,
+              onTap: () =>
+                  setState(() => _options.add(TextEditingController())),
+            ),
           ),
         ),
     ];
@@ -700,7 +865,7 @@ class _CalmComposerState extends State<CalmComposer> {
               hint: l10n.composerSceneName,
               style: style,
               maxLength: _sceneLimit,
-              boxed: true,
+              lined: true,
             ),
           ),
           const SizedBox(width: 10),
@@ -713,7 +878,7 @@ class _CalmComposerState extends State<CalmComposer> {
               hint: l10n.createSceneTimecodeLabel,
               style: style,
               maxLength: _timecodeLimit,
-              boxed: true,
+              lined: true,
             ),
           ),
         ],
@@ -767,75 +932,103 @@ class _CalmComposerState extends State<CalmComposer> {
       ],
     );
   }
+}
 
-  /// Extras on the left, Cancel and Post always at the end.
-  Widget _tools() {
-    final l10n = context.l10n;
-    final add = Wrap(
-      spacing: 8,
-      runSpacing: 10,
-      crossAxisAlignment: WrapCrossAlignment.center,
-      children: [
-        if (!_isPoll && _video == null)
-          CalmPill(
-            key: const ValueKey('calm-composer-video'),
-            icon: BootstrapIcons.camera_video,
-            text: l10n.chatVideo,
-            tone: CalmPillTone.outline,
-            onTap: _posting ? null : () => unawaited(_pickVideo()),
-          ),
-        if (!_isPoll && _photo == null)
-          CalmPill(
-            key: const ValueKey('calm-composer-photo'),
-            icon: BootstrapIcons.image,
-            text: l10n.createSubjectPhotoShort,
-            tone: CalmPillTone.outline,
-            onTap: () => unawaited(_pickPhoto()),
-          ),
-        CalmPill(
-          key: const ValueKey('calm-composer-spoiler'),
-          text: l10n.homeComposerSpoilers,
-          tone: CalmPillTone.outline,
-          selected: _spoiler,
-          onTap: () => setState(() => _spoiler = !_spoiler),
-        ),
-        if (widget.onNewList case final onNewList? when !_dirty)
-          CalmPill(
-            key: const ValueKey('calm-composer-list'),
-            text: l10n.homeComposerNewList,
-            onTap: onNewList,
-          ),
-      ],
-    );
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.end,
-      children: [
-        Expanded(child: add),
-        const SizedBox(width: 12),
-        // Counts down only near the end, where it helps.
-        if (_left <= 60)
-          Padding(
-            padding: const EdgeInsetsDirectional.only(end: 6, bottom: 12),
-            child: Text(
-              '$_left',
-              style: HomeLook.text(14,
-                  weight: FontWeight.w600,
-                  color: _left < 0
-                      ? Theme.of(context).colorScheme.error
-                      : HomeLook.muted),
+/// One kind of topic, as a word that lights up when chosen.
+class _KindWord extends StatelessWidget {
+  const _KindWord({
+    super.key,
+    required this.text,
+    required this.selected,
+    required this.onTap,
+  });
+
+  final String text;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) => CalmTap(
+        onTap: onTap,
+        radius: 8,
+        selected: selected,
+        builder: (context, hovered) => ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: 40),
+          child: Align(
+            widthFactor: 1,
+            heightFactor: 1,
+            child: AnimatedDefaultTextStyle(
+              duration: calmMotion(HomeLook.hover),
+              style: HomeLook.text(16,
+                  weight: FontWeight.w500,
+                  color: selected
+                      ? HomeLook.accent
+                      : hovered
+                          ? HomeLook.ink
+                          : HomeLook.muted),
+              child: Text(text),
             ),
           ),
-        if (!widget.page) ...[
-          CalmPill(
-            key: const ValueKey('calm-composer-cancel'),
-            text: l10n.homeComposerCancel,
-            onTap: _posting ? null : () => unawaited(_close()),
+        ),
+      );
+}
+
+/// Whether the post gives something away.
+class _SpoilerSwitch extends StatelessWidget {
+  const _SpoilerSwitch({super.key, required this.on, required this.onChanged});
+
+  final bool on;
+  final ValueChanged<bool>? onChanged;
+
+  @override
+  Widget build(BuildContext context) => MergeSemantics(
+        child: Semantics(
+          toggled: on,
+          child: CalmTap(
+            onTap: onChanged == null ? null : () => onChanged!(!on),
+            radius: 22,
+            builder: (context, hovered) => ConstrainedBox(
+              constraints: const BoxConstraints(minHeight: 44),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Flexible(
+                    child: Text(
+                      context.l10n.composerSpoilers,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: HomeLook.text(15,
+                          color: on || hovered ? HomeLook.ink : HomeLook.muted),
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  AnimatedContainer(
+                    duration: calmMotion(HomeLook.hover),
+                    width: 46,
+                    height: 27,
+                    padding: const EdgeInsets.all(3),
+                    alignment: on
+                        ? AlignmentDirectional.centerEnd
+                        : AlignmentDirectional.centerStart,
+                    decoration: BoxDecoration(
+                      color: on
+                          ? HomeLook.accent
+                          : HomeLook.muted.withValues(alpha: .4),
+                      borderRadius: BorderRadius.circular(14),
+                    ),
+                    child: Container(
+                      width: 21,
+                      height: 21,
+                      decoration: const BoxDecoration(
+                          color: Colors.white, shape: BoxShape.circle),
+                    ),
+                  ),
+                ],
+              ),
+            ),
           ),
-          _postButton(),
-        ],
-      ],
-    );
-  }
+        ),
+      );
 }
 
 /// What each kind of topic is for, one line each.
@@ -846,14 +1039,9 @@ class _KindHelp extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     return CalmReveal(
-      child: Container(
+      child: Padding(
         key: const ValueKey('calm-composer-help-text'),
-        margin: const EdgeInsets.only(top: 14),
-        padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
-        decoration: BoxDecoration(
-          color: HomeLook.soft,
-          borderRadius: BorderRadius.circular(14),
-        ),
+        padding: const EdgeInsets.only(top: 4, bottom: 6),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [

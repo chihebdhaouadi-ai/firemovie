@@ -110,9 +110,17 @@ void main() {
     await tester.tap(find.byKey(const ValueKey('post-sheet-topic')));
     await _wait(tester);
     expect(find.text(_en.composerPageTitle), findsOneWidget);
-    // Post stays at the top, clear of the keyboard.
+    // Post stays above the keyboard.
     final post = find.byKey(const ValueKey('calm-composer-post'));
-    expect(tester.getBottomLeft(post).dy, lessThan(100));
+    final height =
+        tester.view.physicalSize.height / tester.view.devicePixelRatio;
+    tester.view.viewInsets =
+        FakeViewPadding(bottom: 300 * tester.view.devicePixelRatio);
+    addTearDown(tester.view.resetViewInsets);
+    await _wait(tester);
+    expect(tester.getBottomLeft(post).dy, lessThanOrEqualTo(height - 300));
+    tester.view.resetViewInsets();
+    await _wait(tester);
 
     await tester.enterText(
         find.byKey(const ValueKey('calm-composer-title')), 'Best heist film?');
@@ -126,8 +134,7 @@ void main() {
     expect(find.byType(ExplorePage), findsOneWidget);
   });
 
-  testWidgets('guests read Explore and see one way to sign in',
-      (tester) async {
+  testWidgets('guests read Explore and see one way to sign in', (tester) async {
     Session.token = '';
     await _pump(tester, signedIn: false);
     expect(find.byKey(const ValueKey('phone-sign-in')), findsOneWidget);

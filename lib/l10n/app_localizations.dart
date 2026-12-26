@@ -7751,6 +7751,18 @@ abstract class AppLocalizations {
   /// **'Friends'**
   String get challengeFriends;
 
+  /// No description provided for @composerThink.
+  ///
+  /// In en, this message translates to:
+  /// **'What did you think?'**
+  String get composerThink;
+
+  /// No description provided for @composerSpoilers.
+  ///
+  /// In en, this message translates to:
+  /// **'Spoilers'**
+  String get composerSpoilers;
+
   /// No description provided for @homePost.
   ///
   /// In en, this message translates to:
@@ -8090,7 +8102,7 @@ abstract class AppLocalizations {
   /// No description provided for @composerSubject.
   ///
   /// In en, this message translates to:
-  /// **'Which film or person is it about?'**
+  /// **'Search a film or crew member'**
   String get composerSubject;
 
   /// No description provided for @composerSubjectOptional.
@@ -9716,7 +9728,7 @@ abstract class AppLocalizations {
   /// No description provided for @composerPageTitle.
   ///
   /// In en, this message translates to:
-  /// **'New topic'**
+  /// **'New post'**
   String get composerPageTitle;
 
   /// No description provided for @shelfPopular.

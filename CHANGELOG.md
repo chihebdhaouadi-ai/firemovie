@@ -7,6 +7,7 @@ All notable changes to the FilmSage Flutter client. Format:
 ## [Unreleased]
 
 ### Changed
+- The form for a new post (#73) has no boxes: Cancel, New post and ? on top, your photo and name, the kinds as words, bare text fields, and icons for photo, video, scene, poll and list. A Spoilers switch and Post stand at the bottom; on phones they stay above the keyboard.
 - Profile (#72): the buttons stand under the cover again with some air, and say Recommend with the film page's icon. Takes are lighter and always a list. Your own profile has Saved, Activity and Stats; your takes are in Collections.
 - Collections (#72): Watched and To Watch show only films; add and remove them on a film's page. My Takes are as wide as the page, under each other and without quotation marks. Lists say Create list.
 - A challenge (#71): friends who joined stand above the other people; without any, a button challenges them. Needs backend #84.
