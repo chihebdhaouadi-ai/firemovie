@@ -4465,6 +4465,32 @@ class AppLocalizationsAr extends AppLocalizations {
   String get composerSpoilers => 'حرق للأحداث';
 
   @override
+  String get listNewTitle => 'قائمة جديدة';
+
+  @override
+  String listStepOf(int step, int count) {
+    return '$step من $count';
+  }
+
+  @override
+  String get listAdd => 'إضافة';
+
+  @override
+  String get listAdded => 'أُضيف';
+
+  @override
+  String get listStart => 'أضف فيلمًا واحدًا على الأقل. جرّب «Batman».';
+
+  @override
+  String get listYourName => 'سمِّ قائمتك';
+
+  @override
+  String get listDescription => 'الوصف (اختياري)';
+
+  @override
+  String get listCreateNow => 'إنشاء';
+
+  @override
   String get homePost => 'نشر';
 
   @override

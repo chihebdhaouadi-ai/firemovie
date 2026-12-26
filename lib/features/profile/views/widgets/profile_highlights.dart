@@ -62,7 +62,7 @@ class _ProfileHighlightsState extends State<ProfileHighlights> {
   }
 
   Future<void> _newList() async {
-    final result = await Navigator.of(context).push(
+    final result = await Navigator.of(context, rootNavigator: true).push(
       CreateMovieListScreen.route(
           repository: widget.movieLists ?? ApiMovieListRepository()),
     );

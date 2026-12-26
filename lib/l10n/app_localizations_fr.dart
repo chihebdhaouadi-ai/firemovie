@@ -4532,6 +4532,32 @@ class AppLocalizationsFr extends AppLocalizations {
   String get composerSpoilers => 'Spoilers';
 
   @override
+  String get listNewTitle => 'Nouvelle liste';
+
+  @override
+  String listStepOf(int step, int count) {
+    return '$step sur $count';
+  }
+
+  @override
+  String get listAdd => 'Ajouter';
+
+  @override
+  String get listAdded => 'Ajouté';
+
+  @override
+  String get listStart => 'Ajoute au moins un film. Essaie « Batman ».';
+
+  @override
+  String get listYourName => 'Nomme ta liste';
+
+  @override
+  String get listDescription => 'Description (facultatif)';
+
+  @override
+  String get listCreateNow => 'Créer';
+
+  @override
   String get homePost => 'Publier';
 
   @override

@@ -4561,6 +4561,32 @@ class AppLocalizationsRu extends AppLocalizations {
   String get composerSpoilers => 'Спойлеры';
 
   @override
+  String get listNewTitle => 'Новый список';
+
+  @override
+  String listStepOf(int step, int count) {
+    return '$step из $count';
+  }
+
+  @override
+  String get listAdd => 'Добавить';
+
+  @override
+  String get listAdded => 'Добавлен';
+
+  @override
+  String get listStart => 'Добавь хотя бы один фильм. Попробуй «Batman».';
+
+  @override
+  String get listYourName => 'Назови свой список';
+
+  @override
+  String get listDescription => 'Описание (необязательно)';
+
+  @override
+  String get listCreateNow => 'Создать';
+
+  @override
   String get homePost => 'Опубликовать';
 
   @override

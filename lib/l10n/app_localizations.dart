@@ -7655,6 +7655,54 @@ abstract class AppLocalizations {
   /// **'Spoilers'**
   String get composerSpoilers;
 
+  /// No description provided for @listNewTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'New list'**
+  String get listNewTitle;
+
+  /// No description provided for @listStepOf.
+  ///
+  /// In en, this message translates to:
+  /// **'{step} of {count}'**
+  String listStepOf(int step, int count);
+
+  /// No description provided for @listAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Add'**
+  String get listAdd;
+
+  /// No description provided for @listAdded.
+  ///
+  /// In en, this message translates to:
+  /// **'Added'**
+  String get listAdded;
+
+  /// No description provided for @listStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Add at least one film. Try “Batman”.'**
+  String get listStart;
+
+  /// No description provided for @listYourName.
+  ///
+  /// In en, this message translates to:
+  /// **'Name your list'**
+  String get listYourName;
+
+  /// No description provided for @listDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Description (optional)'**
+  String get listDescription;
+
+  /// No description provided for @listCreateNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Create'**
+  String get listCreateNow;
+
   /// No description provided for @homePost.
   ///
   /// In en, this message translates to:

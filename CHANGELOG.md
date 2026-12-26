@@ -11,6 +11,8 @@ All notable changes to the FilmSage Flutter client. Format:
 - Web: a bee-guided tour of the app in all nine languages, with tasks to complete along the way and a short review at the end that is sent to the server (the privacy page says so) (saved on the device, copied by the person). It opens only from the invite link, `/?tour=invite`.
 
 ### Changed
+- Create list (#74): one quiet card in two steps, films first, then the name and an optional description, which the list's page shows. Found films say Add; hold a poster to move it. Edit list looks the same. Needs backend #90.
+- The form for a new post (#74) keeps only the photo and video icons.
 - The form for a new post (#73) has no boxes: Cancel, New post and ? on top, your photo and name, the kinds as words, bare text fields, and icons for photo, video, scene, poll and list. A Spoilers switch and Post stand at the bottom; on phones they stay above the keyboard.
 - Profile (#72): the buttons stand under the cover again with some air, and say Recommend with the film page's icon. Takes are lighter and always a list. Your own profile has Saved, Activity and Stats; your takes are in Collections.
 - Collections (#72): Watched and To Watch show only films; add and remove them on a film's page. My Takes are as wide as the page, under each other and without quotation marks. Lists say Create list.

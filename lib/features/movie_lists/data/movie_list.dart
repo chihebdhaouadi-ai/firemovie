@@ -67,11 +67,13 @@ class MovieList extends Equatable {
     this.saves = 0,
     this.createdAt,
     this.films = const [],
+    this.description = '',
   });
 
   factory MovieList.fromJson(Map<String, dynamic> json) => MovieList(
         id: json['id'] as int? ?? 0,
         name: json['name'] as String? ?? '',
+        description: json['description'] as String? ?? '',
         owner: ListPerson.fromJson(
           (json['owner'] as Map?)?.cast<String, dynamic>() ?? const {},
         ),
@@ -95,6 +97,9 @@ class MovieList extends Equatable {
 
   final int id;
   final String name;
+
+  /// What its maker says about it; often empty.
+  final String description;
   final ListPerson owner;
   final bool isMine;
   final int filmCount;
@@ -113,6 +118,7 @@ class MovieList extends Equatable {
 
   MovieList copyWith({
     String? name,
+    String? description,
     int? likes,
     bool? liked,
     int? comments,
@@ -123,6 +129,7 @@ class MovieList extends Equatable {
       MovieList(
         id: id,
         name: name ?? this.name,
+        description: description ?? this.description,
         owner: owner,
         isMine: isMine,
         filmCount: films?.length ?? filmCount,
@@ -145,6 +152,7 @@ class MovieList extends Equatable {
   List<Object?> get props => [
         id,
         name,
+        description,
         owner,
         isMine,
         filmCount,

@@ -530,7 +530,6 @@ class _HomeScreenState extends State<HomeScreen> implements PageHost {
   Future<void> _writeTopic() async {
     final navigator = Navigator.of(context, rootNavigator: true);
     var posted = false;
-    var list = false;
     await navigator.push<void>(
       MaterialPageRoute<void>(
         fullscreenDialog: true,
@@ -544,14 +543,9 @@ class _HomeScreenState extends State<HomeScreen> implements PageHost {
             Navigator.of(context).pop();
           },
           onClose: () => Navigator.of(context).pop(),
-          onNewList: () {
-            list = true;
-            Navigator.of(context).pop();
-          },
         ),
       ),
     );
-    if (list && mounted) return _openNewList();
     if (!posted || !mounted) return;
     setState(() => _posted++);
     if (!_exploring) _openExplore();
@@ -565,7 +559,6 @@ class _HomeScreenState extends State<HomeScreen> implements PageHost {
     await Navigator.of(context, rootNavigator: true).push<MovieList>(
       CreateMovieListScreen.route(
         repository: ApiMovieListRepository(),
-        ownerName: _myName,
       ),
     );
   }
@@ -710,7 +703,6 @@ class _HomeScreenState extends State<HomeScreen> implements PageHost {
                       avatarUrl: avatarUrl,
                       posted: _posted,
                       onCloseComposer: () => setState(() => _composing = false),
-                      onNewList: () => unawaited(_openNewList()),
                       guest: !widget.signedIn,
                       onJoin: () => _signIn(newAccount: true),
                       onSignIn: () => _signIn(),

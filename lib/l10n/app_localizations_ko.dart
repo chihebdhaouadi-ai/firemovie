@@ -4382,6 +4382,32 @@ class AppLocalizationsKo extends AppLocalizations {
   String get composerSpoilers => '스포일러';
 
   @override
+  String get listNewTitle => '새 목록';
+
+  @override
+  String listStepOf(int step, int count) {
+    return '$step/$count';
+  }
+
+  @override
+  String get listAdd => '추가';
+
+  @override
+  String get listAdded => '추가됨';
+
+  @override
+  String get listStart => '영화를 한 편 이상 추가하세요. “Batman”을 검색해 보세요.';
+
+  @override
+  String get listYourName => '목록 이름을 지어 주세요';
+
+  @override
+  String get listDescription => '설명 (선택)';
+
+  @override
+  String get listCreateNow => '만들기';
+
+  @override
   String get homePost => '게시';
 
   @override

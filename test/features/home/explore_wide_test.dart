@@ -698,17 +698,14 @@ void main() {
       expect(reviews.sent, ['poll null Which? Why. A|B']);
     });
 
-    testWidgets('icons choose a scene or a poll, and take it back',
-        (tester) async {
+    testWidgets('icons add a photo or a video, nothing else', (tester) async {
       await _pump(tester, _Reviews(), composing: true);
       expect(find.text(_en.composerPageTitle), findsOneWidget);
-      await _tap(tester, 'calm-composer-scene-icon');
-      expect(_key('calm-composer-scene'), findsOneWidget);
-      await _tap(tester, 'calm-composer-poll-icon');
-      expect(_key('calm-composer-scene'), findsNothing);
-      expect(_key('calm-composer-option-0'), findsOneWidget);
-      await _tap(tester, 'calm-composer-poll-icon');
-      expect(_key('calm-composer-option-0'), findsNothing);
+      expect(_key('calm-composer-photo'), findsOneWidget);
+      expect(_key('calm-composer-video'), findsOneWidget);
+      for (final gone in ['scene-icon', 'poll-icon', 'list']) {
+        expect(_key('calm-composer-$gone'), findsNothing);
+      }
     });
 
     testWidgets('a failure shows beside Post and keeps the words',

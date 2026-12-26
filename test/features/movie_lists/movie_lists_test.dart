@@ -3,7 +3,6 @@ import 'dart:convert';
 import 'package:bootstrap_icons/bootstrap_icons.dart';
 
 import 'package:film_wise_mobile/core/theme/app_theme.dart';
-import 'package:film_wise_mobile/core/widgets/game_button.dart';
 import 'package:film_wise_mobile/features/find/data/api_client.dart';
 import 'package:film_wise_mobile/features/film_reviews/presentation/widgets/comment_thread.dart';
 import 'package:film_wise_mobile/features/find/data/find_repository.dart';
@@ -19,6 +18,7 @@ import 'package:film_wise_mobile/features/profile/views/profile_screen.dart';
 import 'package:film_wise_mobile/features/social/data/social_models.dart';
 import 'package:film_wise_mobile/features/social/data/social_repository.dart';
 import 'package:film_wise_mobile/l10n/app_localizations.dart';
+import 'package:film_wise_mobile/features/home/views/widgets/calm/calm_controls.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
@@ -154,6 +154,14 @@ FindRepository _search() => FindRepository(
             )),
       ),
     );
+
+/// A server that refuses every change.
+class _Down extends FakeMovieListRepository {
+  @override
+  Future<MovieList> update(int id, String name, List<ListFilm> films,
+          {String description = ''}) async =>
+      throw Exception('offline');
+}
 
 void main() {
   test('Explore list repository reads the dedicated endpoint', () async {
@@ -293,8 +301,16 @@ void main() {
 
     // Films first: Next waits for one.
     final next = find.byKey(const Key('list-next'));
-    expect(tester.widget<GameButton>(next).onPressed, isNull);
-    expect(find.text(_en.listMissingFilms), findsOneWidget);
+    expect(tester.widget<CalmPill>(next).onTap, isNull);
+    expect(find.text(_en.listStart), findsOneWidget);
+    expect(find.text(_en.listStepOf(1, 2)), findsOneWidget);
+    // Ready to type.
+    expect(
+        tester
+            .widget<TextField>(find.byKey(const Key('list-search')))
+            .focusNode!
+            .hasFocus,
+        isTrue);
     expect(find.byKey(const Key('list-name')), findsNothing);
 
     await tester.enterText(find.byKey(const Key('list-search')), 'heist');
@@ -304,32 +320,40 @@ void main() {
     await tester.tap(find.byKey(const Key('list-result-tt0122690')));
     await tester.pump();
 
-    expect(find.text(_en.listPicked(2)), findsOneWidget);
+    expect(find.byKey(const ValueKey('list-picked-tt0122690')), findsOneWidget);
+    expect(find.text(_en.listAdded), findsNWidgets(2));
     // Taking one back out.
     await tester.tap(find.byKey(const Key('list-picked-remove-tt0122690')));
     await tester.pump();
-    expect(
-      tester.widget<Text>(find.byKey(const ValueKey('list-picked-count'))).data,
-      _en.listPicked(1),
-    );
+    expect(find.byKey(const ValueKey('list-picked-tt0122690')), findsNothing);
 
     // Then the name: Post waits for it.
     await tester.tap(next);
     await tester.pumpAndSettle();
     final post = find.byKey(const Key('list-post'));
-    expect(tester.widget<GameButton>(post).onPressed, isNull);
-    expect(find.text(_en.listMissingName), findsOneWidget);
+    expect(tester.widget<CalmPill>(post).onTap, isNull);
+    expect(find.text(_en.listStepOf(2, 2)), findsOneWidget);
+    expect(find.text(_en.listFilmCount(1)), findsOneWidget);
+    // Back goes to the films, and they are still there.
+    await tester.tap(find.byKey(const ValueKey('list-back')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('list-picked-tt0113277')), findsOneWidget);
+    await tester.tap(next);
+    await tester.pumpAndSettle();
     await tester.enterText(find.byKey(const Key('list-name')), 'Heist films');
+    await tester.enterText(
+        find.byKey(const Key('list-about')), 'Plans go wrong.');
     await tester.pump();
     await tester.tap(post);
     await tester.pumpAndSettle();
 
     expect(posted?.name, 'Heist films');
+    expect(posted?.description, 'Plans go wrong.');
     expect(posted?.films.map((f) => f.title), ['Heat']);
     expect((await repo.fetchMine()).single.name, 'Heist films');
   });
 
-  testWidgets('wide windows draw the list card beside the sheet',
+  testWidgets('wide windows centre it, and a started list asks before closing',
       (tester) async {
     tester.view.physicalSize = const Size(1300, 900);
     tester.view.devicePixelRatio = 1;
@@ -339,35 +363,57 @@ void main() {
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,
       home: CreateMovieListScreen(
-        repository: FakeMovieListRepository(),
-        find: _search(),
-        ownerName: 'me',
-      ),
+          repository: FakeMovieListRepository(), find: _search()),
     ));
     await tester.pumpAndSettle();
-
-    final preview = find.byKey(const ValueKey('list-preview'));
-    expect(preview, findsOneWidget);
-    expect(
-      tester.getCenter(find.byKey(const ValueKey('list-sheet'))).dx,
-      greaterThan(tester.getCenter(preview).dx),
-    );
-    expect(find.text(_en.listPreviewUntitled), findsOneWidget);
+    final sheet = tester.getRect(find.byKey(const ValueKey('list-sheet')));
+    expect(sheet.center.dx, 650);
+    expect(sheet.width, 600);
 
     await tester.enterText(find.byKey(const Key('list-search')), 'heist');
     await tester.pump(const Duration(milliseconds: 400));
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('list-result-tt0113277')));
+    await tester.tap(find.byKey(const Key('list-result-tt0122690')));
     await tester.pumpAndSettle();
-    expect(
-      find.descendant(of: preview, matching: find.textContaining('1')),
-      findsWidgets,
-    );
 
-    // A started list asks before it is thrown away.
-    await tester.tap(find.byKey(const ValueKey('list-close')));
+    // Holding the second and dragging it over the first swaps them.
+    final first = find.byKey(const ValueKey('list-picked-tt0113277'));
+    final second = find.byKey(const ValueKey('list-picked-tt0122690'));
+    expect(tester.getRect(first).left, lessThan(tester.getRect(second).left));
+    final hold = await tester.startGesture(tester.getCenter(second));
+    await tester.pump(const Duration(milliseconds: 300));
+    await hold.moveTo(tester.getCenter(first));
+    await tester.pump();
+    await hold.up();
+    await tester.pumpAndSettle();
+    expect(tester.getRect(second).left, lessThan(tester.getRect(first).left));
+
+    await tester.tapAt(const Offset(20, 450));
     await tester.pumpAndSettle();
     expect(find.text(_en.listDiscardTitle), findsOneWidget);
+  });
+
+  testWidgets('a list that could not be saved says so and keeps the words',
+      (tester) async {
+    await tester.pumpWidget(MaterialApp(
+      theme: AppTheme.dark(),
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      supportedLocales: AppLocalizations.supportedLocales,
+      home: CreateMovieListScreen(
+        repository: _Down(),
+        find: _search(),
+        editing: _list(1, 'Mine', mine: true)
+            .copyWith(films: const [ListFilm(filmId: 'tt1', title: 'Heat')]),
+      ),
+    ));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('list-next')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('list-post')));
+    await tester.pumpAndSettle();
+    expect(find.text(_en.listPostFailed), findsOneWidget);
+    expect(find.text('Mine'), findsOneWidget);
   });
 
   testWidgets('a friend\'s list can get a heart and a comment', (tester) async {
@@ -816,10 +862,7 @@ void main() {
 
     // The edit screen starts from the list as it is.
     expect(find.text(_en.listEditTitle), findsOneWidget);
-    expect(
-      tester.widget<Text>(find.byKey(const ValueKey('list-picked-count'))).data,
-      _en.listPicked(2),
-    );
+    expect(find.byKey(const ValueKey('list-picked-tt0000002')), findsOneWidget);
     await tester.tap(find.byKey(const Key('list-next')));
     await tester.pumpAndSettle();
     await tester.enterText(find.byKey(const Key('list-name')), 'Night drives');

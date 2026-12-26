@@ -4381,6 +4381,32 @@ class AppLocalizationsJa extends AppLocalizations {
   String get composerSpoilers => 'ネタバレ';
 
   @override
+  String get listNewTitle => '新しいリスト';
+
+  @override
+  String listStepOf(int step, int count) {
+    return '$step / $count';
+  }
+
+  @override
+  String get listAdd => '追加';
+
+  @override
+  String get listAdded => '追加済み';
+
+  @override
+  String get listStart => '映画を1本以上追加してください。「Batman」で試してみよう。';
+
+  @override
+  String get listYourName => 'リストに名前をつける';
+
+  @override
+  String get listDescription => '説明（任意）';
+
+  @override
+  String get listCreateNow => '作成';
+
+  @override
   String get homePost => '投稿';
 
   @override

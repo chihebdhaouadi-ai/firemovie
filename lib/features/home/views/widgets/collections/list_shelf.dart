@@ -60,7 +60,8 @@ class _ListShelfState extends State<ListShelf> {
   }
 
   Future<void> _create() async {
-    final created = await Navigator.of(context).push<MovieList>(
+    final created =
+        await Navigator.of(context, rootNavigator: true).push<MovieList>(
       CreateMovieListScreen.route(repository: _repository),
     );
     if (created != null && mounted) unawaited(_load());

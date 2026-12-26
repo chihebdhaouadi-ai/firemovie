@@ -1,37 +1,36 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:bootstrap_icons/bootstrap_icons.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/semantics.dart';
 import 'package:flutter/services.dart';
 
-import '../../../core/widgets/brand.dart';
 import '../../../core/l10n_context.dart';
+import '../../../core/motion.dart';
 import '../../../core/theme/app_theme.dart';
-import '../../../core/widgets/composer_sheet.dart';
-import '../../../core/widgets/game_button.dart';
+import '../../../core/theme/home_look.dart';
+import '../../../core/widgets/brand.dart';
+import '../../../core/widgets/composer_sheet.dart' show composerRoute;
 import '../../find/data/find_repository.dart';
 import '../../find/data/movie.dart';
-import '../../home/views/widgets/film_tile.dart';
+import '../../home/views/widgets/calm/calm_controls.dart';
+import '../../home/views/widgets/calm/calm_poster.dart';
 import '../data/movie_list.dart';
 import '../data/movie_list_repository.dart';
-import 'widgets/movie_list_card.dart';
 
-/// Makes a list in two steps: the films (search, add, drag to reorder),
-/// then its name. A step bar shows where you are; Back and Next sit at the
-/// bottom with what is still missing.
+/// Makes a list in two steps: its films, then its name and, if wanted, a few
+/// words about it. Drawn like the form for a new post: a quiet card without
+/// boxes in it, over the dimmed page; phones get the whole screen.
 ///
-/// Wide windows open it as a sheet on the right over the blurred page, with
-/// the list's card on the left building its poster collage as films are
-/// added. Phones get it full screen, with the card on the name step. Pops
-/// with the posted list. Given [editing], it starts from that list and saves
-/// the changes instead. Closing a started list asks first.
+/// Pops with the posted list. Given [editing], it starts from that list and
+/// saves the changes instead. Closing a started list asks first.
 class CreateMovieListScreen extends StatefulWidget {
   const CreateMovieListScreen({
     super.key,
     required this.repository,
     this.find,
     this.editing,
-    this.ownerName,
   });
 
   final MovieListRepository repository;
@@ -40,22 +39,14 @@ class CreateMovieListScreen extends StatefulWidget {
   /// The list being edited, or null for a new one.
   final MovieList? editing;
 
-  /// Your username, for the preview card's byline.
-  final String? ownerName;
-
-  /// Opens it the way the composers open: over the page, which wide windows
-  /// blur behind the sheet.
+  /// Leaves the page under it drawn. Push it on the root navigator, so it
+  /// covers the whole window.
   static Route<MovieList> route({
     required MovieListRepository repository,
     MovieList? editing,
-    String? ownerName,
   }) =>
       composerRoute<MovieList>(
-        (_) => CreateMovieListScreen(
-          repository: repository,
-          editing: editing,
-          ownerName: ownerName,
-        ),
+        (_) => CreateMovieListScreen(repository: repository, editing: editing),
       );
 
   @override
@@ -68,36 +59,62 @@ enum _Step { films, name }
 class _CreateMovieListScreenState extends State<CreateMovieListScreen> {
   late final FindRepository _find = widget.find ?? FindRepository();
   final _name = TextEditingController();
+  final _about = TextEditingController();
   final _query = TextEditingController();
   final _searchFocus = FocusNode();
+  final _nameFocus = FocusNode();
   final List<ListFilm> _picked = [];
   List<Movie> _results = const [];
   bool _searching = false;
   bool _searchFailed = false;
   bool _posting = false;
+  bool _postFailed = false;
   Timer? _debounce;
   int _searchId = 0;
   _Step _step = _Step.films;
 
+  /// The server's limits.
   static const _maxName = 80;
+  static const _maxAbout = 300;
+  static const _maxFilms = 50;
+
+  /// Enough to find the one meant, few enough to keep the picks in sight.
+  static const _shownResults = 5;
 
   @override
   void initState() {
     super.initState();
+    _focusStep();
     if (widget.editing case final list?) {
       _name.text = list.name;
+      _about.text = list.description;
       _picked.addAll(list.films);
     }
-    _name.addListener(() => setState(() {}));
+    for (final field in [_name, _about]) {
+      field.addListener(() => setState(() => _postFailed = false));
+    }
   }
 
   @override
   void dispose() {
     _debounce?.cancel();
     _name.dispose();
+    _about.dispose();
     _query.dispose();
     _searchFocus.dispose();
+    _nameFocus.dispose();
     super.dispose();
+  }
+
+  /// Ready to type on the step just opened, without a click first.
+  void _focusStep() => WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted) return;
+        (_step == _Step.films ? _searchFocus : _nameFocus).requestFocus();
+      });
+
+  void _show(_Step step) {
+    setState(() => _step = step);
+    _focusStep();
   }
 
   bool get _editing => widget.editing != null;
@@ -142,45 +159,38 @@ class _CreateMovieListScreenState extends State<CreateMovieListScreen> {
 
   bool _isPicked(String filmId) => _picked.any((f) => f.filmId == filmId);
 
-  void _toggle(Movie movie) {
-    setState(() {
-      if (_isPicked(movie.id)) {
-        _picked.removeWhere((f) => f.filmId == movie.id);
-      } else {
-        _picked.add(ListFilm(
-          filmId: movie.id,
-          title: movie.title,
-          posterUrl: movie.posterUrl,
-        ));
-      }
-    });
+  void _toggle(Movie movie) => setState(() {
+        if (_isPicked(movie.id)) {
+          _picked.removeWhere((f) => f.filmId == movie.id);
+        } else if (_picked.length < _maxFilms) {
+          _picked.add(ListFilm(
+            filmId: movie.id,
+            title: movie.title,
+            posterUrl: movie.posterUrl,
+          ));
+        }
+      });
+
+  void _move(int from, int to) {
+    if (from == to || to < 0 || to >= _picked.length) return;
+    setState(() => _picked.insert(to, _picked.removeAt(from)));
   }
 
-  void _reorder(int from, int to) {
-    setState(() {
-      // [to] is already the index once the film has left its place.
-      _picked.insert(to, _picked.removeAt(from));
-    });
-  }
-
-  /// What [step] still needs, in words; null once it is done.
-  String? _missing(_Step step) {
-    final l10n = context.l10n;
-    return switch (step) {
-      _Step.films => _picked.isEmpty ? l10n.listMissingFilms : null,
-      _Step.name => _name.text.trim().isEmpty ? l10n.listMissingName : null,
-    };
-  }
-
-  bool get _ready => _Step.values.every((step) => _missing(step) == null);
+  bool get _ready => switch (_step) {
+        _Step.films => _picked.isNotEmpty,
+        _Step.name => _picked.isNotEmpty && _name.text.trim().isNotEmpty,
+      };
 
   /// Whether anything changed, so closing should ask first.
   bool get _dirty {
     final editing = widget.editing;
     if (editing == null) {
-      return _name.text.trim().isNotEmpty || _picked.isNotEmpty;
+      return _picked.isNotEmpty ||
+          _name.text.trim().isNotEmpty ||
+          _about.text.trim().isNotEmpty;
     }
     return _name.text.trim() != editing.name ||
+        _about.text.trim() != editing.description ||
         _picked.length != editing.films.length ||
         [
           for (var i = 0; i < _picked.length; i++)
@@ -189,31 +199,44 @@ class _CreateMovieListScreenState extends State<CreateMovieListScreen> {
   }
 
   void _next() {
-    if (_missing(_step) != null || _posting) return;
+    if (!_ready || _posting) return;
     if (_step == _Step.name) {
-      _post();
+      unawaited(_post());
     } else {
-      setState(() => _step = _Step.name);
+      _show(_Step.name);
+    }
+  }
+
+  void _back() {
+    if (_posting) return;
+    if (_step == _Step.name) {
+      _show(_Step.films);
+    } else {
+      unawaited(_close());
     }
   }
 
   Future<void> _post() async {
-    if (!_ready || _posting) return;
-    setState(() => _posting = true);
-    final messenger = ScaffoldMessenger.of(context);
-    final failed = context.l10n.listPostFailed;
+    setState(() {
+      _posting = true;
+      _postFailed = false;
+    });
+    final name = _name.text.trim();
+    final about = _about.text.trim();
     try {
       final editing = widget.editing;
-      final created = editing == null
-          ? await widget.repository.create(_name.text.trim(), _picked)
+      final films = List.of(_picked);
+      final saved = editing == null
+          ? await widget.repository.create(name, films, description: about)
           : await widget.repository
-              .update(editing.id, _name.text.trim(), List.of(_picked));
-      if (!mounted) return;
-      Navigator.of(context).pop(created);
+              .update(editing.id, name, films, description: about);
+      if (mounted) Navigator.of(context).pop(saved);
     } catch (_) {
       if (!mounted) return;
-      setState(() => _posting = false);
-      messenger.showSnackBar(SnackBar(content: Text(failed)));
+      setState(() {
+        _posting = false;
+        _postFailed = true;
+      });
     }
   }
 
@@ -249,599 +272,334 @@ class _CreateMovieListScreenState extends State<CreateMovieListScreen> {
     return discard ?? false;
   }
 
-  /// The list as its card will show it.
-  MovieList _previewList() {
-    final name = _name.text.trim();
-    return MovieList(
-      id: -1,
-      name: name.isEmpty ? context.l10n.listPreviewUntitled : name,
-      owner: ListPerson(
-        id: 0,
-        username: widget.ownerName ?? widget.editing?.owner.username ?? '',
-      ),
-      isMine: true,
-      filmCount: _picked.length,
-      posters: [
-        for (final film in _picked)
-          if (film.posterUrl case final url?) url,
-      ],
-      films: List.of(_picked),
-    );
-  }
-
   @override
-  Widget build(BuildContext context) {
-    final l10n = context.l10n;
-    return PopScope<Object?>(
-      canPop: !_dirty,
-      onPopInvokedWithResult: (didPop, _) {
-        if (!didPop) _close();
-      },
-      child: CallbackShortcuts(
-        bindings: {
-          const SingleActivator(LogicalKeyboardKey.escape): () => _close(),
+  Widget build(BuildContext context) => PopScope<Object?>(
+        canPop: !_dirty,
+        onPopInvokedWithResult: (didPop, _) {
+          if (!didPop) unawaited(_close());
         },
-        child: Focus(
-          autofocus: true,
-          child: LayoutBuilder(
-            builder: (context, constraints) {
-              if (constraints.maxWidth < composerWideBreakpoint) {
-                return Scaffold(
-                  backgroundColor: AppColors.background,
-                  body: SafeArea(
-                    child: Center(
-                      child: ConstrainedBox(
-                        constraints: BoxConstraints(
-                          maxWidth: context.tokens.maxContentWidth,
-                        ),
-                        child: _sheet(wide: false),
-                      ),
-                    ),
-                  ),
-                );
-              }
-              return ComposerOverlay(
-                width: constraints.maxWidth,
-                previewLabel: l10n.createLivePreview,
-                preview: _ListPreview(list: _previewList()),
-                sheet: _sheet(wide: true),
-                onDismiss: _close,
-              );
-            },
+        child: CallbackShortcuts(
+          bindings: {
+            const SingleActivator(LogicalKeyboardKey.escape): () =>
+                unawaited(_close()),
+          },
+          child: Focus(
+            child: LayoutBuilder(
+              builder: (context, constraints) => constraints.maxWidth < 700
+                  ? Scaffold(
+                      backgroundColor: HomeLook.background,
+                      body: SafeArea(child: _form(side: 16)),
+                    )
+                  : _overPage(constraints),
+            ),
           ),
         ),
-      ),
-    );
-  }
+      );
 
-  /// Title, steps, the step on screen and the Back / Next bar.
-  Widget _sheet({required bool wide}) {
-    final l10n = context.l10n;
-    final theme = Theme.of(context);
-    final missing = _missing(_step);
-    final last = _step == _Step.name;
-    final canGo = !_posting && (last ? _ready : missing == null);
-    final reduceMotion = MediaQuery.of(context).disableAnimations;
-    return Column(
-      key: const ValueKey('list-sheet'),
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Padding(
-          padding: const EdgeInsetsDirectional.fromSTEB(24, 18, 12, 16),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Row(
-                children: [
-                  Expanded(
-                    child: Semantics(
-                      header: true,
-                      child: Text(
-                        _editing ? l10n.listEditTitle : l10n.listCreateTitle,
-                        style: theme.textTheme.titleLarge?.copyWith(
-                          color: AppColors.textPrimary,
-                          fontWeight: FontWeight.w800,
-                        ),
-                      ),
-                    ),
-                  ),
-                  IconButton(
-                    key: const ValueKey('list-close'),
-                    tooltip:
-                        MaterialLocalizations.of(context).closeButtonTooltip,
-                    onPressed: _close,
-                    icon: Icon(BootstrapIcons.x_lg,
-                        size: 18, color: AppColors.textSecondary),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 14),
-              Padding(
-                padding: const EdgeInsetsDirectional.only(end: 12),
-                child: ComposerStepBar(
-                  keyPrefix: 'list-stepbar',
-                  labels: [l10n.listStepFilms, l10n.listStepName],
-                  current: _step.index,
-                  done: {
-                    if (_step == _Step.name && _missing(_Step.films) == null)
-                      _Step.films.index,
-                  },
-                  onTap: (i) => setState(() => _step = _Step.values[i]),
-                  semanticLabel: l10n.createStepOf,
-                ),
-              ),
-            ],
-          ),
-        ),
-        Divider(height: 1, color: AppColors.outline),
-        Expanded(
-          child: AnimatedSwitcher(
-            duration: reduceMotion
-                ? Duration.zero
-                : const Duration(milliseconds: 220),
-            switchInCurve: Curves.easeOutCubic,
-            transitionBuilder: (child, animation) => FadeTransition(
-              opacity: animation,
-              child: SlideTransition(
-                position: Tween(
-                  begin: const Offset(.04, 0),
-                  end: Offset.zero,
-                ).animate(animation),
-                child: child,
+  Widget _overPage(BoxConstraints constraints) => Material(
+        type: MaterialType.transparency,
+        child: Stack(
+          children: [
+            Positioned.fill(
+              child: GestureDetector(
+                key: const ValueKey('list-scrim'),
+                behavior: HitTestBehavior.opaque,
+                onTap: () => unawaited(_close()),
+                child: const ColoredBox(color: Color(0xB3000000)),
               ),
             ),
+            Center(
+              child: Container(
+                width: 600,
+                height: math.min(680, constraints.maxHeight - 48),
+                clipBehavior: Clip.antiAlias,
+                decoration: BoxDecoration(
+                  color: HomeLook.card,
+                  borderRadius: BorderRadius.circular(26),
+                ),
+                child: _form(side: 24),
+              ),
+            ),
+          ],
+        ),
+      );
+
+  /// The bar, the step on screen, and what comes next.
+  Widget _form({required double side}) => Column(
+        key: const ValueKey('list-sheet'),
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Padding(
+            padding: EdgeInsets.fromLTRB(side, 10, side, 0),
+            child: _bar(),
+          ),
+          Expanded(
             child: KeyedSubtree(
               key: ValueKey('list-step-${_step.name}'),
-              child: switch (_step) {
-                _Step.films => _filmsStep(),
-                _Step.name => _nameStep(wide: wide),
-              },
+              child: SingleChildScrollView(
+                keyboardDismissBehavior:
+                    ScrollViewKeyboardDismissBehavior.onDrag,
+                padding: EdgeInsets.fromLTRB(side, 4, side, 24),
+                child: CalmReveal(
+                  child: switch (_step) {
+                    _Step.films => _filmsStep(),
+                    _Step.name => _nameStep(),
+                  },
+                ),
+              ),
+            ),
+          ),
+          Padding(
+            padding: EdgeInsets.fromLTRB(side, 10, side, 16),
+            child: _footer(),
+          ),
+        ],
+      );
+
+  Widget _bar() {
+    final l10n = context.l10n;
+    final step = _step.index + 1;
+    return Row(
+      children: [
+        Expanded(
+          child: Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: CalmTap(
+              key: const ValueKey('list-back'),
+              onTap: _posting ? null : _back,
+              radius: 8,
+              builder: (context, hovered) => ConstrainedBox(
+                constraints: const BoxConstraints(minHeight: 44),
+                child: Align(
+                  widthFactor: 1,
+                  heightFactor: 1,
+                  child: Text(
+                    _step == _Step.films ? l10n.listCancel : l10n.createBack,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: HomeLook.text(16, color: HomeLook.ink).copyWith(
+                        decoration: hovered ? TextDecoration.underline : null),
+                  ),
+                ),
+              ),
             ),
           ),
         ),
-        Divider(height: 1, color: AppColors.outline),
-        Padding(
-          padding: const EdgeInsets.fromLTRB(24, 14, 24, 14),
-          child: Row(
-            children: [
-              if (_step != _Step.films) ...[
-                OutlinedButton(
-                  key: const ValueKey('list-back'),
-                  onPressed: _posting
-                      ? null
-                      : () => setState(() => _step = _Step.films),
-                  style: OutlinedButton.styleFrom(
-                    minimumSize: const Size(0, 48),
-                    padding: const EdgeInsets.symmetric(horizontal: 20),
-                    shape: const StadiumBorder(),
-                    side: BorderSide(color: AppColors.outline),
-                    foregroundColor: AppColors.textPrimary,
-                  ),
-                  child: Text(l10n.createBack),
-                ),
-                const SizedBox(width: 12),
-              ],
-              Expanded(
-                child: Text(
-                  missing ?? '',
-                  key: const ValueKey('list-missing'),
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                  style: theme.textTheme.bodySmall?.copyWith(
-                    color: AppColors.textMuted,
-                  ),
-                ),
-              ),
-              const SizedBox(width: 12),
-              SizedBox(
-                width: 140,
-                child: GameButton(
-                  key: Key(last ? 'list-post' : 'list-next'),
-                  onPressed: canGo ? _next : null,
-                  style: GameButtonStyle.blue,
-                  label: last
-                      ? (_editing ? l10n.listSaveChanges : l10n.listPost)
-                      : l10n.createNext,
-                  child: _posting
-                      ? const SizedBox(
-                          width: 20,
-                          height: 20,
-                          child: CircularProgressIndicator(strokeWidth: 2),
-                        )
-                      : null,
-                ),
-              ),
-            ],
+        Semantics(
+          header: true,
+          child: Text(
+            _editing ? l10n.listEditTitle : l10n.listNewTitle,
+            style:
+                HomeLook.text(17, weight: FontWeight.w600, color: HomeLook.ink),
+          ),
+        ),
+        Expanded(
+          child: Text(
+            l10n.listStepOf(step, _Step.values.length),
+            key: const ValueKey('list-step-count'),
+            textAlign: TextAlign.end,
+            style: HomeLook.text(14, color: HomeLook.muted),
           ),
         ),
       ],
     );
   }
 
-  /// Step 1: the search stays put at the top, your picks under it, results
-  /// scroll below.
+  Widget _footer() {
+    final l10n = context.l10n;
+    final last = _step == _Step.name;
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.end,
+      children: [
+        Flexible(
+          child: Semantics(
+            liveRegion: true,
+            child: _postFailed
+                ? Text(
+                    l10n.listPostFailed,
+                    key: const ValueKey('list-error'),
+                    style: HomeLook.text(14,
+                        weight: FontWeight.w500, color: HomeLook.ink),
+                  )
+                : const SizedBox.shrink(),
+          ),
+        ),
+        const SizedBox(width: 16),
+        CalmPill(
+          key: Key(last ? 'list-post' : 'list-next'),
+          text: _posting
+              ? l10n.homeComposerPosting
+              : !last
+                  ? l10n.createNext
+                  : _editing
+                      ? l10n.listSaveChanges
+                      : l10n.listCreateNow,
+          tone: CalmPillTone.ink,
+          height: 46,
+          onTap: _ready && !_posting ? _next : null,
+        ),
+      ],
+    );
+  }
+
+  /// A line to write on.
+  Widget _field({
+    required Key key,
+    required TextEditingController controller,
+    required String hint,
+    required TextStyle style,
+    FocusNode? focusNode,
+    int maxLines = 1,
+    int? maxLength,
+    Widget? suffix,
+    ValueChanged<String>? onChanged,
+    ValueChanged<String>? onSubmitted,
+    TextInputAction? action,
+  }) {
+    UnderlineInputBorder line(Color color, double width) =>
+        UnderlineInputBorder(
+            borderSide: BorderSide(color: color, width: width));
+    return Semantics(
+      label: hint,
+      child: TextField(
+        key: key,
+        controller: controller,
+        focusNode: focusNode,
+        minLines: 1,
+        maxLines: maxLines,
+        maxLength: maxLength,
+        textCapitalization: TextCapitalization.sentences,
+        textInputAction: action,
+        cursorColor: HomeLook.accent,
+        style: style,
+        onChanged: onChanged,
+        onSubmitted: onSubmitted,
+        decoration: InputDecoration(
+          hintText: hint,
+          hintStyle: style.copyWith(color: HomeLook.muted),
+          filled: false,
+          counterText: '',
+          contentPadding: const EdgeInsets.symmetric(vertical: 14),
+          border: line(HomeLook.line, 1),
+          enabledBorder: line(HomeLook.line, 1),
+          focusedBorder: line(HomeLook.accent, 1.5),
+          suffixIcon: suffix,
+        ),
+      ),
+    );
+  }
+
   Widget _filmsStep() {
     final l10n = context.l10n;
-    final query = _query.text.trim();
-    return CustomScrollView(
-      slivers: [
-        SliverPadding(
-          padding: const EdgeInsets.fromLTRB(24, 24, 24, 0),
-          sliver: SliverToBoxAdapter(
-            child: ComposerPane(
-              lead: l10n.listFilmsLead,
-              sub: l10n.listFilmsSub,
-              children: [
-                TextField(
-                  key: const Key('list-search'),
-                  controller: _query,
-                  focusNode: _searchFocus,
-                  autofocus: true,
-                  onChanged: _onQuery,
-                  textInputAction: TextInputAction.search,
-                  onSubmitted: (text) {
+    final searched = _query.text.trim().length >= 2;
+    Widget note(String text) => Padding(
+          padding: const EdgeInsets.only(top: 16),
+          child: Text(text, style: HomeLook.text(15, color: HomeLook.muted)),
+        );
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        _field(
+          key: const Key('list-search'),
+          controller: _query,
+          focusNode: _searchFocus,
+          hint: l10n.listSearchHint,
+          style: HomeLook.text(17, color: HomeLook.ink),
+          onChanged: _onQuery,
+          action: TextInputAction.search,
+          onSubmitted: (text) {
+            _debounce?.cancel();
+            unawaited(_search(text));
+            _searchFocus.requestFocus();
+          },
+          suffix: _query.text.isEmpty
+              ? null
+              : IconButton(
+                  key: const ValueKey('list-search-clear'),
+                  tooltip:
+                      MaterialLocalizations.of(context).deleteButtonTooltip,
+                  icon: Icon(BootstrapIcons.x_lg,
+                      size: 15, color: HomeLook.muted),
+                  onPressed: () {
                     _debounce?.cancel();
-                    _search(text);
+                    _query.clear();
+                    unawaited(_search(''));
                     _searchFocus.requestFocus();
                   },
-                  decoration: InputDecoration(
-                    hintText: l10n.listSearchHint,
-                    prefixIcon: const Icon(BootstrapIcons.search, size: 18),
-                    suffixIcon: query.isEmpty
-                        ? null
-                        : IconButton(
-                            tooltip: MaterialLocalizations.of(context)
-                                .deleteButtonTooltip,
-                            icon: const Icon(BootstrapIcons.x_circle_fill,
-                                size: 16),
-                            onPressed: () {
-                              _query.clear();
-                              _search('');
-                              _searchFocus.requestFocus();
-                            },
-                          ),
-                    filled: true,
-                    fillColor: AppColors.surfaceRaised,
-                    border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(14),
-                      borderSide: BorderSide(color: AppColors.outline),
-                    ),
-                    enabledBorder: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(14),
-                      borderSide: BorderSide(color: AppColors.outline),
-                    ),
-                  ),
                 ),
-                if (_picked.isNotEmpty) ...[
-                  const SizedBox(height: 18),
-                  _PickedTray(
-                    films: _picked,
-                    onRemove: (i) => setState(() => _picked.removeAt(i)),
-                    onReorder: _reorder,
-                  ),
-                ],
-                const SizedBox(height: 18),
-              ],
-            ),
-          ),
         ),
-        if (_searching)
-          const SliverToBoxAdapter(
-            child: Padding(
-              padding: EdgeInsets.all(24),
-              child: Center(child: BeeLoader()),
-            ),
-          )
-        else if (query.length < 2)
-          SliverToBoxAdapter(
-            child: _Hint(
-              icon: BootstrapIcons.film,
-              text:
-                  _picked.isEmpty ? l10n.listSearchPrompt : l10n.listSearchMore,
-            ),
-          )
-        else if (_searchFailed)
-          SliverToBoxAdapter(
-            child: _Hint(
-              icon: BootstrapIcons.wifi_off,
-              text: l10n.topicSearchFailed,
-            ),
-          )
-        else if (_results.isEmpty)
-          SliverToBoxAdapter(
-            child: _Hint(
-              icon: BootstrapIcons.search,
-              text: l10n.listSearchEmpty,
-            ),
-          )
-        else
-          SliverPadding(
-            padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
-            sliver: SliverList.builder(
-              itemCount: _results.length,
-              itemBuilder: (context, i) => _ResultRow(
-                movie: _results[i],
-                picked: _isPicked(_results[i].id),
-                onTap: () => _toggle(_results[i]),
+        if (searched)
+          if (_searchFailed)
+            note(l10n.topicSearchFailed)
+          else if (_results.isNotEmpty) ...[
+            const SizedBox(height: 8),
+            for (final movie in _results.take(_shownResults))
+              _ResultRow(
+                movie: movie,
+                picked: _isPicked(movie.id),
+                onTap: () => _toggle(movie),
               ),
-            ),
+          ] else if (_searching)
+            const Padding(
+              padding: EdgeInsets.only(top: 24),
+              child: Center(child: BeeLoader()),
+            )
+          else
+            note(l10n.listSearchEmpty),
+        if (_picked.isEmpty) ...[
+          if (!searched) note(l10n.listStart),
+        ] else ...[
+          const SizedBox(height: 20),
+          _Picks(
+            films: _picked,
+            onRemove: (i) => setState(() => _picked.removeAt(i)),
+            onMove: _move,
           ),
+          if (_picked.length > 1) note(l10n.listDragToReorder),
+        ],
       ],
     );
   }
 
-  /// Step 2: the name, then (on phones) the card, then a short summary.
-  Widget _nameStep({required bool wide}) {
-    final l10n = context.l10n;
-    final theme = Theme.of(context);
-    return SingleChildScrollView(
-      padding: const EdgeInsets.fromLTRB(24, 24, 24, 16),
-      child: ComposerPane(
-        lead: l10n.listNameLead,
-        sub: l10n.listNameSub,
-        children: [
-          TextField(
-            key: const Key('list-name'),
-            controller: _name,
-            autofocus: true,
-            maxLength: _maxName,
-            textCapitalization: TextCapitalization.sentences,
-            textInputAction: TextInputAction.done,
-            onSubmitted: (_) => _next(),
-            style: theme.textTheme.titleMedium?.copyWith(
-              color: AppColors.textPrimary,
-              fontWeight: FontWeight.w700,
-            ),
-            decoration: InputDecoration(
-              hintText: l10n.listNameHint,
-              filled: true,
-              fillColor: AppColors.surfaceRaised,
-              border: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(14),
-                borderSide: BorderSide(color: AppColors.outline),
-              ),
-              enabledBorder: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(14),
-                borderSide: BorderSide(color: AppColors.outline),
-              ),
-            ),
-          ),
-          if (!wide) ...[
-            const SizedBox(height: 16),
-            Text(
-              l10n.createLivePreview,
-              style: theme.textTheme.titleSmall?.copyWith(
-                color: AppColors.textPrimary,
-                fontWeight: FontWeight.w700,
-              ),
-            ),
-            const SizedBox(height: 10),
-            Center(child: _ListPreview(list: _previewList())),
-          ],
-          const SizedBox(height: 16),
-          Row(
-            children: [
-              Icon(BootstrapIcons.collection,
-                  size: 15, color: AppColors.textMuted),
-              const SizedBox(width: 10),
-              Expanded(
-                child: Text(
-                  l10n.listPicked(_picked.length),
-                  style: theme.textTheme.bodyMedium?.copyWith(
-                    color: AppColors.textSecondary,
-                  ),
-                ),
-              ),
-              TextButton(
-                key: const ValueKey('list-edit-films'),
-                onPressed: () => setState(() => _step = _Step.films),
-                child: Text(l10n.listEditFilms),
-              ),
-            ],
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-/// The list's card, drawn as it will appear, not interactive.
-class _ListPreview extends StatelessWidget {
-  const _ListPreview({required this.list});
-
-  final MovieList list;
-
-  @override
-  Widget build(BuildContext context) {
-    return IgnorePointer(
-      child: MovieListCard(
-        key: const ValueKey('list-preview'),
-        list: list,
-        onTap: () {},
-      ),
-    );
-  }
-}
-
-/// A muted line with an icon: what to do, or why there is nothing to show.
-class _Hint extends StatelessWidget {
-  const _Hint({required this.icon, required this.text});
-
-  final IconData icon;
-  final String text;
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(24, 24, 24, 32),
-      child: Column(
-        children: [
-          Icon(icon, size: 28, color: AppColors.textMuted),
-          const SizedBox(height: 10),
-          Text(
-            text,
-            textAlign: TextAlign.center,
-            style: TextStyle(color: AppColors.textMuted, fontSize: 14),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-/// Your picks as numbered posters in order: drag one to move it, tap its ×
-/// to take it out.
-class _PickedTray extends StatelessWidget {
-  const _PickedTray({
-    required this.films,
-    required this.onRemove,
-    required this.onReorder,
-  });
-
-  final List<ListFilm> films;
-  final ValueChanged<int> onRemove;
-  final void Function(int from, int to) onReorder;
-
-  @override
-  Widget build(BuildContext context) {
+  Widget _nameStep() {
     final l10n = context.l10n;
     return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Row(
-          children: [
-            Text(
-              l10n.listPicked(films.length),
-              key: const ValueKey('list-picked-count'),
-              style: TextStyle(
-                color: AppColors.textPrimary,
-                fontWeight: FontWeight.w700,
-              ),
-            ),
-            const SizedBox(width: 8),
-            if (films.length > 1)
-              Expanded(
-                child: Text(
-                  l10n.listDragToReorder,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(color: AppColors.textMuted, fontSize: 12),
-                ),
-              ),
-          ],
+        _field(
+          key: const Key('list-name'),
+          controller: _name,
+          focusNode: _nameFocus,
+          hint: l10n.listYourName,
+          style: HomeLook.text(22,
+              weight: FontWeight.w600,
+              color: HomeLook.ink,
+              height: 1.3,
+              tracking: -.02),
+          maxLength: _maxName,
+          action: TextInputAction.next,
         ),
-        const SizedBox(height: 10),
-        SizedBox(
-          height: 112,
-          child: ReorderableListView.builder(
-            scrollDirection: Axis.horizontal,
-            buildDefaultDragHandles: false,
-            itemCount: films.length,
-            onReorderItem: onReorder,
-            proxyDecorator: (child, _, __) =>
-                Material(type: MaterialType.transparency, child: child),
-            itemBuilder: (context, i) => Padding(
-              key: ValueKey('list-picked-${films[i].filmId}'),
-              padding: const EdgeInsetsDirectional.only(end: 10, top: 8),
-              child: ReorderableDragStartListener(
-                index: i,
-                child: _PickedPoster(
-                  number: i + 1,
-                  film: films[i],
-                  onRemove: () => onRemove(i),
-                ),
-              ),
-            ),
-          ),
+        const SizedBox(height: 4),
+        _field(
+          key: const Key('list-about'),
+          controller: _about,
+          hint: l10n.listDescription,
+          style: HomeLook.text(17, color: HomeLook.ink, height: 1.45),
+          maxLines: 5,
+          maxLength: _maxAbout,
+        ),
+        const SizedBox(height: 18),
+        Text(
+          l10n.listFilmCount(_picked.length),
+          key: const ValueKey('list-picked-count'),
+          style: HomeLook.text(15, color: HomeLook.muted),
         ),
       ],
     );
   }
 }
 
-class _PickedPoster extends StatelessWidget {
-  const _PickedPoster({
-    required this.number,
-    required this.film,
-    required this.onRemove,
-  });
-
-  final int number;
-  final ListFilm film;
-  final VoidCallback onRemove;
-
-  @override
-  Widget build(BuildContext context) {
-    final poster = film.posterUrl;
-    return Stack(
-      clipBehavior: Clip.none,
-      children: [
-        Tooltip(
-          message: film.title,
-          child: ClipRRect(
-            borderRadius: BorderRadius.circular(8),
-            child: SizedBox(
-              width: 64,
-              height: 96,
-              child: poster == null
-                  ? const PosterPlaceholder()
-                  : PosterImage(url: poster, width: 64, height: 96),
-            ),
-          ),
-        ),
-        // Where it sits in the list.
-        PositionedDirectional(
-          start: 4,
-          bottom: 4,
-          child: Container(
-            constraints: const BoxConstraints(minWidth: 20),
-            height: 20,
-            padding: const EdgeInsets.symmetric(horizontal: 5),
-            alignment: Alignment.center,
-            decoration: BoxDecoration(
-              color: Colors.black.withValues(alpha: .7),
-              borderRadius: BorderRadius.circular(10),
-            ),
-            child: Text(
-              '$number',
-              style: const TextStyle(
-                color: Colors.white,
-                fontSize: 11,
-                fontWeight: FontWeight.w800,
-              ),
-            ),
-          ),
-        ),
-        PositionedDirectional(
-          end: -6,
-          top: -6,
-          child: Semantics(
-            button: true,
-            label: context.l10n.listRemoveFilm(film.title),
-            // The tap area is excluded below; keep its action for screen readers.
-            onTap: onRemove,
-            excludeSemantics: true,
-            child: GestureDetector(
-              key: Key('list-picked-remove-${film.filmId}'),
-              onTap: onRemove,
-              child: Container(
-                width: 22,
-                height: 22,
-                decoration: BoxDecoration(
-                  color: AppColors.textPrimary,
-                  shape: BoxShape.circle,
-                ),
-                child: Icon(BootstrapIcons.x_lg,
-                    size: 12, color: AppColors.background),
-              ),
-            ),
-          ),
-        ),
-      ],
-    );
-  }
-}
-
+/// A film the search found, and the word that puts it in the list.
 class _ResultRow extends StatelessWidget {
   const _ResultRow({
     required this.movie,
@@ -856,83 +614,168 @@ class _ResultRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final poster = movie.posterUrl;
-    final year = movie.year;
-    return Semantics(
-      button: true,
+    return CalmTap(
+      key: Key('list-result-${movie.id}'),
+      onTap: onTap,
+      radius: 10,
       selected: picked,
       label: picked
           ? l10n.listRemoveFilm(movie.title)
           : l10n.listAddFilm(movie.title),
-      excludeSemantics: true,
-      child: InkWell(
-        key: Key('list-result-${movie.id}'),
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(12),
-        child: AnimatedContainer(
-          duration: const Duration(milliseconds: 180),
-          padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 8),
-          decoration: BoxDecoration(
-            color: picked
-                ? AppColors.accentGlow.withValues(alpha: .08)
-                : Colors.transparent,
-            borderRadius: BorderRadius.circular(12),
-          ),
-          child: Row(
+      builder: (context, hovered) => Padding(
+        padding: const EdgeInsets.symmetric(vertical: 6),
+        child: Row(
+          children: [
+            SizedBox(
+              width: 32,
+              height: 48,
+              child: CalmPoster(title: '', url: movie.posterUrl, radius: 5),
+            ),
+            const SizedBox(width: 14),
+            Expanded(
+              child: Text.rich(
+                TextSpan(children: [
+                  TextSpan(
+                    text: movie.title,
+                    style: TextStyle(
+                        color: HomeLook.ink,
+                        decoration: hovered ? TextDecoration.underline : null),
+                  ),
+                  if (movie.year case final year?) TextSpan(text: '  $year'),
+                ]),
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: HomeLook.text(16, color: HomeLook.muted, height: 1.3),
+              ),
+            ),
+            const SizedBox(width: 14),
+            Text(
+              picked ? l10n.listAdded : l10n.listAdd,
+              style: HomeLook.text(15,
+                  weight: FontWeight.w500,
+                  color: picked ? HomeLook.muted : HomeLook.accent),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// The films picked, in the order people get them. Hold one and drag it over
+/// another to give it that place.
+class _Picks extends StatelessWidget {
+  const _Picks({
+    required this.films,
+    required this.onRemove,
+    required this.onMove,
+  });
+
+  final List<ListFilm> films;
+  final ValueChanged<int> onRemove;
+  final void Function(int from, int to) onMove;
+
+  static const _gap = 14.0;
+
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(
+        builder: (context, constraints) {
+          final columns = ((constraints.maxWidth + _gap) / (112 + _gap))
+              .floor()
+              .clamp(3, 8);
+          final width =
+              (constraints.maxWidth - _gap * (columns - 1)) / columns - .01;
+          return Wrap(
+            spacing: _gap,
+            runSpacing: _gap,
             children: [
-              ClipRRect(
-                borderRadius: BorderRadius.circular(6),
-                child: SizedBox(
-                  width: 40,
-                  height: 60,
-                  child: poster == null
-                      ? const PosterPlaceholder()
-                      : PosterImage(url: poster, width: 40, height: 60),
+              for (final (i, film) in films.indexed)
+                SizedBox(
+                  key: ValueKey('list-picked-${film.filmId}'),
+                  width: width,
+                  height: width * 1.5,
+                  child: _pick(context, i, film, width),
+                ),
+            ],
+          );
+        },
+      );
+
+  Widget _pick(BuildContext context, int i, ListFilm film, double width) {
+    final words = WidgetsLocalizations.of(context);
+    final poster = CalmPoster(title: film.title, url: film.posterUrl);
+    return Semantics(
+      label: '${i + 1}. ${film.title}',
+      customSemanticsActions: {
+        if (i > 0)
+          CustomSemanticsAction(label: words.reorderItemUp): () =>
+              onMove(i, i - 1),
+        if (i < films.length - 1)
+          CustomSemanticsAction(label: words.reorderItemDown): () =>
+              onMove(i, i + 1),
+      },
+      child: DragTarget<String>(
+        // It makes room as soon as another one is over it.
+        onWillAcceptWithDetails: (details) {
+          final from = films.indexWhere((f) => f.filmId == details.data);
+          if (from >= 0 && from != i) onMove(from, i);
+          return true;
+        },
+        builder: (context, _, __) => Stack(
+          fit: StackFit.expand,
+          children: [
+            LongPressDraggable<String>(
+              data: film.filmId,
+              delay: const Duration(milliseconds: 160),
+              feedback: SizedBox(
+                width: width,
+                height: width * 1.5,
+                child: Material(
+                  type: MaterialType.transparency,
+                  child: poster,
                 ),
               ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      movie.title,
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
-                        color: AppColors.textPrimary,
-                        fontWeight: FontWeight.w600,
+              childWhenDragging: AnimatedOpacity(
+                duration: calmMotion(HomeLook.hover),
+                opacity: .25,
+                child: poster,
+              ),
+              child: MouseRegion(
+                cursor: SystemMouseCursors.grab,
+                child: Tooltip(
+                  message: film.title,
+                  // Holding it down moves it.
+                  triggerMode: TooltipTriggerMode.manual,
+                  child: poster,
+                ),
+              ),
+            ),
+            PositionedDirectional(
+              top: 0,
+              end: 0,
+              child: CalmTap(
+                key: Key('list-picked-remove-${film.filmId}'),
+                onTap: () => onRemove(i),
+                radius: 22,
+                label: context.l10n.listRemoveFilm(film.title),
+                builder: (context, hovered) => SizedBox.square(
+                  dimension: 44,
+                  child: Center(
+                    child: Container(
+                      width: 26,
+                      height: 26,
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        color: Color(hovered ? 0xFF000000 : 0xCC000000),
                       ),
+                      child: const Icon(BootstrapIcons.x_lg,
+                          size: 12, color: Colors.white),
                     ),
-                    if (year != null)
-                      Text(
-                        '$year',
-                        style:
-                            TextStyle(color: AppColors.textMuted, fontSize: 12),
-                      ),
-                  ],
-                ),
-              ),
-              AnimatedContainer(
-                duration: const Duration(milliseconds: 180),
-                width: 32,
-                height: 32,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  color: picked ? AppColors.accentGlow : Colors.transparent,
-                  border: Border.all(
-                    color: picked ? AppColors.accentGlow : AppColors.outline,
-                    width: 1.5,
                   ),
                 ),
-                child: Icon(
-                  picked ? BootstrapIcons.check_lg : BootstrapIcons.plus_lg,
-                  size: 16,
-                  color: picked ? AppColors.background : AppColors.textPrimary,
-                ),
               ),
-            ],
-          ),
+            ),
+          ],
         ),
       ),
     );

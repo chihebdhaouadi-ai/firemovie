@@ -39,7 +39,6 @@ class CalmComposer extends StatefulWidget {
     this.finder,
     this.pickPhoto,
     this.pickVideo,
-    this.onNewList,
     this.name,
     this.avatarUrl,
     this.page = false,
@@ -65,7 +64,6 @@ class CalmComposer extends StatefulWidget {
   /// Gets the saved post.
   final ValueChanged<FeedItem> onPosted;
   final VoidCallback onClose;
-  final VoidCallback? onNewList;
 
   @override
   State<CalmComposer> createState() => _CalmComposerState();
@@ -652,28 +650,22 @@ class _CalmComposerState extends State<CalmComposer> {
     );
   }
 
-  /// What can be added, as icons. A scene and a poll are kinds of their own,
-  /// so theirs choose the kind, and take it back on a second tap.
+  /// What can be added, as icons.
   Widget _icons() {
     final l10n = context.l10n;
     Widget icon(
       String key,
       IconData icon,
       String label,
-      VoidCallback? onTap, {
-      bool? selected,
-    }) =>
+      VoidCallback? onTap,
+    ) =>
         CalmPill(
           key: ValueKey('calm-composer-$key'),
           icon: icon,
           label: label,
           tooltip: label,
-          selected: selected,
           onTap: _posting ? null : onTap,
         );
-    void toggle(TakeTag kind) =>
-        _chooseKind(_kind == kind ? TakeTag.discussion : kind);
-    final onNewList = widget.onNewList;
     return Transform.translate(
       // The first icon stands under the words, not its touch area.
       offset:
@@ -685,16 +677,6 @@ class _CalmComposerState extends State<CalmComposer> {
               _isPoll ? null : () => unawaited(_pickPhoto())),
           icon('video', BootstrapIcons.camera_video, l10n.chatVideo,
               _isPoll ? null : () => unawaited(_pickVideo())),
-          icon('scene-icon', BootstrapIcons.film,
-              topicTagLabel(l10n, TakeTag.scene), () => toggle(TakeTag.scene),
-              selected: _isScene),
-          icon('poll-icon', BootstrapIcons.text_left,
-              topicTagLabel(l10n, TakeTag.poll), () => toggle(TakeTag.poll),
-              selected: _isPoll),
-          // Leaves the form, so not once something is written.
-          if (onNewList != null)
-            icon('list', BootstrapIcons.list_ul, l10n.homeComposerNewList,
-                _dirty ? null : onNewList),
         ],
       ),
     );

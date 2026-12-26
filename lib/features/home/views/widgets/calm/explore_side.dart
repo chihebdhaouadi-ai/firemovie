@@ -27,7 +27,6 @@ class ExploreShell {
     this.name,
     this.avatarUrl,
     this.onCloseComposer,
-    this.onNewList,
     this.pickVideo,
     this.guest = false,
     this.onJoin,
@@ -48,8 +47,6 @@ class ExploreShell {
   final String? name;
   final String? avatarUrl;
   final VoidCallback? onCloseComposer;
-
-  final VoidCallback? onNewList;
 
   /// Overrides the composer's video picker, for tests.
   final Future<XFile?> Function()? pickVideo;

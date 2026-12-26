@@ -4517,6 +4517,32 @@ class AppLocalizationsPt extends AppLocalizations {
   String get composerSpoilers => 'Spoilers';
 
   @override
+  String get listNewTitle => 'Nova lista';
+
+  @override
+  String listStepOf(int step, int count) {
+    return '$step de $count';
+  }
+
+  @override
+  String get listAdd => 'Adicionar';
+
+  @override
+  String get listAdded => 'Adicionado';
+
+  @override
+  String get listStart => 'Adicione pelo menos um filme. Tente “Batman”.';
+
+  @override
+  String get listYourName => 'Dê um nome à sua lista';
+
+  @override
+  String get listDescription => 'Descrição (opcional)';
+
+  @override
+  String get listCreateNow => 'Criar';
+
+  @override
   String get homePost => 'Publicar';
 
   @override

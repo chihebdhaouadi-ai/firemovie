@@ -635,7 +635,8 @@ class _MovieListScreenState extends State<MovieListScreen> {
   }
 
   Future<void> _edit() async {
-    final edited = await Navigator.of(context).push<MovieList>(
+    final edited =
+        await Navigator.of(context, rootNavigator: true).push<MovieList>(
       CreateMovieListScreen.route(
         repository: widget.repository,
         editing: _list,
@@ -865,6 +866,17 @@ class _MovieListScreenState extends State<MovieListScreen> {
           ),
         ),
         const SizedBox(height: 10),
+        if (list.description.isNotEmpty) ...[
+          ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 620),
+            child: Text(
+              list.description,
+              key: const Key('list-description'),
+              style: HomeLook.text(16, height: 1.45),
+            ),
+          ),
+          const SizedBox(height: 8),
+        ],
         Text(l10n.listFilmCount(list.filmCount),
             style: HomeLook.text(15, color: HomeLook.muted)),
         if (roomy) ...[

@@ -167,7 +167,6 @@ class _ExplorePageState extends State<ExplorePage> {
                         finder: widget.finder,
                         onPosted: (_) => _onPosted(),
                         onClose: () => shell.onCloseComposer?.call(),
-                        onNewList: shell.onNewList,
                         name: shell.name,
                         avatarUrl: shell.avatarUrl,
                         pickVideo: shell.pickVideo,

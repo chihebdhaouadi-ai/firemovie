@@ -14,10 +14,12 @@ abstract class MovieListRepository {
   /// the ones older than the list [before], when given.
   Future<List<MovieList>> fetchExplore({int? before, FeedSubject? subject});
   Future<MovieList> fetchList(int id);
-  Future<MovieList> create(String name, List<ListFilm> films);
+  Future<MovieList> create(String name, List<ListFilm> films,
+      {String description = ''});
 
   /// Renames a list you own and replaces its films.
-  Future<MovieList> update(int id, String name, List<ListFilm> films);
+  Future<MovieList> update(int id, String name, List<ListFilm> films,
+      {String description = ''});
   Future<void> delete(int id);
   Future<MovieList> setLike(int id, {required bool active});
 
@@ -80,16 +82,20 @@ class ApiMovieListRepository implements MovieListRepository {
       MovieList.fromJson(await _client.getJson('$_base$id/'));
 
   @override
-  Future<MovieList> create(String name, List<ListFilm> films) async =>
+  Future<MovieList> create(String name, List<ListFilm> films,
+          {String description = ''}) async =>
       MovieList.fromJson(await _client.postJson(_base, body: {
         'name': name,
+        'description': description,
         'films': [for (final film in films) film.toJson()],
       }));
 
   @override
-  Future<MovieList> update(int id, String name, List<ListFilm> films) async =>
+  Future<MovieList> update(int id, String name, List<ListFilm> films,
+          {String description = ''}) async =>
       MovieList.fromJson(await _client.patchJson('$_base$id/', body: {
         'name': name,
+        'description': description,
         'films': [for (final film in films) film.toJson()],
       }));
 
@@ -206,10 +212,12 @@ class FakeMovieListRepository implements MovieListRepository {
   Future<MovieList> fetchList(int id) async => _find(id);
 
   @override
-  Future<MovieList> create(String name, List<ListFilm> films) async {
+  Future<MovieList> create(String name, List<ListFilm> films,
+      {String description = ''}) async {
     final list = MovieList(
       id: _nextId++,
       name: name,
+      description: description,
       owner: me,
       isMine: true,
       filmCount: films.length,
@@ -224,8 +232,10 @@ class FakeMovieListRepository implements MovieListRepository {
   }
 
   @override
-  Future<MovieList> update(int id, String name, List<ListFilm> films) async {
-    final updated = _find(id).copyWith(name: name, films: films);
+  Future<MovieList> update(int id, String name, List<ListFilm> films,
+      {String description = ''}) async {
+    final updated =
+        _find(id).copyWith(name: name, description: description, films: films);
     _replace(updated);
     return updated;
   }
