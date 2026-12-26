@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../../core/l10n_context.dart';
+import '../../../../core/theme/home_look.dart';
 import '../../../film_reviews/data/api_review_repository.dart';
 import '../../../film_reviews/data/review_repository.dart';
 import '../../../find/views/widgets/film/film_facts.dart' show FilmHeading;
@@ -60,14 +61,12 @@ class _PublicProfileCollectionsState extends State<PublicProfileCollections> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         if (top.isNotEmpty)
-          _Shelf(
+          _Faves(
             key: const ValueKey('profile-top5'),
-            title: l10n.profileTopFive,
             films: top.take(5).toList(),
-            ranked: true,
           ),
         if (part != null) ...[
-          if (top.isNotEmpty) const SizedBox(height: 40),
+          if (top.isNotEmpty) const SizedBox(height: 48),
           CalmTabs<_Part>(
             values: parts,
             selected: part,
@@ -105,21 +104,78 @@ class _PublicProfileCollectionsState extends State<PublicProfileCollections> {
   }
 }
 
-/// A few rows of films, and the rest of them on request.
-class _Shelf extends StatefulWidget {
-  const _Shelf({
-    super.key,
-    this.title,
-    required this.films,
-    this.ranked = false,
-  });
+void _openFilm(BuildContext context, WallFilm film) => openOverview(
+      context,
+      Film(imdbId: film.id, title: film.title, posterUrl: film.posterUrl),
+    );
 
-  /// Left out under a tab that says it.
-  final String? title;
+/// Their five favourites, a step larger than the shelf below and in no order.
+/// Phones slide them sideways rather than shrink them.
+class _Faves extends StatelessWidget {
+  const _Faves({super.key, required this.films});
+
   final List<Film> films;
 
-  /// The order is theirs: every film shows, with its place.
-  final bool ranked;
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(
+        builder: (context, constraints) {
+          final roomy = constraints.maxWidth >= 600;
+          final width = roomy ? 124.0 : 108.0;
+          final gap = roomy ? 24.0 : 14.0;
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              FilmHeading(context.l10n.profileTopFive),
+              SingleChildScrollView(
+                scrollDirection: Axis.horizontal,
+                clipBehavior: Clip.none,
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    for (final (i, film) in films.indexed) ...[
+                      if (i > 0) SizedBox(width: gap),
+                      SizedBox(width: width, child: _fave(context, film)),
+                    ],
+                  ],
+                ),
+              ),
+            ],
+          );
+        },
+      );
+
+  Widget _fave(BuildContext context, Film film) => CalmTap(
+        key: ValueKey('fave-${film.imdbId}'),
+        onTap: () => openOverview(context, film),
+        radius: 12,
+        label: film.displayTitle,
+        builder: (context, hovered) => Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            AspectRatio(
+              aspectRatio: 2 / 3,
+              child: CalmLift(
+                lifted: hovered,
+                child:
+                    CalmPoster(title: film.displayTitle, url: film.posterUrl),
+              ),
+            ),
+            const SizedBox(height: 8),
+            Text(film.displayTitle,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: HomeLook.text(14,
+                    weight: FontWeight.w600, color: HomeLook.ink, height: 1.3)),
+          ],
+        ),
+      );
+}
+
+/// A few rows of films, and the rest of them on request.
+class _Shelf extends StatefulWidget {
+  const _Shelf({super.key, required this.films});
+
+  final List<Film> films;
 
   @override
   State<_Shelf> createState() => _ShelfState();
@@ -134,34 +190,25 @@ class _ShelfState extends State<_Shelf> {
     final films = widget.films;
     return LayoutBuilder(
       builder: (context, constraints) {
-        final columns = PosterWall.columnsFor(constraints.maxWidth);
+        final columns =
+            PosterWall.columnsFor(constraints.maxWidth, small: true);
         final few = columns * (columns < 5 ? 3 : 2);
         return Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            if (widget.title case final title?) FilmHeading(title),
             PosterWall(
+              small: true,
               films: [
-                for (final (i, film)
-                    in (_all || widget.ranked ? films : films.take(few))
-                        .indexed)
+                for (final film in _all ? films : films.take(few))
                   WallFilm(
                     id: film.imdbId,
                     title: film.displayTitle,
                     posterUrl: film.posterUrl,
-                    position: widget.ranked ? i + 1 : null,
                   ),
               ],
-              onOpen: (film) => openOverview(
-                context,
-                Film(
-                  imdbId: film.id,
-                  title: film.title,
-                  posterUrl: film.posterUrl,
-                ),
-              ),
+              onOpen: (film) => _openFilm(context, film),
             ),
-            if (!widget.ranked && films.length > few)
+            if (films.length > few)
               Padding(
                 padding: const EdgeInsets.only(top: 20),
                 child: Center(

@@ -120,9 +120,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
           _ProfileTab.activity,
         ]
       : [
-          if (profile.friendship == Friendship.friends) _ProfileTab.activity,
           _ProfileTab.collections,
           _ProfileTab.takes,
+          if (profile.friendship == Friendship.friends) _ProfileTab.activity,
         ];
 
   bool get _isOwn => widget.userId == null;
@@ -646,7 +646,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
       avatarUrl: profile.avatarUrl,
       coverUrl: profile.coverUrl,
       bio: profile.bio,
-      takes: profile.reviews,
       followers: profile.followers,
       following: profile.following,
       gutter: gutter,
@@ -720,26 +719,14 @@ class _ProfileScreenState extends State<ProfileScreen> {
           pill(l10n.friendDecline, CalmPillTone.soft, _onDecline),
         ],
       Friendship.friends => [
-          pill(l10n.profileChat, CalmPillTone.accent, _chatBusy ? null : _chat,
+          pill(l10n.profileChat, CalmPillTone.soft, _chatBusy ? null : _chat,
               BootstrapIcons.chat),
           pill(
               l10n.suggestMovieAction,
               CalmPillTone.soft,
               () => _openSuggest(preselectedUserId: profile.id),
               BootstrapIcons.camera_reels),
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Icon(BootstrapIcons.check_lg, size: 16, color: HomeLook.accent),
-                const SizedBox(width: 7),
-                Text(l10n.friendFriends,
-                    style: HomeLook.text(15,
-                        weight: FontWeight.w500, color: HomeLook.muted)),
-              ],
-            ),
-          ),
+          _FriendsMark(l10n.friendFriends),
         ],
     };
   }
@@ -821,4 +808,32 @@ class _ProfileScreenState extends State<ProfileScreen> {
         PublicProfileTakes(content: content, reviews: widget.reviews),
     ];
   }
+}
+
+/// That you are friends, in the shape of the buttons beside it. It does
+/// nothing, so it does not answer the mouse either.
+class _FriendsMark extends StatelessWidget {
+  const _FriendsMark(this.text);
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) => Container(
+        constraints: const BoxConstraints(minHeight: 44),
+        padding: const EdgeInsets.symmetric(horizontal: 14),
+        decoration: BoxDecoration(
+          color: HomeLook.soft,
+          borderRadius: BorderRadius.circular(22),
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(BootstrapIcons.check_lg, size: 19, color: HomeLook.ink),
+            const SizedBox(width: 7),
+            Text(text,
+                style: HomeLook.text(14,
+                    weight: FontWeight.w600, color: HomeLook.ink)),
+          ],
+        ),
+      );
 }

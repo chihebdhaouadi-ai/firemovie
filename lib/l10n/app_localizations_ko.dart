@@ -4437,6 +4437,12 @@ class AppLocalizationsKo extends AppLocalizations {
   String get sagaSearch => '시리즈나 영화 검색';
 
   @override
+  String get challengeNoFriends => '아직 참여한 친구가 없어요.';
+
+  @override
+  String get challengeFriends => '친구';
+
+  @override
   String get homePost => '게시';
 
   @override
@@ -5738,7 +5744,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get activityWatchlist => '보고 싶어 해요';
 
   @override
-  String get activityTopFive => '톱 5에 추가했어요';
+  String get activityTopFive => '최애 다섯 편에 추가';
 
   @override
   String get activityPosted => '게시했어요';

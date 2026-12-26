@@ -8,7 +8,7 @@ import '../../../data/home_models.dart';
 import '../calm/calm_controls.dart';
 import '../calm/calm_poster.dart';
 
-/// The viewer's five favourite films, numbered. With room they stand side by
+/// The viewer's five favourite films, in no order. With room they stand side by
 /// side; on phones the first is as tall as the other four together.
 class TopFive extends StatelessWidget {
   const TopFive({
@@ -47,7 +47,7 @@ class TopFive extends StatelessWidget {
           position: index + 1,
           film: films.elementAtOrNull(index),
           loading: loading,
-          // One invitation is enough: the next free place.
+          // One invitation stands out: the next free place.
           next: !loading && index == films.length,
           onAdd: () => onAdd(index + 1),
           onOpen: onOpen,
@@ -118,15 +118,15 @@ class _Place extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final film = this.film;
-    if (loading) return _empty(null, hovered: false);
+    if (loading) return _empty(hovered: false);
     if (film == null) {
       return CalmTap(
         key: ValueKey('top5-add-$position'),
         onTap: onAdd,
         radius: _radius,
-        label: '$position. ${l10n.homeTop5AddLabel}',
+        label: l10n.homeTop5AddLabel,
         tooltip: l10n.homeTop5AddLabel,
-        builder: (context, hovered) => _empty(position, hovered: hovered),
+        builder: (context, hovered) => _empty(hovered: hovered),
       );
     }
     final title = film.title ?? '';
@@ -134,41 +134,16 @@ class _Place extends StatelessWidget {
       key: ValueKey('top5-$position'),
       onTap: () => onOpen(film),
       radius: _radius,
-      label: '$position. $title',
+      label: title,
       tooltip: title,
       builder: (context, hovered) => CalmLift(
         lifted: hovered,
-        child: Stack(
-          fit: StackFit.expand,
-          children: [
-            CalmPoster(title: title, url: film.posterUrl, radius: _radius),
-            PositionedDirectional(
-              top: 0,
-              start: 0,
-              child: Container(
-                constraints: const BoxConstraints(minWidth: 34, minHeight: 34),
-                alignment: Alignment.center,
-                decoration: BoxDecoration(
-                  color: HomeLook.background,
-                  borderRadius: const BorderRadiusDirectional.only(
-                    topStart: Radius.circular(_radius),
-                    bottomEnd: Radius.circular(_radius),
-                  ),
-                ),
-                child: Text(
-                  '$position',
-                  style: HomeLook.text(18,
-                      weight: FontWeight.w700, color: HomeLook.ink),
-                ),
-              ),
-            ),
-          ],
-        ),
+        child: CalmPoster(title: title, url: film.posterUrl, radius: _radius),
       ),
     );
   }
 
-  Widget _empty(int? number, {required bool hovered}) => Container(
+  Widget _empty({required bool hovered}) => Container(
         alignment: Alignment.center,
         decoration: BoxDecoration(
           color: HomeLook.soft,
@@ -180,27 +155,12 @@ class _Place extends StatelessWidget {
                 : HomeLook.accent.withValues(alpha: 0),
           ),
         ),
-        child: number == null
+        child: loading
             ? null
-            : Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Text(
-                    '$number',
-                    style: HomeLook.text(40,
-                        weight: FontWeight.w700,
-                        color: next
-                            ? HomeLook.ink
-                            : HomeLook.muted.withValues(alpha: .5),
-                        height: 1,
-                        tracking: -.04),
-                  ),
-                  if (next || hovered) ...[
-                    const SizedBox(height: 8),
-                    Icon(BootstrapIcons.plus_lg,
-                        size: 18, color: HomeLook.accent),
-                  ],
-                ],
-              ),
+            : Icon(BootstrapIcons.plus_lg,
+                size: 24,
+                color: next || hovered
+                    ? HomeLook.accent
+                    : HomeLook.muted.withValues(alpha: .4)),
       );
 }

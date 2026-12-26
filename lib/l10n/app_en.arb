@@ -3117,6 +3117,8 @@
   "sagaGroupAction": "Action and adventure",
   "sagaGroupDrama": "Crime and drama",
   "sagaSearch": "Search a saga or a film",
+  "challengeNoFriends": "None of your friends have joined yet.",
+  "challengeFriends": "Friends",
   "homePost": "Post",
   "homeSearchHint": "Search films",
   "homeThemeSwitch": "Switch between light and dark",
@@ -3536,7 +3538,7 @@
     }
   },
   "activityWatchlist": "Wants to watch",
-  "activityTopFive": "Added to the top 5",
+  "activityTopFive": "Added to the five faves",
   "activityPosted": "Posted",
   "activityReplied": "Replied to {name}",
   "@activityReplied": {

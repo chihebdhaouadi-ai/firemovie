@@ -25,32 +25,31 @@ class _Profiles extends ProfileRepository {
   Future<ActivityPage> fetchActivity(int userId, {String? before}) async {
     asked.add(before);
     final answer = answers.removeAt(0);
-    if (answer is ActivityPage) return answer;
+    if (answer is ActivityPage) {
+      _items = answer.items;
+      return answer;
+    }
     throw answer;
   }
 
-  final days = <DateTime>[];
+  /// What the last page held, for the calendar to tell day by day.
+  List<ActivityItem> _items = const [];
 
   @override
   Future<List<ActivityMark>> fetchActivityMonth(
           int userId, DateTime month) async =>
-      month.month == _today.month
-          ? [
-              (at: _today, posterUrl: null),
-              (at: _today, posterUrl: null),
-              if (_today.day > 1)
-                (
-                  at: DateTime(_today.year, _today.month, 1, 12),
-                  posterUrl: null
-                ),
-            ]
-          : [];
+      [
+        for (final item in _items)
+          if (item.at.year == month.year && item.at.month == month.month)
+            (at: item.at, posterUrl: null),
+      ];
 
   @override
-  Future<List<ActivityItem>> fetchActivityDay(int userId, DateTime day) async {
-    days.add(day);
-    return [_item('watched', 90 + day.day, film: 'Day ${day.day}', at: day)];
-  }
+  Future<List<ActivityItem>> fetchActivityDay(int userId, DateTime day) async =>
+      [
+        for (final item in _items)
+          if (DateUtils.isSameDay(item.at, day)) item,
+      ];
 }
 
 Map<String, dynamic> _film(String title) =>
@@ -126,30 +125,34 @@ Future<void> _pump(
       ),
     ),
   ));
-  await tester.pump();
-  await tester.pump();
+  await tester.pumpAndSettle();
 }
 
 void main() {
   testWidgets('the calendar opens on the last busy day and tells any other',
       (tester) async {
-    final profiles = _Profiles([
-      ActivityPage(items: [_item('watched', 1, film: 'Heat')]),
-    ]);
-    await _pump(tester, profiles);
-    await tester.tap(find.byKey(const ValueKey('view-calendar')));
-    await tester.pumpAndSettle();
-    expect(find.text('Heat'), findsNothing);
-    expect(find.text('Day ${_today.day}'), findsWidgets);
+    final first = DateTime(_today.year, _today.month, 1, 12);
+    await _pump(
+      tester,
+      _Profiles([
+        ActivityPage(items: [
+          _item('watched', 1, film: 'Heat'),
+          _item('watchlist', 2, film: 'Tenet'),
+          if (_today.day > 1) _item('watched', 3, film: 'Alien', at: first),
+        ]),
+      ]),
+    );
+    expect(find.text('Heat'), findsWidgets);
+    // What they plan to watch is not something they did.
+    expect(find.text('Tenet'), findsNothing);
     if (_today.day > 1) {
       await tester.tap(find.byKey(const ValueKey('calendar-day-1')));
       await tester.pumpAndSettle();
-      expect(find.text('Day 1'), findsWidgets);
-      expect(find.text('Day ${_today.day}'), findsNothing);
+      expect(find.text('Alien'), findsWidgets);
+      expect(find.text('Heat'), findsNothing);
     }
-    await tester.tap(find.byKey(const ValueKey('view-list')));
-    await tester.pumpAndSettle();
-    expect(find.text('Heat'), findsWidgets);
+    // No list to switch to.
+    expect(find.byKey(const ValueKey('view-list')), findsNothing);
   });
 
   test('films of one day come together, words stay apart', () {
@@ -200,7 +203,7 @@ void main() {
     expect(page.sharedCount, 0);
   });
 
-  testWidgets('shows the films both watched, then each day', (tester) async {
+  testWidgets('tells what was done on a day', (tester) async {
     await _pump(
       tester,
       _Profiles([
@@ -212,12 +215,9 @@ void main() {
             _item('like', 3, take: _post('Mine', mine: true)),
             _item('comment', 4, text: 'Again', take: _post('Own', author: 1)),
           ],
-          sharedCount: 14,
-          sharedFilms: [activityFilm(_film('Alien'))],
         ),
       ]),
     );
-    expect(find.text(_en.activityShared(14)), findsOneWidget);
     expect(find.text(_en.activityToday), findsOneWidget);
     expect(find.text(_en.activitySeenToo), findsOneWidget);
     expect(find.text(_en.reviewReactionMadeCry), findsOneWidget);
@@ -253,31 +253,6 @@ void main() {
     expect(find.text('He dies'), findsOneWidget);
   });
 
-  testWidgets('older days load on request, and again after a failure',
-      (tester) async {
-    final profiles = _Profiles([
-      ActivityPage(items: [_item('watched', 1, film: 'Heat')], next: 'a_0_1'),
-      Exception('offline'),
-      ActivityPage(items: [
-        _item('watched', 2,
-            film: 'Alien', at: _today.subtract(const Duration(days: 40))),
-      ]),
-    ]);
-    await _pump(tester, profiles);
-    final older = find.byKey(const ValueKey('activity-older'));
-    await tester.tap(older);
-    await tester.pump();
-    await tester.pump();
-    expect(find.text('Heat'), findsWidgets);
-    expect(find.text(_en.profileRetry), findsOneWidget);
-    await tester.tap(older);
-    await tester.pump();
-    await tester.pump();
-    expect(profiles.asked, [null, 'a_0_1', 'a_0_1']);
-    expect(find.text('Alien'), findsWidgets);
-    expect(older, findsNothing);
-  });
-
   testWidgets('your own says who sees it, empty or not', (tester) async {
     await _pump(
       tester,
@@ -311,8 +286,7 @@ void main() {
       ]),
     );
     await tester.tap(find.text(_en.profileRetry));
-    await tester.pump();
-    await tester.pump();
+    await tester.pumpAndSettle();
     expect(find.text('Heat'), findsWidgets);
   });
 

@@ -166,6 +166,31 @@ void main() {
     expect(find.text(l10n.linkGone), findsOneWidget);
   });
 
+  testWidgets('friends stand above the others', (tester) async {
+    when(() => repository.members('c1')).thenAnswer((_) async => const [
+          ChallengeMember(user: ana, watched: 2),
+          ChallengeMember(user: meUser, watched: 1, isMe: true),
+          ChallengeMember(user: bo, watched: 0, isFriend: true),
+        ]);
+    await pump(tester);
+    double top(SocialUser user) => tester
+        .getTopLeft(find.byKey(ValueKey('challenge-member-${user.id}')))
+        .dy;
+    expect(top(bo), lessThan(top(ana)));
+    expect(top(ana), lessThan(top(meUser)));
+    expect(find.byKey(const Key('challenge-ask-friends')), findsNothing);
+  });
+
+  testWidgets('without friends in it, you can challenge them', (tester) async {
+    when(social.connections).thenAnswer((_) async =>
+        const Connections(following: [], followers: [], friends: [bo]));
+    await pump(tester);
+    expect(find.text(l10n.challengeNoFriends), findsOneWidget);
+    await tester.tap(find.byKey(const Key('challenge-ask-friends')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(ValueKey('share-list-friend-${bo.id}')), findsOneWidget);
+  });
+
   for (final locale in AppLocalizations.supportedLocales) {
     for (final width in [340.0, 900.0, 1200.0]) {
       testWidgets('fits $width wide in $locale', (tester) async {

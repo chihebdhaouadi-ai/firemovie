@@ -4528,6 +4528,12 @@ class AppLocalizationsAr extends AppLocalizations {
   String get sagaSearch => 'ابحث عن سلسلة أو فيلم';
 
   @override
+  String get challengeNoFriends => 'لم ينضم أي من أصدقائك بعد.';
+
+  @override
+  String get challengeFriends => 'الأصدقاء';
+
+  @override
   String get homePost => 'نشر';
 
   @override
@@ -5890,7 +5896,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get activityWatchlist => 'للمشاهدة لاحقًا';
 
   @override
-  String get activityTopFive => 'إضافة إلى أفضل 5';
+  String get activityTopFive => 'أُضيف إلى الأفلام الخمسة المفضلة';
 
   @override
   String get activityPosted => 'منشور جديد';

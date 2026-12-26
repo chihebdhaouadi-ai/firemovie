@@ -81,6 +81,7 @@ class PosterWall extends StatelessWidget {
     required this.films,
     required this.onOpen,
     this.cornerOf,
+    this.small = false,
   });
 
   final List<WallFilm> films;
@@ -89,18 +90,22 @@ class PosterWall extends StatelessWidget {
   /// A control in a poster's top end corner.
   final Widget Function(WallFilm film)? cornerOf;
 
-  static const _gap = 14.0;
+  /// Smaller covers with more air round them, below larger ones.
+  final bool small;
+
   static const _caption = 44.0;
 
   /// At least three beside each other, on phones too.
-  static int columnsFor(double width) =>
-      (width / (width < 520 ? 124 : 158)).ceil().clamp(3, 8);
+  static int columnsFor(double width, {bool small = false}) => small
+      ? ((width + 20) / (width < 520 ? 90 : 118)).floor().clamp(3, 10)
+      : (width / (width < 520 ? 124 : 158)).ceil().clamp(3, 8);
 
   @override
   Widget build(BuildContext context) => LayoutBuilder(
         builder: (context, constraints) {
-          final columns = columnsFor(constraints.maxWidth);
-          final width = (constraints.maxWidth - _gap * (columns - 1)) / columns;
+          final columns = columnsFor(constraints.maxWidth, small: small);
+          final gap = small && constraints.maxWidth >= 520 ? 20.0 : 14.0;
+          final width = (constraints.maxWidth - gap * (columns - 1)) / columns;
           return GridView.builder(
             shrinkWrap: true,
             primary: false,
@@ -108,8 +113,8 @@ class PosterWall extends StatelessWidget {
             padding: EdgeInsets.zero,
             gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
               crossAxisCount: columns,
-              crossAxisSpacing: _gap,
-              mainAxisSpacing: _gap,
+              crossAxisSpacing: gap,
+              mainAxisSpacing: gap,
               mainAxisExtent: width * 1.5 +
                   MediaQuery.textScalerOf(context).scale(_caption),
             ),
@@ -165,8 +170,10 @@ class PosterWall extends StatelessWidget {
               film.title,
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
-              style: HomeLook.text(13,
-                  weight: FontWeight.w500, color: HomeLook.ink, height: 1.25),
+              style: HomeLook.text(small ? 12 : 13,
+                  weight: small ? FontWeight.w400 : FontWeight.w500,
+                  color: small ? HomeLook.muted : HomeLook.ink,
+                  height: 1.25),
             ),
           ],
         ),

@@ -56,7 +56,8 @@ class ProfileRepository {
     );
     return [
       for (final row in body['items'] as List? ?? const [])
-        if (row is Map<String, dynamic>)
+        // As on the day itself: only what they did, not what they plan.
+        if (row is Map<String, dynamic> && row['kind'] != 'watchlist')
           (
             at: DateTime.parse(row['created_at'] as String).toLocal(),
             posterUrl: row['poster_url'] as String?,

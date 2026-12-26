@@ -4435,6 +4435,12 @@ class AppLocalizationsJa extends AppLocalizations {
   String get sagaSearch => 'シリーズか映画を検索';
 
   @override
+  String get challengeNoFriends => 'まだ友達は参加していません。';
+
+  @override
+  String get challengeFriends => '友達';
+
+  @override
   String get homePost => '投稿';
 
   @override
@@ -5731,7 +5737,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get activityWatchlist => '見たい映画に追加';
 
   @override
-  String get activityTopFive => 'トップ5に追加';
+  String get activityTopFive => 'お気に入り5本に追加';
 
   @override
   String get activityPosted => '投稿';

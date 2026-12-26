@@ -702,44 +702,43 @@ class _ChallengeScreenState extends State<ChallengeScreen> {
   Widget _people(AppLocalizations l10n, WatchChallenge challenge) {
     int of(ChallengeMember m) => m.isMe ? challenge.watched : m.watched;
     final members = [..._members]..sort((a, b) => of(b).compareTo(of(a)));
+    final friends = [
+      for (final member in members)
+        if (member.isFriend) member,
+    ];
+    final others = [
+      for (final member in members)
+        if (!member.isFriend) member,
+    ];
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        if (members.isNotEmpty) ...[
-          FilmHeading(l10n.challengePeople),
-          for (final member in members.take(10))
-            CalmTap(
-              key: ValueKey('challenge-member-${member.user.id}'),
-              onTap: () => _openUser(member.user),
-              radius: 10,
-              builder: (context, hovered) => Padding(
-                padding: const EdgeInsets.symmetric(vertical: 6),
-                child: Row(
-                  children: [
-                    ChallengeFace(user: member.user, size: 36),
-                    const SizedBox(width: 10),
-                    Expanded(
-                      child: Text(
-                        member.isMe ? l10n.challengeYou : member.user.username,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: HomeLook.text(15,
-                            weight: FontWeight.w600, color: HomeLook.ink),
-                      ),
-                    ),
-                    const SizedBox(width: 10),
-                    Text(
-                      '${of(member)}/${challenge.total}',
-                      style: HomeLook.text(15,
-                          weight: FontWeight.w600,
-                          color: of(member) == challenge.total
-                              ? HomeLook.accent
-                              : HomeLook.muted),
-                    ),
-                  ],
-                ),
+        FilmHeading(l10n.challengeFriends),
+        if (friends.isEmpty) ...[
+          Text(l10n.challengeNoFriends,
+              style: HomeLook.text(15, color: HomeLook.muted, height: 1.45)),
+          // A private one is its maker's to pass on.
+          if (challenge.isMine || !challenge.isPrivate) ...[
+            const SizedBox(height: 12),
+            Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: CalmPill(
+                key: const Key('challenge-ask-friends'),
+                icon: BootstrapIcons.trophy,
+                text: l10n.challengeFriend,
+                tone: CalmPillTone.soft,
+                onTap: () => _share(challenge),
               ),
             ),
+          ],
+        ] else
+          for (final member in friends)
+            _member(l10n, member, of(member), challenge.total),
+        const SizedBox(height: 32),
+        if (others.isNotEmpty) ...[
+          FilmHeading(l10n.challengePeople),
+          for (final member in others.take(10))
+            _member(l10n, member, of(member), challenge.total),
           const SizedBox(height: 32),
         ],
         FilmHeading(l10n.challengeActivity),
@@ -754,4 +753,38 @@ class _ChallengeScreenState extends State<ChallengeScreen> {
       ],
     );
   }
+
+  /// Someone in it, and how far they are.
+  Widget _member(AppLocalizations l10n, ChallengeMember member, int watched,
+          int total) =>
+      CalmTap(
+        key: ValueKey('challenge-member-${member.user.id}'),
+        onTap: () => _openUser(member.user),
+        radius: 10,
+        builder: (context, hovered) => Padding(
+          padding: const EdgeInsets.symmetric(vertical: 6),
+          child: Row(
+            children: [
+              ChallengeFace(user: member.user, size: 36),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Text(
+                  member.isMe ? l10n.challengeYou : member.user.username,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: HomeLook.text(15,
+                      weight: FontWeight.w600, color: HomeLook.ink),
+                ),
+              ),
+              const SizedBox(width: 10),
+              Text(
+                '$watched/$total',
+                style: HomeLook.text(15,
+                    weight: FontWeight.w600,
+                    color: watched == total ? HomeLook.accent : HomeLook.muted),
+              ),
+            ],
+          ),
+        ),
+      );
 }

@@ -224,6 +224,7 @@ class ChallengeMember {
     required this.user,
     required this.watched,
     this.isMe = false,
+    this.isFriend = false,
   });
 
   factory ChallengeMember.fromJson(Map<String, dynamic> json) =>
@@ -231,11 +232,13 @@ class ChallengeMember {
         user: SocialUser.fromJson(json['user'] as Map<String, dynamic>),
         watched: json['watched'] as int? ?? 0,
         isMe: json['is_me'] as bool? ?? false,
+        isFriend: json['is_friend'] as bool? ?? false,
       );
 
   final SocialUser user;
   final int watched;
   final bool isMe;
+  final bool isFriend;
 }
 
 enum ChallengeEventKind { joined, watched, finished }

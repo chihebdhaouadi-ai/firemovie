@@ -7,6 +7,9 @@ All notable changes to the FilmSage Flutter client. Format:
 ## [Unreleased]
 
 ### Changed
+- A challenge (#71): friends who joined stand above the other people; without any, a button challenges them. Needs backend #84.
+- Someone's profile (#71): Collections, Takes, then Activity. The buttons share one look and stand level with the name; takes are no longer counted beside the followers. The five faves have no numbers, and the films below them are smaller with more air.
+- Activity (#71): only the calendar, without films put aside to watch, and with smaller covers.
 - Challenges (#70): 115 film sagas instead of three, by kind (superheroes, science fiction and fantasy, action, animation, horror, comedy, crime), with search when challenging a friend. Continue holds only the ones you joined. Needs backend #81.
 - Challenges (#69): only the app's own sagas, without frames as prizes or other people's challenges; ones already joined stay. "Challenge your friend" replaces New challenge: the friend is told, and reminded every 3 days until they finish or say no. Needs backend #79.
 - Someone's collections (#69): My five faves, then Watched, To Watch and Lists as tabs.

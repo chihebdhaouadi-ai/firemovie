@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'dart:math' as math;
 
 import 'package:bootstrap_icons/bootstrap_icons.dart';
 import 'package:flutter/material.dart';
@@ -11,7 +10,6 @@ import '../../../../core/show_spoilers.dart';
 import '../../../../core/theme/home_look.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../film_reviews/presentation/reaction_labels.dart';
-import '../../../find/views/widgets/film/film_facts.dart' show FilmHeading;
 import '../../../home/data/home_models.dart';
 import '../../../home/views/home_navigation.dart' show openOverview;
 import '../../../home/views/widgets/calm/calm_controls.dart';
@@ -21,8 +19,8 @@ import '../../data/profile_repository.dart';
 import 'day_calendar.dart';
 import 'profile_loading.dart';
 
-/// A friend's days with films: what they watched, wrote and liked, with the
-/// films you both know on top. On your own profile, what your friends see.
+/// A friend's days with films on a calendar: what they watched, wrote and
+/// liked. On your own profile, what your friends see.
 class FriendActivity extends StatefulWidget {
   const FriendActivity({
     super.key,
@@ -42,12 +40,9 @@ class FriendActivity extends StatefulWidget {
 }
 
 class _FriendActivityState extends State<FriendActivity> {
+  /// The newest things, to know where the calendar opens.
   ActivityPage? _first;
-  List<ActivityItem> _items = const [];
-  String? _next;
-  bool _loading = false;
   bool _failed = false;
-  bool _calendar = false;
 
   @override
   void initState() {
@@ -55,29 +50,13 @@ class _FriendActivityState extends State<FriendActivity> {
     unawaited(_load());
   }
 
-  /// The first page, or the one after what is there.
   Future<void> _load() async {
-    if (_loading) return;
-    setState(() {
-      _loading = true;
-      _failed = false;
-    });
+    if (_failed) setState(() => _failed = false);
     try {
-      final page =
-          await widget.repository.fetchActivity(widget.userId, before: _next);
-      if (!mounted) return;
-      setState(() {
-        _first ??= page;
-        _items = [..._items, ...page.items];
-        _next = page.next;
-        _loading = false;
-      });
+      final page = await widget.repository.fetchActivity(widget.userId);
+      if (mounted) setState(() => _first = page);
     } catch (_) {
-      if (!mounted) return;
-      setState(() {
-        _failed = true;
-        _loading = false;
-      });
+      if (mounted) setState(() => _failed = true);
     }
   }
 
@@ -94,99 +73,57 @@ class _FriendActivityState extends State<FriendActivity> {
             )
           : const ProfileLoading();
     }
-    if (_items.isEmpty) {
+    final done = _done(first.items);
+    if (done.isEmpty && first.next == null) {
       return CalmEmpty(
         text: widget.isOwn
             ? l10n.activityEmptyOwn
             : l10n.activityEmpty(widget.username),
       );
     }
-    final days = activityDays(_items);
     return ValueListenableBuilder<bool>(
       valueListenable: ShowSpoilers.current,
-      builder: (context, showSpoilers, _) => LayoutBuilder(
-        builder: (context, constraints) {
-          final wide = constraints.maxWidth >= 720;
-          return Column(
-            key: const ValueKey('friend-activity'),
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Padding(
-                padding: const EdgeInsets.only(bottom: 16),
-                child: Row(
-                  children: [
-                    if (widget.isOwn) ...[
-                      Icon(BootstrapIcons.people,
-                          size: 16, color: HomeLook.muted),
-                      const SizedBox(width: 8),
-                    ],
-                    Expanded(
-                      child: widget.isOwn
-                          ? Text(l10n.activityOwnNote,
-                              style: HomeLook.text(15, color: HomeLook.muted))
-                          : const SizedBox.shrink(),
-                    ),
-                    const SizedBox(width: 12),
-                    CalendarSwitch(
-                      calendar: _calendar,
-                      onChanged: (value) => setState(() => _calendar = value),
-                    ),
-                  ],
-                ),
-              ),
-              if (_calendar)
-                DayCalendar(
-                  latest: _items.first.at,
-                  earliest: _next == null ? _items.last.at : null,
-                  load: (month) => widget.repository
-                      .fetchActivityMonth(widget.userId, month),
-                  day: (context, day) => _DayStory(
-                    day: day,
-                    userId: widget.userId,
-                    repository: widget.repository,
-                    showSpoilers: showSpoilers,
-                  ),
-                ),
-              if (!_calendar &&
-                  !widget.isOwn &&
-                  first.sharedFilms.isNotEmpty) ...[
-                FilmHeading(l10n.activityShared(first.sharedCount)),
-                _SharedFilms(films: first.sharedFilms),
-                const SizedBox(height: 40),
-              ],
-              if (!_calendar)
-                for (final (i, day) in days.indexed) ...[
-                  if (i > 0)
-                    Divider(
-                        height: wide ? 57 : 49,
-                        thickness: 1,
-                        color: HomeLook.line),
-                  _Day(
-                    day: day,
-                    wide: wide,
-                    personId: widget.userId,
-                    showSpoilers: showSpoilers,
+      builder: (context, showSpoilers, _) => Column(
+        key: const ValueKey('friend-activity'),
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          if (widget.isOwn)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 24),
+              child: Row(
+                children: [
+                  Icon(BootstrapIcons.people, size: 16, color: HomeLook.muted),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Text(l10n.activityOwnNote,
+                        style: HomeLook.text(15, color: HomeLook.muted)),
                   ),
                 ],
-              if (!_calendar && _next != null)
-                Padding(
-                  padding: const EdgeInsets.only(top: 32),
-                  child: Center(
-                    child: CalmPill(
-                      key: const ValueKey('activity-older'),
-                      text: _failed ? l10n.profileRetry : l10n.activityOlder,
-                      tone: CalmPillTone.soft,
-                      onTap: _loading ? null : _load,
-                    ),
-                  ),
-                ),
-            ],
-          );
-        },
+              ),
+            ),
+          DayCalendar(
+            latest: (done.isEmpty ? first.items : done).first.at,
+            earliest: first.next == null ? done.last.at : null,
+            load: (month) =>
+                widget.repository.fetchActivityMonth(widget.userId, month),
+            day: (context, day) => _DayStory(
+              day: day,
+              userId: widget.userId,
+              repository: widget.repository,
+              showSpoilers: showSpoilers,
+            ),
+          ),
+        ],
       ),
     );
   }
 }
+
+/// Without the films only put aside for later: those are in Collections.
+List<ActivityItem> _done(List<ActivityItem> items) => [
+      for (final item in items)
+        if (item.kind != ActivityKind.watchlist) item,
+    ];
 
 /// All of one day, asked for when the calendar opens it.
 class _DayStory extends StatefulWidget {
@@ -227,76 +164,13 @@ class _DayStoryState extends State<_DayStory> {
               onAction: () => setState(() => _items = _ask()),
             );
           }
-          final days = activityDays(answer.data ?? const []);
+          final days = activityDays(_done(answer.data ?? const []));
           if (days.isEmpty) return CalmEmpty(text: l10n.calendarNothing);
           return CalmReveal(
             child: _Day(
               day: days.first,
-              wide: false,
               personId: widget.userId,
               showSpoilers: widget.showSpoilers,
-            ),
-          );
-        },
-      );
-}
-
-/// The films two friends have in common, laid over each other like tickets
-/// kept from evenings out.
-class _SharedFilms extends StatelessWidget {
-  const _SharedFilms({required this.films});
-
-  final List<Film> films;
-
-  static const _height = 150.0;
-  static const _width = _height * 2 / 3;
-
-  /// Enough of each cover to know the film and to hit it.
-  static const _leastShown = 52.0;
-
-  @override
-  Widget build(BuildContext context) => LayoutBuilder(
-        builder: (context, constraints) {
-          final room = constraints.maxWidth - _width;
-          final count =
-              math.min(films.length, 1 + (room / _leastShown).floor());
-          final step =
-              count < 2 ? 0.0 : math.min(_width + 12, room / (count - 1));
-          return SizedBox(
-            height: _height,
-            child: Stack(
-              clipBehavior: Clip.none,
-              children: [
-                for (final (i, film) in films.take(count).indexed)
-                  PositionedDirectional(
-                    start: i * step,
-                    top: 0,
-                    width: _width,
-                    height: _height,
-                    child: CalmTap(
-                      key: ValueKey('shared-${film.imdbId}'),
-                      onTap: () => openOverview(context, film),
-                      radius: 10,
-                      label: film.displayTitle,
-                      builder: (context, hovered) => CalmLift(
-                        lifted: hovered,
-                        // The page's colour round each keeps them apart.
-                        child: Container(
-                          decoration: BoxDecoration(
-                            color: HomeLook.background,
-                            borderRadius: BorderRadius.circular(12),
-                          ),
-                          padding: const EdgeInsets.all(2),
-                          child: CalmPoster(
-                            title: film.displayTitle,
-                            url: film.posterUrl,
-                            radius: 10,
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
-              ],
             ),
           );
         },
@@ -306,13 +180,11 @@ class _SharedFilms extends StatelessWidget {
 class _Day extends StatelessWidget {
   const _Day({
     required this.day,
-    required this.wide,
     required this.personId,
     required this.showSpoilers,
   });
 
   final ActivityDay day;
-  final bool wide;
 
   /// Whose activity this is.
   final int personId;
@@ -357,22 +229,6 @@ class _Day extends StatelessWidget {
         ],
       ],
     );
-    if (wide) {
-      return Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          SizedBox(
-            width: 168,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [title, if (under != null) under],
-            ),
-          ),
-          const SizedBox(width: 24),
-          Expanded(child: groups),
-        ],
-      );
-    }
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -398,10 +254,6 @@ class _Films extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final (icon, label) = switch (items.first.kind) {
-      ActivityKind.watchlist => (
-          BootstrapIcons.bookmark,
-          l10n.activityWatchlist
-        ),
       ActivityKind.topFive => (BootstrapIcons.trophy, l10n.activityTopFive),
       _ => (BootstrapIcons.eye, l10n.activityWatched(items.length)),
     };
@@ -412,7 +264,7 @@ class _Films extends StatelessWidget {
         const SizedBox(height: 10),
         Wrap(
           spacing: 14,
-          runSpacing: 16,
+          runSpacing: 18,
           children: [
             for (final item in items)
               if (item.film case final film?) _film(context, item, film),
@@ -426,7 +278,7 @@ class _Films extends StatelessWidget {
     final l10n = context.l10n;
     final feeling = item.feelings.firstOrNull;
     return SizedBox(
-      width: 100,
+      width: 76,
       child: CalmTap(
         key: ValueKey('activity-${item.kind.apiValue}-${item.id}'),
         onTap: () => openOverview(context, film),
@@ -447,23 +299,23 @@ class _Films extends StatelessWidget {
                     title: film.displayTitle, url: film.posterUrl, radius: 8),
               ),
             ),
-            const SizedBox(height: 8),
+            const SizedBox(height: 6),
             Text(film.displayTitle,
-                maxLines: 1,
+                maxLines: 2,
                 overflow: TextOverflow.ellipsis,
-                style: HomeLook.text(14,
-                    weight: FontWeight.w600, color: HomeLook.ink, height: 1.3)),
+                style: HomeLook.text(12,
+                    weight: FontWeight.w500, color: HomeLook.ink, height: 1.3)),
             if (feeling != null)
               Text(reactionLabel(l10n, feeling),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style:
-                      HomeLook.text(13, color: HomeLook.muted, height: 1.45)),
+                      HomeLook.text(12, color: HomeLook.muted, height: 1.45)),
             if (item.seen)
               Text(l10n.activitySeenToo,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: HomeLook.text(13,
+                  style: HomeLook.text(12,
                       weight: FontWeight.w600,
                       color: HomeLook.accent,
                       height: 1.45)),

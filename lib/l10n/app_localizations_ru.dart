@@ -4623,6 +4623,12 @@ class AppLocalizationsRu extends AppLocalizations {
   String get sagaSearch => 'Найти сагу или фильм';
 
   @override
+  String get challengeNoFriends => 'Никто из твоих друзей пока не участвует.';
+
+  @override
+  String get challengeFriends => 'Друзья';
+
+  @override
   String get homePost => 'Опубликовать';
 
   @override
@@ -5985,7 +5991,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get activityWatchlist => 'Хочет посмотреть';
 
   @override
-  String get activityTopFive => 'Добавлено в топ-5';
+  String get activityTopFive => 'Добавлено в пять любимых';
 
   @override
   String get activityPosted => 'Новая публикация';

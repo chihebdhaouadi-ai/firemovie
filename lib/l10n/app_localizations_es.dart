@@ -4581,6 +4581,12 @@ class AppLocalizationsEs extends AppLocalizations {
   String get sagaSearch => 'Busca una saga o película';
 
   @override
+  String get challengeNoFriends => 'Ninguno de tus amigos se ha unido todavía.';
+
+  @override
+  String get challengeFriends => 'Amigos';
+
+  @override
   String get homePost => 'Publicar';
 
   @override
@@ -5932,7 +5938,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get activityWatchlist => 'Quiere ver';
 
   @override
-  String get activityTopFive => 'Añadida al Top 5';
+  String get activityTopFive => 'Añadida a sus cinco favoritas';
 
   @override
   String get activityPosted => 'Ha publicado';

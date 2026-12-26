@@ -7739,6 +7739,18 @@ abstract class AppLocalizations {
   /// **'Search a saga or a film'**
   String get sagaSearch;
 
+  /// No description provided for @challengeNoFriends.
+  ///
+  /// In en, this message translates to:
+  /// **'None of your friends have joined yet.'**
+  String get challengeNoFriends;
+
+  /// No description provided for @challengeFriends.
+  ///
+  /// In en, this message translates to:
+  /// **'Friends'**
+  String get challengeFriends;
+
   /// No description provided for @homePost.
   ///
   /// In en, this message translates to:
@@ -9794,7 +9806,7 @@ abstract class AppLocalizations {
   /// No description provided for @activityTopFive.
   ///
   /// In en, this message translates to:
-  /// **'Added to the top 5'**
+  /// **'Added to the five faves'**
   String get activityTopFive;
 
   /// No description provided for @activityPosted.

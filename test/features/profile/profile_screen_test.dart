@@ -196,7 +196,9 @@ void main() {
     await _pump(tester, client);
     await tester.pumpAndSettle();
 
-    expect(find.textContaining('42', findRichText: true), findsOneWidget);
+    // How many takes there are is not told beside the followers.
+    expect(find.textContaining('42', findRichText: true), findsNothing);
+    expect(find.byKey(const Key('profile-followers')), findsOneWidget);
 
     // Your own collections aren't on the profile, nor are won frames.
     expect(_tabs(tester), [
@@ -401,7 +403,7 @@ void main() {
     await _pump(tester, client, userId: 9);
     await tester.pumpAndSettle();
     expect(find.text(_en.profileTopFive), findsOneWidget);
-    expect(find.byKey(const ValueKey('wall-tt1234567')), findsOneWidget);
+    expect(find.byKey(const ValueKey('fave-tt1234567')), findsOneWidget);
     expect(find.byKey(const ValueKey('wall-tt2345678')), findsOneWidget);
     // Takes is the second tab.
     await _openTab(tester, 1);
@@ -409,7 +411,7 @@ void main() {
     expect(find.byType(ProfileTakes), findsOneWidget);
   });
 
-  testWidgets('activity opens a friend\'s profile and is asked of no one else',
+  testWidgets('activity is on a friend\'s profile and is asked of no one else',
       (tester) async {
     for (final friendship in ['friends', 'none', 'outgoing', 'incoming']) {
       final asked = <String>[];
@@ -432,10 +434,11 @@ void main() {
       await tester.pumpAndSettle();
       final isFriend = friendship == 'friends';
       expect(_tabs(tester), [
-        if (isFriend) _en.activityTab,
         _en.homeCollectionsTitle,
         _en.profileStatReviews,
+        if (isFriend) _en.activityTab,
       ]);
+      if (isFriend) await _openTab(tester, 2);
       expect(asked.contains('/api/account/users/9/activity'), isFriend);
       expect(find.text(_en.activityEmpty('otheruser')),
           isFriend ? findsOneWidget : findsNothing);
@@ -571,7 +574,7 @@ void main() {
     expect(requests, isNot(contains('/api/account/users/7/content')));
   });
 
-  testWidgets('others see the top 5 in order, all the same size',
+  testWidgets('others see the five faves all the same size, without places',
       (tester) async {
     final client = MockClient(
         (request) async => request.url.path == '/api/account/users/9/content'
@@ -591,16 +594,20 @@ void main() {
     await tester.pumpAndSettle();
     final sizes = {
       for (var i = 1; i <= 5; i++)
-        tester.getSize(find.byKey(ValueKey('wall-tt$i'))),
+        tester
+            .getSize(find.descendant(
+                of: find.byKey(ValueKey('fave-tt$i')),
+                matching: find.byType(AspectRatio)))
+            .width,
     };
     expect(sizes, hasLength(1));
     for (final place in [1, 5]) {
       expect(
         find.descendant(
-          of: find.byKey(ValueKey('wall-tt$place')),
+          of: find.byKey(ValueKey('fave-tt$place')),
           matching: find.text('$place'),
         ),
-        findsOneWidget,
+        findsNothing,
       );
     }
   });

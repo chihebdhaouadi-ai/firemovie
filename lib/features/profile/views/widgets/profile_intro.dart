@@ -8,7 +8,8 @@ import '../../../../core/widgets/avatar_frame.dart';
 import '../../../home/views/widgets/calm/calm_controls.dart';
 
 /// Who a profile is about: the cover across the top, the photo over its
-/// edge with the actions beside it, then name, numbers and bio.
+/// edge, then name, numbers and bio. The actions stand across from the name;
+/// on phones beside the photo.
 ///
 /// Your own passes [onPhoto], [onBio] and [onAddCover], which make those
 /// editable. Someone else's leaves them out, and hides a bio that is not
@@ -19,7 +20,6 @@ class ProfileIntro extends StatelessWidget {
     required this.username,
     required this.avatarUrl,
     required this.bio,
-    required this.takes,
     required this.followers,
     required this.following,
     required this.gutter,
@@ -38,7 +38,7 @@ class ProfileIntro extends StatelessWidget {
 
   final String username, bio;
   final String? avatarUrl, coverUrl;
-  final int takes, followers, following;
+  final int followers, following;
 
   /// How far the cover reaches past the words on both sides.
   final double gutter;
@@ -47,7 +47,7 @@ class ProfileIntro extends StatelessWidget {
   final bool photoBusy;
   final VoidCallback? onPhoto, onAddCover, onBio, onFollowers, onFollowing;
 
-  /// The buttons beside the photo, or under the bio with [actionsBelow].
+  /// The buttons, under the bio with [actionsBelow].
   final List<Widget> actions;
   final bool actionsBelow;
 
@@ -65,6 +65,7 @@ class ProfileIntro extends StatelessWidget {
           final row = Wrap(
             spacing: 8,
             runSpacing: 8,
+            alignment: actionsBelow ? WrapAlignment.start : WrapAlignment.end,
             crossAxisAlignment: WrapCrossAlignment.center,
             children: actions,
           );
@@ -90,7 +91,9 @@ class ProfileIntro extends StatelessWidget {
                           top: 14,
                         ),
                         alignment: AlignmentDirectional.topEnd,
-                        child: actionsBelow || actions.isEmpty ? null : row,
+                        child: wide || actionsBelow || actions.isEmpty
+                            ? null
+                            : row,
                       ),
                     ],
                   ),
@@ -121,22 +124,44 @@ class ProfileIntro extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Semantics(
-                      header: true,
-                      child: Text(
-                        username,
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
-                        style: HomeLook.text(
-                          wide ? 28 : (username.length > 20 ? 20 : 23),
-                          weight: FontWeight.w700,
-                          color: HomeLook.ink,
-                          height: 1.12,
-                          tracking: -.03,
+                    Row(
+                      children: [
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Semantics(
+                                header: true,
+                                child: Text(
+                                  username,
+                                  maxLines: 2,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: HomeLook.text(
+                                    wide
+                                        ? 28
+                                        : (username.length > 20 ? 20 : 23),
+                                    weight: FontWeight.w700,
+                                    color: HomeLook.ink,
+                                    height: 1.12,
+                                    tracking: -.03,
+                                  ),
+                                ),
+                              ),
+                              _numbers(context),
+                            ],
+                          ),
                         ),
-                      ),
+                        // Level with the name and the numbers across from it.
+                        if (wide && !actionsBelow && actions.isNotEmpty) ...[
+                          const SizedBox(width: 24),
+                          ConstrainedBox(
+                            constraints: BoxConstraints(
+                                maxWidth: constraints.maxWidth * .6),
+                            child: row,
+                          ),
+                        ],
+                      ],
                     ),
-                    _numbers(context),
                     if (bio.isNotEmpty || onBio != null) ...[
                       const SizedBox(height: 4),
                       _bio(context),
@@ -158,17 +183,16 @@ class ProfileIntro extends StatelessWidget {
     return Wrap(
       spacing: 20,
       children: [
-        _Number(count: takes, label: l10n.profileTakesWord(takes)),
         _Number(
           key: const Key('profile-followers'),
           count: followers,
-          label: l10n.profileFollowersLower,
+          label: l10n.profileFollowers,
           onTap: onFollowers,
         ),
         _Number(
           key: const Key('profile-following'),
           count: following,
-          label: l10n.profileFollowingLower,
+          label: l10n.profileFollowing,
           onTap: onFollowing,
         ),
       ],
