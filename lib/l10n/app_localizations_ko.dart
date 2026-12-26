@@ -3452,13 +3452,13 @@ class AppLocalizationsKo extends AppLocalizations {
   String get friendsListsHint => '친구들이 모은 영화';
 
   @override
-  String get listNew => '새 리스트';
+  String get listNew => '목록 만들기';
 
   @override
-  String get listsEmptyMine => '첫 리스트를 만들어 보세요. 이름을 정하고 영화를 고르세요.';
+  String get listsEmptyMine => '내 취향, 내 목록. 이름을 짓고 영화를 추가해 보세요.';
 
   @override
-  String get listCreateTitle => '새 리스트';
+  String get listCreateTitle => '목록 만들기';
 
   @override
   String get listNameLabel => 'List name';

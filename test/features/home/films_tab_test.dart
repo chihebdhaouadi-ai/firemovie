@@ -51,19 +51,15 @@ void main() {
     expect(place(5).right, moreOrLessEquals(390, epsilon: .1));
   });
 
-  testWidgets('Edit opens the edit page of the shelf that is open',
+  testWidgets('shelves show films only, without adding or editing',
       (tester) async {
-    await _pumpTab(tester, _bloc(), watched: _films(2));
-    // Nothing to edit in an empty top 5.
-    expect(find.byKey(const ValueKey('top5-edit')), findsNothing);
-    expect(
-      find.bySemanticsLabel(_en.homeEditList(_en.homeWatchedTitle)),
-      findsOneWidget,
-    );
-
-    await _tap(tester, const ValueKey('shelf-edit'));
-    expect(find.byType(EditFilmListScreen), findsOneWidget);
-    expect(find.text(_en.homeEditList(_en.homeWatchedTitle)), findsOneWidget);
+    await _pumpTab(tester, _bloc(), watched: _films(2), watchlist: _films(2));
+    for (final shelf in ['watched', 'watchlist']) {
+      await _tap(tester, ValueKey('shelf-$shelf'));
+      expect(find.byKey(const ValueKey('wall-tt1')), findsOneWidget);
+      expect(find.text(_en.homeSectionEmptyAction), findsNothing);
+      expect(find.text(_en.collectionsEdit), findsNothing);
+    }
   });
 
   testWidgets('a long shelf is folded and can be searched', (tester) async {

@@ -3451,13 +3451,13 @@ class AppLocalizationsJa extends AppLocalizations {
   String get friendsListsHint => '友達がまとめたリスト';
 
   @override
-  String get listNew => '新しいリスト';
+  String get listNew => 'リストを作成';
 
   @override
-  String get listsEmptyMine => '最初のリストを作りましょう。名前をつけて映画を選んでください。';
+  String get listsEmptyMine => 'あなたの好みで、あなたのリストを。名前をつけて映画を追加しよう。';
 
   @override
-  String get listCreateTitle => '新しいリスト';
+  String get listCreateTitle => 'リストを作成';
 
   @override
   String get listNameLabel => 'List name';

@@ -6158,19 +6158,19 @@ abstract class AppLocalizations {
   /// Movie lists: listNew
   ///
   /// In en, this message translates to:
-  /// **'New list'**
+  /// **'Create list'**
   String get listNew;
 
   /// Movie lists: listsEmptyMine
   ///
   /// In en, this message translates to:
-  /// **'Make your first list: give it a name and pick some films.'**
+  /// **'Your taste, your list. Name it and add films.'**
   String get listsEmptyMine;
 
   /// Movie lists: listCreateTitle
   ///
   /// In en, this message translates to:
-  /// **'New list'**
+  /// **'Create list'**
   String get listCreateTitle;
 
   /// Movie lists: listNameLabel

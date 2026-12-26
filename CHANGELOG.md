@@ -7,6 +7,8 @@ All notable changes to the FilmSage Flutter client. Format:
 ## [Unreleased]
 
 ### Changed
+- Profile (#72): the buttons stand under the cover again with some air, and say Recommend with the film page's icon. Takes are lighter and always a list. Your own profile has Saved, Activity and Stats; your takes are in Collections.
+- Collections (#72): Watched and To Watch show only films; add and remove them on a film's page. My Takes are as wide as the page, under each other and without quotation marks. Lists say Create list.
 - A challenge (#71): friends who joined stand above the other people; without any, a button challenges them. Needs backend #84.
 - Someone's profile (#71): Collections, Takes, then Activity. The buttons share one look and stand level with the name; takes are no longer counted beside the followers. The five faves have no numbers, and the films below them are smaller with more air.
 - Activity (#71): only the calendar, without films put aside to watch, and with smaller covers.

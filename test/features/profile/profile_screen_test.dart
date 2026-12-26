@@ -202,16 +202,15 @@ void main() {
 
     // Your own collections aren't on the profile, nor are won frames.
     expect(_tabs(tester), [
-      _en.profileStatReviews,
       _en.profileSavedTitle,
-      _en.profileTabStats,
       _en.activityTab,
+      _en.profileTabStats,
     ]);
     // The photo is plain, whatever frame is equipped.
     expect(find.byWidgetPredicate((w) => w is AvatarFrame && w.framed),
         findsNothing);
-    expect(requests, contains('/api/takes/me/takes/'));
-    expect(find.text(_en.homeMyTakesEmpty), findsOneWidget);
+    // Your takes are in Collections.
+    expect(requests, isNot(contains('/api/takes/me/takes/')));
   });
 
   testWidgets('own profile offers edit controls and no friend or block actions',
@@ -509,8 +508,8 @@ void main() {
     await _pump(tester, client, userId: 9);
     await tester.pumpAndSettle();
 
-    await _scrollTo(tester, _en.suggestMovieAction);
-    await tester.tap(find.text(_en.suggestMovieAction));
+    await _scrollTo(tester, _en.filmSuggest);
+    await tester.tap(find.text(_en.filmSuggest));
     await tester.pumpAndSettle();
 
     expect(find.byType(MovieSuggestionScreen), findsOneWidget);

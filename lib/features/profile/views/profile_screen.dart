@@ -37,7 +37,6 @@ import '../data/public_profile_content.dart';
 import 'profile_settings_screen.dart';
 import 'widgets/connections_sheet.dart';
 import 'widgets/cover_sheet.dart';
-import 'widgets/my_takes_section.dart';
 import 'widgets/profile_edit_sheet.dart';
 import 'widgets/profile_intro.dart';
 import 'widgets/profile_layout.dart' show ProfileSettingsAction;
@@ -114,10 +113,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
   /// Activity is between friends, and what a friend's profile opens with.
   List<_ProfileTab> _tabsOf(UserProfile profile) => _isOwn
       ? const [
-          _ProfileTab.takes,
           _ProfileTab.saved,
-          _ProfileTab.stats,
           _ProfileTab.activity,
+          _ProfileTab.stats,
         ]
       : [
           _ProfileTab.collections,
@@ -722,10 +720,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
           pill(l10n.profileChat, CalmPillTone.soft, _chatBusy ? null : _chat,
               BootstrapIcons.chat),
           pill(
-              l10n.suggestMovieAction,
+              l10n.filmSuggest,
               CalmPillTone.soft,
               () => _openSuggest(preselectedUserId: profile.id),
-              BootstrapIcons.camera_reels),
+              BootstrapIcons.person_heart),
           _FriendsMark(l10n.friendFriends),
         ],
     };
@@ -771,7 +769,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
           ),
         ),
       if (_isOwn) ...[
-        kept(_ProfileTab.takes, MyTakesSection(reviews: widget.reviews)),
         kept(
           _ProfileTab.saved,
           ProfileSavedGrid(

@@ -13,41 +13,6 @@ import '../../../home/views/widgets/calm/calm_poster.dart';
 /// the film it was about, if any.
 typedef CalendarMark = ({DateTime at, String? posterUrl});
 
-/// Switches between the list and the calendar.
-class CalendarSwitch extends StatelessWidget {
-  const CalendarSwitch({
-    super.key,
-    required this.calendar,
-    required this.onChanged,
-  });
-
-  final bool calendar;
-  final ValueChanged<bool> onChanged;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = context.l10n;
-    Widget choice(bool value, IconData icon, String label) => CalmPill(
-          key: ValueKey(value ? 'view-calendar' : 'view-list'),
-          icon: icon,
-          label: label,
-          tooltip: label,
-          tone: calendar == value ? CalmPillTone.soft : CalmPillTone.plain,
-          selected: calendar == value,
-          height: 40,
-          onTap: () => onChanged(value),
-        );
-    return Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        choice(false, BootstrapIcons.list_ul, l10n.viewAsList),
-        const SizedBox(width: 4),
-        choice(true, BootstrapIcons.calendar3, l10n.viewAsCalendar),
-      ],
-    );
-  }
-}
-
 /// The day in a word when it is near, and its date.
 (String, String?) dayName(BuildContext context, DateTime day) {
   final l10n = context.l10n;

@@ -177,13 +177,11 @@ class _FilmsTabState extends State<FilmsTab> {
         CollectionShelf.watched => _films(
             HomeList.watched,
             AddTarget.watched,
-            title: l10n.homeWatchedTitle,
             emptyText: l10n.collectionsWatchedEmpty,
           ),
         CollectionShelf.watchlist => _films(
             HomeList.watchlist,
             AddTarget.watchlist,
-            title: l10n.homeWatchlistTitle,
             emptyText: l10n.collectionsWatchlistEmpty,
             random: true,
           ),
@@ -198,17 +196,14 @@ class _FilmsTabState extends State<FilmsTab> {
   Widget _films(
     HomeList list,
     AddTarget target, {
-    required String title,
     required String emptyText,
     bool random = false,
   }) =>
       FilmShelf(
         state: _section(list),
         emptyText: emptyText,
-        editLabel: context.l10n.homeEditList(title),
         onRetry: () => _retry(list),
         onAdd: () => openFind(context, args: FindFilmRouteArgs(target: target)),
-        onEdit: () => openEditFilmList(context, list: list, title: title),
         onOpen: (film) => openOverview(context, film),
         onRandom: random ? () => openRandomPick(context, list: list) : null,
       );

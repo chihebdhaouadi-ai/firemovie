@@ -2271,15 +2271,15 @@
   "@friendsListsHint": {
     "description": "Movie lists: friendsListsHint"
   },
-  "listNew": "New list",
+  "listNew": "Create list",
   "@listNew": {
     "description": "Movie lists: listNew"
   },
-  "listsEmptyMine": "Make your first list: give it a name and pick some films.",
+  "listsEmptyMine": "Your taste, your list. Name it and add films.",
   "@listsEmptyMine": {
     "description": "Movie lists: listsEmptyMine"
   },
-  "listCreateTitle": "New list",
+  "listCreateTitle": "Create list",
   "@listCreateTitle": {
     "description": "Movie lists: listCreateTitle"
   },

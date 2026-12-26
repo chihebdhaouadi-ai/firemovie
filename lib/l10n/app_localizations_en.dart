@@ -3522,14 +3522,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get friendsListsHint => 'What your friends put together';
 
   @override
-  String get listNew => 'New list';
+  String get listNew => 'Create list';
 
   @override
-  String get listsEmptyMine =>
-      'Make your first list: give it a name and pick some films.';
+  String get listsEmptyMine => 'Your taste, your list. Name it and add films.';
 
   @override
-  String get listCreateTitle => 'New list';
+  String get listCreateTitle => 'Create list';
 
   @override
   String get listNameLabel => 'List name';

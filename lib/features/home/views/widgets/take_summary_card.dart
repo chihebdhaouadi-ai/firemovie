@@ -69,7 +69,6 @@ class _TakeSummaryCardState extends State<TakeSummaryCard> {
   @override
   Widget build(BuildContext context) {
     if (_removed) return const SizedBox.shrink();
-    final l10n = context.l10n;
     final film = widget.film;
     final take = _take;
     final onTap = widget.onTap;
@@ -120,7 +119,7 @@ class _TakeSummaryCardState extends State<TakeSummaryCard> {
                 body: take.body.trim().isEmpty
                     ? null
                     : _SeeMoreText(
-                        text: l10n.reviewQuote(take.body),
+                        text: take.body.trim(),
                         seeMoreKey: Key('take-see-more-${take.id}'),
                         onSeeMore: onTap,
                       ),

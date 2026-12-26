@@ -10,8 +10,8 @@ import 'feed_take_card.dart';
 import 'section_header.dart';
 import 'section_status.dart';
 
-/// A horizontal row of take cards that loads its own data, so a tab can show
-/// it without the home bloc knowing about it.
+/// Take cards under each other, as wide as the page. Loads its own data, so a
+/// tab can show it without the home bloc knowing about it.
 class TakeListSection extends StatefulWidget {
   const TakeListSection({
     super.key,
@@ -80,32 +80,19 @@ class _TakeListSectionState extends State<TakeListSection> {
                 actionIcon: BootstrapIcons.pencil_square,
               );
             }
-            return LayoutBuilder(
-              builder: (context, constraints) => SingleChildScrollView(
-                scrollDirection: Axis.horizontal,
-                child: IntrinsicHeight(
-                  child: Row(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      for (final item in items)
-                        Padding(
-                          padding:
-                              EdgeInsetsDirectional.only(end: tokens.spaceSm),
-                          child: SizedBox(
-                            width: constraints.maxWidth * 0.8,
-                            child: FeedTakeCard(
-                              fillHeight: true,
-                              key: ValueKey(item.take.id),
-                              item: item,
-                              heroScope: widget.title ?? l10n.homeMyTakesTitle,
-                              reviews: widget.reviews,
-                            ),
-                          ),
-                        ),
-                    ],
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                for (final (i, item) in items.indexed) ...[
+                  if (i > 0) SizedBox(height: tokens.spaceSm),
+                  FeedTakeCard(
+                    key: ValueKey(item.take.id),
+                    item: item,
+                    heroScope: widget.title ?? l10n.homeMyTakesTitle,
+                    reviews: widget.reviews,
                   ),
-                ),
-              ),
+                ],
+              ],
             );
           },
         ),

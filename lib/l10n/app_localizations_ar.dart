@@ -3504,14 +3504,13 @@ class AppLocalizationsAr extends AppLocalizations {
   String get friendsListsHint => 'ما جمعه أصدقاؤك';
 
   @override
-  String get listNew => 'قائمة جديدة';
+  String get listNew => 'إنشاء قائمة';
 
   @override
-  String get listsEmptyMine =>
-      'أنشئ قائمتك الأولى: اختر لها اسمًا وبعض الأفلام.';
+  String get listsEmptyMine => 'ذوقك، قائمتك. سمِّها وأضف أفلامًا.';
 
   @override
-  String get listCreateTitle => 'قائمة جديدة';
+  String get listCreateTitle => 'إنشاء قائمة';
 
   @override
   String get listNameLabel => 'اسم القائمة';

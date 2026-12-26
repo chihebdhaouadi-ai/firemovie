@@ -3571,14 +3571,14 @@ class AppLocalizationsRu extends AppLocalizations {
   String get friendsListsHint => 'Что собрали твои друзья';
 
   @override
-  String get listNew => 'Новый список';
+  String get listNew => 'Создать список';
 
   @override
   String get listsEmptyMine =>
-      'Создай первый список: дай ему название и выбери фильмы.';
+      'Твой вкус, твой список. Назови его и добавь фильмы.';
 
   @override
-  String get listCreateTitle => 'Новый список';
+  String get listCreateTitle => 'Создать список';
 
   @override
   String get listNameLabel => 'Название списка';

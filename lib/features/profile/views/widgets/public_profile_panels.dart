@@ -236,7 +236,7 @@ class PublicProfileTakes extends StatelessWidget {
   @override
   Widget build(BuildContext context) => content.takes.isEmpty
       ? CalmEmpty(text: context.l10n.profileTheirNoTakes)
-      : TakesByDay(
+      : ProfileTakes(
           items: content.takes,
           reviews: reviews ?? ApiReviewRepository(),
         );

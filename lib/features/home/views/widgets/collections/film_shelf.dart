@@ -11,8 +11,8 @@ import '../../../data/home_models.dart';
 import '../calm/calm_controls.dart';
 import '../calm/calm_poster.dart';
 
-/// Every film of one collection as a wall of posters, with what can be done
-/// with it above. Long ones can be searched and start folded.
+/// Every film of one collection as a wall of posters. Films are added and
+/// taken off on their own pages. Long ones can be searched and start folded.
 class FilmShelf extends StatefulWidget {
   const FilmShelf({
     super.key,
@@ -20,8 +20,6 @@ class FilmShelf extends StatefulWidget {
     required this.emptyText,
     required this.onRetry,
     required this.onAdd,
-    required this.onEdit,
-    required this.editLabel,
     required this.onOpen,
     this.onRandom,
   });
@@ -30,10 +28,7 @@ class FilmShelf extends StatefulWidget {
   final String emptyText;
   final VoidCallback onRetry;
   final VoidCallback onAdd;
-  final VoidCallback onEdit;
 
-  /// Names the collection for screen readers.
-  final String editLabel;
   final ValueChanged<Film> onOpen;
 
   /// Lets the app choose; offered from two films.
@@ -92,34 +87,15 @@ class _FilmShelfState extends State<FilmShelf> {
     final shown = folds ? found.take(FilmShelf._folded).toList() : found;
     final random = widget.onRandom;
 
-    final buttons = Wrap(
-      spacing: 8,
-      runSpacing: 8,
-      children: [
-        CalmPill(
-          key: const ValueKey('shelf-add'),
-          icon: BootstrapIcons.plus_lg,
-          text: l10n.homeSectionEmptyAction,
-          tone: CalmPillTone.soft,
-          onTap: widget.onAdd,
-        ),
-        if (random != null && films.length > 1)
-          CalmPill(
+    final pick = random != null && films.length > 1
+        ? CalmPill(
             key: const ValueKey('shelf-random'),
             icon: BootstrapIcons.shuffle,
             text: l10n.homeListRandom,
             tone: CalmPillTone.soft,
             onTap: random,
-          ),
-        CalmPill(
-          key: const ValueKey('shelf-edit'),
-          text: l10n.collectionsEdit,
-          label: widget.editLabel,
-          tone: CalmPillTone.soft,
-          onTap: widget.onEdit,
-        ),
-      ],
-    );
+          )
+        : null;
     final search = TextField(
       key: const ValueKey('shelf-search'),
       controller: _query,
@@ -142,22 +118,25 @@ class _FilmShelfState extends State<FilmShelf> {
       builder: (context, constraints) => Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          if (!searchable)
-            buttons
-          else if (constraints.maxWidth >= 680)
-            Row(
+          if (searchable || pick != null) ...[
+            Wrap(
+              spacing: 16,
+              runSpacing: 10,
+              alignment: WrapAlignment.spaceBetween,
+              crossAxisAlignment: WrapCrossAlignment.center,
               children: [
-                Expanded(child: buttons),
-                const SizedBox(width: 16),
-                SizedBox(width: 260, child: search),
+                if (pick != null) pick,
+                if (searchable)
+                  SizedBox(
+                    width: constraints.maxWidth >= 680
+                        ? 260
+                        : constraints.maxWidth,
+                    child: search,
+                  ),
               ],
-            )
-          else ...[
-            buttons,
-            const SizedBox(height: 10),
-            search,
+            ),
+            const SizedBox(height: 20),
           ],
-          const SizedBox(height: 20),
           if (shown.isEmpty)
             CalmEmpty(text: l10n.listSearchEmpty)
           else

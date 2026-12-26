@@ -15,92 +15,6 @@ import '../../../home/views/widgets/calm/calm_posts.dart'
 import '../../../home/views/widgets/take_summary_card.dart'
     show absoluteApiUrl, relativeTakeTime;
 import '../../data/profile_stats.dart' show takeReactions;
-import 'day_calendar.dart';
-
-/// Someone's takes as a list, or by the day they were written.
-class TakesByDay extends StatefulWidget {
-  const TakesByDay({super.key, required this.items, required this.reviews});
-
-  final List<FeedItem> items;
-  final ReviewRepository reviews;
-
-  @override
-  State<TakesByDay> createState() => _TakesByDayState();
-}
-
-class _TakesByDayState extends State<TakesByDay> {
-  bool _calendar = false;
-
-  static DateTime? _at(FeedItem item) => item.take.createdAt?.toLocal();
-
-  @override
-  Widget build(BuildContext context) {
-    final dated = [
-      for (final item in widget.items)
-        if (_at(item) != null) item,
-    ]..sort((a, b) => _at(b)!.compareTo(_at(a)!));
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        if (dated.isNotEmpty)
-          Align(
-            alignment: AlignmentDirectional.centerEnd,
-            child: CalendarSwitch(
-              calendar: _calendar,
-              onChanged: (value) => setState(() => _calendar = value),
-            ),
-          ),
-        if (!_calendar || dated.isEmpty)
-          ProfileTakes(items: widget.items, reviews: widget.reviews)
-        else ...[
-          const SizedBox(height: 16),
-          DayCalendar(
-            latest: _at(dated.first)!,
-            earliest: _at(dated.last),
-            load: (_) => [
-              for (final item in dated)
-                (
-                  at: _at(item)!,
-                  posterUrl: hasFilm(item) ? item.film.posterUrl : null,
-                ),
-            ],
-            day: (context, day) => _story(context, dated, day),
-          ),
-        ],
-      ],
-    );
-  }
-
-  Widget _story(BuildContext context, List<FeedItem> dated, DateTime day) {
-    final (name, date) = dayName(context, day);
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Wrap(
-          spacing: 8,
-          crossAxisAlignment: WrapCrossAlignment.center,
-          children: [
-            Semantics(
-              header: true,
-              child: Text(name,
-                  style: HomeLook.text(17,
-                      weight: FontWeight.w600, color: HomeLook.ink)),
-            ),
-            if (date != null)
-              Text(date, style: HomeLook.text(14, color: HomeLook.muted)),
-          ],
-        ),
-        ProfileTakes(
-          items: [
-            for (final item in dated)
-              if (DateUtils.isSameDay(_at(item), day)) item,
-          ],
-          reviews: widget.reviews,
-        ),
-      ],
-    );
-  }
-}
 
 /// Someone's takes and topics: their words, with the film they are about
 /// beside them. Two columns with the room for them.
@@ -228,11 +142,13 @@ class _TakeRow extends StatelessWidget {
                     lead,
                     maxLines: 4,
                     overflow: TextOverflow.ellipsis,
-                    style: HomeLook.text(18,
-                        weight: covered ? FontWeight.w500 : FontWeight.w600,
+                    // A title stands out a little; plain words stay plain.
+                    style: HomeLook.text(17,
+                        weight: covered || title.isEmpty
+                            ? FontWeight.w400
+                            : FontWeight.w500,
                         color: covered ? HomeLook.muted : HomeLook.ink,
-                        height: 1.35,
-                        tracking: -.01),
+                        height: 1.45),
                   ),
                   if (more.isNotEmpty) ...[
                     const SizedBox(height: 4),
