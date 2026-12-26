@@ -5740,13 +5740,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get composerPageTitle => 'New topic';
 
   @override
-  String get shelfPopular => 'Popular';
+  String get shelfPopular => 'Popular Films';
 
   @override
   String get shelfFriends => 'With friends';
 
   @override
-  String get shelfSoon => 'Coming soon';
+  String get shelfSoon => 'Upcoming';
 
   @override
   String shelfFriendCount(int count) {

@@ -5828,7 +5828,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get composerPageTitle => 'Новая тема';
 
   @override
-  String get shelfPopular => 'Популярное';
+  String get shelfPopular => 'Популярные фильмы';
 
   @override
   String get shelfFriends => 'У друзей';

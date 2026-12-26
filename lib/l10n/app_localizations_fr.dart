@@ -5796,13 +5796,13 @@ class AppLocalizationsFr extends AppLocalizations {
   String get composerPageTitle => 'Nouveau sujet';
 
   @override
-  String get shelfPopular => 'Populaires';
+  String get shelfPopular => 'Films populaires';
 
   @override
   String get shelfFriends => 'Entre amis';
 
   @override
-  String get shelfSoon => 'Bientôt';
+  String get shelfSoon => 'À venir';
 
   @override
   String shelfFriendCount(int count) {

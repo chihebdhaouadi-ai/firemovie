@@ -5584,13 +5584,13 @@ class AppLocalizationsJa extends AppLocalizations {
   String get composerPageTitle => '新しいトピック';
 
   @override
-  String get shelfPopular => '人気';
+  String get shelfPopular => '人気の映画';
 
   @override
   String get shelfFriends => '友達に人気';
 
   @override
-  String get shelfSoon => '近日公開';
+  String get shelfSoon => '公開予定';
 
   @override
   String shelfFriendCount(int count) {

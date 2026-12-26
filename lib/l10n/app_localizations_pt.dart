@@ -5777,13 +5777,13 @@ class AppLocalizationsPt extends AppLocalizations {
   String get composerPageTitle => 'Novo tópico';
 
   @override
-  String get shelfPopular => 'Populares';
+  String get shelfPopular => 'Filmes populares';
 
   @override
   String get shelfFriends => 'Entre amigos';
 
   @override
-  String get shelfSoon => 'Em breve';
+  String get shelfSoon => 'Próximos';
 
   @override
   String shelfFriendCount(int count) {

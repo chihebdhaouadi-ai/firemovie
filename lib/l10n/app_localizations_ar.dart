@@ -5730,13 +5730,13 @@ class AppLocalizationsAr extends AppLocalizations {
   String get composerPageTitle => 'موضوع جديد';
 
   @override
-  String get shelfPopular => 'رائجة';
+  String get shelfPopular => 'أفلام رائجة';
 
   @override
   String get shelfFriends => 'بين الأصدقاء';
 
   @override
-  String get shelfSoon => 'قريبًا';
+  String get shelfSoon => 'القادمة';
 
   @override
   String shelfFriendCount(int count) {

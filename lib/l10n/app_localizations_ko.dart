@@ -5591,13 +5591,13 @@ class AppLocalizationsKo extends AppLocalizations {
   String get composerPageTitle => '새 토픽';
 
   @override
-  String get shelfPopular => '인기';
+  String get shelfPopular => '인기 영화';
 
   @override
   String get shelfFriends => '친구들에게 인기';
 
   @override
-  String get shelfSoon => '곧 공개';
+  String get shelfSoon => '개봉 예정';
 
   @override
   String shelfFriendCount(int count) {

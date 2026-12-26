@@ -9548,7 +9548,7 @@ abstract class AppLocalizations {
   /// No description provided for @shelfPopular.
   ///
   /// In en, this message translates to:
-  /// **'Popular'**
+  /// **'Popular Films'**
   String get shelfPopular;
 
   /// No description provided for @shelfFriends.
@@ -9560,7 +9560,7 @@ abstract class AppLocalizations {
   /// No description provided for @shelfSoon.
   ///
   /// In en, this message translates to:
-  /// **'Coming soon'**
+  /// **'Upcoming'**
   String get shelfSoon;
 
   /// How many friends watched or saved a film.

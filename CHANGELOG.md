@@ -7,6 +7,7 @@ All notable changes to the FilmSage Flutter client. Format:
 ## [Unreleased]
 
 ### Changed
+- Films shelf (#64): the tabs are called Popular Films and Upcoming.
 - Where to watch (#63): the logos of all streaming services load on the web.
 - Film page (#62): "Share your take" is a line under What people said, also on phones; Cast and Crew are boxes that open when tapped, beside Your experience, with every streaming service below; likes sit closer to the text.
 - Explore (#61): a "What's new?" line with your picture at the top opens the form to write a topic.

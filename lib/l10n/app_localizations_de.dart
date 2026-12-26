@@ -5828,7 +5828,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get composerPageTitle => 'Neues Thema';
 
   @override
-  String get shelfPopular => 'Beliebt';
+  String get shelfPopular => 'Beliebte Filme';
 
   @override
   String get shelfFriends => 'Bei Freunden';

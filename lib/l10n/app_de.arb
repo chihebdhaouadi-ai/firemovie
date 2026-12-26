@@ -1437,7 +1437,7 @@
   "postSheetChallenge": "Challenge",
   "postSheetChallengeBody": "Schau ein paar Filme mit Freunden",
   "composerPageTitle": "Neues Thema",
-  "shelfPopular": "Beliebt",
+  "shelfPopular": "Beliebte Filme",
   "shelfFriends": "Bei Freunden",
   "shelfSoon": "Demnächst",
   "shelfFriendCount": "{count, plural, =1{1 Freund} other{{count} Freunde}}",

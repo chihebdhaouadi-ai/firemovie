@@ -1552,7 +1552,7 @@
   "postSheetChallenge": "Челлендж",
   "postSheetChallengeBody": "Смотри подборку фильмов с друзьями",
   "composerPageTitle": "Новая тема",
-  "shelfPopular": "Популярное",
+  "shelfPopular": "Популярные фильмы",
   "shelfFriends": "У друзей",
   "shelfSoon": "Скоро",
   "shelfFriendCount": "{count, plural, one{{count} друг} few{{count} друга} many{{count} друзей} other{{count} друга}}",
