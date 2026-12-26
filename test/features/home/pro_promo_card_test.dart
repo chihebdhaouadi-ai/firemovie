@@ -39,8 +39,6 @@ void main() {
       en.proBadge,
       en.proTitle,
       en.proBody,
-      en.proPerkStats,
-      en.proPerkAlerts,
       en.proPerkNoAds,
       en.proUpgrade,
     ]) {

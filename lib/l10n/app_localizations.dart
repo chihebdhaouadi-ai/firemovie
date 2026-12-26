@@ -7040,20 +7040,8 @@ abstract class AppLocalizations {
   /// No description provided for @proBody.
   ///
   /// In en, this message translates to:
-  /// **'Your watch history deserves more than a list. See what your taste says about you.'**
+  /// **'BFilm without ads.'**
   String get proBody;
-
-  /// No description provided for @proPerkStats.
-  ///
-  /// In en, this message translates to:
-  /// **'Annual & all-time stats'**
-  String get proPerkStats;
-
-  /// No description provided for @proPerkAlerts.
-  ///
-  /// In en, this message translates to:
-  /// **'Watchlist alerts'**
-  String get proPerkAlerts;
 
   /// No description provided for @proPerkNoAds.
   ///
@@ -7073,6 +7061,48 @@ abstract class AppLocalizations {
   /// **'BFilm Pro is coming soon.'**
   String get proComingSoon;
 
+  /// No description provided for @pricingTagPro.
+  ///
+  /// In en, this message translates to:
+  /// **'For watching without ads'**
+  String get pricingTagPro;
+
+  /// No description provided for @pricingLeadPro.
+  ///
+  /// In en, this message translates to:
+  /// **'Everything in Free, with no ads.'**
+  String get pricingLeadPro;
+
+  /// No description provided for @proOwned.
+  ///
+  /// In en, this message translates to:
+  /// **'You have BFilm Pro'**
+  String get proOwned;
+
+  /// No description provided for @proSignInReason.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in to get BFilm Pro'**
+  String get proSignInReason;
+
+  /// No description provided for @proPaymentPending.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment received. Switching Pro on…'**
+  String get proPaymentPending;
+
+  /// No description provided for @proWelcome.
+  ///
+  /// In en, this message translates to:
+  /// **'Welcome to BFilm Pro.'**
+  String get proWelcome;
+
+  /// No description provided for @proCheckoutFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not open the checkout. Try again.'**
+  String get proCheckoutFailed;
+
   /// First line of the pricing screen headline.
   ///
   /// In en, this message translates to:
@@ -7088,13 +7118,13 @@ abstract class AppLocalizations {
   /// No description provided for @pricingSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'No stars and no scores out of ten, on any plan. Pick how much you want to say.'**
+  /// **'No stars and no scores out of ten, free or Pro.'**
   String get pricingSubtitle;
 
   /// No description provided for @pricingYearlySaves.
   ///
   /// In en, this message translates to:
-  /// **'Yearly: 2 months free'**
+  /// **'Yearly: save 30%'**
   String get pricingYearlySaves;
 
   /// No description provided for @pricingBillingLabel.
@@ -7127,53 +7157,17 @@ abstract class AppLocalizations {
   /// **'Free'**
   String get pricingPlanFree;
 
-  /// No description provided for @pricingPlanCritic.
-  ///
-  /// In en, this message translates to:
-  /// **'Critic'**
-  String get pricingPlanCritic;
-
-  /// No description provided for @pricingPlanAuteur.
-  ///
-  /// In en, this message translates to:
-  /// **'Auteur'**
-  String get pricingPlanAuteur;
-
   /// No description provided for @pricingTagFree.
   ///
   /// In en, this message translates to:
   /// **'For finding your voice'**
   String get pricingTagFree;
 
-  /// No description provided for @pricingTagCritic.
-  ///
-  /// In en, this message translates to:
-  /// **'For people who write every week'**
-  String get pricingTagCritic;
-
-  /// No description provided for @pricingTagAuteur.
-  ///
-  /// In en, this message translates to:
-  /// **'For essays, clubs and big circles'**
-  String get pricingTagAuteur;
-
   /// No description provided for @pricingLeadFree.
   ///
   /// In en, this message translates to:
   /// **'Everything you need to start talking about film.'**
   String get pricingLeadFree;
-
-  /// No description provided for @pricingLeadCritic.
-  ///
-  /// In en, this message translates to:
-  /// **'More room to write, no ads and deeper film data.'**
-  String get pricingLeadCritic;
-
-  /// No description provided for @pricingLeadAuteur.
-  ///
-  /// In en, this message translates to:
-  /// **'Long essays, a big circle and the whole film archive.'**
-  String get pricingLeadAuteur;
 
   /// Suffix after a monthly price, e.g. $4.99/mo.
   ///
@@ -7205,18 +7199,6 @@ abstract class AppLocalizations {
   /// **'no payment needed'**
   String get pricingNoPayment;
 
-  /// No description provided for @pricingMostChosen.
-  ///
-  /// In en, this message translates to:
-  /// **'MOST CHOSEN'**
-  String get pricingMostChosen;
-
-  /// Heading of the selected plan's panel on the pricing screen.
-  ///
-  /// In en, this message translates to:
-  /// **'Become a {plan}'**
-  String pricingPanelTitle(String plan);
-
   /// No description provided for @pricingPanelFreeTitle.
   ///
   /// In en, this message translates to:
@@ -7228,24 +7210,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'No star ratings. You speak.'**
   String get pricingFeatNoStars;
-
-  /// Plan feature: longest take you can write.
-  ///
-  /// In en, this message translates to:
-  /// **'Takes up to {count} words'**
-  String pricingFeatWords(String count);
-
-  /// Plan feature: in-app reviews a month.
-  ///
-  /// In en, this message translates to:
-  /// **'{count} in-app reviews a month'**
-  String pricingFeatReviews(String count);
-
-  /// No description provided for @pricingFeatNoAds.
-  ///
-  /// In en, this message translates to:
-  /// **'No ads'**
-  String get pricingFeatNoAds;
 
   /// No description provided for @pricingFeatTaggedAds.
   ///
@@ -7259,83 +7223,11 @@ abstract class AppLocalizations {
   /// **'Join every challenge'**
   String get pricingFeatJoinChallenges;
 
-  /// Plan feature: challenges you can host each month.
-  ///
-  /// In en, this message translates to:
-  /// **'Join every challenge, host {count} a month'**
-  String pricingFeatHostChallenges(String count);
-
-  /// No description provided for @pricingFeatDataEssential.
-  ///
-  /// In en, this message translates to:
-  /// **'Film data: synopsis, cast, where to stream'**
-  String get pricingFeatDataEssential;
-
-  /// No description provided for @pricingFeatDataDeep.
-  ///
-  /// In en, this message translates to:
-  /// **'Deep film data: full crew, box office, release history'**
-  String get pricingFeatDataDeep;
-
-  /// No description provided for @pricingFeatDataArchive.
-  ///
-  /// In en, this message translates to:
-  /// **'Archive data: budgets, festivals, awards, export'**
-  String get pricingFeatDataArchive;
-
-  /// Plan feature: friend limit.
-  ///
-  /// In en, this message translates to:
-  /// **'Up to {count} friends'**
-  String pricingFeatFriends(String count);
-
-  /// No description provided for @pricingFeatSearchBasic.
-  ///
-  /// In en, this message translates to:
-  /// **'Search by title and people'**
-  String get pricingFeatSearchBasic;
-
-  /// No description provided for @pricingFeatSearchFilters.
-  ///
-  /// In en, this message translates to:
-  /// **'Search by mood, decade, language and service'**
-  String get pricingFeatSearchFilters;
-
-  /// No description provided for @pricingFeatSearchDescribe.
-  ///
-  /// In en, this message translates to:
-  /// **'“Describe it” search, and search in friends’ takes'**
-  String get pricingFeatSearchDescribe;
-
-  /// No description provided for @pricingFeatSupportCommunity.
-  ///
-  /// In en, this message translates to:
-  /// **'Help center and community'**
-  String get pricingFeatSupportCommunity;
-
-  /// No description provided for @pricingFeatSupportEmail.
-  ///
-  /// In en, this message translates to:
-  /// **'Email support within 48 hours'**
-  String get pricingFeatSupportEmail;
-
-  /// No description provided for @pricingFeatSupportPriority.
-  ///
-  /// In en, this message translates to:
-  /// **'Priority support within 12 hours'**
-  String get pricingFeatSupportPriority;
-
   /// No description provided for @pricingCtaFree.
   ///
   /// In en, this message translates to:
   /// **'Keep using Free'**
   String get pricingCtaFree;
-
-  /// Upgrade button on the pricing screen.
-  ///
-  /// In en, this message translates to:
-  /// **'Upgrade to {plan}'**
-  String pricingCtaUpgrade(String plan);
 
   /// No description provided for @pricingFinePrint.
   ///

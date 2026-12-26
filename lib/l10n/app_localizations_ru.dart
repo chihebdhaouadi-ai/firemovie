@@ -4149,14 +4149,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get proTitle => 'Оформите BFilm Pro.';
 
   @override
-  String get proBody =>
-      'Ваша история просмотров — больше, чем список. Узнайте, что говорит о вас ваш вкус.';
-
-  @override
-  String get proPerkStats => 'Статистика за год и за всё время';
-
-  @override
-  String get proPerkAlerts => 'Уведомления по списку «Посмотреть»';
+  String get proBody => 'BFilm без рекламы.';
 
   @override
   String get proPerkNoAds => 'Никакой рекламы';
@@ -4168,6 +4161,28 @@ class AppLocalizationsRu extends AppLocalizations {
   String get proComingSoon => 'BFilm Pro скоро появится.';
 
   @override
+  String get pricingTagPro => 'Чтобы смотреть без рекламы';
+
+  @override
+  String get pricingLeadPro => 'Всё из бесплатного тарифа, но без рекламы.';
+
+  @override
+  String get proOwned => 'У вас есть BFilm Pro';
+
+  @override
+  String get proSignInReason => 'Войдите, чтобы оформить BFilm Pro';
+
+  @override
+  String get proPaymentPending => 'Оплата получена. Включаем Pro…';
+
+  @override
+  String get proWelcome => 'Добро пожаловать в BFilm Pro.';
+
+  @override
+  String get proCheckoutFailed =>
+      'Не удалось открыть оплату. Попробуйте ещё раз.';
+
+  @override
   String get pricingTitleLead => 'Хватит ставить оценки.';
 
   @override
@@ -4175,10 +4190,10 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get pricingSubtitle =>
-      'Никаких звёзд и оценок из десяти ни в одном тарифе. Выберите, сколько вы хотите сказать.';
+      'Никаких звёзд и оценок по десятибалльной шкале — ни бесплатно, ни в Pro.';
 
   @override
-  String get pricingYearlySaves => 'За год: 2 месяца бесплатно';
+  String get pricingYearlySaves => 'За год: экономия 30 %';
 
   @override
   String get pricingBillingLabel => 'Период оплаты';
@@ -4196,30 +4211,10 @@ class AppLocalizationsRu extends AppLocalizations {
   String get pricingPlanFree => 'Бесплатный';
 
   @override
-  String get pricingPlanCritic => 'Критик';
-
-  @override
-  String get pricingPlanAuteur => 'Автор';
-
-  @override
   String get pricingTagFree => 'Чтобы найти свой голос';
 
   @override
-  String get pricingTagCritic => 'Для тех, кто пишет каждую неделю';
-
-  @override
-  String get pricingTagAuteur => 'Для эссе, клубов и большого круга';
-
-  @override
   String get pricingLeadFree => 'Всё, чтобы начать говорить о кино.';
-
-  @override
-  String get pricingLeadCritic =>
-      'Больше места для текста, без рекламы и с подробными данными о фильмах.';
-
-  @override
-  String get pricingLeadAuteur =>
-      'Длинные эссе, большой круг и весь архив кино.';
 
   @override
   String get pricingPerMonth => '/мес';
@@ -4237,31 +4232,10 @@ class AppLocalizationsRu extends AppLocalizations {
   String get pricingNoPayment => 'без оплаты';
 
   @override
-  String get pricingMostChosen => 'ВЫБИРАЮТ ЧАЩЕ';
-
-  @override
-  String pricingPanelTitle(String plan) {
-    return 'Станьте: $plan';
-  }
-
-  @override
   String get pricingPanelFreeTitle => 'BFilm бесплатно';
 
   @override
   String get pricingFeatNoStars => 'Никаких звёзд. Говорите вы.';
-
-  @override
-  String pricingFeatWords(String count) {
-    return 'Мнения до $count слов';
-  }
-
-  @override
-  String pricingFeatReviews(String count) {
-    return '$count рецензий в приложении в месяц';
-  }
-
-  @override
-  String get pricingFeatNoAds => 'Без рекламы';
 
   @override
   String get pricingFeatTaggedAds => 'Реклама, каждая с меткой «Реклама»';
@@ -4270,55 +4244,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get pricingFeatJoinChallenges => 'Участие во всех челленджах';
 
   @override
-  String pricingFeatHostChallenges(String count) {
-    return 'Все челленджи и $count своих в месяц';
-  }
-
-  @override
-  String get pricingFeatDataEssential =>
-      'О фильме: сюжет, актёры, где смотреть';
-
-  @override
-  String get pricingFeatDataDeep =>
-      'Подробно: вся съёмочная группа, кассовые сборы, история релизов';
-
-  @override
-  String get pricingFeatDataArchive =>
-      'Архив: бюджеты, фестивали, награды, экспорт';
-
-  @override
-  String pricingFeatFriends(String count) {
-    return 'До $count друзей';
-  }
-
-  @override
-  String get pricingFeatSearchBasic => 'Поиск по названию и людям';
-
-  @override
-  String get pricingFeatSearchFilters =>
-      'Поиск по настроению, десятилетию, языку и сервису';
-
-  @override
-  String get pricingFeatSearchDescribe =>
-      'Поиск по описанию и по мнениям друзей';
-
-  @override
-  String get pricingFeatSupportCommunity => 'Справка и сообщество';
-
-  @override
-  String get pricingFeatSupportEmail => 'Поддержка по почте в течение 48 часов';
-
-  @override
-  String get pricingFeatSupportPriority =>
-      'Приоритетная поддержка в течение 12 часов';
-
-  @override
   String get pricingCtaFree => 'Остаться на бесплатном';
-
-  @override
-  String pricingCtaUpgrade(String plan) {
-    return 'Перейти на тариф «$plan»';
-  }
 
   @override
   String get pricingFinePrint =>

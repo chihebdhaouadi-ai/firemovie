@@ -195,6 +195,14 @@ flutter build web --release
 npx wrangler deploy        # needs `npx wrangler login` once
 ```
 
+## BFilm Pro (Paddle)
+
+`features/pro` sells Pro on the web. `GET /api/billing/me` says whether the person has it and, if
+not, gives Paddle's client token, the price ids and a signed reference to the account.
+`data/paddle_checkout_web.dart` loads Paddle.js on the first upgrade and opens its overlay. The
+app never decides who is Pro: it asks the server, which learns it from Paddle's signed webhook.
+Outside the web there is no checkout (the app stores require their own purchases).
+
 ## Firebase
 
 `firebase_core`, `firebase_auth`, `firebase_database` and `cloud_firestore` are dependencies

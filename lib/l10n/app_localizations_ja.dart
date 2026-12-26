@@ -3998,13 +3998,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get proTitle => 'BFilm Proをはじめよう。';
 
   @override
-  String get proBody => '見てきた映画は、ただのリスト以上のもの。あなたの好みが何を語るか見てみましょう。';
-
-  @override
-  String get proPerkStats => '年間と全期間の統計';
-
-  @override
-  String get proPerkAlerts => '見たい映画のお知らせ';
+  String get proBody => '広告なしのBFilm。';
 
   @override
   String get proPerkNoAds => '広告はずっとなし';
@@ -4016,16 +4010,37 @@ class AppLocalizationsJa extends AppLocalizations {
   String get proComingSoon => 'BFilm Proはもうすぐ登場します。';
 
   @override
+  String get pricingTagPro => '広告なしで楽しみたい人に';
+
+  @override
+  String get pricingLeadPro => '無料プランのすべてを、広告なしで。';
+
+  @override
+  String get proOwned => 'BFilm Proをご利用中です';
+
+  @override
+  String get proSignInReason => 'BFilm Proを利用するにはログインしてください';
+
+  @override
+  String get proPaymentPending => 'お支払いを受け付けました。Proを有効にしています…';
+
+  @override
+  String get proWelcome => 'BFilm Proへようこそ。';
+
+  @override
+  String get proCheckoutFailed => '決済画面を開けませんでした。もう一度お試しください。';
+
+  @override
   String get pricingTitleLead => '点数をつけるのは、もう終わり。';
 
   @override
   String get pricingTitleAccent => '言葉にしよう。';
 
   @override
-  String get pricingSubtitle => 'どのプランにも星や10点満点の評価はありません。どれだけ語りたいかで選べます。';
+  String get pricingSubtitle => '無料でもProでも、星も10点満点の点数もありません。';
 
   @override
-  String get pricingYearlySaves => '年払い：2か月分無料';
+  String get pricingYearlySaves => '年払いで30%お得';
 
   @override
   String get pricingBillingLabel => '支払い期間';
@@ -4043,28 +4058,10 @@ class AppLocalizationsJa extends AppLocalizations {
   String get pricingPlanFree => '無料';
 
   @override
-  String get pricingPlanCritic => 'Critic';
-
-  @override
-  String get pricingPlanAuteur => 'Auteur';
-
-  @override
   String get pricingTagFree => '自分の声を見つけたい人に';
 
   @override
-  String get pricingTagCritic => '毎週書く人に';
-
-  @override
-  String get pricingTagAuteur => 'エッセイ、クラブ、大きな仲間の輪に';
-
-  @override
   String get pricingLeadFree => '映画について話し始めるのに必要なものがすべて。';
-
-  @override
-  String get pricingLeadCritic => 'もっと書けて、広告なし。映画のデータもさらに詳しく。';
-
-  @override
-  String get pricingLeadAuteur => '長いエッセイ、大きな輪、映画アーカイブのすべて。';
 
   @override
   String get pricingPerMonth => '/月';
@@ -4082,31 +4079,10 @@ class AppLocalizationsJa extends AppLocalizations {
   String get pricingNoPayment => 'お支払い不要';
 
   @override
-  String get pricingMostChosen => '一番人気';
-
-  @override
-  String pricingPanelTitle(String plan) {
-    return '$planになる';
-  }
-
-  @override
   String get pricingPanelFreeTitle => 'BFilm Free';
 
   @override
   String get pricingFeatNoStars => '星はなし。語るのはあなた。';
-
-  @override
-  String pricingFeatWords(String count) {
-    return '$count語までの感想';
-  }
-
-  @override
-  String pricingFeatReviews(String count) {
-    return 'アプリ内の感想は月$count件';
-  }
-
-  @override
-  String get pricingFeatNoAds => '広告なし';
 
   @override
   String get pricingFeatTaggedAds => '広告あり（すべて「広告」と表示）';
@@ -4115,49 +4091,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get pricingFeatJoinChallenges => 'すべてのチャレンジに参加';
 
   @override
-  String pricingFeatHostChallenges(String count) {
-    return 'すべてのチャレンジに参加、月$count件まで開催';
-  }
-
-  @override
-  String get pricingFeatDataEssential => '映画データ：あらすじ、キャスト、配信先';
-
-  @override
-  String get pricingFeatDataDeep => '詳しい映画データ：全スタッフ、興行収入、公開履歴';
-
-  @override
-  String get pricingFeatDataArchive => 'アーカイブデータ：製作費、映画祭、受賞歴、書き出し';
-
-  @override
-  String pricingFeatFriends(String count) {
-    return '友達は$count人まで';
-  }
-
-  @override
-  String get pricingFeatSearchBasic => 'タイトルと人で検索';
-
-  @override
-  String get pricingFeatSearchFilters => '気分、年代、言語、サービスで検索';
-
-  @override
-  String get pricingFeatSearchDescribe => '説明文での検索と、友達の感想の検索';
-
-  @override
-  String get pricingFeatSupportCommunity => 'ヘルプセンターとコミュニティ';
-
-  @override
-  String get pricingFeatSupportEmail => '48時間以内のメールサポート';
-
-  @override
-  String get pricingFeatSupportPriority => '12時間以内の優先サポート';
-
-  @override
   String get pricingCtaFree => 'Freeを続ける';
-
-  @override
-  String pricingCtaUpgrade(String plan) {
-    return '$planにする';
-  }
 
   @override
   String get pricingFinePrint =>

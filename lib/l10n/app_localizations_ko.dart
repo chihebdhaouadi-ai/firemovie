@@ -3998,13 +3998,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get proTitle => 'BFilm Pro를 만나 보세요.';
 
   @override
-  String get proBody => '내가 본 영화는 목록 이상의 의미가 있어요. 취향이 나에 대해 무엇을 말하는지 보세요.';
-
-  @override
-  String get proPerkStats => '연간 및 전체 통계';
-
-  @override
-  String get proPerkAlerts => '볼 영화 알림';
+  String get proBody => '광고 없는 BFilm.';
 
   @override
   String get proPerkNoAds => '광고 없음';
@@ -4016,17 +4010,37 @@ class AppLocalizationsKo extends AppLocalizations {
   String get proComingSoon => 'BFilm Pro가 곧 나와요.';
 
   @override
+  String get pricingTagPro => '광고 없이 보고 싶다면';
+
+  @override
+  String get pricingLeadPro => '무료의 모든 것을 광고 없이.';
+
+  @override
+  String get proOwned => 'BFilm Pro를 이용 중이에요';
+
+  @override
+  String get proSignInReason => 'BFilm Pro를 이용하려면 로그인하세요';
+
+  @override
+  String get proPaymentPending => '결제가 확인됐어요. Pro를 켜는 중…';
+
+  @override
+  String get proWelcome => 'BFilm Pro에 오신 것을 환영해요.';
+
+  @override
+  String get proCheckoutFailed => '결제 창을 열지 못했어요. 다시 시도해 주세요.';
+
+  @override
   String get pricingTitleLead => '점수는 그만.';
 
   @override
   String get pricingTitleAccent => '이제 말해 보세요.';
 
   @override
-  String get pricingSubtitle =>
-      '어떤 요금제에도 별점이나 10점 만점 평가는 없어요. 얼마나 말하고 싶은지만 고르세요.';
+  String get pricingSubtitle => '무료든 Pro든 별점도, 10점 만점 점수도 없어요.';
 
   @override
-  String get pricingYearlySaves => '연간: 2개월 무료';
+  String get pricingYearlySaves => '연간 결제: 30% 절약';
 
   @override
   String get pricingBillingLabel => '결제 주기';
@@ -4044,28 +4058,10 @@ class AppLocalizationsKo extends AppLocalizations {
   String get pricingPlanFree => '무료';
 
   @override
-  String get pricingPlanCritic => 'Critic';
-
-  @override
-  String get pricingPlanAuteur => 'Auteur';
-
-  @override
   String get pricingTagFree => '나만의 목소리를 찾는 분께';
 
   @override
-  String get pricingTagCritic => '매주 글을 쓰는 분께';
-
-  @override
-  String get pricingTagAuteur => '에세이, 클럽, 큰 모임을 위해';
-
-  @override
   String get pricingLeadFree => '영화 이야기를 시작하는 데 필요한 모든 것.';
-
-  @override
-  String get pricingLeadCritic => '더 넉넉한 글쓰기, 광고 없음, 더 깊은 영화 정보.';
-
-  @override
-  String get pricingLeadAuteur => '긴 에세이, 넓은 모임, 영화 아카이브 전체.';
 
   @override
   String get pricingPerMonth => '/월';
@@ -4083,31 +4079,10 @@ class AppLocalizationsKo extends AppLocalizations {
   String get pricingNoPayment => '결제 필요 없음';
 
   @override
-  String get pricingMostChosen => '가장 많이 선택';
-
-  @override
-  String pricingPanelTitle(String plan) {
-    return '$plan 되기';
-  }
-
-  @override
   String get pricingPanelFreeTitle => 'BFilm Free';
 
   @override
   String get pricingFeatNoStars => '별점은 없어요. 직접 말하세요.';
-
-  @override
-  String pricingFeatWords(String count) {
-    return '최대 $count단어 감상';
-  }
-
-  @override
-  String pricingFeatReviews(String count) {
-    return '앱에서 한 달에 감상 $count개';
-  }
-
-  @override
-  String get pricingFeatNoAds => '광고 없음';
 
   @override
   String get pricingFeatTaggedAds => '광고 있음, 모두 “광고”로 표시';
@@ -4116,49 +4091,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get pricingFeatJoinChallenges => '모든 챌린지 참여';
 
   @override
-  String pricingFeatHostChallenges(String count) {
-    return '모든 챌린지 참여, 한 달에 $count개 개최';
-  }
-
-  @override
-  String get pricingFeatDataEssential => '영화 정보: 줄거리, 출연진, 볼 수 있는 곳';
-
-  @override
-  String get pricingFeatDataDeep => '깊은 영화 정보: 전체 제작진, 흥행 성적, 개봉 기록';
-
-  @override
-  String get pricingFeatDataArchive => '아카이브 정보: 제작비, 영화제, 수상, 내보내기';
-
-  @override
-  String pricingFeatFriends(String count) {
-    return '친구 최대 $count명';
-  }
-
-  @override
-  String get pricingFeatSearchBasic => '제목과 인물 검색';
-
-  @override
-  String get pricingFeatSearchFilters => '분위기, 연대, 언어, 서비스별 검색';
-
-  @override
-  String get pricingFeatSearchDescribe => '설명으로 검색, 친구들의 감상 검색';
-
-  @override
-  String get pricingFeatSupportCommunity => '도움말 센터와 커뮤니티';
-
-  @override
-  String get pricingFeatSupportEmail => '48시간 이내 이메일 지원';
-
-  @override
-  String get pricingFeatSupportPriority => '12시간 이내 우선 지원';
-
-  @override
   String get pricingCtaFree => 'Free 계속 쓰기';
-
-  @override
-  String pricingCtaUpgrade(String plan) {
-    return '$plan(으)로 업그레이드';
-  }
 
   @override
   String get pricingFinePrint =>

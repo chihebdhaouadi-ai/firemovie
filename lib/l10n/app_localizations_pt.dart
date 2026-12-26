@@ -4112,14 +4112,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get proTitle => 'Assine o BFilm Pro.';
 
   @override
-  String get proBody =>
-      'O que você viu merece mais que uma lista. Descubra o que seu gosto diz sobre você.';
-
-  @override
-  String get proPerkStats => 'Estatísticas do ano e de sempre';
-
-  @override
-  String get proPerkAlerts => 'Avisos da sua lista Quero ver';
+  String get proBody => 'BFilm sem anúncios.';
 
   @override
   String get proPerkNoAds => 'Sem anúncios, nunca';
@@ -4131,6 +4124,28 @@ class AppLocalizationsPt extends AppLocalizations {
   String get proComingSoon => 'O BFilm Pro chega em breve.';
 
   @override
+  String get pricingTagPro => 'Para assistir sem anúncios';
+
+  @override
+  String get pricingLeadPro => 'Tudo do plano grátis, sem anúncios.';
+
+  @override
+  String get proOwned => 'Você tem o BFilm Pro';
+
+  @override
+  String get proSignInReason => 'Entre para assinar o BFilm Pro';
+
+  @override
+  String get proPaymentPending => 'Pagamento recebido. Ativando o Pro…';
+
+  @override
+  String get proWelcome => 'Boas-vindas ao BFilm Pro.';
+
+  @override
+  String get proCheckoutFailed =>
+      'Não foi possível abrir o pagamento. Tente de novo.';
+
+  @override
   String get pricingTitleLead => 'Pare de dar nota.';
 
   @override
@@ -4138,10 +4153,10 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get pricingSubtitle =>
-      'Sem estrelas e sem notas de zero a dez, em nenhum plano. Escolha o quanto quer dizer.';
+      'Sem estrelas nem notas de zero a dez, no grátis ou no Pro.';
 
   @override
-  String get pricingYearlySaves => 'Anual: 2 meses grátis';
+  String get pricingYearlySaves => 'Anual: economize 30%';
 
   @override
   String get pricingBillingLabel => 'Período de cobrança';
@@ -4159,31 +4174,11 @@ class AppLocalizationsPt extends AppLocalizations {
   String get pricingPlanFree => 'Grátis';
 
   @override
-  String get pricingPlanCritic => 'Crítico';
-
-  @override
-  String get pricingPlanAuteur => 'Auteur';
-
-  @override
   String get pricingTagFree => 'Para encontrar sua voz';
-
-  @override
-  String get pricingTagCritic => 'Para quem escreve toda semana';
-
-  @override
-  String get pricingTagAuteur => 'Para ensaios, clubes e grandes círculos';
 
   @override
   String get pricingLeadFree =>
       'Tudo de que você precisa para começar a falar de cinema.';
-
-  @override
-  String get pricingLeadCritic =>
-      'Mais espaço para escrever, sem anúncios e com mais dados de cinema.';
-
-  @override
-  String get pricingLeadAuteur =>
-      'Ensaios longos, um grande círculo e todo o arquivo de cinema.';
 
   @override
   String get pricingPerMonth => '/mês';
@@ -4201,31 +4196,10 @@ class AppLocalizationsPt extends AppLocalizations {
   String get pricingNoPayment => 'sem pagar nada';
 
   @override
-  String get pricingMostChosen => 'O MAIS ESCOLHIDO';
-
-  @override
-  String pricingPanelTitle(String plan) {
-    return 'Seja $plan';
-  }
-
-  @override
   String get pricingPanelFreeTitle => 'BFilm Free';
 
   @override
   String get pricingFeatNoStars => 'Sem estrelas. Quem fala é você.';
-
-  @override
-  String pricingFeatWords(String count) {
-    return 'Opiniões de até $count palavras';
-  }
-
-  @override
-  String pricingFeatReviews(String count) {
-    return '$count opiniões por mês no app';
-  }
-
-  @override
-  String get pricingFeatNoAds => 'Sem anúncios';
 
   @override
   String get pricingFeatTaggedAds => 'Anúncios, sempre marcados como “Anúncio”';
@@ -4234,54 +4208,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get pricingFeatJoinChallenges => 'Participe de todos os desafios';
 
   @override
-  String pricingFeatHostChallenges(String count) {
-    return 'Participe de todos os desafios e organize $count por mês';
-  }
-
-  @override
-  String get pricingFeatDataEssential =>
-      'Dados do filme: sinopse, elenco, onde assistir';
-
-  @override
-  String get pricingFeatDataDeep =>
-      'Mais dados: equipe completa, bilheteria, lançamentos';
-
-  @override
-  String get pricingFeatDataArchive =>
-      'Dados de arquivo: orçamentos, festivais, prêmios, exportação';
-
-  @override
-  String pricingFeatFriends(String count) {
-    return 'Até $count amigos';
-  }
-
-  @override
-  String get pricingFeatSearchBasic => 'Busca por título e pessoas';
-
-  @override
-  String get pricingFeatSearchFilters =>
-      'Busca por clima, década, idioma e serviço';
-
-  @override
-  String get pricingFeatSearchDescribe =>
-      'Busca por descrição e nas opiniões dos amigos';
-
-  @override
-  String get pricingFeatSupportCommunity => 'Central de ajuda e comunidade';
-
-  @override
-  String get pricingFeatSupportEmail => 'Ajuda por e-mail em até 48 horas';
-
-  @override
-  String get pricingFeatSupportPriority => 'Ajuda prioritária em até 12 horas';
-
-  @override
   String get pricingCtaFree => 'Continuar no Free';
-
-  @override
-  String pricingCtaUpgrade(String plan) {
-    return 'Mudar para $plan';
-  }
 
   @override
   String get pricingFinePrint =>

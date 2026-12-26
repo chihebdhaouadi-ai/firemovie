@@ -1,3 +1,6 @@
+import 'package:film_wise_mobile/core/session.dart';
+import 'package:film_wise_mobile/features/pro/data/paddle_checkout.dart';
+import 'package:film_wise_mobile/features/pro/data/pro_repository.dart';
 import 'package:film_wise_mobile/features/pro/views/pro_pricing_screen.dart';
 import 'package:film_wise_mobile/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
@@ -7,7 +10,7 @@ void main() {
   final en = lookupAppLocalizations(const Locale('en'));
 
   Future<void> pumpOpener(WidgetTester tester, Size size,
-      {Locale locale = const Locale('en')}) async {
+      {Locale locale = const Locale('en'), Widget? screen}) async {
     tester.view.physicalSize = size;
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
@@ -19,7 +22,10 @@ void main() {
         builder: (context) => Scaffold(
           body: Center(
             child: TextButton(
-              onPressed: () => openProPricing(context),
+              onPressed: () => screen == null
+                  ? openProPricing(context)
+                  : Navigator.of(context)
+                      .push(MaterialPageRoute<void>(builder: (_) => screen)),
               child: const Text('open'),
             ),
           ),
@@ -40,12 +46,7 @@ void main() {
       tester.getSize(find.byType(ProPricingScreen)),
       const Size(1280, 900),
     );
-    for (final text in [
-      en.pricingPlanFree,
-      en.pricingPlanCritic,
-      en.pricingPlanAuteur,
-      en.pricingMostChosen,
-    ]) {
+    for (final text in [en.pricingPlanFree, en.proLabel]) {
       expect(find.text(text), findsWidgets, reason: text);
     }
     // The back arrow sits in the top-left corner.
@@ -60,25 +61,19 @@ void main() {
     Text total() =>
         tester.widget<Text>(find.byKey(const ValueKey('pro-pricing-total')));
 
-    // Critic is selected first.
-    expect(total().data, r'$49.90');
+    // Pro is selected first.
+    expect(total().data, r'$24.99');
     expect(find.text(en.pricingBilledYearly), findsOneWidget);
 
     await tester.tap(find.byKey(const ValueKey('pro-pricing-monthly')));
     await tester.pump();
-    expect(total().data, r'$4.99');
+    expect(total().data, r'$2.99');
     expect(find.text(en.pricingBilledMonthly), findsOneWidget);
   });
 
   testWidgets('picking a plan updates the details', (tester) async {
     await pumpOpener(tester, const Size(1280, 900));
-
-    await tester.tap(find.byKey(const ValueKey('pro-plan-auteur')));
-    await tester.pump();
-    expect(
-        find.text(en.pricingPanelTitle(en.pricingPlanAuteur)), findsOneWidget);
-    expect(find.text(en.pricingFeatWords('8,000')), findsOneWidget);
-    expect(find.text(en.pricingFeatFriends('1,000')), findsOneWidget);
+    expect(find.text(en.proPerkNoAds), findsOneWidget);
 
     await tester.tap(find.byKey(const ValueKey('pro-plan-free')));
     await tester.pump();
@@ -89,19 +84,80 @@ void main() {
 
   testWidgets('every plan promises no star ratings', (tester) async {
     await pumpOpener(tester, const Size(1280, 900));
-    for (final key in ['free', 'critic', 'auteur']) {
+    for (final key in ['free', 'pro']) {
       await tester.tap(find.byKey(ValueKey('pro-plan-$key')));
       await tester.pump();
       expect(find.text(en.pricingFeatNoStars), findsOneWidget, reason: key);
     }
   });
 
-  testWidgets('upgrading says Pro is coming soon', (tester) async {
-    await pumpOpener(tester, const Size(1280, 900));
+  Future<void> upgrade(WidgetTester tester) async {
     await tester.ensureVisible(find.byKey(const ValueKey('pro-pricing-cta')));
     await tester.tap(find.byKey(const ValueKey('pro-pricing-cta')));
     await tester.pump();
+  }
+
+  testWidgets('where there is no checkout, Pro is coming soon', (tester) async {
+    await pumpOpener(tester, const Size(1280, 900));
+    await upgrade(tester);
     expect(find.text(en.proComingSoon), findsOneWidget);
+  });
+
+  group('signed in, on the web', () {
+    setUp(() => Session.token = 'token');
+    tearDown(Session.clear);
+
+    const offer = ProCheckout(
+      environment: 'sandbox',
+      clientToken: 'test_token',
+      monthlyPriceId: 'pri_month',
+      yearlyPriceId: 'pri_year',
+      customData: {'user': 'signed'},
+      email: 'dana@example.com',
+    );
+
+    testWidgets('buys the chosen period and waits for the server',
+        (tester) async {
+      final repository =
+          FakeProRepository(const ProStatus(isPro: false, checkout: offer));
+      final checkout = _FakeCheckout(
+          onPaid: () => repository.current = const ProStatus(isPro: true));
+      await pumpOpener(tester, const Size(1280, 900),
+          screen: ProPricingScreen(repository: repository, checkout: checkout));
+
+      await upgrade(tester);
+      await tester.pump(const Duration(seconds: 2));
+      await tester.pumpAndSettle();
+
+      expect(checkout.yearly, isTrue);
+      expect(find.text(en.proOwned), findsOneWidget);
+      final button = tester
+          .widget<FilledButton>(find.byKey(const ValueKey('pro-pricing-cta')));
+      expect(button.onPressed, isNull);
+    });
+
+    testWidgets('closing without paying changes nothing', (tester) async {
+      final checkout = _FakeCheckout(paid: false);
+      await pumpOpener(tester, const Size(1280, 900),
+          screen: ProPricingScreen(
+              repository: FakeProRepository(
+                  const ProStatus(isPro: false, checkout: offer)),
+              checkout: checkout));
+      await upgrade(tester);
+      await tester.pumpAndSettle();
+      expect(find.text(en.proUpgrade), findsOneWidget);
+    });
+
+    testWidgets('says so when the checkout cannot open', (tester) async {
+      await pumpOpener(tester, const Size(1280, 900),
+          screen: ProPricingScreen(
+              repository: FakeProRepository(
+                  const ProStatus(isPro: false, checkout: offer)),
+              checkout: _FakeCheckout(fails: true)));
+      await upgrade(tester);
+      await tester.pumpAndSettle();
+      expect(find.text(en.proCheckoutFailed), findsOneWidget);
+    });
   });
 
   testWidgets('the back arrow closes the page', (tester) async {
@@ -131,4 +187,28 @@ void main() {
     final back = tester.getRect(find.byKey(const ValueKey('pro-pricing-back')));
     expect(back.right, greaterThan(390 - 40));
   });
+}
+
+class _FakeCheckout implements PaddleCheckout {
+  _FakeCheckout({this.paid = true, this.fails = false, this.onPaid});
+
+  final bool paid;
+  final bool fails;
+  final VoidCallback? onPaid;
+  bool? yearly;
+
+  @override
+  bool get isSupported => true;
+
+  @override
+  Future<bool> open(
+    ProCheckout checkout, {
+    required bool yearly,
+    required String locale,
+  }) async {
+    if (fails) throw StateError('no Paddle');
+    this.yearly = yearly;
+    if (paid) onPaid?.call();
+    return paid;
+  }
 }

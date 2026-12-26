@@ -1,14 +1,19 @@
+import 'dart:async';
 import 'dart:ui' show ImageFilter;
 
 import 'package:bootstrap_icons/bootstrap_icons.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
+import '../../../core/auth/auth_gate.dart';
+import '../../../core/session.dart';
 import '../../../core/widgets/brand.dart';
 import '../../../core/l10n_context.dart';
 import '../../../core/theme/app_icons.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../l10n/app_localizations.dart';
+import '../data/paddle_checkout.dart';
+import '../data/pro_repository.dart';
 import '../domain/pro_plan.dart';
 
 /// Opens [ProPricingScreen] over the whole window, side nav and rails too.
@@ -20,16 +25,28 @@ Future<void> openProPricing(BuildContext context) =>
       ),
     );
 
-/// Full-screen plan picker: Free, Critic and Auteur over the golden eclipse,
+/// Full-screen plan picker: Free and BFilm Pro over the golden eclipse,
 /// a Monthly/Yearly switch, and the selected plan's details beside the list
 /// (below it on narrow screens). A back arrow at the top left closes it.
 ///
-/// Like the Pro banner, it keeps its own dark look in both themes. There is
-/// no purchase yet, so upgrading says Pro is coming soon.
+/// Like the Pro banner, it keeps its own dark look in both themes. Pro is
+/// bought on the web through Paddle; elsewhere, and until the server has a
+/// checkout, upgrading says Pro is coming soon.
 class ProPricingScreen extends StatefulWidget {
-  const ProPricingScreen({super.key, this.initialPlan = ProPlanId.critic});
+  const ProPricingScreen({
+    super.key,
+    this.initialPlan = ProPlanId.pro,
+    this.repository,
+    this.checkout,
+    this.confirmEvery = const Duration(seconds: 2),
+  });
 
   final ProPlanId initialPlan;
+  final ProRepository? repository;
+  final PaddleCheckout? checkout;
+
+  /// How often the server is asked whether a payment has arrived.
+  final Duration confirmEvery;
 
   @override
   State<ProPricingScreen> createState() => _ProPricingScreenState();
@@ -42,13 +59,11 @@ abstract final class _C {
   static const line = Color(0x24FFFFFF);
   static const glass = Color(0x940E0D12);
   static const gold = Color(0xFFF0BD4F);
-  static const cream = Color(0xFFF4DCAE);
   static const dark = Color(0xFF14110A);
 
   static Color accent(ProPlanId id) => switch (id) {
         ProPlanId.free => ink,
-        ProPlanId.critic => cream,
-        ProPlanId.auteur => gold,
+        ProPlanId.pro => gold,
       };
 }
 
@@ -58,17 +73,90 @@ class _ProPricingScreenState extends State<ProPricingScreen> {
 
   ProPlan get _plan => ProPlan.all.firstWhere((p) => p.id == _selected);
 
-  void _upgrade() {
+  late final ProRepository _repository =
+      widget.repository ?? ApiProRepository();
+  late final PaddleCheckout _checkout = widget.checkout ?? PaddleCheckout();
+  bool _isPro = false;
+  bool _busy = false;
+
+  @override
+  void initState() {
+    super.initState();
+    unawaited(_checkStatus());
+  }
+
+  /// Shows "you have Pro" to those who do. A failure here is silent: pressing
+  /// Upgrade asks again and reports it.
+  Future<void> _checkStatus() async {
+    if (!Session.isLoggedIn) return;
+    try {
+      final status = await _repository.status();
+      if (mounted) setState(() => _isPro = status.isPro);
+    } catch (_) {}
+  }
+
+  void _say(String message) {
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(SnackBar(
+        content: Text(message),
+        behavior: SnackBarBehavior.floating,
+      ));
+  }
+
+  Future<void> _upgrade() async {
     if (_plan.isFree) {
-      Navigator.of(context).maybePop();
+      await Navigator.of(context).maybePop();
       return;
     }
-    final messenger = ScaffoldMessenger.of(context);
-    messenger.hideCurrentSnackBar();
-    messenger.showSnackBar(SnackBar(
-      content: Text(context.l10n.proComingSoon),
-      behavior: SnackBarBehavior.floating,
-    ));
+    if (!_checkout.isSupported) return _say(context.l10n.proComingSoon);
+    if (!Session.isLoggedIn) {
+      await requireAuth(
+        context,
+        reason: context.l10n.proSignInReason,
+        action: _buy,
+      );
+      return;
+    }
+    await _buy();
+  }
+
+  Future<void> _buy() async {
+    if (_busy || !mounted) return;
+    final l10n = context.l10n;
+    final locale = Localizations.localeOf(context).languageCode;
+    setState(() => _busy = true);
+    try {
+      final status = await _repository.status();
+      if (!mounted) return;
+      if (status.isPro) return setState(() => _isPro = true);
+      final checkout = status.checkout;
+      if (checkout == null) return _say(l10n.proComingSoon);
+      final paid =
+          await _checkout.open(checkout, yearly: _yearly, locale: locale);
+      if (paid && mounted) await _confirm();
+    } catch (_) {
+      if (mounted) _say(l10n.proCheckoutFailed);
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  /// Paddle tells the server about a payment a moment after it is made.
+  Future<void> _confirm() async {
+    final l10n = context.l10n;
+    _say(l10n.proPaymentPending);
+    for (var attempt = 0; attempt < 10; attempt++) {
+      await Future<void>.delayed(widget.confirmEvery);
+      if (!mounted) return;
+      try {
+        if ((await _repository.status()).isPro) {
+          if (!mounted) return;
+          setState(() => _isPro = true);
+          return _say(l10n.proWelcome);
+        }
+      } catch (_) {} // The next attempt may get through.
+    }
   }
 
   @override
@@ -156,7 +244,8 @@ class _ProPricingScreenState extends State<ProPricingScreen> {
       plan: _plan,
       yearly: _yearly,
       fmt: fmt,
-      onUpgrade: _upgrade,
+      owned: _isPro && !_plan.isFree,
+      onUpgrade: _busy ? null : () => unawaited(_upgrade()),
     );
 
     return Theme(
@@ -240,16 +329,13 @@ class _ProPricingScreenState extends State<ProPricingScreen> {
 /// Number and money formats for the current locale. Prices are USD.
 class _Formats {
   _Formats(String locale)
-      : _count = NumberFormat.decimalPattern(locale),
-        _money = NumberFormat.simpleCurrency(locale: locale, name: 'USD'),
+      : _money = NumberFormat.simpleCurrency(locale: locale, name: 'USD'),
         _whole = NumberFormat.simpleCurrency(
             locale: locale, name: 'USD', decimalDigits: 0);
 
-  final NumberFormat _count;
   final NumberFormat _money;
   final NumberFormat _whole;
 
-  String count(int n) => _count.format(n);
   String money(int cents) => cents % 100 == 0
       ? _whole.format(cents ~/ 100)
       : _money.format(cents / 100);
@@ -425,51 +511,25 @@ class _BillingSwitch extends StatelessWidget {
 
 String _planName(AppLocalizations l10n, ProPlanId id) => switch (id) {
       ProPlanId.free => l10n.pricingPlanFree,
-      ProPlanId.critic => l10n.pricingPlanCritic,
-      ProPlanId.auteur => l10n.pricingPlanAuteur,
+      ProPlanId.pro => l10n.proLabel,
     };
 
 String _planTag(AppLocalizations l10n, ProPlanId id) => switch (id) {
       ProPlanId.free => l10n.pricingTagFree,
-      ProPlanId.critic => l10n.pricingTagCritic,
-      ProPlanId.auteur => l10n.pricingTagAuteur,
+      ProPlanId.pro => l10n.pricingTagPro,
     };
 
 String _planLead(AppLocalizations l10n, ProPlanId id) => switch (id) {
       ProPlanId.free => l10n.pricingLeadFree,
-      ProPlanId.critic => l10n.pricingLeadCritic,
-      ProPlanId.auteur => l10n.pricingLeadAuteur,
+      ProPlanId.pro => l10n.pricingLeadPro,
     };
 
-/// One line per thing the formula prices, plus the promise of no stars.
-List<String> _features(AppLocalizations l10n, ProPlan plan, _Formats fmt) {
-  final a = plan.allowance;
-  return [
-    l10n.pricingFeatNoStars,
-    l10n.pricingFeatWords(fmt.count(a.wordsPerTake)),
-    l10n.pricingFeatReviews(fmt.count(a.reviewsPerMonth)),
-    a.adFree ? l10n.pricingFeatNoAds : l10n.pricingFeatTaggedAds,
-    a.hostedChallenges == 0
-        ? l10n.pricingFeatJoinChallenges
-        : l10n.pricingFeatHostChallenges(fmt.count(a.hostedChallenges)),
-    switch (a.level) {
-      PlanLevel.basic => l10n.pricingFeatDataEssential,
-      PlanLevel.deep => l10n.pricingFeatDataDeep,
-      PlanLevel.archive => l10n.pricingFeatDataArchive,
-    },
-    l10n.pricingFeatFriends(fmt.count(a.friends)),
-    switch (a.level) {
-      PlanLevel.basic => l10n.pricingFeatSearchBasic,
-      PlanLevel.deep => l10n.pricingFeatSearchFilters,
-      PlanLevel.archive => l10n.pricingFeatSearchDescribe,
-    },
-    switch (a.level) {
-      PlanLevel.basic => l10n.pricingFeatSupportCommunity,
-      PlanLevel.deep => l10n.pricingFeatSupportEmail,
-      PlanLevel.archive => l10n.pricingFeatSupportPriority,
-    },
-  ];
-}
+/// What a plan includes, plus the promise of no stars.
+List<String> _features(AppLocalizations l10n, ProPlan plan) => [
+      l10n.pricingFeatNoStars,
+      plan.isFree ? l10n.pricingFeatTaggedAds : l10n.proPerkNoAds,
+      l10n.pricingFeatJoinChallenges,
+    ];
 
 class _PlanTile extends StatelessWidget {
   const _PlanTile({
@@ -535,11 +595,6 @@ class _PlanTile extends StatelessWidget {
                                 fontWeight: FontWeight.w700,
                               ),
                             ),
-                            if (plan.id == ProPlanId.critic)
-                              _Badge(
-                                text: l10n.pricingMostChosen,
-                                color: _C.cream,
-                              ),
                           ],
                         ),
                         const SizedBox(height: 3),
@@ -641,13 +696,15 @@ class _PlanPanel extends StatelessWidget {
     required this.plan,
     required this.yearly,
     required this.fmt,
+    required this.owned,
     required this.onUpgrade,
   });
 
   final ProPlan plan;
   final bool yearly;
   final _Formats fmt;
-  final VoidCallback onUpgrade;
+  final bool owned;
+  final VoidCallback? onUpgrade;
 
   @override
   Widget build(BuildContext context) {
@@ -687,9 +744,7 @@ class _PlanPanel extends StatelessWidget {
                   ],
                   Text(
                     key: const ValueKey('pro-pricing-panel-title'),
-                    plan.isFree
-                        ? l10n.pricingPanelFreeTitle
-                        : l10n.pricingPanelTitle(name),
+                    plan.isFree ? l10n.pricingPanelFreeTitle : name,
                     style: const TextStyle(
                       fontFamily: AppFonts.display,
                       color: _C.ink,
@@ -705,7 +760,7 @@ class _PlanPanel extends StatelessWidget {
                         color: _C.mute, fontSize: 15, height: 1.45),
                   ),
                   const SizedBox(height: 14),
-                  for (final (i, f) in _features(l10n, plan, fmt).indexed)
+                  for (final (i, f) in _features(l10n, plan).indexed)
                     Container(
                       padding: const EdgeInsets.symmetric(vertical: 9),
                       decoration: BoxDecoration(
@@ -771,7 +826,7 @@ class _PlanPanel extends StatelessWidget {
                     width: double.infinity,
                     child: FilledButton(
                       key: const ValueKey('pro-pricing-cta'),
-                      onPressed: onUpgrade,
+                      onPressed: owned ? null : onUpgrade,
                       style: FilledButton.styleFrom(
                         backgroundColor: plan.isFree ? _C.ink : accent,
                         foregroundColor: _C.dark,
@@ -782,9 +837,11 @@ class _PlanPanel extends StatelessWidget {
                           fontWeight: FontWeight.w700,
                         ),
                       ),
-                      child: Text(plan.isFree
-                          ? l10n.pricingCtaFree
-                          : l10n.pricingCtaUpgrade(name)),
+                      child: Text(owned
+                          ? l10n.proOwned
+                          : plan.isFree
+                              ? l10n.pricingCtaFree
+                              : l10n.proUpgrade),
                     ),
                   ),
                 ],

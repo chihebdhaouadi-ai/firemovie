@@ -2830,12 +2830,17 @@
   "proLabel": "BFilm Pro",
   "proBadge": "PRO",
   "proTitle": "Get BFilm Pro.",
-  "proBody": "Your watch history deserves more than a list. See what your taste says about you.",
-  "proPerkStats": "Annual & all-time stats",
-  "proPerkAlerts": "Watchlist alerts",
+  "proBody": "BFilm without ads.",
   "proPerkNoAds": "No ads, ever",
   "proUpgrade": "Upgrade to Pro",
   "proComingSoon": "BFilm Pro is coming soon.",
+  "pricingTagPro": "For watching without ads",
+  "pricingLeadPro": "Everything in Free, with no ads.",
+  "proOwned": "You have BFilm Pro",
+  "proSignInReason": "Sign in to get BFilm Pro",
+  "proPaymentPending": "Payment received. Switching Pro on…",
+  "proWelcome": "Welcome to BFilm Pro.",
+  "proCheckoutFailed": "Could not open the checkout. Try again.",
   "@proComingSoon": {
     "description": "Shown when Upgrade to Pro is tapped; there is no Pro purchase yet."
   },
@@ -2847,21 +2852,15 @@
   "@pricingTitleAccent": {
     "description": "Second, gold line of the pricing screen headline."
   },
-  "pricingSubtitle": "No stars and no scores out of ten, on any plan. Pick how much you want to say.",
-  "pricingYearlySaves": "Yearly: 2 months free",
+  "pricingSubtitle": "No stars and no scores out of ten, free or Pro.",
+  "pricingYearlySaves": "Yearly: save 30%",
   "pricingBillingLabel": "Billing period",
   "pricingMonthly": "Monthly",
   "pricingYearly": "Yearly",
   "pricingPlanLabel": "Plan",
   "pricingPlanFree": "Free",
-  "pricingPlanCritic": "Critic",
-  "pricingPlanAuteur": "Auteur",
   "pricingTagFree": "For finding your voice",
-  "pricingTagCritic": "For people who write every week",
-  "pricingTagAuteur": "For essays, clubs and big circles",
   "pricingLeadFree": "Everything you need to start talking about film.",
-  "pricingLeadCritic": "More room to write, no ads and deeper film data.",
-  "pricingLeadAuteur": "Long essays, a big circle and the whole film archive.",
   "pricingPerMonth": "/mo",
   "@pricingPerMonth": {
     "description": "Suffix after a monthly price, e.g. $4.99/mo."
@@ -2873,82 +2872,11 @@
   "pricingBilledMonthly": "billed every month",
   "pricingBilledYearly": "billed every year",
   "pricingNoPayment": "no payment needed",
-  "pricingMostChosen": "MOST CHOSEN",
-  "pricingPanelTitle": "Become a {plan}",
-  "@pricingPanelTitle": {
-    "description": "Heading of the selected plan's panel on the pricing screen.",
-    "placeholders": {
-      "plan": {
-        "type": "String",
-        "example": "Critic"
-      }
-    }
-  },
   "pricingPanelFreeTitle": "BFilm Free",
   "pricingFeatNoStars": "No star ratings. You speak.",
-  "pricingFeatWords": "Takes up to {count} words",
-  "@pricingFeatWords": {
-    "description": "Plan feature: longest take you can write.",
-    "placeholders": {
-      "count": {
-        "type": "String",
-        "example": "3,000"
-      }
-    }
-  },
-  "pricingFeatReviews": "{count} in-app reviews a month",
-  "@pricingFeatReviews": {
-    "description": "Plan feature: in-app reviews a month.",
-    "placeholders": {
-      "count": {
-        "type": "String",
-        "example": "60"
-      }
-    }
-  },
-  "pricingFeatNoAds": "No ads",
   "pricingFeatTaggedAds": "Ads, each one tagged “Ad”",
   "pricingFeatJoinChallenges": "Join every challenge",
-  "pricingFeatHostChallenges": "Join every challenge, host {count} a month",
-  "@pricingFeatHostChallenges": {
-    "description": "Plan feature: challenges you can host each month.",
-    "placeholders": {
-      "count": {
-        "type": "String",
-        "example": "3"
-      }
-    }
-  },
-  "pricingFeatDataEssential": "Film data: synopsis, cast, where to stream",
-  "pricingFeatDataDeep": "Deep film data: full crew, box office, release history",
-  "pricingFeatDataArchive": "Archive data: budgets, festivals, awards, export",
-  "pricingFeatFriends": "Up to {count} friends",
-  "@pricingFeatFriends": {
-    "description": "Plan feature: friend limit.",
-    "placeholders": {
-      "count": {
-        "type": "String",
-        "example": "500"
-      }
-    }
-  },
-  "pricingFeatSearchBasic": "Search by title and people",
-  "pricingFeatSearchFilters": "Search by mood, decade, language and service",
-  "pricingFeatSearchDescribe": "“Describe it” search, and search in friends’ takes",
-  "pricingFeatSupportCommunity": "Help center and community",
-  "pricingFeatSupportEmail": "Email support within 48 hours",
-  "pricingFeatSupportPriority": "Priority support within 12 hours",
   "pricingCtaFree": "Keep using Free",
-  "pricingCtaUpgrade": "Upgrade to {plan}",
-  "@pricingCtaUpgrade": {
-    "description": "Upgrade button on the pricing screen.",
-    "placeholders": {
-      "plan": {
-        "type": "String",
-        "example": "Critic"
-      }
-    }
-  },
   "pricingFinePrint": "Prices in US dollars, before any sales tax. Plans renew at the price shown. Cancel any time before your next billing date.",
   "profileTabStats": "Stats",
   "profileStatsWeekTakes": "{count, plural, =0{No takes this week.} =1{You posted 1 take this week.} other{You posted {count} takes this week.}}",

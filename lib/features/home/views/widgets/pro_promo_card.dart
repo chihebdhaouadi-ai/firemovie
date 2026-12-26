@@ -28,7 +28,7 @@ class ProPromoCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final theme = Theme.of(context);
-    final perks = [l10n.proPerkStats, l10n.proPerkAlerts, l10n.proPerkNoAds];
+    final perks = [l10n.proPerkNoAds];
 
     final content = Column(
       crossAxisAlignment: CrossAxisAlignment.start,

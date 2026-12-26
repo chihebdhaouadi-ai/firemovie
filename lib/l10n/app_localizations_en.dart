@@ -4081,14 +4081,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get proTitle => 'Get BFilm Pro.';
 
   @override
-  String get proBody =>
-      'Your watch history deserves more than a list. See what your taste says about you.';
-
-  @override
-  String get proPerkStats => 'Annual & all-time stats';
-
-  @override
-  String get proPerkAlerts => 'Watchlist alerts';
+  String get proBody => 'BFilm without ads.';
 
   @override
   String get proPerkNoAds => 'No ads, ever';
@@ -4100,6 +4093,27 @@ class AppLocalizationsEn extends AppLocalizations {
   String get proComingSoon => 'BFilm Pro is coming soon.';
 
   @override
+  String get pricingTagPro => 'For watching without ads';
+
+  @override
+  String get pricingLeadPro => 'Everything in Free, with no ads.';
+
+  @override
+  String get proOwned => 'You have BFilm Pro';
+
+  @override
+  String get proSignInReason => 'Sign in to get BFilm Pro';
+
+  @override
+  String get proPaymentPending => 'Payment received. Switching Pro on…';
+
+  @override
+  String get proWelcome => 'Welcome to BFilm Pro.';
+
+  @override
+  String get proCheckoutFailed => 'Could not open the checkout. Try again.';
+
+  @override
   String get pricingTitleLead => 'Stop rating.';
 
   @override
@@ -4107,10 +4121,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get pricingSubtitle =>
-      'No stars and no scores out of ten, on any plan. Pick how much you want to say.';
+      'No stars and no scores out of ten, free or Pro.';
 
   @override
-  String get pricingYearlySaves => 'Yearly: 2 months free';
+  String get pricingYearlySaves => 'Yearly: save 30%';
 
   @override
   String get pricingBillingLabel => 'Billing period';
@@ -4128,31 +4142,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get pricingPlanFree => 'Free';
 
   @override
-  String get pricingPlanCritic => 'Critic';
-
-  @override
-  String get pricingPlanAuteur => 'Auteur';
-
-  @override
   String get pricingTagFree => 'For finding your voice';
-
-  @override
-  String get pricingTagCritic => 'For people who write every week';
-
-  @override
-  String get pricingTagAuteur => 'For essays, clubs and big circles';
 
   @override
   String get pricingLeadFree =>
       'Everything you need to start talking about film.';
-
-  @override
-  String get pricingLeadCritic =>
-      'More room to write, no ads and deeper film data.';
-
-  @override
-  String get pricingLeadAuteur =>
-      'Long essays, a big circle and the whole film archive.';
 
   @override
   String get pricingPerMonth => '/mo';
@@ -4170,31 +4164,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get pricingNoPayment => 'no payment needed';
 
   @override
-  String get pricingMostChosen => 'MOST CHOSEN';
-
-  @override
-  String pricingPanelTitle(String plan) {
-    return 'Become a $plan';
-  }
-
-  @override
   String get pricingPanelFreeTitle => 'BFilm Free';
 
   @override
   String get pricingFeatNoStars => 'No star ratings. You speak.';
-
-  @override
-  String pricingFeatWords(String count) {
-    return 'Takes up to $count words';
-  }
-
-  @override
-  String pricingFeatReviews(String count) {
-    return '$count in-app reviews a month';
-  }
-
-  @override
-  String get pricingFeatNoAds => 'No ads';
 
   @override
   String get pricingFeatTaggedAds => 'Ads, each one tagged “Ad”';
@@ -4203,54 +4176,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get pricingFeatJoinChallenges => 'Join every challenge';
 
   @override
-  String pricingFeatHostChallenges(String count) {
-    return 'Join every challenge, host $count a month';
-  }
-
-  @override
-  String get pricingFeatDataEssential =>
-      'Film data: synopsis, cast, where to stream';
-
-  @override
-  String get pricingFeatDataDeep =>
-      'Deep film data: full crew, box office, release history';
-
-  @override
-  String get pricingFeatDataArchive =>
-      'Archive data: budgets, festivals, awards, export';
-
-  @override
-  String pricingFeatFriends(String count) {
-    return 'Up to $count friends';
-  }
-
-  @override
-  String get pricingFeatSearchBasic => 'Search by title and people';
-
-  @override
-  String get pricingFeatSearchFilters =>
-      'Search by mood, decade, language and service';
-
-  @override
-  String get pricingFeatSearchDescribe =>
-      '“Describe it” search, and search in friends’ takes';
-
-  @override
-  String get pricingFeatSupportCommunity => 'Help center and community';
-
-  @override
-  String get pricingFeatSupportEmail => 'Email support within 48 hours';
-
-  @override
-  String get pricingFeatSupportPriority => 'Priority support within 12 hours';
-
-  @override
   String get pricingCtaFree => 'Keep using Free';
-
-  @override
-  String pricingCtaUpgrade(String plan) {
-    return 'Upgrade to $plan';
-  }
 
   @override
   String get pricingFinePrint =>

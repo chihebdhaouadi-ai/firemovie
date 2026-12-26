@@ -103,6 +103,15 @@ Legend: ✅ implemented and verified · 🟡 partial or unverified · 🧪 mock 
 | Suggest a film to friends | 🟡 | `POST /api/social/movie-suggestions` |
 | Public profiles | ✅ | `/api/account/users/<id>` 200 |
 
+## BFilm Pro (`lib/features/pro`)
+
+| Feature | Status | Notes |
+|---|---|---|
+| Pricing screen: Free and BFilm Pro, monthly or yearly | ✅ | Prices in `domain/pro_plan.dart` must match Paddle's |
+| Checkout (Paddle overlay, web only) | 🟡 | Not yet run against Paddle. Needs the backend `PADDLE_*` settings and webhook |
+| No ads for Pro | 📝 | The app shows no ads yet |
+| Cancel or change a plan in the app | 📝 | Through the link in Paddle's receipt email |
+
 ## Profile and gamification (`lib/features/profile`, `leaderboard`)
 
 | Feature | Status | Notes |
