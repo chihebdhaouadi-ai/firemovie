@@ -17,10 +17,14 @@ import 'package:film_wise_mobile/features/home/views/widgets/calm/phone_bars.dar
 import 'package:film_wise_mobile/features/home/views/widgets/desktop_side_nav.dart';
 import 'package:film_wise_mobile/features/messaging/data/messaging_models.dart';
 import 'package:film_wise_mobile/features/messaging/data/messaging_repository.dart';
+import 'package:film_wise_mobile/features/messaging/views/inbox_sheets.dart';
+import 'package:film_wise_mobile/features/social/data/social_models.dart';
+import 'package:film_wise_mobile/features/social/data/social_repository.dart';
 import 'package:film_wise_mobile/features/stories/data/friend_story.dart';
 import 'package:film_wise_mobile/features/stories/data/story_repository.dart';
 import 'package:film_wise_mobile/features/stories/views/story_circles.dart';
 import 'package:film_wise_mobile/l10n/app_localizations.dart';
+import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -38,6 +42,19 @@ class _NoArticles implements ArticleRepository {
 
   @override
   Future<List<LatestArticle>> fetchLatest() async => const [];
+}
+
+class _Friends extends Fake implements SocialRepository {
+  @override
+  Future<Connections> connections() async => const Connections(
+        friends: [SocialUser(id: 2, username: 'friend')],
+        following: [],
+        followers: [],
+      );
+
+  @override
+  Future<NotificationsPage> notifications() async =>
+      NotificationsPage.fromJson(const {});
 }
 
 class _OneStory implements StoryRepository {
@@ -480,6 +497,121 @@ void main() {
       );
       expect(tester.takeException(), isNull);
     }
+  });
+
+  testWidgets('every Inbox button leaves the Inbox in place', (tester) async {
+    tester.view.physicalSize = const Size(1440, 900);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final bloc = HomeBloc(
+      repository: FakeHomeRepository(),
+      gateway: FakePointsGateway(),
+    )..add(const HomeStarted());
+    addTearDown(bloc.close);
+    await tester.pumpWidget(MaterialApp(
+      theme: AppTheme.dark(),
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      supportedLocales: AppLocalizations.supportedLocales,
+      home: BlocProvider.value(
+        value: bloc,
+        child: HomeScreen(
+          messaging: _messaging(),
+          social: _Friends(),
+          articles: const _NoArticles(),
+        ),
+      ),
+    ));
+    Future<void> wait() async {
+      for (var i = 0; i < 6; i++) {
+        await tester.pump(const Duration(milliseconds: 120));
+      }
+    }
+
+    Future<void> tap(String key) async {
+      await tester.tap(find.byKey(Key(key)));
+      await wait();
+      expect(tester.takeException(), isNull, reason: key);
+    }
+
+    void inboxIsThere(String after) {
+      expect(find.byKey(const Key('inbox-list-pane')).hitTestable(),
+          findsOneWidget,
+          reason: after);
+    }
+
+    /// Closes the pop-up on top with a click beside it.
+    Future<void> clickAway(String after) async {
+      await tester.tapAt(const Offset(1430, 890));
+      await wait();
+      expect(find.byKey(const ValueKey('app-panel')), findsNothing,
+          reason: after);
+      inboxIsThere(after);
+    }
+
+    await wait();
+    await tester.tap(find.text(_en.homeInboxTitle).first);
+    await wait();
+    inboxIsThere('opening');
+
+    // The pencil: every choice opens its own window over the Inbox.
+    for (final choice in InboxCreate.values) {
+      await tap('inbox-create');
+      await tap('inbox-create-${choice.name}');
+      expect(find.byKey(const ValueKey('app-panel')), findsOneWidget,
+          reason: choice.name);
+      await clickAway(choice.name);
+    }
+    await tap('inbox-empty-new');
+    await tap('pick-friend-2');
+    inboxIsThere('a friend picked');
+    expect(find.byKey(const ValueKey('chat-pane-10')), findsOneWidget);
+
+    // A chat's own menu, by right-click.
+    for (final option in ['pin', 'mute', 'unread']) {
+      await tester.tap(find.byKey(const ValueKey('conversation-11')),
+          buttons: kSecondaryMouseButton);
+      await wait();
+      await tap('chat-option-$option');
+      inboxIsThere(option);
+    }
+    for (final option in ['clear', 'block', 'delete']) {
+      await tester.tap(find.byKey(const ValueKey('conversation-10')),
+          buttons: kSecondaryMouseButton);
+      await wait();
+      await tap('chat-option-$option');
+      expect(find.byKey(const Key('confirm-action')), findsOneWidget);
+      await clickAway(option);
+    }
+
+    // Inside a chat.
+    for (final choice in ['movie', 'poll']) {
+      await tap('chat-attach');
+      await tap('attach-$choice');
+      await clickAway(choice);
+    }
+    await tap('chat-emoji');
+    expect(find.byKey(const Key('emoji-panel')), findsOneWidget);
+    await tap('chat-emoji');
+    await tester.tap(find.text('Hello').last, buttons: kSecondaryMouseButton);
+    await wait();
+    await tap('hold-reply');
+    expect(find.byKey(const Key('reply-bar')), findsOneWidget);
+    inboxIsThere('reply');
+    await tap('chat-menu');
+    await tap('chat-menu-mute');
+    inboxIsThere('mute from the chat');
+    await tap('chat-menu');
+    await tap('chat-menu-report');
+    await clickAway('report');
+
+    // Deleting for real takes the chat away and nothing else.
+    await tap('chat-menu');
+    await tap('chat-menu-delete');
+    await tap('confirm-action');
+    inboxIsThere('deleted');
+    expect(find.byKey(const ValueKey('conversation-10')), findsNothing);
+    expect(find.byKey(const Key('chat-pane-empty')), findsOneWidget);
+    await tester.pumpWidget(const SizedBox());
   });
 
   testWidgets('a new Home keeps its clean surface when the old one closes',

@@ -10,6 +10,7 @@ import '../../../core/widgets/avatar_frame.dart';
 import '../../../core/widgets/luxe_palette.dart';
 import '../../social/data/social_models.dart';
 import '../data/messaging_models.dart';
+import 'chat_sheets.dart' show ChatMenuItem, showChatMenu;
 
 /// What the + button can start.
 enum InboxCreate { message, group, topic, blocked }
@@ -18,38 +19,31 @@ ShapeBorder get _sheetShape => const RoundedRectangleBorder(
       borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
     );
 
-/// The + menu: a new message, a group or a private topic.
+/// What the pencil starts: a new message, a group or a private topic, and the
+/// way to the people one has blocked.
 Future<InboxCreate?> showCreateMenu(BuildContext context) {
   final l10n = context.l10n;
-  Widget option(IconData icon, String label, InboxCreate value) => ListTile(
-        key: Key('inbox-create-${value.name}'),
-        leading: Icon(icon, color: LuxeColors.text),
-        title:
-            Text(label, style: TextStyle(color: LuxeColors.text, fontSize: 16)),
-        onTap: () => Navigator.of(context).pop(value),
-      );
-  return showAppSheet<InboxCreate>(
-    menu: true,
-    context: context,
-    backgroundColor: LuxeColors.bg,
-    shape: _sheetShape,
-    builder: (context) => SafeArea(
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          const SizedBox(height: 8),
-          option(
-              BootstrapIcons.chat, l10n.inboxNewMessage, InboxCreate.message),
-          option(BootstrapIcons.person_plus, l10n.inboxCreateGroup,
-              InboxCreate.group),
-          option(BootstrapIcons.lock, l10n.inboxCreateTopic, InboxCreate.topic),
-          Divider(height: 1, color: LuxeColors.hair),
-          option(BootstrapIcons.slash_circle, l10n.chatBlockedPeople,
-              InboxCreate.blocked),
-          const SizedBox(height: 8),
-        ],
-      ),
-    ),
+  return showChatMenu<InboxCreate>(
+    context,
+    title: l10n.inboxCreate,
+    items: [
+      for (final (value, icon, label) in [
+        (InboxCreate.message, BootstrapIcons.chat, l10n.inboxNewMessage),
+        (InboxCreate.group, BootstrapIcons.people, l10n.inboxCreateGroup),
+        (InboxCreate.topic, BootstrapIcons.lock, l10n.inboxCreateTopic),
+        (
+          InboxCreate.blocked,
+          BootstrapIcons.slash_circle,
+          l10n.chatBlockedPeople
+        ),
+      ])
+        ChatMenuItem(
+          key: Key('inbox-create-${value.name}'),
+          value: value,
+          icon: icon,
+          label: label,
+        ),
+    ],
   );
 }
 
