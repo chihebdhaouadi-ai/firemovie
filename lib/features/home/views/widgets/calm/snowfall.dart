@@ -6,37 +6,49 @@ import 'package:flutter/material.dart';
 import '../../../../../core/motion.dart';
 import '../../../../../core/theme/app_palette.dart';
 
-/// Snow falling over [child], the top bar: specks far away, small flakes, and
-/// now and then a large one out of focus close by. They melt before they
-/// reach the bar's lower edge, and let every tap through.
-///
-/// Drawn 20 times a second from a timer, not at the screen's own rate, so the
-/// page behind stays cheap. Still while the bar is covered or the app is in
-/// the background, and gone when the device asks for reduced motion.
-class Snowfall extends StatefulWidget {
-  const Snowfall({super.key, required this.child});
+/// The one clock of everything that snows, so two of them cost the page no
+/// more drawings than one.
+class _SnowClock extends ValueNotifier<double> {
+  // Starts well in, so the snow is already there.
+  _SnowClock() : super(60);
 
-  final Widget child;
+  static final instance = _SnowClock();
 
-  /// Tests that wait for the page to settle turn it off.
-  @visibleForTesting
-  static bool enabled = true;
+  Timer? _timer;
+  int _watched = 0;
 
-  @override
-  State<Snowfall> createState() => _SnowfallState();
+  void start() {
+    _watched++;
+    _timer ??= Timer.periodic(
+      SnowTime.frame,
+      (_) => value += SnowTime.frame.inMilliseconds / 1000,
+    );
+  }
+
+  void stop() {
+    if (--_watched > 0) return;
+    _timer?.cancel();
+    _timer = null;
+  }
 }
 
-class _SnowfallState extends State<Snowfall> {
-  static const _frame = Duration(milliseconds: 50);
+/// Seconds of snow for a widget that moves with it. Stands still while the
+/// widget is covered or the app is in the background.
+mixin SnowTime<T extends StatefulWidget> on State<T> {
+  static const frame = Duration(milliseconds: 50);
 
-  /// Seconds of snow so far. Starts well in, so the bar is already full.
-  final ValueNotifier<double> _time = ValueNotifier(60);
+  final ValueNotifier<double> snowTime =
+      ValueNotifier(_SnowClock.instance.value);
   late final AppLifecycleListener _life;
-  Timer? _timer;
+  bool _running = false;
   bool _inFront = true;
   bool _uncovered = true;
 
-  bool get _wanted => Snowfall.enabled && calmMotion(_frame) != Duration.zero;
+  /// Off in tests that wait for the page to settle, and when the device asks
+  /// for reduced motion.
+  bool get snowing => Snowfall.enabled && calmMotion(frame) != Duration.zero;
+
+  void _tick() => snowTime.value = _SnowClock.instance.value;
 
   @override
   void initState() {
@@ -55,29 +67,57 @@ class _SnowfallState extends State<Snowfall> {
     _run();
   }
 
-  void _run() {
-    if (!(_wanted && _inFront && _uncovered)) {
-      _timer?.cancel();
-      _timer = null;
-      return;
+  void _run([bool gone = false]) {
+    final run = !gone && snowing && _inFront && _uncovered;
+    if (run == _running) return;
+    _running = run;
+    if (run) {
+      _SnowClock.instance
+        ..addListener(_tick)
+        ..start();
+    } else {
+      _SnowClock.instance
+        ..removeListener(_tick)
+        ..stop();
     }
-    _timer ??= Timer.periodic(
-      _frame,
-      (_) => _time.value += _frame.inMilliseconds / 1000,
-    );
   }
 
   @override
   void dispose() {
-    _timer?.cancel();
+    _run(true);
     _life.dispose();
-    _time.dispose();
+    snowTime.dispose();
     super.dispose();
   }
+}
+
+/// Snow falling over [child], the top bar: specks far away, small flakes, and
+/// now and then a large one out of focus close by. They melt before they
+/// reach the bar's lower edge, and let every tap through.
+///
+/// Drawn 20 times a second from a timer, not at the screen's own rate, so the
+/// page behind stays cheap. Still while the bar is covered or the app is in
+/// the background, and gone when the device asks for reduced motion.
+class Snowfall extends StatefulWidget {
+  const Snowfall({super.key, required this.child, this.color});
+
+  final Widget child;
+
+  /// Of the snow, where the ground does not follow light and dark.
+  final Color? color;
+
+  /// Tests that wait for the page to settle turn it off.
+  @visibleForTesting
+  static bool enabled = true;
 
   @override
+  State<Snowfall> createState() => _SnowfallState();
+}
+
+class _SnowfallState extends State<Snowfall> with SnowTime {
+  @override
   Widget build(BuildContext context) {
-    if (!_wanted) return widget.child;
+    if (!snowing) return widget.child;
     return Stack(
       fit: StackFit.passthrough,
       children: [
@@ -90,9 +130,11 @@ class _SnowfallState extends State<Snowfall> {
                   child: CustomPaint(
                     key: const ValueKey('snowfall'),
                     painter: _SnowPainter(
-                      _time,
-                      // White does not show on paper; a cold grey does.
-                      themed(const Color(0xFFFFFFFF), const Color(0xFF6F8798)),
+                      snowTime,
+                      widget.color ??
+                          // White does not show on paper; a cold grey does.
+                          themed(
+                              const Color(0xFFFFFFFF), const Color(0xFF6F8798)),
                     ),
                   ),
                 ),

@@ -16,6 +16,7 @@ import '../../../data/home_models.dart';
 import '../take_summary_card.dart' show TakeAvatar, relativeTakeTime;
 import 'calm_controls.dart';
 import 'calm_posts.dart';
+import 'holiday_card.dart';
 
 /// What the wide shell hands to Explore: the composer it opens from the top
 /// bar, and the ways in for guests.
@@ -120,7 +121,10 @@ class ExploreSide extends StatelessWidget {
 /// What BFilm is, in two lines, with the ways in. Quiet, so the
 /// posts stay the loudest thing on the page.
 class GuestWelcome extends StatelessWidget {
-  const GuestWelcome({super.key, this.onJoin, this.onSignIn});
+  const GuestWelcome({super.key, this.onJoin, this.onSignIn, this.today});
+
+  /// For tests; Christmas has its own look.
+  final DateTime? today;
 
   final VoidCallback? onJoin;
   final VoidCallback? onSignIn;
@@ -128,6 +132,33 @@ class GuestWelcome extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
+    if (HolidayCard.inSeason(today ?? DateTime.now())) {
+      return HolidayCard(
+        key: const ValueKey('guest-welcome'),
+        title: l10n.guestIntroTitle,
+        body: l10n.guestIntroBody,
+        actions: [
+          HolidayPill(
+            key: const ValueKey('guest-join'),
+            text: l10n.authCreateAccount,
+            strong: true,
+            onTap: onJoin,
+          ),
+          // Phones have it at the top of the page.
+          if (onSignIn != null)
+            HolidayPill(
+              key: const ValueKey('guest-sign-in'),
+              text: l10n.authSignIn,
+              onTap: onSignIn,
+            ),
+          HolidayPill(
+            key: const ValueKey('guest-new-here'),
+            text: l10n.aboutNewHere,
+            onTap: () => AboutPage.newHere.open(context),
+          ),
+        ],
+      );
+    }
     return Container(
       key: const ValueKey('guest-welcome'),
       padding: const EdgeInsets.fromLTRB(24, 20, 24, 20),
