@@ -11,6 +11,9 @@ All notable changes to the FilmSage Flutter client. Format:
 - Web: a bee-guided tour of the app in all nine languages, with tasks to complete along the way and a short review at the end that is sent to the server (the privacy page says so) (saved on the device, copied by the person). It opens only from the invite link, `/?tour=invite`.
 
 ### Changed
+- Follow (#75): profiles and lists say Follow, Follow back and Unfollow instead of friend requests. Following works at once; following each other makes friends, with Chat, Recommend and Activity as before. Needs backend #92.
+- Settings (#75): an Account part with photo, cover, name, bio, email and password. A new email or password asks for the current one; a new password signs other devices out. Recommend a movie left the settings. Needs backend #92.
+- Takes on profiles (#75): the film's name stands above the words.
 - Create list (#74): one quiet card in two steps, films first, then the name and an optional description, which the list's page shows. Found films say Add; hold a poster to move it. Edit list looks the same. Needs backend #90.
 - The form for a new post (#74) keeps only the photo and video icons.
 - The form for a new post (#73) has no boxes: Cancel, New post and ? on top, your photo and name, the kinds as words, bare text fields, and icons for photo, video, scene, poll and list. A Spoilers switch and Post stand at the bottom; on phones they stay above the keyboard.

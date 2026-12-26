@@ -14,8 +14,9 @@ import 'widgets/profile_layout.dart' show ProfileSettingsAction;
 /// Opens the settings over the profile.
 Future<void> showProfileSettings(
   BuildContext context,
-  List<ProfileSettingsAction> actions,
-) =>
+  List<ProfileSettingsAction> actions, {
+  Widget? account,
+}) =>
     showAppSheet<void>(
       context: context,
       isScrollControlled: true,
@@ -23,22 +24,26 @@ Future<void> showProfileSettings(
       showDragHandle: true,
       backgroundColor: HomeLook.background,
       constraints: const BoxConstraints(maxWidth: 520),
-      builder: (_) => ProfileSettings(actions: actions),
+      builder: (_) => ProfileSettings(actions: actions, account: account),
     );
 
-/// How the app looks and speaks, chosen on the spot, then the places
-/// settings lead to.
+/// Your account, how the app looks and speaks, all changed on the spot, then
+/// the places settings lead to.
 class ProfileSettings extends StatelessWidget {
-  const ProfileSettings({super.key, required this.actions});
+  const ProfileSettings({super.key, required this.actions, this.account});
 
   final List<ProfileSettingsAction> actions;
+
+  /// What can be changed about you, on top.
+  final Widget? account;
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     return SingleChildScrollView(
       key: const Key('profile-settings'),
-      padding: const EdgeInsets.fromLTRB(24, 8, 24, 24),
+      padding: EdgeInsets.fromLTRB(
+          24, 8, 24, 24 + MediaQuery.viewInsetsOf(context).bottom),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -66,6 +71,11 @@ class ProfileSettings extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 14),
+          if (account case final account?) ...[
+            _label(l10n.settingsAccount),
+            account,
+            const SizedBox(height: 22),
+          ],
           _label(l10n.profileThemeDialogTitle),
           ValueListenableBuilder<ThemeMode>(
             valueListenable: AppThemeMode.current,

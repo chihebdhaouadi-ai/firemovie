@@ -229,7 +229,11 @@ void main() {
     expect(find.byTooltip(_en.profileSettingsTooltip), findsOneWidget);
     await _openSettings(tester);
     expect(find.byType(ProfileSettings), findsOneWidget);
-    expect(find.text(_en.suggestMovieAction), findsOneWidget);
+    // Recommending starts on a film or a friend, not here.
+    expect(find.text(_en.suggestMovieAction), findsNothing);
+    for (final row in ['photo', 'cover', 'name', 'bio', 'email', 'password']) {
+      expect(find.byKey(Key('account-$row')), findsOneWidget);
+    }
     expect(find.text(_en.profileLogout), findsOneWidget);
   });
 
@@ -288,84 +292,89 @@ void main() {
     expect(find.byTooltip(_en.profileSearchTooltip), findsNothing);
   });
 
-  testWidgets('add friend sends a request and shows it as outgoing',
-      (tester) async {
-    late http.Request sent;
-    final client = MockClient((request) async {
-      if (request.url.path == '/api/social/friend-requests') {
-        sent = request;
+  /// A server that keeps who follows whom.
+  MockClient followServer(String friendship, List<String> asked) {
+    var now = friendship;
+    return MockClient((request) async {
+      if (request.url.path == '/api/social/users/9/follow') {
+        asked.add(request.method);
+        now = switch ((request.method, now)) {
+          ('PUT', 'incoming') => 'friends',
+          ('PUT', _) => 'outgoing',
+          (_, 'friends') => 'incoming',
+          _ => 'none',
+        };
         return http.Response(
-          jsonEncode({'id': 31, 'status': 'pending'}),
-          201,
-          headers: _json,
-        );
-      }
-      return http.Response(_otherBody, 200, headers: _json);
-    });
-    await _pump(tester, client, userId: 9);
-    await tester.pumpAndSettle();
-
-    await tester.tap(find.text(_en.friendAdd));
-    await tester.pumpAndSettle();
-
-    expect(jsonDecode(sent.body), {'user_id': 9});
-    expect(find.text(_en.friendCancelRequest), findsOneWidget);
-    expect(find.text(_en.friendAdd), findsNothing);
-  });
-
-  testWidgets('a failed friend request returns to add friend with a notice',
-      (tester) async {
-    final client = MockClient((request) async {
-      if (request.url.path == '/api/social/friend-requests') {
-        return http.Response('{}', 500, headers: _json);
-      }
-      return http.Response(_otherBody, 200, headers: _json);
-    });
-    await _pump(tester, client, userId: 9);
-    await tester.pumpAndSettle();
-
-    await tester.tap(find.text(_en.friendAdd));
-    await tester.pumpAndSettle();
-
-    expect(find.text(_en.friendActionFailed), findsOneWidget);
-    expect(find.text(_en.friendAdd), findsOneWidget);
-    expect(find.text(_en.friendCancelRequest), findsNothing);
-  });
-
-  testWidgets(
-      'already connected shows a notice and refreshes to the real state',
-      (tester) async {
-    var connected = false;
-    final client = MockClient((request) async {
-      if (request.url.path == '/api/social/friend-requests') {
-        connected = true;
-        return http.Response(
-          jsonEncode(
-              {'detail': 'Already connected.', 'code': 'already_connected'}),
-          400,
-          headers: _json,
-        );
+            jsonEncode({'friendship': now, 'followers': 1}), 200,
+            headers: _json);
       }
       return http.Response(
-        jsonEncode({
-          'id': 9,
-          'username': 'otheruser',
-          'friendship': connected ? 'friends' : 'none',
-          'stats': {'watched': 10, 'watchlist': 1, 'reviews': 0},
-        }),
-        200,
-        headers: _json,
-      );
+          jsonEncode({
+            ...jsonDecode(_otherBody) as Map<String, dynamic>,
+            'friendship': now,
+          }),
+          200,
+          headers: _json);
     });
-    await _pump(tester, client, userId: 9);
-    await tester.pumpAndSettle();
+  }
 
+  testWidgets('Follow works at once and Unfollow takes it back',
+      (tester) async {
+    final asked = <String>[];
+    await _pump(tester, followServer('none', asked), userId: 9);
+    await tester.pumpAndSettle();
+    // Chat and Recommend are for friends.
+    expect(find.text(_en.profileChat), findsNothing);
     await tester.tap(find.text(_en.friendAdd));
     await tester.pumpAndSettle();
-
-    expect(find.text(_en.friendAlreadyConnected), findsOneWidget);
-    expect(find.text(_en.friendFriends), findsOneWidget);
     expect(find.text(_en.friendAdd), findsNothing);
+    await tester.tap(find.text(_en.friendCancelRequest));
+    await tester.pumpAndSettle();
+    expect(find.text(_en.friendAdd), findsOneWidget);
+    expect(asked, ['PUT', 'DELETE']);
+  });
+
+  testWidgets('following back makes friends: Follow, Chat, then Recommend',
+      (tester) async {
+    final asked = <String>[];
+    await _pump(tester, followServer('incoming', asked), userId: 9);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(_en.friendAccept));
+    await tester.pumpAndSettle();
+    final places = [
+      for (final text in [
+        _en.friendCancelRequest,
+        _en.profileChat,
+        _en.filmSuggest,
+      ])
+        tester.getTopLeft(find.text(text)),
+    ];
+    for (var i = 1; i < places.length; i++) {
+      expect(places[i].dy > places[i - 1].dy || places[i].dx > places[i - 1].dx,
+          isTrue);
+    }
+    // Ending a friendship asks first.
+    await tester.tap(find.text(_en.friendCancelRequest));
+    await tester.pumpAndSettle();
+    expect(find.text(_en.unfollowConfirm('otheruser')), findsOneWidget);
+    await tester.tap(find.byKey(const Key('unfollow-confirm')));
+    await tester.pumpAndSettle();
+    expect(asked, ['PUT', 'DELETE']);
+    expect(find.text(_en.friendAccept), findsOneWidget);
+    expect(find.text(_en.profileChat), findsNothing);
+  });
+
+  testWidgets('a refused follow goes back and says so', (tester) async {
+    final client = MockClient((request) async =>
+        request.url.path == '/api/social/users/9/follow'
+            ? http.Response('{}', 500, headers: _json)
+            : http.Response(_otherBody, 200, headers: _json));
+    await _pump(tester, client, userId: 9);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(_en.friendAdd));
+    await tester.pumpAndSettle();
+    expect(find.text(_en.friendActionFailed), findsOneWidget);
+    expect(find.text(_en.friendAdd), findsOneWidget);
   });
 
   testWidgets('public profile renders film shelves and takes from its content',
@@ -408,6 +417,9 @@ void main() {
     await _openTab(tester, 1);
     expect(find.text('A memorable scene'), findsOneWidget);
     expect(find.byType(ProfileTakes), findsOneWidget);
+    // The film leads, the words follow.
+    expect(tester.getTopLeft(find.text('First film').last).dy,
+        lessThan(tester.getTopLeft(find.text('A memorable scene')).dy));
   });
 
   testWidgets('activity is on a friend\'s profile and is asked of no one else',

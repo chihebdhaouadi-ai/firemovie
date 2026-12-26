@@ -65,6 +65,28 @@ class ProfileRepository {
     ];
   }
 
+  /// Your email, and whether there is a password: people who only signed in
+  /// with Google have none.
+  Future<({String email, bool hasPassword})> fetchAccount() async {
+    final me = await _client.getJson('/api/account/profile');
+    return (
+      email: me['email'] as String? ?? '',
+      hasPassword: me['has_password'] as bool? ?? true,
+    );
+  }
+
+  Future<void> saveName(String name) =>
+      _client.patchJson('/api/account/profile', body: {'username': name});
+
+  Future<void> saveEmail(String email, {required String password}) =>
+      _client.postJson('/api/account/email',
+          body: {'email': email, 'password': password});
+
+  /// Gives back the token this device goes on with: the old one ends.
+  Future<String> savePassword(String next, {String current = ''}) async =>
+      (await _client.postJson('/api/account/password',
+          body: {'current': current, 'new': next}))['token'] as String;
+
   Future<void> saveBio(String bio) async {
     await _client.patchJson('/api/account/profile', body: {'bio': bio});
   }

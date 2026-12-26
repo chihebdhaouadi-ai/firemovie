@@ -138,6 +138,14 @@ class _TakeRow extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
+                  if (about.isNotEmpty) ...[
+                    Text(about,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: HomeLook.text(14,
+                            weight: FontWeight.w500, color: HomeLook.muted)),
+                    const SizedBox(height: 4),
+                  ],
                   Text(
                     lead,
                     maxLines: 4,
@@ -156,14 +164,6 @@ class _TakeRow extends StatelessWidget {
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
                         style: HomeLook.text(15, height: 1.45)),
-                  ],
-                  if (about.isNotEmpty) ...[
-                    const SizedBox(height: 6),
-                    Text(about,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: HomeLook.text(14,
-                            weight: FontWeight.w500, color: HomeLook.muted)),
                   ],
                   const SizedBox(height: 8),
                   Wrap(

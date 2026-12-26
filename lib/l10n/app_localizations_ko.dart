@@ -1177,16 +1177,16 @@ class AppLocalizationsKo extends AppLocalizations {
   String get profileNoConnections => '아직 아무도 없어요.';
 
   @override
-  String get friendAdd => '친구 추가';
+  String get friendAdd => '팔로우';
 
   @override
-  String get friendCancelRequest => '요청 취소';
+  String get friendCancelRequest => '언팔로우';
 
   @override
-  String get friendAccept => '수락';
+  String get friendAccept => '맞팔로우';
 
   @override
-  String get friendDecline => '거절';
+  String get friendDecline => '삭제';
 
   @override
   String get friendFriends => '친구';
@@ -1195,7 +1195,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get friendRequestSent => '친구 요청을 보냈어요.';
 
   @override
-  String get friendActionFailed => '친구 요청을 변경하지 못했어요. 다시 시도하세요.';
+  String get friendActionFailed => '변경하지 못했어요. 다시 시도하세요.';
 
   @override
   String get friendRequestGone => '더 이상 유효하지 않은 요청이에요.';
@@ -1291,12 +1291,12 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String notificationFriendRequest(String name) {
-    return '$name님이 친구 요청을 보냈어요.';
+    return '$name님이 팔로우했어요.';
   }
 
   @override
   String notificationFriendAccepted(String name) {
-    return '$name님이 친구 요청을 수락했어요.';
+    return '$name님이 맞팔로우했어요.';
   }
 
   @override
@@ -3679,7 +3679,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get notificationsTabRequests => '요청';
 
   @override
-  String get notificationsGroupRequests => '친구 요청';
+  String get notificationsGroupRequests => '새 팔로워';
 
   @override
   String get notificationsGroupNew => '새 알림';
@@ -4408,6 +4408,53 @@ class AppLocalizationsKo extends AppLocalizations {
   String get listCreateNow => '만들기';
 
   @override
+  String unfollowConfirm(String name) {
+    return '$name님을 언팔로우할까요? 더 이상 친구가 아니게 돼요.';
+  }
+
+  @override
+  String get settingsAccount => '계정';
+
+  @override
+  String get settingsPhoto => '사진';
+
+  @override
+  String get settingsName => '이름';
+
+  @override
+  String get settingsCurrentPassword => '현재 비밀번호';
+
+  @override
+  String get settingsNewPassword => '새 비밀번호';
+
+  @override
+  String get settingsSetPassword => '설정 안 됨';
+
+  @override
+  String get settingsWrongPassword => '현재 비밀번호가 아니에요.';
+
+  @override
+  String get settingsNameTaken => '이미 사용 중인 이름이에요.';
+
+  @override
+  String get settingsNameRules => '글자, 숫자, . _ - 만 쓰고 띄어쓰기는 안 돼요.';
+
+  @override
+  String get settingsEmailTaken => '다른 계정이 쓰는 이메일이에요.';
+
+  @override
+  String get settingsPasswordFirst => '먼저 비밀번호를 설정하세요. 그다음 이메일을 바꿀 수 있어요.';
+
+  @override
+  String get settingsPasswordNote => '다른 기기에서는 로그아웃돼요.';
+
+  @override
+  String get settingsTooMany => '시도가 너무 많아요. 한 시간 뒤에 다시 하세요.';
+
+  @override
+  String get settingsSaved => '저장했어요';
+
+  @override
   String get homePost => '게시';
 
   @override
@@ -4847,7 +4894,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get onboardingPeopleTitle => '팔로우할 사람 찾기';
 
   @override
-  String get onboardingPeopleBody => '하트를 가장 많이 받는 사람들이에요. 친구 요청이 전달돼요.';
+  String get onboardingPeopleBody => '하트를 가장 많이 받는 사람들이에요. 고른 사람을 팔로우해요.';
 
   @override
   String get onboardingRequested => '요청함';
@@ -5968,17 +6015,17 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String tourFriendTask(String name) {
-    return '마지막 퀘스트: 친구 만들기. $name 님을 검색해 프로필에서 친구 요청을 보내요.';
+    return '마지막 퀘스트: 팔로우. $name 님을 검색해 프로필에서 ‘팔로우’를 눌러요.';
   }
 
   @override
   String tourFriendHint(String name) {
-    return '검색창에 $name 입력, 회원을 고른 뒤 ‘추가’를 눌러요.';
+    return '검색창에 $name 입력, 회원을 고른 뒤 ‘팔로우’를 눌러요.';
   }
 
   @override
   String tourFriendDone(String name) {
-    return '요청 완료! $name 님이 좋아할 거예요. 저라면 그래요.';
+    return '팔로우 완료! $name 님이 좋아할 거예요. 저라면 그래요.';
   }
 
   @override

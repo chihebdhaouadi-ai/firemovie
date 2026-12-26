@@ -139,6 +139,17 @@ class _HomeScreenState extends State<HomeScreen> implements PageHost {
 
   /// Your username, for the composer's preview card.
   String? _myName;
+
+  /// The name or photo changed in Settings.
+  void _viewerChanged() {
+    final viewer = Viewer.current.value;
+    if (viewer == null || !mounted) return;
+    setState(() {
+      _myName = viewer.name;
+      _avatarUrl = viewer.avatarUrl;
+    });
+  }
+
   int _unreadCount = 0;
   int? _myId;
   int _unreadMessages = 0;
@@ -267,12 +278,14 @@ class _HomeScreenState extends State<HomeScreen> implements PageHost {
   @override
   void initState() {
     super.initState();
+    Viewer.current.addListener(_viewerChanged);
     HardwareKeyboard.instance.addHandler(_onKey);
     if (widget.signedIn) unawaited(_loadNavData());
   }
 
   @override
   void dispose() {
+    Viewer.current.removeListener(_viewerChanged);
     HardwareKeyboard.instance.removeHandler(_onKey);
     _searchFocus.dispose();
     _router?.detach(this);

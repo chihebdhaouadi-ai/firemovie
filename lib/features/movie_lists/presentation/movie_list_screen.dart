@@ -24,7 +24,6 @@ import '../../film_reviews/presentation/widgets/comment_thread.dart';
 import '../../film_reviews/presentation/widgets/mention_suggestions.dart';
 import '../../film_reviews/presentation/widgets/take_heart.dart'
     show heartColor;
-import '../../find/data/movie.dart' show ServerFailure;
 import '../../profile/data/profile_models.dart';
 import '../../profile/data/profile_repository.dart';
 import '../../profile/views/profile_screen.dart';
@@ -209,17 +208,6 @@ class _MovieListScreenState extends State<MovieListScreen> {
     unawaited(_loadOwnerProfile());
   }
 
-  Future<void> _refreshOwnerProfile() async {
-    try {
-      final profile = await _profileRepository.fetchUser(_list.owner.id);
-      if (mounted) setState(() => _ownerProfile = profile);
-    } catch (_) {
-      if (!mounted) return;
-      setState(() => _ownerProfileFailed = true);
-      _showFriendSnack(context.l10n.listFollowStatusFailed);
-    }
-  }
-
   void _openUser(int userId) {
     if (userId <= 0) return;
     Navigator.of(context).push<void>(
@@ -233,102 +221,25 @@ class _MovieListScreenState extends State<MovieListScreen> {
     );
   }
 
-  void _setOwnerFriendship(Friendship friendship, {int? friendRequestId}) {
-    final profile = _ownerProfile;
-    if (profile == null) return;
-    setState(() {
-      _ownerProfile = profile.withFriendship(
-        friendship,
-        friendRequestId: friendRequestId,
-      );
-    });
-  }
-
   void _showFriendSnack(String message) {
     ScaffoldMessenger.maybeOf(context)
         ?.showSnackBar(SnackBar(content: Text(message)));
   }
 
-  Future<void> _sendFollowRequest() async {
+  Future<void> _follow({required bool on}) async {
     final profile = _ownerProfile;
     if (profile == null || _friendBusy) return;
+    void show(Friendship state) =>
+        setState(() => _ownerProfile = _ownerProfile?.withFriendship(state));
     setState(() => _friendBusy = true);
-    _setOwnerFriendship(Friendship.outgoing);
     try {
-      final requestId = await _social.sendFriendRequest(profile.id);
-      if (!mounted) return;
-      _setOwnerFriendship(Friendship.outgoing, friendRequestId: requestId);
-      _showFriendSnack(context.l10n.friendRequestSent);
-    } catch (error) {
-      if (!mounted) return;
-      if (error is ServerFailure && error.code == 'already_connected') {
-        _showFriendSnack(context.l10n.friendAlreadyConnected);
-        await _refreshOwnerProfile();
-      } else {
-        _setOwnerFriendship(Friendship.none);
-        _showFriendSnack(context.l10n.friendActionFailed);
-      }
+      final now = await (on ? _social.follow : _social.unfollow)(profile.id);
+      if (mounted) show(now);
+    } catch (_) {
+      if (mounted) _showFriendSnack(context.l10n.friendActionFailed);
     } finally {
       if (mounted) setState(() => _friendBusy = false);
     }
-  }
-
-  Future<void> _changeOwnerFriendship({
-    required Friendship next,
-    required Friendship previous,
-    required int requestId,
-    required Future<void> Function() call,
-  }) async {
-    if (_friendBusy) return;
-    setState(() => _friendBusy = true);
-    _setOwnerFriendship(next);
-    try {
-      await call();
-    } catch (error) {
-      if (!mounted) return;
-      if (error is ServerFailure && error.code == 'not_found') {
-        _showFriendSnack(context.l10n.friendRequestGone);
-        await _refreshOwnerProfile();
-      } else {
-        _setOwnerFriendship(previous, friendRequestId: requestId);
-        _showFriendSnack(context.l10n.friendActionFailed);
-      }
-    } finally {
-      if (mounted) setState(() => _friendBusy = false);
-    }
-  }
-
-  void _cancelFollowRequest() {
-    final requestId = _ownerProfile?.friendRequestId;
-    if (requestId == null) return;
-    unawaited(_changeOwnerFriendship(
-      next: Friendship.none,
-      previous: Friendship.outgoing,
-      requestId: requestId,
-      call: () => _social.cancelFriendRequest(requestId),
-    ));
-  }
-
-  void _acceptFollowRequest() {
-    final requestId = _ownerProfile?.friendRequestId;
-    if (requestId == null) return;
-    unawaited(_changeOwnerFriendship(
-      next: Friendship.friends,
-      previous: Friendship.incoming,
-      requestId: requestId,
-      call: () => _social.acceptFriendRequest(requestId),
-    ));
-  }
-
-  void _declineFollowRequest() {
-    final requestId = _ownerProfile?.friendRequestId;
-    if (requestId == null) return;
-    unawaited(_changeOwnerFriendship(
-      next: Friendship.none,
-      previous: Friendship.incoming,
-      requestId: requestId,
-      call: () => _social.declineFriendRequest(requestId),
-    ));
   }
 
   /// Follow and its answers, beside the owner's name.
@@ -357,16 +268,15 @@ class _MovieListScreenState extends State<MovieListScreen> {
         );
     return switch (_ownerProfile?.friendship) {
       Friendship.none => [
-          pill(l10n.listFollowAction, _sendFollowRequest,
+          pill(l10n.listFollowAction, () => _follow(on: true),
+              tone: CalmPillTone.soft),
+        ],
+      Friendship.incoming => [
+          pill(l10n.friendAccept, () => _follow(on: true),
               tone: CalmPillTone.soft),
         ],
       Friendship.outgoing => [
-          pill(l10n.friendCancelRequest, _cancelFollowRequest),
-        ],
-      Friendship.incoming => [
-          pill(l10n.friendAccept, _acceptFollowRequest,
-              tone: CalmPillTone.accent),
-          pill(l10n.friendDecline, _declineFollowRequest),
+          pill(l10n.friendCancelRequest, () => _follow(on: false)),
         ],
       // Nothing to do about friends, or about yourself.
       Friendship.friends || Friendship.self || null => const [],

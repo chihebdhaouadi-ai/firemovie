@@ -142,7 +142,7 @@ class UserProfile {
       joinedAt: DateTime.tryParse(json['date_joined'] as String? ?? ''),
       followers: json['followers'] as int? ?? 0,
       following: json['following'] as int? ?? 0,
-      friendship: _friendshipFrom(json['friendship'] as String?),
+      friendship: friendshipFrom(json['friendship'] as String?),
       friendRequestId: json['friend_request_id'] as int?,
       equippedFrame: json['equipped_frame'] as String? ?? defaultFrameKey,
       progress: progress is Map<String, dynamic>
@@ -211,7 +211,8 @@ class UserProfile {
   }
 }
 
-Friendship _friendshipFrom(String? value) => switch (value) {
+/// How the server names it.
+Friendship friendshipFrom(String? value) => switch (value) {
       'self' => Friendship.self,
       'outgoing' => Friendship.outgoing,
       'incoming' => Friendship.incoming,

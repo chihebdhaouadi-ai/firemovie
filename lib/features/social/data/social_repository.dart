@@ -1,5 +1,6 @@
 import '../../find/data/api_client.dart';
 import '../../find/data/movie.dart';
+import '../../profile/data/profile_models.dart' show Friendship, friendshipFrom;
 import 'social_models.dart';
 
 class SocialRepository {
@@ -19,6 +20,19 @@ class SocialRepository {
     final json = await _client.getJson('/api/social/me/connections');
     return Connections.fromJson(json);
   }
+
+  /// Follows someone, at once. Following each other makes friends; the answer
+  /// says where the two of you stand.
+  Future<Friendship> follow(int userId) async => friendshipFrom(
+        (await _client.putJson('/api/social/users/$userId/follow',
+            body: const {}))['friendship'] as String?,
+      );
+
+  /// Stops following them, which ends a friendship.
+  Future<Friendship> unfollow(int userId) async => friendshipFrom(
+        (await _client.deleteJson(
+            '/api/social/users/$userId/follow'))['friendship'] as String?,
+      );
 
   Future<int> sendFriendRequest(int userId) async {
     final json = await _client.postJson(

@@ -695,13 +695,13 @@
   "profileCancel": "Cancel",
   "profileSaveFailed": "Couldn't save that. Try again.",
   "profileNoConnections": "No one here yet.",
-  "friendAdd": "Add friend",
-  "friendCancelRequest": "Cancel request",
-  "friendAccept": "Accept",
-  "friendDecline": "Decline",
+  "friendAdd": "Follow",
+  "friendCancelRequest": "Unfollow",
+  "friendAccept": "Follow back",
+  "friendDecline": "Remove",
   "friendFriends": "Friends",
   "friendRequestSent": "Friend request sent.",
-  "friendActionFailed": "Couldn't update the friend request. Try again.",
+  "friendActionFailed": "Couldn't change that. Try again.",
   "friendRequestGone": "This request is no longer available.",
   "friendAlreadyConnected": "You're already friends or have a pending request.",
   "searchPeopleTitle": "Find people",
@@ -742,7 +742,7 @@
   "notificationsTitle": "Notifications",
   "notificationsEmpty": "No notifications yet.",
   "notificationsFailed": "Couldn't load notifications.",
-  "notificationFriendRequest": "{name} sent you a friend request.",
+  "notificationFriendRequest": "{name} followed you.",
   "@notificationFriendRequest": {
     "placeholders": {
       "name": {
@@ -750,7 +750,7 @@
       }
     }
   },
-  "notificationFriendAccepted": "{name} accepted your friend request.",
+  "notificationFriendAccepted": "{name} followed you back.",
   "@notificationFriendAccepted": {
     "placeholders": {
       "name": {
@@ -2552,7 +2552,7 @@
   "@notificationsTabRequests": {
     "description": "Notifications: filter tab for friend requests."
   },
-  "notificationsGroupRequests": "Friend requests",
+  "notificationsGroupRequests": "New followers",
   "@notificationsGroupRequests": {
     "description": "Notifications: section heading over pending friend requests."
   },
@@ -3058,6 +3058,22 @@
   "listYourName": "Name your list",
   "listDescription": "Description (optional)",
   "listCreateNow": "Create",
+  "unfollowConfirm": "Unfollow {name}? You will no longer be friends.",
+  "@unfollowConfirm": {"placeholders": {"name": {"type": "String"}}},
+  "settingsAccount": "Account",
+  "settingsPhoto": "Photo",
+  "settingsName": "Name",
+  "settingsCurrentPassword": "Current password",
+  "settingsNewPassword": "New password",
+  "settingsSetPassword": "Not set",
+  "settingsWrongPassword": "That is not your current password.",
+  "settingsNameTaken": "This name is taken.",
+  "settingsNameRules": "Use letters, numbers and . _ - without spaces.",
+  "settingsEmailTaken": "Another account uses this email.",
+  "settingsPasswordFirst": "Set a password first. Then you can change your email.",
+  "settingsPasswordNote": "Your other devices will be signed out.",
+  "settingsTooMany": "Too many tries. Wait an hour.",
+  "settingsSaved": "Saved",
   "homePost": "Post",
   "homeSearchHint": "Search films",
   "homeThemeSwitch": "Switch between light and dark",
@@ -3204,7 +3220,7 @@
   "onboardingFindFilm": "Search any film",
   "onboardingNoFilms": "No film found. Check the spelling.",
   "onboardingPeopleTitle": "Find people to follow",
-  "onboardingPeopleBody": "Their takes get the most hearts. They receive a friend request from you.",
+  "onboardingPeopleBody": "Their takes get the most hearts. You follow the people you pick.",
   "onboardingRequested": "Requested",
   "onboardingPeopleEmpty": "You are one of the first here. Add people later from their profile.",
   "onboardingLoadFailed": "Couldn't load this. Check your connection.",
@@ -3592,11 +3608,11 @@
   "tourPretendDone": "Boom! It moved to Watched, and your face just walked forward on the film strip.",
   "tourTrackSay": "This strip is the race. Each face stands at the number of films watched, so you see who's ahead.",
   "tourTrackMore": "Finish every film and you've won. Lose and… well, there is popcorn.",
-  "tourFriendTask": "Last quest: make a friend. Search for {name}, open the profile and send a friend request.",
+  "tourFriendTask": "Last quest: follow someone. Search for {name}, open the profile and press Follow.",
   "@tourFriendTask": {"placeholders": {"name": {"type": "String"}}},
-  "tourFriendHint": "Type {name} in the search bar, pick the member, then press Add friend.",
+  "tourFriendHint": "Type {name} in the search bar, pick the member, then press Follow.",
   "@tourFriendHint": {"placeholders": {"name": {"type": "String"}}},
-  "tourFriendDone": "Request sent! {name} will be thrilled. Probably. I'd be.",
+  "tourFriendDone": "Followed! {name} will be thrilled. Probably. I'd be.",
   "@tourFriendDone": {"placeholders": {"name": {"type": "String"}}},
   "tourSkipTask": "Skip this task",
   "tourHide": "Hide",

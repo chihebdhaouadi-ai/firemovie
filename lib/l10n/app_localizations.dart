@@ -2156,25 +2156,25 @@ abstract class AppLocalizations {
   /// No description provided for @friendAdd.
   ///
   /// In en, this message translates to:
-  /// **'Add friend'**
+  /// **'Follow'**
   String get friendAdd;
 
   /// No description provided for @friendCancelRequest.
   ///
   /// In en, this message translates to:
-  /// **'Cancel request'**
+  /// **'Unfollow'**
   String get friendCancelRequest;
 
   /// No description provided for @friendAccept.
   ///
   /// In en, this message translates to:
-  /// **'Accept'**
+  /// **'Follow back'**
   String get friendAccept;
 
   /// No description provided for @friendDecline.
   ///
   /// In en, this message translates to:
-  /// **'Decline'**
+  /// **'Remove'**
   String get friendDecline;
 
   /// No description provided for @friendFriends.
@@ -2192,7 +2192,7 @@ abstract class AppLocalizations {
   /// No description provided for @friendActionFailed.
   ///
   /// In en, this message translates to:
-  /// **'Couldn\'t update the friend request. Try again.'**
+  /// **'Couldn\'t change that. Try again.'**
   String get friendActionFailed;
 
   /// No description provided for @friendRequestGone.
@@ -2378,13 +2378,13 @@ abstract class AppLocalizations {
   /// No description provided for @notificationFriendRequest.
   ///
   /// In en, this message translates to:
-  /// **'{name} sent you a friend request.'**
+  /// **'{name} followed you.'**
   String notificationFriendRequest(String name);
 
   /// No description provided for @notificationFriendAccepted.
   ///
   /// In en, this message translates to:
-  /// **'{name} accepted your friend request.'**
+  /// **'{name} followed you back.'**
   String notificationFriendAccepted(String name);
 
   /// No description provided for @angelBirdQuestion.
@@ -6518,7 +6518,7 @@ abstract class AppLocalizations {
   /// Notifications: section heading over pending friend requests.
   ///
   /// In en, this message translates to:
-  /// **'Friend requests'**
+  /// **'New followers'**
   String get notificationsGroupRequests;
 
   /// Notifications: section heading over unread notifications.
@@ -7703,6 +7703,96 @@ abstract class AppLocalizations {
   /// **'Create'**
   String get listCreateNow;
 
+  /// No description provided for @unfollowConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Unfollow {name}? You will no longer be friends.'**
+  String unfollowConfirm(String name);
+
+  /// No description provided for @settingsAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Account'**
+  String get settingsAccount;
+
+  /// No description provided for @settingsPhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Photo'**
+  String get settingsPhoto;
+
+  /// No description provided for @settingsName.
+  ///
+  /// In en, this message translates to:
+  /// **'Name'**
+  String get settingsName;
+
+  /// No description provided for @settingsCurrentPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Current password'**
+  String get settingsCurrentPassword;
+
+  /// No description provided for @settingsNewPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'New password'**
+  String get settingsNewPassword;
+
+  /// No description provided for @settingsSetPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Not set'**
+  String get settingsSetPassword;
+
+  /// No description provided for @settingsWrongPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'That is not your current password.'**
+  String get settingsWrongPassword;
+
+  /// No description provided for @settingsNameTaken.
+  ///
+  /// In en, this message translates to:
+  /// **'This name is taken.'**
+  String get settingsNameTaken;
+
+  /// No description provided for @settingsNameRules.
+  ///
+  /// In en, this message translates to:
+  /// **'Use letters, numbers and . _ - without spaces.'**
+  String get settingsNameRules;
+
+  /// No description provided for @settingsEmailTaken.
+  ///
+  /// In en, this message translates to:
+  /// **'Another account uses this email.'**
+  String get settingsEmailTaken;
+
+  /// No description provided for @settingsPasswordFirst.
+  ///
+  /// In en, this message translates to:
+  /// **'Set a password first. Then you can change your email.'**
+  String get settingsPasswordFirst;
+
+  /// No description provided for @settingsPasswordNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Your other devices will be signed out.'**
+  String get settingsPasswordNote;
+
+  /// No description provided for @settingsTooMany.
+  ///
+  /// In en, this message translates to:
+  /// **'Too many tries. Wait an hour.'**
+  String get settingsTooMany;
+
+  /// No description provided for @settingsSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved'**
+  String get settingsSaved;
+
   /// No description provided for @homePost.
   ///
   /// In en, this message translates to:
@@ -8444,7 +8534,7 @@ abstract class AppLocalizations {
   /// No description provided for @onboardingPeopleBody.
   ///
   /// In en, this message translates to:
-  /// **'Their takes get the most hearts. They receive a friend request from you.'**
+  /// **'Their takes get the most hearts. You follow the people you pick.'**
   String get onboardingPeopleBody;
 
   /// No description provided for @onboardingRequested.
@@ -10238,19 +10328,19 @@ abstract class AppLocalizations {
   /// No description provided for @tourFriendTask.
   ///
   /// In en, this message translates to:
-  /// **'Last quest: make a friend. Search for {name}, open the profile and send a friend request.'**
+  /// **'Last quest: follow someone. Search for {name}, open the profile and press Follow.'**
   String tourFriendTask(String name);
 
   /// No description provided for @tourFriendHint.
   ///
   /// In en, this message translates to:
-  /// **'Type {name} in the search bar, pick the member, then press Add friend.'**
+  /// **'Type {name} in the search bar, pick the member, then press Follow.'**
   String tourFriendHint(String name);
 
   /// No description provided for @tourFriendDone.
   ///
   /// In en, this message translates to:
-  /// **'Request sent! {name} will be thrilled. Probably. I\'d be.'**
+  /// **'Followed! {name} will be thrilled. Probably. I\'d be.'**
   String tourFriendDone(String name);
 
   /// No description provided for @tourSkipTask.

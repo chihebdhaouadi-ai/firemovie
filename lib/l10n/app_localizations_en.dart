@@ -1195,16 +1195,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get profileNoConnections => 'No one here yet.';
 
   @override
-  String get friendAdd => 'Add friend';
+  String get friendAdd => 'Follow';
 
   @override
-  String get friendCancelRequest => 'Cancel request';
+  String get friendCancelRequest => 'Unfollow';
 
   @override
-  String get friendAccept => 'Accept';
+  String get friendAccept => 'Follow back';
 
   @override
-  String get friendDecline => 'Decline';
+  String get friendDecline => 'Remove';
 
   @override
   String get friendFriends => 'Friends';
@@ -1213,8 +1213,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get friendRequestSent => 'Friend request sent.';
 
   @override
-  String get friendActionFailed =>
-      'Couldn\'t update the friend request. Try again.';
+  String get friendActionFailed => 'Couldn\'t change that. Try again.';
 
   @override
   String get friendRequestGone => 'This request is no longer available.';
@@ -1314,12 +1313,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String notificationFriendRequest(String name) {
-    return '$name sent you a friend request.';
+    return '$name followed you.';
   }
 
   @override
   String notificationFriendAccepted(String name) {
-    return '$name accepted your friend request.';
+    return '$name followed you back.';
   }
 
   @override
@@ -3755,7 +3754,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get notificationsTabRequests => 'Requests';
 
   @override
-  String get notificationsGroupRequests => 'Friend requests';
+  String get notificationsGroupRequests => 'New followers';
 
   @override
   String get notificationsGroupNew => 'New';
@@ -4507,6 +4506,55 @@ class AppLocalizationsEn extends AppLocalizations {
   String get listCreateNow => 'Create';
 
   @override
+  String unfollowConfirm(String name) {
+    return 'Unfollow $name? You will no longer be friends.';
+  }
+
+  @override
+  String get settingsAccount => 'Account';
+
+  @override
+  String get settingsPhoto => 'Photo';
+
+  @override
+  String get settingsName => 'Name';
+
+  @override
+  String get settingsCurrentPassword => 'Current password';
+
+  @override
+  String get settingsNewPassword => 'New password';
+
+  @override
+  String get settingsSetPassword => 'Not set';
+
+  @override
+  String get settingsWrongPassword => 'That is not your current password.';
+
+  @override
+  String get settingsNameTaken => 'This name is taken.';
+
+  @override
+  String get settingsNameRules =>
+      'Use letters, numbers and . _ - without spaces.';
+
+  @override
+  String get settingsEmailTaken => 'Another account uses this email.';
+
+  @override
+  String get settingsPasswordFirst =>
+      'Set a password first. Then you can change your email.';
+
+  @override
+  String get settingsPasswordNote => 'Your other devices will be signed out.';
+
+  @override
+  String get settingsTooMany => 'Too many tries. Wait an hour.';
+
+  @override
+  String get settingsSaved => 'Saved';
+
+  @override
   String get homePost => 'Post';
 
   @override
@@ -4958,7 +5006,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get onboardingPeopleBody =>
-      'Their takes get the most hearts. They receive a friend request from you.';
+      'Their takes get the most hearts. You follow the people you pick.';
 
   @override
   String get onboardingRequested => 'Requested';
@@ -6144,17 +6192,17 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String tourFriendTask(String name) {
-    return 'Last quest: make a friend. Search for $name, open the profile and send a friend request.';
+    return 'Last quest: follow someone. Search for $name, open the profile and press Follow.';
   }
 
   @override
   String tourFriendHint(String name) {
-    return 'Type $name in the search bar, pick the member, then press Add friend.';
+    return 'Type $name in the search bar, pick the member, then press Follow.';
   }
 
   @override
   String tourFriendDone(String name) {
-    return 'Request sent! $name will be thrilled. Probably. I\'d be.';
+    return 'Followed! $name will be thrilled. Probably. I\'d be.';
   }
 
   @override

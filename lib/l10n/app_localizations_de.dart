@@ -1211,16 +1211,16 @@ class AppLocalizationsDe extends AppLocalizations {
   String get profileNoConnections => 'Hier ist noch niemand.';
 
   @override
-  String get friendAdd => 'Als Freund hinzufügen';
+  String get friendAdd => 'Folgen';
 
   @override
-  String get friendCancelRequest => 'Anfrage zurückziehen';
+  String get friendCancelRequest => 'Entfolgen';
 
   @override
-  String get friendAccept => 'Annehmen';
+  String get friendAccept => 'Zurückfolgen';
 
   @override
-  String get friendDecline => 'Ablehnen';
+  String get friendDecline => 'Entfernen';
 
   @override
   String get friendFriends => 'Freunde';
@@ -1230,7 +1230,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get friendActionFailed =>
-      'Die Freundschaftsanfrage konnte nicht geändert werden. Versuch es noch einmal.';
+      'Das hat nicht geklappt. Versuch es noch einmal.';
 
   @override
   String get friendRequestGone => 'Diese Anfrage gibt es nicht mehr.';
@@ -1334,12 +1334,12 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String notificationFriendRequest(String name) {
-    return '$name hat dir eine Freundschaftsanfrage gesendet.';
+    return '$name folgt dir.';
   }
 
   @override
   String notificationFriendAccepted(String name) {
-    return '$name hat deine Freundschaftsanfrage angenommen.';
+    return '$name folgt dir zurück.';
   }
 
   @override
@@ -3822,7 +3822,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get notificationsTabRequests => 'Anfragen';
 
   @override
-  String get notificationsGroupRequests => 'Freundschaftsanfragen';
+  String get notificationsGroupRequests => 'Neue Follower';
 
   @override
   String get notificationsGroupNew => 'Neu';
@@ -4588,6 +4588,55 @@ class AppLocalizationsDe extends AppLocalizations {
   String get listCreateNow => 'Erstellen';
 
   @override
+  String unfollowConfirm(String name) {
+    return '$name entfolgen? Ihr seid dann keine Freunde mehr.';
+  }
+
+  @override
+  String get settingsAccount => 'Konto';
+
+  @override
+  String get settingsPhoto => 'Foto';
+
+  @override
+  String get settingsName => 'Name';
+
+  @override
+  String get settingsCurrentPassword => 'Aktuelles Passwort';
+
+  @override
+  String get settingsNewPassword => 'Neues Passwort';
+
+  @override
+  String get settingsSetPassword => 'Nicht festgelegt';
+
+  @override
+  String get settingsWrongPassword => 'Das ist nicht dein aktuelles Passwort.';
+
+  @override
+  String get settingsNameTaken => 'Dieser Name ist vergeben.';
+
+  @override
+  String get settingsNameRules =>
+      'Buchstaben, Zahlen und . _ - ohne Leerzeichen.';
+
+  @override
+  String get settingsEmailTaken => 'Ein anderes Konto nutzt diese E-Mail.';
+
+  @override
+  String get settingsPasswordFirst =>
+      'Leg zuerst ein Passwort fest. Danach kannst du die E-Mail ändern.';
+
+  @override
+  String get settingsPasswordNote => 'Deine anderen Geräte werden abgemeldet.';
+
+  @override
+  String get settingsTooMany => 'Zu viele Versuche. Warte eine Stunde.';
+
+  @override
+  String get settingsSaved => 'Gespeichert';
+
+  @override
   String get homePost => 'Posten';
 
   @override
@@ -5043,7 +5092,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get onboardingPeopleBody =>
-      'Ihre Meinungen bekommen die meisten Herzen. Sie erhalten eine Freundschaftsanfrage von dir.';
+      'Ihre Meinungen bekommen die meisten Herzen. Du folgst denen, die du auswählst.';
 
   @override
   String get onboardingRequested => 'Angefragt';
@@ -6240,17 +6289,17 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String tourFriendTask(String name) {
-    return 'Letzte Quest: ein Freund. Such $name, öffne das Profil und schick eine Anfrage.';
+    return 'Letzte Quest: Folge jemandem. Such $name, öffne das Profil und tipp auf Folgen.';
   }
 
   @override
   String tourFriendHint(String name) {
-    return 'Tipp $name ins Suchfeld, wähl das Mitglied und dann Hinzufügen.';
+    return 'Tipp $name ins Suchfeld, wähl das Mitglied und dann Folgen.';
   }
 
   @override
   String tourFriendDone(String name) {
-    return 'Anfrage raus! $name freut sich. Vermutlich. Ich würde es.';
+    return 'Gefolgt! $name freut sich. Vermutlich. Ich würde es.';
   }
 
   @override

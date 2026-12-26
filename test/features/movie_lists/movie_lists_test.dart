@@ -90,6 +90,20 @@ class _TestProfileRepository extends ProfileRepository {
 }
 
 class _TestSocialRepository extends SocialRepository {
+  final followed = <String>[];
+
+  @override
+  Future<Friendship> follow(int userId) async {
+    followed.add('follow $userId');
+    return Friendship.outgoing;
+  }
+
+  @override
+  Future<Friendship> unfollow(int userId) async {
+    followed.add('unfollow $userId');
+    return Friendship.none;
+  }
+
   final sentFriendRequests = <int>[];
   final canceledFriendRequests = <int>[];
   final acceptedFriendRequests = <int>[];
@@ -445,8 +459,7 @@ void main() {
     expect(find.text(_en.topicCommentsHeading(1)), findsOneWidget);
   });
 
-  testWidgets('Follow uses the existing friend-request lifecycle',
-      (tester) async {
+  testWidgets('Follow and Unfollow beside the owner', (tester) async {
     final repo = FakeMovieListRepository(friends: [_list(5, 'Ana picks')]);
     final social = _TestSocialRepository();
     await tester.pumpWidget(_screen(
@@ -462,13 +475,11 @@ void main() {
     await tester.tap(find.text(_en.listFollowAction));
     await tester.pumpAndSettle();
 
-    expect(social.sentFriendRequests, [2]);
     expect(find.text(_en.friendCancelRequest), findsOneWidget);
-    expect(find.text(_en.friendRequestSent), findsOneWidget);
 
     await tester.tap(find.text(_en.friendCancelRequest));
     await tester.pumpAndSettle();
-    expect(social.canceledFriendRequests, [17]);
+    expect(social.followed, ['follow 2', 'unfollow 2']);
     expect(find.text(_en.listFollowAction), findsOneWidget);
   });
 

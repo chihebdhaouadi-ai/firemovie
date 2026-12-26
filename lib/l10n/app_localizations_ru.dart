@@ -1214,16 +1214,16 @@ class AppLocalizationsRu extends AppLocalizations {
   String get profileNoConnections => 'Пока никого нет.';
 
   @override
-  String get friendAdd => 'Добавить в друзья';
+  String get friendAdd => 'Подписаться';
 
   @override
-  String get friendCancelRequest => 'Отменить запрос';
+  String get friendCancelRequest => 'Отписаться';
 
   @override
-  String get friendAccept => 'Принять';
+  String get friendAccept => 'Подписаться в ответ';
 
   @override
-  String get friendDecline => 'Отклонить';
+  String get friendDecline => 'Убрать';
 
   @override
   String get friendFriends => 'Друзья';
@@ -1232,8 +1232,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get friendRequestSent => 'Запрос в друзья отправлен.';
 
   @override
-  String get friendActionFailed =>
-      'Не удалось обновить запрос в друзья. Попробуй ещё раз.';
+  String get friendActionFailed => 'Не получилось. Попробуй ещё раз.';
 
   @override
   String get friendRequestGone => 'Этот запрос больше недоступен.';
@@ -1335,12 +1334,12 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String notificationFriendRequest(String name) {
-    return 'Запрос в друзья от $name.';
+    return 'Новый подписчик: $name.';
   }
 
   @override
   String notificationFriendAccepted(String name) {
-    return 'Запрос в друзья от $name принят.';
+    return 'Взаимная подписка: $name.';
   }
 
   @override
@@ -3816,7 +3815,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get notificationsTabRequests => 'Заявки';
 
   @override
-  String get notificationsGroupRequests => 'Заявки в друзья';
+  String get notificationsGroupRequests => 'Новые подписчики';
 
   @override
   String get notificationsGroupNew => 'Новые';
@@ -4587,6 +4586,55 @@ class AppLocalizationsRu extends AppLocalizations {
   String get listCreateNow => 'Создать';
 
   @override
+  String unfollowConfirm(String name) {
+    return 'Отписаться от $name? Вы больше не будете друзьями.';
+  }
+
+  @override
+  String get settingsAccount => 'Аккаунт';
+
+  @override
+  String get settingsPhoto => 'Фото';
+
+  @override
+  String get settingsName => 'Имя';
+
+  @override
+  String get settingsCurrentPassword => 'Текущий пароль';
+
+  @override
+  String get settingsNewPassword => 'Новый пароль';
+
+  @override
+  String get settingsSetPassword => 'Не задан';
+
+  @override
+  String get settingsWrongPassword => 'Это не твой текущий пароль.';
+
+  @override
+  String get settingsNameTaken => 'Это имя занято.';
+
+  @override
+  String get settingsNameRules => 'Буквы, цифры и . _ - без пробелов.';
+
+  @override
+  String get settingsEmailTaken => 'Эта почта у другого аккаунта.';
+
+  @override
+  String get settingsPasswordFirst =>
+      'Сначала задай пароль. Потом можно сменить почту.';
+
+  @override
+  String get settingsPasswordNote =>
+      'На других устройствах нужно будет войти снова.';
+
+  @override
+  String get settingsTooMany => 'Слишком много попыток. Подожди час.';
+
+  @override
+  String get settingsSaved => 'Сохранено';
+
+  @override
   String get homePost => 'Опубликовать';
 
   @override
@@ -5039,7 +5087,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get onboardingPeopleBody =>
-      'Их отзывы собирают больше всего сердец. Они получат от вас запрос в друзья.';
+      'Их отзывы собирают больше всего сердец. Ты подпишешься на тех, кого выберешь.';
 
   @override
   String get onboardingRequested => 'Запрос отправлен';
@@ -6239,17 +6287,17 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String tourFriendTask(String name) {
-    return 'Последнее задание: друг. Найдите $name, откройте профиль и отправьте заявку.';
+    return 'Последнее задание: подписка. Найдите $name, откройте профиль и нажмите «Подписаться».';
   }
 
   @override
   String tourFriendHint(String name) {
-    return 'Введите $name в поиск, выберите участника и нажмите «Добавить».';
+    return 'Введите $name в поиск, выберите участника и нажмите «Подписаться».';
   }
 
   @override
   String tourFriendDone(String name) {
-    return 'Заявка отправлена! $name будет в восторге. Наверное. Я бы точно.';
+    return 'Подписка есть! $name будет в восторге. Наверное. Я бы точно.';
   }
 
   @override

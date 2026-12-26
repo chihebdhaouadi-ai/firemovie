@@ -1177,16 +1177,16 @@ class AppLocalizationsJa extends AppLocalizations {
   String get profileNoConnections => 'まだ誰もいません。';
 
   @override
-  String get friendAdd => '友達に追加';
+  String get friendAdd => 'フォロー';
 
   @override
-  String get friendCancelRequest => '申請を取り消す';
+  String get friendCancelRequest => 'フォロー解除';
 
   @override
-  String get friendAccept => '承認';
+  String get friendAccept => 'フォローバック';
 
   @override
-  String get friendDecline => '拒否';
+  String get friendDecline => '削除';
 
   @override
   String get friendFriends => '友達';
@@ -1195,7 +1195,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get friendRequestSent => '友達申請を送りました。';
 
   @override
-  String get friendActionFailed => '友達申請を変更できませんでした。もう一度お試しください。';
+  String get friendActionFailed => '変更できませんでした。もう一度お試しください。';
 
   @override
   String get friendRequestGone => 'この申請はもう利用できません。';
@@ -1291,12 +1291,12 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String notificationFriendRequest(String name) {
-    return '$nameさんから友達申請が届きました。';
+    return '$nameさんにフォローされました。';
   }
 
   @override
   String notificationFriendAccepted(String name) {
-    return '$nameさんが友達申請を承認しました。';
+    return '$nameさんがフォローバックしました。';
   }
 
   @override
@@ -3678,7 +3678,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get notificationsTabRequests => '申請';
 
   @override
-  String get notificationsGroupRequests => '友達申請';
+  String get notificationsGroupRequests => '新しいフォロワー';
 
   @override
   String get notificationsGroupNew => '新着';
@@ -4407,6 +4407,53 @@ class AppLocalizationsJa extends AppLocalizations {
   String get listCreateNow => '作成';
 
   @override
+  String unfollowConfirm(String name) {
+    return '$nameさんのフォローを解除しますか？友達ではなくなります。';
+  }
+
+  @override
+  String get settingsAccount => 'アカウント';
+
+  @override
+  String get settingsPhoto => '写真';
+
+  @override
+  String get settingsName => '名前';
+
+  @override
+  String get settingsCurrentPassword => '現在のパスワード';
+
+  @override
+  String get settingsNewPassword => '新しいパスワード';
+
+  @override
+  String get settingsSetPassword => '未設定';
+
+  @override
+  String get settingsWrongPassword => '現在のパスワードと一致しません。';
+
+  @override
+  String get settingsNameTaken => 'この名前は使われています。';
+
+  @override
+  String get settingsNameRules => '文字、数字、. _ - が使えます。空白は使えません。';
+
+  @override
+  String get settingsEmailTaken => 'このメールは別のアカウントで使われています。';
+
+  @override
+  String get settingsPasswordFirst => '先にパスワードを設定してください。その後メールを変更できます。';
+
+  @override
+  String get settingsPasswordNote => 'ほかの端末からはログアウトされます。';
+
+  @override
+  String get settingsTooMany => '試行回数が多すぎます。1時間お待ちください。';
+
+  @override
+  String get settingsSaved => '保存しました';
+
+  @override
   String get homePost => '投稿';
 
   @override
@@ -4844,7 +4891,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get onboardingPeopleTitle => 'フォローする人を見つけよう';
 
   @override
-  String get onboardingPeopleBody => 'ハートをたくさん集めている人たちです。あなたから友達申請が届きます。';
+  String get onboardingPeopleBody => 'ハートをたくさん集めている人たちです。選んだ人をフォローします。';
 
   @override
   String get onboardingRequested => '申請済み';
@@ -5959,17 +6006,17 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String tourFriendTask(String name) {
-    return '最後のクエスト：友だち作り。$name を検索して、プロフィールから友だち申請を送ってください。';
+    return '最後のクエスト：フォロー。$name を検索して、プロフィールで「フォロー」を押してください。';
   }
 
   @override
   String tourFriendHint(String name) {
-    return '検索欄に $name と入力し、メンバーを選んで「追加」を押します。';
+    return '検索欄に $name と入力し、メンバーを選んで「フォロー」を押します。';
   }
 
   @override
   String tourFriendDone(String name) {
-    return '申請しました！$name はきっと喜びます。私なら喜びます。';
+    return 'フォローしました！$name はきっと喜びます。私なら喜びます。';
   }
 
   @override

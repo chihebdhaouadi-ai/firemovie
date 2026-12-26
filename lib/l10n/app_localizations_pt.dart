@@ -1201,16 +1201,16 @@ class AppLocalizationsPt extends AppLocalizations {
   String get profileNoConnections => 'Ainda não há ninguém aqui.';
 
   @override
-  String get friendAdd => 'Adicionar amigo';
+  String get friendAdd => 'Seguir';
 
   @override
-  String get friendCancelRequest => 'Cancelar pedido';
+  String get friendCancelRequest => 'Deixar de seguir';
 
   @override
-  String get friendAccept => 'Aceitar';
+  String get friendAccept => 'Seguir de volta';
 
   @override
-  String get friendDecline => 'Recusar';
+  String get friendDecline => 'Remover';
 
   @override
   String get friendFriends => 'Amigos';
@@ -1220,7 +1220,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get friendActionFailed =>
-      'Não foi possível mudar o pedido de amizade. Tente de novo.';
+      'Não foi possível mudar isso. Tente de novo.';
 
   @override
   String get friendRequestGone => 'Este pedido não está mais disponível.';
@@ -1324,12 +1324,12 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String notificationFriendRequest(String name) {
-    return '$name enviou um pedido de amizade.';
+    return '$name seguiu você.';
   }
 
   @override
   String notificationFriendAccepted(String name) {
-    return '$name aceitou seu pedido de amizade.';
+    return '$name seguiu você de volta.';
   }
 
   @override
@@ -3784,7 +3784,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get notificationsTabRequests => 'Pedidos';
 
   @override
-  String get notificationsGroupRequests => 'Pedidos de amizade';
+  String get notificationsGroupRequests => 'Novos seguidores';
 
   @override
   String get notificationsGroupNew => 'Novas';
@@ -4543,6 +4543,55 @@ class AppLocalizationsPt extends AppLocalizations {
   String get listCreateNow => 'Criar';
 
   @override
+  String unfollowConfirm(String name) {
+    return 'Deixar de seguir $name? Vocês não serão mais amigos.';
+  }
+
+  @override
+  String get settingsAccount => 'Conta';
+
+  @override
+  String get settingsPhoto => 'Foto';
+
+  @override
+  String get settingsName => 'Nome';
+
+  @override
+  String get settingsCurrentPassword => 'Senha atual';
+
+  @override
+  String get settingsNewPassword => 'Nova senha';
+
+  @override
+  String get settingsSetPassword => 'Não definida';
+
+  @override
+  String get settingsWrongPassword => 'Essa não é sua senha atual.';
+
+  @override
+  String get settingsNameTaken => 'Este nome já está em uso.';
+
+  @override
+  String get settingsNameRules => 'Use letras, números e . _ - sem espaços.';
+
+  @override
+  String get settingsEmailTaken => 'Outra conta usa este e-mail.';
+
+  @override
+  String get settingsPasswordFirst =>
+      'Defina uma senha primeiro. Depois você pode mudar o e-mail.';
+
+  @override
+  String get settingsPasswordNote =>
+      'Seus outros aparelhos serão desconectados.';
+
+  @override
+  String get settingsTooMany => 'Muitas tentativas. Espere uma hora.';
+
+  @override
+  String get settingsSaved => 'Salvo';
+
+  @override
   String get homePost => 'Publicar';
 
   @override
@@ -4995,7 +5044,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get onboardingPeopleBody =>
-      'As opiniões delas recebem mais corações. Elas vão receber seu pedido de amizade.';
+      'As opiniões delas recebem mais corações. Você vai seguir quem escolher.';
 
   @override
   String get onboardingRequested => 'Pedido enviado';
@@ -6183,17 +6232,17 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String tourFriendTask(String name) {
-    return 'Última missão: um amigo. Procure $name, abra o perfil e envie um pedido.';
+    return 'Última missão: seguir alguém. Procure $name, abra o perfil e carregue em Seguir.';
   }
 
   @override
   String tourFriendHint(String name) {
-    return 'Escreva $name na pesquisa, escolha o membro e carregue em Adicionar.';
+    return 'Escreva $name na pesquisa, escolha o membro e carregue em Seguir.';
   }
 
   @override
   String tourFriendDone(String name) {
-    return 'Pedido enviado! $name vai adorar. Acho eu. Eu adorava.';
+    return 'Já está a seguir! $name vai adorar. Acho eu. Eu adorava.';
   }
 
   @override

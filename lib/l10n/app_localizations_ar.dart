@@ -1191,16 +1191,16 @@ class AppLocalizationsAr extends AppLocalizations {
   String get profileNoConnections => 'لا يوجد أحد هنا بعد.';
 
   @override
-  String get friendAdd => 'إضافة صديق';
+  String get friendAdd => 'متابعة';
 
   @override
-  String get friendCancelRequest => 'إلغاء الطلب';
+  String get friendCancelRequest => 'إلغاء المتابعة';
 
   @override
-  String get friendAccept => 'قبول';
+  String get friendAccept => 'رد المتابعة';
 
   @override
-  String get friendDecline => 'رفض';
+  String get friendDecline => 'إزالة';
 
   @override
   String get friendFriends => 'أصدقاء';
@@ -1209,7 +1209,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get friendRequestSent => 'تم إرسال طلب الصداقة.';
 
   @override
-  String get friendActionFailed => 'تعذّر تحديث طلب الصداقة. حاول مرة أخرى.';
+  String get friendActionFailed => 'تعذّر التغيير. حاول مرة أخرى.';
 
   @override
   String get friendRequestGone => 'لم يعد هذا الطلب متاحاً.';
@@ -1306,12 +1306,12 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String notificationFriendRequest(String name) {
-    return 'أرسل إليك $name طلب صداقة.';
+    return 'بدأ $name بمتابعتك.';
   }
 
   @override
   String notificationFriendAccepted(String name) {
-    return 'قبِل $name طلب صداقتك.';
+    return 'ردّ $name متابعتك.';
   }
 
   @override
@@ -3745,7 +3745,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get notificationsTabRequests => 'الطلبات';
 
   @override
-  String get notificationsGroupRequests => 'طلبات الصداقة';
+  String get notificationsGroupRequests => 'متابعون جدد';
 
   @override
   String get notificationsGroupNew => 'جديد';
@@ -4491,6 +4491,54 @@ class AppLocalizationsAr extends AppLocalizations {
   String get listCreateNow => 'إنشاء';
 
   @override
+  String unfollowConfirm(String name) {
+    return 'إلغاء متابعة $name؟ لن تعودا صديقين.';
+  }
+
+  @override
+  String get settingsAccount => 'الحساب';
+
+  @override
+  String get settingsPhoto => 'الصورة';
+
+  @override
+  String get settingsName => 'الاسم';
+
+  @override
+  String get settingsCurrentPassword => 'كلمة المرور الحالية';
+
+  @override
+  String get settingsNewPassword => 'كلمة المرور الجديدة';
+
+  @override
+  String get settingsSetPassword => 'غير محددة';
+
+  @override
+  String get settingsWrongPassword => 'هذه ليست كلمة مرورك الحالية.';
+
+  @override
+  String get settingsNameTaken => 'هذا الاسم مستخدم.';
+
+  @override
+  String get settingsNameRules => 'أحرف وأرقام و . _ - دون مسافات.';
+
+  @override
+  String get settingsEmailTaken => 'حساب آخر يستخدم هذا البريد.';
+
+  @override
+  String get settingsPasswordFirst =>
+      'عيّن كلمة مرور أولًا، ثم يمكنك تغيير البريد.';
+
+  @override
+  String get settingsPasswordNote => 'سيتم تسجيل الخروج من أجهزتك الأخرى.';
+
+  @override
+  String get settingsTooMany => 'محاولات كثيرة. انتظر ساعة.';
+
+  @override
+  String get settingsSaved => 'تم الحفظ';
+
+  @override
   String get homePost => 'نشر';
 
   @override
@@ -4945,7 +4993,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get onboardingPeopleBody =>
-      'آراؤهم تحصل على أكثر القلوب. سيصلهم طلب صداقة منك.';
+      'آراؤهم تحصل على أكثر القلوب. ستتابع من تختارهم.';
 
   @override
   String get onboardingRequested => 'تم الإرسال';
@@ -6132,17 +6180,17 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String tourFriendTask(String name) {
-    return 'المهمة الأخيرة: صديق. ابحث عن $name، وافتح ملفه، وأرسل طلب صداقة.';
+    return 'المهمة الأخيرة: تابع أحدًا. ابحث عن $name، وافتح ملفه، ثم اضغط «متابعة».';
   }
 
   @override
   String tourFriendHint(String name) {
-    return 'اكتب $name في البحث، واختر العضو، ثم اضغط «إضافة».';
+    return 'اكتب $name في البحث، واختر العضو، ثم اضغط «متابعة».';
   }
 
   @override
   String tourFriendDone(String name) {
-    return 'أُرسل الطلب! سيفرح $name. على الأرجح. أنا كنت سأفرح.';
+    return 'تمت المتابعة! سيفرح $name. على الأرجح. أنا كنت سأفرح.';
   }
 
   @override

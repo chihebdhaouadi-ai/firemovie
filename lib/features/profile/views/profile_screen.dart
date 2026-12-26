@@ -14,12 +14,12 @@ import '../../../core/session.dart';
 import '../../../core/theme/app_icons.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/theme/home_look.dart';
+import '../../../core/viewer.dart';
 import '../../../core/widgets/brand.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../about/views/widgets/about_layout.dart';
 import '../../film_reviews/data/review_repository.dart';
 import '../../find/data/find_repository.dart';
-import '../../find/data/movie.dart';
 import '../../home/views/widgets/calm/calm_controls.dart';
 import '../../leaderboard/views/leaderboard_how_it_works_screen.dart';
 import '../../leaderboard/views/leaderboard_screen.dart';
@@ -35,6 +35,7 @@ import '../data/profile_models.dart';
 import '../data/profile_repository.dart';
 import '../data/public_profile_content.dart';
 import 'profile_settings_screen.dart';
+import 'widgets/account_settings.dart';
 import 'widgets/connections_sheet.dart';
 import 'widgets/cover_sheet.dart';
 import 'widgets/profile_edit_sheet.dart';
@@ -239,16 +240,14 @@ class _ProfileScreenState extends State<ProfileScreen> {
     );
   }
 
-  Future<void> _openSuggest({int? preselectedUserId}) async {
+  Future<void> _openSuggest({required int preselectedUserId}) async {
     final l10n = context.l10n;
     final sent = await Navigator.of(context).push<bool>(
       MaterialPageRoute<bool>(
         builder: (_) => MovieSuggestionScreen(
           socialRepository: _social,
           findRepository: _find,
-          preselectedUserIds: {
-            if (preselectedUserId != null) preselectedUserId,
-          },
+          preselectedUserIds: {preselectedUserId},
         ),
       ),
     );
@@ -257,34 +256,51 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
   void _openSettings() {
     final l10n = context.l10n;
-    unawaited(showProfileSettings(context, [
-      ProfileSettingsAction(
-          icon: BootstrapIcons.camera_reels,
-          label: l10n.suggestMovieAction,
-          onTap: _openSuggest),
-      ProfileSettingsAction(
-          icon: BootstrapIcons.trophy,
-          label: l10n.leaderboardTabLabel,
-          onTap: _openLeaderboard),
-      ProfileSettingsAction(
-          icon: BootstrapIcons.question_circle,
-          label: l10n.leaderboardHowItWorks,
-          onTap: _openHowItWorks),
-      for (final (page, icon) in const [
-        (AboutPage.newHere, BootstrapIcons.compass),
-        (AboutPage.story, BootstrapIcons.film),
-        (AboutPage.privacy, BootstrapIcons.shield_lock),
-      ])
-        ProfileSettingsAction(
-            icon: icon,
-            label: page.label(l10n),
-            onTap: () => page.open(context)),
-      ProfileSettingsAction(
-          icon: BootstrapIcons.box_arrow_right,
-          label: l10n.profileLogout,
-          onTap: _logout,
-          destructive: true),
-    ]));
+    final profile = _profile;
+    unawaited(showProfileSettings(
+        context,
+        [
+          ProfileSettingsAction(
+              icon: BootstrapIcons.trophy,
+              label: l10n.leaderboardTabLabel,
+              onTap: _openLeaderboard),
+          ProfileSettingsAction(
+              icon: BootstrapIcons.question_circle,
+              label: l10n.leaderboardHowItWorks,
+              onTap: _openHowItWorks),
+          for (final (page, icon) in const [
+            (AboutPage.newHere, BootstrapIcons.compass),
+            (AboutPage.story, BootstrapIcons.film),
+            (AboutPage.privacy, BootstrapIcons.shield_lock),
+          ])
+            ProfileSettingsAction(
+                icon: icon,
+                label: page.label(l10n),
+                onTap: () => page.open(context)),
+          ProfileSettingsAction(
+              icon: BootstrapIcons.box_arrow_right,
+              label: l10n.profileLogout,
+              onTap: _logout,
+              destructive: true),
+        ],
+        account: profile == null
+            ? null
+            : AccountSettings(
+                profile: profile,
+                repository: _repository,
+                onPhoto: () => _changePicture(_repository.uploadAvatar),
+                onCover: _changeCover,
+                onChanged: () async {
+                  await _refreshProfile();
+                  final now = _profile;
+                  if (now != null) {
+                    Viewer.current.value =
+                        (name: now.username, avatarUrl: now.avatarUrl);
+                  }
+                  return now;
+                },
+                onToken: (token) => context.read<AuthCubit>().signIn(token),
+              )));
   }
 
   void _openEdit() {
@@ -412,99 +428,55 @@ class _ProfileScreenState extends State<ProfileScreen> {
     );
   }
 
-  void _setFriendship(Friendship state, {int? friendRequestId}) {
-    final profile = _profile;
-    if (profile == null) return;
-    setState(() {
-      _profile = profile.withFriendship(
-        state,
-        friendRequestId: friendRequestId,
-      );
-    });
-  }
-
-  Future<void> _addFriend() async {
+  /// Follows them, or stops; the page answers at once and goes back if the
+  /// server refuses.
+  Future<void> _follow({required bool on}) async {
     final profile = _profile;
     if (profile == null || _friendBusy) return;
     final l10n = context.l10n;
+    final before = profile.friendship;
+    if (!on && before == Friendship.friends) {
+      final sure = await showDialog<bool>(
+        context: context,
+        builder: (context) => AlertDialog(
+          content: Text(l10n.unfollowConfirm(profile.username)),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(context, false),
+              child: Text(l10n.listCancel),
+            ),
+            TextButton(
+              key: const Key('unfollow-confirm'),
+              onPressed: () => Navigator.pop(context, true),
+              child: Text(l10n.friendCancelRequest),
+            ),
+          ],
+        ),
+      );
+      if (sure != true || !mounted) return;
+    }
+    void show(Friendship state) =>
+        setState(() => _profile = _profile?.withFriendship(state));
     setState(() => _friendBusy = true);
-    _setFriendship(Friendship.outgoing);
+    show(switch ((on, before)) {
+      (true, Friendship.incoming) => Friendship.friends,
+      (true, _) => Friendship.outgoing,
+      (false, Friendship.friends) => Friendship.incoming,
+      (false, _) => Friendship.none,
+    });
     try {
-      final requestId = await _social.sendFriendRequest(profile.id);
+      final now = await (on ? _social.follow : _social.unfollow)(profile.id);
       if (!mounted) return;
-      _setFriendship(Friendship.outgoing, friendRequestId: requestId);
-      _showSnack(l10n.friendRequestSent);
-    } catch (error) {
+      show(now);
+      // For the number of followers.
+      unawaited(_refreshProfile());
+    } catch (_) {
       if (!mounted) return;
-      if (error is ServerFailure && error.code == 'already_connected') {
-        _showSnack(l10n.friendAlreadyConnected);
-        _refreshProfile();
-      } else {
-        _setFriendship(Friendship.none);
-        _showSnack(l10n.friendActionFailed);
-      }
+      show(before);
+      _showSnack(l10n.friendActionFailed);
     } finally {
       if (mounted) setState(() => _friendBusy = false);
     }
-  }
-
-  Future<void> _changeFriendship({
-    required Friendship next,
-    required Friendship previous,
-    required int requestId,
-    required Future<void> Function() call,
-  }) async {
-    if (_friendBusy) return;
-    final l10n = context.l10n;
-    setState(() => _friendBusy = true);
-    _setFriendship(next);
-    try {
-      await call();
-    } catch (error) {
-      if (!mounted) return;
-      if (error is ServerFailure && error.code == 'not_found') {
-        _showSnack(l10n.friendRequestGone);
-        _refreshProfile();
-      } else {
-        _setFriendship(previous, friendRequestId: requestId);
-        _showSnack(l10n.friendActionFailed);
-      }
-    } finally {
-      if (mounted) setState(() => _friendBusy = false);
-    }
-  }
-
-  void _onCancel() {
-    final requestId = _profile?.friendRequestId;
-    if (requestId == null) return;
-    _changeFriendship(
-      next: Friendship.none,
-      previous: Friendship.outgoing,
-      requestId: requestId,
-      call: () => _social.cancelFriendRequest(requestId),
-    );
-  }
-
-  void _onAccept() {
-    final requestId = _profile?.friendRequestId;
-    if (requestId == null) return;
-    _changeFriendship(
-      next: Friendship.friends,
-      previous: Friendship.incoming,
-      requestId: requestId,
-      call: () => _social.acceptFriendRequest(requestId),
-    );
-  }
-
-  void _onDecline() {
-    final requestId = _profile?.friendRequestId;
-    if (requestId == null) return;
-    _changeFriendship(
-      next: Friendship.none,
-      previous: Friendship.incoming,
-      requestId: requestId,
-      call: () => _social.declineFriendRequest(requestId),
-    );
   }
 
   @override
@@ -705,30 +677,31 @@ class _ProfileScreenState extends State<ProfileScreen> {
             icon: icon,
             tone: tone,
             onTap: _friendBusy ? null : onTap);
-    return switch (profile.friendship) {
-      Friendship.self => const [],
-      Friendship.none => [
-          pill(l10n.friendAdd, CalmPillTone.accent, _addFriend,
-              BootstrapIcons.person_plus, const ValueKey('tour-add-friend')),
-        ],
-      Friendship.outgoing => [
-          pill(l10n.friendCancelRequest, CalmPillTone.soft, _onCancel),
-        ],
-      Friendship.incoming => [
-          pill(l10n.friendAccept, CalmPillTone.accent, _onAccept),
-          pill(l10n.friendDecline, CalmPillTone.soft, _onDecline),
-        ],
-      Friendship.friends => [
-          pill(l10n.profileChat, CalmPillTone.soft, _chatBusy ? null : _chat,
-              BootstrapIcons.chat),
-          pill(
-              l10n.filmSuggest,
-              CalmPillTone.soft,
-              () => _openSuggest(preselectedUserId: profile.id),
-              BootstrapIcons.person_heart),
-          _FriendsMark(l10n.friendFriends),
-        ],
+    // One place and one look for it, whatever it says.
+    final follow = switch (profile.friendship) {
+      Friendship.self => null,
+      Friendship.none => pill(l10n.friendAdd, CalmPillTone.soft,
+          () => _follow(on: true), BootstrapIcons.person_plus),
+      Friendship.incoming => pill(l10n.friendAccept, CalmPillTone.soft,
+          () => _follow(on: true), BootstrapIcons.person_plus),
+      Friendship.outgoing || Friendship.friends => pill(
+          l10n.friendCancelRequest,
+          CalmPillTone.soft,
+          () => _follow(on: false),
+          BootstrapIcons.person_dash),
     };
+    return [
+      if (follow != null) follow,
+      if (profile.friendship == Friendship.friends) ...[
+        pill(l10n.profileChat, CalmPillTone.soft, _chatBusy ? null : _chat,
+            BootstrapIcons.chat),
+        pill(
+            l10n.filmSuggest,
+            CalmPillTone.soft,
+            () => _openSuggest(preselectedUserId: profile.id),
+            BootstrapIcons.person_heart),
+      ],
+    ];
   }
 
   List<Widget> _sections(AppLocalizations l10n, UserProfile profile) {
@@ -807,32 +780,4 @@ class _ProfileScreenState extends State<ProfileScreen> {
         PublicProfileTakes(content: content, reviews: widget.reviews),
     ];
   }
-}
-
-/// That you are friends, in the shape of the buttons beside it. It does
-/// nothing, so it does not answer the mouse either.
-class _FriendsMark extends StatelessWidget {
-  const _FriendsMark(this.text);
-
-  final String text;
-
-  @override
-  Widget build(BuildContext context) => Container(
-        constraints: const BoxConstraints(minHeight: 44),
-        padding: const EdgeInsets.symmetric(horizontal: 14),
-        decoration: BoxDecoration(
-          color: HomeLook.soft,
-          borderRadius: BorderRadius.circular(22),
-        ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(BootstrapIcons.check_lg, size: 19, color: HomeLook.ink),
-            const SizedBox(width: 7),
-            Text(text,
-                style: HomeLook.text(14,
-                    weight: FontWeight.w600, color: HomeLook.ink)),
-          ],
-        ),
-      );
 }
