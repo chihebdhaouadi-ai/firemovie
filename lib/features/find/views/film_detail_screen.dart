@@ -4,6 +4,7 @@ import 'package:bootstrap_icons/bootstrap_icons.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart' show RenderAbstractViewport;
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:url_launcher/url_launcher.dart';
 
@@ -48,6 +49,7 @@ import 'widgets/film/film_feelings.dart';
 import 'widgets/film/films_like.dart';
 import 'widgets/trailer_player_dialog.dart';
 import '../../../core/theme/app_icons.dart';
+import '../../../core/widgets/under_top_bar.dart';
 
 // Same palette as Home (LuxeColors): matte surfaces, hairlines, one blue accent.
 Color get _pageBackground => LuxeColors.bg;
@@ -157,13 +159,21 @@ class _FilmDetailScreenState extends State<FilmDetailScreen> {
       await Future<void>.delayed(const Duration(milliseconds: 120));
       final target = _takesKey.currentContext;
       if (target != null && target.mounted) {
-        await Scrollable.ensureVisible(
-          target,
-          duration: MediaQuery.disableAnimationsOf(target)
-              ? Duration.zero
-              : const Duration(milliseconds: 420),
-          curve: Curves.easeOutCubic,
-        );
+        final box = target.findRenderObject();
+        final position = Scrollable.maybeOf(target)?.position;
+        if (box == null || position == null) return;
+        // Below the shell's bar, which the page runs under.
+        final to =
+            (RenderAbstractViewport.of(box).getOffsetToReveal(box, 0).offset -
+                    TopBarScope.of(target))
+                .clamp(position.minScrollExtent, position.maxScrollExtent);
+        if (MediaQuery.disableAnimationsOf(target)) {
+          position.jumpTo(to);
+        } else {
+          await position.animateTo(to,
+              duration: const Duration(milliseconds: 420),
+              curve: Curves.easeOutCubic);
+        }
         return;
       }
     }
@@ -370,30 +380,34 @@ class _FilmDetailScreenState extends State<FilmDetailScreen> {
                 }
                 return false;
               },
-              child: CustomScrollView(
-                slivers: [
-                  if (!_isWide) _topBar(movie, l10n),
-                  SliverToBoxAdapter(
-                    child: Center(
-                      child: ConstrainedBox(
-                        constraints: const BoxConstraints(maxWidth: 1080),
-                        child: Padding(
-                          padding:
-                              EdgeInsets.fromLTRB(20, _isWide ? 16 : 4, 20, 56),
-                          child: LayoutBuilder(
-                            builder: (context, constraints) => _content(
-                              movie,
-                              l10n,
-                              state,
-                              constraints.maxWidth,
+              child: UnderTopBar(
+                  builder: (context, inset) => CustomScrollView(
+                        slivers: [
+                          if (inset > 0)
+                            SliverToBoxAdapter(child: SizedBox(height: inset)),
+                          if (!_isWide) _topBar(movie, l10n),
+                          SliverToBoxAdapter(
+                            child: Center(
+                              child: ConstrainedBox(
+                                constraints:
+                                    const BoxConstraints(maxWidth: 1080),
+                                child: Padding(
+                                  padding: EdgeInsets.fromLTRB(
+                                      20, _isWide ? 16 : 4, 20, 56),
+                                  child: LayoutBuilder(
+                                    builder: (context, constraints) => _content(
+                                      movie,
+                                      l10n,
+                                      state,
+                                      constraints.maxWidth,
+                                    ),
+                                  ),
+                                ),
+                              ),
                             ),
                           ),
-                        ),
-                      ),
-                    ),
-                  ),
-                ],
-              ),
+                        ],
+                      )),
             );
           },
         ),

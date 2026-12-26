@@ -499,6 +499,21 @@ void main() {
     }
   });
 
+  testWidgets('Explore runs on under the see-through top bar', (tester) async {
+    for (final size in const [Size(390, 844), Size(1440, 900)]) {
+      await _pumpHome(tester, size);
+      final bar = tester.getRect(size.width < 800
+          ? find.byKey(const ValueKey('phone-top-bar'))
+          : find.byKey(const ValueKey('calm-top-bar')));
+      final feed = tester.getRect(find.byKey(const ValueKey('explore-feed')));
+      expect(feed.top, bar.top);
+      // What comes first starts below it.
+      expect(tester.getRect(find.byKey(const ValueKey('guest-welcome'))).top,
+          greaterThanOrEqualTo(bar.bottom));
+      await tester.pumpWidget(const SizedBox());
+    }
+  });
+
   testWidgets('every Inbox button leaves the Inbox in place', (tester) async {
     tester.view.physicalSize = const Size(1440, 900);
     tester.view.devicePixelRatio = 1;

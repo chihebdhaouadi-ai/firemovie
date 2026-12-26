@@ -573,14 +573,10 @@ class _CalmTakeCardState extends State<CalmTakeCard>
         if (!narrow) ...[const SizedBox(height: 18), said],
       ],
     );
-    return Container(
+    // Open on the page, as topics are; a line between posts is enough.
+    return Padding(
       key: ValueKey('calm-take-${take.id}'),
-      padding: EdgeInsets.all(narrow ? 16 : 20),
-      decoration: BoxDecoration(
-        color: HomeLook.card,
-        borderRadius: BorderRadius.circular(22),
-        border: Border.all(color: HomeLook.line),
-      ),
+      padding: EdgeInsets.symmetric(vertical: narrow ? 12 : 20),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [

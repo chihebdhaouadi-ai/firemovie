@@ -47,6 +47,7 @@ import 'widgets/profile_stats_panel.dart';
 import 'widgets/profile_widgets.dart' show showProfileBlockDialog;
 import 'widgets/friend_activity.dart';
 import 'widgets/public_profile_panels.dart';
+import '../../../core/widgets/under_top_bar.dart';
 
 enum _ProfileTab { activity, collections, takes, saved, stats }
 
@@ -549,31 +550,36 @@ class _ProfileScreenState extends State<ProfileScreen> {
     return Scaffold(
       backgroundColor: HomeLook.background,
       body: SafeArea(
-        child: SingleChildScrollView(
-          padding: EdgeInsets.fromLTRB(wide ? 12 : 0, 0, wide ? 12 : 0, 56),
-          child: Center(
-            child: ConstrainedBox(
-              constraints: BoxConstraints(maxWidth: 1080 + gutter * 2),
-              child: profile == null
-                  ? _waiting(l10n, canGoBack: canGoBack)
-                  : Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        _intro(l10n, profile,
-                            wide: wide, gutter: gutter, canGoBack: canGoBack),
-                        Padding(
-                          padding: EdgeInsets.fromLTRB(
-                              gutter, wide ? 32 : 24, gutter, 0),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.stretch,
-                            children: _sections(l10n, profile),
-                          ),
-                        ),
-                      ],
+        child: UnderTopBar(
+            builder: (context, inset) => SingleChildScrollView(
+                  padding: EdgeInsets.fromLTRB(
+                      wide ? 12 : 0, inset, wide ? 12 : 0, 56),
+                  child: Center(
+                    child: ConstrainedBox(
+                      constraints: BoxConstraints(maxWidth: 1080 + gutter * 2),
+                      child: profile == null
+                          ? _waiting(l10n, canGoBack: canGoBack)
+                          : Column(
+                              crossAxisAlignment: CrossAxisAlignment.stretch,
+                              children: [
+                                _intro(l10n, profile,
+                                    wide: wide,
+                                    gutter: gutter,
+                                    canGoBack: canGoBack),
+                                Padding(
+                                  padding: EdgeInsets.fromLTRB(
+                                      gutter, wide ? 32 : 24, gutter, 0),
+                                  child: Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.stretch,
+                                    children: _sections(l10n, profile),
+                                  ),
+                                ),
+                              ],
+                            ),
                     ),
-            ),
-          ),
-        ),
+                  ),
+                )),
       ),
     );
   }

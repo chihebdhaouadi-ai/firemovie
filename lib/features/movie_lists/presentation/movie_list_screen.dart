@@ -41,6 +41,7 @@ import '../data/movie_list_repository.dart';
 import 'create_movie_list_screen.dart';
 import 'widgets/share_list_sheet.dart';
 import 'list_thread_comment.dart';
+import '../../../core/widgets/under_top_bar.dart';
 
 /// A posted list: its covers in a fan, who made it, every film as a numbered
 /// poster, and the comment thread, laid out like a topic's (replies, photos).
@@ -730,40 +731,41 @@ class _MovieListScreenState extends State<MovieListScreen> {
     );
     return Scaffold(
       backgroundColor: LuxeColors.bg,
-      body: SingleChildScrollView(
-        controller: _scroll,
-        padding: const EdgeInsets.fromLTRB(20, 16, 20, 56),
-        child: Center(
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 1080),
-            child: LayoutBuilder(
-              builder: (context, constraints) => Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  back,
-                  const SizedBox(height: 12),
-                  _header(l10n, roomy: true),
-                  const SizedBox(height: 36),
-                  if (constraints.maxWidth >= 860)
-                    Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Expanded(child: _films()),
-                        const SizedBox(width: 56),
-                        SizedBox(width: 320, child: conversation),
-                      ],
-                    )
-                  else ...[
-                    _films(),
-                    const SizedBox(height: 40),
-                    conversation,
-                  ],
-                ],
-              ),
-            ),
-          ),
-        ),
-      ),
+      body: UnderTopBar(
+          builder: (context, inset) => SingleChildScrollView(
+                controller: _scroll,
+                padding: EdgeInsets.fromLTRB(20, 16 + inset, 20, 56),
+                child: Center(
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: 1080),
+                    child: LayoutBuilder(
+                      builder: (context, constraints) => Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          back,
+                          const SizedBox(height: 12),
+                          _header(l10n, roomy: true),
+                          const SizedBox(height: 36),
+                          if (constraints.maxWidth >= 860)
+                            Row(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Expanded(child: _films()),
+                                const SizedBox(width: 56),
+                                SizedBox(width: 320, child: conversation),
+                              ],
+                            )
+                          else ...[
+                            _films(),
+                            const SizedBox(height: 40),
+                            conversation,
+                          ],
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+              )),
     );
   }
 

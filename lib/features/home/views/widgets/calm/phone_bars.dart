@@ -9,6 +9,7 @@ import '../../../../../core/widgets/bee_face.dart';
 import '../../../../../core/widgets/brand.dart';
 import '../take_summary_card.dart' show TakeAvatar;
 import 'calm_controls.dart';
+import 'calm_top_bar.dart' show FrostedGlass;
 
 /// The top of every main page on phones: the wordmark, then notifications
 /// and you, or the way in for guests. Search and Post are at the thumb, in
@@ -40,10 +41,11 @@ class PhoneTopBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    return Container(
+    return FrostedGlass(
+        child: Container(
       key: const ValueKey('phone-top-bar'),
       height: height,
-      color: HomeLook.background,
+      color: HomeLook.glass,
       padding: const EdgeInsetsDirectional.only(start: 16, end: 8),
       child: Row(
         children: [
@@ -93,7 +95,7 @@ class PhoneTopBar extends StatelessWidget {
           ],
         ],
       ),
-    );
+    ));
   }
 }
 

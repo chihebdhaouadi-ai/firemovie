@@ -19,7 +19,6 @@ import '../../../film_reviews/domain/take.dart';
 import '../../../film_reviews/data/api_review_repository.dart';
 import '../../../film_reviews/data/review_repository.dart';
 import '../../../film_reviews/data/take_actions_repository.dart';
-import '../../../film_reviews/domain/take_tag.dart';
 import '../../../film_reviews/presentation/topic_detail_screen.dart';
 import '../../../find/data/explore_choice.dart';
 import '../../../find/data/find_repository.dart';
@@ -32,6 +31,7 @@ import '../widgets/calm/explore_filter.dart';
 import '../widgets/calm/explore_side.dart';
 import '../widgets/explore_movie_list_card.dart';
 import '../widgets/explore_take_card.dart';
+import '../../../../core/widgets/under_top_bar.dart';
 
 /// Takes and community lists in one feed, newest first; older ones load as
 /// the reader scrolls. On wide windows it fills the page, so the mouse wheel
@@ -523,6 +523,19 @@ class _ExploreTabState extends State<ExploreTab> {
         instead: instead,
       );
     }
+    return UnderTopBar(
+      builder: (context, inset) => _columns(context, entries, instead, inset),
+    );
+  }
+
+  /// The posts and the column beside them; both start [inset] down, under
+  /// the shell's see-through bar.
+  Widget _columns(
+    BuildContext context,
+    List<ExploreEntry>? entries,
+    Widget? instead,
+    double inset,
+  ) {
     final side = widget.side;
     return LayoutBuilder(builder: (context, constraints) {
       final beside = side == null ? 0.0 : _sideGap + ExploreSide.width;
@@ -535,6 +548,7 @@ class _ExploreTabState extends State<ExploreTab> {
         entries ?? const [],
         EdgeInsetsDirectional.only(start: start, end: start + beside),
         instead: instead,
+        inset: inset,
       );
       if (side == null) return posts;
       return Stack(
@@ -560,7 +574,7 @@ class _ExploreTabState extends State<ExploreTab> {
               },
               child: SingleChildScrollView(
                 primary: false,
-                padding: const EdgeInsets.only(top: 40, bottom: 24),
+                padding: EdgeInsets.only(top: 40 + inset, bottom: 24),
                 child: side,
               ),
             ),
@@ -622,6 +636,7 @@ class _ExploreTabState extends State<ExploreTab> {
     List<ExploreEntry> entries,
     EdgeInsetsDirectional column, {
     Widget? instead,
+    double inset = 0,
   }) {
     final lead = _feed.listsFailed ? 1 : 0;
     final shelf =
@@ -641,6 +656,7 @@ class _ExploreTabState extends State<ExploreTab> {
       physics: const AlwaysScrollableScrollPhysics(),
       scrollCacheExtent: const ScrollCacheExtent.pixels(900),
       slivers: [
+        if (inset > 0) SliverToBoxAdapter(child: SizedBox(height: inset)),
         if (header != null)
           SliverPadding(
             padding: column,
@@ -681,11 +697,7 @@ class _ExploreTabState extends State<ExploreTab> {
                   // Nothing divides the last post from the footer.
                   ? const SizedBox.shrink()
                   : _wide
-                      ? shelfAt != null &&
-                              (index == shelfAt || index + 1 == shelfAt)
-                          ? Divider(
-                              height: 33, thickness: 1, color: HomeLook.line)
-                          : _between(entries, entryAt(index))
+                      ? Divider(height: 33, thickness: 1, color: HomeLook.line)
                       : const _PostGap(),
               itemBuilder: (context, index) {
                 if (index < lead) return _listLoadError(context);
@@ -702,25 +714,11 @@ class _ExploreTabState extends State<ExploreTab> {
     return RefreshIndicator(
       color: HomeLook.accent,
       backgroundColor: HomeLook.card,
+      edgeOffset: inset,
       onRefresh: () => _open(_newFeed()),
       child: feed,
     );
   }
-}
-
-/// Room between two posts on wide windows. A take has its own card, so only
-/// two open posts in a row need a line.
-Widget _between(List<ExploreEntry> entries, int index) {
-  bool boxed(int i) =>
-      i >= 0 &&
-      i < entries.length &&
-      switch (entries[i]) {
-        TakeEntry(:final item) => item.take.tag == TakeTag.review,
-        ListEntry() => false,
-      };
-  return boxed(index) || boxed(index + 1)
-      ? const SizedBox(height: 20)
-      : Divider(height: 33, thickness: 1, color: HomeLook.line);
 }
 
 /// The two kinds of post and lists, as quiet words in a row; topics open

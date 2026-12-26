@@ -60,6 +60,7 @@ import '../../messaging/data/messaging_repository.dart';
 import '../../messaging/views/chat_drafts.dart';
 import '../../messaging/views/inbox_tab.dart';
 import '../../../core/widgets/scroll_exit_effect.dart' show ExitInset;
+import '../../../core/widgets/under_top_bar.dart';
 
 /// How wide the home page may grow on the Inbox tab (desktop, tablets).
 const _inboxMaxWidth = 1200.0;
@@ -713,100 +714,104 @@ class _HomeScreenState extends State<HomeScreen> implements PageHost {
     return Scaffold(
       backgroundColor: HomeLook.background,
       body: SafeArea(
-        bottom: false,
-        child: CenterNavigatorScope(
-          navigatorKey: _centerNav,
-          child: Stack(
-            fit: StackFit.expand,
-            children: [
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
+          bottom: false,
+          child: TopBarScope(
+            height: barHeight,
+            child: CenterNavigatorScope(
+              navigatorKey: _centerNav,
+              child: Stack(
+                fit: StackFit.expand,
                 children: [
-                  if (size.hasSideNav) belowBar(_sideNav(size)),
-                  Expanded(
-                    child: Padding(
-                      padding: EdgeInsets.only(top: barHeight),
-                      child: size.hasSideNav
-                          // Wide windows: the centre column has its own navigator,
-                          // so pages open here, between the side nav and the rail.
-                          ? Navigator(
-                              key: _centerNav,
-                              pages: [
-                                MaterialPage<void>(
-                                  key: const ValueKey('home-center-root'),
-                                  child: center,
-                                ),
-                              ],
-                              onDidRemovePage: (_) {},
-                              observers: [pages],
-                            )
-                          : center,
-                    ),
-                  ),
-                  // Wide windows: films popular this week and upcoming releases,
-                  // beside every page but Explore, which has its own column.
-                  if (size.hasRightRail &&
-                      !_hasOwnSide &&
-                      !_fillsWidth(pages.entries.lastOrNull?.address) &&
-                      (_exploring || _tab != HomeTab.friends))
-                    belowBar(const DesktopRightRail()),
-                ],
-              ),
-              if (!wide)
-                Align(
-                  alignment: Alignment.topCenter,
-                  child: Snowfall(
-                      child: PhoneTopBar(
-                    onHome: _openExplore,
-                    onSignIn: widget.signedIn ? null : () => _signIn(),
-                    unread: _unreadCount,
-                    name: _myName,
-                    avatarUrl: avatarUrl,
-                    onNotifications: _openNotifications,
-                    onProfile: () => openProfile(context),
-                  )),
-                )
-              else
-                Align(
-                  alignment: Alignment.topCenter,
-                  child: Snowfall(
-                      child: CalmTopBar(
-                    showSearch:
-                        pages.entries.lastOrNull?.address != AppAddress.search,
-                    onSignIn: widget.signedIn ? null : () => _signIn(),
-                    onJoin: widget.signedIn
-                        ? null
-                        : () => _signIn(newAccount: true),
-                    unread: _unreadCount,
-                    name: _myName,
-                    avatarUrl: avatarUrl,
-                    onHome: () => _selectTab(HomeTab.you),
-                    search: SearchDropdown(
-                      // Signing in or out starts it afresh.
-                      key: ValueKey('search-${widget.signedIn}'),
-                      focusNode: _searchFocus,
-                      pageContext: () => _navContext,
-                      onSeeAll: (words) => _openFromNav(
-                        _NavPage.search,
-                        (context) => openFind(
-                          context,
-                          args: FindFilmRouteArgs(query: words),
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      if (size.hasSideNav) belowBar(_sideNav(size)),
+                      Expanded(
+                        child: Padding(
+                          padding: EdgeInsets.only(top: barHeight),
+                          child: size.hasSideNav
+                              // Wide windows: the centre column has its own navigator,
+                              // so pages open here, between the side nav and the rail.
+                              ? Navigator(
+                                  key: _centerNav,
+                                  // Pages run on under the top bar.
+                                  clipBehavior: Clip.none,
+                                  pages: [
+                                    MaterialPage<void>(
+                                      key: const ValueKey('home-center-root'),
+                                      child: center,
+                                    ),
+                                  ],
+                                  onDidRemovePage: (_) {},
+                                  observers: [pages],
+                                )
+                              : center,
                         ),
                       ),
+                      // Wide windows: films popular this week and upcoming releases,
+                      // beside every page but Explore, which has its own column.
+                      if (size.hasRightRail &&
+                          !_hasOwnSide &&
+                          !_fillsWidth(pages.entries.lastOrNull?.address) &&
+                          (_exploring || _tab != HomeTab.friends))
+                        belowBar(const DesktopRightRail()),
+                    ],
+                  ),
+                  if (!wide)
+                    Align(
+                      alignment: Alignment.topCenter,
+                      child: Snowfall(
+                          child: PhoneTopBar(
+                        onHome: _openExplore,
+                        onSignIn: widget.signedIn ? null : () => _signIn(),
+                        unread: _unreadCount,
+                        name: _myName,
+                        avatarUrl: avatarUrl,
+                        onNotifications: _openNotifications,
+                        onProfile: () => openProfile(context),
+                      )),
+                    )
+                  else
+                    Align(
+                      alignment: Alignment.topCenter,
+                      child: Snowfall(
+                          child: CalmTopBar(
+                        showSearch: pages.entries.lastOrNull?.address !=
+                            AppAddress.search,
+                        onSignIn: widget.signedIn ? null : () => _signIn(),
+                        onJoin: widget.signedIn
+                            ? null
+                            : () => _signIn(newAccount: true),
+                        unread: _unreadCount,
+                        name: _myName,
+                        avatarUrl: avatarUrl,
+                        onHome: () => _selectTab(HomeTab.you),
+                        search: SearchDropdown(
+                          // Signing in or out starts it afresh.
+                          key: ValueKey('search-${widget.signedIn}'),
+                          focusNode: _searchFocus,
+                          pageContext: () => _navContext,
+                          onSeeAll: (words) => _openFromNav(
+                            _NavPage.search,
+                            (context) => openFind(
+                              context,
+                              args: FindFilmRouteArgs(query: words),
+                            ),
+                          ),
+                        ),
+                        onNotifications: () {
+                          setState(() => _navPage = _NavPage.notifications);
+                          _openNotifications();
+                        },
+                        onPost: _openCalmComposer,
+                        onProfile: () =>
+                            _openFromNav(_NavPage.profile, openProfile),
+                      )),
                     ),
-                    onNotifications: () {
-                      setState(() => _navPage = _NavPage.notifications);
-                      _openNotifications();
-                    },
-                    onPost: _openCalmComposer,
-                    onProfile: () =>
-                        _openFromNav(_NavPage.profile, openProfile),
-                  )),
-                ),
-            ],
-          ),
-        ),
-      ),
+                ],
+              ),
+            ),
+          )),
       bottomNavigationBar: wide
           ? null
           : PhoneNavBar(

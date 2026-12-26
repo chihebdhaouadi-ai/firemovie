@@ -40,7 +40,7 @@ abstract final class HomeLook {
 
   /// The top bar over scrolling content, with a blur behind it.
   static Color get glass =>
-      themed(const Color(0xB8000000), const Color(0xC7FBFAF7));
+      themed(const Color(0x94000000), const Color(0xB3FBFAF7));
 
   static const hover = Duration(milliseconds: 180);
   static const open = Duration(milliseconds: 240);

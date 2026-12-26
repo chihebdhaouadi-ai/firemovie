@@ -11,8 +11,7 @@ import '../take_summary_card.dart' show TakeAvatar;
 import 'calm_controls.dart';
 
 /// The wide shell's top bar for signed-in people: the wordmark, search,
-/// light or dark, notifications, Post and the profile. Frosted while the
-/// Home feed scrolls under it.
+/// light or dark, notifications, Post and the profile. Pages scroll under it.
 class CalmTopBar extends StatelessWidget {
   const CalmTopBar({
     super.key,
@@ -24,7 +23,6 @@ class CalmTopBar extends StatelessWidget {
     this.unread = 0,
     this.name,
     this.avatarUrl,
-    this.frosted = false,
     this.showSearch = true,
     this.onSignIn,
     this.onJoin,
@@ -49,9 +47,6 @@ class CalmTopBar extends StatelessWidget {
   final String? name;
   final String? avatarUrl;
 
-  /// Whether content scrolls behind the bar.
-  final bool frosted;
-
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
@@ -61,7 +56,7 @@ class CalmTopBar extends StatelessWidget {
       height: HomeLook.barHeight,
       padding: const EdgeInsetsDirectional.only(start: 26, end: 28),
       decoration: BoxDecoration(
-        color: frosted ? HomeLook.glass : HomeLook.background,
+        color: HomeLook.glass,
         border: Border(bottom: BorderSide(color: HomeLook.line)),
       ),
       child: Row(
@@ -141,12 +136,22 @@ class CalmTopBar extends StatelessWidget {
         ],
       ),
     );
-    if (!frosted) return bar;
-    return ClipRect(
-      child: BackdropFilter(
-        filter: ImageFilter.blur(sigmaX: 20, sigmaY: 20),
-        child: bar,
-      ),
-    );
+    return FrostedGlass(child: bar);
   }
+}
+
+/// Blurs what passes behind [child], whose colour is see-through
+/// ([HomeLook.glass]).
+class FrostedGlass extends StatelessWidget {
+  const FrostedGlass({super.key, required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => ClipRect(
+        child: BackdropFilter(
+          filter: ImageFilter.blur(sigmaX: 20, sigmaY: 20),
+          child: child,
+        ),
+      );
 }
