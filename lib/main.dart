@@ -37,10 +37,13 @@ import 'account/views/pages/login.dart';
 
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_web_plugins/url_strategy.dart';
+import 'package:film_wise_mobile/features/tour/views/tour_layer.dart';
 
 void main() async {
   // Addresses like /film/tt0110912, without a #. Does nothing off the web.
   usePathUrlStrategy();
+  // Read now: the router changes the address once the app is up.
+  TourLayer.arrivedByInvite = TourLayer.isInvite(Uri.base);
   WidgetsFlutterBinding
       .ensureInitialized(); // Ensure Flutter binding is initialized
 

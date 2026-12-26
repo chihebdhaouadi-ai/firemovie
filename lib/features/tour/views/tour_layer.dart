@@ -135,6 +135,13 @@ class TourLayer extends StatefulWidget {
 
   static const seenKey = 'tour_seen';
   static const answersKey = 'tour_answers';
+  static const invitedKey = 'tour_invited';
+
+  /// Set at start, before the app rewrites its address.
+  static bool arrivedByInvite = false;
+
+  /// Whether [link] is the one friends are sent: `?tour=invite`.
+  static bool isInvite(Uri link) => link.queryParameters['tour'] == 'invite';
 
   @override
   State<TourLayer> createState() => _TourLayerState();
@@ -142,6 +149,9 @@ class TourLayer extends StatefulWidget {
 
 class _TourLayerState extends State<TourLayer> {
   _Phase _phase = _Phase.hidden;
+
+  /// Everyone else never sees the bee.
+  bool _invited = false;
   int _stop = 0;
   bool _toldMore = false;
   Rect? _hole;
@@ -183,12 +193,23 @@ class _TourLayerState extends State<TourLayer> {
   Future<void> _startFirstTime() async {
     try {
       final prefs = await SharedPreferences.getInstance();
+      // The tour is for invited people only; once is enough to be one.
+      if (TourLayer.arrivedByInvite) {
+        await prefs.setBool(TourLayer.invitedKey, true);
+      }
+      final invited = TourLayer.arrivedByInvite ||
+          (prefs.getBool(TourLayer.invitedKey) ?? false);
+      if (!invited || !mounted) return;
+      setState(() => _invited = true);
       if (prefs.getBool(TourLayer.seenKey) ?? false) return;
       // Let the page arrive before the bee does.
       await Future<void>.delayed(const Duration(milliseconds: 900));
       if (mounted) _show(_Phase.language);
     } on Exception {
-      // Without storage the little bee still offers it.
+      // Without storage the link still brings the little bee.
+      if (mounted && TourLayer.arrivedByInvite) {
+        setState(() => _invited = true);
+      }
     }
   }
 
@@ -388,7 +409,10 @@ class _TourLayerState extends State<TourLayer> {
       fit: StackFit.expand,
       children: [
         widget.child,
-        if (_phase == _Phase.hidden) _recall(context) else _tour(context),
+        if (_phase != _Phase.hidden)
+          _tour(context)
+        else if (_invited)
+          _recall(context),
       ],
     );
   }

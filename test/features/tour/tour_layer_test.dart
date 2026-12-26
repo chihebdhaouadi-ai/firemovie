@@ -7,6 +7,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
+  setUp(() => TourLayer.arrivedByInvite = true);
+
   /// Where the app has each thing the bee points at, on a wide window.
   const targets = {
     'tour-nav-explore': Rect.fromLTWH(12, 90, 220, 48),
@@ -165,6 +167,30 @@ void main() {
     }
     expect(stops, 3);
     expect(find.byKey(const ValueKey('tour-face-🤩')), findsOneWidget);
+  });
+
+  test('only the invite link is an invitation', () {
+    bool invite(String link) => TourLayer.isInvite(Uri.parse(link));
+    expect(invite('https://bfilm.app/?tour=invite'), isTrue);
+    expect(invite('https://bfilm.app/'), isFalse);
+    expect(invite('https://bfilm.app/?tour=no'), isFalse);
+  });
+
+  testWidgets('people without an invitation never see the bee', (tester) async {
+    TourLayer.arrivedByInvite = false;
+    SharedPreferences.setMockInitialValues({});
+    await open(tester);
+
+    expect(find.byKey(const ValueKey('tour-bubble')), findsNothing);
+    expect(find.byKey(const ValueKey('tour-replay')), findsNothing);
+  });
+
+  testWidgets('an invitation is remembered without the link', (tester) async {
+    TourLayer.arrivedByInvite = false;
+    SharedPreferences.setMockInitialValues({TourLayer.invitedKey: true});
+    await open(tester);
+
+    expect(find.byKey(const ValueKey('tour-lang-en')), findsOneWidget);
   });
 
   testWidgets('does not come back by itself once seen', (tester) async {
