@@ -29,6 +29,7 @@ void main() {
     _Checks? checks,
     _Reviews? reviews,
     bool signedIn = true,
+    bool tucked = false,
     VoidCallback? onPage,
   }) async {
     tester.view.physicalSize = const Size(1280, 800);
@@ -46,6 +47,7 @@ void main() {
         checks: checks ?? _Checks(),
         reviews: reviews ?? _Reviews(),
         signedIn: signedIn,
+        tucked: tucked,
         address: () => '/challenges',
         child: Stack(children: [
           for (final MapEntry(:key, :value) in targets.entries)
@@ -200,6 +202,13 @@ void main() {
     expect(find.byKey(const ValueKey('tour-bubble')), findsNothing);
     await tap(tester, 'tour-replay');
     expect(find.byKey(const ValueKey('tour-bubble')), findsOneWidget);
+  });
+
+  testWidgets('stays away where its corner is taken', (tester) async {
+    SharedPreferences.setMockInitialValues({TourLayer.seenKey: true});
+    await open(tester, tucked: true);
+
+    expect(find.byKey(const ValueKey('tour-replay')), findsNothing);
   });
 }
 

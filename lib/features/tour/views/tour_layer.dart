@@ -112,6 +112,7 @@ class TourLayer extends StatefulWidget {
     required this.onOpen,
     required this.child,
     this.signedIn = true,
+    this.tucked = false,
     this.address,
     this.checks,
     this.reviews,
@@ -119,6 +120,10 @@ class TourLayer extends StatefulWidget {
 
   /// Guests get the explanations only: tasks need an account.
   final bool signedIn;
+
+  /// Keeps the waiting bee away where its corner is taken, such as by the
+  /// Send button of a chat.
+  final bool tucked;
 
   /// The address of the page open over Home, if any.
   final String? Function()? address;
@@ -411,7 +416,7 @@ class _TourLayerState extends State<TourLayer> {
         widget.child,
         if (_phase != _Phase.hidden)
           _tour(context)
-        else if (_invited)
+        else if (_invited && !widget.tucked)
           _recall(context),
       ],
     );

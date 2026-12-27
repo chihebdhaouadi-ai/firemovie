@@ -852,6 +852,8 @@ class _HomeScreenState extends State<HomeScreen> implements PageHost {
     return TourLayer(
       onOpen: _openForTour,
       signedIn: widget.signedIn,
+      tucked:
+          wide && !_exploring && _tab == HomeTab.friends && _centerDepth == 0,
       address: () => pages.entries.lastOrNull?.address,
       child: scaffold,
     );

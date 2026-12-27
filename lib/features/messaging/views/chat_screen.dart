@@ -1082,35 +1082,31 @@ class _ChatScreenState extends State<ChatScreen> {
                   // Goes on under the message field, over the paper.
                   clipBehavior: Clip.none,
                   padding: EdgeInsets.fromLTRB(10, top + 4, 10, 10),
-                  child: Center(
-                    child: ConstrainedBox(
-                      constraints: const BoxConstraints(maxWidth: 860),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [
-                          for (var i = 0; i < _messages.length; i++) ...[
-                            if (_dayBefore(i) case final day?) ChatChip(day),
-                            if (_messages[i].id == _firstNewId)
-                              ChatChip(
-                                l10n.chatNewMessages,
-                                key: const Key('chat-new-line'),
-                              ),
-                            KeyedSubtree(
-                              key: _keyFor(_messages[i].id),
-                              child: _messages[i].isSystem
-                                  ? SystemLine(message: _messages[i], meId: _me)
-                                  : _tile(
-                                      _messages[i],
-                                      grouped: _grouped(i),
-                                      endsRun: i == _messages.length - 1 ||
-                                          !_grouped(i + 1),
-                                    ),
-                            ),
-                          ],
-                          if (voteCard != null) voteCard,
-                        ],
-                      ),
-                    ),
+                  // Theirs along one edge of the chat, yours along the other.
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      for (var i = 0; i < _messages.length; i++) ...[
+                        if (_dayBefore(i) case final day?) ChatChip(day),
+                        if (_messages[i].id == _firstNewId)
+                          ChatChip(
+                            l10n.chatNewMessages,
+                            key: const Key('chat-new-line'),
+                          ),
+                        KeyedSubtree(
+                          key: _keyFor(_messages[i].id),
+                          child: _messages[i].isSystem
+                              ? SystemLine(message: _messages[i], meId: _me)
+                              : _tile(
+                                  _messages[i],
+                                  grouped: _grouped(i),
+                                  endsRun: i == _messages.length - 1 ||
+                                      !_grouped(i + 1),
+                                ),
+                        ),
+                      ],
+                      if (voteCard != null) voteCard,
+                    ],
                   ),
                 ),
               );

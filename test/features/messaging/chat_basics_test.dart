@@ -110,6 +110,28 @@ Future<void> _confirm(WidgetTester tester) async {
 }
 
 void main() {
+  for (final direction in TextDirection.values) {
+    testWidgets('on a wide window messages stand at the edges, $direction',
+        (tester) async {
+      tester.view.physicalSize = const Size(1600, 900);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await tester.pumpWidget(_app(Directionality(
+        textDirection: direction,
+        child: ChatScreen(
+            conversation: _direct(), repository: _repo(), meId: _me.id),
+      )));
+      await tester.pumpAndSettle();
+      // How far each is from the edge it belongs to.
+      final theirs = tester.getRect(find.text('hey'));
+      final mine = tester.getRect(find.text('see you'));
+      final ltr = direction == TextDirection.ltr;
+      expect(ltr ? theirs.left : 1600 - theirs.right, lessThan(60));
+      expect(ltr ? 1600 - mine.right : mine.left, lessThan(120));
+      await _done(tester);
+    });
+  }
+
   testWidgets('holding a chat in the inbox pins and mutes it', (tester) async {
     int? unread;
     final repo = _repo();
