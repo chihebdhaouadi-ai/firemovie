@@ -34,8 +34,11 @@ class HolidayCard extends StatefulWidget {
   static const _sage = Color(0xFFAEC4B3);
   static const _onSage = Color(0xFF0D110E);
 
-  /// From this width the scene stands beside the words.
+  /// From this width the scene stands beside the words; below it, under them.
   static const _besideFrom = 620.0;
+
+  /// From this width there is room for the star beside the words.
+  static const _starFrom = 440.0;
 
   @override
   State<HolidayCard> createState() => _HolidayCardState();
@@ -44,70 +47,88 @@ class HolidayCard extends StatefulWidget {
 class _HolidayCardState extends State<HolidayCard> with SnowTime {
   @override
   Widget build(BuildContext context) {
-    final words = Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Text(
-          widget.title,
-          style: HomeLook.text(18,
-              weight: FontWeight.w600,
-              color: HolidayCard._ink,
-              height: 1.3,
-              tracking: -.01),
-        ),
-        const SizedBox(height: 4),
-        Text(
-          widget.body,
-          style: HomeLook.text(15, color: HolidayCard._body, height: 1.45),
-        ),
-        const SizedBox(height: 14),
-        Wrap(spacing: 4, runSpacing: 4, children: widget.actions),
-      ],
-    );
+    Widget words({double end = 0}) => Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Padding(
+              padding: EdgeInsetsDirectional.only(end: end),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    widget.title,
+                    style: HomeLook.text(18,
+                        weight: FontWeight.w600,
+                        color: HolidayCard._ink,
+                        height: 1.3,
+                        tracking: -.01),
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    widget.body,
+                    style: HomeLook.text(15,
+                        color: HolidayCard._body, height: 1.45),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 14),
+            Wrap(spacing: 4, runSpacing: 4, children: widget.actions),
+          ],
+        );
     return ClipRRect(
       borderRadius: BorderRadius.circular(22),
       child: ColoredBox(
         color: HolidayCard._ground,
         child: LayoutBuilder(builder: (context, box) {
-          final beside = box.maxWidth >= HolidayCard._besideFrom;
-          // Behind the words, so they stay easy to read.
-          Widget snowy(double scale) =>
-              Snowfall(color: Colors.white, child: _scene(scale));
-          return beside
-              ? Stack(
-                  children: [
-                    Positioned.fill(child: snowy(.31)),
-                    ConstrainedBox(
-                      constraints: const BoxConstraints(minHeight: 174),
-                      child: Padding(
-                        padding:
-                            const EdgeInsetsDirectional.fromSTEB(90, 22, 0, 20),
-                        child: ConstrainedBox(
-                          constraints: const BoxConstraints(maxWidth: 380),
-                          child: words,
-                        ),
-                      ),
-                    ),
-                  ],
-                )
-              : Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    SizedBox(height: 112, child: snowy(.2)),
-                    Padding(
-                      padding: const EdgeInsets.fromLTRB(20, 14, 20, 16),
-                      child: words,
-                    ),
-                  ],
-                );
+          // The pictures end where the card ends, so they always stand on its
+          // lower edge, behind the words, which stay easy to read.
+          Widget card(Widget scene, Widget child) => Stack(
+                children: [
+                  Positioned.fill(
+                      child: Snowfall(color: Colors.white, child: scene)),
+                  child,
+                ],
+              );
+          if (box.maxWidth >= HolidayCard._besideFrom) {
+            return card(
+              _scene(.31),
+              ConstrainedBox(
+                constraints: const BoxConstraints(minHeight: 174),
+                child: Padding(
+                  padding: const EdgeInsetsDirectional.fromSTEB(90, 22, 0, 20),
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: 380),
+                    child: words(),
+                  ),
+                ),
+              ),
+            );
+          }
+          final star = box.maxWidth >= HolidayCard._starFrom;
+          final scale = star ? .25 : .22;
+          return card(
+            _scene(scale, starAtEnd: true, star: star),
+            Padding(
+              // The gift and the snow under the words; only the tree reaches
+              // up beside the buttons.
+              padding: EdgeInsets.fromLTRB(20, 20, 20, 385 * scale),
+              child: SizedBox(
+                width: double.infinity,
+                child: words(end: star ? 380 * scale - 20 : 0),
+              ),
+            ),
+          );
         }),
       ),
     );
   }
 
   /// The pictures in their corners, [scale] points to one of the drawing's.
-  Widget _scene(double scale) {
+  /// The branch with its star hangs where the words start, or on the other
+  /// side with [starAtEnd].
+  Widget _scene(double scale, {bool star = true, bool starAtEnd = false}) {
     Widget picture(String name, double width, double height) => Image.asset(
           'assets/holiday/$name.webp',
           width: width * scale,
@@ -115,19 +136,13 @@ class _HolidayCardState extends State<HolidayCard> with SnowTime {
           fit: BoxFit.fill,
           filterQuality: FilterQuality.medium,
         );
-    final scene = ExcludeSemantics(
+    final branch = SizedBox(
+      width: 380 * scale,
+      height: 330 * scale,
       child: Stack(
+        clipBehavior: Clip.none,
         children: [
           Positioned(left: 0, top: 0, child: picture('branch', 380, 262)),
-          Positioned(left: 0, bottom: 0, child: picture('snow', 380, 152)),
-          Positioned(
-            right: 0,
-            bottom: 0,
-            child: CustomPaint(
-              foregroundPainter: snowing ? _Lights(snowTime, scale) : null,
-              child: picture('gift', 1032, 562),
-            ),
-          ),
           Positioned(
             left: 129 * scale - 67 * .764 * scale,
             top: 0,
@@ -141,6 +156,28 @@ class _HolidayCardState extends State<HolidayCard> with SnowTime {
               ),
             ),
           ),
+        ],
+      ),
+    );
+    final scene = ExcludeSemantics(
+      child: Stack(
+        children: [
+          Positioned(left: 0, bottom: 0, child: picture('snow', 380, 152)),
+          Positioned(
+            right: 0,
+            bottom: 0,
+            child: CustomPaint(
+              foregroundPainter: snowing ? _Lights(snowTime, scale) : null,
+              child: picture('gift', 1032, 562),
+            ),
+          ),
+          if (star)
+            Positioned(
+              left: starAtEnd ? null : 0,
+              right: starAtEnd ? 0 : null,
+              top: 0,
+              child: Transform.flip(flipX: starAtEnd, child: branch),
+            ),
         ],
       ),
     );

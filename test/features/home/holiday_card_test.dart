@@ -79,6 +79,44 @@ void main() {
     }
   });
 
+  testWidgets('the gift and the snow stand on the card, at every width',
+      (tester) async {
+    Finder picture(String name) => find.byWidgetPredicate((it) =>
+        it is Image &&
+        it.image is AssetImage &&
+        (it.image as AssetImage).assetName.endsWith('$name.webp'));
+    for (final width in [288.0, 358.0, 439.0, 440.0, 600.0, 619.0, 620.0]) {
+      await _pump(tester, today: _christmas, width: width);
+      await tester.pump();
+      final card = tester.getRect(find.byType(HolidayCard));
+      for (final name in ['gift', 'snow']) {
+        expect(tester.getRect(picture(name)).bottom, closeTo(card.bottom, .1),
+            reason: '$name at $width');
+      }
+      final buttons =
+          tester.getRect(find.byKey(const ValueKey('guest-new-here')));
+      if (width < 620) {
+        // Nothing but the top of the tree reaches the buttons.
+        final gift = tester.getRect(picture('gift'));
+        expect(gift.top + gift.height * .4, greaterThan(buttons.bottom),
+            reason: '$width');
+      }
+      // The star only where it leaves the words alone.
+      expect(picture('star'), width < 440 ? findsNothing : findsOneWidget);
+      if (width >= 440) {
+        final l10n = lookupAppLocalizations(const Locale('en'));
+        for (final words in [l10n.guestIntroTitle, l10n.guestIntroBody]) {
+          expect(
+              tester
+                  .getRect(find.text(words))
+                  .overlaps(tester.getRect(picture('star'))),
+              isFalse,
+              reason: '$words at $width');
+        }
+      }
+    }
+  });
+
   testWidgets('moves with the snow, and stops with it', (tester) async {
     Snowfall.enabled = true;
     addTearDown(() => Snowfall.enabled = false);
