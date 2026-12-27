@@ -1159,6 +1159,7 @@
   "statsPosts": "감상과 리스트",
   "challengePickSagas": "어떤 시리즈? 여러 개를 골라도 돼요.",
   "challengeSagasNext": "{count, plural, =0{시리즈를 고르세요} other{시리즈 {count}개로 계속}}",
+  "listReportTitle": "이 리스트 신고",
   "homePost": "게시",
   "homeThemeSwitch": "라이트와 다크 전환",
   "homeReplies": "{count, plural, =0{답글} other{답글 {count}개}}",

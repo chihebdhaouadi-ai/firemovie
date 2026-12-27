@@ -1268,6 +1268,7 @@
   "statsPosts": "Отзывы и списки",
   "challengePickSagas": "Какие саги? Выбери одну или несколько.",
   "challengeSagasNext": "{count, plural, =0{Выбери сагу} one{Продолжить: {count} сага} few{Продолжить: {count} саги} many{Продолжить: {count} саг} other{Продолжить: {count} саги}}",
+  "listReportTitle": "Пожаловаться на список",
   "homePost": "Опубликовать",
   "homeSearchHint": "Поиск фильмов",
   "homeThemeSwitch": "Переключить светлую и тёмную тему",

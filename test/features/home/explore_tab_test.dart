@@ -9,6 +9,7 @@ import 'package:film_wise_mobile/features/film_reviews/presentation/reaction_lab
 import 'package:film_wise_mobile/features/film_reviews/data/review_repository.dart';
 import 'package:film_wise_mobile/features/film_reviews/domain/film_reaction.dart';
 import 'package:film_wise_mobile/features/film_reviews/domain/take.dart';
+import 'package:film_wise_mobile/features/film_reviews/domain/report_reason.dart';
 import 'package:film_wise_mobile/features/film_reviews/domain/review_stance.dart';
 import 'package:film_wise_mobile/features/film_reviews/domain/take_tag.dart';
 import 'package:film_wise_mobile/features/film_reviews/domain/topic_vote.dart';
@@ -332,6 +333,109 @@ void main() {
         expect(scroll.offset, 0);
         expect(repository.reads, greaterThan(reads));
       }
+    });
+  }
+
+  group('the menu of a list', () {
+    Future<FakeMovieListRepository> open(WidgetTester tester,
+        {required bool mine}) async {
+      _tallPhone(tester);
+      final lists = FakeMovieListRepository(explore: [
+        MovieList(
+          id: 21,
+          name: 'Heists',
+          owner: const ListPerson(id: 8, username: 'ana'),
+          isMine: mine,
+          filmCount: 2,
+          createdAt: DateTime.utc(2025),
+        ),
+      ]);
+      await tester.pumpWidget(_page(
+        _ExploreRepository(items: const [], comments: const {}),
+        movieLists: lists,
+      ));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('explore-list-more-21')));
+      await tester.pumpAndSettle();
+      return lists;
+    }
+
+    testWidgets('lets its owner edit and delete, not report', (tester) async {
+      await open(tester, mine: true);
+      expect(find.byKey(const Key('list-menu-edit')), findsOneWidget);
+      expect(find.byKey(const Key('list-menu-report')), findsNothing);
+      await tester.tap(find.byKey(const Key('list-menu-delete')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('list-delete-confirm')));
+      await tester.pumpAndSettle();
+      expect(find.text('Heists'), findsNothing);
+    });
+
+    testWidgets('lets others report it, not edit', (tester) async {
+      final lists = await open(tester, mine: false);
+      expect(find.byKey(const Key('list-menu-edit')), findsNothing);
+      expect(find.byKey(const Key('list-menu-delete')), findsNothing);
+      await tester.tap(find.byKey(const Key('list-menu-report')));
+      await tester.pumpAndSettle();
+      expect(find.text(_en.listReportTitle), findsOneWidget);
+      await tester.tap(find.text(_en.takeReportSpam));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(_en.takeReportSend));
+      await tester.pumpAndSettle();
+      expect(lists.reports, [(21, ReportReason.spam, '')]);
+      expect(find.text(_en.takeReportThanks), findsOneWidget);
+    });
+  });
+
+  for (final (name, size) in const [
+    ('a wide window', Size(1280, 800)),
+    ('a phone', Size(390, 844)),
+  ]) {
+    testWidgets('the kinds and Filter stay on top while scrolling, $name',
+        (tester) async {
+      tester.view.physicalSize = size;
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await tester.pumpWidget(_page(_ExploreRepository(
+        comments: const {},
+        items: [
+          for (var i = 20; i > 0; i--)
+            _item(
+                id: i,
+                title: 'Take $i',
+                tag: TakeTag.review,
+                createdAt: DateTime.utc(2025, 1, i)),
+        ],
+      )));
+      await tester.pumpAndSettle();
+      final kinds = find.byKey(const ValueKey('explore-kinds'));
+      final heading = tester.getTopLeft(kinds).dy;
+      final scroll = tester
+          .widget<CustomScrollView>(find.byKey(const ValueKey('explore-feed')))
+          .controller!;
+      scroll.jumpTo(2500);
+      await tester.pumpAndSettle();
+      expect(tester.getTopLeft(kinds).dy, 0);
+
+      // Another kind starts with its first post under them.
+      await tester.tap(find.text(_en.exploreFilterReviews));
+      await tester.pumpAndSettle();
+      expect(scroll.offset, closeTo(heading, 1));
+      expect(tester.getTopLeft(kinds).dy, closeTo(0, 1));
+      expect(
+          tester.getTopLeft(find.byKey(const ValueKey('explore-card-20'))).dy,
+          greaterThanOrEqualTo(tester.getBottomLeft(kinds).dy));
+
+      // The filter opens in view from further down.
+      scroll.jumpTo(2500);
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('explore-filter-button')));
+      await tester.pumpAndSettle();
+      expect(
+          tester
+              .getTopLeft(find.byKey(const ValueKey('explore-filter-panel')))
+              .dy,
+          inInclusiveRange(tester.getBottomLeft(kinds).dy, 200));
     });
   }
 

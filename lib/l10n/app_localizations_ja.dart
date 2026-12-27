@@ -4511,6 +4511,9 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
+  String get listReportTitle => 'このリストを報告';
+
+  @override
   String get homePost => '投稿';
 
   @override

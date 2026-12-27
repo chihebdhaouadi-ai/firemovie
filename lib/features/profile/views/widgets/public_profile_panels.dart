@@ -1,11 +1,12 @@
 import 'package:flutter/material.dart';
 
 import '../../../../core/l10n_context.dart';
-import '../../../../core/theme/home_look.dart';
 import '../../../film_reviews/data/api_review_repository.dart';
 import '../../../film_reviews/data/review_repository.dart';
 import '../../../find/views/widgets/film/film_facts.dart' show FilmHeading;
 import '../../../home/data/home_models.dart';
+import '../../../home/bloc/home_screen_state.dart' show SectionContent;
+import '../../../home/views/widgets/collections/top_five.dart';
 import '../../../home/views/home_navigation.dart' show openOverview;
 import '../../../home/views/widgets/calm/calm_controls.dart';
 import '../../../home/views/widgets/calm/calm_poster.dart';
@@ -109,65 +110,23 @@ void _openFilm(BuildContext context, WallFilm film) => openOverview(
       Film(imdbId: film.id, title: film.title, posterUrl: film.posterUrl),
     );
 
-/// Their five favourites, a step larger than the shelf below and in no order.
-/// Phones slide them sideways rather than shrink them.
+/// Their five favourites, as they stand in one's own Collections.
 class _Faves extends StatelessWidget {
   const _Faves({super.key, required this.films});
 
   final List<Film> films;
 
   @override
-  Widget build(BuildContext context) => LayoutBuilder(
-        builder: (context, constraints) {
-          final roomy = constraints.maxWidth >= 600;
-          final width = roomy ? 124.0 : 108.0;
-          final gap = roomy ? 24.0 : 14.0;
-          return Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              FilmHeading(context.l10n.profileTopFive),
-              SingleChildScrollView(
-                scrollDirection: Axis.horizontal,
-                clipBehavior: Clip.none,
-                child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    for (final (i, film) in films.indexed) ...[
-                      if (i > 0) SizedBox(width: gap),
-                      SizedBox(width: width, child: _fave(context, film)),
-                    ],
-                  ],
-                ),
-              ),
-            ],
-          );
-        },
-      );
-
-  Widget _fave(BuildContext context, Film film) => CalmTap(
-        key: ValueKey('fave-${film.imdbId}'),
-        onTap: () => openOverview(context, film),
-        radius: 12,
-        label: film.displayTitle,
-        builder: (context, hovered) => Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            AspectRatio(
-              aspectRatio: 2 / 3,
-              child: CalmLift(
-                lifted: hovered,
-                child:
-                    CalmPoster(title: film.displayTitle, url: film.posterUrl),
-              ),
-            ),
-            const SizedBox(height: 8),
-            Text(film.displayTitle,
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-                style: HomeLook.text(14,
-                    weight: FontWeight.w600, color: HomeLook.ink, height: 1.3)),
-          ],
-        ),
+  Widget build(BuildContext context) => Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          FilmHeading(context.l10n.profileTopFive, light: true),
+          TopFive(
+            state: SectionContent(films),
+            onRetry: () {},
+            onOpen: (film) => openOverview(context, film),
+          ),
+        ],
       );
 }
 

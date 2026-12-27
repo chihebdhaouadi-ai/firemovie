@@ -4666,6 +4666,9 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
+  String get listReportTitle => 'Signaler cette liste';
+
+  @override
   String get homePost => 'Publier';
 
   @override

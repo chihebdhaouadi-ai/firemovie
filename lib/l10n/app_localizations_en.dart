@@ -4616,6 +4616,9 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get listReportTitle => 'Report this list';
+
+  @override
   String get homePost => 'Post';
 
   @override

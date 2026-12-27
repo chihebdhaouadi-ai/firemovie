@@ -3089,6 +3089,7 @@
   "challengePickSagas": "Which sagas? Choose one or more.",
   "challengeSagasNext": "{count, plural, =0{Choose a saga} =1{Continue with 1 saga} other{Continue with {count} sagas}}",
   "@challengeSagasNext": {"description": "The button under the sagas; disabled with none.", "placeholders": {"count": {"type": "int"}}},
+  "listReportTitle": "Report this list",
   "homePost": "Post",
   "homeSearchHint": "Search films",
   "homeThemeSwitch": "Switch between light and dark",

@@ -6,7 +6,6 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:image_picker/image_picker.dart';
 
-import '../../../core/widgets/app_sheet.dart';
 import '../../../core/session.dart';
 import '../../../core/auth/auth_gate.dart';
 import '../../../core/routing/app_address.dart';
@@ -38,6 +37,9 @@ import '../../home/views/widgets/take_summary_card.dart' show absoluteApiUrl;
 import '../data/movie_list.dart';
 import '../data/movie_list_repository.dart';
 import 'create_movie_list_screen.dart';
+import '../../film_reviews/presentation/widgets/take_actions.dart'
+    show showReportSheet;
+import 'widgets/list_menu.dart';
 import 'widgets/share_list_sheet.dart';
 import 'list_thread_comment.dart';
 import '../../../core/widgets/under_top_bar.dart';
@@ -458,63 +460,28 @@ class _MovieListScreenState extends State<MovieListScreen> {
         social: widget.social,
       );
 
-  /// The ⋮ menu: Share, then Edit and Delete (yours) or Save (someone else's).
+  /// The ⋮ menu: Share, then Edit and Delete (yours) or Save and Report
+  /// (someone else's).
   Future<void> _openMenu() async {
-    final l10n = context.l10n;
     final list = _list;
-    final choice = await showAppSheet<_ListAction>(
-      menu: true,
-      context: context,
-      backgroundColor: LuxeColors.surface,
-      showDragHandle: true,
-      builder: (context) => SafeArea(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            _MenuTile(
-              key: const Key('list-menu-share'),
-              icon: BootstrapIcons.send,
-              label: l10n.listShare,
-              value: _ListAction.share,
-            ),
-            if (list.isMine) ...[
-              _MenuTile(
-                key: const Key('list-menu-edit'),
-                icon: BootstrapIcons.pencil,
-                label: l10n.listEdit,
-                value: _ListAction.edit,
-              ),
-              _MenuTile(
-                key: const Key('list-menu-delete'),
-                icon: BootstrapIcons.trash3,
-                label: l10n.listDelete,
-                value: _ListAction.delete,
-                destructive: true,
-              ),
-            ] else
-              _MenuTile(
-                key: const Key('list-menu-save'),
-                icon: list.saved
-                    ? BootstrapIcons.bookmark_fill
-                    : BootstrapIcons.bookmark,
-                label: list.saved ? l10n.listUnsave : l10n.listSave,
-                value: _ListAction.save,
-              ),
-            const SizedBox(height: 8),
-          ],
-        ),
-      ),
-    );
+    final choice = await showListMenu(context, list, canSave: true);
     if (choice == null || !mounted) return;
     switch (choice) {
-      case _ListAction.share:
+      case ListMenuAction.share:
         await _share();
-      case _ListAction.edit:
+      case ListMenuAction.edit:
         await _edit();
-      case _ListAction.delete:
+      case ListMenuAction.delete:
         await _delete();
-      case _ListAction.save:
+      case ListMenuAction.save:
         await _toggleSave();
+      case ListMenuAction.report:
+        await showReportSheet(
+          context,
+          title: context.l10n.listReportTitle,
+          send: (reason, details) => widget.repository
+              .report(list.id, reason: reason, details: details),
+        );
     }
   }
 
@@ -557,24 +524,8 @@ class _MovieListScreenState extends State<MovieListScreen> {
   }
 
   Future<void> _delete() async {
-    final l10n = context.l10n;
-    final sure = await showDialog<bool>(
-      context: context,
-      builder: (context) => AlertDialog(
-        content: Text(l10n.listDeleteConfirm),
-        actions: [
-          TextButton(
-              onPressed: () => Navigator.pop(context, false),
-              child: Text(l10n.listCancel)),
-          TextButton(
-            key: const Key('list-delete-confirm'),
-            onPressed: () => Navigator.pop(context, true),
-            child: Text(l10n.listDelete),
-          ),
-        ],
-      ),
-    );
-    if (sure != true || !mounted) return;
+    final sure = await confirmDeleteList(context);
+    if (!sure || !mounted) return;
     final navigator = Navigator.of(context);
     await widget.repository.delete(_list.id);
     navigator.pop();
@@ -1034,33 +985,4 @@ class _Avatar extends StatelessWidget {
           ),
         ),
       );
-}
-
-enum _ListAction { share, edit, delete, save }
-
-/// One row of the ⋮ menu; closes the menu with [value].
-class _MenuTile extends StatelessWidget {
-  const _MenuTile({
-    super.key,
-    required this.icon,
-    required this.label,
-    required this.value,
-    this.destructive = false,
-  });
-
-  final IconData icon;
-  final String label;
-  final _ListAction value;
-  final bool destructive;
-
-  @override
-  Widget build(BuildContext context) {
-    final color = destructive ? const Color(0xFFE5484D) : LuxeColors.text;
-    return ListTile(
-      leading: Icon(icon, size: 20, color: color),
-      title: Text(label,
-          style: TextStyle(color: color, fontWeight: FontWeight.w500)),
-      onTap: () => Navigator.of(context).pop(value),
-    );
-  }
 }

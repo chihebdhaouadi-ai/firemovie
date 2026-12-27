@@ -4512,6 +4512,9 @@ class AppLocalizationsKo extends AppLocalizations {
   }
 
   @override
+  String get listReportTitle => '이 리스트 신고';
+
+  @override
   String get homePost => '게시';
 
   @override

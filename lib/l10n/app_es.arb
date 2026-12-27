@@ -1159,6 +1159,7 @@
   "statsPosts": "Opiniones y listas",
   "challengePickSagas": "¿Qué sagas? Elige una o varias.",
   "challengeSagasNext": "{count, plural, =0{Elige una saga} =1{Continuar con 1 saga} other{Continuar con {count} sagas}}",
+  "listReportTitle": "Denunciar esta lista",
   "homePost": "Publicar",
   "homeThemeSwitch": "Cambiar entre claro y oscuro",
   "homeReplies": "{count, plural, =0{Responder} =1{1 respuesta} other{{count} respuestas}}",

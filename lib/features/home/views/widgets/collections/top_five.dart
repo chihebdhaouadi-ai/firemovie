@@ -15,15 +15,16 @@ class TopFive extends StatelessWidget {
     super.key,
     required this.state,
     required this.onRetry,
-    required this.onAdd,
+    this.onAdd,
     required this.onOpen,
   });
 
   final SectionState state;
   final VoidCallback onRetry;
 
-  /// Called with the place to fill, 1 to 5.
-  final ValueChanged<int> onAdd;
+  /// Called with the place to fill, 1 to 5. Left out for someone else's:
+  /// their free places stay blank.
+  final ValueChanged<int>? onAdd;
   final ValueChanged<Film> onOpen;
 
   static const _gap = 8.0;
@@ -43,15 +44,18 @@ class TopFive extends StatelessWidget {
       _ => const <Film>[],
     };
     final loading = state is SectionLoading;
-    Widget place(int index) => _Place(
-          position: index + 1,
-          film: films.elementAtOrNull(index),
-          loading: loading,
-          // One invitation stands out: the next free place.
-          next: !loading && index == films.length,
-          onAdd: () => onAdd(index + 1),
-          onOpen: onOpen,
-        );
+    final onAdd = this.onAdd;
+    Widget place(int index) => onAdd == null && index >= films.length
+        ? const SizedBox.expand()
+        : _Place(
+            position: index + 1,
+            film: films.elementAtOrNull(index),
+            loading: loading,
+            // One invitation stands out: the next free place.
+            next: !loading && index == films.length,
+            onAdd: () => onAdd?.call(index + 1),
+            onOpen: onOpen,
+          );
     return LayoutBuilder(
       builder: (context, constraints) {
         final width = constraints.maxWidth;

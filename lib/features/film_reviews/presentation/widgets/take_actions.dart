@@ -639,6 +639,19 @@ Future<void> showReportTakeSheet(
   BuildContext context, {
   required Take take,
   required TakeActionsRepository actions,
+}) =>
+    showReportSheet(
+      context,
+      title: context.l10n.takeReportTitle,
+      send: (reason, details) =>
+          actions.reportTake(take.id, reason: reason, details: details),
+    );
+
+/// Asks why something is reported, then [send]s it to the moderators.
+Future<void> showReportSheet(
+  BuildContext context, {
+  required String title,
+  required SendReport send,
 }) async {
   if (Session.isGuest &&
       !await signInFirst(context, context.l10n.authReasonReport)) {
@@ -649,22 +662,24 @@ Future<void> showReportTakeSheet(
   final l10n = context.l10n;
   final sent = await _showSheet<bool>(
     context,
-    (_) => _ReportTakeSheet(take: take, actions: actions),
+    (_) => _ReportSheet(title: title, send: send),
   );
   if (sent == true) _snack(messenger, l10n.takeReportThanks);
 }
 
-class _ReportTakeSheet extends StatefulWidget {
-  const _ReportTakeSheet({required this.take, required this.actions});
+typedef SendReport = Future<void> Function(ReportReason reason, String details);
 
-  final Take take;
-  final TakeActionsRepository actions;
+class _ReportSheet extends StatefulWidget {
+  const _ReportSheet({required this.title, required this.send});
+
+  final String title;
+  final SendReport send;
 
   @override
-  State<_ReportTakeSheet> createState() => _ReportTakeSheetState();
+  State<_ReportSheet> createState() => _ReportSheetState();
 }
 
-class _ReportTakeSheetState extends State<_ReportTakeSheet> {
+class _ReportSheetState extends State<_ReportSheet> {
   final _details = TextEditingController();
   ReportReason? _reason;
   bool _sending = false;
@@ -684,11 +699,7 @@ class _ReportTakeSheetState extends State<_ReportTakeSheet> {
       _failed = false;
     });
     try {
-      await widget.actions.reportTake(
-        widget.take.id,
-        reason: reason,
-        details: _details.text.trim(),
-      );
+      await widget.send(reason, _details.text.trim());
       if (!mounted) return;
       Navigator.of(context).pop(true);
     } catch (_) {
@@ -705,7 +716,7 @@ class _ReportTakeSheetState extends State<_ReportTakeSheet> {
     final l10n = context.l10n;
 
     return _sheet(context, [
-      _sheetTitle(l10n.takeReportTitle),
+      _sheetTitle(widget.title),
       const SizedBox(height: 6),
       Text(
         l10n.takeReportHint,

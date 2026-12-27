@@ -135,10 +135,42 @@ class _ExploreTabState extends State<ExploreTab> {
 
   bool get _wide => widget.columnWidth != null;
 
+  final _headerKey = GlobalKey();
+
+  /// The kinds stay under the top bar once the page's heading has scrolled
+  /// away. A new kind or filter chosen there starts with its posts under
+  /// them, not back at the heading.
+  bool _stuck = false;
+
+  /// How far the heading reaches: from here on the kinds are stuck.
+  double get _headerHeight =>
+      (_headerKey.currentContext?.findRenderObject() as RenderBox?)
+          ?.size
+          .height ??
+      0;
+
+  void _keepKinds() =>
+      _stuck = _scroll.hasClients && _scroll.offset > _headerHeight;
+
+  /// To the start of the posts: under the kinds while they are stuck.
+  void _toFirstPost() {
+    if (!_scroll.hasClients) return;
+    _scroll.jumpTo(_stuck ? math.min(_scroll.offset, _headerHeight) : 0);
+  }
+
+  /// The filter opens at the head of the posts; from further down it has to
+  /// be brought into view.
+  void _showFilter() {
+    if (!_filterOpen.value || !_scroll.hasClients) return;
+    if (_scroll.offset > _headerHeight) _scroll.jumpTo(_headerHeight);
+  }
+
   @override
   void initState() {
     super.initState();
-    _filterOpen.addListener(_loadChoices);
+    _filterOpen
+      ..addListener(_loadChoices)
+      ..addListener(_showFilter);
     unawaited(_open(_feed));
   }
 
@@ -185,6 +217,7 @@ class _ExploreTabState extends State<ExploreTab> {
 
   /// Glides over the last stretch only: a long feed would take its time.
   void _toTop() {
+    _stuck = false;
     const glide = 900.0;
     final time = calmMotion(const Duration(milliseconds: 320));
     if (_scroll.offset > glide) _scroll.jumpTo(glide);
@@ -194,7 +227,9 @@ class _ExploreTabState extends State<ExploreTab> {
 
   @override
   void dispose() {
-    _filterOpen.removeListener(_loadChoices);
+    _filterOpen
+      ..removeListener(_loadChoices)
+      ..removeListener(_showFilter);
     if (widget.filterOpen == null) _filterOpen.dispose();
     _scroll.dispose();
     super.dispose();
@@ -242,9 +277,7 @@ class _ExploreTabState extends State<ExploreTab> {
         _loadingMore = false;
         _moreFailed = false;
       });
-      if (!nothingNew && !sameEntries && _scroll.hasClients) {
-        _scroll.jumpTo(0);
-      }
+      if (!nothingNew && !sameEntries) _toFirstPost();
     } catch (_) {
       if (!mounted || _opening != feed) return;
       // Posts already on screen are worth more than an error page.
@@ -259,6 +292,7 @@ class _ExploreTabState extends State<ExploreTab> {
 
   void _show(ExploreKind kind) {
     if (kind == _kind) return;
+    _keepKinds();
     setState(() {
       _kind = kind;
       _entries = null;
@@ -268,6 +302,7 @@ class _ExploreTabState extends State<ExploreTab> {
   }
 
   void _narrow(ExploreFilter filter) {
+    _keepKinds();
     setState(() {
       _narrowed = filter;
       _entries = null;
@@ -411,6 +446,7 @@ class _ExploreTabState extends State<ExploreTab> {
             list: list,
             repository: _movieListsRepository,
             onOpenList: () => _openList(entry),
+            onRemoved: () => _remove(entry.key),
           ),
       };
 
@@ -666,28 +702,53 @@ class _ExploreTabState extends State<ExploreTab> {
       physics: const AlwaysScrollableScrollPhysics(),
       scrollCacheExtent: const ScrollCacheExtent.pixels(900),
       slivers: [
-        if (inset > 0) SliverToBoxAdapter(child: SizedBox(height: inset)),
+        // Holds the top bar's place, so the kinds stop under it.
+        if (inset > 0) PinnedHeaderSliver(child: SizedBox(height: inset)),
         if (header != null)
           SliverPadding(
             padding: column,
-            sliver: SliverToBoxAdapter(child: header),
+            sliver: SliverToBoxAdapter(
+              child: KeyedSubtree(key: _headerKey, child: header),
+            ),
           ),
         if (_wide)
-          SliverPadding(
-            padding: column,
-            sliver: SliverToBoxAdapter(
-              child: _Filters(
-                selected: _kind,
-                withLists: widget.showCommunityLists,
-                onSelected: _show,
-                filterOpen: _filterOpen,
-                filters: _narrowed.count,
+          SliverLayoutBuilder(
+            builder: (context, constraints) => PinnedHeaderSliver(
+              child: DecoratedBox(
+                key: const ValueKey('explore-kinds'),
+                decoration: BoxDecoration(
+                  color: HomeLook.background,
+                  border: Border(
+                    bottom: BorderSide(
+                      // Only over posts.
+                      color: constraints.overlap > 0 ||
+                              constraints.scrollOffset > 0
+                          ? HomeLook.line
+                          : HomeLook.line.withValues(alpha: 0),
+                    ),
+                  ),
+                ),
+                child: Padding(
+                  padding: column,
+                  child: _Filters(
+                    selected: _kind,
+                    withLists: widget.showCommunityLists,
+                    onSelected: _show,
+                    filterOpen: _filterOpen,
+                    filters: _narrowed.count,
+                  ),
+                ),
               ),
             ),
           ),
         SliverPadding(
           padding: column,
-          sliver: SliverToBoxAdapter(child: _filter()),
+          sliver: SliverToBoxAdapter(
+            child: Padding(
+              padding: const EdgeInsets.only(top: 14),
+              child: _filter(),
+            ),
+          ),
         ),
         if (instead != null)
           SliverFillRemaining(
@@ -697,8 +758,11 @@ class _ExploreTabState extends State<ExploreTab> {
               padding: column.add(const EdgeInsets.symmetric(vertical: 48)),
               child: instead,
             ),
-          )
-        else
+          ),
+        // Room to stay under the kinds while the next posts load.
+        if (instead != null && _stuck)
+          SliverToBoxAdapter(child: SizedBox(height: _headerHeight)),
+        if (instead == null)
           SliverPadding(
             padding: column.add(EdgeInsets.only(bottom: widget.bottomPadding)),
             sliver: SliverList.separated(
@@ -766,7 +830,7 @@ class _Filters extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     return Padding(
-      padding: const EdgeInsets.only(top: 14, bottom: 20),
+      padding: const EdgeInsets.only(top: 10, bottom: 10),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [

@@ -4704,6 +4704,9 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
+  String get listReportTitle => 'Пожаловаться на список';
+
+  @override
   String get homePost => 'Опубликовать';
 
   @override

@@ -411,7 +411,7 @@ void main() {
     await _pump(tester, client, userId: 9);
     await tester.pumpAndSettle();
     expect(find.text(_en.profileTopFive), findsOneWidget);
-    expect(find.byKey(const ValueKey('fave-tt1234567')), findsOneWidget);
+    expect(find.byKey(const ValueKey('top5-1')), findsOneWidget);
     expect(find.byKey(const ValueKey('wall-tt2345678')), findsOneWidget);
     // Takes is the second tab.
     await _openTab(tester, 1);
@@ -606,16 +606,16 @@ void main() {
     final sizes = {
       for (var i = 1; i <= 5; i++)
         tester
-            .getSize(find.descendant(
-                of: find.byKey(ValueKey('fave-tt$i')),
-                matching: find.byType(AspectRatio)))
-            .width,
+            .getSize(find.byKey(ValueKey('top5-$i')))
+            .width
+            // The first is large on narrow windows, as in Collections.
+            .round(),
     };
     expect(sizes, hasLength(1));
     for (final place in [1, 5]) {
       expect(
         find.descendant(
-          of: find.byKey(ValueKey('fave-tt$place')),
+          of: find.byKey(ValueKey('top5-$place')),
           matching: find.text('$place'),
         ),
         findsNothing,

@@ -4654,6 +4654,9 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
+  String get listReportTitle => 'Denunciar esta lista';
+
+  @override
   String get homePost => 'Publicar';
 
   @override

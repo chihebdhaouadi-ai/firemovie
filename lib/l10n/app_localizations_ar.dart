@@ -4612,6 +4612,9 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String get listReportTitle => 'الإبلاغ عن هذه القائمة';
+
+  @override
   String get homePost => 'نشر';
 
   @override

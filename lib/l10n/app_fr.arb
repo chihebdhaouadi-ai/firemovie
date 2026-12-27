@@ -1268,6 +1268,7 @@
   "statsPosts": "Avis et listes",
   "challengePickSagas": "Quelles sagas ? Choisis-en une ou plusieurs.",
   "challengeSagasNext": "{count, plural, =0{Choisis une saga} =1{Continuer avec 1 saga} other{Continuer avec {count} sagas}}",
+  "listReportTitle": "Signaler cette liste",
   "homePost": "Publier",
   "homeSearchHint": "Rechercher des films",
   "homeThemeSwitch": "Basculer entre clair et sombre",

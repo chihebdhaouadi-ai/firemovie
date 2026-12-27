@@ -1159,6 +1159,7 @@
   "statsPosts": "感想とリスト",
   "challengePickSagas": "どのシリーズ？いくつでも選べます。",
   "challengeSagasNext": "{count, plural, =0{シリーズを選ぶ} other{{count}シリーズで次へ}}",
+  "listReportTitle": "このリストを報告",
   "homePost": "投稿",
   "homeThemeSwitch": "ライトとダークを切り替え",
   "homeReplies": "{count, plural, =0{返信} other{返信{count}件}}",

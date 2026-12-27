@@ -1,6 +1,7 @@
 import 'package:image_picker/image_picker.dart';
 
 import '../../film_reviews/domain/feed_subject.dart';
+import '../../film_reviews/domain/report_reason.dart';
 import '../../film_reviews/data/api_review_repository.dart' show topicImageType;
 import '../../find/data/api_client.dart';
 import 'movie_list.dart';
@@ -32,6 +33,10 @@ abstract class MovieListRepository {
   /// Sends a list into your chat with each friend picked; returns how many.
   Future<int> share(int id,
       {required List<int> recipientIds, String message = ''});
+
+  /// Tells the moderators about someone else's list.
+  Future<void> report(int id,
+      {required ReportReason reason, String details = ''});
   Future<List<ListComment>> fetchComments(int id);
 
   /// Posts a comment with text, a photo or both; [parentId] makes it a reply.
@@ -119,6 +124,15 @@ class ApiMovieListRepository implements MovieListRepository {
   }
 
   @override
+  Future<void> report(int id,
+      {required ReportReason reason, String details = ''}) async {
+    await _client.postJson('$_base$id/report/', body: {
+      'reason': reason.apiValue,
+      if (details.isNotEmpty) 'details': details,
+    });
+  }
+
+  @override
   Future<List<MovieList>> fetchSaved() async =>
       _rows(await _client.getJson('${_base}saved/'))
           .map(MovieList.fromJson)
@@ -178,6 +192,9 @@ class FakeMovieListRepository implements MovieListRepository {
   final List<MovieList> _friends;
   final List<MovieList> _explore;
   final Map<int, List<ListComment>> _comments = {};
+
+  /// Lists reported, with why.
+  final reports = <(int, ReportReason, String)>[];
   int _nextId = 1000;
 
   MovieList _find(int id) =>
@@ -189,6 +206,11 @@ class FakeMovieListRepository implements MovieListRepository {
       if (i >= 0) lists[i] = list;
     }
   }
+
+  @override
+  Future<void> report(int id,
+          {required ReportReason reason, String details = ''}) async =>
+      reports.add((id, reason, details));
 
   @override
   Future<List<MovieList>> fetchMine() async => List.of(_mine);

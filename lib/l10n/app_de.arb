@@ -1159,6 +1159,7 @@
   "statsPosts": "Takes und Listen",
   "challengePickSagas": "Welche Sagas? Wähle eine oder mehrere.",
   "challengeSagasNext": "{count, plural, =0{Saga wählen} =1{Weiter mit 1 Saga} other{Weiter mit {count} Sagas}}",
+  "listReportTitle": "Diese Liste melden",
   "homePost": "Posten",
   "homeThemeSwitch": "Zwischen hell und dunkel wechseln",
   "homeReplies": "{count, plural, =0{Antworten} =1{1 Antwort} other{{count} Antworten}}",

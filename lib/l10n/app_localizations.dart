@@ -7841,6 +7841,12 @@ abstract class AppLocalizations {
   /// **'{count, plural, =0{Choose a saga} =1{Continue with 1 saga} other{Continue with {count} sagas}}'**
   String challengeSagasNext(int count);
 
+  /// No description provided for @listReportTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Report this list'**
+  String get listReportTitle;
+
   /// No description provided for @homePost.
   ///
   /// In en, this message translates to:

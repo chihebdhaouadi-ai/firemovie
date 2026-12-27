@@ -22,6 +22,10 @@ import 'calm/cover_reel.dart';
 import '../../../film_reviews/data/review_repository.dart';
 import '../../../film_reviews/domain/take.dart';
 import '../../../movie_lists/presentation/list_thread_comment.dart';
+import '../../../film_reviews/presentation/widgets/take_actions.dart'
+    show showReportSheet;
+import '../../../movie_lists/presentation/create_movie_list_screen.dart';
+import '../../../movie_lists/presentation/widgets/list_menu.dart';
 import '../../../movie_lists/presentation/widgets/share_list_sheet.dart';
 import '../../../profile/views/profile_screen.dart';
 import 'explore_thread_sheet.dart';
@@ -34,6 +38,7 @@ class ExploreMovieListCard extends StatefulWidget {
     required this.repository,
     required this.onOpenList,
     this.onOpenComments,
+    this.onRemoved,
     this.reviews,
   });
 
@@ -44,6 +49,9 @@ class ExploreMovieListCard extends StatefulWidget {
   /// The comment button and "View comments" link. Left out, they open the
   /// Explore comment sheet, like a take's.
   final VoidCallback? onOpenComments;
+
+  /// Its owner deleted it.
+  final VoidCallback? onRemoved;
 
   /// Where a cover's film takes load from; the real API when left out.
   final ReviewRepository? reviews;
@@ -214,14 +222,56 @@ class _ExploreMovieListCardState extends State<ExploreMovieListCard> {
         ),
       );
 
-  void _selectMenuAction(_CollectionMenuAction action) {
-    switch (action) {
-      case _CollectionMenuAction.open:
-        widget.onOpenList();
-        break;
-      case _CollectionMenuAction.share:
-        unawaited(_share());
-        break;
+  Future<void> _openMenu() async {
+    final choice = await showListMenu(context, _list);
+    if (choice == null || !mounted) return;
+    switch (choice) {
+      case ListMenuAction.share:
+        await _share();
+      case ListMenuAction.edit:
+        await _edit();
+      case ListMenuAction.delete:
+        await _delete();
+      case ListMenuAction.save:
+        await _toggleSave();
+      case ListMenuAction.report:
+        final list = _list;
+        await showReportSheet(
+          context,
+          title: context.l10n.listReportTitle,
+          send: (reason, details) => widget.repository
+              .report(list.id, reason: reason, details: details),
+        );
+    }
+  }
+
+  void _failed() => ScaffoldMessenger.maybeOf(context)
+      ?.showSnackBar(SnackBar(content: Text(context.l10n.challengeFailed)));
+
+  Future<void> _edit() async {
+    // The feed brings covers only; the form needs every film.
+    final MovieList full;
+    try {
+      full = await widget.repository.fetchList(_list.id);
+    } catch (_) {
+      if (mounted) _failed();
+      return;
+    }
+    if (!mounted) return;
+    final edited =
+        await Navigator.of(context, rootNavigator: true).push<MovieList>(
+      CreateMovieListScreen.route(repository: widget.repository, editing: full),
+    );
+    if (edited != null && mounted) setState(() => _list = edited);
+  }
+
+  Future<void> _delete() async {
+    if (!await confirmDeleteList(context) || !mounted) return;
+    try {
+      await widget.repository.delete(_list.id);
+      widget.onRemoved?.call();
+    } catch (_) {
+      if (mounted) _failed();
     }
   }
 
@@ -320,26 +370,15 @@ class _ExploreMovieListCardState extends State<ExploreMovieListCard> {
                         ],
                       ),
               ),
-              PopupMenuButton<_CollectionMenuAction>(
-                padding: EdgeInsets.zero,
+              IconButton(
                 key: Key('explore-list-more-${list.id}'),
                 tooltip: l10n.homeListMore,
+                onPressed: () => unawaited(_openMenu()),
                 icon: Icon(
                   BootstrapIcons.three_dots_vertical,
                   color: LuxeColors.muted,
                   size: 20,
                 ),
-                onSelected: _selectMenuAction,
-                itemBuilder: (context) => [
-                  PopupMenuItem(
-                    value: _CollectionMenuAction.open,
-                    child: Text(l10n.exploreCollectionOpen),
-                  ),
-                  PopupMenuItem(
-                    value: _CollectionMenuAction.share,
-                    child: Text(l10n.listShare),
-                  ),
-                ],
               ),
             ],
           ),
@@ -449,8 +488,6 @@ class _ExploreMovieListCardState extends State<ExploreMovieListCard> {
     );
   }
 }
-
-enum _CollectionMenuAction { open, share }
 
 /// A collection's comments for the Explore comment sheet.
 class _ListThreadSource extends ExploreThreadSource {

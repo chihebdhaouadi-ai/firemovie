@@ -4698,6 +4698,9 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
+  String get listReportTitle => 'Diese Liste melden';
+
+  @override
   String get homePost => 'Posten';
 
   @override
