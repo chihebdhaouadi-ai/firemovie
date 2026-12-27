@@ -1,3 +1,4 @@
+import 'package:bootstrap_icons/bootstrap_icons.dart';
 import 'package:film_wise_mobile/core/show_spoilers.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:film_wise_mobile/features/film_reviews/domain/feed_subject.dart';
@@ -499,15 +500,13 @@ void main() {
       (tester) async {
     await _pump(tester, _Reviews(explore: [_item(1, 'Heat', 'Hi')]));
     await _tap(tester, 'calm-watchlist-ttHeat');
-    expect(
-      find.descendant(
-        of: _key('calm-watchlist-ttHeat'),
-        matching: find.text(_en.homeOnWatchlist),
-      ),
-      findsOneWidget,
-    );
+    // The bookmark lists have too; its words are for the pointer and readers.
+    expect(find.byIcon(BootstrapIcons.bookmark_fill), findsOneWidget);
+    expect(find.byTooltip(_en.homeOnWatchlist), findsOneWidget);
+    expect(find.text(_en.homeOnWatchlist), findsNothing);
     await _tap(tester, 'calm-watchlist-ttHeat');
-    expect(find.text(_en.homeAddWatchlist), findsOneWidget);
+    expect(find.byIcon(BootstrapIcons.bookmark), findsOneWidget);
+    expect(find.byTooltip(_en.homeAddWatchlist), findsOneWidget);
   });
 
   testWidgets('a film already watched offers no Add To Watch', (tester) async {
@@ -854,7 +853,7 @@ void main() {
     );
     expect(_key('calm-person-nm1'), findsOneWidget);
     expect(find.textContaining('Bong Joon Ho'), findsOneWidget);
-    expect(find.text(_en.homeAddWatchlist), findsNothing);
+    expect(find.byTooltip(_en.homeAddWatchlist), findsNothing);
   });
 
   group('the filter', () {

@@ -11,6 +11,7 @@ All notable changes to the FilmSage Flutter client. Format:
 - Web: a bee-guided tour of the app in all nine languages, with tasks to complete along the way and a short review at the end that is sent to the server (the privacy page says so) (saved on the device, copied by the person). It opens only from the invite link, `/?tour=invite`.
 
 ### Changed
+- Under a take or topic about a film, the save icon puts it in To Watch, instead of the words Add To Watch (#78).
 - The side bar with Popular Films, Upcoming Films and Latest articles is gone from every page (#77).
 - Chat on a profile opens the Inbox with that person's chat open: beside the list on wide windows, on top of it on phones (#77).
 - Notifications: the title and Mark all read stand over the list on wide windows (#77).

@@ -151,15 +151,11 @@ class CalmWatchlistButton extends StatelessWidget {
     super.key,
     required this.film,
     this.prominent = false,
-    this.iconOnly = false,
   });
 
   final Film film;
 
-  /// A bookmark without its words, where a row has no room for them.
-  final bool iconOnly;
-
-  /// The filled button under the lead poster; a quiet one elsewhere.
+  /// The filled button with words under the lead poster; a bookmark elsewhere.
   final bool prominent;
 
   @override
@@ -186,37 +182,36 @@ class CalmWatchlistButton extends StatelessWidget {
           section.films.any((other) => other.imdbId == film.imdbId);
     });
     if (watched && !on) return const SizedBox.shrink();
+    Future<void> toggle() async {
+      final bloc = context.read<HomeBloc>();
+      if (Session.isGuest &&
+          !await signInFirst(context, context.l10n.authReasonFilm)) {
+        return;
+      }
+      bloc.add(on
+          ? HomeFilmRemoved(HomeList.watchlist, saved)
+          : HomeFilmAdded(HomeList.watchlist, film));
+    }
+
+    final key = ValueKey('calm-watchlist-${film.imdbId}');
+    final label = on ? l10n.homeOnWatchlist : l10n.homeAddWatchlist;
+    if (!prominent) {
+      // As lists are saved.
+      return PostAction(
+        key: key,
+        icon: on ? BootstrapIcons.bookmark_fill : BootstrapIcons.bookmark,
+        label: label,
+        selected: on,
+        onTap: () => unawaited(toggle()),
+      );
+    }
     return CalmPill(
-      key: ValueKey('calm-watchlist-${film.imdbId}'),
-      text: iconOnly
-          ? null
-          : on
-              ? l10n.homeOnWatchlist
-              : l10n.homeAddWatchlist,
-      icon: iconOnly
-          ? (on
-              ? BootstrapIcons.bookmark_check_fill
-              : BootstrapIcons.bookmark_plus)
-          : null,
-      label:
-          iconOnly ? (on ? l10n.homeOnWatchlist : l10n.homeAddWatchlist) : null,
-      tone: !prominent
-          ? CalmPillTone.plain
-          : on
-              ? CalmPillTone.accent
-              : CalmPillTone.soft,
-      expand: prominent,
+      key: key,
+      text: label,
+      tone: on ? CalmPillTone.accent : CalmPillTone.soft,
+      expand: true,
       selected: on,
-      onTap: () async {
-        final bloc = context.read<HomeBloc>();
-        if (Session.isGuest &&
-            !await signInFirst(context, context.l10n.authReasonFilm)) {
-          return;
-        }
-        bloc.add(on
-            ? HomeFilmRemoved(HomeList.watchlist, saved)
-            : HomeFilmAdded(HomeList.watchlist, film));
-      },
+      onTap: () => unawaited(toggle()),
     );
   }
 }
@@ -342,8 +337,9 @@ class _Actions extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final take = item.take;
-    return LayoutBuilder(
-      builder: (context, constraints) => Wrap(
+    return SizedBox(
+      width: double.infinity,
+      child: Wrap(
         alignment: WrapAlignment.spaceBetween,
         crossAxisAlignment: WrapCrossAlignment.center,
         children: [
@@ -378,11 +374,7 @@ class _Actions extends StatelessWidget {
               ),
             ],
           ),
-          if (hasFilm(item))
-            CalmWatchlistButton(
-              film: item.film,
-              iconOnly: constraints.maxWidth < 480,
-            ),
+          if (hasFilm(item)) CalmWatchlistButton(film: item.film),
         ],
       ),
     );

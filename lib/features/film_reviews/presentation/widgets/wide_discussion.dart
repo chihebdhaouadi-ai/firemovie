@@ -605,7 +605,7 @@ class _WideDiscussionState extends State<WideDiscussion>
             ],
           ),
         ),
-        if (person == null) CalmWatchlistButton(film: film, iconOnly: true),
+        if (person == null) CalmWatchlistButton(film: film),
       ],
     );
   }
