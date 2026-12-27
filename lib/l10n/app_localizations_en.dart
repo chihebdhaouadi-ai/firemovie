@@ -2240,10 +2240,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get filmToWatch => 'To Watch';
 
   @override
-  String get filmSimilar => 'Similar films';
+  String get filmSimilar => 'Similar Films';
 
   @override
-  String get filmRelated => 'Related films';
+  String get filmRelated => 'Related Films';
 
   @override
   String get filmSuggest => 'Recommend';
@@ -4555,6 +4555,79 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsSaved => 'Saved';
 
   @override
+  String get randomOpen => 'See the film';
+
+  @override
+  String statsSeen(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'You have watched $count films.',
+      one: 'You have watched 1 film.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String statsHours(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'That is $count hours of cinema.',
+      one: 'That is 1 hour of cinema.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String statsWaiting(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count more are waiting in To Watch.',
+      one: '1 more is waiting in To Watch.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String statsKnown(int known, int total) {
+    return 'Counted from $known of your $total films. The others count once you open their page.';
+  }
+
+  @override
+  String get statsGenres => 'Genres';
+
+  @override
+  String get statsDirectors => 'Directors';
+
+  @override
+  String get statsDecades => 'Decades';
+
+  @override
+  String statsDecade(int decade) {
+    return '${decade}s';
+  }
+
+  @override
+  String get statsRecords => 'Records';
+
+  @override
+  String get statsLongest => 'Longest';
+
+  @override
+  String get statsShortest => 'Shortest';
+
+  @override
+  String get statsOldest => 'Oldest';
+
+  @override
+  String get statsNewest => 'Newest';
+
+  @override
+  String get statsPosts => 'Takes and lists';
+
+  @override
   String get homePost => 'Post';
 
   @override
@@ -5742,16 +5815,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get exploreFilter => 'Filter';
 
   @override
-  String get exploreFilterHint => 'Film, person, country or production';
+  String get exploreFilterHint => 'Film, person, service or production';
 
   @override
-  String get exploreFilterCountry => 'Country';
+  String get exploreFilterService => 'Streaming';
 
   @override
   String get exploreFilterAny => 'Any';
 
   @override
-  String get exploreFilterFindCountry => 'Find a country';
+  String get exploreFilterFindService => 'Find a service';
 
   @override
   String get exploreFilterFindCompany => 'Find a production';
@@ -5805,8 +5878,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get spoilersShow => 'Show spoilers';
 
   @override
-  String get spoilersShowNote =>
-      'Without the alert, everywhere in BFilm. Remembered on this device.';
+  String get spoilersShowNote => 'Posts with spoilers open without a warning.';
 
   @override
   String get postSheetTakeBody => 'Pick a film and say how it felt';

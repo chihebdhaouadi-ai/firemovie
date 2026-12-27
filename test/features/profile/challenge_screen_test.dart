@@ -1,4 +1,5 @@
 import 'package:film_wise_mobile/core/theme/app_theme.dart';
+import 'package:film_wise_mobile/core/widgets/avatar_frame.dart';
 import 'package:film_wise_mobile/features/find/data/movie.dart';
 import 'package:film_wise_mobile/features/profile/data/challenge_repository.dart';
 import 'package:film_wise_mobile/features/profile/data/profile_repository.dart';
@@ -179,6 +180,32 @@ void main() {
     expect(top(bo), lessThan(top(ana)));
     expect(top(ana), lessThan(top(meUser)));
     expect(find.byKey(const Key('challenge-ask-friends')), findsNothing);
+  });
+
+  testWidgets('the race can be friends only', (tester) async {
+    when(() => repository.members('c1')).thenAnswer((_) async => const [
+          ChallengeMember(user: ana, watched: 2),
+          ChallengeMember(user: meUser, watched: 1, isMe: true),
+          ChallengeMember(user: bo, watched: 0, isFriend: true),
+        ]);
+    await pump(tester);
+    // Friends first: you among them, nobody else.
+    expect(find.byKey(ValueKey('racer-${bo.id}')), findsOneWidget);
+    expect(find.byKey(ValueKey('racer-${meUser.id}')), findsOneWidget);
+    expect(find.byKey(ValueKey('racer-${ana.id}')), findsNothing);
+    await tester.tap(find.byKey(const ValueKey('race-everyone')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(ValueKey('racer-${ana.id}')), findsOneWidget);
+  });
+
+  testWidgets('no prize, line or Share on one of the app\'s own',
+      (tester) async {
+    shown = challenge('batman', joined: true, frame: 'gotham');
+    await pump(tester);
+    expect(find.text(l10n.challengeBatmanBlurb), findsNothing);
+    expect(find.byKey(const Key('challenge-share')), findsNothing);
+    expect(find.byType(AvatarFrame), findsNothing);
+    expect(find.byKey(const ValueKey('race-friends')), findsNothing);
   });
 
   testWidgets('without friends in it, you can challenge them', (tester) async {

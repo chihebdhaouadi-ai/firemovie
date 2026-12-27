@@ -291,7 +291,7 @@ void main() {
   testWidgets('the trailer is the last button', (tester) async {
     await _pump(tester, reviewApi: ReviewApi(), size: const Size(1280, 1600));
     final places = [
-      for (final key in ['watchlist', 'watched', 'suggest', 'trailer'])
+      for (final key in ['watched', 'watchlist', 'suggest', 'trailer'])
         tester.getTopLeft(find.byKey(ValueKey('film-$key'))).dx,
     ];
     expect(places, [...places]..sort());
@@ -370,8 +370,12 @@ void main() {
     for (final key in ['watchlist', 'watched', 'suggest', 'trailer']) {
       expect(find.byKey(ValueKey('film-$key')), findsOneWidget, reason: key);
     }
-    expect(tester.getTopLeft(find.byKey(const ValueKey('film-watchlist'))).dx,
-        title.dx);
+    double left(String key) =>
+        tester.getTopLeft(find.byKey(ValueKey('film-$key'))).dx;
+    expect(left('watched'), title.dx);
+    expect(left('watched'), lessThan(left('watchlist')));
+    expect(left('watchlist'), lessThan(left('suggest')));
+    expect(left('suggest'), lessThan(left('trailer')));
     // Your experience and the cast start on one line; then the crew, and
     // where to watch.
     final felt = tester.getRect(find.text(_en.filmExperience));

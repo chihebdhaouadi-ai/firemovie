@@ -407,7 +407,7 @@ class _ExploreTabState extends State<ExploreTab> {
   Widget _emptyState(BuildContext context) {
     final l10n = context.l10n;
     if (!_narrowed.isEmpty) {
-      final alone = _narrowed.country == null && _narrowed.company == null
+      final alone = _narrowed.service == null && _narrowed.company == null
           ? _narrowed.subject
           : null;
       return Align(

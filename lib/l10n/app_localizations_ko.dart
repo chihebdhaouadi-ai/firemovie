@@ -4455,6 +4455,76 @@ class AppLocalizationsKo extends AppLocalizations {
   String get settingsSaved => '저장했어요';
 
   @override
+  String get randomOpen => '영화 보기';
+
+  @override
+  String statsSeen(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '영화 $count편을 봤어요.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String statsHours(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '모두 $count시간이에요.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String statsWaiting(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '볼 영화에 $count편이 더 기다려요.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String statsKnown(int known, int total) {
+    return '$total편 중 $known편으로 계산했어요. 나머지는 영화 페이지를 열면 더해져요.';
+  }
+
+  @override
+  String get statsGenres => '장르';
+
+  @override
+  String get statsDirectors => '감독';
+
+  @override
+  String get statsDecades => '연대';
+
+  @override
+  String statsDecade(int decade) {
+    return '$decade년대';
+  }
+
+  @override
+  String get statsRecords => '기록';
+
+  @override
+  String get statsLongest => '가장 긴';
+
+  @override
+  String get statsShortest => '가장 짧은';
+
+  @override
+  String get statsOldest => '가장 오래된';
+
+  @override
+  String get statsNewest => '가장 최근';
+
+  @override
+  String get statsPosts => '감상과 리스트';
+
+  @override
   String get homePost => '게시';
 
   @override
@@ -5603,16 +5673,16 @@ class AppLocalizationsKo extends AppLocalizations {
   String get exploreFilter => '필터';
 
   @override
-  String get exploreFilterHint => '영화, 인물, 국가, 제작사';
+  String get exploreFilterHint => '영화, 인물, 스트리밍, 제작사';
 
   @override
-  String get exploreFilterCountry => '국가';
+  String get exploreFilterService => '스트리밍';
 
   @override
   String get exploreFilterAny => '전체';
 
   @override
-  String get exploreFilterFindCountry => '국가 찾기';
+  String get exploreFilterFindService => '서비스 찾기';
 
   @override
   String get exploreFilterFindCompany => '제작사 찾기';
@@ -5665,7 +5735,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get spoilersShow => '스포일러 보기';
 
   @override
-  String get spoilersShowNote => 'BFilm 어디서나 경고 없이 보여요. 이 기기에 기억돼요.';
+  String get spoilersShowNote => '스포일러가 있는 게시물이 경고 없이 열려요.';
 
   @override
   String get postSheetTakeBody => '영화를 고르고 느낌을 말하기';

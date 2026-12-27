@@ -9,7 +9,6 @@ import '../../../core/routing/app_address.dart';
 import '../../../core/theme/app_icons.dart';
 import '../../../core/theme/home_look.dart';
 import '../../../core/widgets/app_sheet.dart';
-import '../../../core/widgets/avatar_frame.dart';
 import '../../../core/widgets/brand.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../find/data/movie.dart' show ServerFailure;
@@ -79,6 +78,14 @@ class _ChallengeScreenState extends State<ChallengeScreen> {
   bool _gone = false;
   bool _failed = false;
   bool _busy = false;
+
+  /// Whether the race shows you and your friends, or everyone in it.
+  bool _friendsOnly = true;
+
+  /// Only a race with friends and others has two sides to show.
+  bool get _canNarrow =>
+      _members.any((member) => member.isFriend) &&
+      _members.any((member) => !member.isFriend && !member.isMe);
 
   /// Films whose watched state is being saved; taps on them wait.
   final Set<String> _saving = {};
@@ -434,12 +441,28 @@ class _ChallengeScreenState extends State<ChallengeScreen> {
           ],
           _header(l10n, challenge, wide: wide),
           const SizedBox(height: 32),
+          if (_canNarrow) ...[
+            CalmTabs<bool>(
+              values: const [true, false],
+              selected: _friendsOnly,
+              label: (friends) =>
+                  friends ? l10n.challengeFriends : l10n.privacyEveryone,
+              keyOf: (friends) => friends ? 'race-friends' : 'race-everyone',
+              onSelected: (friends) => setState(() => _friendsOnly = friends),
+            ),
+            const SizedBox(height: 14),
+          ],
           KeyedSubtree(
             key: const ValueKey('tour-track'),
             child: ChallengeTrack(
               total: challenge.total,
               watched: challenge.watched,
-              members: _members,
+              members: _canNarrow && _friendsOnly
+                  ? [
+                      for (final member in _members)
+                        if (member.isFriend || member.isMe) member,
+                    ]
+                  : _members,
             ),
           ),
           const SizedBox(height: 10),
@@ -510,9 +533,8 @@ class _ChallengeScreenState extends State<ChallengeScreen> {
   }) {
     final name = challengeName(l10n, challenge);
     final owner = challenge.owner;
-    final copy =
-        challenge.name == null ? challengeCopy(l10n, challenge.key) : null;
-    final about = copy?.blurb ?? challenge.description;
+    // What its maker wrote; the app's own say it all in their name.
+    final about = challenge.description;
     final next = challenge.nextFilm;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -536,25 +558,9 @@ class _ChallengeScreenState extends State<ChallengeScreen> {
                 ),
               ),
             ),
-            if (challenge.frame.isNotEmpty) ...[
-              const SizedBox(width: 24),
-              // The prize.
-              Tooltip(
-                message: l10n.challengeWins(copy?.reward ?? ''),
-                child: Padding(
-                  padding: const EdgeInsets.all(16),
-                  child: AvatarFrame(
-                    size: wide ? 64 : 48,
-                    frame: challenge.frame,
-                    framed: true,
-                    animate: false,
-                  ),
-                ),
-              ),
-            ],
           ],
         ),
-        const SizedBox(height: 12),
+        if (owner != null) const SizedBox(height: 12),
         Wrap(
           spacing: 14,
           runSpacing: 6,
@@ -635,16 +641,12 @@ class _ChallengeScreenState extends State<ChallengeScreen> {
                 tone: CalmPillTone.accent,
                 onTap: () => _openFilm(next.filmId, next.title, next.posterUrl),
               ),
-            // A private one is its maker's to pass on.
-            if (challenge.isMine || !challenge.isPrivate)
+            // Its maker fills it with friends.
+            if (challenge.isMine)
               CalmPill(
                 key: const Key('challenge-share'),
-                icon: challenge.isMine
-                    ? BootstrapIcons.person_plus
-                    : BootstrapIcons.send,
-                text: challenge.isMine
-                    ? l10n.challengeInvite
-                    : l10n.challengeShare,
+                icon: BootstrapIcons.person_plus,
+                text: l10n.challengeInvite,
                 tone: CalmPillTone.soft,
                 onTap: () => _share(challenge),
               ),

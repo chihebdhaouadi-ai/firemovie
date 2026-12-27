@@ -4539,6 +4539,88 @@ class AppLocalizationsAr extends AppLocalizations {
   String get settingsSaved => 'تم الحفظ';
 
   @override
+  String get randomOpen => 'عرض الفيلم';
+
+  @override
+  String statsSeen(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'شاهدت $count فيلم.',
+      many: 'شاهدت $count فيلمًا.',
+      few: 'شاهدت $count أفلام.',
+      two: 'شاهدت فيلمين.',
+      one: 'شاهدت فيلمًا واحدًا.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String statsHours(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'أي $count ساعة من السينما.',
+      many: 'أي $count ساعة من السينما.',
+      few: 'أي $count ساعات من السينما.',
+      two: 'أي ساعتين من السينما.',
+      one: 'أي ساعة واحدة من السينما.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String statsWaiting(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'و$count فيلم آخر ينتظر في «للمشاهدة».',
+      many: 'و$count فيلمًا آخر ينتظر في «للمشاهدة».',
+      few: 'و$count أفلام أخرى تنتظر في «للمشاهدة».',
+      two: 'وفيلمان آخران ينتظران في «للمشاهدة».',
+      one: 'وفيلم آخر ينتظر في «للمشاهدة».',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String statsKnown(int known, int total) {
+    return 'محسوب من $known من أصل $total من أفلامك. تُحتسب البقية عندما تفتح صفحاتها.';
+  }
+
+  @override
+  String get statsGenres => 'الأنواع';
+
+  @override
+  String get statsDirectors => 'المخرجون';
+
+  @override
+  String get statsDecades => 'العقود';
+
+  @override
+  String statsDecade(int decade) {
+    return '$decade';
+  }
+
+  @override
+  String get statsRecords => 'أرقام قياسية';
+
+  @override
+  String get statsLongest => 'الأطول';
+
+  @override
+  String get statsShortest => 'الأقصر';
+
+  @override
+  String get statsOldest => 'الأقدم';
+
+  @override
+  String get statsNewest => 'الأحدث';
+
+  @override
+  String get statsPosts => 'الآراء والقوائم';
+
+  @override
   String get homePost => 'نشر';
 
   @override
@@ -5730,16 +5812,16 @@ class AppLocalizationsAr extends AppLocalizations {
   String get exploreFilter => 'تصفية';
 
   @override
-  String get exploreFilterHint => 'فيلم أو شخص أو بلد أو شركة إنتاج';
+  String get exploreFilterHint => 'فيلم أو شخص أو خدمة بث أو شركة إنتاج';
 
   @override
-  String get exploreFilterCountry => 'البلد';
+  String get exploreFilterService => 'البث';
 
   @override
   String get exploreFilterAny => 'الكل';
 
   @override
-  String get exploreFilterFindCountry => 'ابحث عن بلد';
+  String get exploreFilterFindService => 'ابحث عن خدمة';
 
   @override
   String get exploreFilterFindCompany => 'ابحث عن شركة إنتاج';
@@ -5798,7 +5880,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get spoilersShowNote =>
-      'من دون تنبيه، في كل BFilm. يُحفظ على هذا الجهاز.';
+      'تُفتح المنشورات التي فيها حرق للأحداث دون تنبيه.';
 
   @override
   String get postSheetTakeBody => 'اختر فيلمًا وقل ما شعرت به';

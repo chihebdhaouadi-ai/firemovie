@@ -13,10 +13,13 @@ import '../../../data/movie.dart';
 
 /// A heading of the film page.
 class FilmHeading extends StatelessWidget {
-  const FilmHeading(this.text, {super.key, this.trailing});
+  const FilmHeading(this.text, {super.key, this.trailing, this.light = false});
 
   final String text;
   final Widget? trailing;
+
+  /// Under a page's own title, which it should not compete with.
+  final bool light;
 
   @override
   Widget build(BuildContext context) => Padding(
@@ -29,8 +32,8 @@ class FilmHeading extends StatelessWidget {
                 child: Text(
                   text,
                   style: HomeLook.text(18,
-                      weight: FontWeight.w600,
-                      color: HomeLook.ink,
+                      weight: light ? FontWeight.w400 : FontWeight.w600,
+                      color: light ? HomeLook.body : HomeLook.ink,
                       height: 1.25,
                       tracking: -.015),
                 ),

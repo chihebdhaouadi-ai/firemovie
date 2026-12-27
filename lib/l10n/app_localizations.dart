@@ -3998,13 +3998,13 @@ abstract class AppLocalizations {
   /// Film page: a row of films.
   ///
   /// In en, this message translates to:
-  /// **'Similar films'**
+  /// **'Similar Films'**
   String get filmSimilar;
 
   /// Film page: a row of films.
   ///
   /// In en, this message translates to:
-  /// **'Related films'**
+  /// **'Related Films'**
   String get filmRelated;
 
   /// No description provided for @filmSuggest.
@@ -7793,6 +7793,96 @@ abstract class AppLocalizations {
   /// **'Saved'**
   String get settingsSaved;
 
+  /// Pick at random: opens the page of the film it landed on.
+  ///
+  /// In en, this message translates to:
+  /// **'See the film'**
+  String get randomOpen;
+
+  /// No description provided for @statsSeen.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{You have watched 1 film.} other{You have watched {count} films.}}'**
+  String statsSeen(int count);
+
+  /// No description provided for @statsHours.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{That is 1 hour of cinema.} other{That is {count} hours of cinema.}}'**
+  String statsHours(int count);
+
+  /// No description provided for @statsWaiting.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 more is waiting in To Watch.} other{{count} more are waiting in To Watch.}}'**
+  String statsWaiting(int count);
+
+  /// No description provided for @statsKnown.
+  ///
+  /// In en, this message translates to:
+  /// **'Counted from {known} of your {total} films. The others count once you open their page.'**
+  String statsKnown(int known, int total);
+
+  /// No description provided for @statsGenres.
+  ///
+  /// In en, this message translates to:
+  /// **'Genres'**
+  String get statsGenres;
+
+  /// No description provided for @statsDirectors.
+  ///
+  /// In en, this message translates to:
+  /// **'Directors'**
+  String get statsDirectors;
+
+  /// No description provided for @statsDecades.
+  ///
+  /// In en, this message translates to:
+  /// **'Decades'**
+  String get statsDecades;
+
+  /// No description provided for @statsDecade.
+  ///
+  /// In en, this message translates to:
+  /// **'{decade}s'**
+  String statsDecade(int decade);
+
+  /// No description provided for @statsRecords.
+  ///
+  /// In en, this message translates to:
+  /// **'Records'**
+  String get statsRecords;
+
+  /// No description provided for @statsLongest.
+  ///
+  /// In en, this message translates to:
+  /// **'Longest'**
+  String get statsLongest;
+
+  /// No description provided for @statsShortest.
+  ///
+  /// In en, this message translates to:
+  /// **'Shortest'**
+  String get statsShortest;
+
+  /// No description provided for @statsOldest.
+  ///
+  /// In en, this message translates to:
+  /// **'Oldest'**
+  String get statsOldest;
+
+  /// No description provided for @statsNewest.
+  ///
+  /// In en, this message translates to:
+  /// **'Newest'**
+  String get statsNewest;
+
+  /// No description provided for @statsPosts.
+  ///
+  /// In en, this message translates to:
+  /// **'Takes and lists'**
+  String get statsPosts;
+
   /// No description provided for @homePost.
   ///
   /// In en, this message translates to:
@@ -9608,14 +9698,14 @@ abstract class AppLocalizations {
   /// No description provided for @exploreFilterHint.
   ///
   /// In en, this message translates to:
-  /// **'Film, person, country or production'**
+  /// **'Film, person, service or production'**
   String get exploreFilterHint;
 
-  /// Explore's filter: the countries films come from; also what a found country is.
+  /// Explore's filter: streaming services; also what a found service is. Short: it stands in half a phone's width.
   ///
   /// In en, this message translates to:
-  /// **'Country'**
-  String get exploreFilterCountry;
+  /// **'Streaming'**
+  String get exploreFilterService;
 
   /// No description provided for @exploreFilterAny.
   ///
@@ -9623,11 +9713,11 @@ abstract class AppLocalizations {
   /// **'Any'**
   String get exploreFilterAny;
 
-  /// No description provided for @exploreFilterFindCountry.
+  /// No description provided for @exploreFilterFindService.
   ///
   /// In en, this message translates to:
-  /// **'Find a country'**
-  String get exploreFilterFindCountry;
+  /// **'Find a service'**
+  String get exploreFilterFindService;
 
   /// No description provided for @exploreFilterFindCompany.
   ///
@@ -9653,13 +9743,13 @@ abstract class AppLocalizations {
   /// **'Production'**
   String get exploreFilterCompany;
 
-  /// Explore narrowed by country, company and person, with nothing left.
+  /// Explore narrowed by streaming service, company and person, with nothing left.
   ///
   /// In en, this message translates to:
   /// **'No posts match this filter yet.'**
   String get exploreFilterNoMatch;
 
-  /// How many posts a country or company has.
+  /// How many posts a service or company has.
   ///
   /// In en, this message translates to:
   /// **'{count, plural, one{{count} post} other{{count} posts}}'**
@@ -9710,7 +9800,7 @@ abstract class AppLocalizations {
   /// No description provided for @spoilersShowNote.
   ///
   /// In en, this message translates to:
-  /// **'Without the alert, everywhere in BFilm. Remembered on this device.'**
+  /// **'Posts with spoilers open without a warning.'**
   String get spoilersShowNote;
 
   /// No description provided for @postSheetTakeBody.

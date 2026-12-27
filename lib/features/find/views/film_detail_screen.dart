@@ -552,10 +552,10 @@ class _FilmDetailScreenState extends State<FilmDetailScreen> {
     final overview = movie.overview?.trim() ?? '';
     // Opened from a link there is only an id until the details arrive.
     final known = movie.title.isNotEmpty;
-    final facts = [
-      if (movie.year != null) '${movie.year}',
-      if (movie.runtime case final minutes?) l10n.findDetailsRuntime(minutes),
-    ].join(', ');
+    final facts = switch (movie.runtime) {
+      final minutes? => l10n.findDetailsRuntime(minutes),
+      null => '',
+    };
     final factsLine =
         Text(facts, style: HomeLook.text(15, color: HomeLook.muted));
     final directors = movie.directors;
@@ -563,16 +563,27 @@ class _FilmDetailScreenState extends State<FilmDetailScreen> {
         ? null
         : Semantics(
             header: true,
-            child: Text(
-              movie.title,
+            // The title is loud; its year goes with it, light and small.
+            child: Text.rich(
+              TextSpan(
+                text: movie.title,
+                children: [
+                  if (movie.year case final year?)
+                    TextSpan(
+                      text: '\u2002$year',
+                      style: HomeLook.text(roomy ? 22 : 17,
+                          color: HomeLook.muted, height: 1.1),
+                    ),
+                ],
+              ),
               key: const ValueKey('film-title'),
               style: HomeLook.text(
                 roomy
-                    ? (movie.title.length > 28 ? 28 : 34)
-                    : (movie.title.length > 24 ? 20 : 24),
+                    ? (movie.title.length > 28 ? 32 : 40)
+                    : (movie.title.length > 24 ? 22 : 27),
                 weight: FontWeight.w700,
                 color: HomeLook.ink,
-                height: 1.08,
+                height: 1.1,
                 tracking: -.035,
               ),
             ),
@@ -584,15 +595,15 @@ class _FilmDetailScreenState extends State<FilmDetailScreen> {
         if (title != null)
           // The director beside the title, or under a long one.
           Wrap(
-            spacing: 16,
-            runSpacing: 6,
+            spacing: 28,
+            runSpacing: 8,
             crossAxisAlignment: WrapCrossAlignment.end,
             children: [
               title,
               if (directors.isNotEmpty)
                 _Directors(
                   people: directors,
-                  size: roomy ? 20 : 17,
+                  size: roomy ? 17 : 16,
                   onOpen: _openPerson,
                 ),
             ],
@@ -807,18 +818,18 @@ class _FilmDetailScreenState extends State<FilmDetailScreen> {
 
     final buttons = [
       action(
-        'watchlist',
-        watchlist ? BootstrapIcons.clock_fill : BootstrapIcons.clock,
-        l10n.filmToWatch,
-        toggle(FilmListId.watchlist),
-        on: watchlist,
-      ),
-      action(
         'watched',
         watched ? BootstrapIcons.eye_fill : BootstrapIcons.eye,
         l10n.homeWatchedTitle,
         toggle(FilmListId.watched),
         on: watched,
+      ),
+      action(
+        'watchlist',
+        watchlist ? BootstrapIcons.clock_fill : BootstrapIcons.clock,
+        l10n.filmToWatch,
+        toggle(FilmListId.watchlist),
+        on: watchlist,
       ),
       action('suggest', BootstrapIcons.person_heart, l10n.filmSuggest,
           () => _openSuggest(movie)),
@@ -1011,7 +1022,7 @@ class _FilmDetailScreenState extends State<FilmDetailScreen> {
   }
 }
 
-/// Who made the film, as large as a second title; each name opens their page.
+/// Who made the film, quieter than the title; each name opens their page.
 class _Directors extends StatelessWidget {
   const _Directors({
     required this.people,
@@ -1039,10 +1050,7 @@ class _Directors extends StatelessWidget {
     Widget text(bool hovered) => Text(
           last ? person.name : '${person.name},',
           style: HomeLook.text(size,
-                  weight: FontWeight.w600,
-                  color: HomeLook.ink,
-                  height: 1.3,
-                  tracking: -.015)
+                  weight: FontWeight.w500, color: HomeLook.body, height: 1.4)
               .copyWith(
             decoration: hovered ? TextDecoration.underline : null,
           ),

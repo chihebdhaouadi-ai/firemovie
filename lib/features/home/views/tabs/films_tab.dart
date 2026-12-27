@@ -17,6 +17,7 @@ import '../../bloc/home_screen_event.dart';
 import '../../bloc/home_screen_state.dart';
 import '../../data/home_models.dart';
 import '../edit_film_list_screen.dart';
+import '../random_pick_screen.dart';
 import '../home_navigation.dart';
 import '../widgets/calm/calm_controls.dart';
 import '../widgets/collections/film_shelf.dart';
@@ -132,6 +133,7 @@ class _FilmsTabState extends State<FilmsTab> {
             children: [
               FilmHeading(
                 l10n.homeTop5Title,
+                light: true,
                 trailing: hasTop5
                     ? CalmPill(
                         key: const ValueKey('top5-edit'),

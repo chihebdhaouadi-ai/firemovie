@@ -4593,6 +4593,79 @@ class AppLocalizationsEs extends AppLocalizations {
   String get settingsSaved => 'Guardado';
 
   @override
+  String get randomOpen => 'Ver la película';
+
+  @override
+  String statsSeen(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Has visto $count películas.',
+      one: 'Has visto 1 película.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String statsHours(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Son $count horas de cine.',
+      one: 'Es 1 hora de cine.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String statsWaiting(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count más esperan en Por ver.',
+      one: '1 más espera en Por ver.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String statsKnown(int known, int total) {
+    return 'Calculado con $known de tus $total películas. Las demás cuentan cuando abres su página.';
+  }
+
+  @override
+  String get statsGenres => 'Géneros';
+
+  @override
+  String get statsDirectors => 'Directores';
+
+  @override
+  String get statsDecades => 'Décadas';
+
+  @override
+  String statsDecade(int decade) {
+    return '$decade';
+  }
+
+  @override
+  String get statsRecords => 'Récords';
+
+  @override
+  String get statsLongest => 'La más larga';
+
+  @override
+  String get statsShortest => 'La más corta';
+
+  @override
+  String get statsOldest => 'La más antigua';
+
+  @override
+  String get statsNewest => 'La más reciente';
+
+  @override
+  String get statsPosts => 'Opiniones y listas';
+
+  @override
   String get homePost => 'Publicar';
 
   @override
@@ -5784,16 +5857,16 @@ class AppLocalizationsEs extends AppLocalizations {
   String get exploreFilter => 'Filtrar';
 
   @override
-  String get exploreFilterHint => 'Película, persona, país o productora';
+  String get exploreFilterHint => 'Película, persona, plataforma o productora';
 
   @override
-  String get exploreFilterCountry => 'País';
+  String get exploreFilterService => 'Streaming';
 
   @override
   String get exploreFilterAny => 'Todos';
 
   @override
-  String get exploreFilterFindCountry => 'Buscar un país';
+  String get exploreFilterFindService => 'Buscar una plataforma';
 
   @override
   String get exploreFilterFindCompany => 'Buscar una productora';
@@ -5849,7 +5922,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get spoilersShowNote =>
-      'Sin aviso, en todo BFilm. Se recuerda en este dispositivo.';
+      'Las publicaciones con spoilers se abren sin aviso.';
 
   @override
   String get postSheetTakeBody => 'Elige una película y di qué te hizo sentir';

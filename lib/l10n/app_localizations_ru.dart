@@ -4635,6 +4635,85 @@ class AppLocalizationsRu extends AppLocalizations {
   String get settingsSaved => 'Сохранено';
 
   @override
+  String get randomOpen => 'Открыть фильм';
+
+  @override
+  String statsSeen(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Вы посмотрели $count фильма.',
+      many: 'Вы посмотрели $count фильмов.',
+      few: 'Вы посмотрели $count фильма.',
+      one: 'Вы посмотрели $count фильм.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String statsHours(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Это $count часа кино.',
+      many: 'Это $count часов кино.',
+      few: 'Это $count часа кино.',
+      one: 'Это $count час кино.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String statsWaiting(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Ещё $count ждут в «Буду смотреть».',
+      many: 'Ещё $count ждут в «Буду смотреть».',
+      few: 'Ещё $count ждут в «Буду смотреть».',
+      one: 'Ещё $count ждёт в «Буду смотреть».',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String statsKnown(int known, int total) {
+    return 'Посчитано по $known из $total фильмов. Остальные добавятся, когда вы откроете их страницы.';
+  }
+
+  @override
+  String get statsGenres => 'Жанры';
+
+  @override
+  String get statsDirectors => 'Режиссёры';
+
+  @override
+  String get statsDecades => 'Десятилетия';
+
+  @override
+  String statsDecade(int decade) {
+    return '$decade-е';
+  }
+
+  @override
+  String get statsRecords => 'Рекорды';
+
+  @override
+  String get statsLongest => 'Самый длинный';
+
+  @override
+  String get statsShortest => 'Самый короткий';
+
+  @override
+  String get statsOldest => 'Самый старый';
+
+  @override
+  String get statsNewest => 'Самый новый';
+
+  @override
+  String get statsPosts => 'Отзывы и списки';
+
+  @override
   String get homePost => 'Опубликовать';
 
   @override
@@ -5831,16 +5910,16 @@ class AppLocalizationsRu extends AppLocalizations {
   String get exploreFilter => 'Фильтр';
 
   @override
-  String get exploreFilterHint => 'Фильм, человек, страна или студия';
+  String get exploreFilterHint => 'Фильм, человек, стриминг или студия';
 
   @override
-  String get exploreFilterCountry => 'Страна';
+  String get exploreFilterService => 'Стриминг';
 
   @override
   String get exploreFilterAny => 'Любая';
 
   @override
-  String get exploreFilterFindCountry => 'Найти страну';
+  String get exploreFilterFindService => 'Найти сервис';
 
   @override
   String get exploreFilterFindCompany => 'Найти студию';
@@ -5897,7 +5976,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get spoilersShowNote =>
-      'Без предупреждения, везде в BFilm. Запоминается на этом устройстве.';
+      'Посты со спойлерами открываются без предупреждения.';
 
   @override
   String get postSheetTakeBody => 'Выбери фильм и расскажи о впечатлениях';

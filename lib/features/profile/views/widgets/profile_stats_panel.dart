@@ -1,130 +1,88 @@
 import 'dart:async';
 import 'dart:math' as math;
 
-import 'package:bootstrap_icons/bootstrap_icons.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
 import '../../../../core/l10n_context.dart';
+import '../../../../core/theme/home_look.dart';
 import '../../../film_reviews/data/api_review_repository.dart';
 import '../../../film_reviews/data/review_repository.dart';
+import '../../../find/views/widgets/film/film_facts.dart' show FilmHeading;
 import '../../../home/data/home_models.dart';
 import '../../../home/views/home_navigation.dart' show filmPage;
-import '../../../home/views/widgets/film_tile.dart';
+import '../../../home/views/widgets/calm/calm_controls.dart';
+import '../../../home/views/widgets/calm/calm_poster.dart';
 import '../../../movie_lists/data/movie_list.dart';
 import '../../../movie_lists/data/movie_list_repository.dart';
-import '../../../popular/data/popular_film.dart';
-import '../../../popular/data/popular_repository.dart';
-import '../../data/film_history_repository.dart';
-import '../../data/inbox_insights_waitlist.dart';
-import '../../data/profile_stats.dart';
-import '../../../../core/theme/home_look.dart';
-import '../../../find/views/widgets/film/film_facts.dart' show FilmHeading;
-import '../../../home/views/widgets/calm/calm_controls.dart';
+import '../../data/profile_stats.dart' show takeReactions;
+import '../../data/watching_summary.dart';
 import 'profile_loading.dart';
 
-/// Most collections whose films are fetched to find what's trending in them.
-const _maxCollectionsScanned = 12;
-
-/// Your own profile's Stats tab: this week, then one section each for
-/// watching, takes, collections, and (not built yet) the
-/// inbox. Everything is computed on the device from data the app already
-/// reads; nothing here is stored on the server.
+/// Your own profile's Stats tab: what the films you have watched add up to,
+/// and one line for what you post. What you did when is the Activity tab's.
 class ProfileStatsPanel extends StatefulWidget {
   const ProfileStatsPanel({
     super.key,
     this.reviews,
     this.movieLists,
-    this.popular,
-    this.history,
-    this.waitlist,
-    this.now,
+    this.watching,
   });
 
   final ReviewRepository? reviews;
   final MovieListRepository? movieLists;
-  final PopularRepository? popular;
-  final FilmHistoryRepository? history;
-  final InboxInsightsWaitlist? waitlist;
-
-  /// Fixed clock for tests.
-  final DateTime Function()? now;
+  final WatchingSummaryRepository? watching;
 
   @override
   State<ProfileStatsPanel> createState() => _ProfileStatsPanelState();
 }
 
 class _ProfileStatsPanelState extends State<ProfileStatsPanel> {
-  late final _reviews = widget.reviews ?? ApiReviewRepository();
-  late final _lists = widget.movieLists ?? ApiMovieListRepository();
-  late final _popular = widget.popular ?? ApiPopularRepository();
-  late final _history = widget.history ?? ApiFilmHistoryRepository();
-  late final _waitlist = widget.waitlist ?? LocalInboxInsightsWaitlist();
+  WatchingSummary? _watching;
 
-  ProfileStats? _stats;
+  /// Null when they could not be read; the films still show.
+  List<FeedItem>? _takes;
+  List<MovieList>? _lists;
   bool _failed = false;
-  bool _requested = false;
 
   @override
   void initState() {
     super.initState();
     unawaited(_load());
-    unawaited(_waitlist.isRequested().then((value) {
-      if (mounted) setState(() => _requested = value);
-    }));
   }
 
   Future<void> _load() async {
-    setState(() => _failed = false);
+    if (_failed) setState(() => _failed = false);
+    final takes =
+        _optional((widget.reviews ?? ApiReviewRepository()).fetchMyTakes());
+    final lists =
+        _optional((widget.movieLists ?? ApiMovieListRepository()).fetchMine());
     try {
-      final takes = _reviews.fetchMyTakes();
-      final lists = _collectionsWithFilms();
-      // Popular films only add the trending rows: without them the rest
-      // still shows.
-      final popular =
-          _popular.fetchThisWeek().catchError((_) => <PopularFilm>[]);
-      // Same for watching: a failure leaves that section empty.
-      final history = _history.fetch().catchError((_) => const FilmHistory());
-      final stats = ProfileStats.compute(
-        myTakes: await takes,
-        myCollections: await lists,
-        popular: await popular,
-        history: await history,
-        now: (widget.now ?? DateTime.now)(),
-      );
-      if (mounted) setState(() => _stats = stats);
+      final watching =
+          await (widget.watching ?? ApiWatchingSummaryRepository()).fetch();
+      final (mine, made) = (await takes, await lists);
+      if (!mounted) return;
+      setState(() {
+        _watching = watching;
+        _takes = mine;
+        _lists = made;
+      });
     } catch (_) {
       if (mounted) setState(() => _failed = true);
     }
   }
 
-  /// Your collections; the list endpoint only carries cover posters, so the
-  /// most recent ones are opened to read their films.
-  Future<List<MovieList>> _collectionsWithFilms() async {
-    final mine = await _lists.fetchMine();
-    return Future.wait([
-      for (final (i, list) in mine.indexed)
-        if (list.films.isNotEmpty || i >= _maxCollectionsScanned)
-          Future.value(list)
-        else
-          _lists.fetchList(list.id).catchError((_) => list),
-    ]);
-  }
-
-  Future<void> _requestInbox() async {
-    setState(() => _requested = true);
+  static Future<T?> _optional<T>(Future<T> work) async {
     try {
-      await _waitlist.request();
+      return await work;
     } catch (_) {
-      if (mounted) setState(() => _requested = false);
+      return null;
     }
   }
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final stats = _stats;
-
     if (_failed) {
       return CalmEmpty(
         text: l10n.profileStatsLoadFailed,
@@ -132,763 +90,435 @@ class _ProfileStatsPanelState extends State<ProfileStatsPanel> {
         onAction: _load,
       );
     }
-    if (stats == null) return const ProfileLoading();
+    final watching = _watching;
+    if (watching == null) return const ProfileLoading();
 
-    const gap = SizedBox(height: 48);
-    final watching = _WatchingSection(watching: stats.watching);
-    final takes = _TakesSection(takes: stats.takes);
-    final collections = _CollectionsSection(collections: stats.collections);
-    final inbox =
-        _InboxSection(requested: _requested, onRequest: _requestInbox);
-    return LayoutBuilder(
-      builder: (context, constraints) => Column(
-        key: const ValueKey('profile-stats'),
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          _WeekSection(week: stats.week),
-          gap,
-          if (constraints.maxWidth >= 860)
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [watching, gap, takes],
-                  ),
-                ),
-                const SizedBox(width: 64),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [collections, gap, inbox],
-                  ),
-                ),
-              ],
-            )
-          else ...[
-            watching,
-            gap,
-            takes,
-            gap,
-            collections,
-            gap,
-            inbox,
-          ],
+    final genres = watching.genres.isEmpty
+        ? null
+        : _Ranking(
+            key: const ValueKey('stats-genres'),
+            title: l10n.statsGenres,
+            rows: watching.genres);
+    final directors = watching.directors.isEmpty
+        ? null
+        : _Ranking(
+            key: const ValueKey('stats-directors'),
+            title: l10n.statsDirectors,
+            rows: watching.directors);
+    final decades = watching.decades.length < 2
+        ? null
+        : _Decades(decades: watching.decades);
+    final edges = [
+      if (watching.longest case final film?)
+        (l10n.statsLongest, film, _minutes(context, film)),
+      if (watching.shortest case final film?)
+        (l10n.statsShortest, film, _minutes(context, film)),
+      if (watching.oldest case final film?)
+        (l10n.statsOldest, film, '${film.year ?? ''}'),
+      if (watching.newest case final film?)
+        (l10n.statsNewest, film, '${film.year ?? ''}'),
+    ];
+    final posts = _posts(context);
+
+    return LayoutBuilder(builder: (context, constraints) {
+      final wide = constraints.maxWidth >= 720;
+      final sections = <Widget>[
+        _Lead(watching: watching),
+        if (genres != null && directors != null && wide)
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Expanded(child: genres),
+              const SizedBox(width: 72),
+              Expanded(child: directors),
+            ],
+          )
+        else ...[
+          if (genres != null) genres,
+          if (directors != null) directors,
         ],
-      ),
+        if (decades != null) decades,
+        if (edges.isNotEmpty) _Edges(films: edges),
+        if (posts != null) posts,
+      ];
+      return Align(
+        alignment: AlignmentDirectional.topStart,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 960),
+          child: Column(
+            key: const ValueKey('profile-stats'),
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              for (final (i, section) in sections.indexed) ...[
+                if (i > 0) SizedBox(height: wide ? 56 : 44),
+                section,
+              ],
+            ],
+          ),
+        ),
+      );
+    });
+  }
+
+  static String _minutes(BuildContext context, EdgeFilm film) =>
+      film.runtime == null
+          ? ''
+          : context.l10n.findDetailsRuntime(film.runtime!);
+
+  /// Everything you posted, in one row.
+  Widget? _posts(BuildContext context) {
+    final l10n = context.l10n;
+    final takes = _takes, lists = _lists;
+    int sum<T>(List<T> all, int Function(T) of) =>
+        all.fold(0, (total, one) => total + of(one));
+    final facts = [
+      if (takes != null) ...[
+        (takes.length, l10n.profileStatReviews),
+        (
+          sum(takes, (item) => takeReactions(item.take)),
+          l10n.profileStatsReactions
+        ),
+        (
+          sum(takes, (item) => item.take.commentCount),
+          l10n.profileStatsComments
+        ),
+      ],
+      if (lists != null) ...[
+        (lists.length, l10n.profileStatsCollections),
+        (sum(lists, (list) => list.filmCount), l10n.profileStatsFilms),
+        (
+          sum(lists, (list) => list.likes + list.saves),
+          l10n.profileStatsLikesAndSaves
+        ),
+      ],
+    ];
+    if (facts.isEmpty) return null;
+    final number = NumberFormat.decimalPattern(l10n.localeName);
+    return Column(
+      key: const ValueKey('stats-posts'),
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        FilmHeading(l10n.statsPosts),
+        LayoutBuilder(builder: (context, constraints) {
+          final across = constraints.maxWidth >= 720 ? 6 : 3;
+          return Wrap(
+            runSpacing: 20,
+            children: [
+              for (final (value, label) in facts)
+                SizedBox(
+                  width: (constraints.maxWidth / across).floorToDouble(),
+                  child: MergeSemantics(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(number.format(value),
+                            style: HomeLook.text(20,
+                                weight: FontWeight.w600, color: HomeLook.ink)),
+                        const SizedBox(height: 2),
+                        Padding(
+                          padding: const EdgeInsetsDirectional.only(end: 10),
+                          child: Text(label,
+                              style: HomeLook.text(14,
+                                  color: HomeLook.muted, height: 1.35)),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+            ],
+          );
+        }),
+      ],
     );
   }
 }
 
-/// One section: a heading, then its content, open on the page.
-class _Section extends StatelessWidget {
-  const _Section({
-    required this.sectionKey,
-    required this.title,
-    required this.children,
-  });
+/// The whole of it in two sentences.
+class _Lead extends StatelessWidget {
+  const _Lead({required this.watching});
 
-  final String sectionKey;
-  final String title;
-  final List<Widget> children;
-
-  @override
-  Widget build(BuildContext context) => Column(
-        key: ValueKey('profile-stats-$sectionKey'),
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          FilmHeading(title),
-          const SizedBox(height: 4),
-          ...children,
-        ],
-      );
-}
-
-/// A quiet label above a part of a section.
-class _Label extends StatelessWidget {
-  const _Label(this.text);
-
-  final String text;
-
-  @override
-  Widget build(BuildContext context) => Padding(
-        padding: const EdgeInsets.only(top: 22, bottom: 10),
-        child: Text(text, style: _caption(context)),
-      );
-}
-
-String _date(BuildContext context, DateTime? at) => at == null
-    ? ''
-    : DateFormat.yMMMd(context.l10n.localeName).format(at.toLocal());
-
-/// Watched and watchlist: figures, the balance between them, and the films
-/// at either end.
-class _WatchingSection extends StatelessWidget {
-  const _WatchingSection({required this.watching});
-
-  final WatchingStats watching;
+  final WatchingSummary watching;
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final w = watching;
-    final last = w.lastWatched;
-    final longest = w.waitingLongest;
-    return _Section(
-      sectionKey: 'watching',
-      title: l10n.profileStatsWatchingTitle,
-      children: [
-        if (w.watched == 0 && w.waiting == 0)
-          Text(l10n.profileStatsNoWatching, style: _caption(context))
-        else ...[
-          _Figures([
-            (w.watched, l10n.profileStatsWatched),
-            (w.watchedThisWeek, l10n.profileStatsThisWeek),
-            (w.watchedLast30Days, l10n.profileStatsLast30Days),
-          ]),
-          const SizedBox(height: 22),
-          _Balance(watched: w.watched, waiting: w.waiting),
-          const SizedBox(height: 8),
-          Text(
-              l10n.profileStatsWatchlistAddedThisWeek(
-                  w.addedToWatchlistThisWeek),
-              style: _caption(context)),
-          if (last != null) ...[
-            _Label(l10n.profileStatsLastWatched),
-            _FilmRow(
-              key: const ValueKey('profile-stats-last-watched'),
-              film: last.film,
-              title: last.film.displayTitle,
-              lines: [l10n.profileStatsWatchedOn(_date(context, last.addedAt))],
-            ),
-          ],
-          if (longest != null) ...[
-            _Label(l10n.profileStatsWaitingLongest),
-            _FilmRow(
-              key: const ValueKey('profile-stats-waiting-longest'),
-              film: longest.film,
-              title: longest.film.displayTitle,
-              lines: [
-                l10n.profileStatsAddedOn(_date(context, longest.addedAt))
-              ],
-            ),
-          ],
-        ],
-      ],
-    );
-  }
-}
-
-/// Watched against waiting, as one bar: pearl for watched, graphite for
-/// what is still on the watchlist.
-class _Balance extends StatelessWidget {
-  const _Balance({required this.watched, required this.waiting});
-
-  final int watched;
-  final int waiting;
-
-  @override
-  Widget build(BuildContext context) {
-    final ink = HomeLook.ink;
-    final label = context.l10n.profileStatsWatchlistBalance(watched, waiting);
-    return Semantics(
-      label: label,
-      child: ExcludeSemantics(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            ClipRRect(
-              borderRadius: BorderRadius.circular(4),
-              child: SizedBox(
-                height: 8,
-                child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    if (watched > 0)
-                      Expanded(
-                          flex: watched,
-                          child: ColoredBox(color: HomeLook.accent)),
-                    if (watched > 0 && waiting > 0) const SizedBox(width: 2),
-                    if (waiting > 0)
-                      Expanded(
-                          flex: waiting,
-                          child: ColoredBox(color: ink.withValues(alpha: .22))),
-                  ],
-                ),
-              ),
-            ),
-            const SizedBox(height: 10),
-            Text(label,
-                style: TextStyle(
-                    fontSize: 13, fontWeight: FontWeight.w600, color: ink)),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-TextStyle _figureStyle(BuildContext context, {double size = 26}) => TextStyle(
-      fontFamily: HomeLook.font,
-      fontSize: size,
-      fontWeight: FontWeight.w600,
-      height: 1.1,
-      letterSpacing: -.4,
-      color: HomeLook.ink,
-      fontFeatures: const [FontFeature.tabularFigures()],
-    );
-
-TextStyle _caption(BuildContext context) => TextStyle(
-      fontSize: 13,
-      height: 1.4,
-      color: HomeLook.muted,
-    );
-
-/// The headline sentence and the seven-day strip.
-class _WeekSection extends StatelessWidget {
-  const _WeekSection({required this.week});
-
-  final WeekStats week;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = context.l10n;
-    final second = week.takes == 0
-        ? l10n.profileStatsWeekEmpty
-        : l10n.profileStatsWeekReactions(week.reactions);
+    if (w.watched == 0) {
+      return Text(l10n.profileStatsNoWatching,
+          style: HomeLook.text(17, color: HomeLook.body, height: 1.5));
+    }
+    final notes = [
+      if (w.waiting > 0) l10n.statsWaiting(w.waiting),
+      if (w.known < w.watched) l10n.statsKnown(w.known, w.watched),
+    ];
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          '${l10n.profileStatsWeekTakes(week.takes)} $second',
+          [
+            l10n.statsSeen(w.watched),
+            if (w.minutes > 0)
+              l10n.statsHours(math.max(1, (w.minutes / 60).round())),
+          ].join(' '),
           key: const ValueKey('profile-stats-headline'),
-          style: TextStyle(
-            fontFamily: HomeLook.font,
-            fontSize: 24,
-            fontWeight: FontWeight.w600,
-            height: 1.25,
-            letterSpacing: -.3,
-            color: HomeLook.ink,
-          ),
+          style: HomeLook.text(24,
+              weight: FontWeight.w600,
+              color: HomeLook.ink,
+              height: 1.3,
+              tracking: -.02),
         ),
-        const SizedBox(height: 6),
-        Text(l10n.profileStatsLastWeek(week.lastWeekTakes),
-            style: _caption(context)),
-        const SizedBox(height: 22),
-        ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 560),
-          child: _WeekBars(week: week),
-        ),
-      ],
-    );
-  }
-}
-
-/// Seven thin bars, one per day; today is the bright one.
-class _WeekBars extends StatelessWidget {
-  const _WeekBars({required this.week});
-
-  final WeekStats week;
-
-  static const _maxBar = 72.0;
-
-  @override
-  Widget build(BuildContext context) {
-    final locale = context.l10n.localeName;
-    final dayLabel = DateFormat.E(locale);
-    final dayInitial = DateFormat('EEEEE', locale);
-    final peak = math.max(1, week.takesPerDay.reduce(math.max));
-    // Sized by its content (bar, count and day), so larger text still fits;
-    // the tallest day sets the strip's height and the bars share a baseline.
-    return ConstrainedBox(
-      constraints: const BoxConstraints(minHeight: _maxBar + 40),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.end,
-        children: [
-          for (var i = 0; i < 7; i++)
-            Expanded(
-              child: Semantics(
-                label: '${dayLabel.format(week.days[i])}: '
-                    '${week.takesPerDay[i]}',
-                child: ExcludeSemantics(
-                  child: _DayBar(
-                    count: week.takesPerDay[i],
-                    height: week.takesPerDay[i] == 0
-                        ? 3
-                        : math.max(8, _maxBar * week.takesPerDay[i] / peak),
-                    today: i == 6,
-                    label: dayInitial.format(week.days[i]),
-                  ),
-                ),
-              ),
-            ),
-        ],
-      ),
-    );
-  }
-}
-
-class _DayBar extends StatelessWidget {
-  const _DayBar({
-    required this.count,
-    required this.height,
-    required this.today,
-    required this.label,
-  });
-
-  final int count;
-  final double height;
-  final bool today;
-  final String label;
-
-  @override
-  Widget build(BuildContext context) {
-    final ink = HomeLook.ink;
-    final color = today
-        ? HomeLook.accent
-        : count == 0
-            ? HomeLook.line
-            : ink.withValues(alpha: .32);
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        if (count > 0)
-          Padding(
-            padding: const EdgeInsets.only(bottom: 4),
-            child: Text('$count',
-                style: TextStyle(
-                  fontSize: 11,
-                  fontWeight: FontWeight.w600,
-                  color: today ? ink : HomeLook.muted,
-                  fontFeatures: const [FontFeature.tabularFigures()],
-                )),
-          ),
-        TweenAnimationBuilder<double>(
-          tween: Tween(begin: 0, end: height),
-          duration: MediaQuery.disableAnimationsOf(context)
-              ? Duration.zero
-              : const Duration(milliseconds: 520),
-          curve: Curves.easeOutCubic,
-          builder: (context, value, _) => Container(
-            width: 14,
-            height: value,
-            decoration: BoxDecoration(
-              color: color,
-              borderRadius: BorderRadius.circular(7),
-            ),
-          ),
-        ),
-        const SizedBox(height: 8),
-        Text(label,
-            style: TextStyle(
-              fontSize: 12,
-              fontWeight: today ? FontWeight.w700 : FontWeight.w500,
-              color: today ? ink : HomeLook.muted,
-            )),
-      ],
-    );
-  }
-}
-
-/// A row of figures split by hairlines.
-class _Figures extends StatelessWidget {
-  const _Figures(this.figures);
-
-  final List<(int, String)> figures;
-
-  @override
-  Widget build(BuildContext context) {
-    final format = NumberFormat.decimalPattern(context.l10n.localeName);
-    return IntrinsicHeight(
-      child: Row(
-        children: [
-          for (final (i, (value, label)) in figures.indexed) ...[
-            if (i > 0)
-              VerticalDivider(width: 28, thickness: 1, color: HomeLook.line),
-            Expanded(
-              child: Semantics(
-                label: '$label: $value',
-                child: ExcludeSemantics(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(format.format(value), style: _figureStyle(context)),
-                      const SizedBox(height: 4),
-                      Text(label,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: _caption(context)),
-                    ],
-                  ),
-                ),
-              ),
-            ),
-          ],
-        ],
-      ),
-    );
-  }
-}
-
-class _TakesSection extends StatelessWidget {
-  const _TakesSection({required this.takes});
-
-  final TakeStats takes;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = context.l10n;
-    final best = takes.mostReacted;
-    return _Section(
-      sectionKey: 'takes',
-      title: l10n.profileStatsTakesTitle,
-      children: [
-        if (takes.count == 0)
-          Text(l10n.profileStatsNoTakes, style: _caption(context))
-        else ...[
-          _Figures([
-            (takes.count, l10n.profileStatReviews),
-            (takes.reactions, l10n.profileStatsReactions),
-            (takes.comments, l10n.profileStatsComments),
-          ]),
-          if (best != null) ...[
-            _Label(l10n.profileStatsMostReacted),
-            _FilmRow(
-              key: const ValueKey('profile-stats-most-reacted'),
-              film: best.film,
-              title: best.film.displayTitle,
-              lines: [
-                best.take.title.isNotEmpty ? best.take.title : best.take.body
-              ],
-              trailing:
-                  l10n.profileStatsReactionCount(takeReactions(best.take)),
-            ),
-          ],
+        for (final note in notes) ...[
+          const SizedBox(height: 6),
+          Text(note,
+              style: HomeLook.text(15, color: HomeLook.muted, height: 1.45)),
         ],
       ],
     );
   }
 }
 
-/// Poster, title, a line or two, and a figure on the end; opens the film.
-class _FilmRow extends StatelessWidget {
-  const _FilmRow({
-    super.key,
-    required this.film,
-    required this.title,
-    required this.lines,
-    this.trailing,
-    this.posterWidth = 44,
-    this.eyebrow,
-  });
+/// Names by how many of your films go with them. The bars start on one line,
+/// so their lengths compare.
+class _Ranking extends StatelessWidget {
+  const _Ranking({super.key, required this.title, required this.rows});
 
-  final Film film;
   final String title;
-  final List<String> lines;
-  final String? trailing;
-  final double posterWidth;
-  final String? eyebrow;
+  final List<FilmTally> rows;
 
   @override
   Widget build(BuildContext context) {
-    final ink = HomeLook.ink;
-    return InkWell(
-      borderRadius: BorderRadius.circular(12),
-      onTap: () => Navigator.of(context).push<void>(
-        MaterialPageRoute<void>(builder: (_) => filmPage(film)),
-      ),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 4),
-        child: Row(
-          children: [
-            FilmPoster(film: film, width: posterWidth, radius: 6),
-            const SizedBox(width: 14),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
+    final most = rows.fold(1, (most, row) => math.max(most, row.films));
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        FilmHeading(title),
+        for (final (i, row) in rows.indexed)
+          Tooltip(
+            message:
+                '${row.name}: ${context.l10n.profileStatsFilmCount(row.films)}',
+            child: Padding(
+              padding: const EdgeInsets.symmetric(vertical: 7),
+              child: Row(
                 children: [
-                  if (eyebrow != null) ...[
-                    Text(eyebrow!, style: _caption(context)),
-                    const SizedBox(height: 4),
-                  ],
-                  Text(title,
+                  Expanded(
+                    flex: 5,
+                    child: Text(
+                      row.name,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
-                        fontFamily: HomeLook.font,
-                        fontSize: eyebrow == null ? 15 : 19,
-                        fontWeight: FontWeight.w600,
-                        color: ink,
-                      )),
-                  for (final line in lines)
-                    if (line.isNotEmpty)
-                      Padding(
-                        padding: const EdgeInsets.only(top: 3),
-                        child: Text(line,
-                            maxLines: 2,
-                            overflow: TextOverflow.ellipsis,
-                            style: _caption(context)),
-                      ),
-                ],
-              ),
-            ),
-            if (trailing != null) ...[
-              const SizedBox(width: 12),
-              Text(trailing!,
-                  style: TextStyle(
-                    fontSize: 13,
-                    fontWeight: FontWeight.w600,
-                    color: ink,
-                  )),
-            ],
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-Film _film(ListFilm film) =>
-    Film(imdbId: film.filmId, title: film.title, posterUrl: film.posterUrl);
-
-class _CollectionsSection extends StatelessWidget {
-  const _CollectionsSection({required this.collections});
-
-  final CollectionStats collections;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = context.l10n;
-    final c = collections;
-    final top = c.trending.isEmpty ? null : c.trending.first;
-    final more = c.trending.skip(1).take(6).toList();
-    final liked = c.topCollection;
-    final biggest = c.biggestCollection;
-    final mostCollected = c.mostCollected;
-
-    return _Section(
-      sectionKey: 'favourites',
-      title: l10n.profileStatsCollectionsTitle,
-      children: [
-        if (c.count == 0)
-          Text(l10n.profileStatsNoCollections, style: _caption(context))
-        else ...[
-          _Figures([
-            (c.count, l10n.profileStatsCollections),
-            (c.films, l10n.profileStatsFilms),
-            (c.likes + c.saves, l10n.profileStatsLikesAndSaves),
-          ]),
-          const SizedBox(height: 24),
-          if (top == null)
-            Text(l10n.profileStatsTrendingNone, style: _caption(context))
-          else
-            _FilmRow(
-              key: const ValueKey('profile-stats-trending-top'),
-              film: _film(top.film),
-              title: top.film.title,
-              eyebrow: l10n.profileStatsTrendingTop,
-              posterWidth: 64,
-              lines: [
-                l10n.profileStatsAddsThisWeek(top.adds),
-                l10n.profileStatsInCollection(top.collection),
-              ],
-            ),
-          if (more.isNotEmpty) ...[
-            _Label(l10n.profileStatsTrendingMore),
-            SizedBox(
-              height: 128,
-              child: ListView.separated(
-                scrollDirection: Axis.horizontal,
-                itemCount: more.length,
-                separatorBuilder: (_, __) => const SizedBox(width: 12),
-                itemBuilder: (context, i) => _TrendingPoster(item: more[i]),
-              ),
-            ),
-          ],
-          if (mostCollected != null) ...[
-            const SizedBox(height: 20),
-            _FilmRow(
-              film: _film(mostCollected),
-              title: mostCollected.title,
-              eyebrow: l10n.profileStatsMostCollected,
-              lines: [l10n.profileStatsInCollections(c.mostCollectedIn)],
-            ),
-          ],
-          if (liked != null || biggest != null) ...[
-            const SizedBox(height: 22),
-            IntrinsicHeight(
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  if (liked != null)
-                    Expanded(
-                      child: _CollectionFact(
-                        label: l10n.profileStatsTopCollection,
-                        name: liked.name,
-                        detail: l10n.profileStatsLikesSaves(
-                            liked.likes, liked.saves),
-                      ),
+                      style: HomeLook.text(15,
+                          weight: i == 0 ? FontWeight.w600 : FontWeight.w400,
+                          color: i == 0 ? HomeLook.ink : HomeLook.body),
                     ),
-                  if (liked != null && biggest != null)
-                    const SizedBox(width: 12),
-                  if (biggest != null)
-                    Expanded(
-                      child: _CollectionFact(
-                        label: l10n.profileStatsBiggestCollection,
-                        name: biggest.name,
-                        detail: l10n.profileStatsFilmCount(biggest.filmCount),
-                      ),
-                    ),
-                ],
-              ),
-            ),
-          ],
-        ],
-      ],
-    );
-  }
-}
-
-/// A named collection and one fact about it, framed by a hairline.
-class _CollectionFact extends StatelessWidget {
-  const _CollectionFact({
-    required this.label,
-    required this.name,
-    required this.detail,
-  });
-
-  final String label;
-  final String name;
-  final String detail;
-
-  @override
-  Widget build(BuildContext context) => Container(
-        padding: const EdgeInsets.all(14),
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(14),
-          border: Border.all(color: HomeLook.line),
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(label, style: _caption(context)),
-            const SizedBox(height: 6),
-            Text(name,
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-                style: TextStyle(
-                  fontFamily: HomeLook.font,
-                  fontSize: 15,
-                  fontWeight: FontWeight.w600,
-                  color: HomeLook.ink,
-                )),
-            const SizedBox(height: 2),
-            Text(detail, style: _caption(context)),
-          ],
-        ),
-      );
-}
-
-class _TrendingPoster extends StatelessWidget {
-  const _TrendingPoster({required this.item});
-
-  final TrendingInCollection item;
-
-  @override
-  Widget build(BuildContext context) {
-    final film = _film(item.film);
-    return Semantics(
-      button: true,
-      label: '${item.film.title}, '
-          '${context.l10n.profileStatsAddsThisWeek(item.adds)}',
-      child: ExcludeSemantics(
-        child: InkWell(
-          borderRadius: BorderRadius.circular(6),
-          onTap: () => Navigator.of(context).push<void>(
-            MaterialPageRoute<void>(builder: (_) => filmPage(film)),
-          ),
-          child: SizedBox(
-            width: 64,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                FilmPoster(film: film, width: 64, height: 96, radius: 6),
-                const SizedBox(height: 6),
-                Row(children: [
-                  Icon(BootstrapIcons.graph_up_arrow,
-                      size: 11, color: HomeLook.muted),
-                  const SizedBox(width: 4),
-                  Text('${item.adds}',
-                      style: TextStyle(
-                        fontSize: 12,
-                        fontWeight: FontWeight.w600,
-                        color: HomeLook.ink,
-                      )),
-                ]),
-              ],
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-/// Inbox insights don't exist yet: a quiet locked row and an early-access
-/// request remembered on this device.
-class _InboxSection extends StatelessWidget {
-  const _InboxSection({required this.requested, required this.onRequest});
-
-  final bool requested;
-  final VoidCallback onRequest;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = context.l10n;
-    final ink = HomeLook.ink;
-    return _Section(
-      sectionKey: 'inbox',
-      title: l10n.profileStatsInboxTitle,
-      children: [
-        Row(children: [
-          Icon(BootstrapIcons.lock, size: 14, color: ink),
-          const SizedBox(width: 8),
-          Text(l10n.profileStatsInboxSoon,
-              style: TextStyle(
-                  fontSize: 13, fontWeight: FontWeight.w600, color: ink)),
-        ]),
-        const SizedBox(height: 8),
-        Text(l10n.profileStatsInboxBody, style: _caption(context)),
-        const SizedBox(height: 16),
-        Align(
-          alignment: AlignmentDirectional.centerStart,
-          child: AnimatedSwitcher(
-            duration: MediaQuery.disableAnimationsOf(context)
-                ? Duration.zero
-                : const Duration(milliseconds: 220),
-            child: requested
-                ? Row(
-                    key: const ValueKey('inbox-requested'),
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Icon(BootstrapIcons.check2_circle, size: 16, color: ink),
-                      const SizedBox(width: 8),
-                      Flexible(
-                        child: Text(l10n.profileStatsInboxRequested,
-                            style: TextStyle(fontSize: 13, color: ink)),
-                      ),
-                    ],
-                  )
-                : CalmPill(
-                    key: const ValueKey('inbox-request'),
-                    text: l10n.profileStatsInboxRequest,
-                    tone: CalmPillTone.soft,
-                    onTap: onRequest,
                   ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    flex: 6,
+                    child: Align(
+                      alignment: AlignmentDirectional.centerStart,
+                      child: FractionallySizedBox(
+                        widthFactor: row.films / most,
+                        child: Container(
+                          height: 8,
+                          decoration: BoxDecoration(
+                            color: HomeLook.accent,
+                            borderRadius:
+                                const BorderRadiusDirectional.horizontal(
+                                    end: Radius.circular(4)),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                  SizedBox(
+                    width: 40,
+                    child: Text(
+                      '${row.films}',
+                      textAlign: TextAlign.end,
+                      style: HomeLook.text(15, color: HomeLook.muted),
+                    ),
+                  ),
+                ],
+              ),
+            ),
           ),
-        ),
       ],
     );
   }
+}
+
+/// When your films were made, a column a decade.
+class _Decades extends StatelessWidget {
+  const _Decades({required this.decades});
+
+  final List<({int decade, int films})> decades;
+
+  static const _tallest = 120.0;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final most = decades.fold(1, (most, row) => math.max(most, row.films));
+    return Column(
+      key: const ValueKey('stats-decades'),
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        FilmHeading(l10n.statsDecades),
+        LayoutBuilder(builder: (context, constraints) {
+          final each = constraints.maxWidth / decades.length;
+          // A century of films on a phone: every other decade is named.
+          final step = (58 / each).ceil();
+          return Column(
+            children: [
+              Container(
+                decoration: BoxDecoration(
+                    border: Border(bottom: BorderSide(color: HomeLook.line))),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.end,
+                  children: [
+                    for (final row in decades)
+                      Expanded(
+                        child: Tooltip(
+                          message: '${l10n.statsDecade(row.decade)}: '
+                              '${l10n.profileStatsFilmCount(row.films)}',
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              if (row.films > 0)
+                                Padding(
+                                  padding: const EdgeInsets.only(bottom: 4),
+                                  child: Text('${row.films}',
+                                      style: HomeLook.text(13,
+                                          weight: row.films == most
+                                              ? FontWeight.w600
+                                              : FontWeight.w400,
+                                          color: row.films == most
+                                              ? HomeLook.ink
+                                              : HomeLook.muted)),
+                                ),
+                              Container(
+                                width: math.min(28, each * .6),
+                                height: _tallest * row.films / most,
+                                decoration: BoxDecoration(
+                                  color: HomeLook.accent,
+                                  borderRadius: const BorderRadius.vertical(
+                                      top: Radius.circular(4)),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 8),
+              Row(
+                children: [
+                  for (final (i, row) in decades.indexed)
+                    Expanded(
+                      child: SizedBox(
+                        height: MediaQuery.textScalerOf(context).scale(20),
+                        // Wider than a narrow column, over its neighbours.
+                        child: i % step != 0
+                            ? null
+                            : OverflowBox(
+                                minWidth: 0,
+                                maxWidth: 120,
+                                child: Text(
+                                  l10n.statsDecade(row.decade),
+                                  maxLines: 1,
+                                  softWrap: false,
+                                  style:
+                                      HomeLook.text(13, color: HomeLook.muted),
+                                ),
+                              ),
+                      ),
+                    ),
+                ],
+              ),
+            ],
+          );
+        }),
+      ],
+    );
+  }
+}
+
+/// The longest, the shortest, the oldest and the newest film you watched.
+class _Edges extends StatelessWidget {
+  const _Edges({required this.films});
+
+  final List<(String, EdgeFilm, String)> films;
+
+  @override
+  Widget build(BuildContext context) => Column(
+        key: const ValueKey('stats-records'),
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          FilmHeading(context.l10n.statsRecords),
+          LayoutBuilder(builder: (context, constraints) {
+            final across = constraints.maxWidth >= 720 ? 4 : 2;
+            const gap = 20.0;
+            final width = ((constraints.maxWidth - gap * (across - 1)) / across)
+                .floorToDouble();
+            return Wrap(
+              spacing: gap,
+              runSpacing: 20,
+              children: [
+                for (final (label, edge, value) in films)
+                  SizedBox(
+                    width: width,
+                    child: CalmTap(
+                      onTap: () => Navigator.of(context).push<void>(
+                        MaterialPageRoute<void>(
+                            builder: (_) => filmPage(edge.film)),
+                      ),
+                      radius: 10,
+                      builder: (context, hovered) => Row(
+                        children: [
+                          SizedBox(
+                            width: 56,
+                            height: 84,
+                            child: CalmPoster(
+                                title: '', url: edge.film.posterUrl, radius: 8),
+                          ),
+                          const SizedBox(width: 12),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(label,
+                                    style: HomeLook.text(13,
+                                        color: HomeLook.muted, height: 1.35)),
+                                const SizedBox(height: 2),
+                                Text(
+                                  edge.film.displayTitle,
+                                  maxLines: 2,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: HomeLook.text(15,
+                                          weight: FontWeight.w600,
+                                          color: HomeLook.ink,
+                                          height: 1.3)
+                                      .copyWith(
+                                          decoration: hovered
+                                              ? TextDecoration.underline
+                                              : null),
+                                ),
+                                const SizedBox(height: 2),
+                                Text(value,
+                                    style: HomeLook.text(13,
+                                        color: HomeLook.body, height: 1.35)),
+                              ],
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+              ],
+            );
+          }),
+        ],
+      );
 }

@@ -4454,6 +4454,76 @@ class AppLocalizationsJa extends AppLocalizations {
   String get settingsSaved => '保存しました';
 
   @override
+  String get randomOpen => '映画を見る';
+
+  @override
+  String statsSeen(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'これまでに$count本の映画を観ました。',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String statsHours(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '合計$count時間です。',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String statsWaiting(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '「観たい」にあと$count本あります。',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String statsKnown(int known, int total) {
+    return '$total本のうち$known本から集計しています。残りは作品ページを開くと加わります。';
+  }
+
+  @override
+  String get statsGenres => 'ジャンル';
+
+  @override
+  String get statsDirectors => '監督';
+
+  @override
+  String get statsDecades => '年代';
+
+  @override
+  String statsDecade(int decade) {
+    return '$decade年代';
+  }
+
+  @override
+  String get statsRecords => '記録';
+
+  @override
+  String get statsLongest => '最も長い';
+
+  @override
+  String get statsShortest => '最も短い';
+
+  @override
+  String get statsOldest => '最も古い';
+
+  @override
+  String get statsNewest => '最も新しい';
+
+  @override
+  String get statsPosts => '感想とリスト';
+
+  @override
   String get homePost => '投稿';
 
   @override
@@ -5597,16 +5667,16 @@ class AppLocalizationsJa extends AppLocalizations {
   String get exploreFilter => '絞り込み';
 
   @override
-  String get exploreFilterHint => '映画、人物、国、製作会社';
+  String get exploreFilterHint => '映画、人物、配信サービス、製作会社';
 
   @override
-  String get exploreFilterCountry => '国';
+  String get exploreFilterService => '配信';
 
   @override
   String get exploreFilterAny => 'すべて';
 
   @override
-  String get exploreFilterFindCountry => '国を検索';
+  String get exploreFilterFindService => 'サービスを検索';
 
   @override
   String get exploreFilterFindCompany => '製作会社を検索';
@@ -5659,7 +5729,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get spoilersShow => 'ネタバレを表示';
 
   @override
-  String get spoilersShowNote => 'BFilmのどこでも注意なしで表示します。この端末に記憶されます。';
+  String get spoilersShowNote => 'ネタバレを含む投稿を注意なしで表示します。';
 
   @override
   String get postSheetTakeBody => '映画を選んで、どう感じたか書く';

@@ -1,19 +1,24 @@
-/// A country or a production company Explore can be narrowed to.
+import '../../../core/service_logo.dart';
+
+/// A streaming service or a production company Explore can be narrowed to.
 class ExploreChoice {
   const ExploreChoice({
     required this.id,
     required this.name,
     required this.posts,
+    this.logoUrl,
   });
 
-  /// The country's two letters, or the server's id of the company.
+  /// The server's id.
   final String id;
 
-  /// Countries in the viewer's language, companies as they call themselves.
   final String name;
 
   /// How many posts and lists it leaves.
   final int posts;
+
+  /// A service's logo; companies have none.
+  final String? logoUrl;
 
   static List<ExploreChoice> _list(Object? rows, String idKey) => [
         if (rows is List)
@@ -24,19 +29,27 @@ class ExploreChoice {
                   'posts': final int posts,
                 })
               if (row[idKey] case final String id)
-                ExploreChoice(id: id, name: name, posts: posts),
+                ExploreChoice(
+                  id: id,
+                  name: name,
+                  posts: posts,
+                  logoUrl: switch (row['logo_url']) {
+                    final String url => serviceLogoUrl(url),
+                    _ => null,
+                  },
+                ),
       ];
 }
 
-/// Every country and company with posts, the most talked about first.
+/// Every service and company with posts, the most talked about first.
 class ExploreChoices {
-  const ExploreChoices({this.countries = const [], this.companies = const []});
+  const ExploreChoices({this.services = const [], this.companies = const []});
 
   factory ExploreChoices.fromJson(Map<String, dynamic> json) => ExploreChoices(
-        countries: ExploreChoice._list(json['countries'], 'code'),
+        services: ExploreChoice._list(json['services'], 'service_id'),
         companies: ExploreChoice._list(json['companies'], 'company_id'),
       );
 
-  final List<ExploreChoice> countries;
+  final List<ExploreChoice> services;
   final List<ExploreChoice> companies;
 }

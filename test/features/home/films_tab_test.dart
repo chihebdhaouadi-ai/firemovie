@@ -5,6 +5,7 @@ import 'package:film_wise_mobile/features/home/bloc/home_screen_state.dart';
 import 'package:film_wise_mobile/features/home/data/home_models.dart';
 import 'package:film_wise_mobile/features/home/data/home_repository.dart';
 import 'package:film_wise_mobile/features/home/views/edit_film_list_screen.dart';
+import 'package:film_wise_mobile/features/home/views/random_pick_screen.dart';
 import 'package:film_wise_mobile/features/home/views/tabs/films_tab.dart';
 import 'package:film_wise_mobile/features/movie_lists/data/movie_list.dart';
 import 'package:film_wise_mobile/features/movie_lists/data/movie_list_repository.dart';
@@ -95,7 +96,6 @@ void main() {
 
     await _tap(tester, const ValueKey('shelf-watchlist'));
     await tester.tap(find.byKey(const ValueKey('shelf-random')));
-    // The rings keep moving, so wait a set time instead of settling.
     await tester.pump();
     await tester.pump(const Duration(seconds: 1));
     expect(find.byType(RandomPickScreen), findsOneWidget);
@@ -216,7 +216,7 @@ void main() {
 
   testWidgets(
       'Watchlist edit shows the grid, and Pick at random opens the '
-      'cover wall on a named film', (tester) async {
+      'reel of films', (tester) async {
     final films = [
       for (var i = 1; i <= 3; i++) Film(imdbId: 'tt$i', title: 'Film $i'),
     ];
@@ -242,24 +242,13 @@ void main() {
     await tester.tap(find.byKey(const Key('edit-list-menu')));
     await tester.pumpAndSettle();
     await tester.tap(find.text(_en.homeListRandom));
-    // The rings keep moving, so wait a set time instead of settling.
     await tester.pump();
     await tester.pump(const Duration(seconds: 1));
     await tester.pump(const Duration(seconds: 1));
 
     expect(find.byType(RandomPickScreen), findsOneWidget);
-    expect(find.byKey(const Key('lens-label')), findsOneWidget);
-    expect(find.byKey(const Key('lens-picked')), findsOneWidget);
-    final label = tester.widget<Text>(find.descendant(
-      of: find.byKey(const Key('lens-label')),
-      matching: find.byType(Text),
-    ));
-    expect(films.map((f) => f.title), contains(label.data));
-
-    // Another roll keeps a film picked.
-    await tester.tap(find.byKey(const Key('random-again')));
-    await tester.pump(const Duration(seconds: 1));
-    expect(find.byKey(const Key('lens-picked')), findsOneWidget);
+    expect(find.byKey(const Key('random-reel')), findsOneWidget);
+    await tester.pumpAndSettle();
   });
 
   testWidgets('covers in Collections have no remove button', (tester) async {

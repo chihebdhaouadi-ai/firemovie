@@ -11,6 +11,12 @@ All notable changes to the FilmSage Flutter client. Format:
 - Web: a bee-guided tour of the app in all nine languages, with tasks to complete along the way and a short review at the end that is sent to the server (the privacy page says so) (saved on the device, copied by the person). It opens only from the invite link, `/?tour=invite`.
 
 ### Changed
+- Explore's filter goes by streaming service instead of country, and the note under Show spoilers is one plain sentence (#76).
+- Pick at random is a strip of film that runs past and stops at one of your films, with its year, length and story; pull it by hand or pick another (#76).
+- Challenge page: the race shows your friends or everyone; no prize picture, line or Share on the app's own challenges (#76).
+- Stats add up your films: hours, genres, directors, decades and records, and one row for your posts. The week's posts, last watched, trending and inbox parts are gone (#76).
+- Film page: the year stands beside a larger title, then the director; Watched comes before To Watch (#76).
+- Collections: My five faves is set in regular weight (#76).
 - Follow (#75): profiles and lists say Follow, Follow back and Unfollow instead of friend requests. Following works at once; following each other makes friends, with Chat, Recommend and Activity as before. Needs backend #92.
 - Settings (#75): an Account part with photo, cover, name, bio, email and password. A new email or password asks for the current one; a new password signs other devices out. Recommend a movie left the settings. Needs backend #92.
 - Takes on profiles (#75): the film's name stands above the words.

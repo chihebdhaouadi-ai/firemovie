@@ -2,12 +2,8 @@ import 'package:film_wise_mobile/core/theme/app_theme.dart';
 import 'package:film_wise_mobile/features/film_reviews/data/review_repository.dart';
 import 'package:film_wise_mobile/features/film_reviews/domain/topic_vote.dart';
 import 'package:film_wise_mobile/features/home/data/home_models.dart';
-import 'package:film_wise_mobile/features/movie_lists/data/movie_list.dart';
 import 'package:film_wise_mobile/features/movie_lists/data/movie_list_repository.dart';
-import 'package:film_wise_mobile/features/popular/data/popular_film.dart';
-import 'package:film_wise_mobile/features/popular/data/popular_repository.dart';
-import 'package:film_wise_mobile/features/profile/data/film_history_repository.dart';
-import 'package:film_wise_mobile/features/profile/data/inbox_insights_waitlist.dart';
+import 'package:film_wise_mobile/features/profile/data/watching_summary.dart';
 import 'package:film_wise_mobile/features/profile/views/widgets/profile_stats_panel.dart';
 import 'package:film_wise_mobile/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
@@ -16,7 +12,6 @@ import 'package:flutter_test/flutter_test.dart';
 import '../profile_stats_test.dart' show listOf, takeOn;
 
 final _en = lookupAppLocalizations(const Locale('en'));
-final _now = DateTime(2026, 12, 20, 18);
 
 class _Reviews implements ReviewRepository {
   _Reviews(this.items, {this.fail = false});
@@ -34,256 +29,133 @@ class _Reviews implements ReviewRepository {
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
 
-class _Popular implements PopularRepository {
-  @override
-  Future<List<PopularFilm>> fetchWithFriends() async => const [];
-
-  _Popular(this.films, {this.fail = false});
-
-  final List<PopularFilm> films;
-  final bool fail;
+class _Watching implements WatchingSummaryRepository {
+  bool fail = true;
 
   @override
-  Future<List<PopularFilm>> fetchThisWeek() async {
-    if (fail) throw Exception('offline');
-    return films;
-  }
+  Future<WatchingSummary> fetch() async =>
+      fail ? throw Exception('offline') : _summary;
 }
 
-/// The list endpoint carries no films; only the detail does.
-class _Lists extends FakeMovieListRepository {
-  _Lists(this.full)
-      : super(mine: [
-          for (final list in full)
-            MovieList(
-              id: list.id,
-              name: list.name,
-              owner: list.owner,
-              isMine: true,
-              filmCount: list.filmCount,
-              likes: list.likes,
-              saves: list.saves,
-            ),
-        ]);
-
-  final List<MovieList> full;
-
-  @override
-  Future<MovieList> fetchList(int id) async =>
-      full.firstWhere((list) => list.id == id);
-}
+/// As the server sends it.
+final _summary = WatchingSummary.fromJson({
+  'watched': 48,
+  'known': 46,
+  'minutes': 5820,
+  'waiting': 58,
+  'genres': [
+    {'name': 'Drama', 'films': 20},
+    {'name': 'Crime', 'films': 11},
+  ],
+  'directors': [
+    {'name': 'Michael Mann', 'films': 4},
+    {'name': 'Someone With A Very Long Name Indeed', 'films': 1},
+  ],
+  'decades': [
+    for (var decade = 1920; decade <= 2020; decade += 10)
+      {'decade': decade, 'films': decade == 1930 ? 0 : (decade - 1900) ~/ 10},
+  ],
+  'longest': {
+    'film_id': 'tt1',
+    'title': 'The Longest Film With A Long Name',
+    'year': 1995,
+    'runtime': 240,
+    'poster_url': null,
+  },
+  'shortest': null,
+  'oldest': {'film_id': 'tt2', 'title': 'The Oldest', 'year': 1921},
+  'newest': {'film_id': 'tt3', 'title': 'The Newest', 'year': 2025},
+});
 
 Future<void> _pump(
   WidgetTester tester, {
-  required ReviewRepository reviews,
-  PopularRepository? popular,
-  InboxInsightsWaitlist? waitlist,
-  List<MovieList> lists = const [],
-  FilmHistory history = const FilmHistory(),
-  double width = 800,
+  WatchingSummaryRepository? watching,
+  bool failPosts = false,
+  double width = 1000,
   Locale? locale,
 }) async {
   tester.view.physicalSize = Size(width, 2600);
   tester.view.devicePixelRatio = 1;
-  addTearDown(tester.view.resetPhysicalSize);
-  addTearDown(tester.view.resetDevicePixelRatio);
-  await tester.pumpWidget(
-    MaterialApp(
-      theme: AppTheme.dark(),
-      locale: locale,
-      localizationsDelegates: AppLocalizations.localizationsDelegates,
-      supportedLocales: AppLocalizations.supportedLocales,
-      home: Scaffold(
-        body: SingleChildScrollView(
-          child: ProfileStatsPanel(
-            reviews: reviews,
-            movieLists: _Lists(lists),
-            popular: popular ?? _Popular(const []),
-            history: FakeFilmHistoryRepository(history),
-            waitlist: waitlist ?? FakeInboxInsightsWaitlist(),
-            now: () => _now,
-          ),
+  addTearDown(tester.view.reset);
+  await tester.pumpWidget(MaterialApp(
+    theme: AppTheme.dark(),
+    locale: locale,
+    localizationsDelegates: AppLocalizations.localizationsDelegates,
+    supportedLocales: AppLocalizations.supportedLocales,
+    home: Scaffold(
+      body: SingleChildScrollView(
+        padding: const EdgeInsets.all(20),
+        child: ProfileStatsPanel(
+          reviews: _Reviews([
+            takeOn(1, DateTime(2026), topicVotes: {TopicVote.like: 5}),
+            takeOn(2, DateTime(2026), comments: 2),
+          ], fail: failPosts),
+          movieLists: FakeMovieListRepository(mine: [
+            listOf(1, 'Sci-fi night', ['tt1', 'tt7'])
+          ]),
+          watching: watching ?? FakeWatchingSummaryRepository(_summary),
         ),
       ),
     ),
-  );
+  ));
   await tester.pumpAndSettle();
 }
 
 void main() {
-  testWidgets('shows the week, takes and what is trending in collections',
-      (tester) async {
-    await _pump(
-      tester,
-      reviews: _Reviews([
-        takeOn(1, _now, topicVotes: {TopicVote.like: 5}),
-        takeOn(2, _now.subtract(const Duration(days: 2)),
-            topicVotes: {TopicVote.like: 1, TopicVote.dislike: 1}, comments: 2),
-      ]),
-      lists: [
-        listOf(1, 'Sci-fi night', ['tt1', 'tt7']),
-      ],
-      popular: _Popular(const [
-        PopularFilm(filmId: 'tt7', title: 'Film tt7', adds: 12),
-      ]),
-    );
-
-    expect(
-      find.text('${_en.profileStatsWeekTakes(2)} '
-          '${_en.profileStatsWeekReactions(7)}'),
-      findsOneWidget,
-    );
-    expect(find.byKey(const ValueKey('profile-stats-most-reacted')),
+  testWidgets('says what the films add up to', (tester) async {
+    await _pump(tester);
+    expect(find.text('${_en.statsSeen(48)} ${_en.statsHours(97)}'),
         findsOneWidget);
-    expect(find.text(_en.profileStatsReactionCount(5)), findsOneWidget);
-    // The film came from the collection's detail, not the list endpoint.
-    expect(find.text(_en.profileStatsTrendingTop), findsOneWidget);
-    expect(find.text(_en.profileStatsAddsThisWeek(12)), findsOneWidget);
-    expect(find.text(_en.profileStatsInCollection('Sci-fi night')),
-        findsOneWidget);
+    expect(find.text(_en.statsWaiting(58)), findsOneWidget);
+    // Two films have no details yet, and it says so.
+    expect(find.text(_en.statsKnown(46, 48)), findsOneWidget);
+    expect(find.text('Michael Mann'), findsOneWidget);
+    expect(find.text('240 min'), findsOneWidget);
+    expect(find.text('1921'), findsOneWidget);
+    expect(find.text(_en.statsShortest), findsNothing);
   });
 
-  testWidgets('every part is its own section, with watching', (tester) async {
-    await _pump(
-      tester,
-      reviews: _Reviews([takeOn(1, _now)]),
-      history: FilmHistory(
-        watched: [
-          DatedFilm(
-              film: const Film(imdbId: 'tt1', title: 'Heat'),
-              addedAt: _now.subtract(const Duration(days: 1))),
-          DatedFilm(
-              film: const Film(imdbId: 'tt2', title: 'Alien'),
-              addedAt: _now.subtract(const Duration(days: 60))),
-        ],
-        watchlist: [
-          DatedFilm(
-              film: const Film(imdbId: 'tt3', title: 'Dune'),
-              addedAt: _now.subtract(const Duration(days: 200))),
-        ],
-        top5: const [
-          Film(imdbId: 'tt1', title: 'Heat'),
-          Film(imdbId: 'tt2', title: 'Alien'),
-        ],
-      ),
-    );
-
-    for (final key in ['watching', 'takes', 'favourites', 'inbox']) {
-      expect(find.byKey(ValueKey('profile-stats-$key')), findsOneWidget,
-          reason: key);
-    }
-    expect(find.text(_en.profileStatsWatchingTitle), findsOneWidget);
-    expect(find.text(_en.profileStatsWatchlistBalance(2, 1)), findsOneWidget);
-    expect(
-        find.text(_en.profileStatsWatchlistAddedThisWeek(0)), findsOneWidget);
-    expect(
-        find.descendant(
-            of: find.byKey(const ValueKey('profile-stats-last-watched')),
-            matching: find.text('Heat')),
-        findsOneWidget);
-    expect(
-        find.descendant(
-            of: find.byKey(const ValueKey('profile-stats-waiting-longest')),
-            matching: find.text('Dune')),
-        findsOneWidget);
+  testWidgets('longer bars for more films', (tester) async {
+    await _pump(tester);
+    double bar(String name) => tester
+        .getSize(find.descendant(
+            of: find
+                .ancestor(of: find.text(name), matching: find.byType(Row))
+                .first,
+            matching: find.byType(FractionallySizedBox)))
+        .width;
+    expect(bar('Drama'), greaterThan(bar('Crime')));
   });
 
-  testWidgets('empty profile explains what will show', (tester) async {
-    await _pump(tester, reviews: _Reviews(const []));
+  testWidgets('without the posts the films still show', (tester) async {
+    await _pump(tester, failPosts: true);
+    expect(find.byKey(const ValueKey('stats-genres')), findsOneWidget);
+    expect(find.text(_en.profileStatReviews), findsNothing);
+    expect(find.text(_en.profileStatsCollections), findsOneWidget);
+  });
 
-    expect(
-        find.text('${_en.profileStatsWeekTakes(0)} '
-            '${_en.profileStatsWeekEmpty}'),
-        findsOneWidget);
-    expect(find.text(_en.profileStatsNoTakes), findsOneWidget);
-    expect(find.text(_en.profileStatsNoCollections), findsOneWidget);
+  testWidgets('nothing watched yet', (tester) async {
+    await _pump(tester, watching: FakeWatchingSummaryRepository());
     expect(find.text(_en.profileStatsNoWatching), findsOneWidget);
+    expect(find.byKey(const ValueKey('stats-genres')), findsNothing);
   });
 
-  testWidgets('popular films failing still shows the rest', (tester) async {
-    await _pump(
-      tester,
-      reviews: _Reviews([takeOn(1, _now)]),
-      lists: [
-        listOf(1, 'A', ['tt1'])
-      ],
-      popular: _Popular(const [], fail: true),
-    );
-
-    expect(find.text(_en.profileStatsTrendingNone), findsOneWidget);
-    expect(find.text(_en.profileStatsLoadFailed), findsNothing);
-  });
-
-  testWidgets('a failed load says so and retries', (tester) async {
-    await _pump(tester, reviews: _Reviews(const [], fail: true));
-
+  testWidgets('can be tried again', (tester) async {
+    final watching = _Watching();
+    await _pump(tester, watching: watching);
     expect(find.text(_en.profileStatsLoadFailed), findsOneWidget);
-    expect(find.text(_en.findErrorRetry), findsOneWidget);
-  });
-
-  testWidgets('requesting inbox insights early access is remembered',
-      (tester) async {
-    final waitlist = FakeInboxInsightsWaitlist();
-    await _pump(tester, reviews: _Reviews(const []), waitlist: waitlist);
-
-    expect(find.text(_en.profileStatsInboxSoon), findsOneWidget);
-    await tester.tap(find.text(_en.profileStatsInboxRequest));
+    watching.fail = false;
+    await tester.tap(find.text(_en.findErrorRetry));
     await tester.pumpAndSettle();
-
-    expect(waitlist.requested, isTrue);
-    expect(find.text(_en.profileStatsInboxRequested), findsOneWidget);
-    expect(find.text(_en.profileStatsInboxRequest), findsNothing);
+    expect(find.byKey(const ValueKey('profile-stats')), findsOneWidget);
   });
 
-  testWidgets('already on the list shows that straight away', (tester) async {
-    await _pump(
-      tester,
-      reviews: _Reviews(const []),
-      waitlist: FakeInboxInsightsWaitlist(requested: true),
-    );
-
-    expect(find.text(_en.profileStatsInboxRequested), findsOneWidget);
-  });
-
-  for (final (width, language) in [
-    (320.0, 'fr'),
-    (390.0, 'ar'),
-    (1100.0, 'ru')
-  ]) {
-    testWidgets('fits $width in $language', (tester) async {
-      await _pump(
-        tester,
-        width: width,
-        locale: Locale(language),
-        reviews: _Reviews([
-          takeOn(1, _now, topicVotes: {TopicVote.like: 5}, comments: 2),
-        ]),
-        lists: [
-          listOf(1, 'Sci-fi night with a long name', ['tt1', 'tt7', 'tt8']),
-          listOf(2, 'Short', ['tt1']),
-        ],
-        popular: _Popular(const [
-          PopularFilm(filmId: 'tt7', title: 'Film tt7', adds: 12),
-          PopularFilm(filmId: 'tt8', title: 'Film tt8', adds: 3),
-        ]),
-        history: FilmHistory(
-          watched: [
-            DatedFilm(
-                film: const Film(imdbId: 'tt1', title: 'Heat'), addedAt: _now),
-          ],
-          watchlist: [
-            DatedFilm(
-                film: const Film(imdbId: 'tt3', title: 'Dune'), addedAt: _now),
-          ],
-        ),
-      );
-      expect(tester.takeException(), isNull);
-
-      // And with nothing to show yet.
-      await tester.pumpWidget(const SizedBox());
-      await _pump(tester,
-          width: width, locale: Locale(language), reviews: _Reviews(const []));
-      expect(tester.takeException(), isNull);
-    });
+  for (final locale in AppLocalizations.supportedLocales) {
+    for (final width in [340.0, 800.0, 1200.0]) {
+      testWidgets('fits $width wide in $locale', (tester) async {
+        await _pump(tester, width: width, locale: locale);
+        expect(tester.takeException(), isNull);
+      });
+    }
   }
 }

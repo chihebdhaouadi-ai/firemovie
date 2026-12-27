@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:bootstrap_icons/bootstrap_icons.dart';
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -17,19 +18,19 @@ import 'calm_controls.dart';
 import 'calm_poster.dart';
 import 'subject_search.dart';
 
-/// What Explore is narrowed to. A film stands alone; someone, a country and a
-/// production company can be combined.
+/// What Explore is narrowed to. A film stands alone; someone, a streaming
+/// service and a production company can be combined.
 class ExploreFilter {
-  const ExploreFilter({this.subject, this.country, this.company});
+  const ExploreFilter({this.subject, this.service, this.company});
 
   final Suggestion? subject;
-  final ExploreChoice? country;
+  final ExploreChoice? service;
   final ExploreChoice? company;
 
   bool get isEmpty => count == 0;
 
   /// How many things it is narrowed by.
-  int get count => [subject, country, company].nonNulls.length;
+  int get count => [subject, service, company].nonNulls.length;
 
   /// For the feeds; null keeps everything.
   FeedSubject? get feedSubject => switch (subject) {
@@ -41,26 +42,26 @@ class ExploreFilter {
                   PersonSuggestion(:final person) => person.id,
                   _ => null,
                 },
-                country: country?.id,
+                serviceId: service?.id,
                 companyId: company?.id,
               ),
       };
 
   ExploreFilter withSubject(Suggestion? subject) => subject is FilmSuggestion
       ? ExploreFilter(subject: subject)
-      : ExploreFilter(subject: subject, country: country, company: company);
+      : ExploreFilter(subject: subject, service: service, company: company);
 
-  ExploreFilter withCountry(ExploreChoice? country) =>
-      ExploreFilter(subject: _person, country: country, company: company);
+  ExploreFilter withService(ExploreChoice? service) =>
+      ExploreFilter(subject: _person, service: service, company: company);
 
   ExploreFilter withCompany(ExploreChoice? company) =>
-      ExploreFilter(subject: _person, country: country, company: company);
+      ExploreFilter(subject: _person, service: service, company: company);
 
   Suggestion? get _person => subject is PersonSuggestion ? subject : null;
 }
 
-/// Narrows Explore: one field that finds a film, a person, a country or a
-/// production company, a chooser for each of the last two, and whether
+/// Narrows Explore: one field that finds a film, a person, a streaming
+/// service or a production company, a chooser for each of the last two, and whether
 /// spoilers show. Small while closed, so the posts it changes stay in view.
 class ExploreFilterPanel extends StatefulWidget {
   const ExploreFilterPanel({
@@ -79,7 +80,7 @@ class ExploreFilterPanel extends StatefulWidget {
   final ExploreChoices? choices;
   final ExploreFilter filter;
 
-  /// A country or company was tapped; the panel stays for more.
+  /// A service or company was tapped; the panel stays for more.
   final ValueChanged<ExploreFilter> onChanged;
 
   /// Something typed for was picked.
@@ -93,7 +94,7 @@ class ExploreFilterPanel extends StatefulWidget {
 }
 
 /// The lists that open under the choosers, one at a time.
-enum _List { countries, companies }
+enum _List { services, companies }
 
 class _ExploreFilterPanelState extends State<ExploreFilterPanel> {
   _List? _open;
@@ -109,7 +110,7 @@ class _ExploreFilterPanelState extends State<ExploreFilterPanel> {
     widget.onChanged(filter);
   }
 
-  /// The countries and companies that go with what is typed: names that start
+  /// The services and companies that go with what is typed: names that start
   /// with it, or have a word that does.
   List<SubjectExtra> _matching(BuildContext context, String query) {
     final l10n = context.l10n;
@@ -120,14 +121,14 @@ class _ExploreFilterPanelState extends State<ExploreFilterPanel> {
 
     final choices = widget.choices ?? const ExploreChoices();
     return [
-      for (final country in choices.countries.where(fits).take(2))
+      for (final service in choices.services.where(fits).take(2))
         SubjectExtra(
-          id: country.id,
-          name: country.name,
+          id: service.id,
+          name: service.name,
           detail:
-              '${l10n.exploreFilterCountry}, ${l10n.exploreFilterPosts(country.posts)}',
-          icon: BootstrapIcons.globe2,
-          onPicked: () => widget.onFound(filter.withCountry(country)),
+              '${l10n.exploreFilterService}, ${l10n.exploreFilterPosts(service.posts)}',
+          icon: BootstrapIcons.play_btn,
+          onPicked: () => widget.onFound(filter.withService(service)),
         ),
       for (final company in choices.companies.where(fits).take(3))
         SubjectExtra(
@@ -145,7 +146,7 @@ class _ExploreFilterPanelState extends State<ExploreFilterPanel> {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final choices = widget.choices;
-    final countries = choices?.countries ?? const <ExploreChoice>[];
+    final services = choices?.services ?? const <ExploreChoice>[];
     final companies = choices?.companies ?? const <ExploreChoice>[];
     return Container(
       key: const ValueKey('explore-filter-panel'),
@@ -174,16 +175,15 @@ class _ExploreFilterPanelState extends State<ExploreFilterPanel> {
               children: [
                 Expanded(
                   child: _Chooser(
-                    key: const ValueKey('explore-countries'),
-                    title: l10n.exploreFilterCountry,
-                    icon: const Icon(BootstrapIcons.globe2),
-                    selected: filter.country,
-                    flags: true,
-                    open: _open == _List.countries,
-                    onTap: countries.isEmpty
-                        ? null
-                        : () => _toggle(_List.countries),
-                    onClear: () => _choose(filter.withCountry(null)),
+                    key: const ValueKey('explore-services'),
+                    title: l10n.exploreFilterService,
+                    icon: const Icon(BootstrapIcons.play_btn),
+                    selected: filter.service,
+                    logos: true,
+                    open: _open == _List.services,
+                    onTap:
+                        services.isEmpty ? null : () => _toggle(_List.services),
+                    onClear: () => _choose(filter.withService(null)),
                   ),
                 ),
                 const SizedBox(width: 10),
@@ -206,12 +206,12 @@ class _ExploreFilterPanelState extends State<ExploreFilterPanel> {
               CalmReveal(
                 key: ValueKey(list),
                 child: switch (list) {
-                  _List.countries => _ChoiceList(
-                      choices: countries,
-                      hint: l10n.exploreFilterFindCountry,
-                      selected: filter.country,
-                      flags: true,
-                      onSelected: (it) => _choose(filter.withCountry(it)),
+                  _List.services => _ChoiceList(
+                      choices: services,
+                      hint: l10n.exploreFilterFindService,
+                      selected: filter.service,
+                      logos: true,
+                      onSelected: (it) => _choose(filter.withService(it)),
                       onClose: () => _toggle(list),
                     ),
                   _List.companies => _ChoiceList(
@@ -247,17 +247,6 @@ class _ExploreFilterPanelState extends State<ExploreFilterPanel> {
                   ],
                 ),
               ),
-            // Browsers fetch the flags when they first meet one; met here,
-            // they are ready by the time the list opens.
-            Offstage(
-              child: ExcludeSemantics(
-                child: Row(
-                  children: [
-                    for (final country in countries.take(4)) _Flag(country.id),
-                  ],
-                ),
-              ),
-            ),
           ],
         ),
       ),
@@ -265,21 +254,39 @@ class _ExploreFilterPanelState extends State<ExploreFilterPanel> {
   }
 }
 
-/// A country's flag, or a globe for one that has none any more.
-class _Flag extends StatelessWidget {
-  const _Flag(this.code);
+/// A streaming service's logo, or its first letter without one.
+class _Logo extends StatelessWidget {
+  const _Logo(this.service);
 
-  final String code;
+  final ExploreChoice service;
 
   @override
   Widget build(BuildContext context) {
-    if (!RegExp(r'^[A-Z]{2}$').hasMatch(code)) {
-      return Icon(BootstrapIcons.globe2, size: 17, color: HomeLook.muted);
-    }
-    // Two letters from the block that fonts draw as flags.
-    return Text(
-      String.fromCharCodes(code.codeUnits.map((unit) => unit + 0x1F1A5)),
-      style: const TextStyle(fontSize: 18, height: 1.1),
+    final initial = ColoredBox(
+      color: HomeLook.soft,
+      child: Center(
+        child: Text(
+          service.name.characters.first.toUpperCase(),
+          style:
+              HomeLook.text(13, weight: FontWeight.w700, color: HomeLook.ink),
+        ),
+      ),
+    );
+    final url = service.logoUrl;
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(6),
+      child: SizedBox.square(
+        dimension: 24,
+        child: url == null
+            ? initial
+            : CachedNetworkImage(
+                imageUrl: url,
+                fit: BoxFit.cover,
+                memCacheWidth: 72,
+                placeholder: (_, __) => ColoredBox(color: HomeLook.soft),
+                errorWidget: (_, __, ___) => initial,
+              ),
+      ),
     );
   }
 }
@@ -294,14 +301,14 @@ class _Chooser extends StatelessWidget {
     required this.open,
     required this.onTap,
     required this.onClear,
-    this.flags = false,
+    this.logos = false,
   });
 
   final String title;
   final Widget icon;
   final ExploreChoice? selected;
   final bool open;
-  final bool flags;
+  final bool logos;
 
   /// Null until the choices arrive.
   final VoidCallback? onTap;
@@ -342,8 +349,8 @@ class _Chooser extends StatelessWidget {
                         SizedBox(
                           width: 24,
                           child: Center(
-                            child: selected != null && flags
-                                ? _Flag(selected.id)
+                            child: selected != null && logos
+                                ? _Logo(selected)
                                 : IconTheme(
                                     data: IconThemeData(
                                       size: 17,
@@ -370,7 +377,7 @@ class _Chooser extends StatelessWidget {
                               ),
                               Text(
                                 selected?.name ?? l10n.exploreFilterAny,
-                                // Phones have little room beside the flag.
+                                // Phones have little room beside the logo.
                                 maxLines: 2,
                                 overflow: TextOverflow.ellipsis,
                                 style: HomeLook.text(15,
@@ -427,13 +434,13 @@ class _ChoiceList extends StatefulWidget {
     required this.selected,
     required this.onSelected,
     required this.onClose,
-    this.flags = false,
+    this.logos = false,
   });
 
   final List<ExploreChoice> choices;
   final String hint;
   final ExploreChoice? selected;
-  final bool flags;
+  final bool logos;
 
   /// Null when the chosen one is tapped again.
   final ValueChanged<ExploreChoice?> onSelected;
@@ -468,7 +475,7 @@ class _ChoiceListState extends State<_ChoiceList> {
     final shown = _shown;
     Widget row(ExploreChoice choice) => _ChoiceRow(
           choice: choice,
-          flag: widget.flags,
+          logo: widget.logos,
           selected: choice.id == widget.selected?.id,
           onTap: () => widget
               .onSelected(choice.id == widget.selected?.id ? null : choice),
@@ -561,13 +568,13 @@ class _ChoiceListState extends State<_ChoiceList> {
 class _ChoiceRow extends StatelessWidget {
   const _ChoiceRow({
     required this.choice,
-    required this.flag,
+    required this.logo,
     required this.selected,
     required this.onTap,
   });
 
   final ExploreChoice choice;
-  final bool flag;
+  final bool logo;
   final bool selected;
   final VoidCallback onTap;
 
@@ -592,8 +599,8 @@ class _ChoiceRow extends StatelessWidget {
           ),
           child: Row(
             children: [
-              if (flag) ...[
-                SizedBox(width: 26, child: Center(child: _Flag(choice.id))),
+              if (logo) ...[
+                SizedBox(width: 26, child: Center(child: _Logo(choice))),
                 const SizedBox(width: 10),
               ],
               Expanded(
@@ -658,7 +665,7 @@ class ExploreFilterChips extends StatelessWidget {
   final ExploreFilter filter;
   final ValueChanged<ExploreFilter> onChanged;
 
-  /// The open panel shows the country and the company itself.
+  /// The open panel shows the service and the company itself.
   final bool subjectOnly;
 
   @override
@@ -684,15 +691,15 @@ class ExploreFilterChips extends StatelessWidget {
               },
               onClear: () => onChanged(filter.withSubject(null)),
             ),
-          if (filter.country case final country? when !subjectOnly)
+          if (filter.service case final service? when !subjectOnly)
             _Chip(
-              key: const ValueKey('explore-country'),
-              name: country.name,
+              key: const ValueKey('explore-service'),
+              name: service.name,
               picture: Padding(
                 padding: const EdgeInsetsDirectional.only(start: 10),
-                child: _Flag(country.id),
+                child: _Logo(service),
               ),
-              onClear: () => onChanged(filter.withCountry(null)),
+              onClear: () => onChanged(filter.withService(null)),
             ),
           if (filter.company case final company? when !subjectOnly)
             _Chip(

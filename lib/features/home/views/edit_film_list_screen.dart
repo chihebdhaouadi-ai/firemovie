@@ -15,7 +15,7 @@ import '../bloc/home_screen_state.dart';
 import '../data/home_models.dart';
 import 'home_navigation.dart';
 import 'widgets/film_tile.dart';
-import 'widgets/poster_lens_field.dart';
+import 'random_pick_screen.dart';
 
 /// Opens the edit page for one of the home lists (Top 5, Watched,
 /// Watchlist). The page shares the home bloc, so changes show on both.
@@ -275,86 +275,6 @@ class _MenuRow extends StatelessWidget {
         const SizedBox(width: 12),
         Text(label, style: TextStyle(color: LuxeColors.text)),
       ],
-    );
-  }
-}
-
-/// Opens the cover wall for [list]; it lands on a random film.
-Future<void> openRandomPick(BuildContext context, {required HomeList list}) {
-  final bloc = context.read<HomeBloc>();
-  return Navigator.of(context).push<void>(
-    MaterialPageRoute<void>(
-      builder: (_) => BlocProvider.value(
-        value: bloc,
-        child: RandomPickScreen(list: list),
-      ),
-    ),
-  );
-}
-
-/// A wall of blurry covers that glides to a random film; drag to look
-/// around, or ask for another.
-class RandomPickScreen extends StatefulWidget {
-  const RandomPickScreen({super.key, required this.list});
-
-  final HomeList list;
-
-  @override
-  State<RandomPickScreen> createState() => _RandomPickScreenState();
-}
-
-class _RandomPickScreenState extends State<RandomPickScreen> {
-  int _rolls = 0;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = context.l10n;
-    return Scaffold(
-      backgroundColor: LuxeColors.bg,
-      appBar: AppBar(
-        backgroundColor: LuxeColors.bg,
-        surfaceTintColor: Colors.transparent,
-        title: Text(l10n.homeListRandom),
-        actions: [
-          IconButton(
-            key: const Key('random-again'),
-            tooltip: l10n.homeListShuffle,
-            onPressed: () => setState(() => _rolls++),
-            icon: Icon(BootstrapIcons.shuffle, color: LuxeColors.text),
-          ),
-        ],
-      ),
-      body: BlocBuilder<HomeBloc, HomeScreenState>(
-        builder: (context, state) {
-          final section =
-              state is HomeLoaded ? state.sections[widget.list] : null;
-          final films = switch (section) {
-            SectionContent(films: final films) => films,
-            _ => const <Film>[],
-          };
-          if (films.isEmpty) {
-            return Center(
-              child: Text(
-                l10n.homeEditListEmpty,
-                style: TextStyle(color: LuxeColors.muted),
-              ),
-            );
-          }
-          return SafeArea(
-            top: false,
-            minimum: const EdgeInsets.only(bottom: 12),
-            child: PosterLensField(
-              films: films,
-              randomStart: true,
-              rollSignal: _rolls,
-              onOpen: (film) => openOverview(context, film),
-              onRemove: (film) => context
-                  .read<HomeBloc>()
-                  .add(HomeFilmRemoved(widget.list, film)),
-            ),
-          );
-        },
-      ),
     );
   }
 }

@@ -211,9 +211,9 @@ class _Finder extends FindRepository {
     choicesAsked.add(language);
     if (fail) throw Exception('offline');
     return ExploreChoices(
-      countries: const [
-        ExploreChoice(id: 'KR', name: 'South Korea', posts: 12),
-        ExploreChoice(id: 'JP', name: 'Japan', posts: 1),
+      services: const [
+        ExploreChoice(id: '203', name: 'Netflix', posts: 12),
+        ExploreChoice(id: '157', name: 'Hulu', posts: 1),
       ],
       companies: [
         const ExploreChoice(id: 'Q1', name: 'Barunson', posts: 4),
@@ -902,7 +902,7 @@ void main() {
       expect(reviews.subjects.last, isNull);
     });
 
-    testWidgets('a country, a company and a person go together',
+    testWidgets('a service, a company and a person go together',
         (tester) async {
       final reviews = _Reviews(explore: posts);
       final finder = _Finder();
@@ -912,24 +912,26 @@ void main() {
       expect(finder.choicesAsked, ['en']);
 
       // Tapped ones leave the panel open for more.
-      await _tap(tester, 'explore-countries-open');
-      await _tap(tester, 'explore-choice-KR');
-      expect(reviews.subjects.last, const FeedSubject(country: 'KR'));
+      await _tap(tester, 'explore-services-open');
+      await _tap(tester, 'explore-choice-203');
+      expect(reviews.subjects.last, const FeedSubject(serviceId: '203'));
       // The list has closed, and the chooser says what it is.
       expect(_key('explore-choices'), findsNothing);
-      expect(find.text('South Korea'), findsOneWidget);
+      expect(find.text('Netflix'), findsOneWidget);
       await _tap(tester, 'explore-companies-open');
       await _tap(tester, 'explore-choice-Q1');
       expect(reviews.subjects.last,
-          const FeedSubject(country: 'KR', companyId: 'Q1'));
+          const FeedSubject(serviceId: '203', companyId: 'Q1'));
       await _type(tester, 'bong');
       await _tap(tester, 'subject-nm1');
-      expect(reviews.subjects.last,
-          const FeedSubject(personId: 'nm1', country: 'KR', companyId: 'Q1'));
+      expect(
+          reviews.subjects.last,
+          const FeedSubject(
+              personId: 'nm1', serviceId: '203', companyId: 'Q1'));
       expect(_key('explore-filter-panel'), findsNothing);
 
       // Each goes on its own.
-      await _tap(tester, 'explore-country');
+      await _tap(tester, 'explore-service');
       expect(reviews.subjects.last,
           const FeedSubject(personId: 'nm1', companyId: 'Q1'));
       await _tap(tester, 'explore-subject');
@@ -937,14 +939,13 @@ void main() {
       expect(reviews.subjects.last, isNull);
     });
 
-    testWidgets('typing finds countries and companies', (tester) async {
+    testWidgets('typing finds services and companies', (tester) async {
       final reviews = _Reviews(explore: posts);
       await _pump(tester, reviews);
       await _tap(tester, 'explore-filter-button');
-      // The start of any word in the name.
-      await _type(tester, 'kor');
-      expect(_key('subject-KR'), findsOneWidget);
-      expect(find.text('Country, 12 posts'), findsOneWidget);
+      await _type(tester, 'net');
+      expect(_key('subject-203'), findsOneWidget);
+      expect(find.text('Streaming, 12 posts'), findsOneWidget);
       await _type(tester, 'toh');
       await _tap(tester, 'subject-Q2');
       expect(reviews.subjects.last, const FeedSubject(companyId: 'Q2'));
@@ -955,16 +956,16 @@ void main() {
       final reviews = _Reviews(explore: posts);
       await _pump(tester, reviews);
       await _tap(tester, 'explore-filter-button');
-      await _tap(tester, 'explore-countries-open');
-      await _tap(tester, 'explore-choice-KR');
+      await _tap(tester, 'explore-services-open');
+      await _tap(tester, 'explore-choice-203');
       await _type(tester, 'paras');
       await _tap(tester, 'subject-ttParasite');
       expect(reviews.subjects.last, const FeedSubject.film('ttParasite'));
-      expect(_key('explore-country'), findsNothing);
+      expect(_key('explore-service'), findsNothing);
       await _tap(tester, 'explore-filter-button');
-      await _tap(tester, 'explore-countries-open');
-      await _tap(tester, 'explore-choice-JP');
-      expect(reviews.subjects.last, const FeedSubject(country: 'JP'));
+      await _tap(tester, 'explore-services-open');
+      await _tap(tester, 'explore-choice-157');
+      expect(reviews.subjects.last, const FeedSubject(serviceId: '157'));
       expect(_key('explore-subject'), findsNothing);
     });
 
@@ -973,10 +974,10 @@ void main() {
       final reviews = _Reviews(explore: posts);
       await _pump(tester, reviews);
       await _tap(tester, 'explore-filter-button');
-      await _tap(tester, 'explore-countries-open');
-      expect(_key('explore-choice-KR'), findsOneWidget);
+      await _tap(tester, 'explore-services-open');
+      expect(_key('explore-choice-203'), findsOneWidget);
       await _tap(tester, 'explore-companies-open');
-      expect(_key('explore-choice-KR'), findsNothing);
+      expect(_key('explore-choice-203'), findsNothing);
       expect(_key('explore-choice-Q1'), findsOneWidget);
 
       final field = _key('explore-choices-find');
@@ -1004,8 +1005,8 @@ void main() {
       await _pump(tester, reviews);
       await _tap(tester, 'explore-filter-button');
       expect(_key('explore-filter-clear'), findsNothing);
-      await _tap(tester, 'explore-countries-open');
-      await _tap(tester, 'explore-choice-KR');
+      await _tap(tester, 'explore-services-open');
+      await _tap(tester, 'explore-choice-203');
       await _tap(tester, 'explore-companies-open');
       await _tap(tester, 'explore-choice-Q1');
       expect(
@@ -1013,16 +1014,16 @@ void main() {
               of: _key('explore-filter-button'), matching: find.text('2')),
           findsOneWidget);
       // One goes by its own cross.
-      await _tap(tester, 'explore-countries-clear');
+      await _tap(tester, 'explore-services-clear');
       expect(reviews.subjects.last, const FeedSubject(companyId: 'Q1'));
       await _tap(tester, 'explore-filter-clear');
       expect(reviews.subjects.last, isNull);
       expect(_key('explore-filter-panel'), findsOneWidget);
-      await _tap(tester, 'explore-countries-open');
-      await _tap(tester, 'explore-choice-JP');
+      await _tap(tester, 'explore-services-open');
+      await _tap(tester, 'explore-choice-157');
       await _tap(tester, 'explore-filter-done');
       expect(_key('explore-filter-panel'), findsNothing);
-      expect(_key('explore-country'), findsOneWidget);
+      expect(_key('explore-service'), findsOneWidget);
     });
 
     testWidgets('without the choices the search still works', (tester) async {
@@ -1031,7 +1032,7 @@ void main() {
       await _pump(tester, reviews, finder: finder);
       await _tap(tester, 'explore-filter-button');
       // The choosers wait.
-      await _tap(tester, 'explore-countries-open');
+      await _tap(tester, 'explore-services-open');
       expect(_key('explore-choices'), findsNothing);
       finder.fail = false;
       await _type(tester, 'paras');
@@ -1039,7 +1040,7 @@ void main() {
       // Opening it again asks again.
       await _tap(tester, 'explore-filter-button');
       await _tap(tester, 'explore-filter-button');
-      await _tap(tester, 'explore-countries-open');
+      await _tap(tester, 'explore-services-open');
       expect(_key('explore-choices'), findsOneWidget);
     });
 
