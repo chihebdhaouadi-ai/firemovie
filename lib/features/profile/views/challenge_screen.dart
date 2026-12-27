@@ -9,7 +9,7 @@ import '../../../core/routing/app_address.dart';
 import '../../../core/theme/app_icons.dart';
 import '../../../core/theme/home_look.dart';
 import '../../../core/widgets/app_sheet.dart';
-import '../../../core/widgets/brand.dart';
+import '../../../core/widgets/shimmer_loading.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../find/data/movie.dart' show ServerFailure;
 import '../../find/views/widgets/film/film_facts.dart' show FilmHeading;
@@ -393,8 +393,8 @@ class _ChallengeScreenState extends State<ChallengeScreen> {
                   )
                 else if (challenge == null)
                   const Padding(
-                    padding: EdgeInsets.only(top: 80),
-                    child: Center(child: BeeLoader()),
+                    padding: EdgeInsets.only(top: 8),
+                    child: ShimmerLoading(LoadingShape.page),
                   )
                 else
                   _content(l10n, challenge, wide: wide),

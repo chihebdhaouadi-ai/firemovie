@@ -6,7 +6,7 @@ import 'package:flutter/material.dart';
 import '../../../core/theme/home_look.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../home/views/widgets/calm/calm_controls.dart';
-import '../../../core/widgets/brand.dart';
+import '../../../core/widgets/shimmer_loading.dart';
 import '../../../core/auth/sign_in_prompt.dart';
 import '../../../core/l10n_context.dart';
 import '../../../core/motion.dart' show scrollEffectsEnabled;
@@ -634,8 +634,8 @@ class _InboxTabState extends State<InboxTab> {
     final Widget list;
     if (_loading) {
       list = const Padding(
-        padding: EdgeInsets.all(32),
-        child: Center(child: BeeLoader()),
+        padding: EdgeInsets.symmetric(vertical: 12),
+        child: ShimmerLoading(LoadingShape.rows, count: 6),
       );
     } else if (_failed) {
       list = _Message(

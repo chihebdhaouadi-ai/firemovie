@@ -7,7 +7,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:video_player/video_player.dart';
 
-import '../../../../core/widgets/brand.dart';
+import '../../../../core/widgets/shimmer_loading.dart';
 import '../../../../core/l10n_context.dart';
 import '../../../../core/theme/home_look.dart';
 import '../../../home/views/widgets/take_summary_card.dart' show absoluteApiUrl;
@@ -183,9 +183,7 @@ class _TopicVideoState extends State<TopicVideo> {
                   ),
                 )
               : !ready
-                  ? const Center(
-                      child: BeeLoader(size: 72, dark: true),
-                    )
+                  ? const ShimmerVeil()
                   : _started
                       ? VideoStage(
                           controller: controller, onFullScreen: _fillScreen)
@@ -427,10 +425,8 @@ class _VideoStageState extends State<VideoStage> {
                   ),
                 ),
                 if (value.isBuffering && value.isPlaying)
-                  const IgnorePointer(
-                    child: Center(
-                      child: BeeLoader(size: 72, dark: true),
-                    ),
+                  const Positioned.fill(
+                    child: IgnorePointer(child: ShimmerVeil()),
                   ),
                 Align(
                   alignment: Alignment.bottomCenter,

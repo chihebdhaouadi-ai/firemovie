@@ -2,7 +2,7 @@ import 'package:bootstrap_icons/bootstrap_icons.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 
-import '../../../core/widgets/brand.dart';
+import '../../../core/widgets/shimmer_loading.dart';
 import '../../../core/l10n_context.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../find/data/movie.dart';
@@ -105,7 +105,7 @@ class _BrowseFilmsScreenState extends State<BrowseFilmsScreen> {
     if (_films.isEmpty && _failed) {
       body = SearchError(onRetry: _loadMore);
     } else if (_films.isEmpty && _loading) {
-      body = const Center(child: BeeLoader());
+      body = const ShimmerLoading(LoadingShape.posters);
     } else if (_films.isEmpty) {
       body = FindMessageView(
         icon: BootstrapIcons.camera_reels,
@@ -168,9 +168,7 @@ class _BrowseFilmsScreenState extends State<BrowseFilmsScreen> {
     if (_loading) {
       return Padding(
         padding: EdgeInsets.only(bottom: tokens.spaceLg),
-        child: const Center(
-          child: BeeLoader(size: 48),
-        ),
+        child: const ShimmerLoading(LoadingShape.posters, count: 1),
       );
     }
     return SizedBox(height: tokens.spaceLg);

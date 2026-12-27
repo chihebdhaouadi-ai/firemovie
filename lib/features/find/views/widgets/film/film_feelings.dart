@@ -1,20 +1,20 @@
 import 'dart:math' as math;
 
-import 'package:bootstrap_icons/bootstrap_icons.dart';
 import 'package:flutter/material.dart';
 
 import '../../../../../core/l10n_context.dart';
 import '../../../../../core/motion.dart';
-import '../../../../../core/theme/app_theme.dart';
+import '../../../../../core/theme/app_palette.dart';
 import '../../../../../core/theme/home_look.dart';
 import '../../../../film_reviews/domain/film_reaction.dart';
 import '../../../../film_reviews/domain/movie_review_summary.dart';
 import '../../../../film_reviews/presentation/reaction_labels.dart';
+import '../../../../film_reviews/presentation/widgets/feeling_motion.dart';
 import '../../../../home/views/widgets/calm/calm_controls.dart';
 import 'film_facts.dart' show FilmPanel;
 
-/// What the film did to people: every feeling with how many had it.
-/// Tapping one adds the viewer's own.
+/// What the film did to people: every feeling, always in the same place, with
+/// how many had it. Tapping one adds the viewer's own.
 class FilmFeelings extends StatefulWidget {
   const FilmFeelings({
     super.key,
@@ -35,23 +35,6 @@ class FilmFeelings extends StatefulWidget {
 }
 
 class _FilmFeelingsState extends State<FilmFeelings> {
-  /// Strongest first, as it was when the page opened: a feeling must not
-  /// jump away while it is being tapped.
-  late final List<FilmReaction> _order = () {
-    final counts = _serverCounts();
-    final order = List.of(FilmReaction.values);
-    int rank(FilmReaction feeling) => counts[feeling] ?? 0;
-    // Keeps the usual order between equals.
-    return [
-      for (final (_, feeling) in (order.indexed.toList()
-        ..sort((a, b) {
-          final byCount = rank(b.$2).compareTo(rank(a.$2));
-          return byCount != 0 ? byCount : a.$1.compareTo(b.$1);
-        })))
-        feeling,
-    ];
-  }();
-
   Map<FilmReaction, int> _serverCounts() => {
         for (final item in widget.summary.allCounts) item.reaction: item.count,
       };
@@ -99,59 +82,83 @@ class _FilmFeelingsState extends State<FilmFeelings> {
           ],
         ),
         const SizedBox(height: 14),
-        for (var i = 0; i < _order.length; i += 2) ...[
-          if (i > 0) const SizedBox(height: 8),
-          IntrinsicHeight(
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
+        LayoutBuilder(
+          builder: (context, constraints) {
+            final across = constraints.maxWidth >= 480 ? 3 : 2;
+            return Column(
               children: [
-                for (final (side, feeling)
-                    in _order.skip(i).take(2).indexed) ...[
-                  if (side > 0) const SizedBox(width: 8),
-                  Expanded(
-                    child: _Feeling(
-                      feeling: feeling,
-                      count: countOf(feeling),
-                      share: people == 0 ? 0 : countOf(feeling) / people,
-                      mine: mine.contains(feeling),
-                      onTap: full && !mine.contains(feeling)
-                          ? null
-                          : () => widget.onToggle(feeling),
+                for (var i = 0;
+                    i < FilmReaction.values.length;
+                    i += across) ...[
+                  if (i > 0) const SizedBox(height: 10),
+                  IntrinsicHeight(
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        for (final (side, feeling) in FilmReaction.values
+                            .skip(i)
+                            .take(across)
+                            .indexed) ...[
+                          if (side > 0) const SizedBox(width: 10),
+                          Expanded(
+                            child: _Feeling(
+                              feeling: feeling,
+                              count: countOf(feeling),
+                              mine: mine.contains(feeling),
+                              onTap: full && !mine.contains(feeling)
+                                  ? null
+                                  : () => widget.onToggle(feeling),
+                            ),
+                          ),
+                        ],
+                      ],
                     ),
                   ),
                 ],
               ],
-            ),
-          ),
-        ],
+            );
+          },
+        ),
       ],
     );
   }
 }
 
-/// One feeling; its colour fills as much of it as people had it.
+/// One feeling: a box with its picture, its name and how many had it. The
+/// viewer's own are yellow.
 class _Feeling extends StatelessWidget {
   const _Feeling({
     required this.feeling,
     required this.count,
-    required this.share,
     required this.mine,
     required this.onTap,
   });
 
   final FilmReaction feeling;
   final int count;
-  final double share;
   final bool mine;
   final VoidCallback? onTap;
 
-  static const _radius = 12.0;
+  static const _radius = 14.0;
+  static const _chosen = Color(0xFFF2B72E);
+  static const _onChosen = Color(0xFF17181C);
 
   @override
   Widget build(BuildContext context) {
     final label = reactionLabel(context.l10n, feeling);
-    final (light, deep) = reactionColors(feeling);
-    final dark = AppPalette.current.isDark;
+    final ink = mine ? _onChosen : HomeLook.ink;
+    final small = MediaQuery.sizeOf(context).width < 600;
+    final name = Text(
+      label,
+      maxLines: 2,
+      overflow: TextOverflow.ellipsis,
+      style: HomeLook.text(
+        small ? 14 : 15,
+        weight: FontWeight.w600,
+        color: ink,
+        height: 1.2,
+      ),
+    );
     return CalmTap(
       key: ValueKey('feeling-${feeling.name}'),
       onTap: onTap,
@@ -161,75 +168,48 @@ class _Feeling extends StatelessWidget {
       builder: (context, hovered) => AnimatedOpacity(
         duration: calmMotion(HomeLook.hover),
         opacity: onTap == null ? .5 : 1,
-        child: Container(
-          constraints: const BoxConstraints(minHeight: 48),
-          foregroundDecoration: BoxDecoration(
+        child: AnimatedContainer(
+          duration: calmMotion(HomeLook.hover),
+          constraints: const BoxConstraints(minHeight: 52),
+          padding:
+              EdgeInsets.symmetric(horizontal: small ? 11 : 14, vertical: 8),
+          decoration: BoxDecoration(
+            color: mine
+                ? _chosen
+                : hovered
+                    ? HomeLook.soft
+                    : HomeLook.card,
             borderRadius: BorderRadius.circular(_radius),
             border: Border.all(
-              width: 2,
+              width: 1.5,
               color: mine
-                  ? HomeLook.ink
-                  : hovered
-                      ? HomeLook.line
-                      : HomeLook.line.withValues(alpha: 0),
+                  ? _chosen
+                  : themed(const Color(0x52FFFFFF), const Color(0xFF22252B)),
             ),
           ),
-          decoration: BoxDecoration(
-            color: HomeLook.soft,
-            borderRadius: BorderRadius.circular(_radius),
-          ),
-          clipBehavior: Clip.antiAlias,
-          child: Stack(
-            alignment: AlignmentDirectional.centerStart,
+          child: Row(
             children: [
-              Positioned.fill(
-                child: AnimatedFractionallySizedBox(
-                  duration: calmMotion(HomeLook.open),
-                  curve: Curves.easeOut,
-                  alignment: AlignmentDirectional.centerStart,
-                  widthFactor: share.clamp(0, 1),
-                  child: ColoredBox(
-                    color: deep.withValues(alpha: dark ? .42 : .24),
-                  ),
-                ),
-              ),
-              Padding(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-                child: Row(
-                  children: [
-                    Icon(reactionLook(feeling).$1,
-                        size: 18, color: dark ? light : deep),
-                    const SizedBox(width: 10),
-                    Expanded(
-                      child: Text(
-                        label,
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
-                        style: HomeLook.text(
-                          14,
-                          weight: mine ? FontWeight.w600 : FontWeight.w500,
-                          color: HomeLook.ink,
-                          height: 1.2,
-                        ),
+              FeelingIcon(feeling: feeling, size: small ? 22 : 24),
+              SizedBox(width: small ? 8 : 10),
+              Expanded(
+                // One long word shrinks a little instead of breaking.
+                child: label.contains(RegExp(r'[\s-]'))
+                    ? name
+                    : FittedBox(
+                        fit: BoxFit.scaleDown,
+                        alignment: AlignmentDirectional.centerStart,
+                        child: name,
                       ),
-                    ),
-                    if (mine) ...[
-                      const SizedBox(width: 6),
-                      Icon(BootstrapIcons.check_lg,
-                          size: 15, color: HomeLook.ink),
-                    ],
-                    if (count > 0) ...[
-                      const SizedBox(width: 6),
-                      Text(
-                        '$count',
-                        style: HomeLook.text(14,
-                            weight: FontWeight.w600, color: HomeLook.ink),
-                      ),
-                    ],
-                  ],
-                ),
               ),
+              if (count > 0) ...[
+                const SizedBox(width: 8),
+                Text(
+                  '$count',
+                  style: HomeLook.text(14,
+                      weight: FontWeight.w500,
+                      color: mine ? _onChosen : HomeLook.muted),
+                ),
+              ],
             ],
           ),
         ),

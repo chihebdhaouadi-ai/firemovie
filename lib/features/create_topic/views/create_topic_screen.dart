@@ -7,7 +7,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:image_picker/image_picker.dart';
 
-import '../../../core/widgets/brand.dart';
+import '../../../core/widgets/shimmer_loading.dart';
 import '../../../core/layout/window_size.dart';
 import '../../home/views/widgets/calm/calm_posts.dart';
 import '../../../core/l10n_context.dart';
@@ -1550,7 +1550,7 @@ class _MovieSearch extends StatelessWidget {
         if (searching)
           Padding(
             padding: EdgeInsets.only(top: tokens.spaceLg),
-            child: const Center(child: BeeLoader()),
+            child: const ShimmerLoading(LoadingShape.rows),
           )
         else if (failed)
           Padding(

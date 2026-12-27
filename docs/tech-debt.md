@@ -20,6 +20,7 @@ Audited 2026-11-16. Each item should have a GitHub issue; link it here when it e
 
 ## Code health
 
+- `assets/lottie/bfilm_loader_*.json` and `web/brand/lottie.min.js` are unused since #83; they can go once the owner agrees.
 - Unused since #76 and #77, kept until the owner agrees to delete them: `desktop_right_rail.dart`, `poster_lens_field.dart`,
   `film_history_repository.dart`, `inbox_insights_waitlist.dart`, most of `profile_stats.dart`
   and their words in the ARB files.

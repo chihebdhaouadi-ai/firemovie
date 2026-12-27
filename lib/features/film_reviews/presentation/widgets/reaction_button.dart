@@ -11,7 +11,8 @@ import '../reaction_labels.dart';
 import '../../../../core/widgets/game_button.dart';
 
 const _disc = 268.0;
-const _radius = 100.0;
+// Twelve stand around it without touching.
+const _radius = 118.0;
 const _itemSize = 54.0;
 const _centerLabelWidth = 112.0;
 const _pickerDuration = Duration(milliseconds: 350);
@@ -298,13 +299,7 @@ class _RadialPickerState extends State<_RadialPicker> {
                       ),
                     ),
                     child: Center(
-                      child: isSelected
-                          ? Icon(
-                              reactionLook(reaction).$1,
-                              size: 24,
-                              color: Colors.white,
-                            )
-                          : reactionIcon(reaction, size: 24),
+                      child: reactionIcon(reaction, size: 26),
                     ),
                   ),
                 ),

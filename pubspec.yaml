@@ -129,6 +129,8 @@ flutter:
     - assets/login_slides/
     - assets/promo/
     - assets/bee/
+    # Microsoft Fluent emoji, MIT (assets/feelings/LICENSE).
+    - assets/feelings/
     - assets/holiday/
   # An image asset can refer to one or more resolution-specific "variants", see
   # https://flutter.dev/assets-and-images/#resolution-aware

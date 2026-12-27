@@ -1,7 +1,7 @@
 import 'package:bootstrap_icons/bootstrap_icons.dart';
 import 'package:flutter/material.dart';
 
-import '../../../core/widgets/brand.dart';
+import '../../../core/widgets/shimmer_loading.dart';
 import '../../../core/l10n_context.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../film_reviews/data/review_repository.dart';
@@ -58,7 +58,7 @@ class _BrowseTakesScreenState extends State<BrowseTakesScreen> {
             if (snapshot.hasError) return SearchError(onRetry: _retry);
             final items = snapshot.data;
             if (items == null) {
-              return const Center(child: BeeLoader());
+              return const ShimmerLoading(LoadingShape.posts);
             }
             if (items.isEmpty) {
               return FindMessageView(

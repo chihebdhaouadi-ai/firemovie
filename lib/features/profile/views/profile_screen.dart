@@ -16,7 +16,7 @@ import '../../../core/theme/app_icons.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/theme/home_look.dart';
 import '../../../core/viewer.dart';
-import '../../../core/widgets/brand.dart';
+import '../../../core/widgets/shimmer_loading.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../about/views/widgets/about_layout.dart';
 import '../../film_reviews/data/review_repository.dart';
@@ -584,8 +584,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
               )
             else
               const Padding(
-                padding: EdgeInsets.only(top: 80),
-                child: Center(child: BeeLoader()),
+                padding: EdgeInsets.only(top: 8),
+                child: ShimmerLoading(LoadingShape.profile),
               ),
           ],
         ),

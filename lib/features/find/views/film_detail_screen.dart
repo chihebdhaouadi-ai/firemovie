@@ -12,7 +12,7 @@ import '../../../features/home/views/widgets/calm/calm_controls.dart';
 import '../../../features/home/views/widgets/calm/compose_line.dart';
 import '../../../core/motion.dart';
 import '../../../core/theme/home_look.dart';
-import '../../../core/widgets/brand.dart';
+import '../../../core/widgets/shimmer_loading.dart';
 import '../../../core/layout/window_size.dart';
 import '../../../core/widgets/app_sheet.dart';
 import '../../../core/session.dart';
@@ -859,8 +859,8 @@ class _FilmDetailScreenState extends State<FilmDetailScreen> {
   ) =>
       switch (summary) {
         AsyncLoading() => const Padding(
-            padding: EdgeInsets.symmetric(vertical: 40),
-            child: Center(child: BeeLoader(size: 64)),
+            padding: EdgeInsets.only(top: 8, bottom: 24),
+            child: ShimmerLoading(LoadingShape.feelings),
           ),
         AsyncFailed() => _RetryRow(
             message: l10n.reviewSummaryFailed,
@@ -991,7 +991,7 @@ class _FilmDetailScreenState extends State<FilmDetailScreen> {
         switch (state.takes) {
           AsyncLoading() => const Padding(
               padding: EdgeInsets.symmetric(vertical: 24),
-              child: Center(child: BeeLoader(size: 64)),
+              child: ShimmerLoading(LoadingShape.posts, count: 2),
             ),
           AsyncFailed() => _RetryRow(
               message: l10n.reviewTakesFailed,

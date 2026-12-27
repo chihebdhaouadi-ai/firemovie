@@ -4,7 +4,7 @@ import 'package:flutter/material.dart';
 import '../../../../core/l10n_context.dart';
 import '../../../../core/theme/home_look.dart';
 import '../../../../core/widgets/app_sheet.dart';
-import '../../../../core/widgets/brand.dart';
+import '../../../../core/widgets/shimmer_loading.dart';
 import '../../../home/views/widgets/calm/calm_controls.dart';
 import '../../../home/views/widgets/calm/calm_poster.dart';
 import '../../../movie_lists/presentation/widgets/share_list_sheet.dart';
@@ -132,7 +132,8 @@ class _SagaSheetState extends State<_SagaSheet> {
                       );
                     }
                     final all = answer.data;
-                    if (all == null) return const Center(child: BeeLoader());
+                    if (all == null)
+                      return const ShimmerLoading(LoadingShape.rows, count: 7);
                     final sagas = _query.isEmpty
                         ? all
                         : searchChallenges(all, l10n: l10n, query: _query);

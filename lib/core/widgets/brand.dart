@@ -1,8 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:lottie/lottie.dart';
 
-import '../l10n_context.dart';
-
 /// The app's name, as people see it.
 const brandName = 'BFilm';
 
@@ -79,34 +77,6 @@ class BrandLogo extends StatelessWidget {
               ],
             ),
           ),
-        ),
-      ),
-    );
-  }
-}
-
-/// The BFilm loader: the bee inside a turning ring of film frames. For pages
-/// and blocks that wait; inside buttons and fields a small circle reads
-/// better.
-class BeeLoader extends StatelessWidget {
-  const BeeLoader({super.key, this.size = 88, this.dark});
-
-  final double size;
-
-  /// On a dark surface. The theme decides when left out.
-  final bool? dark;
-
-  @override
-  Widget build(BuildContext context) {
-    final dark = this.dark ?? Theme.of(context).brightness == Brightness.dark;
-    return Semantics(
-      label: context.l10n.overviewLoading,
-      child: ExcludeSemantics(
-        child: Lottie.asset(
-          'assets/lottie/bfilm_loader_${dark ? 'dark' : 'light'}.json',
-          width: size,
-          height: size,
-          animate: BrandMotion.on,
         ),
       ),
     );

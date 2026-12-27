@@ -3,7 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
-import '../../../core/widgets/brand.dart';
+import '../../../core/widgets/shimmer_loading.dart';
 import '../../../core/l10n_context.dart';
 import '../../../core/theme/app_theme.dart';
 import '../data/api_debate_repository.dart';
@@ -166,7 +166,7 @@ class _DebateWaitingPageState extends State<DebateWaitingPage> {
 
     return switch (_phase) {
       _Phase.inviting || _Phase.waiting => _column([
-          const BeeLoader(size: 120),
+          const ShimmerLoading(LoadingShape.lines),
           SizedBox(height: tokens.spaceMd * 2),
           Text(
             l10n.debateWaitingTitle(name),

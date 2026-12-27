@@ -9,7 +9,7 @@ import '../../../account/views/widgets/auth_shell.dart'
 import '../../../core/l10n_context.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/theme/home_look.dart';
-import '../../../core/widgets/brand.dart';
+import '../../../core/widgets/shimmer_loading.dart';
 import '../../../core/widgets/composer_sheet.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../find/data/find_repository.dart';
@@ -483,7 +483,7 @@ class _ChallengeEditorScreenState extends State<ChallengeEditorScreen> {
       if (results == null)
         const Padding(
           padding: EdgeInsets.all(20),
-          child: Center(child: BeeLoader()),
+          child: ShimmerLoading(LoadingShape.rows, count: 3),
         )
       else if (_searchFailed)
         note(l10n.topicSearchFailed)

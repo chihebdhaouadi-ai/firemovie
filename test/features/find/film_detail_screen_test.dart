@@ -162,7 +162,7 @@ void main() {
     for (final feeling in [
       FilmReaction.loved,
       FilmReaction.madeThink,
-      FilmReaction.shocked,
+      FilmReaction.disturbing,
       // A fourth is ignored: the limit is three.
       FilmReaction.bored,
     ]) {
@@ -176,14 +176,14 @@ void main() {
     expect(reactions.saves.single, [
       FilmReaction.loved,
       FilmReaction.madeThink,
-      FilmReaction.shocked,
+      FilmReaction.disturbing,
     ]);
 
     // Tapping again takes one back.
     await _tapFeeling(tester, FilmReaction.madeThink);
     await tester.pump(const Duration(seconds: 1));
     await tester.pumpAndSettle();
-    expect(reactions.saves.last, [FilmReaction.loved, FilmReaction.shocked]);
+    expect(reactions.saves.last, [FilmReaction.loved, FilmReaction.disturbing]);
   });
 
   testWidgets('leaving right after a tap still saves the feeling',

@@ -3,7 +3,7 @@ import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 
 import '../../../core/show_spoilers.dart';
-import '../../../core/widgets/brand.dart';
+import '../../../core/widgets/shimmer_loading.dart';
 import '../../../features/home/views/explore_link.dart';
 import '../../../features/home/views/widgets/calm/calm_controls.dart';
 import '../../../core/layout/window_size.dart';
@@ -300,7 +300,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
     final l10n = context.l10n;
 
     if (_loading) {
-      return const Center(child: BeeLoader());
+      return const ShimmerLoading(LoadingShape.rows, count: 7);
     }
 
     if (_failed) {

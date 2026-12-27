@@ -4,7 +4,7 @@ import 'package:bootstrap_icons/bootstrap_icons.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 
-import '../../../core/widgets/brand.dart';
+import '../../../core/widgets/shimmer_loading.dart';
 import '../../../core/l10n_context.dart';
 import '../../../core/theme/app_icons.dart';
 import '../../../core/theme/app_theme.dart';
@@ -173,9 +173,7 @@ class _UserSearchScreenState extends State<UserSearchScreen> {
         ...header,
         SliverFillRemaining(
           hasScrollBody: false,
-          child: Center(
-            child: const BeeLoader(size: 48),
-          ),
+          child: const ShimmerLoading(LoadingShape.rows),
         ),
       ];
     }

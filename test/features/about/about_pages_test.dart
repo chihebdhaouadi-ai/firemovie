@@ -75,7 +75,7 @@ void main() {
     }
   });
 
-  testWidgets('the score turns into ten feelings, and each says its name',
+  testWidgets('the score turns into twelve feelings, and each says its name',
       (tester) async {
     await _pump(tester, const OurStoryPage());
     expect(find.text('7'), findsOneWidget);
@@ -84,7 +84,7 @@ void main() {
     await tester.pump(const Duration(seconds: 4));
     await tester.pump();
     expect(find.text('7'), findsNothing);
-    expect(find.byType(FeelingIcon), findsNWidgets(10));
+    expect(find.byType(FeelingIcon), findsNWidgets(12));
 
     await tester.tap(find.byKey(const ValueKey('feeling-loved')));
     await tester.pump();
@@ -96,7 +96,7 @@ void main() {
         const FakeAccessibilityFeatures(disableAnimations: true);
     addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
     await _pump(tester, const OurStoryPage());
-    expect(find.byType(FeelingIcon), findsNWidgets(10));
+    expect(find.byType(FeelingIcon), findsNWidgets(12));
   });
 
   testWidgets('the guide lets people try feelings and the race',
@@ -110,13 +110,13 @@ void main() {
             .toBoolOrNull() ??
         false;
     final handle = tester.ensureSemantics();
-    for (final name in ['loved', 'madeCry', 'shocked']) {
+    for (final name in ['loved', 'madeCry', 'disturbing']) {
       await tester.tap(find.byKey(ValueKey('try-$name')));
       await tester.pump();
     }
     // Three at most: the first one made room.
     expect(on('blewMind'), isFalse);
-    expect(on('loved') && on('madeCry') && on('shocked'), isTrue);
+    expect(on('loved') && on('madeCry') && on('disturbing'), isTrue);
     handle.dispose();
 
     final race = find.byKey(const ValueKey('guide-race'));

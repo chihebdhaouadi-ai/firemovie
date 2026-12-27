@@ -3,7 +3,7 @@ import 'dart:async';
 import 'package:bootstrap_icons/bootstrap_icons.dart';
 import 'package:flutter/material.dart';
 
-import '../../../../core/widgets/brand.dart';
+import '../../../../core/widgets/shimmer_loading.dart';
 import '../../../../core/l10n_context.dart';
 import '../../../../core/theme/home_look.dart';
 import '../../../home/views/widgets/calm/calm_controls.dart';
@@ -161,9 +161,7 @@ class PeopleBlock extends StatelessWidget {
       return search.loading
           ? const Padding(
               padding: EdgeInsets.symmetric(vertical: 24),
-              child: Center(
-                child: BeeLoader(size: 48),
-              ),
+              child: ShimmerLoading(LoadingShape.rows),
             )
           : note(l10n.searchPeopleMinChars);
     }

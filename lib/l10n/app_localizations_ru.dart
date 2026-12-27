@@ -841,28 +841,34 @@ class AppLocalizationsRu extends AppLocalizations {
   String get reviewReactionLoved => 'Понравился';
 
   @override
-  String get reviewReactionBrokeHeart => 'Разбил сердце';
+  String get reviewReactionFeelGood => 'Душевно';
 
   @override
-  String get reviewReactionBlewMind => 'Взорвал мозг';
+  String get reviewReactionThrilling => 'Захватывает';
 
   @override
-  String get reviewReactionMadeCry => 'Заставил плакать';
+  String get reviewReactionScary => 'Страшно';
 
   @override
-  String get reviewReactionShocked => 'Шокировал';
+  String get reviewReactionDisturbing => 'Тревожно';
 
   @override
-  String get reviewReactionMadeLaugh => 'Заставил смеяться';
+  String get reviewReactionBlewMind => 'Взрыв мозга';
 
   @override
-  String get reviewReactionBored => 'Скучный';
+  String get reviewReactionMadeCry => 'Трогательно';
 
   @override
-  String get reviewReactionDisappointed => 'Разочаровал';
+  String get reviewReactionMadeLaugh => 'Смешно';
 
   @override
-  String get reviewReactionMadeThink => 'Заставил задуматься';
+  String get reviewReactionBored => 'Скучно';
+
+  @override
+  String get reviewReactionDisappointed => 'Разочарование';
+
+  @override
+  String get reviewReactionMadeThink => 'Есть над чем подумать';
 
   @override
   String get reviewReactionMasterpiece => 'Шедевр';
@@ -5614,7 +5620,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get ourStoryTitle => 'Семь из десяти чего?';
 
   @override
-  String get ourStoryTenFeelings => 'Десять чувств вместо десяти баллов.';
+  String get ourStoryTenFeelings => 'Двенадцать чувств вместо десяти баллов.';
 
   @override
   String get ourStoryTalk =>
@@ -5665,7 +5671,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get guideFeel =>
-      'Есть десять чувств, от любви до скуки. Выберите до трёх. На странице каждого фильма видно, что он сделал с другими.';
+      'Есть двенадцать чувств, от любви до скуки. Выберите до трёх. На странице каждого фильма видно, что он сделал с другими.';
 
   @override
   String get guideTakeTitle => 'Поделитесь мнением';

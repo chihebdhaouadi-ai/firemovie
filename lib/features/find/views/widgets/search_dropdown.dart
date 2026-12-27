@@ -5,7 +5,7 @@ import 'package:bootstrap_icons/bootstrap_icons.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
-import '../../../../core/widgets/brand.dart';
+import '../../../../core/widgets/shimmer_loading.dart';
 import '../../../../core/auth/auth_gate.dart';
 import '../../../../core/l10n_context.dart';
 import '../../../../core/session.dart';
@@ -992,9 +992,7 @@ class _CategoryViewState extends State<_CategoryView> {
             if (choices == null) {
               return const SizedBox(
                 height: 120,
-                child: Center(
-                  child: BeeLoader(size: 48),
-                ),
+                child: ShimmerLoading(LoadingShape.rows, count: 2),
               );
             }
             return Padding(

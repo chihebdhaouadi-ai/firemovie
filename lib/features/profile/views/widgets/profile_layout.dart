@@ -4,7 +4,7 @@ import 'package:cached_network_image/cached_network_image.dart';
 import 'package:bootstrap_icons/bootstrap_icons.dart';
 import 'package:flutter/material.dart';
 
-import '../../../../core/widgets/brand.dart';
+import '../../../../core/widgets/shimmer_loading.dart';
 import '../../../home/views/widgets/calm/calm_controls.dart';
 import '../../../../core/widgets/app_sheet.dart';
 import '../../../../core/l10n_context.dart';
@@ -193,8 +193,7 @@ class ProfileIdentityRow extends StatelessWidget {
                                       shape: BoxShape.circle,
                                       color: Color(0x73000000),
                                     ),
-                                    child:
-                                        const BeeLoader(size: 48, dark: true),
+                                    child: const ClipOval(child: ShimmerVeil()),
                                   ),
                               ],
                             ),

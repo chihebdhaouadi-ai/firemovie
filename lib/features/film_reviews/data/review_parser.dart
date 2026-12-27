@@ -18,21 +18,15 @@ class ReviewParser {
       myReaction: _reactionOrNull(json['my_reaction'] as String?),
       mostFelt: [
         for (final item in (json['most_felt'] as List<dynamic>? ?? const []))
-          ReactionCount(
-            reaction: _reaction(
-              (item as Map<String, dynamic>)['reaction'] as String,
-            ),
-            count: (item['count'] as num).toInt(),
-          ),
+          if (item
+              case {'reaction': final String value, 'count': final num count})
+            if (FilmReaction.fromApi(value) case final reaction?)
+              ReactionCount(reaction: reaction, count: count.toInt()),
       ],
       everyonePercent: (json['everyone_percent'] as num?)?.toInt(),
       trustedPercent: (json['trusted_percent'] as num?)?.toInt(),
-      myReactions: [
-        for (final value
-            in (json['my_reactions'] as List<dynamic>? ?? const []))
-          for (final reaction in FilmReaction.values)
-            if (reaction.apiValue == value) reaction,
-      ],
+      myReactions: FilmReaction.listFromApi(
+          json['my_reactions'] as List<dynamic>? ?? const []),
       total: (json['total'] as num?)?.toInt() ?? 0,
       counts: [
         if (json['counts'] case final Map<String, dynamic> counts)
@@ -57,12 +51,8 @@ class ReviewParser {
       authorName: json['author_name'] as String,
       isMine: json['is_mine'] as bool? ?? false,
       reaction: _reactionOrNull(json['reaction'] as String?),
-      authorReactions: [
-        for (final value
-            in (json['author_reactions'] as List<dynamic>? ?? const []))
-          for (final reaction in FilmReaction.values)
-            if (reaction.apiValue == value) reaction,
-      ],
+      authorReactions: FilmReaction.listFromApi(
+          json['author_reactions'] as List<dynamic>? ?? const []),
       authorFrame: json['author_frame'] as String?,
       body: json['body'] as String,
       tag: TakeTag.fromApi(json['tag'] as String?),
@@ -169,14 +159,13 @@ class ReviewParser {
   }
 
   static FilmReaction _reaction(String value) {
-    for (final reaction in FilmReaction.values) {
-      if (reaction.apiValue == value) return reaction;
-    }
+    final reaction = FilmReaction.fromApi(value);
+    if (reaction != null) return reaction;
     throw ServerFailure('bad_response', 'Unexpected reaction from server.');
   }
 
   static FilmReaction? _reactionOrNull(String? value) =>
-      value == null ? null : _reaction(value);
+      FilmReaction.fromApi(value);
 
   /// Review reaction for [value], or null for topic votes like `like`.
   static VoteKind? _voteOrNull(Object? value) {

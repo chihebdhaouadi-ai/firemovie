@@ -846,28 +846,34 @@ class AppLocalizationsFr extends AppLocalizations {
   String get reviewReactionLoved => 'Adoré';
 
   @override
-  String get reviewReactionBrokeHeart => 'M\'a brisé le cœur';
+  String get reviewReactionFeelGood => 'Réconfortant';
 
   @override
-  String get reviewReactionBlewMind => 'M\'a soufflé';
+  String get reviewReactionThrilling => 'Palpitant';
 
   @override
-  String get reviewReactionMadeCry => 'M\'a fait pleurer';
+  String get reviewReactionScary => 'Effrayant';
 
   @override
-  String get reviewReactionShocked => 'M\'a choqué';
+  String get reviewReactionDisturbing => 'Dérangeant';
 
   @override
-  String get reviewReactionMadeLaugh => 'M\'a fait rire';
+  String get reviewReactionBlewMind => 'Époustouflant';
 
   @override
-  String get reviewReactionBored => 'M\'a ennuyé';
+  String get reviewReactionMadeCry => 'Touchant';
 
   @override
-  String get reviewReactionDisappointed => 'M\'a déçu';
+  String get reviewReactionMadeLaugh => 'Drôle';
 
   @override
-  String get reviewReactionMadeThink => 'M\'a fait réfléchir';
+  String get reviewReactionBored => 'Ennuyeux';
+
+  @override
+  String get reviewReactionDisappointed => 'Décevant';
+
+  @override
+  String get reviewReactionMadeThink => 'Fait réfléchir';
 
   @override
   String get reviewReactionMasterpiece => 'Chef-d\'œuvre';
@@ -5571,7 +5577,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get ourStoryTitle => 'Sept sur dix, mais de quoi ?';
 
   @override
-  String get ourStoryTenFeelings => 'Dix émotions au lieu de dix points.';
+  String get ourStoryTenFeelings => 'Douze émotions au lieu de dix points.';
 
   @override
   String get ourStoryTalk =>
@@ -5622,7 +5628,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get guideFeel =>
-      'Il y a dix émotions, de l’amour à l’ennui. Choisissez-en jusqu’à trois. La page de chaque film montre ce qu’il a fait aux autres.';
+      'Il y a douze émotions, de l’amour à l’ennui. Choisissez-en jusqu’à trois. La page de chaque film montre ce qu’il a fait aux autres.';
 
   @override
   String get guideTakeTitle => 'Écrivez un avis';

@@ -12,7 +12,8 @@ import '../../../film_reviews/presentation/widgets/feeling_motion.dart';
 import '../../../home/views/widgets/calm/calm_controls.dart';
 
 /// The idea of BFilm in one move: a score from 1 to 10 turns over, number by
-/// number, into the ten feelings the app asks for instead. Choosing one says
+/// number, into the feelings the app asks for instead: twelve, two more than
+/// a score has numbers. Choosing one says
 /// its name.
 class TenFeelings extends StatefulWidget {
   const TenFeelings({super.key});
@@ -27,11 +28,13 @@ class _TenFeelingsState extends State<TenFeelings>
   static const _feelings = [
     FilmReaction.bored,
     FilmReaction.disappointed,
-    FilmReaction.shocked,
+    FilmReaction.disturbing,
+    FilmReaction.scary,
     FilmReaction.madeThink,
     FilmReaction.madeLaugh,
+    FilmReaction.feelGood,
+    FilmReaction.thrilling,
     FilmReaction.madeCry,
-    FilmReaction.brokeHeart,
     FilmReaction.blewMind,
     FilmReaction.loved,
     FilmReaction.masterpiece,
@@ -68,7 +71,11 @@ class _TenFeelingsState extends State<TenFeelings>
         LayoutBuilder(
           builder: (context, constraints) {
             const gap = 8.0;
-            final columns = constraints.maxWidth >= 560 ? 10 : 5;
+            final columns = constraints.maxWidth >= 720
+                ? 12
+                : constraints.maxWidth >= 480
+                    ? 6
+                    : 4;
             final side =
                 (constraints.maxWidth - gap * (columns - 1)) / columns - .01;
             return Wrap(
@@ -97,7 +104,7 @@ class _TenFeelingsState extends State<TenFeelings>
     final label = reactionLabel(context.l10n, feeling);
     void name() => setState(() => _named = _named == feeling ? null : feeling);
     // Time to read the numbers first, then one after the other.
-    final start = .34 + index * .05;
+    final start = .3 + index * .045;
     final turn = CurvedAnimation(
       parent: _turn,
       curve: Interval(start, start + .2, curve: Curves.easeInOut),
@@ -138,7 +145,8 @@ class _TenFeelingsState extends State<TenFeelings>
               child: turned
                   ? FeelingIcon(feeling: feeling, size: side * .52)
                   : Text(
-                      '${index + 1}',
+                      // No score goes past ten.
+                      index < 10 ? '${index + 1}' : '',
                       style: TextStyle(
                         fontFamily: AppFonts.display,
                         fontSize: side * .34,

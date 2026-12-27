@@ -4,7 +4,7 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:lottie/lottie.dart';
 
-import '../../core/widgets/brand.dart';
+import '../../core/widgets/shimmer_loading.dart';
 import '../../core/l10n_context.dart';
 import '../../core/motion.dart';
 import '../../core/session.dart';
@@ -273,7 +273,7 @@ class _BirdBubble extends StatelessWidget {
             ],
           ),
         ]),
-      _Stage.loading => const Center(child: BeeLoader()),
+      _Stage.loading => const ShimmerLoading(LoadingShape.rows, count: 3),
       _Stage.options => _column([
           Text(request.pickPrompt, style: body),
           SizedBox(height: tokens.spaceSm),

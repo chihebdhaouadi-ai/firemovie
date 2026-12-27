@@ -50,7 +50,7 @@ void main() {
         summary: _summary({
           FilmReaction.loved: 1,
           FilmReaction.madeCry: 5,
-          FilmReaction.shocked: 3,
+          FilmReaction.disturbing: 3,
         }, total: 6),
         mine: const [],
         onToggle: (_) {},

@@ -11,6 +11,8 @@ All notable changes to the FilmSage Flutter client. Format:
 - Web: a bee-guided tour of the app in all nine languages, with tasks to complete along the way and a short review at the end that is sent to the server (the privacy page says so) (saved on the device, copied by the person). It opens only from the invite link, `/?tour=invite`.
 
 ### Changed
+- Ratings: twelve boxes with colour emoji, always in the same place, three across (two on phones); the ones you choose are yellow. New: Feel-Good, Thrilling, Scary, Disturbing. "Broke my heart" shows as Moved Me and "Shocked me" as Disturbing (#83).
+- Loading: shimmering shapes of what is coming, also while the site starts; the bee loader is gone (#83).
 - Lists in Explore have a full menu: Share, Edit and Delete for their owner, Share and Report for others; a list's own page can report it too (#82).
 - Explore: All, Takes, Topics, Lists and Filter stay under the top bar while scrolling; a kind chosen from further down starts with its posts there (#82).
 - My five faves on someone's profile look as in Collections (#82).

@@ -821,28 +821,34 @@ class AppLocalizationsJa extends AppLocalizations {
   String get reviewReactionLoved => '大好き';
 
   @override
-  String get reviewReactionBrokeHeart => '胸が張り裂けた';
+  String get reviewReactionFeelGood => '心温まる';
 
   @override
-  String get reviewReactionBlewMind => '衝撃を受けた';
+  String get reviewReactionThrilling => 'ハラハラする';
 
   @override
-  String get reviewReactionMadeCry => '泣いた';
+  String get reviewReactionScary => '怖い';
 
   @override
-  String get reviewReactionShocked => 'ショックだった';
+  String get reviewReactionDisturbing => '不穏';
 
   @override
-  String get reviewReactionMadeLaugh => '笑った';
+  String get reviewReactionBlewMind => '衝撃的';
 
   @override
-  String get reviewReactionBored => '退屈だった';
+  String get reviewReactionMadeCry => '感動した';
 
   @override
-  String get reviewReactionDisappointed => 'がっかりした';
+  String get reviewReactionMadeLaugh => '笑える';
 
   @override
-  String get reviewReactionMadeThink => '考えさせられた';
+  String get reviewReactionBored => '退屈';
+
+  @override
+  String get reviewReactionDisappointed => '期待外れ';
+
+  @override
+  String get reviewReactionMadeThink => '考えさせられる';
 
   @override
   String get reviewReactionMasterpiece => '最高傑作';
@@ -5382,7 +5388,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get ourStoryTitle => '10点中7点って、何が？';
 
   @override
-  String get ourStoryTenFeelings => '10点満点より、10の気持ち。';
+  String get ourStoryTenFeelings => '10点満点より、12の気持ち。';
 
   @override
   String get ourStoryTalk =>
@@ -5432,7 +5438,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get guideFeel =>
-      '「大好き」から「退屈だった」まで、10の気持ちから3つまで選べます。各映画のページで、ほかの人がどう感じたかもわかります。';
+      '「大好き」から「退屈」まで、12の気持ちから3つまで選べます。各映画のページで、ほかの人がどう感じたかもわかります。';
 
   @override
   String get guideTakeTitle => '感想を書く';

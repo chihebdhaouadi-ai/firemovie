@@ -1526,55 +1526,67 @@ abstract class AppLocalizations {
   /// No description provided for @reviewReactionLoved.
   ///
   /// In en, this message translates to:
-  /// **'Loved it'**
+  /// **'Loved It'**
   String get reviewReactionLoved;
 
-  /// No description provided for @reviewReactionBrokeHeart.
+  /// No description provided for @reviewReactionFeelGood.
   ///
   /// In en, this message translates to:
-  /// **'Broke my heart'**
-  String get reviewReactionBrokeHeart;
+  /// **'Feel-Good'**
+  String get reviewReactionFeelGood;
+
+  /// No description provided for @reviewReactionThrilling.
+  ///
+  /// In en, this message translates to:
+  /// **'Thrilling'**
+  String get reviewReactionThrilling;
+
+  /// No description provided for @reviewReactionScary.
+  ///
+  /// In en, this message translates to:
+  /// **'Scary'**
+  String get reviewReactionScary;
+
+  /// No description provided for @reviewReactionDisturbing.
+  ///
+  /// In en, this message translates to:
+  /// **'Disturbing'**
+  String get reviewReactionDisturbing;
 
   /// No description provided for @reviewReactionBlewMind.
   ///
   /// In en, this message translates to:
-  /// **'Blew my mind'**
+  /// **'Mind-Blown'**
   String get reviewReactionBlewMind;
 
   /// No description provided for @reviewReactionMadeCry.
   ///
   /// In en, this message translates to:
-  /// **'Made me cry'**
+  /// **'Moved Me'**
   String get reviewReactionMadeCry;
-
-  /// No description provided for @reviewReactionShocked.
-  ///
-  /// In en, this message translates to:
-  /// **'Shocked me'**
-  String get reviewReactionShocked;
 
   /// No description provided for @reviewReactionMadeLaugh.
   ///
   /// In en, this message translates to:
-  /// **'Made me laugh'**
+  /// **'Funny'**
   String get reviewReactionMadeLaugh;
 
   /// No description provided for @reviewReactionBored.
   ///
   /// In en, this message translates to:
-  /// **'Bored me'**
+  /// **'Boring'**
   String get reviewReactionBored;
 
   /// No description provided for @reviewReactionDisappointed.
   ///
   /// In en, this message translates to:
-  /// **'Disappointed me'**
+  /// **'Disappointing'**
   String get reviewReactionDisappointed;
 
   /// No description provided for @reviewReactionMadeThink.
   ///
   /// In en, this message translates to:
-  /// **'Made me think'**
+  /// **'Thought-Provoking'**
   String get reviewReactionMadeThink;
 
   /// No description provided for @reviewReactionMasterpiece.
@@ -9194,7 +9206,7 @@ abstract class AppLocalizations {
   /// No description provided for @ourStoryTenFeelings.
   ///
   /// In en, this message translates to:
-  /// **'Ten feelings instead of ten points.'**
+  /// **'Twelve feelings instead of ten points.'**
   String get ourStoryTenFeelings;
 
   /// No description provided for @ourStoryTalk.
@@ -9278,7 +9290,7 @@ abstract class AppLocalizations {
   /// No description provided for @guideFeel.
   ///
   /// In en, this message translates to:
-  /// **'There are ten feelings, from “Loved it” to “Bored me”. Pick up to three. Every film’s page shows what it did to other people.'**
+  /// **'There are twelve feelings, from “Loved It” to “Boring”. Pick up to three. Every film’s page shows what it did to other people.'**
   String get guideFeel;
 
   /// No description provided for @guideTakeTitle.

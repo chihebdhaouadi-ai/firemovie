@@ -11,7 +11,7 @@ import '../../../core/layout/window_size.dart';
 import '../../../core/theme/app_icons.dart';
 import '../../../core/theme/home_look.dart';
 import '../../../core/widgets/app_sheet.dart' show LastClick;
-import '../../../core/widgets/brand.dart';
+import '../../../core/widgets/shimmer_loading.dart';
 import '../../../core/l10n_context.dart';
 import '../../../core/widgets/luxe_palette.dart';
 import '../data/messaging_models.dart';
@@ -1070,7 +1070,7 @@ class _ChatScreenState extends State<ChatScreen> {
     // The bars at the top float over the messages.
     final top = _headerHeight + (pinned.isEmpty ? 0 : 52);
     final list = _loading
-        ? const Center(child: BeeLoader())
+        ? const ShimmerLoading(LoadingShape.chat)
         : _messages.isEmpty && voteCard == null
             ? Center(child: ChatChip(l10n.chatStart))
             : NotificationListener<ScrollMetricsNotification>(

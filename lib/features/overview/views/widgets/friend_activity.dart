@@ -273,14 +273,10 @@ class _FeelingBadges extends StatelessWidget {
                 alignment: Alignment.center,
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
-                  gradient: reactionGradient(feelings[i]),
+                  color: LuxeColors.surface2,
                   border: Border.all(color: LuxeColors.surface, width: 2),
                 ),
-                child: Icon(
-                  reactionLook(feelings[i]).$1,
-                  size: 11,
-                  color: Colors.white,
-                ),
+                child: reactionIcon(feelings[i], size: 14),
               ),
             ),
         ],

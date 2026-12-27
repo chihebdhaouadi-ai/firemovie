@@ -95,9 +95,8 @@ class FeelingChip extends StatelessWidget {
                   final stacked = compact && fill && !tag;
                   final icon = FeelingIcon(
                     feeling: feeling,
-                    size: tag ? 13 : (compact ? 18 : 22),
+                    size: tag ? 15 : (compact ? 18 : 22),
                     animate: selected && animate,
-                    color: selected ? foreground : null,
                   );
                   final text = Text(
                     label,

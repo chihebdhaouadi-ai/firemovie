@@ -5,7 +5,7 @@ import 'package:bootstrap_icons/bootstrap_icons.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 
-import '../../../../core/widgets/brand.dart';
+import '../../../../core/widgets/shimmer_loading.dart';
 import '../../../../core/l10n_context.dart';
 import '../../../../core/widgets/luxe_palette.dart';
 import '../../../film_reviews/data/api_review_repository.dart';
@@ -346,7 +346,7 @@ class _ListFilmPopupState extends State<ListFilmPopup> {
         Center(
           child: Padding(
             padding: const EdgeInsets.all(8),
-            child: const BeeLoader(size: 48),
+            child: const ShimmerLoading(LoadingShape.lines),
           ),
         ),
       ];

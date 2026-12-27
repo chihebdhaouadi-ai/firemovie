@@ -821,28 +821,34 @@ class AppLocalizationsKo extends AppLocalizations {
   String get reviewReactionLoved => '정말 좋았어요';
 
   @override
-  String get reviewReactionBrokeHeart => '가슴이 아팠어요';
+  String get reviewReactionFeelGood => '기분 좋은';
 
   @override
-  String get reviewReactionBlewMind => '소름 돋았어요';
+  String get reviewReactionThrilling => '짜릿한';
 
   @override
-  String get reviewReactionMadeCry => '울었어요';
+  String get reviewReactionScary => '무서운';
 
   @override
-  String get reviewReactionShocked => '충격이었어요';
+  String get reviewReactionDisturbing => '불편한';
 
   @override
-  String get reviewReactionMadeLaugh => '웃었어요';
+  String get reviewReactionBlewMind => '충격적인';
 
   @override
-  String get reviewReactionBored => '지루했어요';
+  String get reviewReactionMadeCry => '감동적인';
 
   @override
-  String get reviewReactionDisappointed => '실망했어요';
+  String get reviewReactionMadeLaugh => '웃긴';
 
   @override
-  String get reviewReactionMadeThink => '생각하게 했어요';
+  String get reviewReactionBored => '지루한';
+
+  @override
+  String get reviewReactionDisappointed => '실망스러운';
+
+  @override
+  String get reviewReactionMadeThink => '생각하게 하는';
 
   @override
   String get reviewReactionMasterpiece => '걸작';
@@ -5385,7 +5391,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get ourStoryTitle => '10점 만점에 7점, 뭐가요?';
 
   @override
-  String get ourStoryTenFeelings => '10점 만점 대신 열 가지 느낌.';
+  String get ourStoryTenFeelings => '10점 만점 대신 열두 가지 느낌.';
 
   @override
   String get ourStoryTalk =>
@@ -5435,7 +5441,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get guideFeel =>
-      '“정말 좋았어요”부터 “지루했어요”까지 열 가지 느낌 중 세 개까지 고르세요. 영화마다 다른 사람들이 무엇을 느꼈는지도 볼 수 있어요.';
+      '“정말 좋았어요”부터 “지루한”까지 열두 가지 느낌 중 세 개까지 고르세요. 영화마다 다른 사람들이 무엇을 느꼈는지도 볼 수 있어요.';
 
   @override
   String get guideTakeTitle => '감상 쓰기';

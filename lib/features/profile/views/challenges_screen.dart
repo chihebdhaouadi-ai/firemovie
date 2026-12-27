@@ -7,7 +7,7 @@ import '../../../core/l10n_context.dart';
 import '../../../core/layout/window_size.dart';
 import '../../../core/routing/app_address.dart';
 import '../../../core/theme/home_look.dart';
-import '../../../core/widgets/brand.dart';
+import '../../../core/widgets/shimmer_loading.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../find/data/recent_searches_store.dart';
 import '../../find/views/widgets/film/film_facts.dart' show FilmHeading;
@@ -297,8 +297,8 @@ class _ChallengesScreenState extends State<ChallengesScreen> {
     }
     if (curated == null) {
       return const Padding(
-        padding: EdgeInsets.only(top: 48),
-        child: Center(child: BeeLoader()),
+        padding: EdgeInsets.only(top: 8),
+        child: ShimmerLoading(LoadingShape.posters),
       );
     }
     if (_query.isNotEmpty) return _results(l10n, curated);

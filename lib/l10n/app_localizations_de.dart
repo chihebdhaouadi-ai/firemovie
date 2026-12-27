@@ -843,19 +843,25 @@ class AppLocalizationsDe extends AppLocalizations {
   String get reviewReactionLoved => 'Geliebt';
 
   @override
-  String get reviewReactionBrokeHeart => 'Herzzerreißend';
+  String get reviewReactionFeelGood => 'Wohlfühlfilm';
+
+  @override
+  String get reviewReactionThrilling => 'Spannend';
+
+  @override
+  String get reviewReactionScary => 'Gruselig';
+
+  @override
+  String get reviewReactionDisturbing => 'Verstörend';
 
   @override
   String get reviewReactionBlewMind => 'Umwerfend';
 
   @override
-  String get reviewReactionMadeCry => 'Zum Weinen';
+  String get reviewReactionMadeCry => 'Bewegend';
 
   @override
-  String get reviewReactionShocked => 'Schockierend';
-
-  @override
-  String get reviewReactionMadeLaugh => 'Zum Lachen';
+  String get reviewReactionMadeLaugh => 'Lustig';
 
   @override
   String get reviewReactionBored => 'Langweilig';
@@ -864,7 +870,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get reviewReactionDisappointed => 'Enttäuschend';
 
   @override
-  String get reviewReactionMadeThink => 'Zum Nachdenken';
+  String get reviewReactionMadeThink => 'Nachdenklich';
 
   @override
   String get reviewReactionMasterpiece => 'Meisterwerk';
@@ -5610,7 +5616,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get ourStoryTitle => 'Sieben von zehn was?';
 
   @override
-  String get ourStoryTenFeelings => 'Zehn Gefühle statt zehn Punkte.';
+  String get ourStoryTenFeelings => 'Zwölf Gefühle statt zehn Punkte.';
 
   @override
   String get ourStoryTalk =>
@@ -5661,7 +5667,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get guideFeel =>
-      'Es gibt zehn Gefühle, von „Geliebt“ bis „Langweilig“. Wähle bis zu drei. Auf jeder Filmseite steht, was der Film mit anderen gemacht hat.';
+      'Es gibt zwölf Gefühle, von „Geliebt“ bis „Langweilig“. Wähle bis zu drei. Auf jeder Filmseite steht, was der Film mit anderen gemacht hat.';
 
   @override
   String get guideTakeTitle => 'Schreib eine Meinung';

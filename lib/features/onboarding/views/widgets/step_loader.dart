@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../../core/l10n_context.dart';
-import '../../../../core/widgets/brand.dart';
+import '../../../../core/widgets/shimmer_loading.dart';
 import '../../../home/views/widgets/calm/calm_controls.dart';
 
 /// The bee while a step loads, a way to try again when it fails.
@@ -23,8 +23,8 @@ class StepLoader<T> extends StatelessWidget {
         builder: (context, snapshot) {
           if (snapshot.connectionState != ConnectionState.done) {
             return const Padding(
-              padding: EdgeInsets.symmetric(vertical: 48),
-              child: Center(child: BeeLoader()),
+              padding: EdgeInsets.only(top: 8, bottom: 24),
+              child: ShimmerLoading(LoadingShape.posters),
             );
           }
           final data = snapshot.data;

@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../widgets/brand.dart';
+import '../widgets/shimmer_loading.dart';
 import '../../features/about/views/new_here_page.dart';
 import '../../features/about/views/our_story_page.dart';
 import '../../features/about/views/privacy_page.dart';
@@ -145,7 +145,7 @@ class _LinkedPageState<T> extends State<LinkedPage<T>> {
             appBar: AppBar(backgroundColor: background),
             body: Center(
               child: error == null
-                  ? const BeeLoader()
+                  ? const ShimmerLoading(LoadingShape.page)
                   : Column(
                       mainAxisSize: MainAxisSize.min,
                       children: [

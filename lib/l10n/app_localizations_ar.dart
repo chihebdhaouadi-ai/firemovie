@@ -832,28 +832,34 @@ class AppLocalizationsAr extends AppLocalizations {
   String get reviewReactionLoved => 'أحببته';
 
   @override
-  String get reviewReactionBrokeHeart => 'أوجع قلبي';
+  String get reviewReactionFeelGood => 'مبهج';
 
   @override
-  String get reviewReactionBlewMind => 'أذهلني';
+  String get reviewReactionThrilling => 'مشوّق';
 
   @override
-  String get reviewReactionMadeCry => 'أبكاني';
+  String get reviewReactionScary => 'مخيف';
 
   @override
-  String get reviewReactionShocked => 'صدمني';
+  String get reviewReactionDisturbing => 'مقلق';
 
   @override
-  String get reviewReactionMadeLaugh => 'أضحكني';
+  String get reviewReactionBlewMind => 'مذهل';
 
   @override
-  String get reviewReactionBored => 'أصابني بالملل';
+  String get reviewReactionMadeCry => 'مؤثر';
 
   @override
-  String get reviewReactionDisappointed => 'خيّب أملي';
+  String get reviewReactionMadeLaugh => 'مضحك';
 
   @override
-  String get reviewReactionMadeThink => 'جعلني أفكر';
+  String get reviewReactionBored => 'ممل';
+
+  @override
+  String get reviewReactionDisappointed => 'مخيّب للآمال';
+
+  @override
+  String get reviewReactionMadeThink => 'يدعو للتفكير';
 
   @override
   String get reviewReactionMasterpiece => 'تحفة';
@@ -5521,7 +5527,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get ourStoryTitle => 'سبعة من عشرة، ماذا يعني ذلك؟';
 
   @override
-  String get ourStoryTenFeelings => 'عشرة مشاعر بدل عشر نقاط.';
+  String get ourStoryTenFeelings => 'اثنا عشر شعورًا بدل عشر نقاط.';
 
   @override
   String get ourStoryTalk =>
@@ -5571,7 +5577,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get guideFeel =>
-      'هناك عشرة مشاعر، من الحب إلى الملل. اختر حتى ثلاثة منها. صفحة كل فيلم تعرض ما فعله بالآخرين.';
+      'هناك اثنا عشر شعورًا، من الحب إلى الملل. اختر حتى ثلاثة منها. صفحة كل فيلم تعرض ما فعله بالآخرين.';
 
   @override
   String get guideTakeTitle => 'اكتب رأيًا';

@@ -5,7 +5,7 @@ import '../../../../../account/views/widgets/auth_shell.dart'
     show authFieldDecoration;
 import '../../../../../core/l10n_context.dart';
 import '../../../../../core/theme/home_look.dart';
-import '../../../../../core/widgets/brand.dart';
+import '../../../../../core/widgets/shimmer_loading.dart';
 import '../../../bloc/home_screen_state.dart';
 import '../../../data/home_models.dart';
 import '../calm/calm_controls.dart';
@@ -56,8 +56,8 @@ class _FilmShelfState extends State<FilmShelf> {
     final l10n = context.l10n;
     return switch (widget.state) {
       SectionLoading() => const Padding(
-          padding: EdgeInsets.symmetric(vertical: 56),
-          child: Center(child: BeeLoader()),
+          padding: EdgeInsets.only(top: 8, bottom: 24),
+          child: ShimmerLoading(LoadingShape.posters),
         ),
       SectionError() => CalmEmpty(
           text: l10n.homeSectionErrorTitle,

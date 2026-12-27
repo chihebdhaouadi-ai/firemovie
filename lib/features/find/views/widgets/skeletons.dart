@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:shimmer/shimmer.dart';
+
+import '../../../../core/widgets/shimmer_loading.dart';
 
 import '../../../../core/theme/app_theme.dart';
 
@@ -10,15 +11,8 @@ class FindShimmer extends StatelessWidget {
   final Widget child;
 
   @override
-  Widget build(BuildContext context) {
-    final content = ExcludeSemantics(child: child);
-    if (MediaQuery.disableAnimationsOf(context)) return content;
-    return Shimmer.fromColors(
-      baseColor: AppColors.surface,
-      highlightColor: AppColors.surfaceRaised,
-      child: content,
-    );
-  }
+  Widget build(BuildContext context) =>
+      ExcludeSemantics(child: ShimmerLight(child: child));
 }
 
 /// A row skeleton shaped like a search result.

@@ -9,6 +9,18 @@ import 'package:flutter_test/flutter_test.dart';
 import 'review_test_support.dart';
 
 void main() {
+  test('feelings no longer offered show as what comes closest', () {
+    expect(FilmReaction.values, hasLength(12));
+    expect(FilmReaction.fromApi('broke_heart'), FilmReaction.madeCry);
+    expect(FilmReaction.fromApi('shocked'), FilmReaction.disturbing);
+    expect(FilmReaction.fromApi('something_new'), isNull);
+    // Two that became one count once; unknown ones are left out.
+    expect(
+      FilmReaction.listFromApi(['made_cry', 'broke_heart', 'nope', 'loved']),
+      [FilmReaction.madeCry, FilmReaction.loved],
+    );
+  });
+
   test('summary parses all feelings in pick order and the people total', () {
     final summary = ReviewParser.summary({
       ...summaryJson(myReaction: 'made_think'),
@@ -35,7 +47,7 @@ void main() {
     await cubit.load();
 
     final saved = await cubit.setFeelings(
-      [FilmReaction.loved, FilmReaction.shocked],
+      [FilmReaction.loved, FilmReaction.disturbing],
     );
 
     expect(saved, isFalse);

@@ -5,7 +5,7 @@ import 'package:flutter/material.dart';
 
 import '../../../../../core/l10n_context.dart';
 import '../../../../../core/theme/home_look.dart';
-import '../../../../../core/widgets/brand.dart';
+import '../../../../../core/widgets/shimmer_loading.dart';
 import '../../../../movie_lists/data/movie_list.dart';
 import '../../../../movie_lists/data/movie_list_repository.dart';
 import '../../../../movie_lists/presentation/create_movie_list_screen.dart';
@@ -84,8 +84,8 @@ class _ListShelfState extends State<ListShelf> {
     }
     if (mine == null) {
       return const Padding(
-        padding: EdgeInsets.symmetric(vertical: 56),
-        child: Center(child: BeeLoader()),
+        padding: EdgeInsets.only(top: 8, bottom: 24),
+        child: ShimmerLoading(LoadingShape.posters, count: 1),
       );
     }
     return Column(

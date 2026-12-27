@@ -540,30 +540,18 @@ class _TakeMeta extends StatelessWidget {
   }
 }
 
-/// One of a person's feelings as a small gradient circle with its icon.
+/// One of a person's feelings as its picture.
 class _FeelingDot extends StatelessWidget {
   const _FeelingDot({required this.feeling});
 
   final FilmReaction feeling;
 
   @override
-  Widget build(BuildContext context) {
-    final (_, deep) = reactionColors(feeling);
-    return Tooltip(
-      message: reactionLabel(context.l10n, feeling),
-      child: Container(
-        width: 24,
-        height: 24,
-        alignment: Alignment.center,
-        decoration: BoxDecoration(
-          shape: BoxShape.circle,
-          gradient: reactionGradient(feeling),
-          boxShadow: [
-            BoxShadow(color: deep.withValues(alpha: .35), blurRadius: 6),
-          ],
+  Widget build(BuildContext context) => Tooltip(
+        message: reactionLabel(context.l10n, feeling),
+        child: SizedBox.square(
+          dimension: 24,
+          child: Center(child: reactionIcon(feeling, size: 21)),
         ),
-        child: Icon(reactionLook(feeling).$1, size: 13, color: Colors.white),
-      ),
-    );
-  }
+      );
 }

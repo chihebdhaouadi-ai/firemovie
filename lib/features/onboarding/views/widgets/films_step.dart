@@ -7,7 +7,7 @@ import 'package:flutter/material.dart';
 import '../../../../account/views/widgets/auth_shell.dart';
 import '../../../../core/l10n_context.dart';
 import '../../../../core/theme/home_look.dart';
-import '../../../../core/widgets/brand.dart';
+import '../../../../core/widgets/shimmer_loading.dart';
 import '../../../find/data/movie.dart';
 import '../../../home/views/widgets/calm/calm_controls.dart';
 import 'step_loader.dart';
@@ -123,8 +123,8 @@ class _FilmsStepState extends State<FilmsStep> {
             builder: (context, snapshot) {
               if (snapshot.connectionState != ConnectionState.done) {
                 return const Padding(
-                  padding: EdgeInsets.symmetric(vertical: 48),
-                  child: Center(child: BeeLoader()),
+                  padding: EdgeInsets.only(top: 8, bottom: 24),
+                  child: ShimmerLoading(LoadingShape.posters),
                 );
               }
               if (snapshot.hasError) {

@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../../../../core/widgets/brand.dart';
+import '../../../../core/widgets/shimmer_loading.dart';
 
 /// A part of the profile on its way.
 class ProfileLoading extends StatelessWidget {
@@ -8,7 +8,7 @@ class ProfileLoading extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => const Padding(
-        padding: EdgeInsets.symmetric(vertical: 56),
-        child: Center(child: BeeLoader()),
+        padding: EdgeInsets.only(top: 8, bottom: 24),
+        child: ShimmerLoading(LoadingShape.posters),
       );
 }

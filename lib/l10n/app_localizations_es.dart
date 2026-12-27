@@ -837,28 +837,34 @@ class AppLocalizationsEs extends AppLocalizations {
   String get reviewReactionLoved => 'Me encantó';
 
   @override
-  String get reviewReactionBrokeHeart => 'Me rompió el corazón';
+  String get reviewReactionFeelGood => 'Reconfortante';
 
   @override
-  String get reviewReactionBlewMind => 'Me voló la cabeza';
+  String get reviewReactionThrilling => 'Emocionante';
 
   @override
-  String get reviewReactionMadeCry => 'Me hizo llorar';
+  String get reviewReactionScary => 'Aterradora';
 
   @override
-  String get reviewReactionShocked => 'Me impactó';
+  String get reviewReactionDisturbing => 'Perturbadora';
 
   @override
-  String get reviewReactionMadeLaugh => 'Me hizo reír';
+  String get reviewReactionBlewMind => 'Alucinante';
 
   @override
-  String get reviewReactionBored => 'Me aburrió';
+  String get reviewReactionMadeCry => 'Conmovedora';
 
   @override
-  String get reviewReactionDisappointed => 'Me decepcionó';
+  String get reviewReactionMadeLaugh => 'Divertida';
 
   @override
-  String get reviewReactionMadeThink => 'Me hizo pensar';
+  String get reviewReactionBored => 'Aburrida';
+
+  @override
+  String get reviewReactionDisappointed => 'Decepcionante';
+
+  @override
+  String get reviewReactionMadeThink => 'Hace pensar';
 
   @override
   String get reviewReactionMasterpiece => 'Obra maestra';
@@ -5559,7 +5565,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get ourStoryTenFeelings =>
-      'Diez sentimientos en lugar de diez puntos.';
+      'Doce sentimientos en lugar de diez puntos.';
 
   @override
   String get ourStoryTalk =>
@@ -5609,7 +5615,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get guideFeel =>
-      'Hay diez sentimientos, de «Me encantó» a «Me aburrió». Elige hasta tres. La página de cada película muestra qué les hizo a los demás.';
+      'Hay doce sentimientos, de «Me encantó» a «Aburrida». Elige hasta tres. La página de cada película muestra qué les hizo a los demás.';
 
   @override
   String get guideTakeTitle => 'Escribe una opinión';

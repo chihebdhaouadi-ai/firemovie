@@ -1,4 +1,5 @@
 import 'package:film_wise_mobile/core/widgets/brand.dart';
+import 'package:film_wise_mobile/core/widgets/shimmer_loading.dart';
 import 'package:film_wise_mobile/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -54,15 +55,14 @@ void main() {
       await tester.runAsync(() async {
         await _pump(
           tester,
-          const Column(
-              children: [BrandLogo(), BrandLogo(nameless: true), BeeLoader()]),
+          const Column(children: [BrandLogo(), BrandLogo(nameless: true)]),
           brightness: brightness,
         );
         await Future<void>.delayed(const Duration(milliseconds: 300));
       });
       await tester.pump();
       final drawings = find.byType(RawLottie);
-      expect(drawings, findsNWidgets(3));
+      expect(drawings, findsNWidgets(2));
       List<double> at() => [
             for (final drawing in tester.widgetList<RawLottie>(drawings))
               drawing.progress,
@@ -70,10 +70,9 @@ void main() {
       final before = at();
       await tester.pump(const Duration(milliseconds: 500));
       final after = at();
-      // The name stands still; the bee and the loader move.
+      // The name stands still; the bee moves.
       expect(after[0], before[0]);
       expect(after[1], isNot(before[1]));
-      expect(after[2], isNot(before[2]));
       await tester.pumpWidget(const SizedBox());
     }
   });
@@ -84,7 +83,7 @@ void main() {
     tester.platformDispatcher.accessibilityFeaturesTestValue =
         const FakeAccessibilityFeatures(disableAnimations: true);
     addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
-    await _pump(tester, const BeeLoader());
+    await _pump(tester, const ShimmerLoading(LoadingShape.rows));
     await tester.pumpAndSettle();
     expect(BrandMotion.on, isFalse);
   });

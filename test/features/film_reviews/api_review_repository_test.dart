@@ -208,12 +208,12 @@ void main() {
       seen,
     );
 
-    await repository.setReaction('tt1', FilmReaction.brokeHeart);
+    await repository.setReaction('tt1', FilmReaction.feelGood);
     await repository.setReaction('tt1', null);
 
     expect(seen[0].method, 'PUT');
     expect(seen[0].url.path, '/api/takes/films/tt1/reaction/');
-    expect(jsonDecode(seen[0].body), {'reaction': 'broke_heart'});
+    expect(jsonDecode(seen[0].body), {'reaction': 'feel_good'});
     expect(jsonDecode(seen[1].body), {'reaction': null});
   });
 
@@ -409,7 +409,7 @@ void main() {
     expect(reply.parentId, 9);
   });
 
-  test('an unknown reaction from the server is a bad response', () async {
+  test('a take with a feeling this app does not know still shows', () async {
     final repository = _repository(
       (_) async => http.Response(
         jsonEncode({
@@ -422,16 +422,8 @@ void main() {
       <http.Request>[],
     );
 
-    await expectLater(
-      repository.postTake('tt1', body: 'Hmm'),
-      throwsA(
-        isA<ServerFailure>().having(
-          (failure) => failure.code,
-          'code',
-          'bad_response',
-        ),
-      ),
-    );
+    final take = await repository.postTake('tt1', body: 'Hmm');
+    expect(take.reaction, isNull);
   });
 
   test('setCommentVote puts the vote and parses the new counts', () async {

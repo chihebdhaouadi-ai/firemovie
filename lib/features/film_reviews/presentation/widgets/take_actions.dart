@@ -3,7 +3,7 @@ import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
-import '../../../../core/widgets/brand.dart';
+import '../../../../core/widgets/shimmer_loading.dart';
 import '../../../../core/widgets/app_sheet.dart';
 import '../../../../core/session.dart';
 import '../../../../core/auth/auth_gate.dart';
@@ -893,7 +893,7 @@ class _ShareTakeSheetState extends State<_ShareTakeSheet> {
     } else if (friends == null) {
       list = Padding(
         padding: EdgeInsets.symmetric(vertical: 24),
-        child: const Center(child: BeeLoader()),
+        child: const ShimmerLoading(LoadingShape.rows, count: 3),
       );
     } else if (friends.isEmpty) {
       list = Padding(

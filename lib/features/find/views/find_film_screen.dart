@@ -2,7 +2,7 @@ import 'package:bootstrap_icons/bootstrap_icons.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
-import '../../../core/widgets/brand.dart';
+import '../../../core/widgets/shimmer_loading.dart';
 import '../../../core/routing/app_address.dart';
 import '../../../core/auth/auth_gate.dart';
 import '../../../core/l10n_context.dart';
@@ -522,9 +522,7 @@ class _FindFilmViewState extends State<_FindFilmView> {
     if (loadingMore) {
       return const Padding(
         padding: EdgeInsets.all(24),
-        child: Center(
-          child: BeeLoader(size: 48),
-        ),
+        child: ShimmerLoading(LoadingShape.rows, count: 2),
       );
     }
     // Built once it is near the screen: more films come without a click.

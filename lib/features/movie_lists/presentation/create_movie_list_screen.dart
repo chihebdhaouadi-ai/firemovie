@@ -10,7 +10,7 @@ import '../../../core/l10n_context.dart';
 import '../../../core/motion.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/theme/home_look.dart';
-import '../../../core/widgets/brand.dart';
+import '../../../core/widgets/shimmer_loading.dart';
 import '../../../core/widgets/composer_sheet.dart' show composerRoute;
 import '../../find/data/find_repository.dart';
 import '../../find/data/movie.dart';
@@ -542,7 +542,7 @@ class _CreateMovieListScreenState extends State<CreateMovieListScreen> {
           ] else if (_searching)
             const Padding(
               padding: EdgeInsets.only(top: 24),
-              child: Center(child: BeeLoader()),
+              child: ShimmerLoading(LoadingShape.posters, count: 1),
             )
           else
             note(l10n.listSearchEmpty),

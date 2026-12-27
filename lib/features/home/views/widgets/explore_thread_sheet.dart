@@ -5,7 +5,7 @@ import 'package:bootstrap_icons/bootstrap_icons.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
-import '../../../../core/widgets/brand.dart';
+import '../../../../core/widgets/shimmer_loading.dart';
 import '../../../../core/session.dart';
 import '../../../../core/auth/auth_gate.dart';
 import '../../../../core/l10n_context.dart';
@@ -617,7 +617,7 @@ class _ExploreThreadSheetState extends State<_ExploreThreadSheet> {
   Widget _threadContent() {
     final l10n = context.l10n;
     if (_loading) {
-      return const Center(child: BeeLoader());
+      return const ShimmerLoading(LoadingShape.rows);
     }
     final comments = _comments;
     if (comments == null) {

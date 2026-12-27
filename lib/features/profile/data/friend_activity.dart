@@ -82,10 +82,7 @@ class ActivityItem {
         _ => null,
       },
       seen: json['seen'] as bool? ?? false,
-      feelings: [
-        for (final value in json['feelings'] as List? ?? const [])
-          ...FilmReaction.values.where((r) => r.apiValue == value),
-      ],
+      feelings: FilmReaction.listFromApi(json['feelings'] as List? ?? const []),
       text: json['text'] as String? ?? '',
       post: take == null
           ? null

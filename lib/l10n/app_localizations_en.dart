@@ -832,31 +832,37 @@ class AppLocalizationsEn extends AppLocalizations {
   String get reviewReactionHint => 'Tap the one that fits best.';
 
   @override
-  String get reviewReactionLoved => 'Loved it';
+  String get reviewReactionLoved => 'Loved It';
 
   @override
-  String get reviewReactionBrokeHeart => 'Broke my heart';
+  String get reviewReactionFeelGood => 'Feel-Good';
 
   @override
-  String get reviewReactionBlewMind => 'Blew my mind';
+  String get reviewReactionThrilling => 'Thrilling';
 
   @override
-  String get reviewReactionMadeCry => 'Made me cry';
+  String get reviewReactionScary => 'Scary';
 
   @override
-  String get reviewReactionShocked => 'Shocked me';
+  String get reviewReactionDisturbing => 'Disturbing';
 
   @override
-  String get reviewReactionMadeLaugh => 'Made me laugh';
+  String get reviewReactionBlewMind => 'Mind-Blown';
 
   @override
-  String get reviewReactionBored => 'Bored me';
+  String get reviewReactionMadeCry => 'Moved Me';
 
   @override
-  String get reviewReactionDisappointed => 'Disappointed me';
+  String get reviewReactionMadeLaugh => 'Funny';
 
   @override
-  String get reviewReactionMadeThink => 'Made me think';
+  String get reviewReactionBored => 'Boring';
+
+  @override
+  String get reviewReactionDisappointed => 'Disappointing';
+
+  @override
+  String get reviewReactionMadeThink => 'Thought-Provoking';
 
   @override
   String get reviewReactionMasterpiece => 'Masterpiece';
@@ -5517,7 +5523,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get ourStoryTitle => 'Seven out of ten what?';
 
   @override
-  String get ourStoryTenFeelings => 'Ten feelings instead of ten points.';
+  String get ourStoryTenFeelings => 'Twelve feelings instead of ten points.';
 
   @override
   String get ourStoryTalk =>
@@ -5568,7 +5574,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get guideFeel =>
-      'There are ten feelings, from “Loved it” to “Bored me”. Pick up to three. Every film’s page shows what it did to other people.';
+      'There are twelve feelings, from “Loved It” to “Boring”. Pick up to three. Every film’s page shows what it did to other people.';
 
   @override
   String get guideTakeTitle => 'Write a take';

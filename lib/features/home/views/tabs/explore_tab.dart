@@ -7,7 +7,7 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart' show ScrollCacheExtent;
 
-import '../../../../core/widgets/brand.dart';
+import '../../../../core/widgets/shimmer_loading.dart';
 import '../../data/home_models.dart';
 import '../../../../core/l10n_context.dart';
 import '../../../../core/motion.dart';
@@ -544,10 +544,8 @@ class _ExploreTabState extends State<ExploreTab> {
     WidgetsBinding.instance.addPostFrameCallback((_) => _loadMore());
     return const Padding(
       key: ValueKey('explore-loading-more'),
-      padding: EdgeInsets.all(28),
-      child: Center(
-        child: BeeLoader(size: 48),
-      ),
+      padding: EdgeInsets.symmetric(vertical: 12),
+      child: ShimmerLoading(LoadingShape.posts, count: 1),
     );
   }
 
@@ -555,7 +553,7 @@ class _ExploreTabState extends State<ExploreTab> {
   Widget build(BuildContext context) {
     final entries = _entries;
     final instead = entries == null
-        ? (_failed ? _error(context) : const Center(child: BeeLoader()))
+        ? (_failed ? _error(context) : const ShimmerLoading(LoadingShape.posts))
         : entries.isEmpty
             ? (_feed.listsFailed
                 ? Center(child: _listLoadError(context))
@@ -755,7 +753,8 @@ class _ExploreTabState extends State<ExploreTab> {
             hasScrollBody: false,
             child: Padding(
               // In the posts' column, not across the side one.
-              padding: column.add(const EdgeInsets.symmetric(vertical: 48)),
+              padding: column.add(
+                  EdgeInsets.symmetric(vertical: _entries == null ? 0 : 48)),
               child: instead,
             ),
           ),

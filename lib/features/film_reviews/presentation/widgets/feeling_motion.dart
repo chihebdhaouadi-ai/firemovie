@@ -16,9 +16,8 @@ const _pace = 1.7;
 Duration _paced(int milliseconds) =>
     Duration(milliseconds: (milliseconds * _pace).round());
 
-/// A feeling's icon. Painted in the feeling's gradient unless [color] is
-/// given. When [animate] is true it loops a small motion of its own (a heart
-/// beat, a falling tear, a tilting trophy…), unless the platform asks for
+/// A feeling's picture. When [animate] is true it loops a small motion of its own (a heart
+/// beat, a turning sun, a tilting trophy…), unless the platform asks for
 /// reduced motion.
 class FeelingIcon extends StatefulWidget {
   const FeelingIcon({
@@ -26,13 +25,11 @@ class FeelingIcon extends StatefulWidget {
     required this.feeling,
     this.size = 24,
     this.animate = false,
-    this.color,
   });
 
   final FilmReaction feeling;
   final double size;
   final bool animate;
-  final Color? color;
 
   @override
   State<FeelingIcon> createState() => _FeelingIconState();
@@ -47,12 +44,14 @@ class _FeelingIconState extends State<FeelingIcon>
 
   static Duration _loopFor(FilmReaction feeling) => switch (feeling) {
         FilmReaction.loved => _paced(1200),
-        FilmReaction.brokeHeart => _paced(1800),
+        FilmReaction.feelGood => _paced(3000),
         FilmReaction.madeCry => _paced(1800),
         FilmReaction.blewMind => _paced(1600),
         FilmReaction.madeThink => _paced(1800),
         FilmReaction.masterpiece => _paced(2200),
-        FilmReaction.shocked => _paced(1400),
+        FilmReaction.thrilling => _paced(1400),
+        FilmReaction.scary => _paced(1500),
+        FilmReaction.disturbing => _paced(1800),
         FilmReaction.madeLaugh => _paced(1000),
         FilmReaction.bored => _paced(2600),
         FilmReaction.disappointed => _paced(2200),
@@ -92,41 +91,14 @@ class _FeelingIconState extends State<FeelingIcon>
 
   @override
   Widget build(BuildContext context) {
-    final (icon, _) = reactionLook(widget.feeling);
-    final (light, _) = reactionColors(widget.feeling);
-    final color = widget.color;
-
+    final picture = reactionIcon(widget.feeling, size: widget.size);
     return SizedBox.square(
       dimension: widget.size,
       child: AnimatedBuilder(
         animation: _controller,
-        builder: (context, _) {
-          final t = _controller.value;
-          final glow = widget.feeling == FilmReaction.madeThink && t > 0
-              ? 0.5 - 0.5 * math.cos(2 * math.pi * t)
-              : 0.0;
-          Widget glyph = Icon(
-            icon,
-            size: widget.size,
-            color: color ?? Colors.white,
-            shadows: glow == 0
-                ? null
-                : [
-                    Shadow(
-                      color: light.withValues(alpha: .95 * glow),
-                      blurRadius: 10 * glow,
-                    ),
-                  ],
-          );
-          if (color == null) {
-            glyph = ShaderMask(
-              blendMode: BlendMode.srcIn,
-              shaderCallback: reactionGradient(widget.feeling).createShader,
-              child: glyph,
-            );
-          }
-          return _move(widget.feeling, t, widget.size, glyph);
-        },
+        child: picture,
+        builder: (context, child) =>
+            _move(widget.feeling, _controller.value, widget.size, child!),
       ),
     );
   }
@@ -152,32 +124,20 @@ Widget _move(FilmReaction feeling, double t, double size, Widget child) {
                       ? 1.12 - .12 * ((t - .45) / .15)
                       : 1.0;
       return Transform.scale(scale: scale, child: child);
-    case FilmReaction.brokeHeart:
-      return Transform.translate(
-        offset: Offset(0, unit * swell),
-        child: Transform.rotate(angle: wave * 7 * math.pi / 180, child: child),
-      );
+    case FilmReaction.feelGood:
+      // The sun turns by one of its points.
+      return Transform.rotate(angle: t * math.pi / 6, child: child);
+    case FilmReaction.scary:
+      return Transform.scale(scale: 1 + .08 * swell, child: child);
+    case FilmReaction.disturbing:
+      return Transform.rotate(angle: wave * 5 * math.pi / 180, child: child);
     case FilmReaction.madeCry:
-      // The drop falls and fades, then forms again at the top.
-      final y = t < .25
-          ? -6 + 6 * (t / .25)
-          : t < .75
-              ? 4 * ((t - .25) / .5)
-              : 4 + 5 * ((t - .75) / .25);
-      final opacity = t < .25
-          ? t / .25
-          : t < .75
-              ? 1.0
-              : 1 - (t - .75) / .25;
-      return Opacity(
-        opacity: opacity.clamp(0, 1),
-        child: Transform.translate(offset: Offset(0, y * unit), child: child),
+      return Transform.translate(
+        offset: Offset(0, 2 * unit * swell),
+        child: Transform.rotate(angle: wave * 4 * math.pi / 180, child: child),
       );
     case FilmReaction.blewMind:
-      return Transform.rotate(
-        angle: swell * math.pi / 4,
-        child: Transform.scale(scale: .75 + .35 * swell, child: child),
-      );
+      return Transform.scale(scale: .92 + .16 * swell, child: child);
     case FilmReaction.madeThink:
       return Transform.scale(scale: 1 + .04 * swell, child: child);
     case FilmReaction.masterpiece:
@@ -186,7 +146,7 @@ Widget _move(FilmReaction feeling, double t, double size, Widget child) {
         angle: (swell * 12 - 6) * math.pi / 180,
         child: Transform.scale(scale: 1 + .06 * swell, child: child),
       );
-    case FilmReaction.shocked:
+    case FilmReaction.thrilling:
       final shake = t < .35 ? math.sin(t / .35 * 6 * math.pi) * 2 * unit : 0.0;
       return Transform.translate(offset: Offset(shake, 0), child: child);
     case FilmReaction.madeLaugh:
@@ -304,15 +264,10 @@ class _FeelingTileState extends State<FeelingTile>
                       mainAxisAlignment: MainAxisAlignment.center,
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        AnimatedOpacity(
-                          duration: const Duration(milliseconds: 300),
-                          opacity: selected ? 1 : .6,
-                          child: FeelingIcon(
-                            feeling: feeling,
-                            size: 44,
-                            animate: selected,
-                            color: selected ? Colors.white : null,
-                          ),
+                        FeelingIcon(
+                          feeling: feeling,
+                          size: 44,
+                          animate: selected,
                         ),
                         const SizedBox(height: 6),
                         Text(

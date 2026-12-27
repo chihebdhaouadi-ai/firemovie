@@ -253,7 +253,7 @@ void main() {
       authorName: 'maya',
       isMine: false,
       reaction: FilmReaction.loved,
-      authorReactions: const [FilmReaction.loved, FilmReaction.shocked],
+      authorReactions: const [FilmReaction.loved, FilmReaction.disturbing],
       body: 'A heist film with a soul.',
       votes: const {},
       myVotes: const {},
@@ -272,7 +272,10 @@ void main() {
 
     expect(find.textContaining('Question'), findsNothing);
     // Both feelings, not only the first.
-    expect(find.text('Loved it, Shocked me'), findsOneWidget);
+    expect(
+        find.text(
+            '${_en.reviewReactionLoved}, ${_en.reviewReactionDisturbing}'),
+        findsOneWidget);
     expect(find.text('A heist film with a soul.'), findsOneWidget);
     expect(find.text('Totally a cop-out.'), findsOneWidget);
   });
