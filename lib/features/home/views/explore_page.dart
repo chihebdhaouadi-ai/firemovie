@@ -37,6 +37,7 @@ class ExplorePage extends StatefulWidget {
     this.reviews,
     this.movieLists,
     this.refreshRevision = 0,
+    this.topRevision = 0,
     this.showCommunityLists = true,
     this.shell = const ExploreShell(),
     this.finder,
@@ -55,6 +56,9 @@ class ExplorePage extends StatefulWidget {
   final ReviewRepository? reviews;
   final MovieListRepository? movieLists;
   final int refreshRevision;
+
+  /// Bumped to go back to the top.
+  final int topRevision;
   final bool showCommunityLists;
 
   @override
@@ -110,7 +114,7 @@ class _ExplorePageState extends State<ExplorePage> {
             reviews: _reviews,
             movieLists: widget.movieLists,
             refreshRevision: widget.refreshRevision,
-            topRevision: _topRevision,
+            topRevision: _topRevision + widget.topRevision,
             postRevision: _feedRevision + shell.posted,
             showCommunityLists: widget.showCommunityLists,
             bottomPadding: context.tokens.spaceLg,

@@ -9,17 +9,16 @@ import '../../../core/l10n_context.dart';
 import '../../../core/widgets/avatar_frame.dart';
 import '../../../core/widgets/luxe_palette.dart';
 import '../../social/data/social_models.dart';
-import '../data/messaging_models.dart';
 import 'chat_sheets.dart' show ChatMenuItem, showChatMenu;
 
 /// What the + button can start.
-enum InboxCreate { message, group, topic, blocked }
+enum InboxCreate { message, group, blocked }
 
 ShapeBorder get _sheetShape => const RoundedRectangleBorder(
       borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
     );
 
-/// What the pencil starts: a new message, a group or a private topic, and the
+/// What the pencil starts: a new message or a group, and the
 /// way to the people one has blocked.
 Future<InboxCreate?> showCreateMenu(BuildContext context) {
   final l10n = context.l10n;
@@ -30,7 +29,6 @@ Future<InboxCreate?> showCreateMenu(BuildContext context) {
       for (final (value, icon, label) in [
         (InboxCreate.message, BootstrapIcons.chat, l10n.inboxNewMessage),
         (InboxCreate.group, BootstrapIcons.people, l10n.inboxCreateGroup),
-        (InboxCreate.topic, BootstrapIcons.lock, l10n.inboxCreateTopic),
         (
           InboxCreate.blocked,
           BootstrapIcons.slash_circle,
@@ -90,7 +88,7 @@ Future<SocialUser?> pickFriend(BuildContext context, List<SocialUser> friends) {
 }
 
 /// A name, optional description and photo, and the friends to add, for a new
-/// group or private topic.
+/// group.
 typedef NewChatChoice = ({
   String title,
   List<int> memberIds,
@@ -109,7 +107,6 @@ Future<XFile?> _defaultPickGroupPhoto() => ImagePicker().pickImage(
 
 Future<NewChatChoice?> pickGroup(
   BuildContext context, {
-  required ConversationKind kind,
   required List<SocialUser> friends,
   PickGroupPhoto pickPhoto = _defaultPickGroupPhoto,
 }) {
@@ -118,19 +115,16 @@ Future<NewChatChoice?> pickGroup(
     backgroundColor: LuxeColors.bg,
     isScrollControlled: true,
     shape: _sheetShape,
-    builder: (context) =>
-        _GroupSheet(kind: kind, friends: friends, pickPhoto: pickPhoto),
+    builder: (context) => _GroupSheet(friends: friends, pickPhoto: pickPhoto),
   );
 }
 
 class _GroupSheet extends StatefulWidget {
   const _GroupSheet({
-    required this.kind,
     required this.friends,
     required this.pickPhoto,
   });
 
-  final ConversationKind kind;
   final List<SocialUser> friends;
   final PickGroupPhoto pickPhoto;
 
@@ -180,7 +174,6 @@ class _GroupSheetState extends State<_GroupSheet> {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final topic = widget.kind == ConversationKind.topic;
     final bytes = _photoBytes;
     return Padding(
       padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
@@ -193,8 +186,7 @@ class _GroupSheetState extends State<_GroupSheet> {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              _SheetTitle(
-                  topic ? l10n.inboxCreateTopic : l10n.inboxCreateGroup),
+              _SheetTitle(l10n.inboxCreateGroup),
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 20),
                 child: Row(
@@ -240,8 +232,7 @@ class _GroupSheetState extends State<_GroupSheet> {
                         textCapitalization: TextCapitalization.sentences,
                         onChanged: (_) => setState(() {}),
                         style: TextStyle(color: LuxeColors.text),
-                        decoration: _field(
-                            topic ? l10n.inboxTopicName : l10n.inboxGroupName),
+                        decoration: _field(l10n.inboxGroupName),
                       ),
                     ),
                   ],

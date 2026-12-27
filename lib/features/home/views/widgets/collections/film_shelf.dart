@@ -12,7 +12,7 @@ import '../calm/calm_controls.dart';
 import '../calm/calm_poster.dart';
 
 /// Every film of one collection as a wall of posters. Films are added and
-/// taken off on their own pages. Long ones can be searched and start folded.
+/// taken off on their own pages. From two they can be searched, and long ones start folded.
 class FilmShelf extends StatefulWidget {
   const FilmShelf({
     super.key,
@@ -35,7 +35,7 @@ class FilmShelf extends StatefulWidget {
   final VoidCallback? onRandom;
 
   static const _folded = 24;
-  static const _searchFrom = 13;
+  static const _searchFrom = 2;
 
   @override
   State<FilmShelf> createState() => _FilmShelfState();

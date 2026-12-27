@@ -6,7 +6,6 @@ import 'package:flutter/material.dart';
 import '../../../../../core/l10n_context.dart';
 import '../../../../../core/theme/home_look.dart';
 import '../../../../../core/widgets/brand.dart';
-import '../../../../find/views/widgets/film/film_facts.dart' show FilmHeading;
 import '../../../../movie_lists/data/movie_list.dart';
 import '../../../../movie_lists/data/movie_list_repository.dart';
 import '../../../../movie_lists/presentation/create_movie_list_screen.dart';
@@ -14,7 +13,7 @@ import '../../../../movie_lists/presentation/movie_list_screen.dart';
 import '../calm/calm_controls.dart';
 import '../calm/calm_poster.dart' show PosterRow;
 
-/// The lists the viewer made, then the ones they saved from others.
+/// The lists the viewer made. The ones they saved are on their profile.
 class ListShelf extends StatefulWidget {
   const ListShelf({super.key, this.repository});
 
@@ -28,7 +27,6 @@ class ListShelf extends StatefulWidget {
 class _ListShelfState extends State<ListShelf> {
   late final _repository = widget.repository ?? ApiMovieListRepository();
   List<MovieList>? _mine;
-  List<MovieList> _saved = const [];
   bool _failed = false;
 
   @override
@@ -38,10 +36,6 @@ class _ListShelfState extends State<ListShelf> {
   }
 
   Future<void> _load() async {
-    // Saved lists are extra: without them the page still works.
-    unawaited(_repository.fetchSaved().then((lists) {
-      if (mounted) setState(() => _saved = lists);
-    }).catchError((Object _) {}));
     try {
       final mine = await _repository.fetchMine();
       if (!mounted) return;
@@ -73,7 +67,7 @@ class _ListShelfState extends State<ListShelf> {
         builder: (_) => MovieListScreen(list: list, repository: _repository),
       ),
     );
-    // Hearts, comments, a save, an edit or a delete may have changed it.
+    // Hearts, comments, an edit or a delete may have changed it.
     if (mounted) unawaited(_load());
   }
 
@@ -116,11 +110,6 @@ class _ListShelfState extends State<ListShelf> {
           ),
           const SizedBox(height: 20),
           ListWall(lists: mine, showOwner: false, onOpen: _open),
-        ],
-        if (_saved.isNotEmpty) ...[
-          const SizedBox(height: 40),
-          FilmHeading(l10n.savedListsTitle),
-          ListWall(lists: _saved, showOwner: true, onOpen: _open),
         ],
       ],
     );

@@ -185,7 +185,6 @@ class _FilmsTabState extends State<FilmsTab> {
             HomeList.watchlist,
             AddTarget.watchlist,
             emptyText: l10n.collectionsWatchlistEmpty,
-            random: true,
           ),
         CollectionShelf.lists => ListShelf(repository: widget.movieLists),
         CollectionShelf.takes => TakeListSection(
@@ -199,7 +198,6 @@ class _FilmsTabState extends State<FilmsTab> {
     HomeList list,
     AddTarget target, {
     required String emptyText,
-    bool random = false,
   }) =>
       FilmShelf(
         state: _section(list),
@@ -207,6 +205,6 @@ class _FilmsTabState extends State<FilmsTab> {
         onRetry: () => _retry(list),
         onAdd: () => openFind(context, args: FindFilmRouteArgs(target: target)),
         onOpen: (film) => openOverview(context, film),
-        onRandom: random ? () => openRandomPick(context, list: list) : null,
+        onRandom: () => openRandomPick(context, list: list),
       );
 }

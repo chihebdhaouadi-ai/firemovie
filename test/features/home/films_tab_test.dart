@@ -85,23 +85,28 @@ void main() {
     expect(find.byKey(const ValueKey('wall-tt30')), findsOneWidget);
   });
 
-  testWidgets('a short shelf has no search', (tester) async {
-    await _pumpTab(tester, _bloc(), watched: _films(5));
+  testWidgets('a short shelf can be searched too, a single film not',
+      (tester) async {
+    await _pumpTab(tester, _bloc(), watched: _films(5), watchlist: _films(1));
+    expect(find.byKey(const ValueKey('shelf-search')), findsOneWidget);
+    await _tap(tester, const ValueKey('shelf-watchlist'));
     expect(find.byKey(const ValueKey('shelf-search')), findsNothing);
+    expect(find.byKey(const ValueKey('shelf-random')), findsNothing);
   });
 
-  testWidgets('the watchlist can choose a film', (tester) async {
+  testWidgets('Watched can choose a film, as the watchlist does',
+      (tester) async {
     await _pumpTab(tester, _bloc(), watched: _films(3), watchlist: _films(3));
-    expect(find.byKey(const ValueKey('shelf-random')), findsNothing);
-
     await _tap(tester, const ValueKey('shelf-watchlist'));
+    expect(find.byKey(const ValueKey('shelf-random')), findsOneWidget);
+    await _tap(tester, const ValueKey('shelf-watched'));
     await tester.tap(find.byKey(const ValueKey('shelf-random')));
     await tester.pump();
     await tester.pump(const Duration(seconds: 1));
     expect(find.byType(RandomPickScreen), findsOneWidget);
   });
 
-  testWidgets('My lists shows yours and the ones you saved', (tester) async {
+  testWidgets('My lists shows yours, not the ones you saved', (tester) async {
     const ana = ListPerson(id: 2, username: 'ana');
     MovieList list(int id, String name, {bool mine = false}) => MovieList(
           id: id,
@@ -123,9 +128,8 @@ void main() {
 
     expect(find.byKey(const Key('new-movie-list')), findsOneWidget);
     expect(find.text('Heists'), findsOneWidget);
-    expect(find.text(_en.savedListsTitle), findsOneWidget);
-    expect(find.text('Ana picks'), findsOneWidget);
-    expect(find.textContaining(_en.listBy('ana')), findsOneWidget);
+    expect(find.text(_en.savedListsTitle), findsNothing);
+    expect(find.text('Ana picks'), findsNothing);
 
     await _tap(tester, const ValueKey('shelf-list-1'));
     expect(find.byType(MovieListScreen), findsOneWidget);

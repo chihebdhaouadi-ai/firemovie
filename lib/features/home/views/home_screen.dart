@@ -128,6 +128,9 @@ class _HomeScreenState extends State<HomeScreen> implements PageHost {
   bool _exploreOpened = true;
   int _exploreRevision = 0;
 
+  /// Bumped when Explore is chosen while it is on screen.
+  int _exploreTop = 0;
+
   /// Tabs opened so far; they stay built (hidden) so switching back is
   /// instant and nothing reloads.
   final Set<HomeTab> _visitedTabs = {};
@@ -420,13 +423,17 @@ class _HomeScreenState extends State<HomeScreen> implements PageHost {
     }
   }
 
+  /// Explore, with fresh posts. Chosen while it is already in front, it goes
+  /// back to the top; coming from another page keeps the place.
   void _openExplore() {
+    final there = _exploring && _centerDepth == 0;
     _popCenterToRoot();
     // Browsing reviews and takes is open to guests.
     setState(() {
       _exploring = true;
       _exploreOpened = true;
       _exploreRevision++;
+      if (there) _exploreTop++;
     });
     _router?.changed();
   }
@@ -685,6 +692,7 @@ class _HomeScreenState extends State<HomeScreen> implements PageHost {
                   child: ExplorePage(
                     reviews: widget.reviews,
                     refreshRevision: _exploreRevision,
+                    topRevision: _exploreTop,
                     shell: ExploreShell(
                       composing: _composing && wide,
                       // Guests have the welcome there instead.

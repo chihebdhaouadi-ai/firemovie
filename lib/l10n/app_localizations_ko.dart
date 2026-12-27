@@ -2572,18 +2572,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get inboxCreateGroup => '그룹 만들기';
 
   @override
-  String get inboxCreateTopic => '비공개 토픽 만들기';
-
-  @override
-  String get inboxPrivateTopics => '비공개 토픽';
-
-  @override
-  String get inboxNoTopics => '아직 토픽이 없어요. 친구들과 시작해 보세요.';
-
-  @override
-  String get inboxNewTopic => '새 비공개 토픽';
-
-  @override
   String get inboxAllChats => '모든 채팅';
 
   @override
@@ -2591,9 +2579,6 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get inboxGroupsFilter => '그룹';
-
-  @override
-  String get inboxTopicsFilter => '토픽';
 
   @override
   String get inboxEmptyTitle => '아직 대화가 없어요';
@@ -2617,9 +2602,6 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get inboxGroupName => '그룹 이름';
-
-  @override
-  String get inboxTopicName => '토픽 이름';
 
   @override
   String get inboxPickFriends => '친구 고르기';
@@ -2660,9 +2642,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get groupInfoTitle => '그룹 정보';
 
   @override
-  String get groupInfoTopicTitle => '토픽 정보';
-
-  @override
   String get groupInfoDescription => '설명';
 
   @override
@@ -2695,9 +2674,6 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get chatSendFailed => '보내지 못했어요. 다시 시도하세요.';
-
-  @override
-  String get chatPrivateTopic => '비공개 토픽 · 멤버만 볼 수 있어요';
 
   @override
   String get inboxSelectChat => '대화를 골라 채팅을 시작하세요';
@@ -4302,9 +4278,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get challengeFriend => '친구에게 도전장 보내기';
 
   @override
-  String get challengePickSaga => '어떤 시리즈?';
-
-  @override
   String get challengeRemindNote => '끝내거나 거절할 때까지 며칠마다 친구에게 알림이 가요.';
 
   @override
@@ -4523,6 +4496,20 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get statsPosts => '감상과 리스트';
+
+  @override
+  String get challengePickSagas => '어떤 시리즈? 여러 개를 골라도 돼요.';
+
+  @override
+  String challengeSagasNext(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '시리즈 $count개로 계속',
+      zero: '시리즈를 고르세요',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get homePost => '게시';

@@ -13,7 +13,7 @@ import '../../data/challenge_repository.dart';
 import 'challenge_card.dart' show challengeName;
 import 'challenge_search.dart' show searchChallenges;
 
-/// Picks a saga, then the friends to challenge with it. They hear of it in
+/// Picks one saga or several, then the friends to challenge with them. They hear of it in
 /// the chat and their notifications, and are reminded until they finish.
 Future<void> challengeFriend(
   BuildContext context, {
@@ -21,26 +21,36 @@ Future<void> challengeFriend(
   SocialRepository? social,
 }) async {
   final l10n = context.l10n;
-  final picked = await showAppSheet<WatchChallenge>(
+  final picked = await showAppSheet<List<WatchChallenge>>(
     context: context,
     isScrollControlled: true,
     showDragHandle: true,
     backgroundColor: HomeLook.card,
     builder: (_) => _SagaSheet(repository: repository),
   );
-  if (picked == null || !context.mounted) return;
-  final name = challengeName(l10n, picked);
+  if (picked == null || picked.isEmpty || !context.mounted) return;
+  // What went out already is not sent twice when trying again.
+  final sent = <String>{};
   await showShareSheet(
     context,
-    name: name,
+    name: [for (final saga in picked) challengeName(l10n, saga)].join(', '),
     social: social,
     note: l10n.challengeRemindNote,
-    send: (recipientIds, message) => repository.share(
-      picked.key,
-      recipientIds: recipientIds,
-      title: name,
-      message: message,
-    ),
+    send: (recipientIds, message) async {
+      var friends = recipientIds.length;
+      for (final saga in picked) {
+        if (sent.contains(saga.key)) continue;
+        friends = await repository.share(
+          saga.key,
+          recipientIds: recipientIds,
+          title: challengeName(l10n, saga),
+          // Said once, with the first.
+          message: sent.isEmpty ? message : '',
+        );
+        sent.add(saga.key);
+      }
+      return friends;
+    },
   );
 }
 
@@ -58,6 +68,16 @@ class _SagaSheetState extends State<_SagaSheet> {
 
   String _query = '';
 
+  /// In the order they were picked, whatever the search shows.
+  final List<WatchChallenge> _picked = [];
+
+  bool _isPicked(WatchChallenge saga) =>
+      _picked.any((other) => other.key == saga.key);
+
+  void _toggle(WatchChallenge saga) => setState(() => _isPicked(saga)
+      ? _picked.removeWhere((other) => other.key == saga.key)
+      : _picked.add(saga));
+
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
@@ -74,7 +94,7 @@ class _SagaSheetState extends State<_SagaSheet> {
                 padding: const EdgeInsets.fromLTRB(24, 8, 24, 12),
                 child: Semantics(
                   header: true,
-                  child: Text(l10n.challengePickSaga,
+                  child: Text(l10n.challengePickSagas,
                       style: HomeLook.text(20,
                           weight: FontWeight.w700, color: HomeLook.ink)),
                 ),
@@ -128,6 +148,19 @@ class _SagaSheetState extends State<_SagaSheet> {
                   },
                 ),
               ),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(24, 8, 24, 16),
+                child: CalmPill(
+                  key: const ValueKey('sagas-next'),
+                  text: l10n.challengeSagasNext(_picked.length),
+                  tone: CalmPillTone.accent,
+                  expand: true,
+                  height: 48,
+                  onTap: _picked.isEmpty
+                      ? null
+                      : () => Navigator.of(context).pop([..._picked]),
+                ),
+              ),
             ],
           ),
         ),
@@ -137,12 +170,17 @@ class _SagaSheetState extends State<_SagaSheet> {
 
   Widget _saga(BuildContext context, WatchChallenge saga) => CalmTap(
         key: ValueKey('challenge-saga-${saga.key}'),
-        onTap: () => Navigator.of(context).pop(saga),
+        onTap: () => _toggle(saga),
         radius: 14,
+        selected: _isPicked(saga),
         builder: (context, hovered) => Container(
           padding: const EdgeInsets.all(8),
           decoration: BoxDecoration(
-            color: hovered ? HomeLook.soft : null,
+            color: _isPicked(saga)
+                ? HomeLook.accent.withValues(alpha: .16)
+                : hovered
+                    ? HomeLook.soft
+                    : null,
             borderRadius: BorderRadius.circular(14),
           ),
           child: Row(
@@ -172,6 +210,23 @@ class _SagaSheetState extends State<_SagaSheet> {
                   ],
                 ),
               ),
+              const SizedBox(width: 12),
+              Container(
+                width: 24,
+                height: 24,
+                decoration: BoxDecoration(
+                  color: _isPicked(saga) ? HomeLook.accent : null,
+                  borderRadius: BorderRadius.circular(7),
+                  border: _isPicked(saga)
+                      ? null
+                      : Border.all(color: HomeLook.muted, width: 1.5),
+                ),
+                child: _isPicked(saga)
+                    ? Icon(BootstrapIcons.check_lg,
+                        size: 14, color: HomeLook.onAccent)
+                    : null,
+              ),
+              const SizedBox(width: 4),
             ],
           ),
         ),

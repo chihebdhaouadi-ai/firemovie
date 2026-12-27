@@ -334,7 +334,8 @@ class MessageTile extends StatelessWidget {
               mine ? MainAxisAlignment.end : MainAxisAlignment.start,
           crossAxisAlignment: CrossAxisAlignment.end,
           children: [
-            if (!mine && !direct) ...[
+            // Who it is from, by the last message of a run.
+            if (!mine) ...[
               SizedBox(
                 width: 34,
                 child: endsRun

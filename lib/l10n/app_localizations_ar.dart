@@ -2614,18 +2614,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get inboxCreateGroup => 'إنشاء مجموعة';
 
   @override
-  String get inboxCreateTopic => 'إنشاء موضوع خاص';
-
-  @override
-  String get inboxPrivateTopics => 'مواضيع خاصة';
-
-  @override
-  String get inboxNoTopics => 'لا مواضيع بعد. ابدأ واحدًا مع أصدقائك.';
-
-  @override
-  String get inboxNewTopic => 'موضوع خاص جديد';
-
-  @override
   String get inboxAllChats => 'كل المحادثات';
 
   @override
@@ -2633,9 +2621,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get inboxGroupsFilter => 'المجموعات';
-
-  @override
-  String get inboxTopicsFilter => 'المواضيع';
 
   @override
   String get inboxEmptyTitle => 'لا محادثات بعد';
@@ -2659,9 +2644,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get inboxGroupName => 'اسم المجموعة';
-
-  @override
-  String get inboxTopicName => 'اسم الموضوع';
 
   @override
   String get inboxPickFriends => 'اختر أصدقاء';
@@ -2702,9 +2684,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get groupInfoTitle => 'معلومات المجموعة';
 
   @override
-  String get groupInfoTopicTitle => 'معلومات الموضوع';
-
-  @override
   String get groupInfoDescription => 'الوصف';
 
   @override
@@ -2737,9 +2716,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get chatSendFailed => 'لم تُرسل الرسالة. حاول مجددًا.';
-
-  @override
-  String get chatPrivateTopic => 'موضوع خاص · يراه الأعضاء فقط';
 
   @override
   String get inboxSelectChat => 'اختر محادثة لتبدأ الدردشة';
@@ -4384,9 +4360,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get challengeFriend => 'تحدَّ صديقك';
 
   @override
-  String get challengePickSaga => 'أي سلسلة؟';
-
-  @override
   String get challengeRemindNote =>
       'يصل لصديقك تذكير كل بضعة أيام حتى يُنهي التحدي أو يرفضه.';
 
@@ -4619,6 +4592,24 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get statsPosts => 'الآراء والقوائم';
+
+  @override
+  String get challengePickSagas => 'أي سلاسل؟ اختر واحدة أو أكثر.';
+
+  @override
+  String challengeSagasNext(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'المتابعة مع $count سلسلة',
+      many: 'المتابعة مع $count سلسلة',
+      few: 'المتابعة مع $count سلاسل',
+      two: 'المتابعة مع سلسلتين',
+      one: 'المتابعة مع سلسلة واحدة',
+      zero: 'اختر سلسلة',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get homePost => 'نشر';

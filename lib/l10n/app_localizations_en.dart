@@ -2630,18 +2630,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get inboxCreateGroup => 'Create a group';
 
   @override
-  String get inboxCreateTopic => 'Create a private topic';
-
-  @override
-  String get inboxPrivateTopics => 'Private topics';
-
-  @override
-  String get inboxNoTopics => 'No topics yet. Start one with friends.';
-
-  @override
-  String get inboxNewTopic => 'New private topic';
-
-  @override
   String get inboxAllChats => 'All chats';
 
   @override
@@ -2649,9 +2637,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get inboxGroupsFilter => 'Groups';
-
-  @override
-  String get inboxTopicsFilter => 'Topics';
 
   @override
   String get inboxEmptyTitle => 'No conversations yet';
@@ -2675,9 +2660,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get inboxGroupName => 'Group name';
-
-  @override
-  String get inboxTopicName => 'Topic name';
 
   @override
   String get inboxPickFriends => 'Choose friends';
@@ -2718,9 +2700,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get groupInfoTitle => 'Group info';
 
   @override
-  String get groupInfoTopicTitle => 'Topic info';
-
-  @override
   String get groupInfoDescription => 'Description';
 
   @override
@@ -2753,9 +2732,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get chatSendFailed => 'Message not sent. Try again.';
-
-  @override
-  String get chatPrivateTopic => 'Private topic · only members can see it';
 
   @override
   String get inboxSelectChat => 'Pick a conversation to start chatting';
@@ -4399,9 +4375,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get challengeFriend => 'Challenge your friend';
 
   @override
-  String get challengePickSaga => 'Which saga?';
-
-  @override
   String get challengeRemindNote =>
       'Your friend gets a reminder every few days until they finish or say no.';
 
@@ -4626,6 +4599,21 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get statsPosts => 'Takes and lists';
+
+  @override
+  String get challengePickSagas => 'Which sagas? Choose one or more.';
+
+  @override
+  String challengeSagasNext(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Continue with $count sagas',
+      one: 'Continue with 1 saga',
+      zero: 'Choose a saga',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get homePost => 'Post';

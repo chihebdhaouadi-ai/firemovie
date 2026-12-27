@@ -44,7 +44,8 @@ FakeMessagingRepository _repo() => FakeMessagingRepository(
         ),
         Conversation(
           id: 12,
-          kind: ConversationKind.topic,
+          // A private topic from before, as the server still sends it.
+          kind: ConversationKind.fromApi('topic'),
           title: 'Noir night',
           members: const [_me, _ben],
           unread: 1,
@@ -100,27 +101,32 @@ void main() {
     expect(unread, 3);
   });
 
-  testWidgets('category filters switch between friends, groups and topics',
+  testWidgets('category filters switch between friends and groups',
       (tester) async {
     await _pumpInbox(tester, _repo());
 
+    // The row scrolls when its words need more room.
+    await tester.ensureVisible(find.byKey(const Key('inbox-filter-groups')));
+    await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('inbox-filter-groups')));
     await tester.pump();
     expect(find.byKey(const ValueKey('conversation-11')), findsOneWidget);
+    expect(find.byKey(const ValueKey('conversation-12')), findsOneWidget);
     expect(find.byKey(const ValueKey('conversation-10')), findsNothing);
 
+    await tester.ensureVisible(find.byKey(const Key('inbox-filter-friends')));
+    await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('inbox-filter-friends')));
     await tester.pump();
     expect(find.byKey(const ValueKey('conversation-10')), findsOneWidget);
     expect(find.byKey(const ValueKey('conversation-11')), findsNothing);
 
-    final topicsFilter = find.byKey(const Key('inbox-filter-topics'));
-    await tester.ensureVisible(topicsFilter);
+    // Private topics have no folder and cannot be started.
+    expect(find.byKey(const Key('inbox-filter-topics')), findsNothing);
+    await tester.tap(find.byKey(const Key('inbox-create')));
     await tester.pumpAndSettle();
-    await tester.tap(topicsFilter);
-    await tester.pump();
-    expect(find.byKey(const ValueKey('conversation-12')), findsOneWidget);
-    expect(find.byKey(const ValueKey('conversation-10')), findsNothing);
+    expect(find.byKey(const Key('inbox-create-group')), findsOneWidget);
+    expect(find.byKey(const Key('inbox-create-topic')), findsNothing);
   });
 
   testWidgets('the unread filter and search narrow the list', (tester) async {

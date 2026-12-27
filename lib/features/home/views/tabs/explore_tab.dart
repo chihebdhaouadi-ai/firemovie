@@ -10,6 +10,7 @@ import 'package:flutter/rendering.dart' show ScrollCacheExtent;
 import '../../../../core/widgets/brand.dart';
 import '../../data/home_models.dart';
 import '../../../../core/l10n_context.dart';
+import '../../../../core/motion.dart';
 import '../../../../core/layout/window_size.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/theme/home_look.dart';
@@ -178,8 +179,17 @@ class _ExploreTabState extends State<ExploreTab> {
     }
     if ((posted || oldWidget.topRevision != widget.topRevision) &&
         _scroll.hasClients) {
-      _scroll.jumpTo(0);
+      _toTop();
     }
+  }
+
+  /// Glides over the last stretch only: a long feed would take its time.
+  void _toTop() {
+    const glide = 900.0;
+    final time = calmMotion(const Duration(milliseconds: 320));
+    if (_scroll.offset > glide) _scroll.jumpTo(glide);
+    if (time == Duration.zero) return _scroll.jumpTo(0);
+    unawaited(_scroll.animateTo(0, duration: time, curve: Curves.easeOutCubic));
   }
 
   @override

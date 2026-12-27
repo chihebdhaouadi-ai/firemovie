@@ -4625,30 +4625,6 @@ abstract class AppLocalizations {
   /// **'Create a group'**
   String get inboxCreateGroup;
 
-  /// No description provided for @inboxCreateTopic.
-  ///
-  /// In en, this message translates to:
-  /// **'Create a private topic'**
-  String get inboxCreateTopic;
-
-  /// No description provided for @inboxPrivateTopics.
-  ///
-  /// In en, this message translates to:
-  /// **'Private topics'**
-  String get inboxPrivateTopics;
-
-  /// No description provided for @inboxNoTopics.
-  ///
-  /// In en, this message translates to:
-  /// **'No topics yet. Start one with friends.'**
-  String get inboxNoTopics;
-
-  /// No description provided for @inboxNewTopic.
-  ///
-  /// In en, this message translates to:
-  /// **'New private topic'**
-  String get inboxNewTopic;
-
   /// No description provided for @inboxAllChats.
   ///
   /// In en, this message translates to:
@@ -4666,12 +4642,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Groups'**
   String get inboxGroupsFilter;
-
-  /// No description provided for @inboxTopicsFilter.
-  ///
-  /// In en, this message translates to:
-  /// **'Topics'**
-  String get inboxTopicsFilter;
 
   /// No description provided for @inboxEmptyTitle.
   ///
@@ -4714,12 +4684,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Group name'**
   String get inboxGroupName;
-
-  /// No description provided for @inboxTopicName.
-  ///
-  /// In en, this message translates to:
-  /// **'Topic name'**
-  String get inboxTopicName;
 
   /// No description provided for @inboxPickFriends.
   ///
@@ -4793,12 +4757,6 @@ abstract class AppLocalizations {
   /// **'Group info'**
   String get groupInfoTitle;
 
-  /// No description provided for @groupInfoTopicTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Topic info'**
-  String get groupInfoTopicTitle;
-
   /// No description provided for @groupInfoDescription.
   ///
   /// In en, this message translates to:
@@ -4858,12 +4816,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Message not sent. Try again.'**
   String get chatSendFailed;
-
-  /// No description provided for @chatPrivateTopic.
-  ///
-  /// In en, this message translates to:
-  /// **'Private topic · only members can see it'**
-  String get chatPrivateTopic;
 
   /// No description provided for @inboxSelectChat.
   ///
@@ -7511,12 +7463,6 @@ abstract class AppLocalizations {
   /// **'Challenge your friend'**
   String get challengeFriend;
 
-  /// No description provided for @challengePickSaga.
-  ///
-  /// In en, this message translates to:
-  /// **'Which saga?'**
-  String get challengePickSaga;
-
   /// No description provided for @challengeRemindNote.
   ///
   /// In en, this message translates to:
@@ -7882,6 +7828,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Takes and lists'**
   String get statsPosts;
+
+  /// No description provided for @challengePickSagas.
+  ///
+  /// In en, this message translates to:
+  /// **'Which sagas? Choose one or more.'**
+  String get challengePickSagas;
+
+  /// The button under the sagas; disabled with none.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{Choose a saga} =1{Continue with 1 saga} other{Continue with {count} sagas}}'**
+  String challengeSagasNext(int count);
 
   /// No description provided for @homePost.
   ///

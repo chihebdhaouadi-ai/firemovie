@@ -1,4 +1,5 @@
 import 'package:film_wise_mobile/core/theme/app_theme.dart';
+import 'package:film_wise_mobile/core/widgets/avatar_frame.dart';
 import 'package:film_wise_mobile/features/messaging/data/messaging_models.dart';
 import 'package:film_wise_mobile/features/messaging/data/messaging_repository.dart';
 import 'package:film_wise_mobile/features/messaging/views/chat_screen.dart';
@@ -110,6 +111,29 @@ Future<void> _confirm(WidgetTester tester) async {
 }
 
 void main() {
+  testWidgets('a friend\'s photo stands by the last message of a run',
+      (tester) async {
+    final repo = FakeMessagingRepository(
+      me: _me,
+      conversations: [_direct()],
+      messages: {
+        10: [_msg(1, _ana, 'one'), _msg(2, _ana, 'two'), _msg(3, _me, 'mine')],
+      },
+    );
+    await _pumpChat(tester, repo, _direct());
+    final faces = find.descendant(
+        of: find.byKey(const Key('chat-message-list')),
+        matching: find.byType(AvatarFrame));
+    expect(faces, findsOneWidget);
+    final face = tester.getRect(faces);
+    expect(face.bottom, greaterThan(tester.getRect(find.text('two')).bottom));
+    expect(face.right, lessThan(tester.getRect(find.text('two')).left));
+    // Both messages start on one line.
+    expect(tester.getRect(find.text('one')).left,
+        tester.getRect(find.text('two')).left);
+    await _done(tester);
+  });
+
   for (final direction in TextDirection.values) {
     testWidgets('on a wide window messages stand at the edges, $direction',
         (tester) async {
@@ -126,7 +150,7 @@ void main() {
       final theirs = tester.getRect(find.text('hey'));
       final mine = tester.getRect(find.text('see you'));
       final ltr = direction == TextDirection.ltr;
-      expect(ltr ? theirs.left : 1600 - theirs.right, lessThan(60));
+      expect(ltr ? theirs.left : 1600 - theirs.right, lessThan(80));
       expect(ltr ? 1600 - mine.right : mine.left, lessThan(120));
       await _done(tester);
     });

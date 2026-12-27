@@ -566,19 +566,20 @@ class GroupVoteState extends Equatable {
   List<Object?> get props => [stage, startedById, endsAt, tally, myChoice];
 }
 
-/// One-to-one with a friend, a group, or a private topic.
+/// One-to-one with a friend, or a group.
 enum ConversationKind {
   direct('direct'),
-  group('group'),
-  topic('topic');
+  group('group');
 
   const ConversationKind(this.apiValue);
 
   final String apiValue;
 
-  static ConversationKind fromApi(String? value) =>
-      values.firstWhere((kind) => kind.apiValue == value,
-          orElse: () => ConversationKind.direct);
+  static ConversationKind fromApi(String? value) => switch (value) {
+        // Private topics are gone; the ones people made go on as groups.
+        'group' || 'topic' => ConversationKind.group,
+        _ => ConversationKind.direct,
+      };
 }
 
 /// Who blocked whom in a direct chat.
@@ -629,7 +630,7 @@ class Conversation extends Equatable {
   final int unread;
   final DateTime updatedAt;
 
-  /// What a group or topic is about; empty when none was given.
+  /// What a group is about; empty when none was given.
   final String description;
 
   /// The group's picture, or null to draw the default icon.
@@ -657,7 +658,6 @@ class Conversation extends Equatable {
   final DateTime? seenAt;
 
   bool get isDirect => kind == ConversationKind.direct;
-  bool get isTopic => kind == ConversationKind.topic;
 
   /// Shows as unread in the inbox: new messages, or marked by hand.
   bool get looksUnread => unread > 0 || markedUnread;

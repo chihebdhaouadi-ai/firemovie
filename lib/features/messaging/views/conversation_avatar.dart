@@ -8,8 +8,8 @@ import '../data/messaging_models.dart';
 import 'chat_look.dart';
 import '../../../core/stable_image_key.dart';
 
-/// The picture for a chat: the friend's avatar, a group icon, or a lock for
-/// a private topic.
+/// The picture for a chat: the friend's avatar, or a group
+/// icon.
 class ConversationAvatar extends StatelessWidget {
   const ConversationAvatar({
     super.key,
@@ -42,15 +42,13 @@ class ConversationAvatar extends StatelessWidget {
       height: size,
       decoration: BoxDecoration(
         shape: BoxShape.circle,
-        color: conversation.isTopic ? LuxeColors.text : LuxeColors.surface2,
+        color: LuxeColors.surface2,
         border: Border.all(color: LuxeColors.hair),
       ),
       child: Icon(
-        conversation.isTopic
-            ? BootstrapIcons.lock_fill
-            : BootstrapIcons.people_fill,
+        BootstrapIcons.people_fill,
         size: size * .45,
-        color: conversation.isTopic ? LuxeColors.bg : LuxeColors.text,
+        color: LuxeColors.text,
       ),
     );
     final photo = conversation.photoUrl;

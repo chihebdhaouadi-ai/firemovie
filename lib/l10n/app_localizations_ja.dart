@@ -2571,18 +2571,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get inboxCreateGroup => 'グループを作成';
 
   @override
-  String get inboxCreateTopic => '非公開トピックを作成';
-
-  @override
-  String get inboxPrivateTopics => '非公開トピック';
-
-  @override
-  String get inboxNoTopics => 'まだトピックはありません。友達と始めましょう。';
-
-  @override
-  String get inboxNewTopic => '新しい非公開トピック';
-
-  @override
   String get inboxAllChats => 'すべてのチャット';
 
   @override
@@ -2590,9 +2578,6 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get inboxGroupsFilter => 'グループ';
-
-  @override
-  String get inboxTopicsFilter => 'トピック';
 
   @override
   String get inboxEmptyTitle => 'まだ会話はありません';
@@ -2616,9 +2601,6 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get inboxGroupName => 'グループ名';
-
-  @override
-  String get inboxTopicName => 'トピック名';
 
   @override
   String get inboxPickFriends => '友達を選ぶ';
@@ -2659,9 +2641,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get groupInfoTitle => 'グループ情報';
 
   @override
-  String get groupInfoTopicTitle => 'トピック情報';
-
-  @override
   String get groupInfoDescription => '説明';
 
   @override
@@ -2694,9 +2673,6 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get chatSendFailed => '送信できませんでした。もう一度お試しください。';
-
-  @override
-  String get chatPrivateTopic => '非公開トピック · メンバーだけが見られます';
 
   @override
   String get inboxSelectChat => '会話を選んでチャットを始めましょう';
@@ -4301,9 +4277,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get challengeFriend => '友達に挑戦を送る';
 
   @override
-  String get challengePickSaga => 'どのシリーズ？';
-
-  @override
   String get challengeRemindNote => '終えるか断るまで、数日ごとに友達へお知らせが届きます。';
 
   @override
@@ -4522,6 +4495,20 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get statsPosts => '感想とリスト';
+
+  @override
+  String get challengePickSagas => 'どのシリーズ？いくつでも選べます。';
+
+  @override
+  String challengeSagasNext(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countシリーズで次へ',
+      zero: 'シリーズを選ぶ',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get homePost => '投稿';

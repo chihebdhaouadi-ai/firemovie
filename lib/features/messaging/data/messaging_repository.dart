@@ -5,7 +5,7 @@ import 'package:image_picker/image_picker.dart';
 import '../../find/data/api_client.dart';
 import 'messaging_models.dart';
 
-/// Chats with friends: direct ones, groups and private topics.
+/// Chats with friends: direct ones and groups.
 abstract interface class MessagingRepository {
   /// The user's chats, most recently active first.
   Future<List<Conversation>> conversations();
@@ -13,7 +13,7 @@ abstract interface class MessagingRepository {
   /// The one-to-one chat with friend [userId], created on first use.
   Future<Conversation> openDirect(int userId);
 
-  /// A new group or private topic with the given friends.
+  /// A new group with the given friends.
   Future<Conversation> create({
     required ConversationKind kind,
     required String title,
@@ -21,7 +21,7 @@ abstract interface class MessagingRepository {
     String description = '',
   });
 
-  /// Sets the picture of group or topic [conversationId].
+  /// Sets the picture of group [conversationId].
   Future<Conversation> setPhoto(int conversationId, XFile photo);
 
   /// Messages oldest first: the latest page, or only those after [afterId].

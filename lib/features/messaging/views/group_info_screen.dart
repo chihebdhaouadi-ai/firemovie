@@ -86,7 +86,7 @@ Future<Conversation?> _attempt(
   }
 }
 
-/// A group's or private topic's details, opened by tapping its name in the
+/// A group's details, opened by tapping its name in the
 /// chat: the photo, name, description and everyone in it, with a member
 /// search. Tapping a member opens their sheet.
 class GroupInfoScreen extends StatefulWidget {
@@ -166,7 +166,7 @@ class _GroupInfoScreenState extends State<GroupInfoScreen> {
         surfaceTintColor: Colors.transparent,
         foregroundColor: LuxeColors.text,
         title: Text(
-          convo.isTopic ? l10n.groupInfoTopicTitle : l10n.groupInfoTitle,
+          l10n.groupInfoTitle,
           style: TextStyle(
             color: LuxeColors.text,
             fontSize: 17,
@@ -201,9 +201,7 @@ class _GroupInfoScreenState extends State<GroupInfoScreen> {
             ),
             const SizedBox(height: 4),
             Text(
-              convo.isTopic
-                  ? '${l10n.chatPrivateTopic} · ${l10n.inboxMembers(members.length)}'
-                  : l10n.inboxMembers(members.length),
+              l10n.inboxMembers(members.length),
               textAlign: TextAlign.center,
               style: TextStyle(color: LuxeColors.muted, fontSize: 13),
             ),

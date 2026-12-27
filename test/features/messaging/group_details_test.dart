@@ -54,7 +54,6 @@ void main() {
           onPressed: () async {
             choice = await pickGroup(
               context,
-              kind: ConversationKind.group,
               friends: const [
                 SocialUser(id: 2, username: 'ana'),
                 SocialUser(id: 3, username: 'ben'),

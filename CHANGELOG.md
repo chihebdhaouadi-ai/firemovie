@@ -11,6 +11,11 @@ All notable changes to the FilmSage Flutter client. Format:
 - Web: a bee-guided tour of the app in all nine languages, with tasks to complete along the way and a short review at the end that is sent to the server (the privacy page says so) (saved on the device, copied by the person). It opens only from the invite link, `/?tour=invite`.
 
 ### Changed
+- Challenge your friend: choose one saga or several, then the friends (#81).
+- Collections: My Lists shows your own lists only (saved ones are on your profile); Watched has Pick at random and a search too (#81).
+- Chats: a friend's photo stands by the last of their messages in a row, in direct chats as in groups (#81).
+- Private topics are gone from the Inbox; ones made before go on as groups (#81).
+- Explore or the logo, pressed while on Explore, goes back to the top and refreshes (#81).
 - Your own takes, topics and lists in Explore show no save icon (#80).
 - Chats on wide windows: messages stand at the edges, yours on one side and theirs on the other, instead of in a narrow column in the middle (#79).
 - The waiting bee stays away from the Inbox on wide windows, where it covered Send (#79).

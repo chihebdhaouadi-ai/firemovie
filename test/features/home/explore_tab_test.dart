@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:film_wise_mobile/features/film_reviews/domain/feed_subject.dart';
 import 'package:film_wise_mobile/core/theme/app_theme.dart';
+import 'package:film_wise_mobile/core/widgets/brand.dart';
 import 'package:film_wise_mobile/core/widgets/luxe_palette.dart';
 import 'package:film_wise_mobile/features/film_reviews/domain/poll_option.dart';
 import 'package:film_wise_mobile/features/film_reviews/presentation/reaction_labels.dart';
@@ -13,8 +14,12 @@ import 'package:film_wise_mobile/features/film_reviews/domain/take_tag.dart';
 import 'package:film_wise_mobile/features/film_reviews/domain/topic_vote.dart';
 import 'package:film_wise_mobile/features/film_reviews/domain/vote_kind.dart';
 import 'package:film_wise_mobile/features/film_reviews/presentation/topic_detail_screen.dart';
+import 'package:film_wise_mobile/features/home/bloc/home_bloc.dart';
+import 'package:film_wise_mobile/features/home/bloc/home_screen_event.dart';
 import 'package:film_wise_mobile/features/home/data/home_models.dart';
+import 'package:film_wise_mobile/features/home/data/home_repository.dart';
 import 'package:film_wise_mobile/features/home/views/explore_page.dart';
+import 'package:film_wise_mobile/features/home/views/home_screen.dart';
 import 'package:film_wise_mobile/features/home/views/tabs/explore_tab.dart';
 import 'package:film_wise_mobile/features/home/views/widgets/explore_thread_sheet.dart';
 import 'package:film_wise_mobile/features/movie_lists/data/movie_list.dart';
@@ -23,6 +28,7 @@ import 'package:film_wise_mobile/features/profile/views/profile_screen.dart';
 import 'package:film_wise_mobile/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -69,6 +75,7 @@ class _ExploreRepository implements ReviewRepository {
   final List<FeedItem> items;
   final Map<int, List<TakeComment>> comments;
 
+  int reads = 0;
   int? lastTakeId;
   int? lastParentId;
   String? lastBody;
@@ -76,8 +83,10 @@ class _ExploreRepository implements ReviewRepository {
 
   @override
   Future<List<FeedItem>> fetchExploreFeed(
-      {int? before, TakeTag? tag, FeedSubject? subject}) async =>
-      items;
+      {int? before, TakeTag? tag, FeedSubject? subject}) async {
+    reads++;
+    return items;
+  }
 
   @override
   Future<List<TakeComment>> fetchComments(int takeId) async =>
@@ -134,8 +143,7 @@ class _CountingMovieListRepository extends FakeMovieListRepository {
   int exploreRequests = 0;
 
   @override
-  Future<List<MovieList>> fetchExplore(
-      {int? before, FeedSubject? subject}) {
+  Future<List<MovieList>> fetchExplore({int? before, FeedSubject? subject}) {
     exploreRequests++;
     return super.fetchExplore();
   }
@@ -269,6 +277,64 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  for (final (name, size) in const [
+    ('a wide window', Size(1280, 800)),
+    ('a phone', Size(390, 844)),
+  ]) {
+    testWidgets('Explore again goes to the top and reads anew, $name',
+        (tester) async {
+      tester.view.physicalSize = size;
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      final repository = _ExploreRepository(comments: const {}, items: [
+        for (var i = 20; i > 0; i--)
+          _item(
+              id: i,
+              title: 'Take $i',
+              tag: TakeTag.review,
+              createdAt: DateTime.utc(2025, 1, i)),
+      ]);
+      final bloc = HomeBloc(
+        repository: FakeHomeRepository(),
+        gateway: FakePointsGateway(),
+      )..add(const HomeStarted());
+      addTearDown(bloc.close);
+      await tester.pumpWidget(MaterialApp(
+        theme: AppTheme.dark(),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: BlocProvider.value(
+          value: bloc,
+          child: HomeScreen(reviews: repository, signedIn: false),
+        ),
+      ));
+      Future<void> settle() async {
+        for (var i = 0; i < 8; i++) {
+          await tester.pump(const Duration(milliseconds: 100));
+        }
+      }
+
+      await settle();
+      final scroll = tester
+          .widgetList<Scrollable>(find.descendant(
+              of: find.byType(ExploreTab), matching: find.byType(Scrollable)))
+          .firstWhere((it) => it.axisDirection == AxisDirection.down)
+          .controller!;
+      for (final chosen in [
+        find.text(_en.homeTabExplore).first,
+        find.byType(BrandLogo).first,
+      ]) {
+        scroll.jumpTo(1500);
+        await tester.pump();
+        final reads = repository.reads;
+        await tester.tap(chosen);
+        await settle();
+        expect(scroll.offset, 0);
+        expect(repository.reads, greaterThan(reads));
+      }
+    });
+  }
+
   testWidgets('your own list has no save icon', (tester) async {
     _tallPhone(tester);
     MovieList list(int id, {required bool mine}) => MovieList(
@@ -341,8 +407,8 @@ void main() {
     expect(find.textContaining('Community picks', findRichText: true),
         findsOneWidget);
     expect(find.text(_en.exploreCollectionTag), findsOneWidget);
-    expect(find.textContaining('collection by', findRichText: true),
-        findsNothing);
+    expect(
+        find.textContaining('collection by', findRichText: true), findsNothing);
     expect(find.byKey(const Key('explore-list-avatar-21')), findsOneWidget);
     expect(find.byKey(const Key('explore-list-like-21')), findsOneWidget);
     expect(find.byKey(const Key('explore-list-comments-21')), findsOneWidget);

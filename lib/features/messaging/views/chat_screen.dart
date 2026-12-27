@@ -972,7 +972,6 @@ class _ChatScreenState extends State<ChatScreen> {
     final subtitle = switch (convo.kind) {
       ConversationKind.direct => null,
       ConversationKind.group => l10n.inboxMembers(convo.members.length),
-      ConversationKind.topic => l10n.chatPrivateTopic,
     };
 
     final row = Row(
@@ -1007,7 +1006,7 @@ class _ChatScreenState extends State<ChatScreen> {
         ),
       ],
     );
-    // Groups and topics: the name opens the info page.
+    // Groups: the name opens the info page.
     final Widget titleRow = convo.isDirect
         ? row
         : Semantics(

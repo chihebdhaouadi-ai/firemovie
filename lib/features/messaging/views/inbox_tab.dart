@@ -47,8 +47,7 @@ enum _InboxFilter {
   all(BootstrapIcons.chat_dots, BootstrapIcons.chat_dots_fill),
   unread(BootstrapIcons.envelope, BootstrapIcons.envelope_fill),
   friends(BootstrapIcons.person, BootstrapIcons.person_fill),
-  groups(BootstrapIcons.people, BootstrapIcons.people_fill),
-  topics(BootstrapIcons.lock, BootstrapIcons.lock_fill);
+  groups(BootstrapIcons.people, BootstrapIcons.people_fill);
 
   const _InboxFilter(this.icon, this.selectedIcon);
 
@@ -60,7 +59,6 @@ enum _InboxFilter {
         unread => c.looksUnread,
         friends => c.isDirect,
         groups => c.kind == ConversationKind.group,
-        topics => c.isTopic,
       };
 
   String label(AppLocalizations l10n) => switch (this) {
@@ -68,7 +66,6 @@ enum _InboxFilter {
         unread => l10n.inboxUnreadFilter,
         friends => l10n.homeTabFriends,
         groups => l10n.inboxGroupsFilter,
-        topics => l10n.inboxTopicsFilter,
       };
 }
 
@@ -244,7 +241,7 @@ class InboxActionsBarDelegate extends SliverPersistentHeaderDelegate {
 }
 
 /// The Inbox tab: a rail of group chats, search / unread / add friend / new
-/// chat actions, the private topics card and the list of conversations.
+/// chat actions and the list of conversations.
 class InboxTab extends StatefulWidget {
   const InboxTab({
     super.key,
@@ -489,9 +486,7 @@ class _InboxTabState extends State<InboxTab> {
       case InboxCreate.message:
         await _newMessage();
       case InboxCreate.group:
-        await _newGroup(ConversationKind.group);
-      case InboxCreate.topic:
-        await _newGroup(ConversationKind.topic);
+        await _newGroup();
       case InboxCreate.blocked:
         await showBlockedSheet(context, repository: widget.repository);
         if (mounted) unawaited(_load());
@@ -538,16 +533,16 @@ class _InboxTabState extends State<InboxTab> {
     await _run(() => widget.repository.openDirect(friend.id));
   }
 
-  Future<void> _newGroup(ConversationKind kind) async {
+  Future<void> _newGroup() async {
     final friends = await _friends();
     if (!mounted) return;
-    final choice = await pickGroup(context, kind: kind, friends: friends);
+    final choice = await pickGroup(context, friends: friends);
     if (!mounted || choice == null) return;
     final messenger = ScaffoldMessenger.of(context);
     final photoFailed = context.l10n.inboxPhotoFailed;
     await _run(() async {
       final created = await widget.repository.create(
-        kind: kind,
+        kind: ConversationKind.group,
         title: choice.title,
         memberIds: choice.memberIds,
         description: choice.description,
@@ -658,17 +653,7 @@ class _InboxTabState extends State<InboxTab> {
     } else if (!searching && _conversations.isEmpty) {
       list = _Message(title: l10n.inboxEmptyTitle, body: l10n.inboxEmptyBody);
     } else if (!searching && visible.isEmpty) {
-      list = _filter == _InboxFilter.topics
-          ? _Message(
-              title: l10n.inboxNoTopics,
-              action: CalmPill(
-                key: const Key('topics-new'),
-                text: l10n.inboxNewTopic,
-                tone: CalmPillTone.soft,
-                onTap: () => _newGroup(ConversationKind.topic),
-              ),
-            )
-          : _Message(title: l10n.inboxNoResults);
+      list = _Message(title: l10n.inboxNoResults);
     } else {
       list = ListenableBuilder(
         listenable: ChatDrafts.instance,

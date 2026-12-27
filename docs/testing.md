@@ -18,7 +18,7 @@ Do not make these numbers worse. When you fix tests, update this table in the sa
 | Check | Result |
 |---|---|
 | `flutter analyze` | 511 issues: **0 errors** (2026-12-24) |
-| `flutter test` | **1084 passed, 22 failed** on 2026-12-27 (one more, the grouping test in `social_screens_test.dart`, fails when run between 00:00 and 03:00: it expects "3h" ago to be today) without `zz_probe_home_gated_test.dart`, which hangs at "loading shows poster-shaped skeletons" (it did before #18 too). The same 22 fail without the #18 to #42 changes. Run one `flutter test` at a time per checkout: parallel runs corrupt `build/unit_test_assets` (per-file table below not yet refreshed) |
+| `flutter test` | **1088 passed, 22 failed** on 2026-12-27 (one more, the grouping test in `social_screens_test.dart`, fails when run between 00:00 and 03:00: it expects "3h" ago to be today) without `zz_probe_home_gated_test.dart`, which hangs at "loading shows poster-shaped skeletons" (it did before #18 too). The same 22 fail without the #18 to #42 changes. Run one `flutter test` at a time per checkout: parallel runs corrupt `build/unit_test_assets` (per-file table below not yet refreshed) |
 
 ### Failing tests by file
 

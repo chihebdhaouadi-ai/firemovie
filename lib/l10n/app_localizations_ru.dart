@@ -2676,18 +2676,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String get inboxCreateGroup => 'Создать группу';
 
   @override
-  String get inboxCreateTopic => 'Создать приватную тему';
-
-  @override
-  String get inboxPrivateTopics => 'Приватные темы';
-
-  @override
-  String get inboxNoTopics => 'Тем пока нет. Начните с друзьями.';
-
-  @override
-  String get inboxNewTopic => 'Новая приватная тема';
-
-  @override
   String get inboxAllChats => 'Все чаты';
 
   @override
@@ -2695,9 +2683,6 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get inboxGroupsFilter => 'Группы';
-
-  @override
-  String get inboxTopicsFilter => 'Темы';
 
   @override
   String get inboxEmptyTitle => 'Пока нет чатов';
@@ -2721,9 +2706,6 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get inboxGroupName => 'Название группы';
-
-  @override
-  String get inboxTopicName => 'Название темы';
 
   @override
   String get inboxPickFriends => 'Выберите друзей';
@@ -2764,9 +2746,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String get groupInfoTitle => 'О группе';
 
   @override
-  String get groupInfoTopicTitle => 'О теме';
-
-  @override
   String get groupInfoDescription => 'Описание';
 
   @override
@@ -2799,9 +2778,6 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get chatSendFailed => 'Сообщение не отправлено. Попробуйте снова.';
-
-  @override
-  String get chatPrivateTopic => 'Приватная тема · видна только участникам';
 
   @override
   String get inboxSelectChat => 'Выберите чат, чтобы начать переписку';
@@ -4479,9 +4455,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String get challengeFriend => 'Брось вызов другу';
 
   @override
-  String get challengePickSaga => 'Какая сага?';
-
-  @override
   String get challengeRemindNote =>
       'Друг будет получать напоминание раз в несколько дней, пока не закончит или не откажется.';
 
@@ -4712,6 +4685,23 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get statsPosts => 'Отзывы и списки';
+
+  @override
+  String get challengePickSagas => 'Какие саги? Выбери одну или несколько.';
+
+  @override
+  String challengeSagasNext(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Продолжить: $count саги',
+      many: 'Продолжить: $count саг',
+      few: 'Продолжить: $count саги',
+      one: 'Продолжить: $count сага',
+      zero: 'Выбери сагу',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get homePost => 'Опубликовать';

@@ -2657,18 +2657,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get inboxCreateGroup => 'Crear un grupo';
 
   @override
-  String get inboxCreateTopic => 'Crear un tema privado';
-
-  @override
-  String get inboxPrivateTopics => 'Temas privados';
-
-  @override
-  String get inboxNoTopics => 'Aún no hay temas. Empieza uno con amigos.';
-
-  @override
-  String get inboxNewTopic => 'Nuevo tema privado';
-
-  @override
   String get inboxAllChats => 'Todos los chats';
 
   @override
@@ -2676,9 +2664,6 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get inboxGroupsFilter => 'Grupos';
-
-  @override
-  String get inboxTopicsFilter => 'Temas';
 
   @override
   String get inboxEmptyTitle => 'Aún no hay conversaciones';
@@ -2702,9 +2687,6 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get inboxGroupName => 'Nombre del grupo';
-
-  @override
-  String get inboxTopicName => 'Nombre del tema';
 
   @override
   String get inboxPickFriends => 'Elegir amigos';
@@ -2745,9 +2727,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get groupInfoTitle => 'Información del grupo';
 
   @override
-  String get groupInfoTopicTitle => 'Información del tema';
-
-  @override
   String get groupInfoDescription => 'Descripción';
 
   @override
@@ -2780,9 +2759,6 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get chatSendFailed => 'Mensaje no enviado. Inténtalo de nuevo.';
-
-  @override
-  String get chatPrivateTopic => 'Tema privado · solo lo ven los miembros';
 
   @override
   String get inboxSelectChat => 'Elige una conversación para chatear';
@@ -4435,9 +4411,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get challengeFriend => 'Reta a tu amigo';
 
   @override
-  String get challengePickSaga => '¿Qué saga?';
-
-  @override
   String get challengeRemindNote =>
       'Tu amigo recibe un recordatorio cada pocos días hasta que termine o diga que no.';
 
@@ -4664,6 +4637,21 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get statsPosts => 'Opiniones y listas';
+
+  @override
+  String get challengePickSagas => '¿Qué sagas? Elige una o varias.';
+
+  @override
+  String challengeSagasNext(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Continuar con $count sagas',
+      one: 'Continuar con 1 saga',
+      zero: 'Elige una saga',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get homePost => 'Publicar';

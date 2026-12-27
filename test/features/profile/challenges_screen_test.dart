@@ -343,7 +343,14 @@ void main() {
     await pump(tester, social: social);
     await tester.tap(find.text(l10n.challengeFriend));
     await tester.pumpAndSettle();
+    // Nothing to go on with until one is picked.
+    final next = find.byKey(const ValueKey('sagas-next'));
+    await tester.tap(next);
+    await tester.pumpAndSettle();
+    expect(find.text(l10n.challengeRemindNote), findsNothing);
     await tester.tap(find.byKey(const ValueKey('challenge-saga-hunger_games')));
+    await tester.pumpAndSettle();
+    await tester.tap(next);
     await tester.pumpAndSettle();
     expect(find.text(l10n.challengeRemindNote), findsOneWidget);
     await tester.tap(find.byKey(ValueKey('share-list-friend-${bo.id}')));
@@ -355,6 +362,56 @@ void main() {
         title: l10n.challengeHungerGamesTitle,
         message: '')).called(1);
     expect(find.byType(ChallengesScreen), findsOneWidget);
+  });
+
+  testWidgets('several sagas go out together; a retry sends no saga twice',
+      (tester) async {
+    when(repository.fetchAll).thenAnswer((_) async => sagas);
+    final social = _Social();
+    when(social.connections).thenAnswer((_) async =>
+        const Connections(following: [], followers: [], friends: [bo]));
+    final sent = <(String, String)>[];
+    var fail = true;
+    when(() => repository.share(any(),
+        recipientIds: any(named: 'recipientIds'),
+        title: any(named: 'title'),
+        message: any(named: 'message'))).thenAnswer((call) async {
+      final key = call.positionalArguments.single as String;
+      if (key == 'horror_2' && fail) {
+        fail = false;
+        throw Exception('offline');
+      }
+      sent.add((key, call.namedArguments[#message] as String));
+      return 1;
+    });
+    await pump(tester, social: social);
+    await tester.tap(find.text(l10n.challengeFriend));
+    await tester.pumpAndSettle();
+    final search = find.byKey(const ValueKey('saga-search'));
+    // Picks stay when the search moves on; tapping again lets one go.
+    for (final (words, key) in [
+      ('dr. no', 'bond'),
+      ('scary 1', 'horror_1'),
+      ('scary 1', 'horror_1'),
+      ('scary 2', 'horror_2'),
+    ]) {
+      await tester.enterText(search, words);
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(ValueKey('challenge-saga-$key')));
+      await tester.pumpAndSettle();
+    }
+    expect(find.text(l10n.challengeSagasNext(2)), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('sagas-next')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(ValueKey('share-list-friend-${bo.id}')));
+    await tester.enterText(find.byKey(const Key('share-list-message')), 'Go');
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('share-list-send')));
+    await tester.pumpAndSettle();
+    expect(find.text(l10n.takeShareFailed), findsOneWidget);
+    await tester.tap(find.byKey(const Key('share-list-send')));
+    await tester.pumpAndSettle();
+    expect(sent, [('bond', 'Go'), ('horror_2', '')]);
   });
 
   testWidgets('an invitation can be accepted or turned down', (tester) async {
