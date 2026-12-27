@@ -12,7 +12,8 @@ All notable changes to the FilmSage Flutter client. Format:
 
 ### Changed
 - Ratings: twelve boxes with colour emoji, always in the same place, three across (two on phones); the ones you choose are yellow. New: Feel-Good, Thrilling, Scary, Disturbing. "Broke my heart" shows as Moved Me and "Shocked me" as Disturbing (#83).
-- Loading: shimmering shapes of what is coming, also while the site starts; the bee loader is gone (#83).
+- Loading: shimmering shapes of what is coming; the bee loader is gone (#83).
+- Starting or reloading the site shows a small BFilm that comes into focus while a light passes over it, instead of a page of grey shapes before the page's own (#84).
 - Lists in Explore have a full menu: Share, Edit and Delete for their owner, Share and Report for others; a list's own page can report it too (#82).
 - Explore: All, Takes, Topics, Lists and Filter stay under the top bar while scrolling; a kind chosen from further down starts with its posts there (#82).
 - My five faves on someone's profile look as in Collections (#82).
