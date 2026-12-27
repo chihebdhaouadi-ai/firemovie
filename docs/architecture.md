@@ -102,7 +102,7 @@ The shell picks its chrome from the window width, never the platform
 | < 600 | compact | `PhoneTopBar` (56 pt) and `PhoneNavBar` (62 pt) |
 | 600–840 | medium | Same as compact |
 | 840–1200 | expanded | Icon rail on the left (`DesktopSideNav`, 76 pt), no bottom bar; signed in, a top bar (`CalmTopBar`, 68 pt: search, light / dark, notifications, Post, profile) spans the window; Home has no wordmark row or tab bar (You / Inbox / Collections are side nav items) |
-| ≥ 1200 | large / extra-large | Side nav with labels (244 pt) and a right rail beside every page (`DesktopRightRail`, 320 pt: popular this week, upcoming, articles) but Explore, which brings its own side column (`ExploreSide`) |
+| ≥ 1200 | large / extra-large | Side nav with labels (244 pt); pages use the rest of the width, and Explore brings its own side column (`ExploreSide`) |
 
 From 840 pt the centre column has its own `Navigator` (`HomeScreen._centerNav`): pages opened
 from Home, Explore, the side nav or the rail (film, profile, notifications, search, chats) open

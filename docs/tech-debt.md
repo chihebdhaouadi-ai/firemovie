@@ -20,7 +20,7 @@ Audited 2026-11-16. Each item should have a GitHub issue; link it here when it e
 
 ## Code health
 
-- Unused since #76, kept until the owner agrees to delete them: `poster_lens_field.dart`,
+- Unused since #76 and #77, kept until the owner agrees to delete them: `desktop_right_rail.dart`, `poster_lens_field.dart`,
   `film_history_repository.dart`, `inbox_insights_waitlist.dart`, most of `profile_stats.dart`
   and their words in the ARB files.
 - `flutter analyze`: 520 issues (1 error, 114 warnings, 405 infos). The error is in

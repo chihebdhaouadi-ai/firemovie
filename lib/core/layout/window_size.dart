@@ -15,7 +15,7 @@ enum WindowSizeClass {
   /// 840–1200 pt: icon-only side navigation, one centred column.
   expanded,
 
-  /// 1200–1600 pt: side navigation with labels, the feed and a right rail.
+  /// 1200–1600 pt: side navigation with labels, room for a second column.
   large,
 
   /// 1600 pt and wider: as [large], with more room around the columns.
@@ -39,7 +39,4 @@ enum WindowSizeClass {
 
   /// Side navigation shows labels next to its icons.
   bool get hasNavLabels => index >= WindowSizeClass.large.index;
-
-  /// A right rail (trending, upcoming) sits beside the feed.
-  bool get hasRightRail => index >= WindowSizeClass.large.index;
 }

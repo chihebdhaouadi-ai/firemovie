@@ -28,6 +28,7 @@ import 'chat_look.dart';
 import 'chat_message_tile.dart' show messageSnippet, systemText;
 import 'chat_options.dart';
 import 'chat_screen.dart';
+import 'chat_to_open.dart';
 import 'conversation_avatar.dart';
 import 'inbox_sheets.dart';
 
@@ -313,7 +314,24 @@ class _InboxTabState extends State<InboxTab> {
       _poll = Timer.periodic(inboxPollInterval, (_) {
         if (widget.active) unawaited(_load());
       });
+      ChatToOpen.instance.addListener(_openAsked);
+      _openAsked();
     }
+  }
+
+  /// Opens the chat another page asked for, once this one is laid out and
+  /// knows whether chats open beside the list. It stands among all chats.
+  void _openAsked() {
+    if (ChatToOpen.instance.value == null) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      final chat = ChatToOpen.instance.take();
+      if (chat == null) return;
+      _filter = _InboxFilter.all;
+      _clearSearch();
+      unawaited(_open(chat));
+      unawaited(_load());
+    });
   }
 
   @override
@@ -331,6 +349,7 @@ class _InboxTabState extends State<InboxTab> {
 
   @override
   void dispose() {
+    ChatToOpen.instance.removeListener(_openAsked);
     widget.actionsController?._detach(_buildActions);
     _poll?.cancel();
     _search.dispose();

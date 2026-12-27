@@ -43,7 +43,6 @@ import 'widgets/calm/phone_bars.dart';
 import 'widgets/calm/snowfall.dart';
 import '../../film_reviews/data/api_review_repository.dart';
 import 'widgets/calm/explore_side.dart';
-import 'widgets/desktop_right_rail.dart';
 import 'widgets/desktop_side_nav.dart';
 import '../../profile/views/profile_screen.dart';
 import '../../social/views/notifications_screen.dart';
@@ -162,8 +161,8 @@ class _HomeScreenState extends State<HomeScreen> implements PageHost {
   final GlobalKey _inboxTabKey = GlobalKey();
 
   /// Wide windows: the centre column's own navigator, so pages (film,
-  /// profile, notifications, search) open between the side nav and the
-  /// right rail instead of covering them.
+  /// profile, notifications, search) open beside the side nav instead of
+  /// covering it.
   final GlobalKey<NavigatorState> _centerNav = GlobalKey<NavigatorState>();
 
   /// Where pages opened from Home go: the centre column on wide windows,
@@ -249,24 +248,6 @@ class _HomeScreenState extends State<HomeScreen> implements PageHost {
 
   /// Posts written on their own page (phones), for the feed.
   int _posted = 0;
-
-  /// Explore shows, with its own side column.
-  bool get _hasOwnSide => _exploring && _centerDepth == 0;
-
-  /// Pages that use the whole width: Collections, challenges, profiles, a
-  /// film, a list and those about BFilm.
-  bool _fillsWidth(String? address) =>
-      (_centerDepth == 0 && !_exploring && _tab == HomeTab.films) ||
-      (address != null &&
-          (address.startsWith(AppAddress.film('')) ||
-              address.startsWith('/list/') ||
-              address.startsWith(AppAddress.challenges) ||
-              address.startsWith('/challenge/') ||
-              address == AppAddress.profile ||
-              address == AppAddress.newHere ||
-              address == AppAddress.story ||
-              address == AppAddress.privacy ||
-              address.startsWith('/user/')));
 
   /// Opens a side nav page in the centre column and highlights its item.
   void _openFromNav(_NavPage page, void Function(BuildContext) open) {
@@ -752,7 +733,7 @@ class _HomeScreenState extends State<HomeScreen> implements PageHost {
                           padding: EdgeInsets.only(top: barHeight),
                           child: size.hasSideNav
                               // Wide windows: the centre column has its own navigator,
-                              // so pages open here, between the side nav and the rail.
+                              // so pages open here, beside the side nav.
                               ? Navigator(
                                   key: _centerNav,
                                   // Pages run on under the top bar.
@@ -769,13 +750,6 @@ class _HomeScreenState extends State<HomeScreen> implements PageHost {
                               : center,
                         ),
                       ),
-                      // Wide windows: films popular this week and upcoming releases,
-                      // beside every page but Explore, which has its own column.
-                      if (size.hasRightRail &&
-                          !_hasOwnSide &&
-                          !_fillsWidth(pages.entries.lastOrNull?.address) &&
-                          (_exploring || _tab != HomeTab.friends))
-                        belowBar(const DesktopRightRail()),
                     ],
                   ),
                   if (!wide)

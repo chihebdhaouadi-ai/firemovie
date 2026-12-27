@@ -231,38 +231,47 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
 
     return Scaffold(
       backgroundColor: LuxeColors.bg,
-      appBar: AppBar(
-        backgroundColor: LuxeColors.bg,
-        surfaceTintColor: Colors.transparent,
-        elevation: 0,
-        scrolledUnderElevation: 0,
-        centerTitle: false,
-        titleSpacing: 0,
-        title: WindowSizeClass.of(context).hasSideNav
-            ? CalmPageTitle(l10n.notificationsTitle)
-            : Text(
-                l10n.notificationsTitle,
-                style: TextStyle(
-                  color: LuxeColors.text,
-                  fontSize: 20,
-                  fontWeight: FontWeight.w600,
-                  letterSpacing: -.2,
+      // Over the list, not at the edges of a wide window.
+      appBar: PreferredSize(
+        preferredSize: const Size.fromHeight(kToolbarHeight),
+        child: Center(
+          child: ConstrainedBox(
+            constraints: BoxConstraints(maxWidth: tokens.maxContentWidth),
+            child: AppBar(
+              backgroundColor: LuxeColors.bg,
+              surfaceTintColor: Colors.transparent,
+              elevation: 0,
+              scrolledUnderElevation: 0,
+              centerTitle: false,
+              titleSpacing: 0,
+              title: WindowSizeClass.of(context).hasSideNav
+                  ? CalmPageTitle(l10n.notificationsTitle)
+                  : Text(
+                      l10n.notificationsTitle,
+                      style: TextStyle(
+                        color: LuxeColors.text,
+                        fontSize: 20,
+                        fontWeight: FontWeight.w600,
+                        letterSpacing: -.2,
+                      ),
+                    ),
+              actions: [
+                TextButton(
+                  key: const Key('notifications-mark-all'),
+                  onPressed: anyUnread && !_loading ? _markAllRead : null,
+                  style: TextButton.styleFrom(
+                    foregroundColor: LuxeColors.accent,
+                    disabledForegroundColor: LuxeColors.muted,
+                    textStyle: const TextStyle(
+                        fontSize: 13, fontWeight: FontWeight.w600),
+                  ),
+                  child: Text(l10n.notificationsMarkAllRead),
                 ),
-              ),
-        actions: [
-          TextButton(
-            key: const Key('notifications-mark-all'),
-            onPressed: anyUnread && !_loading ? _markAllRead : null,
-            style: TextButton.styleFrom(
-              foregroundColor: LuxeColors.accent,
-              disabledForegroundColor: LuxeColors.muted,
-              textStyle:
-                  const TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
+                const SizedBox(width: 8),
+              ],
             ),
-            child: Text(l10n.notificationsMarkAllRead),
           ),
-          const SizedBox(width: 8),
-        ],
+        ),
       ),
       body: SafeArea(
         top: false,

@@ -10,6 +10,7 @@ import '../../../core/auth/sign_in_prompt.dart';
 import '../../../core/l10n_context.dart';
 import '../../../core/layout/window_size.dart';
 import '../../../core/routing/app_address.dart';
+import '../../../core/routing/app_router.dart';
 import '../../../core/session.dart';
 import '../../../core/theme/app_icons.dart';
 import '../../../core/theme/app_theme.dart';
@@ -26,6 +27,7 @@ import '../../leaderboard/views/leaderboard_screen.dart';
 import '../../messaging/data/messaging_repository.dart';
 import '../../messaging/views/chat_options.dart' show friendLoader;
 import '../../messaging/views/chat_screen.dart';
+import '../../messaging/views/chat_to_open.dart';
 import '../../movie_lists/data/movie_list_repository.dart';
 import '../../social/data/social_models.dart';
 import '../../social/data/social_repository.dart';
@@ -330,12 +332,13 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
   bool _chatBusy = false;
 
-  /// Opens the chat with this friend.
+  /// Opens the Inbox with this friend's chat.
   Future<void> _chat() async {
     final profile = _profile;
     if (profile == null || _chatBusy) return;
     final l10n = context.l10n;
     final navigator = Navigator.of(context);
+    final router = AppRouterScope.maybeOf(context);
     setState(() => _chatBusy = true);
     try {
       final messaging = widget.messaging ?? ApiMessagingRepository();
@@ -344,6 +347,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
         _repository.fetchMe(),
       ).wait;
       if (!mounted) return;
+      if (router?.openRoot(AppAddress.inbox) ?? false) {
+        ChatToOpen.instance.value = chat;
+        return;
+      }
       unawaited(navigator.push<void>(
         MaterialPageRoute<void>(
           builder: (_) => ChatScreen(

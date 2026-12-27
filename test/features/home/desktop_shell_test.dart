@@ -235,7 +235,7 @@ void main() {
     expect(WindowSizeClass.medium.hasSideNav, isFalse);
     expect(WindowSizeClass.expanded.hasSideNav, isTrue);
     expect(WindowSizeClass.expanded.hasNavLabels, isFalse);
-    expect(WindowSizeClass.large.hasRightRail, isTrue);
+    expect(WindowSizeClass.large.hasNavLabels, isTrue);
   });
 
   testWidgets('a phone-width window keeps the bottom bar and the wordmark',

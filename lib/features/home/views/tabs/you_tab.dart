@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 
-import '../../../../core/layout/window_size.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../core/auth/sign_in_prompt.dart';
@@ -56,8 +55,6 @@ class YouTab extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final bloc = context.read<HomeBloc>();
-    // Wide windows show these two in the right rail beside every page.
-    final inRail = WindowSizeClass.of(context).hasRightRail;
     Widget section(Widget child) =>
         ScrollExitEffect(exitInset: exitInset, child: child);
 
@@ -162,9 +159,9 @@ class YouTab extends StatelessWidget {
                     // Friends Activity opens the page.
                     if (signedIn) ...[
                       friendsActivity,
-                      if (!inRail) popularThisWeek,
+                      popularThisWeek,
                     ],
-                    if (!inRail) upcoming,
+                    upcoming,
                     if (signedIn) popularTakes,
                   ]),
                 ),
@@ -184,9 +181,9 @@ class YouTab extends StatelessWidget {
             // Friends Activity opens the page.
             if (signedIn) ...[
               friendsActivity,
-              if (!inRail) popularThisWeek,
+              popularThisWeek,
             ],
-            if (!inRail) upcoming,
+            upcoming,
             if (signedIn) ...[
               trending,
               popularTakes,
