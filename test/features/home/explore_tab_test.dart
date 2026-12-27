@@ -269,6 +269,27 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('your own list has no save icon', (tester) async {
+    _tallPhone(tester);
+    MovieList list(int id, {required bool mine}) => MovieList(
+          id: id,
+          name: 'List $id',
+          owner: ListPerson(id: id, username: 'person$id'),
+          isMine: mine,
+          filmCount: 2,
+          createdAt: DateTime.utc(2025, 1, id),
+        );
+    await tester.pumpWidget(_page(
+      _ExploreRepository(items: const [], comments: const {}),
+      movieLists: FakeMovieListRepository(
+          explore: [list(21, mine: true), list(22, mine: false)]),
+    ));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('explore-list-share-21')), findsOneWidget);
+    expect(find.byKey(const Key('explore-list-save-21')), findsNothing);
+    expect(find.byKey(const Key('explore-list-save-22')), findsOneWidget);
+  });
+
   testWidgets('Explore interleaves lists and takes by creation time',
       (tester) async {
     _tallPhone(tester);

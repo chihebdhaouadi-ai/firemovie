@@ -428,15 +428,17 @@ class _ExploreMovieListCardState extends State<ExploreMovieListCard> {
                       onTap: () => unawaited(_share()),
                     ),
                     const Spacer(),
-                    PostAction(
-                      key: Key('explore-list-save-${list.id}'),
-                      icon: list.saved
-                          ? BootstrapIcons.bookmark_fill
-                          : BootstrapIcons.bookmark,
-                      label: list.saved ? l10n.listUnsave : l10n.listSave,
-                      selected: list.saved,
-                      onTap: _busy || list.isMine ? null : _toggleSave,
-                    ),
+                    // Your own is yours already.
+                    if (!list.isMine)
+                      PostAction(
+                        key: Key('explore-list-save-${list.id}'),
+                        icon: list.saved
+                            ? BootstrapIcons.bookmark_fill
+                            : BootstrapIcons.bookmark,
+                        label: list.saved ? l10n.listUnsave : l10n.listSave,
+                        selected: list.saved,
+                        onTap: _busy ? null : _toggleSave,
+                      ),
                   ],
                 ),
               ],

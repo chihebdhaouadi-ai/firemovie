@@ -374,7 +374,9 @@ class _Actions extends StatelessWidget {
               ),
             ],
           ),
-          if (hasFilm(item)) CalmWatchlistButton(film: item.film),
+          // Your own post needs no saving.
+          if (hasFilm(item) && !take.isMine)
+            CalmWatchlistButton(film: item.film),
         ],
       ),
     );

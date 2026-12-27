@@ -11,6 +11,7 @@ All notable changes to the FilmSage Flutter client. Format:
 - Web: a bee-guided tour of the app in all nine languages, with tasks to complete along the way and a short review at the end that is sent to the server (the privacy page says so) (saved on the device, copied by the person). It opens only from the invite link, `/?tour=invite`.
 
 ### Changed
+- Your own takes, topics and lists in Explore show no save icon (#80).
 - Chats on wide windows: messages stand at the edges, yours on one side and theirs on the other, instead of in a narrow column in the middle (#79).
 - The waiting bee stays away from the Inbox on wide windows, where it covered Send (#79).
 - Under a take or topic about a film, the save icon puts it in To Watch, instead of the words Add To Watch (#78).

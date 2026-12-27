@@ -509,6 +509,20 @@ void main() {
     expect(find.byTooltip(_en.homeAddWatchlist), findsOneWidget);
   });
 
+  testWidgets('your own post has no save icon', (tester) async {
+    await _pump(
+      tester,
+      _Reviews(explore: [
+        _item(1, 'Heat', 'My topic', mine: true),
+        _item(2, 'Ronin', 'My take', tag: TakeTag.review, mine: true),
+        _item(3, 'Thief', 'Theirs'),
+      ]),
+    );
+    expect(_key('calm-watchlist-ttHeat'), findsNothing);
+    expect(_key('calm-watchlist-ttRonin'), findsNothing);
+    expect(_key('calm-watchlist-ttThief'), findsOneWidget);
+  });
+
   testWidgets('a film already watched offers no Add To Watch', (tester) async {
     await _pump(
       tester,
