@@ -6342,4 +6342,13 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get privacyKeepReview =>
       'Tu opinión sobre el recorrido, si la envías: tus respuestas e idioma, con tu cuenta si has iniciado sesión. Solo la lee el equipo de BFilm.';
+
+  @override
+  String get randomPick => 'Elige una película por mí';
+
+  @override
+  String get randomHint => 'Mantén pulsado, muévete y suelta para elegir';
+
+  @override
+  String get randomClose => 'Cerrar';
 }

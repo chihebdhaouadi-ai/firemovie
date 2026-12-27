@@ -6405,4 +6405,13 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String get privacyKeepReview =>
       'Ваш отзыв об экскурсии, если вы его отправите: ответы и язык, с вашим аккаунтом, если вы вошли. Читает только команда BFilm.';
+
+  @override
+  String get randomPick => 'Выбери фильм за меня';
+
+  @override
+  String get randomHint => 'Удерживайте, двигайте и отпустите, чтобы выбрать';
+
+  @override
+  String get randomClose => 'Закрыть';
 }

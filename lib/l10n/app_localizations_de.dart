@@ -6399,4 +6399,13 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get privacyKeepReview =>
       'Deine Bewertung der Tour, falls du sie sendest: Antworten und Sprache, mit deinem Konto, wenn du angemeldet bist. Nur das BFilm-Team liest sie.';
+
+  @override
+  String get randomPick => 'Wähl einen Film für mich';
+
+  @override
+  String get randomHint => 'Halten, bewegen und zum Auswählen loslassen';
+
+  @override
+  String get randomClose => 'Schließen';
 }

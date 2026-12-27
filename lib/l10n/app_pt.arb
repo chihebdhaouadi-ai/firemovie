@@ -1588,5 +1588,8 @@
   "tourSent": "As suas respostas chegaram à equipa. ✓",
   "tourSendFailed": "Não consegui enviar. Tente outra vez, ou copie as respostas e envie-as a quem o convidou.",
   "tourRetry": "Tentar de novo",
-  "privacyKeepReview": "A sua opinião sobre o passeio, se a enviar: respostas e língua, com a sua conta se tiver sessão iniciada. Só a equipa BFilm a lê."
+  "privacyKeepReview": "A sua opinião sobre o passeio, se a enviar: respostas e língua, com a sua conta se tiver sessão iniciada. Só a equipa BFilm a lê.",
+  "randomPick": "Escolhe um filme por mim",
+  "randomHint": "Carrega, move e larga para escolher",
+  "randomClose": "Fechar"
 }

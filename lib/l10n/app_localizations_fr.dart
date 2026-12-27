@@ -6360,4 +6360,13 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get privacyKeepReview =>
       'Votre avis sur la visite guidée, si vous l\'envoyez : vos réponses et votre langue, avec votre compte si vous êtes connecté. Seule l\'équipe BFilm le lit.';
+
+  @override
+  String get randomPick => 'Choisis un film pour moi';
+
+  @override
+  String get randomHint => 'Maintenez, déplacez, puis relâchez pour choisir';
+
+  @override
+  String get randomClose => 'Fermer';
 }

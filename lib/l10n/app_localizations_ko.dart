@@ -6118,4 +6118,13 @@ class AppLocalizationsKo extends AppLocalizations {
   @override
   String get privacyKeepReview =>
       '투어 후기(보낸 경우): 답변과 언어, 로그인 상태면 계정도 저장해요. BFilm 팀만 읽어요.';
+
+  @override
+  String get randomPick => '영화 골라 주기';
+
+  @override
+  String get randomHint => '길게 누른 채 움직이다가 놓으면 선택돼요';
+
+  @override
+  String get randomClose => '닫기';
 }

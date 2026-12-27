@@ -1703,5 +1703,8 @@
   "tourSent": "Vos réponses sont bien arrivées à l'équipe. ✓",
   "tourSendFailed": "Envoi impossible. Réessayez, ou copiez vos réponses et envoyez-les à la personne qui vous a invité.",
   "tourRetry": "Réessayer",
-  "privacyKeepReview": "Votre avis sur la visite guidée, si vous l'envoyez : vos réponses et votre langue, avec votre compte si vous êtes connecté. Seule l'équipe BFilm le lit."
+  "privacyKeepReview": "Votre avis sur la visite guidée, si vous l'envoyez : vos réponses et votre langue, avec votre compte si vous êtes connecté. Seule l'équipe BFilm le lit.",
+  "randomPick": "Choisis un film pour moi",
+  "randomHint": "Maintenez, déplacez, puis relâchez pour choisir",
+  "randomClose": "Fermer"
 }

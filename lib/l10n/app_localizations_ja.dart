@@ -6109,4 +6109,13 @@ class AppLocalizationsJa extends AppLocalizations {
   @override
   String get privacyKeepReview =>
       'ツアーの感想（送った場合）：回答と言語。ログイン中はアカウントも記録します。読むのはBFilmチームだけです。';
+
+  @override
+  String get randomPick => '映画を選んでもらう';
+
+  @override
+  String get randomHint => '長押しして動かし、指を離すと決定';
+
+  @override
+  String get randomClose => '閉じる';
 }

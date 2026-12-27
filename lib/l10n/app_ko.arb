@@ -1588,5 +1588,8 @@
   "tourSent": "답변이 팀에 도착했어요. ✓",
   "tourSendFailed": "보내지 못했어요. 다시 시도하거나, 복사해서 초대해 준 분께 보내 주세요.",
   "tourRetry": "다시 시도",
-  "privacyKeepReview": "투어 후기(보낸 경우): 답변과 언어, 로그인 상태면 계정도 저장해요. BFilm 팀만 읽어요."
+  "privacyKeepReview": "투어 후기(보낸 경우): 답변과 언어, 로그인 상태면 계정도 저장해요. BFilm 팀만 읽어요.",
+  "randomPick": "영화 골라 주기",
+  "randomHint": "길게 누른 채 움직이다가 놓으면 선택돼요",
+  "randomClose": "닫기"
 }

@@ -1588,5 +1588,8 @@
   "tourSent": "Deine Antworten sind beim Team angekommen. ✓",
   "tourSendFailed": "Senden hat nicht geklappt. Versuch es erneut oder kopiere die Antworten und schick sie der Person, die dich eingeladen hat.",
   "tourRetry": "Erneut versuchen",
-  "privacyKeepReview": "Deine Bewertung der Tour, falls du sie sendest: Antworten und Sprache, mit deinem Konto, wenn du angemeldet bist. Nur das BFilm-Team liest sie."
+  "privacyKeepReview": "Deine Bewertung der Tour, falls du sie sendest: Antworten und Sprache, mit deinem Konto, wenn du angemeldet bist. Nur das BFilm-Team liest sie.",
+  "randomPick": "Wähl einen Film für mich",
+  "randomHint": "Halten, bewegen und zum Auswählen loslassen",
+  "randomClose": "Schließen"
 }

@@ -3,7 +3,7 @@ import 'dart:math' as math;
 
 import 'package:bootstrap_icons/bootstrap_icons.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
+import 'package:flutter/scheduler.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../core/l10n_context.dart';
@@ -18,8 +18,9 @@ import '../data/home_models.dart';
 import 'home_navigation.dart';
 import 'widgets/calm/calm_controls.dart';
 import 'widgets/calm/calm_poster.dart';
+import 'widgets/film_wall.dart';
 
-/// Opens the reel for [list]; it stops at a random film.
+/// Opens the film wall for [list], which picks one of its films.
 Future<void> openRandomPick(BuildContext context, {required HomeList list}) {
   final bloc = context.read<HomeBloc>();
   return Navigator.of(context).push<void>(
@@ -32,8 +33,9 @@ Future<void> openRandomPick(BuildContext context, {required HomeList list}) {
   );
 }
 
-/// Your films on a strip of film that runs past and stops at one of them,
-/// with enough about it to say yes or run it again.
+/// Your films as a wall of covers. Hold, move and let go, or have the ball
+/// pick one; the film then turns over, with enough about it to say yes or try
+/// again.
 class RandomPickScreen extends StatefulWidget {
   const RandomPickScreen({super.key, required this.list, this.finder});
 
@@ -44,73 +46,29 @@ class RandomPickScreen extends StatefulWidget {
   State<RandomPickScreen> createState() => _RandomPickScreenState();
 }
 
-class _RandomPickScreenState extends State<RandomPickScreen>
-    with SingleTickerProviderStateMixin {
+class _RandomPickScreenState extends State<RandomPickScreen> {
+  // The wall is dark in both themes, so its words are always light.
+  static const _ink = Color(0xFFF5F4F1);
+  static const _muted = Color(0xFFB4B1AA);
+  static const _gold = Color(0xFFF5B921);
+
   late final FindRepository _finder = widget.finder ?? FindRepository();
-  final _random = math.Random();
+  final _wall = GlobalKey<FilmWallState>();
 
-  /// Which frame is in the middle, counted along an endless strip.
-  late final _place = AnimationController.unbounded(vsync: this);
+  FilmWallMode _mode = FilmWallMode.free;
 
-  /// The films in the order they lie on the strip.
-  List<Film> _strip = const [];
-
-  /// The film it stopped at; null while it runs.
+  /// The film it stopped at; null until it turns over.
   Film? _landed;
+  int _picks = 0;
 
   /// About the films it stopped at.
   final Map<String, Movie> _details = {};
 
-  @override
-  void dispose() {
-    _place.dispose();
-    super.dispose();
-  }
-
-  Film _at(int place) => _strip[place % _strip.length];
-
-  /// Keeps the strip in step with the list; the first time, it runs.
-  void _lay(List<Film> films) {
-    final ids = {for (final film in films) film.imdbId};
-    if (ids.length == _strip.length &&
-        _strip.every((film) => ids.contains(film.imdbId))) {
-      return;
-    }
-    _strip = [...films]..shuffle(_random);
-    _landed = null;
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted && _strip.isNotEmpty) _run();
+  Future<void> _picked(Film film) async {
+    setState(() {
+      _landed = film;
+      _picks++;
     });
-  }
-
-  /// Runs past a dozen films or more and stops at any but the last one.
-  void _run() {
-    final here = _place.value.round();
-    var steps = 14 + _random.nextInt(_strip.length);
-    if (_strip.length > 1 && steps % _strip.length == 0) steps++;
-    unawaited(_moveTo(
-        here + steps, const Duration(milliseconds: 1900), Curves.easeOutQuart));
-  }
-
-  Future<void> _moveTo(int place, Duration duration, Curve curve) async {
-    if (_landed != null) setState(() => _landed = null);
-    final time = calmMotion(duration);
-    if (time == Duration.zero) {
-      _place.value = place.toDouble();
-    } else {
-      try {
-        await _place
-            .animateTo(place.toDouble(), duration: time, curve: curve)
-            .orCancel;
-      } on TickerCanceled {
-        // Taken by hand, or sent on.
-        return;
-      }
-    }
-    if (!mounted || _strip.isEmpty) return;
-    final film = _at(place);
-    setState(() => _landed = film);
-    unawaited(HapticFeedback.mediumImpact());
     if (_details.containsKey(film.imdbId)) return;
     try {
       final detail = await _finder.fetchDetail(film.imdbId);
@@ -120,279 +78,317 @@ class _RandomPickScreenState extends State<RandomPickScreen>
     }
   }
 
-  void _dragEnd(double velocity, double pitch) {
-    final thrown = _place.value - velocity / pitch * .35;
-    unawaited(_moveTo(thrown.round(), const Duration(milliseconds: 700),
-        Curves.easeOutCubic));
+  void _changed(FilmWallMode mode) {
+    // The wall may report while it is being rebuilt with another list.
+    void apply() {
+      if (!mounted) return;
+      setState(() {
+        _mode = mode;
+        if (mode != FilmWallMode.picked) _landed = null;
+      });
+    }
+
+    if (SchedulerBinding.instance.schedulerPhase ==
+        SchedulerPhase.persistentCallbacks) {
+      WidgetsBinding.instance.addPostFrameCallback((_) => apply());
+    } else {
+      apply();
+    }
   }
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     return Scaffold(
-      backgroundColor: HomeLook.background,
-      body: SafeArea(
-        child: BlocBuilder<HomeBloc, HomeScreenState>(
-          builder: (context, state) {
-            final section =
-                state is HomeLoaded ? state.sections[widget.list] : null;
-            final films = switch (section) {
-              SectionContent(:final films) => films,
-              _ => const <Film>[],
-            };
-            _lay(films);
-            return LayoutBuilder(builder: (context, box) {
-              final poster =
-                  (box.maxHeight * .46).clamp(190.0, 400.0).toDouble();
-              return SingleChildScrollView(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    Padding(
-                      padding: const EdgeInsets.fromLTRB(12, 12, 20, 0),
-                      child: Row(
-                        children: [
-                          CalmPill(
-                            key: const Key('random-back'),
-                            icon: AppIcons.backFor(context),
-                            label: l10n.overviewBack,
-                            tooltip: l10n.overviewBack,
-                            onTap: () => Navigator.maybePop(context),
-                          ),
-                          const SizedBox(width: 4),
-                          Expanded(
-                            child: Semantics(
-                              header: true,
-                              child: Text(l10n.homeListRandom,
-                                  style: HomeLook.text(18,
-                                      weight: FontWeight.w600,
-                                      color: HomeLook.ink)),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                    if (films.isEmpty)
-                      Padding(
-                        padding: const EdgeInsets.all(20),
-                        child: CalmEmpty(text: l10n.homeEditListEmpty),
-                      )
-                    else ...[
-                      SizedBox(height: box.maxHeight >= 700 ? 28 : 16),
-                      _reel(box.maxWidth, poster),
-                      SizedBox(height: box.maxHeight >= 700 ? 32 : 20),
-                      _about(context),
-                      const SizedBox(height: 32),
-                    ],
-                  ],
+      backgroundColor: const Color(0xFF000000),
+      body: BlocBuilder<HomeBloc, HomeScreenState>(
+        builder: (context, state) {
+          final section =
+              state is HomeLoaded ? state.sections[widget.list] : null;
+          final films = switch (section) {
+            SectionContent(:final films) => films,
+            _ => const <Film>[],
+          };
+          final film = films.isEmpty ? null : _landed;
+          return Stack(
+            fit: StackFit.expand,
+            children: [
+              if (films.isNotEmpty)
+                Semantics(
+                  label: l10n.randomHint,
+                  child: FilmWall(
+                    key: _wall,
+                    films: films,
+                    onModeChanged: _changed,
+                    onPicked: (film) => unawaited(_picked(film)),
+                  ),
                 ),
-              );
-            });
-          },
-        ),
+              SafeArea(child: _header(context)),
+              if (films.isEmpty)
+                Center(
+                  child: Padding(
+                    padding: const EdgeInsets.all(20),
+                    child: Text(l10n.homeEditListEmpty,
+                        textAlign: TextAlign.center,
+                        style: HomeLook.text(15, color: _muted)),
+                  ),
+                )
+              else if (_mode == FilmWallMode.free)
+                SafeArea(child: _invite(context)),
+              if (film != null) _result(context, film, films.length),
+            ],
+          );
+        },
       ),
     );
   }
 
-  /// The strip, the film in the middle at full size and light.
-  Widget _reel(double width, double posterHeight) {
-    const edge = 26.0;
-    final posterWidth = posterHeight * 2 / 3;
-    final pitch = posterWidth + 14;
-    final height = posterHeight + edge * 2;
-    return GestureDetector(
-      key: const Key('random-reel'),
-      behavior: HitTestBehavior.opaque,
-      onHorizontalDragStart: (_) {
-        _place.stop();
-        if (_landed != null) setState(() => _landed = null);
-      },
-      onHorizontalDragUpdate: (drag) =>
-          _place.value -= (drag.primaryDelta ?? 0) / pitch,
-      onHorizontalDragEnd: (drag) => _dragEnd(drag.primaryVelocity ?? 0, pitch),
-      child: ClipRect(
-        child: SizedBox(
-          height: height,
-          child: AnimatedBuilder(
-            animation: _place,
-            builder: (context, _) {
-              final place = _place.value;
-              final reach = (width / pitch / 2).ceil() + 1;
-              final middle = place.round();
-              return CustomPaint(
-                painter: _Stock(
-                  shift: place * pitch,
-                  hole: HomeLook.background,
-                  stock: HomeLook.soft,
-                ),
-                child: Stack(
-                  children: [
-                    for (var i = middle - reach; i <= middle + reach; i++)
-                      Positioned(
-                        key: ValueKey(i),
-                        left: width / 2 + (i - place) * pitch - posterWidth / 2,
-                        top: edge,
-                        width: posterWidth,
-                        height: posterHeight,
-                        child: _frame(i, place),
-                      ),
-                  ],
-                ),
-              );
-            },
-          ),
-        ),
-      ),
-    );
-  }
-
-  Widget _frame(int i, double place) {
-    final film = _at(i);
-    // Lit in the gate, dim on its way there and after.
-    final light = 1 - ((i - place).abs()).clamp(0.0, 1.0) * .68;
-    final chosen = _landed != null && i == place.round();
-    return ExcludeSemantics(
-      excluding: !chosen,
-      child: Semantics(
-        button: chosen,
-        label: chosen ? context.l10n.homeLensOpen(film.displayTitle) : null,
-        child: MouseRegion(
-          cursor: SystemMouseCursors.click,
-          child: GestureDetector(
-            key: chosen ? const Key('random-picked') : null,
-            onTap: () => chosen
-                ? openOverview(context, film)
-                : unawaited(_moveTo(i, const Duration(milliseconds: 500),
-                    Curves.easeInOutCubic)),
-            child: Opacity(
-              opacity: light,
-              child: CalmPoster(
-                  title: film.displayTitle, url: film.posterUrl, radius: 6),
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-
-  /// What it stopped at, and what to do about it. Keeps its place while the
-  /// strip runs, so the buttons stay under the pointer.
-  Widget _about(BuildContext context) {
+  Widget _header(BuildContext context) {
     final l10n = context.l10n;
-    final film = _landed;
-    final detail = film == null ? null : _details[film.imdbId];
+    return Align(
+      alignment: Alignment.topCenter,
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(12, 12, 20, 0),
+        child: Row(
+          children: [
+            CalmPill(
+              key: const Key('random-back'),
+              icon: AppIcons.backFor(context),
+              label: l10n.overviewBack,
+              tooltip: l10n.overviewBack,
+              tone: CalmPillTone.soft,
+              onTap: () => Navigator.maybePop(context),
+            ),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Semantics(
+                header: true,
+                child: Text(l10n.homeListRandom,
+                    style: HomeLook.text(18,
+                        weight: FontWeight.w600, color: _ink)),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _invite(BuildContext context) {
+    final l10n = context.l10n;
+    return Align(
+      alignment: Alignment.bottomCenter,
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(20, 0, 20, 24),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            IgnorePointer(
+              child: Text(l10n.randomHint,
+                  textAlign: TextAlign.center,
+                  style: HomeLook.text(14, color: _muted)),
+            ),
+            const SizedBox(height: 12),
+            CalmPill(
+              key: const Key('random-pick'),
+              icon: BootstrapIcons.shuffle,
+              text: l10n.randomPick,
+              tone: CalmPillTone.accent,
+              onTap: () => _wall.currentState?.roll(),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _result(BuildContext context, Film film, int count) {
+    final l10n = context.l10n;
+    final detail = _details[film.imdbId];
     final facts = [
       if (detail?.year case final year?) '$year',
       if (detail?.runtime case final minutes?) l10n.findDetailsRuntime(minutes),
       ...?detail?.genres.take(2),
     ].join(', ');
-    return Center(
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 600),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 20),
-          child: Column(
-            children: [
-              ConstrainedBox(
-                constraints: const BoxConstraints(minHeight: 148),
-                child: AnimatedOpacity(
-                  duration: calmMotion(HomeLook.open),
-                  opacity: film == null ? 0 : 1,
-                  child: Semantics(
-                    liveRegion: true,
-                    child: Column(
-                      children: [
-                        Text(
-                          film?.displayTitle ?? '',
-                          key: const Key('random-title'),
-                          maxLines: 2,
-                          overflow: TextOverflow.ellipsis,
-                          textAlign: TextAlign.center,
-                          style: HomeLook.text(28,
-                              weight: FontWeight.w700,
-                              color: HomeLook.ink,
-                              height: 1.15,
-                              tracking: -.03),
-                        ),
-                        const SizedBox(height: 6),
-                        Text(facts,
-                            textAlign: TextAlign.center,
-                            style: HomeLook.text(15, color: HomeLook.muted)),
-                        if (detail?.overview case final story?
-                            when story.isNotEmpty) ...[
-                          const SizedBox(height: 10),
+    return ColoredBox(
+      color: const Color(0xC7000000),
+      child: SafeArea(
+        child: LayoutBuilder(builder: (context, box) {
+          final poster = (box.maxHeight * .42).clamp(180.0, 380.0).toDouble();
+          return Center(
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.all(20),
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 600),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    _TurningPoster(
+                      key: ValueKey(_picks),
+                      film: film,
+                      height: poster,
+                      onTap: () => openOverview(context, film),
+                    ),
+                    const SizedBox(height: 18),
+                    Semantics(
+                      liveRegion: true,
+                      child: Column(
+                        children: [
                           Text(
-                            story,
-                            maxLines: 3,
+                            film.displayTitle,
+                            key: const Key('random-title'),
+                            maxLines: 2,
                             overflow: TextOverflow.ellipsis,
                             textAlign: TextAlign.center,
-                            style: HomeLook.text(15,
-                                color: HomeLook.body, height: 1.5),
+                            style: HomeLook.text(26,
+                                weight: FontWeight.w700,
+                                color: _ink,
+                                height: 1.15,
+                                tracking: -.03),
                           ),
+                          const SizedBox(height: 6),
+                          Text(facts,
+                              textAlign: TextAlign.center,
+                              style: HomeLook.text(15, color: _gold)),
+                          if (detail?.overview case final story?
+                              when story.isNotEmpty) ...[
+                            const SizedBox(height: 10),
+                            Text(
+                              story,
+                              maxLines: 3,
+                              overflow: TextOverflow.ellipsis,
+                              textAlign: TextAlign.center,
+                              style:
+                                  HomeLook.text(15, color: _muted, height: 1.5),
+                            ),
+                          ],
                         ],
+                      ),
+                    ),
+                    const SizedBox(height: 18),
+                    Wrap(
+                      spacing: 8,
+                      runSpacing: 8,
+                      alignment: WrapAlignment.center,
+                      children: [
+                        CalmPill(
+                          key: const Key('random-again'),
+                          icon: BootstrapIcons.shuffle,
+                          text: l10n.homeListShuffle,
+                          tone: CalmPillTone.accent,
+                          onTap: count > 1
+                              ? () => _wall.currentState?.roll()
+                              : null,
+                        ),
+                        CalmPill(
+                          key: const Key('random-open'),
+                          text: l10n.randomOpen,
+                          tone: CalmPillTone.soft,
+                          onTap: () => openOverview(context, film),
+                        ),
+                        CalmPill(
+                          key: const Key('random-close'),
+                          text: l10n.randomClose,
+                          tone: CalmPillTone.soft,
+                          onTap: () => _wall.currentState?.reset(),
+                        ),
                       ],
                     ),
-                  ),
+                  ],
                 ),
               ),
-              const SizedBox(height: 20),
-              Wrap(
-                spacing: 8,
-                runSpacing: 8,
-                alignment: WrapAlignment.center,
-                children: [
-                  CalmPill(
-                    key: const Key('random-again'),
-                    icon: BootstrapIcons.shuffle,
-                    text: l10n.homeListShuffle,
-                    tone: CalmPillTone.accent,
-                    onTap: _strip.length > 1 ? _run : null,
-                  ),
-                  CalmPill(
-                    key: const Key('random-open'),
-                    text: l10n.randomOpen,
-                    tone: CalmPillTone.soft,
-                    onTap:
-                        film == null ? null : () => openOverview(context, film),
-                  ),
-                ],
-              ),
-            ],
-          ),
-        ),
+            ),
+          );
+        }),
       ),
     );
   }
 }
 
-/// The film the posters are on: its base and the holes along both edges,
-/// which run with it.
-class _Stock extends CustomPainter {
-  const _Stock({required this.shift, required this.hole, required this.stock});
+/// The winner as a card that turns over from a question mark.
+class _TurningPoster extends StatelessWidget {
+  const _TurningPoster({
+    super.key,
+    required this.film,
+    required this.height,
+    required this.onTap,
+  });
 
-  final double shift;
-  final Color hole;
-  final Color stock;
+  final Film film;
+  final double height;
+  final VoidCallback onTap;
 
   @override
-  void paint(Canvas canvas, Size size) {
-    canvas.drawRect(Offset.zero & size, Paint()..color = stock);
-    const pitch = 22.0;
-    final paint = Paint()..color = hole;
-    for (var x = -(shift % pitch); x < size.width + pitch; x += pitch) {
-      for (final y in [13.0, size.height - 13]) {
-        canvas.drawRRect(
-          RRect.fromRectAndRadius(
-            Rect.fromCenter(center: Offset(x, y), width: 11, height: 8),
-            const Radius.circular(2),
+  Widget build(BuildContext context) {
+    return TweenAnimationBuilder<double>(
+      tween: Tween(begin: 0, end: 1),
+      duration: calmMotion(const Duration(milliseconds: 1000)),
+      curve: Curves.easeInOutCubic,
+      builder: (context, v, _) {
+        final angle = (1 - v) * math.pi;
+        final back = angle > math.pi / 2;
+        return Transform(
+          alignment: Alignment.center,
+          transform: Matrix4.identity()
+            ..setEntry(3, 2, .0012)
+            ..rotateY(back ? angle - math.pi : angle),
+          child: Semantics(
+            button: true,
+            label: context.l10n.homeLensOpen(film.displayTitle),
+            child: MouseRegion(
+              cursor: SystemMouseCursors.click,
+              child: GestureDetector(
+                key: const Key('random-picked'),
+                onTap: onTap,
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(16),
+                    boxShadow: [
+                      BoxShadow(
+                        color:
+                            const Color(0xFFF5B921).withValues(alpha: .4 * v),
+                        blurRadius: 56,
+                      ),
+                    ],
+                  ),
+                  child: SizedBox(
+                    width: height * 2 / 3,
+                    height: height,
+                    child: back
+                        ? const _Unknown()
+                        : CalmPoster(
+                            title: film.displayTitle,
+                            url: film.posterUrl,
+                            radius: 16),
+                  ),
+                ),
+              ),
+            ),
           ),
-          paint,
         );
-      }
-    }
+      },
+    );
   }
+}
+
+/// The back of the card.
+class _Unknown extends StatelessWidget {
+  const _Unknown();
 
   @override
-  bool shouldRepaint(_Stock old) =>
-      old.shift != shift || old.hole != hole || old.stock != stock;
+  Widget build(BuildContext context) => Container(
+        alignment: Alignment.center,
+        decoration: BoxDecoration(
+          color: const Color(0xFF17120A),
+          borderRadius: BorderRadius.circular(16),
+          border: Border.all(color: const Color(0xFFF5B921), width: 2),
+        ),
+        child: const ExcludeSemantics(
+          child: Text('?',
+              style: TextStyle(
+                  color: Color(0xFFF5B921),
+                  fontSize: 80,
+                  fontWeight: FontWeight.w700)),
+        ),
+      );
 }

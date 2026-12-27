@@ -10456,6 +10456,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'A review of the guided tour, if you send one: your answers and language, with your account if you\'re signed in. Only the BFilm team reads it.'**
   String get privacyKeepReview;
+
+  /// Pick at random: throws the ball that picks a film.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick a film for me'**
+  String get randomPick;
+
+  /// Pick at random: how to pick by hand on the film wall.
+  ///
+  /// In en, this message translates to:
+  /// **'Hold, move, and let go to pick'**
+  String get randomHint;
+
+  /// Pick at random: closes the picked film and goes back to the wall.
+  ///
+  /// In en, this message translates to:
+  /// **'Close'**
+  String get randomClose;
 }
 
 class _AppLocalizationsDelegate

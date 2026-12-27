@@ -3639,5 +3639,11 @@
   "tourSent": "Your answers reached the team. ✓",
   "tourSendFailed": "I couldn't send your answers. Try again, or copy them and send them to whoever invited you.",
   "tourRetry": "Try again",
-  "privacyKeepReview": "A review of the guided tour, if you send one: your answers and language, with your account if you're signed in. Only the BFilm team reads it."
+  "privacyKeepReview": "A review of the guided tour, if you send one: your answers and language, with your account if you're signed in. Only the BFilm team reads it.",
+  "randomPick": "Pick a film for me",
+  "@randomPick": {"description": "Pick at random: throws the ball that picks a film."},
+  "randomHint": "Hold, move, and let go to pick",
+  "@randomHint": {"description": "Pick at random: how to pick by hand on the film wall."},
+  "randomClose": "Close",
+  "@randomClose": {"description": "Pick at random: closes the picked film and goes back to the wall."}
 }

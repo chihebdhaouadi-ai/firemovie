@@ -251,8 +251,8 @@ void main() {
     await tester.pump(const Duration(seconds: 1));
 
     expect(find.byType(RandomPickScreen), findsOneWidget);
-    expect(find.byKey(const Key('random-reel')), findsOneWidget);
-    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('random-pick')), findsOneWidget);
+    // The wall never settles, so there is nothing to wait for.
   });
 
   testWidgets('covers in Collections have no remove button', (tester) async {

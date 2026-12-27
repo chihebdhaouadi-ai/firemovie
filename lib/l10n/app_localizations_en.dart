@@ -6301,4 +6301,13 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get privacyKeepReview =>
       'A review of the guided tour, if you send one: your answers and language, with your account if you\'re signed in. Only the BFilm team reads it.';
+
+  @override
+  String get randomPick => 'Pick a film for me';
+
+  @override
+  String get randomHint => 'Hold, move, and let go to pick';
+
+  @override
+  String get randomClose => 'Close';
 }

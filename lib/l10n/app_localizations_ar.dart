@@ -6302,4 +6302,13 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get privacyKeepReview =>
       'رأيك في الجولة إن أرسلته: إجاباتك ولغتك، مع حسابك إن كنت مسجّلاً. لا يقرؤه إلا فريق BFilm.';
+
+  @override
+  String get randomPick => 'اختر لي فيلمًا';
+
+  @override
+  String get randomHint => 'اضغط مطولًا وحرّك ثم أفلت للاختيار';
+
+  @override
+  String get randomClose => 'إغلاق';
 }
