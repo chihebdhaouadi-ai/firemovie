@@ -79,42 +79,36 @@ void main() {
     }
   });
 
-  testWidgets('the gift and the snow stand on the card, at every width',
+  testWidgets('narrow cards: the gift on the ground, no flakes on the words',
       (tester) async {
+    Snowfall.enabled = true;
+    addTearDown(() => Snowfall.enabled = false);
     Finder picture(String name) => find.byWidgetPredicate((it) =>
         it is Image &&
         it.image is AssetImage &&
         (it.image as AssetImage).assetName.endsWith('$name.webp'));
-    for (final width in [288.0, 358.0, 439.0, 440.0, 600.0, 619.0, 620.0]) {
-      await _pump(tester, today: _christmas, width: width);
-      await tester.pump();
-      final card = tester.getRect(find.byType(HolidayCard));
-      for (final name in ['gift', 'snow']) {
-        expect(tester.getRect(picture(name)).bottom, closeTo(card.bottom, .1),
-            reason: '$name at $width');
-      }
-      final buttons =
-          tester.getRect(find.byKey(const ValueKey('guest-new-here')));
-      if (width < 620) {
-        // Nothing but the top of the tree reaches the buttons.
+    for (final locale in [const Locale('en'), const Locale('ar')]) {
+      for (final width in [288.0, 358.0, 464.0, 619.0]) {
+        await _pump(tester, today: _christmas, width: width, locale: locale);
+        await tester.pump();
+        final why = '$locale $width';
+        final card = tester.getRect(find.byType(HolidayCard));
         final gift = tester.getRect(picture('gift'));
-        expect(gift.top + gift.height * .4, greaterThan(buttons.bottom),
-            reason: '$width');
-      }
-      // The star only where it leaves the words alone.
-      expect(picture('star'), width < 440 ? findsNothing : findsOneWidget);
-      if (width >= 440) {
-        final l10n = lookupAppLocalizations(const Locale('en'));
-        for (final words in [l10n.guestIntroTitle, l10n.guestIntroBody]) {
-          expect(
-              tester
-                  .getRect(find.text(words))
-                  .overlaps(tester.getRect(picture('star'))),
-              isFalse,
-              reason: '$words at $width');
-        }
+        final buttons =
+            tester.getRect(find.byKey(const ValueKey('guest-new-here')));
+        expect(gift.bottom, closeTo(card.bottom, .1), reason: why);
+        // The bow is halfway up the picture; only the tree is above it.
+        expect(gift.center.dy, greaterThan(buttons.bottom), reason: why);
+        expect(tester.getRect(find.byKey(const ValueKey('snowfall'))).top,
+            greaterThanOrEqualTo(buttons.bottom),
+            reason: why);
+        // Nothing hangs over the words.
+        expect(picture('star'), findsNothing, reason: why);
       }
     }
+    await _pump(tester, today: _christmas, width: 620);
+    expect(picture('star'), findsOneWidget);
+    await tester.pumpWidget(const SizedBox());
   });
 
   testWidgets('moves with the snow, and stops with it', (tester) async {

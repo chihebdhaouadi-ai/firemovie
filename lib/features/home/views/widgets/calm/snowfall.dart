@@ -99,12 +99,16 @@ mixin SnowTime<T extends StatefulWidget> on State<T> {
 /// page behind stays cheap. Still while the bar is covered or the app is in
 /// the background, and gone when the device asks for reduced motion.
 class Snowfall extends StatefulWidget {
-  const Snowfall({super.key, required this.child, this.color});
+  const Snowfall({super.key, required this.child, this.color, this.appear = 0});
 
   final Widget child;
 
   /// Of the snow, where the ground does not follow light and dark.
   final Color? color;
+
+  /// How far a flake falls before it is fully there, for snow that starts in
+  /// the middle of a picture instead of at its edge.
+  final double appear;
 
   /// Tests that wait for the page to settle turn it off.
   @visibleForTesting
@@ -135,6 +139,7 @@ class _SnowfallState extends State<Snowfall> with SnowTime {
                           // White does not show on paper; a cold grey does.
                           themed(
                               const Color(0xFFFFFFFF), const Color(0xFF6F8798)),
+                      widget.appear,
                     ),
                   ),
                 ),
@@ -148,10 +153,11 @@ class _SnowfallState extends State<Snowfall> with SnowTime {
 }
 
 class _SnowPainter extends CustomPainter {
-  _SnowPainter(this.time, this.color) : super(repaint: time);
+  _SnowPainter(this.time, this.color, this.appear) : super(repaint: time);
 
   final ValueNotifier<double> time;
   final Color color;
+  final double appear;
 
   /// Width of bar for each flake.
   static const _spacing = 20.0;
@@ -184,7 +190,8 @@ class _SnowPainter extends CustomPainter {
       final x = _pick(i, 4, n) * size.width +
           math.sin(time.value * .6 + i) * (near ? 7 : 4);
       final melt = 1 - Curves.easeIn.transform((y / size.height).clamp(0, 1));
-      final alpha = (near ? .16 : (flake ? .62 : .5) - .2 * kind) * melt;
+      final come = appear > 0 ? (y / appear).clamp(0.0, 1.0) : 1.0;
+      final alpha = (near ? .16 : (flake ? .62 : .5) - .2 * kind) * melt * come;
       if (alpha < .02) continue;
 
       final at = Offset(x, y);
@@ -228,5 +235,6 @@ class _SnowPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(_SnowPainter old) => old.color != color;
+  bool shouldRepaint(_SnowPainter old) =>
+      old.color != color || old.appear != appear;
 }

@@ -12,6 +12,7 @@ All notable changes to the FilmSage Flutter client. Format:
 - Web: a bee-guided tour of the app in all nine languages, with tasks to complete along the way and a short review at the end that is sent to the server (the privacy page says so) (saved on the device, copied by the person). It opens only from the invite link, `/?tour=invite`.
 
 ### Changed
+- The Christmas card on phones is one clean scene: snow from edge to edge with the gift on it, a tree without a cut top, no flakes through the words, and less empty height (#86).
 - The Christmas welcome card on phones and narrow windows is one scene: the gift and the snow stand on the card's lower edge, under the words, instead of a strip above them that ended in a hard line (#85).
 - Ratings: twelve boxes with colour emoji, always in the same place, three across (two on phones); the ones you choose are yellow. New: Feel-Good, Thrilling, Scary, Disturbing. "Broke my heart" shows as Moved Me and "Shocked me" as Disturbing (#83).
 - Loading: shimmering shapes of what is coming; the bee loader is gone (#83).
