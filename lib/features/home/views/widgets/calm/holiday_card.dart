@@ -37,11 +37,10 @@ class HolidayCard extends StatefulWidget {
   /// From this width the scene stands beside the words; below it, under them.
   static const _besideFrom = 620.0;
 
-  /// The scene under the words: its scale, and how much of its height stays
-  /// free of words. The box and its bow fit in there; only the tree reaches
-  /// up, beside the buttons.
-  static const _underScale = .22;
-  static const _underHeight = 70.0;
+  /// The scene under the words: its scale, and the height that stays free of
+  /// words for it.
+  static const _underScale = .33;
+  static const _underHeight = 78.0;
 
   @override
   State<HolidayCard> createState() => _HolidayCardState();
@@ -149,10 +148,12 @@ class _HolidayCardState extends State<HolidayCard> with SnowTime {
           bottom: 0,
           child: _picture('ground', 620, 40, 1),
         ),
+        // Only things that are whole: the tree of the wide card has no top of
+        // its own, it needs the card's edge.
         Positioned(
-          right: 0,
+          right: 2,
           bottom: 0,
-          child: _gift(HolidayCard._underScale),
+          child: _picture('present', 504, 215, HolidayCard._underScale),
         ),
       ]);
 
@@ -169,7 +170,9 @@ class _HolidayCardState extends State<HolidayCard> with SnowTime {
         bottom: 0,
         child: _picture('snow', 380, 152, scale),
       ),
-      Positioned(right: 0, bottom: 0, child: _gift(scale)),
+      // A little larger than the card is high, so the tree runs out of it at
+      // the top instead of ending inside.
+      Positioned(right: 0, bottom: 0, child: _gift(scale * 1.08)),
       Positioned(
         left: 129 * scale - 67 * .764 * scale,
         top: 0,

@@ -173,7 +173,8 @@ class _SnowPainter extends CustomPainter {
     final count = (size.width / _spacing).ceil();
     for (var i = 0; i < count; i++) {
       final kind = _pick(i, 0);
-      final near = i % 24 == 11;
+      // In a small picture a flake this large is only a smudge.
+      final near = appear == 0 && i % 24 == 11;
       final flake = near || kind > .55;
       final radius = near
           ? 8 + 2 * _pick(i, 1)

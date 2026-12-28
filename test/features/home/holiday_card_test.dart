@@ -93,17 +93,20 @@ void main() {
         await tester.pump();
         final why = '$locale $width';
         final card = tester.getRect(find.byType(HolidayCard));
-        final gift = tester.getRect(picture('gift'));
+        final gift = tester.getRect(picture('present'));
         final buttons =
             tester.getRect(find.byKey(const ValueKey('guest-new-here')));
         expect(gift.bottom, closeTo(card.bottom, .1), reason: why);
-        // The bow is halfway up the picture; only the tree is above it.
-        expect(gift.center.dy, greaterThan(buttons.bottom), reason: why);
+        // Whole and inside the card, clear of the buttons.
+        expect(gift.top, greaterThan(buttons.bottom), reason: why);
+        expect(gift.left, greaterThan(card.left), reason: why);
+        expect(gift.right, lessThan(card.right), reason: why);
         expect(tester.getRect(find.byKey(const ValueKey('snowfall'))).top,
             greaterThanOrEqualTo(buttons.bottom),
             reason: why);
         // Nothing hangs over the words.
         expect(picture('star'), findsNothing, reason: why);
+        expect(picture('gift'), findsNothing, reason: why);
       }
     }
     await _pump(tester, today: _christmas, width: 620);
