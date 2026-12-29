@@ -10,6 +10,7 @@ import '../../../find/data/movie.dart';
 import '../../../find/views/find_route_args.dart';
 import '../../../find/views/widgets/film/film_facts.dart' show FilmHeading;
 import '../../../movie_lists/data/movie_list_repository.dart';
+import '../../../profile/views/widgets/my_takes_section.dart';
 import '../../bloc/home_bloc.dart';
 import '../../bloc/home_screen_event.dart';
 import '../../bloc/home_screen_state.dart';
@@ -21,10 +22,9 @@ import '../widgets/calm/calm_controls.dart';
 import '../widgets/collections/film_shelf.dart';
 import '../widgets/collections/list_shelf.dart';
 import '../widgets/collections/top_five.dart';
-import '../widgets/take_list_section.dart';
 
 /// What the lower part of one's own films shows.
-enum CollectionShelf { watched, watchlist, lists, takes }
+enum CollectionShelf { watched, watchlist, takes, lists }
 
 /// The first tab of one's own profile: five favourite films, then one shelf
 /// at a time of everything else.
@@ -86,6 +86,7 @@ class _FilmsTabState extends State<FilmsTab> {
       children: [
         FilmHeading(
           l10n.homeTop5Title,
+          light: true,
           trailing: hasTop5
               ? CalmPill(
                   key: const ValueKey('top5-edit'),
@@ -136,11 +137,7 @@ class _FilmsTabState extends State<FilmsTab> {
             emptyText: l10n.collectionsWatchlistEmpty,
           ),
         CollectionShelf.lists => ListShelf(repository: widget.movieLists),
-        CollectionShelf.takes => TakeListSection(
-            emptyMessage: l10n.homeMyTakesEmpty,
-            load: (repository) => repository.fetchMyTakes(),
-            reviews: widget.reviews,
-          ),
+        CollectionShelf.takes => MyTakesSection(reviews: widget.reviews),
       };
 
   Widget _films(

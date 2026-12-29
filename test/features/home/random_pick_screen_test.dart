@@ -9,6 +9,7 @@ import 'package:film_wise_mobile/features/home/views/random_pick_screen.dart';
 import 'package:film_wise_mobile/features/home/views/widgets/film_wall.dart';
 import 'package:film_wise_mobile/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -72,7 +73,12 @@ void main() {
   }
 
   Future<void> tap(WidgetTester tester, String key) async {
-    await tester.tap(find.byKey(Key(key)));
+    if (key == 'random-pick') {
+      // The ball, as the keyboard throws it.
+      await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+    } else {
+      await tester.tap(find.byKey(Key(key)));
+    }
     await tester.pump(const Duration(milliseconds: 33));
   }
 
@@ -83,13 +89,66 @@ void main() {
     await tap(tester, 'random-pick');
     // Nothing gives it away while the ball travels.
     expect(find.byKey(const Key('random-title')), findsNothing);
-    expect(find.byKey(const Key('random-pick')), findsNothing);
     await reveal(tester);
 
     expect(title(tester), startsWith('Film '));
     expect(finder.asked, ['tt${title(tester).substring(5)}']);
     expect(find.text('1995, 170 min'), findsOneWidget);
     expect(find.byKey(const Key('random-picked')), findsOneWidget);
+  });
+
+  testWidgets('only the films and the way back; a click picks one',
+      (tester) async {
+    await pump(tester, 5);
+    expect(find.byType(Text), findsNothing);
+    expect(find.byKey(const Key('random-back')), findsOneWidget);
+    await tester.tapAt(const Offset(500, 500));
+    await reveal(tester);
+    expect(title(tester), startsWith('Film '));
+  });
+
+  testWidgets('it covers the menu, and the film opens beside it',
+      (tester) async {
+    final bloc = HomeBloc(
+      repository: FakeHomeRepository(seed: {
+        HomeList.watchlist: [const Film(imdbId: 'tt1', title: 'Film 1')],
+      }),
+      gateway: FakePointsGateway(),
+    )..add(const HomeStarted());
+    addTearDown(bloc.close);
+    await tester.pumpWidget(MaterialApp(
+      theme: AppTheme.dark(),
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      supportedLocales: AppLocalizations.supportedLocales,
+      home: BlocProvider.value(
+        value: bloc,
+        child: Row(children: [
+          const SizedBox(width: 100, child: Text('menu')),
+          Expanded(
+            child: Navigator(
+              onGenerateRoute: (_) => MaterialPageRoute<void>(
+                builder: (context) => TextButton(
+                  onPressed: () =>
+                      openRandomPick(context, list: HomeList.watchlist),
+                  child: const Text('open'),
+                ),
+              ),
+            ),
+          ),
+        ]),
+      ),
+    ));
+    await tester.pump();
+    await tester.tap(find.text('open'));
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 1));
+    expect(find.byType(FilmWall), findsOneWidget);
+    expect(find.text('menu'), findsNothing);
+    await tester.tap(find.byKey(const Key('random-back')));
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 1));
+    expect(find.byType(FilmWall), findsNothing);
+    expect(find.text('menu'), findsOneWidget);
   });
 
   testWidgets('holding and letting go picks a film', (tester) async {
@@ -122,7 +181,7 @@ void main() {
     await reveal(tester);
     await tap(tester, 'random-close');
     expect(find.byKey(const Key('random-title')), findsNothing);
-    expect(find.byKey(const Key('random-pick')), findsOneWidget);
+    expect(find.byKey(const Key('random-wall')), findsOneWidget);
   });
 
   testWidgets('with less motion the film is there at once', (tester) async {

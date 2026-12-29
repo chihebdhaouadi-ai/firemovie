@@ -13,7 +13,7 @@ import '../../../../film_reviews/data/review_repository.dart';
 import '../../../../film_reviews/domain/take.dart';
 import '../../../../film_reviews/domain/take_tag.dart';
 import '../../../../film_reviews/presentation/widgets/take_heart.dart'
-    show heartColor, heartCount;
+    show heartCount;
 import '../../../data/home_models.dart';
 import '../take_summary_card.dart' show TakeAvatar, relativeTakeTime;
 import 'calm_controls.dart';
@@ -322,10 +322,8 @@ class _Talking extends StatelessWidget {
               spacing: 14,
               children: [
                 if (likes > 0)
-                  _fact(BootstrapIcons.heart_fill, heartColor,
-                      l10n.takeHeartCount(likes)),
-                _fact(BootstrapIcons.chat, HomeLook.muted,
-                    l10n.homeReplies(take.commentCount)),
+                  _fact(BootstrapIcons.heart, l10n.takeHeartCount(likes)),
+                _fact(BootstrapIcons.chat, l10n.homeReplies(take.commentCount)),
               ],
             ),
           ],
@@ -334,10 +332,10 @@ class _Talking extends StatelessWidget {
     ));
   }
 
-  Widget _fact(IconData icon, Color color, String text) => Row(
+  Widget _fact(IconData icon, String text) => Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(icon, size: 12, color: color),
+          Icon(icon, size: 12, color: HomeLook.muted),
           const SizedBox(width: 6),
           Text(text, style: HomeLook.text(13, color: HomeLook.muted)),
         ],

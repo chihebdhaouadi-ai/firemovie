@@ -24,6 +24,7 @@ class ProfileTakes extends StatelessWidget {
     required this.items,
     required this.reviews,
     this.showAuthor = false,
+    this.onClosed,
   });
 
   final List<FeedItem> items;
@@ -31,6 +32,9 @@ class ProfileTakes extends StatelessWidget {
 
   /// Names the writer, where they are not all the same person's.
   final bool showAuthor;
+
+  /// After one that was opened is closed again.
+  final VoidCallback? onClosed;
 
   @override
   Widget build(BuildContext context) => LayoutBuilder(
@@ -41,6 +45,7 @@ class ProfileTakes extends StatelessWidget {
                 item: items[index],
                 reviews: reviews,
                 showAuthor: showAuthor,
+                onClosed: onClosed,
               );
           // Read across, newest first.
           return Row(
@@ -70,11 +75,13 @@ class _TakeRow extends StatelessWidget {
     required this.item,
     required this.reviews,
     required this.showAuthor,
+    this.onClosed,
   });
 
   final FeedItem item;
   final ReviewRepository reviews;
   final bool showAuthor;
+  final VoidCallback? onClosed;
 
   static const _posterWidth = 76.0;
 
@@ -109,7 +116,8 @@ class _TakeRow extends StatelessWidget {
     ].join(', ');
     final hearts = takeReactions(take);
     return CalmTap(
-      onTap: () => unawaited(openPost(context, item, reviews)),
+      onTap: () => unawaited(
+          openPost(context, item, reviews).then((_) => onClosed?.call())),
       radius: 12,
       builder: (context, hovered) => Padding(
         padding: const EdgeInsets.symmetric(vertical: 14),

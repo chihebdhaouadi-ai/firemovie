@@ -12,6 +12,9 @@ All notable changes to the FilmSage Flutter client. Format:
 - Web: a bee-guided tour of the app in all nine languages, with tasks to complete along the way and a short review at the end that is sent to the server (the privacy page says so) (saved on the device, copied by the person). It opens only from the invite link, `/?tour=invite`.
 
 ### Changed
+- Pick at random covers the whole window: only the films and the way back; a click picks (#93).
+- Own profile: Takes stand before Lists and look as they do on other people's profiles; Favorite Films is in lighter words (#93).
+- People are talking: the hearts are grey outlines, not red (#93).
 - Explore: the center column is a quarter narrower, 525 instead of 700 (#92).
 - The title of a topic being written is larger and no longer bold (#91).
 - Calmer text everywhere: seven sizes (12 to 32), three weights, softer inks in both themes, one text size for buttons and fully round buttons in the light theme too. The rules are in `docs/brand.md` (#90).

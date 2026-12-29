@@ -41,7 +41,8 @@ class _MyTakesSectionState extends State<MyTakesSection> {
         _failed = false;
       });
     } catch (_) {
-      if (!mounted) return;
+      // What is there already stays.
+      if (!mounted || _items != null) return;
       setState(() => _failed = true);
     }
   }
@@ -72,7 +73,12 @@ class _MyTakesSectionState extends State<MyTakesSection> {
                             builder: (_) => const FindFilmScreen()),
                       ),
                     )
-                  : ProfileTakes(items: items, reviews: _reviews),
+                  : ProfileTakes(
+                      items: items,
+                      reviews: _reviews,
+                      // It may have been edited or deleted there.
+                      onClosed: () => unawaited(_load()),
+                    ),
     );
   }
 }

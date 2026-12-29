@@ -4,6 +4,7 @@ import 'dart:math' as math;
 import 'package:bootstrap_icons/bootstrap_icons.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../core/l10n_context.dart';
@@ -20,14 +21,21 @@ import 'widgets/calm/calm_controls.dart';
 import 'widgets/calm/calm_poster.dart';
 import 'widgets/film_wall.dart';
 
-/// Opens the film wall for [list], which picks one of its films.
+/// Opens the film wall for [list] over the whole window. The film it picks
+/// opens where the wall was opened from, with the menu around it.
 Future<void> openRandomPick(BuildContext context, {required HomeList list}) {
   final bloc = context.read<HomeBloc>();
-  return Navigator.of(context).push<void>(
+  return Navigator.of(context, rootNavigator: true).push<void>(
     MaterialPageRoute<void>(
-      builder: (_) => BlocProvider.value(
+      builder: (wall) => BlocProvider.value(
         value: bloc,
-        child: RandomPickScreen(list: list),
+        child: RandomPickScreen(
+          list: list,
+          onOpen: (film) {
+            Navigator.of(wall).pop();
+            if (context.mounted) openOverview(context, film);
+          },
+        ),
       ),
     ),
   );
@@ -37,10 +45,14 @@ Future<void> openRandomPick(BuildContext context, {required HomeList list}) {
 /// pick one; the film then turns over, with enough about it to say yes or try
 /// again.
 class RandomPickScreen extends StatefulWidget {
-  const RandomPickScreen({super.key, required this.list, this.finder});
+  const RandomPickScreen(
+      {super.key, required this.list, this.finder, this.onOpen});
 
   final HomeList list;
   final FindRepository? finder;
+
+  /// Opens the picked film; over the wall when left out.
+  final ValueChanged<Film>? onOpen;
 
   @override
   State<RandomPickScreen> createState() => _RandomPickScreenState();
@@ -48,7 +60,7 @@ class RandomPickScreen extends StatefulWidget {
 
 class _RandomPickScreenState extends State<RandomPickScreen> {
   // The wall is dark in both themes, so its words are always light.
-  static const _ink = Color(0xFFF5F4F1);
+  static const _ink = Color(0xFFE8E6E1);
   static const _muted = Color(0xFFB4B1AA);
   static const _gold = Color(0xFFF5B921);
 
@@ -114,9 +126,9 @@ class _RandomPickScreenState extends State<RandomPickScreen> {
             fit: StackFit.expand,
             children: [
               if (films.isNotEmpty)
-                Semantics(
-                  label: l10n.randomHint,
-                  child: FilmWall(
+                _pickable(
+                  l10n.randomPick,
+                  FilmWall(
                     key: _wall,
                     films: films,
                     onModeChanged: _changed,
@@ -132,9 +144,7 @@ class _RandomPickScreenState extends State<RandomPickScreen> {
                         textAlign: TextAlign.center,
                         style: HomeLook.text(15, color: _muted)),
                   ),
-                )
-              else if (_mode == FilmWallMode.free)
-                SafeArea(child: _invite(context)),
+                ),
               if (film != null) _result(context, film, films.length),
             ],
           );
@@ -143,60 +153,50 @@ class _RandomPickScreenState extends State<RandomPickScreen> {
     );
   }
 
-  Widget _header(BuildContext context) {
-    final l10n = context.l10n;
-    return Align(
-      alignment: Alignment.topCenter,
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(12, 12, 20, 0),
-        child: Row(
-          children: [
-            CalmPill(
-              key: const Key('random-back'),
-              icon: AppIcons.backFor(context),
-              label: l10n.overviewBack,
-              tooltip: l10n.overviewBack,
-              tone: CalmPillTone.soft,
-              onTap: () => Navigator.maybePop(context),
-            ),
-            const SizedBox(width: 10),
-            Expanded(
-              child: Semantics(
-                header: true,
-                child: Text(l10n.homeListRandom,
-                    style: HomeLook.text(17,
-                        weight: FontWeight.w600, color: _ink)),
-              ),
-            ),
-          ],
+  void _open(Film film) => widget.onOpen == null
+      ? openOverview(context, film)
+      : widget.onOpen!(film);
+
+  /// Nothing is written on the wall: a click or letting go picks. The keyboard
+  /// and screen readers have the ball do it, and Escape goes back.
+  Widget _pickable(String label, Widget wall) {
+    void roll() {
+      if (_mode == FilmWallMode.free) _wall.currentState?.roll();
+    }
+
+    return CallbackShortcuts(
+      bindings: {
+        const SingleActivator(LogicalKeyboardKey.enter): roll,
+        const SingleActivator(LogicalKeyboardKey.space): roll,
+        const SingleActivator(LogicalKeyboardKey.escape): () =>
+            Navigator.maybePop(context),
+      },
+      child: Focus(
+        autofocus: true,
+        child: Semantics(
+          key: const Key('random-wall'),
+          button: true,
+          label: label,
+          onTap: roll,
+          child: wall,
         ),
       ),
     );
   }
 
-  Widget _invite(BuildContext context) {
-    final l10n = context.l10n;
+  Widget _header(BuildContext context) {
+    final back = context.l10n.overviewBack;
     return Align(
-      alignment: Alignment.bottomCenter,
+      alignment: AlignmentDirectional.topStart,
       child: Padding(
-        padding: const EdgeInsets.fromLTRB(20, 0, 20, 24),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            IgnorePointer(
-              child: Text(l10n.randomHint,
-                  textAlign: TextAlign.center,
-                  style: HomeLook.text(15, color: _muted)),
-            ),
-            const SizedBox(height: 12),
-            CalmPill(
-              key: const Key('random-pick'),
-              icon: BootstrapIcons.shuffle,
-              text: l10n.randomPick,
-              tone: CalmPillTone.accent,
-              onTap: () => _wall.currentState?.roll(),
-            ),
-          ],
+        padding: const EdgeInsets.all(12),
+        child: CalmPill(
+          key: const Key('random-back'),
+          icon: AppIcons.backFor(context),
+          label: back,
+          tooltip: back,
+          tone: CalmPillTone.soft,
+          onTap: () => Navigator.maybePop(context),
         ),
       ),
     );
@@ -227,7 +227,7 @@ class _RandomPickScreenState extends State<RandomPickScreen> {
                       key: ValueKey(_picks),
                       film: film,
                       height: poster,
-                      onTap: () => openOverview(context, film),
+                      onTap: () => _open(film),
                     ),
                     const SizedBox(height: 18),
                     Semantics(
@@ -284,7 +284,7 @@ class _RandomPickScreenState extends State<RandomPickScreen> {
                           key: const Key('random-open'),
                           text: l10n.randomOpen,
                           tone: CalmPillTone.soft,
-                          onTap: () => openOverview(context, film),
+                          onTap: () => _open(film),
                         ),
                         CalmPill(
                           key: const Key('random-close'),

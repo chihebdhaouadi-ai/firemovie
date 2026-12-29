@@ -253,7 +253,7 @@ void main() {
     await tester.pump(const Duration(seconds: 1));
 
     expect(find.byType(RandomPickScreen), findsOneWidget);
-    expect(find.byKey(const Key('random-pick')), findsOneWidget);
+    expect(find.byKey(const Key('random-wall')), findsOneWidget);
     // The wall never settles, so there is nothing to wait for.
   });
 
