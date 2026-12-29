@@ -26,7 +26,7 @@ const double _wideGutter = 24;
 const double _phoneGutter = 16;
 
 /// Widest the Explore feed grows on wide windows.
-const double _wideMaxWidth = 700;
+const double _wideMaxWidth = 525;
 
 /// Page width from which the side column fits beside the feed.
 const double _sideFromWidth = 900;
