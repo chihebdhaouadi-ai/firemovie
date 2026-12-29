@@ -288,7 +288,7 @@ class _BarTabState extends State<_BarTab> with SingleTickerProviderStateMixin {
             item.avatarInitial!,
             style: TextStyle(
               color: _selectedInk,
-              fontWeight: FontWeight.w700,
+              fontWeight: FontWeight.w500,
               fontSize: 12,
             ),
           ),

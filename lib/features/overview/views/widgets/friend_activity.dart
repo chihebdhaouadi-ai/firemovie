@@ -368,7 +368,7 @@ class FriendStory extends StatelessWidget {
                 style: TextStyle(
                   color: fresh ? LuxeColors.text : LuxeColors.muted,
                   fontSize: 13,
-                  fontWeight: fresh ? FontWeight.w600 : FontWeight.w400,
+                  fontWeight: fresh ? FontWeight.w500 : FontWeight.w400,
                 ),
               ),
             ],

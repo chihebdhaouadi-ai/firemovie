@@ -170,7 +170,7 @@ class _ShareListSheetState extends State<ShareListSheet> {
         child: Text(
           l10n.listShareNoFriends,
           textAlign: TextAlign.center,
-          style: TextStyle(color: LuxeColors.muted, fontSize: 14),
+          style: TextStyle(color: LuxeColors.muted, fontSize: 15),
         ),
       );
     } else {
@@ -217,8 +217,8 @@ class _ShareListSheetState extends State<ShareListSheet> {
               l10n.takeShareTitle,
               style: TextStyle(
                 color: LuxeColors.text,
-                fontSize: 18,
-                fontWeight: FontWeight.w700,
+                fontSize: 17,
+                fontWeight: FontWeight.w600,
               ),
             ),
             const SizedBox(height: 4),
@@ -226,14 +226,14 @@ class _ShareListSheetState extends State<ShareListSheet> {
               widget.name,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: TextStyle(color: LuxeColors.muted, fontSize: 14),
+              style: TextStyle(color: LuxeColors.muted, fontSize: 15),
             ),
             if (widget.note case final note?) ...[
               const SizedBox(height: 8),
               Text(
                 note,
                 style: TextStyle(
-                    color: LuxeColors.text, fontSize: 14, height: 1.4),
+                    color: LuxeColors.text, fontSize: 15, height: 1.4),
               ),
             ],
             const SizedBox(height: 12),

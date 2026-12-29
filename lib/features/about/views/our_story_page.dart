@@ -22,7 +22,7 @@ class OurStoryPage extends StatelessWidget implements AddressedPage {
     final l10n = context.l10n;
     Widget words(String text) => Padding(
           padding: const EdgeInsets.only(bottom: 22),
-          child: Text(text, style: HomeLook.text(19, height: 1.6)),
+          child: Text(text, style: HomeLook.text(20, height: 1.6)),
         );
     Widget loud(String text) => Padding(
           padding: const EdgeInsets.only(top: 18, bottom: 40),
@@ -89,7 +89,7 @@ class OurStoryPage extends StatelessWidget implements AddressedPage {
             style: TextStyle(
               fontFamily: AppFonts.display,
               fontSize: (constraints.maxWidth * .078).clamp(26.0, 52.0),
-              fontWeight: FontWeight.w700,
+              fontWeight: FontWeight.w600,
               height: 1.22,
               letterSpacing: -.5,
               color: HomeLook.ink,

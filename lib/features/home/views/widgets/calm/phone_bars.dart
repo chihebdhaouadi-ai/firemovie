@@ -240,8 +240,8 @@ class _BarLabel extends StatelessWidget {
             textScaler:
                 MediaQuery.textScalerOf(context).clamp(maxScaleFactor: 1.3),
             style: HomeLook.text(
-              11.5,
-              weight: strong ? FontWeight.w700 : FontWeight.w500,
+              12,
+              weight: strong ? FontWeight.w500 : FontWeight.w500,
               color: color,
               height: 1.2,
             ),
@@ -375,7 +375,7 @@ Future<PostChoice?> showPostSheet(BuildContext context) =>
                                       color: HomeLook.ink)),
                               const SizedBox(height: 2),
                               Text(body,
-                                  style: HomeLook.text(14.5,
+                                  style: HomeLook.text(15,
                                       color: HomeLook.muted, height: 1.35)),
                             ],
                           ),

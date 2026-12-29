@@ -37,7 +37,7 @@ class ChallengeFace extends StatelessWidget {
               ? ''
               : user.username.characters.first.toUpperCase(),
           style: HomeLook.text(size * .42,
-              weight: FontWeight.w700, color: HomeLook.ink),
+              weight: FontWeight.w600, color: HomeLook.ink),
         ),
       ),
     );
@@ -162,7 +162,7 @@ class _ChallengeTrackState extends State<ChallengeTrack> {
                                   child: Text(
                                     '+${here.length - _shown}',
                                     style: HomeLook.text(13,
-                                        weight: FontWeight.w600,
+                                        weight: FontWeight.w500,
                                         color: HomeLook.muted),
                                   ),
                                 ),
@@ -201,7 +201,7 @@ class _ChallengeTrackState extends State<ChallengeTrack> {
                           '0',
                           textAlign: TextAlign.center,
                           style: HomeLook.text(15,
-                              weight: FontWeight.w600, color: HomeLook.muted),
+                              weight: FontWeight.w500, color: HomeLook.muted),
                         ),
                       ),
                       Expanded(child: _film(context, frame)),
@@ -273,7 +273,7 @@ class _ChallengeTrackState extends State<ChallengeTrack> {
                       child: Text(
                         '$i',
                         style: HomeLook.text(15,
-                            weight: FontWeight.w700,
+                            weight: FontWeight.w500,
                             color: i <= widget.watched
                                 ? HomeLook.onAccent
                                 : Colors.white),

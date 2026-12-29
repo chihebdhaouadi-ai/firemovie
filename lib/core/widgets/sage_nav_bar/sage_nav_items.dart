@@ -248,8 +248,8 @@ class _AvatarFallback extends StatelessWidget {
                 name.substring(0, 1).toUpperCase(),
                 style: const TextStyle(
                   color: SageNavTokens.iconColor,
-                  fontSize: 14,
-                  fontWeight: FontWeight.w700,
+                  fontSize: 15,
+                  fontWeight: FontWeight.w500,
                 ),
               ),
       ),

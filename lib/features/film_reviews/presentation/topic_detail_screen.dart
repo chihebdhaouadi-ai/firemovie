@@ -334,7 +334,7 @@ class _TopicDetailScreenState extends State<TopicDetailScreen> {
                     padding: const EdgeInsets.only(top: 8),
                     child: Text(
                       context.l10n.reviewCommentFailed,
-                      style: HomeLook.text(14, color: HomeLook.ink),
+                      style: HomeLook.text(15, color: HomeLook.ink),
                     ),
                   ),
               ],
@@ -415,7 +415,7 @@ class TopicFilmBlock extends StatelessWidget {
                   style: TextStyle(
                     color: LuxeColors.text,
                     fontSize: compact ? 13 : 15,
-                    fontWeight: compact ? FontWeight.w500 : FontWeight.w600,
+                    fontWeight: compact ? FontWeight.w500 : FontWeight.w500,
                   ),
                 ),
               ],

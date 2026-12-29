@@ -19,7 +19,7 @@ class PostTag extends StatelessWidget {
           text,
           maxLines: 1,
           style: HomeLook.text(12,
-              weight: FontWeight.w600, color: HomeLook.accent, height: 1.2),
+              weight: FontWeight.w500, color: HomeLook.accent, height: 1.2),
         ),
       );
 }

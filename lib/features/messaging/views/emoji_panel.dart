@@ -255,10 +255,10 @@ class _EmojiPanelState extends State<EmojiPanel> {
             child: TextField(
               key: const Key('emoji-search'),
               onChanged: (value) => setState(() => _query = value),
-              style: TextStyle(color: LuxeColors.text, fontSize: 14),
+              style: TextStyle(color: LuxeColors.text, fontSize: 15),
               decoration: InputDecoration(
                 hintText: hint,
-                hintStyle: TextStyle(color: LuxeColors.muted, fontSize: 14),
+                hintStyle: TextStyle(color: LuxeColors.muted, fontSize: 15),
                 prefixIcon: Icon(BootstrapIcons.search,
                     size: 15, color: LuxeColors.muted),
                 isDense: true,
@@ -414,7 +414,7 @@ class _Tabs extends StatelessWidget {
                       style: TextStyle(
                         color:
                             entry.key == tab ? LuxeColors.bg : LuxeColors.text,
-                        fontWeight: FontWeight.w600,
+                        fontWeight: FontWeight.w500,
                         fontSize: 13,
                       ),
                     ),

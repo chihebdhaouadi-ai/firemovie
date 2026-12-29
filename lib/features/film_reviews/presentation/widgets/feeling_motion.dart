@@ -277,7 +277,7 @@ class _FeelingTileState extends State<FeelingTile>
                             color: selected ? Colors.white : LuxeColors.text,
                             fontSize: 15,
                             fontWeight:
-                                selected ? FontWeight.w600 : FontWeight.w400,
+                                selected ? FontWeight.w500 : FontWeight.w400,
                           ),
                         ),
                       ],
@@ -427,7 +427,7 @@ class FeelingsEmptyInvite extends StatelessWidget {
                     style: TextStyle(
                       color: LuxeColors.accentHi,
                       fontSize: 13,
-                      fontWeight: FontWeight.w600,
+                      fontWeight: FontWeight.w500,
                     ),
                   ),
                 ),

@@ -146,7 +146,7 @@ class ProfileSettings extends StatelessWidget {
                       const SizedBox(width: 14),
                       Expanded(
                         child: Text(action.label,
-                            style: HomeLook.text(16,
+                            style: HomeLook.text(15,
                                 weight: FontWeight.w500, color: color)),
                       ),
                     ],
@@ -163,7 +163,7 @@ class ProfileSettings extends StatelessWidget {
         padding: const EdgeInsets.only(bottom: 10),
         child: Text(text,
             style: HomeLook.text(15,
-                weight: FontWeight.w600, color: HomeLook.ink)),
+                weight: FontWeight.w500, color: HomeLook.ink)),
       );
 
   Widget _choices(List<Widget> choices) =>

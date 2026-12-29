@@ -67,8 +67,8 @@ class GamesScreen extends StatelessWidget implements AddressedPage {
                               Text(
                                 l10n.gamesSoon,
                                 textAlign: TextAlign.center,
-                                style: HomeLook.text(wide ? 30 : 23,
-                                    weight: FontWeight.w700,
+                                style: HomeLook.text(wide ? 32 : 24,
+                                    weight: FontWeight.w600,
                                     color: HomeLook.ink,
                                     height: 1.2,
                                     tracking: -.03),
@@ -77,7 +77,7 @@ class GamesScreen extends StatelessWidget implements AddressedPage {
                               Text(
                                 l10n.gamesSoonBody,
                                 textAlign: TextAlign.center,
-                                style: HomeLook.text(16,
+                                style: HomeLook.text(17,
                                     color: HomeLook.body, height: 1.45),
                               ),
                             ],

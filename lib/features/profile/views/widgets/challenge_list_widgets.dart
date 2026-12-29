@@ -337,7 +337,7 @@ class ChallengeCountLine extends StatelessWidget {
         TextSpan(
           text: l10n.challengeProgress(challenge.watched, challenge.total),
           style: TextStyle(
-              color: AppColors.textPrimary, fontWeight: FontWeight.w700),
+              color: AppColors.textPrimary, fontWeight: FontWeight.w600),
         ),
         TextSpan(
           text:
@@ -447,7 +447,7 @@ class ChallengeCta extends StatelessWidget {
                 disabledForegroundColor: AppColors.textSecondary,
                 side: BorderSide(
                     color: AppColors.textPrimary.withValues(alpha: .15)),
-                textStyle: const TextStyle(fontWeight: FontWeight.w700),
+                textStyle: const TextStyle(fontWeight: FontWeight.w600),
               ),
             )
           : FilledButton.icon(
@@ -460,7 +460,7 @@ class ChallengeCta extends StatelessWidget {
                 padding: padding,
                 backgroundColor: AppColors.primaryButton,
                 foregroundColor: AppColors.onPrimaryButton,
-                textStyle: const TextStyle(fontWeight: FontWeight.w700),
+                textStyle: const TextStyle(fontWeight: FontWeight.w600),
               ),
             ),
     );
@@ -498,7 +498,7 @@ class _TitleBlock extends StatelessWidget {
                       : theme.textTheme.titleMedium)
                   ?.copyWith(
                 color: AppColors.textPrimary,
-                fontWeight: FontWeight.w800,
+                fontWeight: FontWeight.w600,
                 letterSpacing: -.3,
               ),
             ),

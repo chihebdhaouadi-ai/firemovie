@@ -55,7 +55,7 @@ class _HolidayCardState extends State<HolidayCard> with SnowTime {
           children: [
             Text(
               widget.title,
-              style: HomeLook.text(18,
+              style: HomeLook.text(17,
                   weight: FontWeight.w600,
                   color: HolidayCard._ink,
                   height: 1.3,
@@ -327,7 +327,7 @@ class HolidayPill extends StatelessWidget {
               text,
               style: HomeLook.text(
                 15,
-                weight: strong ? FontWeight.w600 : FontWeight.w500,
+                weight: strong ? FontWeight.w500 : FontWeight.w500,
                 color: strong
                     ? HolidayCard._onSage
                     : hovered

@@ -174,8 +174,8 @@ class _MovieListCardState extends State<MovieListCard> {
                             overflow: TextOverflow.ellipsis,
                             style: TextStyle(
                               color: LuxeColors.text,
-                              fontSize: 18,
-                              fontWeight: FontWeight.w700,
+                              fontSize: 17,
+                              fontWeight: FontWeight.w600,
                               letterSpacing: -.3,
                             ),
                           ),
@@ -312,7 +312,7 @@ class _SaveButton extends StatelessWidget {
                     style: TextStyle(
                       color: LuxeColors.text,
                       fontSize: 10,
-                      fontWeight: FontWeight.w600,
+                      fontWeight: FontWeight.w500,
                     ),
                   ),
                 ),
@@ -381,7 +381,7 @@ class _Stat extends StatelessWidget {
                     style: TextStyle(
                       color: color,
                       fontSize: 13,
-                      fontWeight: FontWeight.w600,
+                      fontWeight: FontWeight.w500,
                       fontFeatures: const [FontFeature.tabularFigures()],
                     ),
                   ),

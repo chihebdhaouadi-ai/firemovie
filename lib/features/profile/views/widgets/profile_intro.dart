@@ -129,8 +129,8 @@ class ProfileIntro extends StatelessWidget {
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
                         style: HomeLook.text(
-                          wide ? 28 : (username.length > 20 ? 20 : 23),
-                          weight: FontWeight.w700,
+                          wide ? 24 : (username.length > 20 ? 20 : 24),
+                          weight: FontWeight.w600,
                           color: HomeLook.ink,
                           height: 1.12,
                           tracking: -.03,
@@ -229,7 +229,7 @@ class ProfileIntro extends StatelessWidget {
       child: Text(
         bio.isEmpty ? context.l10n.profileAddBio : bio,
         style: bio.isEmpty
-            ? HomeLook.text(16,
+            ? HomeLook.text(17,
                 weight: FontWeight.w600, color: HomeLook.accent, height: 1.5)
             : HomeLook.text(17, height: 1.5),
       ),
@@ -276,7 +276,7 @@ class _Number extends StatelessWidget {
                 TextSpan(
                   text: '$count',
                   style: TextStyle(
-                      fontWeight: FontWeight.w700, color: HomeLook.ink),
+                      fontWeight: FontWeight.w600, color: HomeLook.ink),
                 ),
                 TextSpan(text: ' $label'),
               ]),

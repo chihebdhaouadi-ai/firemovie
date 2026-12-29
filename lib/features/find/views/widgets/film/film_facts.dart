@@ -27,7 +27,7 @@ class FilmHeading extends StatelessWidget {
 
   Widget _words(bool hovered) => Text(
         text,
-        style: HomeLook.text(18,
+        style: HomeLook.text(17,
                 weight: light ? FontWeight.w400 : FontWeight.w600,
                 color: light ? HomeLook.body : HomeLook.ink,
                 height: 1.25,
@@ -105,7 +105,7 @@ class FilmPanel extends StatelessWidget {
         header: true,
         child: Text(
           title,
-          style: HomeLook.text(18,
+          style: HomeLook.text(17,
               weight: FontWeight.w600,
               color: HomeLook.ink,
               height: 1.25,
@@ -220,7 +220,7 @@ class _Service extends StatelessWidget {
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: HomeLook.text(15,
-                        weight: FontWeight.w600, color: HomeLook.ink)),
+                        weight: FontWeight.w500, color: HomeLook.ink)),
                 if (asks.isNotEmpty)
                   Text(asks,
                       style: HomeLook.text(13,
@@ -256,7 +256,7 @@ class _Service extends StatelessWidget {
           child: Text(
             name.characters.first.toUpperCase(),
             style:
-                HomeLook.text(17, weight: FontWeight.w700, color: HomeLook.ink),
+                HomeLook.text(17, weight: FontWeight.w600, color: HomeLook.ink),
           ),
         ),
       );
@@ -361,7 +361,7 @@ class _FilmCreditsState extends State<FilmCredits> {
                 child: Text(
                   person.role,
                   textAlign: TextAlign.end,
-                  style: HomeLook.text(14, color: HomeLook.muted, height: 1.3),
+                  style: HomeLook.text(15, color: HomeLook.muted, height: 1.3),
                 ),
               ),
               const SizedBox(width: 16),
@@ -369,7 +369,7 @@ class _FilmCreditsState extends State<FilmCredits> {
                 child: Text(
                   person.name,
                   style: HomeLook.text(15,
-                          weight: FontWeight.w600,
+                          weight: FontWeight.w500,
                           color: HomeLook.ink,
                           height: 1.3)
                       .copyWith(

@@ -40,7 +40,7 @@ class _ScoreCardState extends State<ScoreCard> {
                 trusted == null ? '—' : '$trusted%',
                 style: theme.textTheme.headlineMedium?.copyWith(
                   color: AppColors.accent,
-                  fontWeight: FontWeight.w700,
+                  fontWeight: FontWeight.w600,
                 ),
               ),
               SizedBox(width: tokens.spaceSm),

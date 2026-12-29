@@ -364,7 +364,7 @@ class _ReviewDetailViewState extends State<_ReviewDetailView> {
                   style: TextStyle(
                     color: LuxeColors.text,
                     fontSize: 17,
-                    fontWeight: FontWeight.w700,
+                    fontWeight: FontWeight.w600,
                   ),
                 ),
               ),
@@ -413,7 +413,7 @@ class _ReviewDetailViewState extends State<_ReviewDetailView> {
             textAlign: TextAlign.center,
             style: TextStyle(
               color: LuxeColors.muted,
-              fontSize: 14,
+              fontSize: 15,
               height: 1.5,
             ),
           ),
@@ -497,7 +497,7 @@ class _Missing extends StatelessWidget {
             )
           : Text(
               failed ? l10n.reviewTakesFailed : l10n.reviewTakesEmpty,
-              style: TextStyle(color: LuxeColors.muted, fontSize: 14),
+              style: TextStyle(color: LuxeColors.muted, fontSize: 15),
             ),
     );
   }
@@ -525,11 +525,11 @@ class _ReviewHeader extends StatelessWidget {
       format: l10n.reviewQuote,
       style: TextStyle(
         color: LuxeColors.text,
-        fontSize: 19,
+        fontSize: 20,
         height: 1.4,
         fontWeight: FontWeight.w600,
       ),
-      linkStyle: TextStyle(color: LuxeColors.muted, fontSize: 12.5),
+      linkStyle: TextStyle(color: LuxeColors.muted, fontSize: 12),
     );
 
     return Material(
@@ -570,7 +570,7 @@ class _ReviewHeader extends StatelessWidget {
                         style: TextStyle(
                           color: LuxeColors.text,
                           fontSize: 15,
-                          fontWeight: FontWeight.w600,
+                          fontWeight: FontWeight.w500,
                         ),
                       ),
                       if (createdAt != null)
@@ -620,9 +620,9 @@ class _ReviewHeader extends StatelessWidget {
                       gap: 8,
                       titleStyle: TextStyle(
                         color: LuxeColors.text,
-                        fontSize: 21,
+                        fontSize: 20,
                         height: 1.3,
-                        fontWeight: FontWeight.w700,
+                        fontWeight: FontWeight.w600,
                       ),
                       plainWrapper: (child) => Container(
                         padding: const EdgeInsetsDirectional.only(start: 14),
@@ -703,8 +703,8 @@ class _TopPill extends StatelessWidget {
         label.toUpperCase(),
         style: TextStyle(
           color: LuxeColors.accent,
-          fontSize: 11,
-          fontWeight: FontWeight.w700,
+          fontSize: 12,
+          fontWeight: FontWeight.w500,
           letterSpacing: 1.1,
         ),
       ),

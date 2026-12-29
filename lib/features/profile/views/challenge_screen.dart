@@ -199,7 +199,7 @@ class _ChallengeScreenState extends State<ChallengeScreen> {
           key: Key('challenge-${action.name}'),
           leading: Icon(icon, size: 20, color: HomeLook.ink),
           title: Text(label,
-              style: HomeLook.text(16,
+              style: HomeLook.text(15,
                   weight: FontWeight.w500, color: HomeLook.ink)),
           onTap: () => Navigator.of(context).pop(action),
         );
@@ -558,9 +558,9 @@ class _ChallengeScreenState extends State<ChallengeScreen> {
                 name,
                 style: HomeLook.text(
                   wide
-                      ? (name.length > 28 ? 28 : 34)
+                      ? (name.length > 28 ? 24 : 32)
                       : (name.length > 24 ? 20 : 24),
-                  weight: FontWeight.w700,
+                  weight: FontWeight.w600,
                   color: HomeLook.ink,
                   height: 1.08,
                   tracking: -.035,
@@ -600,7 +600,7 @@ class _ChallengeScreenState extends State<ChallengeScreen> {
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: HomeLook.text(15,
-                                weight: FontWeight.w600, color: HomeLook.ink)
+                                weight: FontWeight.w500, color: HomeLook.ink)
                             .copyWith(
                                 decoration:
                                     hovered ? TextDecoration.underline : null),
@@ -669,7 +669,7 @@ class _ChallengeScreenState extends State<ChallengeScreen> {
         if (!challenge.joined) ...[
           const SizedBox(height: 10),
           Text(l10n.challengeJoinNote,
-              style: HomeLook.text(14, color: HomeLook.muted, height: 1.4)),
+              style: HomeLook.text(15, color: HomeLook.muted, height: 1.4)),
         ],
       ],
     );
@@ -793,14 +793,14 @@ class _ChallengeScreenState extends State<ChallengeScreen> {
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: HomeLook.text(15,
-                      weight: FontWeight.w600, color: HomeLook.ink),
+                      weight: FontWeight.w500, color: HomeLook.ink),
                 ),
               ),
               const SizedBox(width: 10),
               Text(
                 '$watched/$total',
                 style: HomeLook.text(15,
-                    weight: FontWeight.w600,
+                    weight: FontWeight.w500,
                     color: watched == total ? HomeLook.accent : HomeLook.muted),
               ),
             ],

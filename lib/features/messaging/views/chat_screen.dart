@@ -991,7 +991,7 @@ class _ChatScreenState extends State<ChatScreen> {
                 style: TextStyle(
                   color: LuxeColors.text,
                   fontSize: 17,
-                  fontWeight: FontWeight.w700,
+                  fontWeight: FontWeight.w600,
                 ),
               ),
               if (subtitle != null)
@@ -1308,12 +1308,12 @@ class _ChatScreenState extends State<ChatScreen> {
                               onChanged: _onFind,
                               onSubmitted: (_) => _moveHit(1),
                               textInputAction: TextInputAction.search,
-                              style: HomeLook.text(16, color: LuxeColors.text),
+                              style: HomeLook.text(17, color: LuxeColors.text),
                               decoration: InputDecoration(
                                 hintText: l10n.chatSearchHere,
                                 hintMaxLines: 1,
                                 hintStyle:
-                                    HomeLook.text(16, color: LuxeColors.muted),
+                                    HomeLook.text(17, color: LuxeColors.muted),
                                 border: InputBorder.none,
                                 enabledBorder: InputBorder.none,
                                 focusedBorder: InputBorder.none,
@@ -1329,7 +1329,7 @@ class _ChatScreenState extends State<ChatScreen> {
                                 ? '0'
                                 : '${_findIndex % hits.length + 1}/${hits.length}',
                             key: const Key('chat-find-count'),
-                            style: HomeLook.text(14, color: LuxeColors.muted),
+                            style: HomeLook.text(15, color: LuxeColors.muted),
                           ),
                         button(
                             'chat-find-older',
@@ -1554,12 +1554,12 @@ class _Composer extends StatelessWidget {
                             maxLines: 5,
                             textInputAction: TextInputAction.send,
                             onSubmitted: (_) => onSend(),
-                            style: HomeLook.text(16,
+                            style: HomeLook.text(17,
                                 color: LuxeColors.text, height: 1.35),
                             decoration: InputDecoration(
                               hintText: l10n.chatHint,
                               hintMaxLines: 1,
-                              hintStyle: HomeLook.text(16,
+                              hintStyle: HomeLook.text(17,
                                   color: LuxeColors.muted, height: 1.35),
                               border: InputBorder.none,
                               enabledBorder: InputBorder.none,

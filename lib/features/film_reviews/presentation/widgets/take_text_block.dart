@@ -56,8 +56,8 @@ class TakeTextBlock extends StatelessWidget {
               style: titleStyle ??
                   TextStyle(
                     color: LuxeColors.text,
-                    fontSize: 18,
-                    fontWeight: FontWeight.w700,
+                    fontSize: 17,
+                    fontWeight: FontWeight.w600,
                     height: 1.3,
                   ),
             ),

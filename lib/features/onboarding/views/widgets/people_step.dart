@@ -95,12 +95,12 @@ class _PersonRowState extends State<_PersonRow> {
                   person.username,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: HomeLook.text(16,
-                      weight: FontWeight.w600, color: HomeLook.ink),
+                  style: HomeLook.text(15,
+                      weight: FontWeight.w500, color: HomeLook.ink),
                 ),
                 const SizedBox(height: 2),
                 Text(l10n.onboardingTakes(person.reviews),
-                    style: HomeLook.text(14, color: HomeLook.muted)),
+                    style: HomeLook.text(15, color: HomeLook.muted)),
               ],
             ),
           ),
@@ -108,7 +108,7 @@ class _PersonRowState extends State<_PersonRow> {
           if (widget.followed)
             Text(
               l10n.onboardingRequested,
-              style: HomeLook.text(14,
+              style: HomeLook.text(15,
                   weight: FontWeight.w500, color: HomeLook.muted),
             )
           else
@@ -132,7 +132,7 @@ class _PersonRowState extends State<_PersonRow> {
         person.username.isEmpty
             ? ''
             : person.username.characters.first.toUpperCase(),
-        style: HomeLook.text(18, weight: FontWeight.w600, color: HomeLook.ink),
+        style: HomeLook.text(17, weight: FontWeight.w600, color: HomeLook.ink),
       ),
     );
     final url = person.avatarUrl;

@@ -260,7 +260,7 @@ class _GroupSheetState extends State<_GroupSheet> {
                   style: TextStyle(
                     color: LuxeColors.muted,
                     fontSize: 13,
-                    fontWeight: FontWeight.w600,
+                    fontWeight: FontWeight.w500,
                   ),
                 ),
               ),
@@ -336,8 +336,8 @@ class _SheetTitle extends StatelessWidget {
           text,
           style: TextStyle(
             color: LuxeColors.text,
-            fontSize: 18,
-            fontWeight: FontWeight.w700,
+            fontSize: 17,
+            fontWeight: FontWeight.w600,
           ),
         ),
       );

@@ -86,7 +86,7 @@ class _FilmsStepState extends State<FilmsStep> {
           onChanged: _typed,
           textInputAction: TextInputAction.search,
           cursorColor: HomeLook.accent,
-          style: HomeLook.text(16, color: HomeLook.ink),
+          style: HomeLook.text(17, color: HomeLook.ink),
           decoration: authFieldDecoration(
             context,
             hint: l10n.onboardingFindFilm,
@@ -98,8 +98,8 @@ class _FilmsStepState extends State<FilmsStep> {
           liveRegion: true,
           child: Text(
             l10n.onboardingTop5Progress(widget.favourites.length),
-            style: HomeLook.text(14,
-                weight: FontWeight.w600, color: HomeLook.accent),
+            style: HomeLook.text(15,
+                weight: FontWeight.w500, color: HomeLook.accent),
           ),
         ),
         const SizedBox(height: 14),
@@ -228,8 +228,8 @@ class _Poster extends StatelessWidget {
                       ),
                       child: Text(
                         '$place',
-                        style: HomeLook.text(16,
-                            weight: FontWeight.w700, color: HomeLook.onAccent),
+                        style: HomeLook.text(15,
+                            weight: FontWeight.w500, color: HomeLook.onAccent),
                       ),
                     ),
                   ),

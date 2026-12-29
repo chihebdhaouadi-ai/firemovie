@@ -676,8 +676,8 @@ class _InboxTabState extends State<InboxTab> {
                 padding: const EdgeInsetsDirectional.fromSTEB(16, 16, 16, 6),
                 child: Text(
                   l10n.homeTabFriends,
-                  style: HomeLook.text(14,
-                      weight: FontWeight.w600, color: HomeLook.muted),
+                  style: HomeLook.text(15,
+                      weight: FontWeight.w500, color: HomeLook.muted),
                 ),
               ),
               for (final friend in found)
@@ -763,8 +763,8 @@ class _InboxTabState extends State<InboxTab> {
                                 key: const Key('inbox-title'),
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
-                                style: HomeLook.text(22,
-                                    weight: FontWeight.w700,
+                                style: HomeLook.text(20,
+                                    weight: FontWeight.w600,
                                     color: HomeLook.ink,
                                     tracking: -.02),
                               ),
@@ -882,7 +882,7 @@ class _Count extends StatelessWidget {
         child: Text(
           count > 99 ? '99+' : '$count',
           style: HomeLook.text(12,
-              weight: FontWeight.w700, color: HomeLook.onAccent),
+              weight: FontWeight.w500, color: HomeLook.onAccent),
         ),
       );
 }
@@ -940,7 +940,7 @@ class _Folder extends StatelessWidget {
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: HomeLook.text(12,
-                    weight: FontWeight.w600, color: color, height: 1.3),
+                    weight: FontWeight.w500, color: color, height: 1.3),
               ),
             ],
           ),
@@ -1006,7 +1006,7 @@ class _FolderTabs extends StatelessWidget {
             Text(
               label,
               style: HomeLook.text(15,
-                  weight: FontWeight.w600,
+                  weight: FontWeight.w500,
                   color: on || hovered ? HomeLook.ink : HomeLook.muted),
             ),
             // All repeats what the others say.
@@ -1110,7 +1110,7 @@ class _FriendRow extends StatelessWidget {
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: HomeLook.text(15,
-                        weight: FontWeight.w600, color: HomeLook.ink),
+                        weight: FontWeight.w500, color: HomeLook.ink),
                   ),
                 ),
               ],
@@ -1189,7 +1189,7 @@ class _RoundButton extends StatelessWidget {
                   data: IconThemeData(color: fg, size: 18),
                   child: DefaultTextStyle(
                     style:
-                        HomeLook.text(14, weight: FontWeight.w600, color: fg),
+                        HomeLook.text(15, weight: FontWeight.w500, color: fg),
                     child: child,
                   ),
                 ),
@@ -1322,8 +1322,8 @@ class ConversationTile extends StatelessWidget {
                                   color: ink,
                                   fontSize: 15,
                                   fontWeight: unread
-                                      ? FontWeight.w700
-                                      : FontWeight.w600,
+                                      ? FontWeight.w500
+                                      : FontWeight.w500,
                                 ),
                               ),
                             ),
@@ -1355,7 +1355,7 @@ class ConversationTile extends StatelessWidget {
                           overflow: TextOverflow.ellipsis,
                           style: TextStyle(
                             color: unread ? ink : quiet,
-                            fontSize: 14,
+                            fontSize: 15,
                           ),
                         ),
                       ],
@@ -1390,9 +1390,9 @@ class ConversationTile extends StatelessWidget {
                               maxLines: 1,
                               style: TextStyle(
                                 color: unread ? ink : quiet,
-                                fontSize: 12.5,
+                                fontSize: 12,
                                 fontWeight:
-                                    unread ? FontWeight.w600 : FontWeight.w400,
+                                    unread ? FontWeight.w500 : FontWeight.w400,
                               ),
                             ),
                           ],
@@ -1419,7 +1419,7 @@ class ConversationTile extends StatelessWidget {
                                 style: TextStyle(
                                   color: badgeText,
                                   fontSize: 12,
-                                  fontWeight: FontWeight.w700,
+                                  fontWeight: FontWeight.w500,
                                 ),
                               ),
                             ),
@@ -1483,7 +1483,7 @@ class _Message extends StatelessWidget {
               style: TextStyle(
                 color: LuxeColors.text,
                 fontSize: 15,
-                fontWeight: FontWeight.w700,
+                fontWeight: FontWeight.w500,
               ),
             ),
             if (body != null) ...[

@@ -377,7 +377,7 @@ class _CreateMovieListScreenState extends State<CreateMovieListScreen> {
                     _step == _Step.films ? l10n.listCancel : l10n.createBack,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: HomeLook.text(16, color: HomeLook.ink).copyWith(
+                    style: HomeLook.text(17, color: HomeLook.ink).copyWith(
                         decoration: hovered ? TextDecoration.underline : null),
                   ),
                 ),
@@ -398,7 +398,7 @@ class _CreateMovieListScreenState extends State<CreateMovieListScreen> {
             l10n.listStepOf(step, _Step.values.length),
             key: const ValueKey('list-step-count'),
             textAlign: TextAlign.end,
-            style: HomeLook.text(14, color: HomeLook.muted),
+            style: HomeLook.text(15, color: HomeLook.muted),
           ),
         ),
       ],
@@ -418,7 +418,7 @@ class _CreateMovieListScreenState extends State<CreateMovieListScreen> {
                 ? Text(
                     l10n.listPostFailed,
                     key: const ValueKey('list-error'),
-                    style: HomeLook.text(14,
+                    style: HomeLook.text(15,
                         weight: FontWeight.w500, color: HomeLook.ink),
                   )
                 : const SizedBox.shrink(),
@@ -571,7 +571,7 @@ class _CreateMovieListScreenState extends State<CreateMovieListScreen> {
           controller: _name,
           focusNode: _nameFocus,
           hint: l10n.listYourName,
-          style: HomeLook.text(22,
+          style: HomeLook.text(20,
               weight: FontWeight.w600,
               color: HomeLook.ink,
               height: 1.3,
@@ -645,7 +645,7 @@ class _ResultRow extends StatelessWidget {
                 ]),
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
-                style: HomeLook.text(16, color: HomeLook.muted, height: 1.3),
+                style: HomeLook.text(17, color: HomeLook.muted, height: 1.3),
               ),
             ),
             const SizedBox(width: 14),

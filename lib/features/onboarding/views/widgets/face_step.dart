@@ -166,8 +166,8 @@ class _FaceStepState extends State<FaceStep> {
           widthFactor: 1,
           child: Text(
             name,
-            style: HomeLook.text(14,
-                weight: FontWeight.w600,
+            style: HomeLook.text(15,
+                weight: FontWeight.w500,
                 color: on ? HomeLook.ink : HomeLook.muted),
           ),
         ),

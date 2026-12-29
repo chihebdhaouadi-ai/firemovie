@@ -192,7 +192,7 @@ class _CoverSheetState extends State<CoverSheet> {
                   padding: const EdgeInsets.only(bottom: 10),
                   child: Text(l10n.profileSaveFailed,
                       key: const Key('cover-failed'),
-                      style: HomeLook.text(14, color: AppColors.error)),
+                      style: HomeLook.text(15, color: AppColors.error)),
                 ),
               Row(
                 children: [
@@ -303,7 +303,7 @@ class _CoverSheetState extends State<CoverSheet> {
           header: true,
           child: Text(text,
               style: HomeLook.text(15,
-                  weight: FontWeight.w600, color: HomeLook.ink)),
+                  weight: FontWeight.w500, color: HomeLook.ink)),
         ),
       );
 

@@ -105,7 +105,7 @@ class MentionSuggestions extends StatelessWidget {
                             : friend.username[0].toUpperCase(),
                         style: TextStyle(
                           color: LuxeColors.text,
-                          fontSize: 11,
+                          fontSize: 12,
                         ),
                       ),
                     ),

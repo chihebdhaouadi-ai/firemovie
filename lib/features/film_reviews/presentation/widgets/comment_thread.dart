@@ -309,8 +309,8 @@ class _CommentNodeState extends State<_CommentNode> {
               overflow: TextOverflow.ellipsis,
               style: TextStyle(
                 color: LuxeColors.text,
-                fontSize: 14,
-                fontWeight: FontWeight.w600,
+                fontSize: 15,
+                fontWeight: FontWeight.w500,
               ),
             ),
           ),
@@ -587,8 +587,8 @@ class _WriterChip extends StatelessWidget {
         label.toUpperCase(),
         style: TextStyle(
           color: LuxeColors.accent,
-          fontSize: 11,
-          fontWeight: FontWeight.w700,
+          fontSize: 12,
+          fontWeight: FontWeight.w500,
           letterSpacing: .6,
         ),
       ),
@@ -619,8 +619,8 @@ class _StanceChip extends StatelessWidget {
         overflow: TextOverflow.ellipsis,
         style: TextStyle(
           color: color,
-          fontSize: 11,
-          fontWeight: FontWeight.w700,
+          fontSize: 12,
+          fontWeight: FontWeight.w500,
         ),
       ),
     );
@@ -673,7 +673,7 @@ class _GhostAction extends StatelessWidget {
                 style: TextStyle(
                   color: color,
                   fontSize: 13,
-                  fontWeight: FontWeight.w600,
+                  fontWeight: FontWeight.w500,
                 ),
               ),
             ],
@@ -735,8 +735,8 @@ class _RepliesToggle extends StatelessWidget {
                     label,
                     style: TextStyle(
                       color: LuxeColors.muted,
-                      fontSize: 12.5,
-                      fontWeight: FontWeight.w600,
+                      fontSize: 12,
+                      fontWeight: FontWeight.w500,
                     ),
                   ),
                 ],

@@ -51,7 +51,7 @@ class GenresStep extends StatelessWidget {
         child: Text(
           context.l10n.genreName('g${genre.id}', genre.name),
           style: HomeLook.text(15,
-              weight: FontWeight.w600,
+              weight: FontWeight.w500,
               color: selected ? HomeLook.onAccent : HomeLook.ink),
         ),
       ),

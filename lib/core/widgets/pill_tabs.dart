@@ -79,7 +79,7 @@ class PillTabs extends StatelessWidget {
                                     color: i == selected
                                         ? LuxeColors.onAccent
                                         : LuxeColors.muted,
-                                    fontWeight: FontWeight.w700,
+                                    fontWeight: FontWeight.w600,
                                     fontSize: fontSize,
                                     letterSpacing: .2,
                                   ),

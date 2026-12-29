@@ -401,9 +401,8 @@ class _WallPainter extends CustomPainter {
     set((FilmWallState._slots / FilmWallState._atlasCols).ceilToDouble());
     for (var n = 0; n < 6; n++) {
       // No waves for those who asked for less motion.
-      final r = !wall._still && n < wall._ripples.length
-          ? wall._ripples[n]
-          : null;
+      final r =
+          !wall._still && n < wall._ripples.length ? wall._ripples[n] : null;
       set(r?.at.dx ?? 0);
       set(r?.at.dy ?? 0);
       set(r == null ? 0 : wall._now - r.born);

@@ -153,8 +153,8 @@ class _Feeling extends StatelessWidget {
       maxLines: 2,
       overflow: TextOverflow.ellipsis,
       style: HomeLook.text(
-        small ? 14 : 15,
-        weight: FontWeight.w600,
+        small ? 15 : 15,
+        weight: FontWeight.w500,
         color: ink,
         height: 1.2,
       ),
@@ -205,7 +205,7 @@ class _Feeling extends StatelessWidget {
                 const SizedBox(width: 8),
                 Text(
                   '$count',
-                  style: HomeLook.text(14,
+                  style: HomeLook.text(15,
                       weight: FontWeight.w500,
                       color: mine ? _onChosen : HomeLook.muted),
                 ),

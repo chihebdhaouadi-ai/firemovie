@@ -164,7 +164,7 @@ class _RandomPickScreenState extends State<RandomPickScreen> {
               child: Semantics(
                 header: true,
                 child: Text(l10n.homeListRandom,
-                    style: HomeLook.text(18,
+                    style: HomeLook.text(17,
                         weight: FontWeight.w600, color: _ink)),
               ),
             ),
@@ -186,7 +186,7 @@ class _RandomPickScreenState extends State<RandomPickScreen> {
             IgnorePointer(
               child: Text(l10n.randomHint,
                   textAlign: TextAlign.center,
-                  style: HomeLook.text(14, color: _muted)),
+                  style: HomeLook.text(15, color: _muted)),
             ),
             const SizedBox(height: 12),
             CalmPill(
@@ -240,8 +240,8 @@ class _RandomPickScreenState extends State<RandomPickScreen> {
                             maxLines: 2,
                             overflow: TextOverflow.ellipsis,
                             textAlign: TextAlign.center,
-                            style: HomeLook.text(26,
-                                weight: FontWeight.w700,
+                            style: HomeLook.text(24,
+                                weight: FontWeight.w600,
                                 color: _ink,
                                 height: 1.15,
                                 tracking: -.03),
@@ -388,7 +388,7 @@ class _Unknown extends StatelessWidget {
               style: TextStyle(
                   color: Color(0xFFF5B921),
                   fontSize: 80,
-                  fontWeight: FontWeight.w700)),
+                  fontWeight: FontWeight.w600)),
         ),
       );
 }

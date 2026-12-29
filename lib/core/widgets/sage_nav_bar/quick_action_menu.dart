@@ -149,7 +149,7 @@ class QuickActionMenu extends StatelessWidget {
                   style: const TextStyle(
                     color: SageNavTokens.iconColor,
                     fontSize: 12,
-                    fontWeight: FontWeight.w600,
+                    fontWeight: FontWeight.w500,
                   ),
                 ),
               ),

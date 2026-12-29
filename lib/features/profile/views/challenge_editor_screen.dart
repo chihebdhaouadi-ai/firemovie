@@ -338,7 +338,7 @@ class _ChallengeEditorScreenState extends State<ChallengeEditorScreen> {
                     minLines: 1,
                     maxLines: 4,
                     textCapitalization: TextCapitalization.sentences,
-                    style: HomeLook.text(16, color: HomeLook.ink),
+                    style: HomeLook.text(17, color: HomeLook.ink),
                     decoration: authFieldDecoration(
                       context,
                       hint: l10n.challengeFormAboutHint,
@@ -372,7 +372,7 @@ class _ChallengeEditorScreenState extends State<ChallengeEditorScreen> {
                         ? l10n.challengeFailed
                         : missing ?? l10n.listFilmCount(_films.length),
                     key: const Key('challenge-missing'),
-                    style: HomeLook.text(14,
+                    style: HomeLook.text(15,
                         color: _saveFailed ? AppColors.error : HomeLook.muted),
                   ),
                 ),
@@ -400,7 +400,7 @@ class _ChallengeEditorScreenState extends State<ChallengeEditorScreen> {
         padding: const EdgeInsets.only(bottom: 8),
         child: Text(text,
             style: HomeLook.text(15,
-                weight: FontWeight.w600, color: HomeLook.ink)),
+                weight: FontWeight.w500, color: HomeLook.ink)),
       );
 
   Widget _who(AppLocalizations l10n, {required bool private}) {
@@ -435,14 +435,14 @@ class _ChallengeEditorScreenState extends State<ChallengeEditorScreen> {
                   Text(
                     private ? l10n.challengePrivate : l10n.challengePublic,
                     style: HomeLook.text(15,
-                        weight: FontWeight.w600, color: HomeLook.ink),
+                        weight: FontWeight.w500, color: HomeLook.ink),
                   ),
                   Text(
                     private
                         ? l10n.challengeFormPrivate
                         : l10n.challengeFormPublic,
                     style:
-                        HomeLook.text(14, color: HomeLook.muted, height: 1.35),
+                        HomeLook.text(15, color: HomeLook.muted, height: 1.35),
                   ),
                 ],
               ),
@@ -461,7 +461,7 @@ class _ChallengeEditorScreenState extends State<ChallengeEditorScreen> {
     final typed = _query.text.trim().length >= 2;
     Widget note(String text) => Padding(
           padding: const EdgeInsets.only(top: 12),
-          child: Text(text, style: HomeLook.text(14, color: HomeLook.muted)),
+          child: Text(text, style: HomeLook.text(15, color: HomeLook.muted)),
         );
     return [
       TextField(
@@ -471,7 +471,7 @@ class _ChallengeEditorScreenState extends State<ChallengeEditorScreen> {
         enabled: _films.length < _maxFilms,
         onChanged: _onQuery,
         textInputAction: TextInputAction.search,
-        style: HomeLook.text(16, color: HomeLook.ink),
+        style: HomeLook.text(17, color: HomeLook.ink),
         decoration: authFieldDecoration(
           context,
           hint: _films.length < _maxFilms

@@ -196,7 +196,7 @@ class _ProfileEditSheetState extends State<ProfileEditSheet> {
             maxLines: 6,
             maxLength: ProfileEditSheet.maxBio,
             textCapitalization: TextCapitalization.sentences,
-            style: HomeLook.text(16, color: HomeLook.ink, height: 1.45),
+            style: HomeLook.text(17, color: HomeLook.ink, height: 1.45),
             decoration: authFieldDecoration(
               context,
               hint: l10n.profileBioPrompt,
@@ -213,7 +213,7 @@ class _ProfileEditSheetState extends State<ProfileEditSheet> {
             const SizedBox(height: 8),
             Text(l10n.profileSaveFailed,
                 key: const Key('profile-edit-failed'),
-                style: HomeLook.text(14, color: AppColors.error)),
+                style: HomeLook.text(15, color: AppColors.error)),
           ],
           const SizedBox(height: 16),
           CalmPill(
@@ -232,7 +232,7 @@ class _ProfileEditSheetState extends State<ProfileEditSheet> {
         padding: const EdgeInsets.only(bottom: 8),
         child: Text(text,
             style: HomeLook.text(15,
-                weight: FontWeight.w600, color: HomeLook.ink)),
+                weight: FontWeight.w500, color: HomeLook.ink)),
       );
 
   Widget _change(_Busy what, String text, VoidCallback onTap) => _busy == what

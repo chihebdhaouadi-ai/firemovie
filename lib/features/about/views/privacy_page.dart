@@ -190,19 +190,18 @@ class _WhoSees extends StatelessWidget {
             Icon(icon, size: 22, color: HomeLook.ink),
             const SizedBox(height: 14),
             Text(who,
-                style: HomeLook.text(18,
+                style: HomeLook.text(17,
                     weight: FontWeight.w600,
                     color: HomeLook.ink,
                     height: 1.25,
                     tracking: -.01)),
-            Text(note, style: HomeLook.text(14, height: 1.4)),
+            Text(note, style: HomeLook.text(15, height: 1.4)),
             const SizedBox(height: 14),
             for (final thing in what.split('\n'))
               Padding(
                 padding: const EdgeInsets.only(bottom: 7),
                 child: Text(thing,
-                    style:
-                        HomeLook.text(15.5, color: HomeLook.ink, height: 1.4)),
+                    style: HomeLook.text(15, color: HomeLook.ink, height: 1.4)),
               ),
           ],
         ),
@@ -222,9 +221,9 @@ class _Helper extends StatelessWidget {
   Widget build(BuildContext context) => LayoutBuilder(
         builder: (context, constraints) {
           final title = Text(name,
-              style: HomeLook.text(16,
+              style: HomeLook.text(17,
                   weight: FontWeight.w600, color: HomeLook.ink, height: 1.5));
-          final words = Text(what, style: HomeLook.text(16, height: 1.5));
+          final words = Text(what, style: HomeLook.text(17, height: 1.5));
           return MergeSemantics(
             child: Container(
               padding: const EdgeInsets.symmetric(vertical: 14),

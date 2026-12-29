@@ -238,7 +238,7 @@ class _ActionButton extends StatelessWidget {
                       style: TextStyle(
                         color: foregroundColor ?? LuxeColors.text,
                         fontSize: size * .76,
-                        fontWeight: FontWeight.w700,
+                        fontWeight: FontWeight.w600,
                         fontFeatures: const [FontFeature.tabularFigures()],
                       ),
                     ),

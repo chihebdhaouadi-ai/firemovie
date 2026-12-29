@@ -247,7 +247,7 @@ class _TakeCardState extends State<TakeCard> {
               take: take,
               titleStyle: theme.textTheme.titleMedium?.copyWith(
                 color: AppColors.textPrimary,
-                fontWeight: FontWeight.w700,
+                fontWeight: FontWeight.w600,
               ),
               plainWrapper: (child) => Container(
                 width: double.infinity,

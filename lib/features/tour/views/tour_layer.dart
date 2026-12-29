@@ -537,7 +537,7 @@ class _TourLayerState extends State<TourLayer> {
                 ],
               _Phase.welcome => [
                   Text(l.tourWelcome,
-                      style: HomeLook.text(21, weight: FontWeight.w700)),
+                      style: HomeLook.text(20, weight: FontWeight.w600)),
                   const SizedBox(height: 8),
                   _say(l.tourAbout),
                   if (!widget.signedIn) _say(l.tourGuest),

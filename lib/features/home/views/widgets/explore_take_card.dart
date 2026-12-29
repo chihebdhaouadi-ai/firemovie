@@ -330,8 +330,8 @@ class _ExploreTakeCardState extends State<ExploreTakeCard>
               key: ValueKey('explore-title-${take.id}'),
               style: TextStyle(
                 color: LuxeColors.text,
-                fontSize: 18,
-                fontWeight: FontWeight.w700,
+                fontSize: 17,
+                fontWeight: FontWeight.w600,
                 height: 1.3,
               ),
             ),
@@ -343,7 +343,7 @@ class _ExploreTakeCardState extends State<ExploreTakeCard>
             maxLines: topic ? 4 : 5,
             style: TextStyle(
               color: LuxeColors.text,
-              fontSize: 16,
+              fontSize: 17,
               fontWeight:
                   topic && title.isEmpty ? FontWeight.w500 : FontWeight.w400,
               height: 1.4,
@@ -587,7 +587,7 @@ class _ThreadHeader extends StatelessWidget {
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(
                         color: LuxeColors.text,
-                        fontWeight: FontWeight.w600,
+                        fontWeight: FontWeight.w500,
                         fontSize: 15,
                       ),
                     ),
@@ -608,8 +608,8 @@ class _ThreadHeader extends StatelessWidget {
                     maxLines: 1,
                     style: TextStyle(
                       color: mutedForeground,
-                      fontSize: 11,
-                      fontWeight: FontWeight.w700,
+                      fontSize: 12,
+                      fontWeight: FontWeight.w500,
                       letterSpacing: .4,
                     ),
                   ),
@@ -703,7 +703,7 @@ class _ExpandableTextState extends State<_ExpandableText> {
                       style: TextStyle(
                         color: LuxeColors.text,
                         fontSize: 15,
-                        fontWeight: FontWeight.w600,
+                        fontWeight: FontWeight.w500,
                       ),
                     ),
                   ),
@@ -776,7 +776,7 @@ class _MediaPoster extends StatelessWidget {
                     style: Theme.of(context).textTheme.titleLarge?.copyWith(
                           // Light text on the scrim in both themes.
                           color: AppPalette.dark.textPrimary,
-                          fontWeight: FontWeight.w700,
+                          fontWeight: FontWeight.w600,
                         ),
                   ),
                 ),
@@ -928,7 +928,7 @@ class _Badge extends StatelessWidget {
         style: TextStyle(
           color: LuxeColors.text,
           fontSize: 12,
-          fontWeight: FontWeight.w600,
+          fontWeight: FontWeight.w500,
         ),
       ),
     );
@@ -970,8 +970,8 @@ class _FilmPill extends StatelessWidget {
               overflow: TextOverflow.ellipsis,
               style: TextStyle(
                 color: LuxeColors.text,
-                fontWeight: FontWeight.w600,
-                fontSize: 14,
+                fontWeight: FontWeight.w500,
+                fontSize: 15,
               ),
             ),
           ),
@@ -1071,8 +1071,8 @@ class _ThreadReply extends StatelessWidget {
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(
                           color: LuxeColors.text,
-                          fontWeight: FontWeight.w600,
-                          fontSize: 14,
+                          fontWeight: FontWeight.w500,
+                          fontSize: 15,
                         ),
                       ),
                     ),
@@ -1128,8 +1128,8 @@ class _ReplyInvite extends StatelessWidget {
                 text,
                 style: TextStyle(
                   color: LuxeColors.muted,
-                  fontSize: strong ? 14 : 13,
-                  fontWeight: strong ? FontWeight.w600 : FontWeight.w400,
+                  fontSize: strong ? 15 : 13,
+                  fontWeight: strong ? FontWeight.w500 : FontWeight.w400,
                 ),
               ),
             ),
@@ -1185,7 +1185,7 @@ class _SpoilerVeil extends StatelessWidget {
                     style: TextStyle(
                       color: LuxeColors.text,
                       fontSize: 12,
-                      fontWeight: FontWeight.w600,
+                      fontWeight: FontWeight.w500,
                     ),
                   ),
                 ),
@@ -1267,7 +1267,7 @@ class _PollOption extends StatelessWidget {
                           '$percent%',
                           style: TextStyle(
                             color: LuxeColors.text,
-                            fontWeight: FontWeight.w700,
+                            fontWeight: FontWeight.w600,
                             fontFeatures: const [FontFeature.tabularFigures()],
                           ),
                         ),

@@ -204,8 +204,8 @@ class MessageTile extends StatelessWidget {
       overflow: TextOverflow.ellipsis,
       style: TextStyle(
         color: HomeLook.accent,
-        fontWeight: FontWeight.w700,
-        fontSize: 14,
+        fontWeight: FontWeight.w500,
+        fontSize: 15,
       ),
     );
     final quote = m.replyTo == null || m.deleted
@@ -267,7 +267,7 @@ class MessageTile extends StatelessWidget {
                     key: Key('message-deleted-${m.id}'),
                     style: TextStyle(
                       color: quiet,
-                      fontSize: 16,
+                      fontSize: 15,
                       height: 1.4,
                       fontStyle: FontStyle.italic,
                     ),
@@ -484,7 +484,7 @@ class _MentionTextState extends State<MentionText> {
       tap.dispose();
     }
     _taps.clear();
-    final style = TextStyle(color: LuxeColors.text, fontSize: 16, height: 1.4);
+    final style = TextStyle(color: LuxeColors.text, fontSize: 15, height: 1.4);
     final names = {
       for (final m in widget.members) m.username.toLowerCase(): m.username,
     };
@@ -561,8 +561,8 @@ class _ReplyQuote extends StatelessWidget {
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
                     color: HomeLook.accent,
-                    fontSize: 13.5,
-                    fontWeight: FontWeight.w700,
+                    fontSize: 13,
+                    fontWeight: FontWeight.w500,
                   ),
                 ),
                 Text(
@@ -571,7 +571,7 @@ class _ReplyQuote extends StatelessWidget {
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
                     color: mine ? ChatLook.mineQuiet : LuxeColors.muted,
-                    fontSize: 14,
+                    fontSize: 15,
                   ),
                 ),
               ],
@@ -603,7 +603,7 @@ class _ReactionChip extends StatelessWidget {
               '${reaction.emoji} ${reaction.count}',
               style: TextStyle(
                 color: reaction.me ? HomeLook.onAccent : LuxeColors.text,
-                fontSize: 14,
+                fontSize: 15,
               ),
             ),
           ),
@@ -705,8 +705,8 @@ class MovieCard extends StatelessWidget {
                     overflow: TextOverflow.ellipsis,
                     style: const TextStyle(
                       color: Colors.white,
-                      fontWeight: FontWeight.w700,
-                      fontSize: 16,
+                      fontWeight: FontWeight.w500,
+                      fontSize: 15,
                     ),
                   ),
                   if (movie.year.isNotEmpty)
@@ -786,7 +786,7 @@ class TakeCard extends StatelessWidget {
                           overflow: TextOverflow.ellipsis,
                           style: TextStyle(
                             color: LuxeColors.muted,
-                            fontSize: 14,
+                            fontSize: 15,
                             fontWeight: FontWeight.w500,
                           ),
                         ),
@@ -801,7 +801,7 @@ class TakeCard extends StatelessWidget {
                       take.author,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: TextStyle(color: LuxeColors.muted, fontSize: 14),
+                      style: TextStyle(color: LuxeColors.muted, fontSize: 15),
                     ),
                   ],
                   if (headline.isNotEmpty || subline.isNotEmpty)
@@ -817,7 +817,7 @@ class TakeCard extends StatelessWidget {
                             overflow: TextOverflow.ellipsis,
                             style: TextStyle(
                               color: LuxeColors.text,
-                              fontSize: 14,
+                              fontSize: 15,
                               height: 1.3,
                               fontWeight: FontWeight.w500,
                             ),
@@ -831,7 +831,7 @@ class TakeCard extends StatelessWidget {
                             overflow: TextOverflow.ellipsis,
                             style: TextStyle(
                               color: LuxeColors.muted,
-                              fontSize: 14,
+                              fontSize: 15,
                               height: 1.35,
                             ),
                           ),
@@ -853,7 +853,7 @@ class TakeCard extends StatelessWidget {
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(
                           color: LuxeColors.text,
-                          fontSize: 14,
+                          fontSize: 15,
                           height: 1.35,
                         ),
                       ),
@@ -884,7 +884,7 @@ class TakeCard extends StatelessWidget {
                             overflow: TextOverflow.ellipsis,
                             style: TextStyle(
                               color: LuxeColors.muted,
-                              fontSize: 14,
+                              fontSize: 15,
                             ),
                           ),
                         ),
@@ -925,7 +925,7 @@ class PollCard extends StatelessWidget {
           Text(poll.question,
               style: TextStyle(
                   color: LuxeColors.text,
-                  fontWeight: FontWeight.w700,
+                  fontWeight: FontWeight.w500,
                   fontSize: 15)),
           const SizedBox(height: 8),
           for (var i = 0; i < poll.options.length; i++)
@@ -1023,7 +1023,7 @@ class PinnedBar extends StatelessWidget {
                   TextSpan(children: [
                     TextSpan(
                       text: '$label ',
-                      style: const TextStyle(fontWeight: FontWeight.w700),
+                      style: const TextStyle(fontWeight: FontWeight.w600),
                     ),
                     TextSpan(
                         text:
@@ -1031,7 +1031,7 @@ class PinnedBar extends StatelessWidget {
                   ]),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: TextStyle(color: LuxeColors.text, fontSize: 14),
+                  style: TextStyle(color: LuxeColors.text, fontSize: 15),
                 ),
               ),
             ],
@@ -1083,7 +1083,7 @@ class KeepVoteCard extends StatelessWidget {
         Text(
           l10n.voteKeepBody(starterName,
               voteTimeLeft(l10n, vote.endsAt, now ?? DateTime.now())),
-          style: TextStyle(color: LuxeColors.muted, fontSize: 14, height: 1.45),
+          style: TextStyle(color: LuxeColors.muted, fontSize: 15, height: 1.45),
         ),
         ClipRRect(
           borderRadius: BorderRadius.circular(6),
@@ -1108,7 +1108,7 @@ class KeepVoteCard extends StatelessWidget {
           ),
         ),
         Text(l10n.voteKeepTally(stay, delete),
-            style: TextStyle(color: LuxeColors.muted, fontSize: 14)),
+            style: TextStyle(color: LuxeColors.muted, fontSize: 15)),
         Row(
           children: [
             Expanded(
@@ -1132,7 +1132,7 @@ class KeepVoteCard extends StatelessWidget {
         ),
         if (mine) ...[
           Text(l10n.voteOwnPoll,
-              style: TextStyle(color: LuxeColors.muted, fontSize: 14)),
+              style: TextStyle(color: LuxeColors.muted, fontSize: 15)),
           _PillButton(
             key: const Key('vote-cancel'),
             label: l10n.voteCancel,
@@ -1174,7 +1174,7 @@ class OwnerVoteCard extends StatelessWidget {
         Text(
           l10n.voteOwnerBody(
               voteTimeLeft(l10n, vote.endsAt, now ?? DateTime.now())),
-          style: TextStyle(color: LuxeColors.muted, fontSize: 14, height: 1.45),
+          style: TextStyle(color: LuxeColors.muted, fontSize: 15, height: 1.45),
         ),
         for (final member in candidates)
           _CandidateRow(
@@ -1185,7 +1185,7 @@ class OwnerVoteCard extends StatelessWidget {
           ),
         Text(
           vote.myChoice == null ? l10n.voteOwnerHint : l10n.voteOwnerChange,
-          style: TextStyle(color: LuxeColors.muted, fontSize: 14),
+          style: TextStyle(color: LuxeColors.muted, fontSize: 15),
         ),
       ],
     );
@@ -1266,8 +1266,8 @@ class _VoteCardFrame extends StatelessWidget {
             Text(title,
                 style: TextStyle(
                     color: LuxeColors.text,
-                    fontWeight: FontWeight.w700,
-                    fontSize: 16)),
+                    fontWeight: FontWeight.w500,
+                    fontSize: 15)),
             for (final child in children) ...[
               const SizedBox(height: 12),
               child,

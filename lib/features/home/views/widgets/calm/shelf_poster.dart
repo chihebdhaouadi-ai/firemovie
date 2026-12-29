@@ -52,8 +52,8 @@ class ShelfPoster extends StatelessWidget {
               film.displayTitle,
               maxLines: titleLines,
               overflow: TextOverflow.ellipsis,
-              style: HomeLook.text(14,
-                      weight: FontWeight.w600, color: HomeLook.ink, height: 1.3)
+              style: HomeLook.text(15,
+                      weight: FontWeight.w500, color: HomeLook.ink, height: 1.3)
                   .copyWith(
                       decoration: hovered ? TextDecoration.underline : null),
             ),
@@ -84,7 +84,7 @@ class ShelfWaiting extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 8),
-          Text(' ', style: HomeLook.text(14, height: 1.3)),
+          Text(' ', style: HomeLook.text(15, height: 1.3)),
           Text(' ', style: HomeLook.text(13, height: 1.4)),
         ],
       );

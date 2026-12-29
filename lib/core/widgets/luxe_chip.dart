@@ -48,8 +48,8 @@ class LuxeChip extends StatelessWidget {
         duration: const Duration(milliseconds: 200),
         style: TextStyle(
           color: foreground,
-          fontWeight: FontWeight.w600,
-          fontSize: 14,
+          fontWeight: FontWeight.w500,
+          fontSize: 15,
           letterSpacing: .2,
         ),
         child: IconTheme(

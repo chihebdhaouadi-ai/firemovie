@@ -184,7 +184,7 @@ class _ProPricingScreenState extends State<ProPricingScreen> {
               color: _C.ink,
               fontSize: 48,
               height: 1.02,
-              fontWeight: FontWeight.w800,
+              fontWeight: FontWeight.w600,
               letterSpacing: -1.2,
               shadows: [Shadow(color: Color(0x99000000), blurRadius: 30)],
             ),
@@ -215,7 +215,7 @@ class _ProPricingScreenState extends State<ProPricingScreen> {
             ),
             Text(
               l10n.pricingYearlySaves,
-              style: const TextStyle(color: _C.mute, fontSize: 14),
+              style: const TextStyle(color: _C.mute, fontSize: 15),
             ),
           ],
         ),
@@ -479,7 +479,7 @@ class _BillingSwitch extends StatelessWidget {
                     style: TextStyle(
                       color: on ? _C.bg : _C.mute,
                       fontSize: 15,
-                      fontWeight: FontWeight.w600,
+                      fontWeight: FontWeight.w500,
                     ),
                   ),
                 ),
@@ -591,8 +591,8 @@ class _PlanTile extends StatelessWidget {
                               _planName(l10n, plan.id),
                               style: TextStyle(
                                 color: plan.isFree ? _C.ink : accent,
-                                fontSize: 21,
-                                fontWeight: FontWeight.w700,
+                                fontSize: 20,
+                                fontWeight: FontWeight.w600,
                               ),
                             ),
                           ],
@@ -600,7 +600,7 @@ class _PlanTile extends StatelessWidget {
                         const SizedBox(height: 3),
                         Text(
                           _planTag(l10n, plan.id),
-                          style: const TextStyle(color: _C.mute, fontSize: 14),
+                          style: const TextStyle(color: _C.mute, fontSize: 15),
                         ),
                       ],
                     ),
@@ -623,8 +623,8 @@ class _PlanTile extends StatelessWidget {
                     ]),
                     style: const TextStyle(
                       color: _C.ink,
-                      fontSize: 21,
-                      fontWeight: FontWeight.w800,
+                      fontSize: 20,
+                      fontWeight: FontWeight.w600,
                     ),
                   ),
                 ],
@@ -682,8 +682,8 @@ class _Badge extends StatelessWidget {
         text,
         style: const TextStyle(
           color: _C.dark,
-          fontSize: 10.5,
-          fontWeight: FontWeight.w800,
+          fontSize: 12,
+          fontWeight: FontWeight.w500,
           letterSpacing: .8,
         ),
       ),
@@ -748,9 +748,9 @@ class _PlanPanel extends StatelessWidget {
                     style: const TextStyle(
                       fontFamily: AppFonts.display,
                       color: _C.ink,
-                      fontSize: 27,
+                      fontSize: 24,
                       height: 1.1,
-                      fontWeight: FontWeight.w800,
+                      fontWeight: FontWeight.w600,
                     ),
                   ),
                   const SizedBox(height: 6),
@@ -787,10 +787,10 @@ class _PlanPanel extends StatelessWidget {
                               f,
                               style: TextStyle(
                                 color: _C.ink,
-                                fontSize: 14.5,
+                                fontSize: 15,
                                 height: 1.4,
                                 fontWeight:
-                                    i == 0 ? FontWeight.w700 : FontWeight.w400,
+                                    i == 0 ? FontWeight.w500 : FontWeight.w400,
                               ),
                             ),
                           ),
@@ -807,8 +807,8 @@ class _PlanPanel extends StatelessWidget {
                         fmt.money(cents),
                         style: const TextStyle(
                           color: _C.ink,
-                          fontSize: 34,
-                          fontWeight: FontWeight.w800,
+                          fontSize: 32,
+                          fontWeight: FontWeight.w600,
                         ),
                       ),
                       const SizedBox(width: 10),
@@ -816,7 +816,7 @@ class _PlanPanel extends StatelessWidget {
                         child: Text(
                           billed,
                           textAlign: TextAlign.end,
-                          style: const TextStyle(color: _C.mute, fontSize: 14),
+                          style: const TextStyle(color: _C.mute, fontSize: 15),
                         ),
                       ),
                     ],
@@ -833,8 +833,8 @@ class _PlanPanel extends StatelessWidget {
                         minimumSize: const Size.fromHeight(52),
                         shape: const StadiumBorder(),
                         textStyle: const TextStyle(
-                          fontSize: 16,
-                          fontWeight: FontWeight.w700,
+                          fontSize: 15,
+                          fontWeight: FontWeight.w500,
                         ),
                       ),
                       child: Text(owned

@@ -81,7 +81,7 @@ class ChatChip extends StatelessWidget {
             text,
             textAlign: TextAlign.center,
             style: HomeLook.text(13,
-                weight: FontWeight.w600, color: ChatLook.onChip, height: 1.35),
+                weight: FontWeight.w500, color: ChatLook.onChip, height: 1.35),
           ),
         ),
       );

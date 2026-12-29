@@ -263,7 +263,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                     foregroundColor: LuxeColors.accent,
                     disabledForegroundColor: LuxeColors.muted,
                     textStyle: const TextStyle(
-                        fontSize: 13, fontWeight: FontWeight.w600),
+                        fontSize: 13, fontWeight: FontWeight.w500),
                   ),
                   child: Text(l10n.notificationsMarkAllRead),
                 ),
@@ -312,7 +312,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
           children: [
             Text(
               l10n.notificationsFailed,
-              style: TextStyle(color: LuxeColors.muted, fontSize: 14),
+              style: TextStyle(color: LuxeColors.muted, fontSize: 15),
             ),
             SizedBox(height: tokens.spaceSm),
             GameButton(
@@ -489,7 +489,7 @@ class _TabButton extends StatelessWidget {
                   style: TextStyle(
                     color: LuxeColors.accent,
                     fontSize: 12,
-                    fontWeight: FontWeight.w700,
+                    fontWeight: FontWeight.w500,
                   ),
                 ),
               ],
@@ -516,7 +516,7 @@ class _GroupHeading extends StatelessWidget {
             style: TextStyle(
               color: LuxeColors.muted,
               fontSize: 13,
-              fontWeight: FontWeight.w600,
+              fontWeight: FontWeight.w500,
             ),
           ),
         ),
@@ -534,7 +534,7 @@ class _Empty extends StatelessWidget {
         child: Text(
           text,
           textAlign: TextAlign.center,
-          style: TextStyle(color: LuxeColors.muted, fontSize: 14),
+          style: TextStyle(color: LuxeColors.muted, fontSize: 15),
         ),
       );
 }
@@ -673,7 +673,7 @@ class _NotificationRow extends StatelessWidget {
                     padding: const EdgeInsets.symmetric(horizontal: 20),
                     shape: const StadiumBorder(),
                     textStyle: const TextStyle(
-                        fontSize: 14, fontWeight: FontWeight.w600),
+                        fontSize: 15, fontWeight: FontWeight.w500),
                   ),
                   child: Text(l10n.friendAccept),
                 ),
@@ -686,7 +686,7 @@ class _NotificationRow extends StatelessWidget {
                     padding: const EdgeInsets.symmetric(horizontal: 20),
                     shape: const StadiumBorder(),
                     textStyle: const TextStyle(
-                        fontSize: 14, fontWeight: FontWeight.w600),
+                        fontSize: 15, fontWeight: FontWeight.w500),
                   ),
                   child: Text(l10n.friendDecline),
                 ),
@@ -748,7 +748,7 @@ TextSpan _boldName(String sentence, String name) {
     TextSpan(
       text: name,
       style: TextStyle(
-        fontWeight: FontWeight.w700,
+        fontWeight: FontWeight.w600,
         color: LuxeColors.text,
       ),
     ),
@@ -808,8 +808,8 @@ class _BadgedAvatar extends StatelessWidget {
                     name.isEmpty ? '?' : name[0].toUpperCase(),
                     style: const TextStyle(
                       color: Colors.white,
-                      fontSize: 16,
-                      fontWeight: FontWeight.w600,
+                      fontSize: 15,
+                      fontWeight: FontWeight.w500,
                     ),
                   )
                 : null,

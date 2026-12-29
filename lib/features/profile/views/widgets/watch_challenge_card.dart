@@ -318,7 +318,7 @@ class _WatchChallengeCardState extends State<WatchChallengeCard>
                                   copy.title,
                                   style: theme.textTheme.titleMedium?.copyWith(
                                     color: look.onSurface,
-                                    fontWeight: FontWeight.w700,
+                                    fontWeight: FontWeight.w600,
                                     shadows: _legible(look),
                                   ),
                                 ),
@@ -505,9 +505,9 @@ class _RewardTag extends StatelessWidget {
           Text(
             label.toUpperCase(),
             style: TextStyle(
-              fontSize: 11,
+              fontSize: 12,
               letterSpacing: 1.1,
-              fontWeight: FontWeight.w700,
+              fontWeight: FontWeight.w500,
               color: unlocked ? look.base : accent,
             ),
           ),
@@ -539,7 +539,7 @@ class _ProgressLine extends StatelessWidget {
           style: TextStyle(
             color: look.onSurface,
             fontSize: 13,
-            fontWeight: FontWeight.w600,
+            fontWeight: FontWeight.w500,
             shadows: _legible(look),
           ),
         ),
@@ -911,7 +911,7 @@ class _ChallengeSheetState extends State<_ChallengeSheet>
                             textAlign: TextAlign.center,
                             style: theme.textTheme.headlineSmall?.copyWith(
                               color: look.onSurface,
-                              fontWeight: FontWeight.w700,
+                              fontWeight: FontWeight.w600,
                               shadows: _legible(look),
                             ),
                           ),

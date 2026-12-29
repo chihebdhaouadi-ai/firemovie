@@ -350,7 +350,7 @@ class _CalmComposerState extends State<CalmComposer> {
               focusNode: _titleFocus,
               label: l10n.composerTitle,
               hint: _isPoll ? l10n.homeComposerPollHint : l10n.composerTitle,
-              style: HomeLook.text(22,
+              style: HomeLook.text(20,
                   weight: FontWeight.w600,
                   color: HomeLook.ink,
                   height: 1.3,
@@ -510,8 +510,8 @@ class _CalmComposerState extends State<CalmComposer> {
                   name,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: HomeLook.text(16,
-                      weight: FontWeight.w600, color: HomeLook.ink),
+                  style: HomeLook.text(15,
+                      weight: FontWeight.w500, color: HomeLook.ink),
                 ),
               form,
             ],
@@ -606,7 +606,7 @@ class _CalmComposerState extends State<CalmComposer> {
                     l10n.homeComposerCancel,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: HomeLook.text(16, color: HomeLook.ink).copyWith(
+                    style: HomeLook.text(17, color: HomeLook.ink).copyWith(
                         decoration: hovered ? TextDecoration.underline : null),
                   ),
                 ),
@@ -708,8 +708,8 @@ class _CalmComposerState extends State<CalmComposer> {
                 padding: const EdgeInsetsDirectional.only(end: 16),
                 child: Text(
                   '$_left',
-                  style: HomeLook.text(14,
-                      weight: FontWeight.w600,
+                  style: HomeLook.text(15,
+                      weight: FontWeight.w500,
                       color: _left < 0
                           ? Theme.of(context).colorScheme.error
                           : HomeLook.muted),
@@ -808,7 +808,7 @@ class _CalmComposerState extends State<CalmComposer> {
             controller: option,
             label: l10n.homeComposerChoice(i + 1),
             hint: l10n.homeComposerChoice(i + 1),
-            style: HomeLook.text(16, color: HomeLook.ink),
+            style: HomeLook.text(17, color: HomeLook.ink),
             maxLength: _optionLimit,
             lined: true,
           ),
@@ -832,7 +832,7 @@ class _CalmComposerState extends State<CalmComposer> {
 
   List<Widget> _sceneFields() {
     final l10n = context.l10n;
-    final style = HomeLook.text(16, color: HomeLook.ink);
+    final style = HomeLook.text(17, color: HomeLook.ink);
     return [
       const SizedBox(height: 10),
       Row(
@@ -897,10 +897,10 @@ class _CalmComposerState extends State<CalmComposer> {
               Text(subject.name,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: HomeLook.text(16,
-                      weight: FontWeight.w600, color: HomeLook.ink)),
+                  style: HomeLook.text(15,
+                      weight: FontWeight.w500, color: HomeLook.ink)),
               if (detail.isNotEmpty)
-                Text(detail, style: HomeLook.text(14, color: HomeLook.muted)),
+                Text(detail, style: HomeLook.text(15, color: HomeLook.muted)),
             ],
           ),
         ),
@@ -941,7 +941,7 @@ class _KindWord extends StatelessWidget {
             heightFactor: 1,
             child: AnimatedDefaultTextStyle(
               duration: calmMotion(HomeLook.hover),
-              style: HomeLook.text(16,
+              style: HomeLook.text(15,
                   weight: FontWeight.w500,
                   color: selected
                       ? HomeLook.accent
@@ -1050,7 +1050,7 @@ class _KindHelp extends StatelessWidget {
                           TextSpan(
                             text: '${topicTagLabel(l10n, kind)}  ',
                             style: HomeLook.text(15,
-                                weight: FontWeight.w600, color: HomeLook.ink),
+                                weight: FontWeight.w500, color: HomeLook.ink),
                           ),
                           TextSpan(text: text),
                         ]),

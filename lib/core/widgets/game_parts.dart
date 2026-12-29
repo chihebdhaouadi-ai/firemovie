@@ -153,8 +153,8 @@ class GameTag extends StatelessWidget {
         label,
         style: const TextStyle(
           color: Colors.white,
-          fontSize: 11,
-          fontWeight: FontWeight.w800,
+          fontSize: 12,
+          fontWeight: FontWeight.w500,
           letterSpacing: .9,
           shadows: [Shadow(color: Color(0x66000000), offset: Offset(0, 1))],
         ),
@@ -195,7 +195,7 @@ class GameCounter extends StatelessWidget {
             style: const TextStyle(
               color: Colors.white,
               fontSize: 13,
-              fontWeight: FontWeight.w600,
+              fontWeight: FontWeight.w500,
             ),
           ),
         ],

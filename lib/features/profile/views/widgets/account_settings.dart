@@ -275,7 +275,7 @@ class _AccountSettingsState extends State<AccountSettings> {
                   child: Text(name,
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
-                      style: HomeLook.text(16,
+                      style: HomeLook.text(15,
                           weight: FontWeight.w500, color: HomeLook.ink)),
                 ),
                 const SizedBox(width: 20),
@@ -358,7 +358,7 @@ class _AccountSettingsState extends State<AccountSettings> {
               Padding(
                 padding: const EdgeInsets.only(top: 10),
                 child: Text(l10n.settingsPasswordNote,
-                    style: HomeLook.text(14, color: HomeLook.muted)),
+                    style: HomeLook.text(15, color: HomeLook.muted)),
               ),
             const SizedBox(height: 14),
             Align(
@@ -382,7 +382,7 @@ class _AccountSettingsState extends State<AccountSettings> {
           liveRegion: true,
           child: Text(text,
               key: const Key('account-error'),
-              style: HomeLook.text(14, color: AppColors.error)),
+              style: HomeLook.text(15, color: AppColors.error)),
         ),
       );
 
@@ -427,11 +427,11 @@ class _AccountSettingsState extends State<AccountSettings> {
         maxLines: lines,
         maxLength: max,
         cursorColor: HomeLook.accent,
-        style: HomeLook.text(16, color: HomeLook.ink, height: 1.45),
+        style: HomeLook.text(17, color: HomeLook.ink, height: 1.45),
         onSubmitted: lines > 1 ? null : (_) => _save(row),
         decoration: InputDecoration(
           hintText: hint,
-          hintStyle: HomeLook.text(16, color: HomeLook.muted),
+          hintStyle: HomeLook.text(17, color: HomeLook.muted),
           filled: false,
           counterText: '',
           contentPadding: const EdgeInsets.symmetric(vertical: 14),

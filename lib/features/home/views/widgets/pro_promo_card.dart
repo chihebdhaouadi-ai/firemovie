@@ -45,8 +45,8 @@ class ProPromoCard extends StatelessWidget {
             l10n.proBadge,
             style: const TextStyle(
               color: Colors.white,
-              fontSize: 11,
-              fontWeight: FontWeight.w800,
+              fontSize: 12,
+              fontWeight: FontWeight.w500,
               letterSpacing: .9,
             ),
           ),
@@ -58,7 +58,7 @@ class ProPromoCard extends StatelessWidget {
             l10n.proTitle,
             style: theme.textTheme.headlineSmall?.copyWith(
               color: Colors.white,
-              fontWeight: FontWeight.w800,
+              fontWeight: FontWeight.w600,
               height: 1.08,
               letterSpacing: -.4,
             ),
@@ -107,8 +107,8 @@ class ProPromoCard extends StatelessWidget {
               minimumSize: const Size.fromHeight(46),
               shape: const StadiumBorder(),
               textStyle: const TextStyle(
-                fontSize: 14,
-                fontWeight: FontWeight.w700,
+                fontSize: 15,
+                fontWeight: FontWeight.w500,
               ),
             ),
             child: Text(l10n.proUpgrade),

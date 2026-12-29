@@ -205,7 +205,7 @@ class _Day extends StatelessWidget {
     final under = date == null
         ? null
         : Text(date,
-            style: HomeLook.text(14, color: HomeLook.muted, height: 1.4));
+            style: HomeLook.text(15, color: HomeLook.muted, height: 1.4));
     final groups = Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -316,7 +316,7 @@ class _Films extends StatelessWidget {
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: HomeLook.text(12,
-                      weight: FontWeight.w600,
+                      weight: FontWeight.w500,
                       color: HomeLook.accent,
                       height: 1.45)),
           ],
@@ -417,7 +417,7 @@ class _Words extends StatelessWidget {
                     child: Text(about,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: HomeLook.text(14, color: HomeLook.muted)),
+                        style: HomeLook.text(15, color: HomeLook.muted)),
                   ),
               ],
             ),
@@ -446,7 +446,7 @@ class _Words extends StatelessWidget {
         text,
         maxLines: lines,
         overflow: TextOverflow.ellipsis,
-        style: HomeLook.text(muted ? 15 : 16,
+        style: HomeLook.text(muted ? 15 : 17,
                 weight: muted ? FontWeight.w400 : FontWeight.w600,
                 color: muted ? HomeLook.muted : HomeLook.ink,
                 height: 1.4)
@@ -480,7 +480,7 @@ class _Action extends StatelessWidget {
           const SizedBox(width: 8),
           Expanded(
             child: Text(text,
-                style: HomeLook.text(14,
+                style: HomeLook.text(15,
                     weight: FontWeight.w500,
                     color: HomeLook.muted,
                     height: 1.4)),

@@ -188,7 +188,7 @@ class _ListTile extends StatelessWidget {
             list.name,
             maxLines: 2,
             overflow: TextOverflow.ellipsis,
-            style: HomeLook.text(16,
+            style: HomeLook.text(17,
                 weight: FontWeight.w600,
                 color: HomeLook.ink,
                 height: 1.25,

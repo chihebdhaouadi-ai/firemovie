@@ -423,7 +423,7 @@ class _ActionTile extends StatelessWidget {
         : LuxeColors.text;
     return ListTile(
       leading: Icon(icon, color: color),
-      title: Text(label, style: TextStyle(color: color, fontSize: 16)),
+      title: Text(label, style: TextStyle(color: color, fontSize: 17)),
       onTap: () => Navigator.of(context).pop(value),
     );
   }
@@ -458,7 +458,7 @@ Text _sheetTitle(String text) => Text(
 InputDecoration _fieldDecoration(String hint) => InputDecoration(
       hintText: hint,
       hintStyle: TextStyle(color: LuxeColors.muted),
-      counterStyle: TextStyle(color: LuxeColors.muted, fontSize: 11),
+      counterStyle: TextStyle(color: LuxeColors.muted, fontSize: 12),
       filled: true,
       fillColor: LuxeColors.surface2,
       border: const OutlineInputBorder(
@@ -572,7 +572,7 @@ class _EditTakeSheetState extends State<_EditTakeSheet> {
         maxLines: 10,
         maxLength: maxLength,
         onChanged: (_) => setState(() {}),
-        style: TextStyle(color: LuxeColors.text, fontSize: 16),
+        style: TextStyle(color: LuxeColors.text, fontSize: 17),
         decoration: _fieldDecoration(l10n.reviewWhyHint),
       ),
       if (_failed)
@@ -730,7 +730,7 @@ class _ReportSheetState extends State<_ReportSheet> {
       const SizedBox(height: 6),
       Text(
         l10n.takeReportHint,
-        style: TextStyle(color: LuxeColors.muted, fontSize: 14),
+        style: TextStyle(color: LuxeColors.muted, fontSize: 15),
       ),
       const SizedBox(height: 8),
       RadioGroup<ReportReason>(
@@ -911,7 +911,7 @@ class _ShareTakeSheetState extends State<_ShareTakeSheet> {
         child: Text(
           l10n.takeShareNoFriends,
           textAlign: TextAlign.center,
-          style: TextStyle(color: LuxeColors.muted, fontSize: 14),
+          style: TextStyle(color: LuxeColors.muted, fontSize: 15),
         ),
       );
     } else {

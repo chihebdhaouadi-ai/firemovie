@@ -229,9 +229,9 @@ class _CalmNavRow extends StatelessWidget {
                           item.label,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: HomeLook.text(16,
+                          style: HomeLook.text(15,
                               weight:
-                                  selected ? FontWeight.w700 : FontWeight.w500,
+                                  selected ? FontWeight.w500 : FontWeight.w500,
                               color: ink),
                         ),
                       ),
@@ -286,7 +286,7 @@ class _Unread extends StatelessWidget {
           child: Text(
             count! > 99 ? '99+' : '$count',
             style: HomeLook.text(12,
-                weight: FontWeight.w700, color: HomeLook.onAccent, height: 1),
+                weight: FontWeight.w500, color: HomeLook.onAccent, height: 1),
           ),
         );
 }
@@ -336,7 +336,7 @@ class _Me extends StatelessWidget {
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: HomeLook.text(15,
-                              weight: FontWeight.w600, color: HomeLook.ink),
+                              weight: FontWeight.w500, color: HomeLook.ink),
                         ),
                       Text(
                         item.label,
@@ -435,9 +435,9 @@ class _NavRowState extends State<_NavRow> {
                           overflow: TextOverflow.ellipsis,
                           style: TextStyle(
                             color: ink,
-                            fontSize: 16,
+                            fontSize: 15,
                             fontWeight:
-                                selected ? FontWeight.w800 : FontWeight.w500,
+                                selected ? FontWeight.w500 : FontWeight.w500,
                           ),
                         ),
                       ),
@@ -525,8 +525,8 @@ class _NavIcon extends StatelessWidget {
                     item.badge > 99 ? '99+' : '${item.badge}',
                     style: const TextStyle(
                       color: Colors.white,
-                      fontSize: 11,
-                      fontWeight: FontWeight.w700,
+                      fontSize: 12,
+                      fontWeight: FontWeight.w500,
                     ),
                   ),
                 )
@@ -647,8 +647,8 @@ class _ActionButton extends StatelessWidget {
                             overflow: TextOverflow.ellipsis,
                             style: TextStyle(
                               color: ink,
-                              fontSize: 16,
-                              fontWeight: FontWeight.w700,
+                              fontSize: 15,
+                              fontWeight: FontWeight.w500,
                             ),
                           ),
                         ),
@@ -734,7 +734,7 @@ class _ChoiceMenuState extends State<_ChoiceMenu> {
                     choice.title,
                     style: theme.textTheme.titleSmall?.copyWith(
                       color: AppColors.textPrimary,
-                      fontWeight: FontWeight.w700,
+                      fontWeight: FontWeight.w600,
                     ),
                   ),
                   const SizedBox(height: 2),

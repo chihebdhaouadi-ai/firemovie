@@ -68,7 +68,7 @@ class FriendsTab extends StatelessWidget {
                     style: TextStyle(
                       color: LuxeColors.text,
                       fontSize: 20,
-                      fontWeight: FontWeight.w800,
+                      fontWeight: FontWeight.w600,
                     ),
                   ),
                   SizedBox(height: tokens.spaceSm),
@@ -78,7 +78,7 @@ class FriendsTab extends StatelessWidget {
                     style: TextStyle(
                       color: LuxeColors.text,
                       fontSize: 15,
-                      fontWeight: FontWeight.w600,
+                      fontWeight: FontWeight.w500,
                     ),
                   ),
                   SizedBox(height: tokens.spaceXs),

@@ -204,7 +204,7 @@ void main() {
     await _open(tester, 1);
     final headline = tester.widget<SelectableText>(_key('discussion-body'));
     // Well above the replies, without shouting.
-    expect(headline.style!.fontSize, 28);
+    expect(headline.style!.fontSize, 24);
     expect(find.text(_en.exploreReplyCount(5)), findsOneWidget);
     double left(int id) => tester.getTopLeft(_key('discussion-reply-$id')).dx;
     expect(left(2), greaterThan(left(1)));

@@ -38,14 +38,14 @@ class _ProfileTileOverlayState extends State<ProfileTileOverlay> {
                             Text(' ${widget.likes}',
                                 style: const TextStyle(
                                     color: Colors.white,
-                                    fontWeight: FontWeight.w700)),
+                                    fontWeight: FontWeight.w600)),
                             const SizedBox(width: 16),
                             const Icon(BootstrapIcons.chat,
                                 color: Colors.white, size: 18),
                             Text(' ${widget.comments}',
                                 style: const TextStyle(
                                     color: Colors.white,
-                                    fontWeight: FontWeight.w700)),
+                                    fontWeight: FontWeight.w600)),
                           ]))),
           ]),
         ),

@@ -113,7 +113,7 @@ class _TakeSummaryCardState extends State<TakeSummaryCard> {
                 titleStyle: TextStyle(
                   color: LuxeColors.text,
                   fontSize: 17,
-                  fontWeight: FontWeight.w700,
+                  fontWeight: FontWeight.w600,
                   height: 1.3,
                 ),
                 body: take.body.trim().isEmpty
@@ -202,7 +202,7 @@ class _CommentCount extends StatelessWidget {
                   style: TextStyle(
                     color: LuxeColors.text,
                     fontSize: _size * .76,
-                    fontWeight: FontWeight.w700,
+                    fontWeight: FontWeight.w600,
                     fontFeatures: const [FontFeature.tabularFigures()],
                   ),
                 ),
@@ -261,7 +261,7 @@ class _SeeMoreTextState extends State<_SeeMoreText> {
           overflow: TextOverflow.ellipsis,
           style: TextStyle(
             color: LuxeColors.text,
-            fontSize: 14,
+            fontSize: 15,
             height: 1.45,
           ),
         ),
@@ -276,7 +276,7 @@ class _SeeMoreTextState extends State<_SeeMoreText> {
                 style: TextStyle(
                   color: LuxeColors.text,
                   fontSize: 13,
-                  fontWeight: FontWeight.w600,
+                  fontWeight: FontWeight.w500,
                   decoration: TextDecoration.underline,
                 ),
               ),
@@ -323,7 +323,7 @@ class _MetaLine extends StatelessWidget {
                 style: TextStyle(
                   color: LuxeColors.text,
                   fontSize: 13,
-                  fontWeight: FontWeight.w600,
+                  fontWeight: FontWeight.w500,
                   height: 1.2,
                 ),
               ),
@@ -333,7 +333,7 @@ class _MetaLine extends StatelessWidget {
                 overflow: TextOverflow.ellipsis,
                 style: TextStyle(
                   color: LuxeColors.muted,
-                  fontSize: 11.5,
+                  fontSize: 12,
                   height: 1.3,
                 ),
               ),

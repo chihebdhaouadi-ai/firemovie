@@ -48,7 +48,7 @@ class ChallengeCard extends StatelessWidget {
     // Beside the words the row ends with its last film.
     final shown = beside ? c.films.length.clamp(1, _posters) : _posters;
     final active = c.joined || c.watched > 0;
-    final quiet = HomeLook.text(14, color: HomeLook.muted, height: 1.35);
+    final quiet = HomeLook.text(15, color: HomeLook.muted, height: 1.35);
     final owner = c.owner;
     final next = c.nextFilm;
     // One line under the name: why a search found it, what comes next, or
@@ -87,7 +87,7 @@ class ChallengeCard extends StatelessWidget {
               challengeName(l10n, c),
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
-              style: HomeLook.text(19,
+              style: HomeLook.text(20,
                       weight: FontWeight.w600,
                       color: HomeLook.ink,
                       height: 1.2,
@@ -124,7 +124,7 @@ class ChallengeCard extends StatelessWidget {
                 line,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: HomeLook.text(14, color: HomeLook.body, height: 1.35),
+                style: HomeLook.text(15, color: HomeLook.body, height: 1.35),
               ),
             ],
             const SizedBox(height: 10),
@@ -198,8 +198,8 @@ class ChallengeCard extends StatelessWidget {
             child: Center(
               child: Text(
                 '+$rest',
-                style: HomeLook.text(16,
-                    weight: FontWeight.w600, color: Colors.white),
+                style: HomeLook.text(15,
+                    weight: FontWeight.w500, color: Colors.white),
               ),
             ),
           ),

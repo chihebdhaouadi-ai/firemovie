@@ -25,8 +25,8 @@ class DoneStep extends StatelessWidget {
           header: true,
           child: Text(
             l10n.onboardingDoneTitle,
-            style: HomeLook.text(30,
-                weight: FontWeight.w700,
+            style: HomeLook.text(32,
+                weight: FontWeight.w600,
                 color: HomeLook.ink,
                 height: 1.1,
                 tracking: -.035),
@@ -87,7 +87,7 @@ class DoneStep extends StatelessWidget {
         const SizedBox(height: 14),
         Text(
           l10n.onboardingTopicSample,
-          style: HomeLook.text(19,
+          style: HomeLook.text(20,
               weight: FontWeight.w600,
               color: HomeLook.ink,
               height: 1.25,
@@ -111,11 +111,11 @@ class _Kind extends StatelessWidget {
           TextSpan(
             text: '$name  ',
             style:
-                HomeLook.text(16, weight: FontWeight.w700, color: HomeLook.ink),
+                HomeLook.text(15, weight: FontWeight.w500, color: HomeLook.ink),
             children: [
               TextSpan(
                 text: body,
-                style: HomeLook.text(16, color: HomeLook.muted),
+                style: HomeLook.text(17, color: HomeLook.muted),
               ),
             ],
           ),

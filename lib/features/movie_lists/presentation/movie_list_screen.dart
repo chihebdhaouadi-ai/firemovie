@@ -252,7 +252,7 @@ class _MovieListScreenState extends State<MovieListScreen> {
     if (_ownerProfileFailed) {
       return [
         Text(l10n.listFollowStatusFailed,
-            style: HomeLook.text(14, color: HomeLook.muted)),
+            style: HomeLook.text(15, color: HomeLook.muted)),
         CalmPill(
           key: const Key('list-follow-retry'),
           text: l10n.homeSectionErrorRetry,
@@ -700,7 +700,7 @@ class _MovieListScreenState extends State<MovieListScreen> {
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: HomeLook.text(15,
-                      weight: FontWeight.w600, color: HomeLook.ink)
+                      weight: FontWeight.w500, color: HomeLook.ink)
                   .copyWith(
                       decoration: hovered ? TextDecoration.underline : null),
             ),
@@ -717,9 +717,9 @@ class _MovieListScreenState extends State<MovieListScreen> {
             list.name,
             style: HomeLook.text(
               roomy
-                  ? (list.name.length > 28 ? 28 : 34)
+                  ? (list.name.length > 28 ? 24 : 32)
                   : (list.name.length > 24 ? 20 : 24),
-              weight: FontWeight.w700,
+              weight: FontWeight.w600,
               color: HomeLook.ink,
               height: 1.08,
               tracking: -.035,
@@ -733,7 +733,7 @@ class _MovieListScreenState extends State<MovieListScreen> {
             child: Text(
               list.description,
               key: const Key('list-description'),
-              style: HomeLook.text(16, height: 1.45),
+              style: HomeLook.text(17, height: 1.45),
             ),
           ),
           const SizedBox(height: 8),
@@ -945,7 +945,7 @@ class _MovieListScreenState extends State<MovieListScreen> {
             textAlign: TextAlign.center,
             style: TextStyle(
               color: LuxeColors.muted,
-              fontSize: 14,
+              fontSize: 15,
               height: 1.5,
             ),
           ),

@@ -177,7 +177,7 @@ class _TopicVideoState extends State<TopicVideo> {
                         },
                         child: Text(l10n.homeSectionErrorRetry,
                             style: HomeLook.text(15,
-                                weight: FontWeight.w600, color: Colors.white)),
+                                weight: FontWeight.w500, color: Colors.white)),
                       ),
                     ],
                   ),
@@ -287,7 +287,7 @@ class _CoverState extends State<_Cover> {
                   child: Text(
                     videoTime(widget.controller.value.duration),
                     style: HomeLook.text(13,
-                        weight: FontWeight.w600, color: Colors.white),
+                        weight: FontWeight.w500, color: Colors.white),
                   ),
                 ),
               ),

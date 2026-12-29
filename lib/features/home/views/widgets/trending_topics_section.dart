@@ -197,7 +197,7 @@ class _TopicCard extends StatelessWidget {
     final muted = TextStyle(color: LuxeColors.muted, fontSize: 13);
     final titleStyle = TextStyle(
       color: LuxeColors.text,
-      fontSize: 14,
+      fontSize: 15,
       height: 1.3,
       fontWeight: take.title.isNotEmpty ? FontWeight.w500 : FontWeight.w400,
     );
@@ -302,7 +302,7 @@ class _TopicCard extends StatelessWidget {
                       style: TextStyle(
                         color: LuxeColors.text,
                         fontSize: 12,
-                        fontWeight: FontWeight.w600,
+                        fontWeight: FontWeight.w500,
                         decoration: TextDecoration.underline,
                         decorationColor: LuxeColors.hair,
                       ),
@@ -333,7 +333,7 @@ class _TopicCard extends StatelessWidget {
                           ? TextStyle(
                               color: LuxeColors.text,
                               fontSize: 13,
-                              fontWeight: FontWeight.w600,
+                              fontWeight: FontWeight.w500,
                             )
                           : muted,
                     ),

@@ -277,7 +277,7 @@ class ProfileListTile extends StatelessWidget {
                           style: const TextStyle(
                             color: Colors.white,
                             fontSize: 13,
-                            fontWeight: FontWeight.w700,
+                            fontWeight: FontWeight.w500,
                           ),
                         ),
                         const SizedBox(height: 2),
@@ -287,7 +287,7 @@ class ProfileListTile extends StatelessWidget {
                           overflow: TextOverflow.ellipsis,
                           style: const TextStyle(
                             color: Color(0xFFD8D8D8),
-                            fontSize: 11,
+                            fontSize: 12,
                           ),
                         ),
                       ],
@@ -341,7 +341,7 @@ class _ProfileNewListTile extends StatelessWidget {
                         style: TextStyle(
                           color: LuxeColors.muted,
                           fontSize: 12,
-                          fontWeight: FontWeight.w600,
+                          fontWeight: FontWeight.w500,
                         ),
                       ),
                       if (showHint) ...[
@@ -436,8 +436,8 @@ class _NewListCard extends StatelessWidget {
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
                       color: LuxeColors.text,
-                      fontSize: 18,
-                      fontWeight: FontWeight.w700,
+                      fontSize: 17,
+                      fontWeight: FontWeight.w600,
                       letterSpacing: -.3,
                     ),
                   ),

@@ -211,7 +211,7 @@ class _FindFilmViewState extends State<_FindFilmView> {
                         alignment: AlignmentDirectional.centerStart,
                         child: Text(
                           _chipLabel(l10n, target),
-                          style: HomeLook.text(22,
+                          style: HomeLook.text(20,
                               weight: FontWeight.w600,
                               color: HomeLook.ink,
                               tracking: -.02),
@@ -746,11 +746,11 @@ class _WideSearchField extends StatelessWidget {
         textInputAction: TextInputAction.search,
         onChanged: onChanged,
         onSubmitted: onSubmitted,
-        style: HomeLook.text(18, color: HomeLook.ink),
+        style: HomeLook.text(17, color: HomeLook.ink),
         cursorColor: HomeLook.accent,
         decoration: InputDecoration(
           hintText: hint,
-          hintStyle: HomeLook.text(18, color: HomeLook.muted),
+          hintStyle: HomeLook.text(17, color: HomeLook.muted),
           filled: true,
           fillColor: HomeLook.soft,
           contentPadding: const EdgeInsets.symmetric(vertical: 18),

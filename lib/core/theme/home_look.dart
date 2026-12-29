@@ -31,9 +31,9 @@ abstract final class HomeLook {
   static Color get line =>
       themed(const Color(0x1CFFFFFF), const Color(0x1A0A0A09));
   static Color get ink =>
-      themed(const Color(0xFFF5F4F1), const Color(0xFF0A0A09));
+      themed(const Color(0xFFE8E6E1), const Color(0xFF1F1E1B));
   static Color get body =>
-      themed(const Color(0xFFD6D4CE), const Color(0xFF2E2D2A));
+      themed(const Color(0xFFC9C6BF), const Color(0xFF3D3B37));
   static Color get muted =>
       themed(const Color(0xFFA09D96), const Color(0xFF6A675F));
 
@@ -55,6 +55,10 @@ abstract final class HomeLook {
 
   static const font = AppFonts.body;
 
+  /// Sizes come from one scale: 12, 13, 15, 17, 20, 24 and 32. Weights are
+  /// three: w400 to read, w500 for names, tabs and buttons, w600 for titles.
+  /// See docs/brand.md.
+  ///
   /// [tracking] was chosen for a wider face; Plex is drawn snug, so half of a
   /// tightening is enough.
   static TextStyle text(
@@ -79,18 +83,18 @@ abstract final class HomeLook {
 
   /// Over a section of the column beside the feed; nothing in it is louder.
   static TextStyle get sideTitle =>
-      text(18, weight: FontWeight.w700, color: ink, tracking: -.01);
+      text(17, weight: FontWeight.w600, color: ink, tracking: -.01);
 
   /// The lead discussion's headline: smaller as the words get longer, so it
   /// stays a few lines tall.
   static TextStyle headline(int length, {bool narrow = false}) {
     final size = switch (length) {
-      <= 90 => 28.0,
-      <= 160 => 24.0,
-      _ => 21.0,
+      <= 90 => 24.0,
+      <= 160 => 20.0,
+      _ => 17.0,
     };
     return text(
-      narrow ? size - 4 : size,
+      narrow && size > 20 ? 20 : size,
       weight: FontWeight.w600,
       color: ink,
       height: 1.25,

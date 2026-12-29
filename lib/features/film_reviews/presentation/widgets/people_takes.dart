@@ -180,7 +180,7 @@ class _PersonTakes extends StatelessWidget {
                     style: TextStyle(
                       color: LuxeColors.text,
                       fontSize: 15,
-                      fontWeight: FontWeight.w600,
+                      fontWeight: FontWeight.w500,
                       letterSpacing: .1,
                     ),
                   ),
@@ -356,7 +356,7 @@ class _ThreadTake extends StatelessWidget {
                                 color: LuxeColors.text,
                                 fontSize: 17,
                                 height: 1.3,
-                                fontWeight: FontWeight.w700,
+                                fontWeight: FontWeight.w600,
                               ),
                             ),
                             const SizedBox(height: 4),
@@ -379,7 +379,7 @@ class _ThreadTake extends StatelessWidget {
                               collapsedMaxLines: 8,
                               linkStyle: TextStyle(
                                 color: LuxeColors.muted,
-                                fontSize: 12.5,
+                                fontSize: 12,
                               ),
                             ),
                           ),
@@ -478,7 +478,7 @@ class _Replies extends StatelessWidget {
                     style: TextStyle(
                       color: LuxeColors.text,
                       fontSize: 18 * .76,
-                      fontWeight: FontWeight.w700,
+                      fontWeight: FontWeight.w600,
                       fontFeatures: const [FontFeature.tabularFigures()],
                     ),
                   ),
@@ -504,7 +504,7 @@ class _TakeMeta extends StatelessWidget {
     final l10n = context.l10n;
     final createdAt = take.createdAt;
     final isTop = take.isMostHelpful && !take.isMine;
-    final muted = TextStyle(color: LuxeColors.muted, fontSize: 12.5);
+    final muted = TextStyle(color: LuxeColors.muted, fontSize: 12);
 
     return Wrap(
       crossAxisAlignment: WrapCrossAlignment.center,
@@ -533,7 +533,7 @@ class _TakeMeta extends StatelessWidget {
                   style: TextStyle(
                     color: _flame,
                     fontSize: 12,
-                    fontWeight: FontWeight.w600,
+                    fontWeight: FontWeight.w500,
                   ),
                 ),
               ],

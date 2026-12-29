@@ -259,7 +259,7 @@ class ProfileIdentityRow extends StatelessWidget {
                         overflow: TextOverflow.ellipsis,
                         style: theme.textTheme.headlineSmall?.copyWith(
                           color: AppColors.textPrimary,
-                          fontWeight: FontWeight.w700,
+                          fontWeight: FontWeight.w600,
                         ),
                       ),
                     ),
@@ -476,7 +476,7 @@ class _Metric extends StatelessWidget {
           overflow: TextOverflow.ellipsis,
           style: theme.textTheme.titleMedium?.copyWith(
             color: AppColors.textPrimary,
-            fontWeight: FontWeight.w700,
+            fontWeight: FontWeight.w600,
           ),
         ),
         Text(
@@ -688,8 +688,8 @@ class _EditCoverButton extends StatelessWidget {
                     label,
                     style: const TextStyle(
                       color: ink,
-                      fontSize: 14,
-                      fontWeight: FontWeight.w600,
+                      fontSize: 15,
+                      fontWeight: FontWeight.w500,
                     ),
                   ),
                 ],
@@ -757,7 +757,7 @@ class _CountButton extends StatelessWidget {
                     Text('$count',
                         style: style?.copyWith(
                           color: AppColors.textPrimary,
-                          fontWeight: FontWeight.w700,
+                          fontWeight: FontWeight.w600,
                         )),
                     Text(label, style: style, textAlign: TextAlign.center),
                   ],
@@ -769,7 +769,7 @@ class _CountButton extends StatelessWidget {
                         text: '$count',
                         style: TextStyle(
                           color: AppColors.textPrimary,
-                          fontWeight: FontWeight.w700,
+                          fontWeight: FontWeight.w600,
                         ),
                       ),
                       TextSpan(text: ' $label'),
@@ -806,7 +806,7 @@ class _BioLine extends StatelessWidget {
             )
           : theme.textTheme.bodyMedium?.copyWith(
               color: AppColors.accentGlow,
-              fontWeight: FontWeight.w600,
+              fontWeight: FontWeight.w500,
               fontSize: 15,
             ),
     );

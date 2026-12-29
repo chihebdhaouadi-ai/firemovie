@@ -27,7 +27,7 @@ Future<ListMenuAction?> showListMenu(
       builder: (context) => ListTile(
         key: Key('list-menu-${action.name}'),
         leading: Icon(icon, color: color),
-        title: Text(label, style: TextStyle(color: color, fontSize: 16)),
+        title: Text(label, style: TextStyle(color: color, fontSize: 17)),
         onTap: () => Navigator.of(context).pop(action),
       ),
     );

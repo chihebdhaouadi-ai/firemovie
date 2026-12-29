@@ -77,13 +77,13 @@ class PublicProfileHeader extends StatelessWidget {
                               overflow: TextOverflow.ellipsis,
                               style: TextStyle(
                                   color: ink,
-                                  fontSize: 26,
+                                  fontSize: 24,
                                   height: 1.15,
-                                  fontWeight: FontWeight.w700)),
+                                  fontWeight: FontWeight.w600)),
                           if (joined != null)
                             Text(
                                 '${context.l10n.profileJoined} ${MaterialLocalizations.of(context).formatMonthYear(joined)}',
-                                style: TextStyle(color: muted, fontSize: 14)),
+                                style: TextStyle(color: muted, fontSize: 15)),
                         ]))),
             if (action != null) ...[const SizedBox(width: 8), action!],
           ]),

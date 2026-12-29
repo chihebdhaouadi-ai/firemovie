@@ -503,7 +503,7 @@ class _OrDivider extends StatelessWidget {
           padding: EdgeInsets.symmetric(horizontal: context.tokens.spaceMd),
           child: Text(
             context.l10n.authOr,
-            style: HomeLook.text(14, color: HomeLook.muted),
+            style: HomeLook.text(15, color: HomeLook.muted),
           ),
         ),
         Expanded(child: Divider(color: HomeLook.line)),
@@ -586,7 +586,7 @@ class _ConnectGoogleDialogState extends State<_ConnectGoogleDialog> {
             obscureText: true,
             autofillHints: const [AutofillHints.password],
             onSubmitted: (_) => _submit(),
-            style: HomeLook.text(16, color: HomeLook.ink),
+            style: HomeLook.text(17, color: HomeLook.ink),
             decoration: authFieldDecoration(
               context,
               hint: l10n.authPasswordHint,
@@ -626,7 +626,7 @@ class _SwitchPrompt extends StatelessWidget {
   Widget build(BuildContext context) => Wrap(
         crossAxisAlignment: WrapCrossAlignment.center,
         children: [
-          Text(prompt, style: HomeLook.text(14, color: HomeLook.muted)),
+          Text(prompt, style: HomeLook.text(15, color: HomeLook.muted)),
           CalmTap(
             key: const ValueKey('auth-switch'),
             onTap: onTap,
@@ -635,8 +635,8 @@ class _SwitchPrompt extends StatelessWidget {
               padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 12),
               child: Text(
                 action,
-                style: HomeLook.text(14,
-                        weight: FontWeight.w600, color: HomeLook.accent)
+                style: HomeLook.text(15,
+                        weight: FontWeight.w500, color: HomeLook.accent)
                     .copyWith(
                         decoration: hovered ? TextDecoration.underline : null),
               ),

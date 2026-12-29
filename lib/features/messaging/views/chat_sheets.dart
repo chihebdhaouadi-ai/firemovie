@@ -81,7 +81,7 @@ class SheetBody extends StatelessWidget {
                       style: TextStyle(
                         color: LuxeColors.text,
                         fontSize: 20,
-                        fontWeight: FontWeight.w700,
+                        fontWeight: FontWeight.w600,
                       ),
                     ),
                   ),
@@ -92,7 +92,7 @@ class SheetBody extends StatelessWidget {
               Text(
                 body!,
                 style: TextStyle(
-                    color: LuxeColors.muted, fontSize: 14, height: 1.45),
+                    color: LuxeColors.muted, fontSize: 15, height: 1.45),
               ),
             ],
             for (final child in children) ...[
@@ -138,14 +138,14 @@ class SheetOption extends StatelessWidget {
                   label,
                   style: TextStyle(
                     color: danger ? const Color(0xFFB3402F) : LuxeColors.text,
-                    fontWeight: FontWeight.w700,
+                    fontWeight: FontWeight.w600,
                   ),
                 ),
                 if (detail != null) ...[
                   const SizedBox(height: 4),
                   Text(detail!,
                       style: TextStyle(
-                          color: LuxeColors.muted, fontSize: 14, height: 1.4)),
+                          color: LuxeColors.muted, fontSize: 15, height: 1.4)),
                 ],
               ],
             ),
@@ -311,7 +311,7 @@ class _TypedConfirmState extends State<_TypedConfirm> {
       children: [
         Text(
           l10n.confirmType(widget.groupName),
-          style: TextStyle(color: LuxeColors.muted, fontSize: 14),
+          style: TextStyle(color: LuxeColors.muted, fontSize: 15),
         ),
         TextField(
           key: const Key('confirm-type-field'),
@@ -830,11 +830,11 @@ class _PostSheetState extends State<_PostSheet> {
             TextSpan(
               text: '${l10n.chatAllowedReactions}\n',
               style: TextStyle(
-                  color: LuxeColors.text, fontWeight: FontWeight.w700),
+                  color: LuxeColors.text, fontWeight: FontWeight.w600),
             ),
             TextSpan(text: l10n.chatAllowedReactionsBody),
           ]),
-          style: TextStyle(color: LuxeColors.muted, fontSize: 14, height: 1.4),
+          style: TextStyle(color: LuxeColors.muted, fontSize: 15, height: 1.4),
         ),
         Wrap(
           spacing: 8,
@@ -868,7 +868,7 @@ class _PostSheetState extends State<_PostSheet> {
         ),
         if (_error != null)
           Text(_error!,
-              style: const TextStyle(color: Color(0xFFB3402F), fontSize: 14)),
+              style: const TextStyle(color: Color(0xFFB3402F), fontSize: 15)),
         SheetButton(
           key: const Key('post-send'),
           label: context.l10n.chatSend,
@@ -1077,7 +1077,7 @@ class MemberTag extends StatelessWidget {
           style: TextStyle(
             color: LuxeColors.text,
             fontSize: 12,
-            fontWeight: FontWeight.w600,
+            fontWeight: FontWeight.w500,
           ),
         ),
       );

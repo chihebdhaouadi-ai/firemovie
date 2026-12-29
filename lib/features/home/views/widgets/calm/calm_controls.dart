@@ -191,9 +191,9 @@ class CalmPill extends StatelessWidget {
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: HomeLook.text(
-                        strong ? 15 : 14,
+                        15,
                         weight: strong || tone == CalmPillTone.soft
-                            ? FontWeight.w600
+                            ? FontWeight.w500
                             : FontWeight.w500,
                         color: color,
                       ),
@@ -204,7 +204,7 @@ class CalmPill extends StatelessWidget {
                   Text(
                     badge > 99 ? '99+' : '$badge',
                     style: HomeLook.text(13,
-                        weight: FontWeight.w600, color: HomeLook.accent),
+                        weight: FontWeight.w500, color: HomeLook.accent),
                   ),
               ],
             ),
@@ -309,7 +309,7 @@ class CalmTabs<T> extends StatelessWidget {
                       label(value),
                       style: HomeLook.text(
                         15,
-                        weight: FontWeight.w600,
+                        weight: FontWeight.w500,
                         color: value == selected || hovered
                             ? HomeLook.ink
                             : HomeLook.muted,
@@ -335,7 +335,7 @@ class CalmPageTitle extends StatelessWidget {
         child: Text(
           text,
           // One size down on phones, where it shares the row with a button.
-          style: HomeLook.text(MediaQuery.sizeOf(context).width < 600 ? 22 : 26,
+          style: HomeLook.text(MediaQuery.sizeOf(context).width < 600 ? 20 : 24,
               weight: FontWeight.w600,
               color: HomeLook.ink,
               height: 1.1,

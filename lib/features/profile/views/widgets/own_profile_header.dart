@@ -113,7 +113,7 @@ class OwnProfileHeader extends StatelessWidget {
                 overflow: TextOverflow.ellipsis,
                 style: TextStyle(
                     color: ink,
-                    fontSize: wide ? 22 : 20,
+                    fontSize: wide ? 20 : 20,
                     fontWeight: FontWeight.w600))),
         if (onSettings != null) ...[
           const SizedBox(width: 10),
@@ -148,17 +148,17 @@ class OwnProfileHeader extends StatelessWidget {
                     Text('$value',
                         style: TextStyle(
                             color: ink,
-                            fontSize: 16,
-                            fontWeight: FontWeight.w700)),
+                            fontSize: 15,
+                            fontWeight: FontWeight.w500)),
                     const SizedBox(width: 4),
-                    Text(label, style: TextStyle(color: ink, fontSize: 16)),
+                    Text(label, style: TextStyle(color: ink, fontSize: 17)),
                   ])
                 : Column(mainAxisSize: MainAxisSize.min, children: [
                     Text('$value',
                         style: TextStyle(
                             color: ink,
-                            fontSize: 16,
-                            fontWeight: FontWeight.w700)),
+                            fontSize: 15,
+                            fontWeight: FontWeight.w500)),
                     Text(label, style: TextStyle(color: muted, fontSize: 13)),
                   ]),
           );
@@ -197,7 +197,7 @@ class OwnProfileHeader extends StatelessWidget {
                         fontSize: 15,
                         color: bio.isEmpty ? ProfileColors.blue : ink,
                         fontWeight:
-                            bio.isEmpty ? FontWeight.w600 : FontWeight.normal),
+                            bio.isEmpty ? FontWeight.w500 : FontWeight.normal),
                   )));
       return Padding(
         // Bottom padding keeps the avatar ring (wide) and the bio (narrow)

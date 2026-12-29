@@ -115,7 +115,7 @@ class AuthShell extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      _title(40),
+                      _title(32),
                       const SizedBox(height: 32),
                       _column(),
                     ],
@@ -167,7 +167,7 @@ class AuthShell extends StatelessWidget {
                             eyes: eyes,
                           ),
                           const SizedBox(width: 14),
-                          Expanded(child: _title(28)),
+                          Expanded(child: _title(24)),
                         ],
                       ),
                       const SizedBox(height: 24),
@@ -191,7 +191,7 @@ class AuthShell extends StatelessWidget {
             child: Text(
               title,
               style: HomeLook.text(size,
-                  weight: FontWeight.w700,
+                  weight: FontWeight.w600,
                   color: HomeLook.ink,
                   height: 1.1,
                   tracking: -.03),
@@ -200,7 +200,7 @@ class AuthShell extends StatelessWidget {
           if (!stepping) ...[
             const SizedBox(height: 6),
             Text(subtitle,
-                style: HomeLook.text(16, color: HomeLook.muted, height: 1.4)),
+                style: HomeLook.text(17, color: HomeLook.muted, height: 1.4)),
           ],
         ],
       );
@@ -264,7 +264,7 @@ class StepTitle extends StatelessWidget {
         children: [
           Text(
             context.l10n.onboardingStepCounter(step, total),
-            style: HomeLook.text(14,
+            style: HomeLook.text(15,
                 weight: FontWeight.w500, color: HomeLook.muted),
           ),
           const SizedBox(height: 6),
@@ -273,7 +273,7 @@ class StepTitle extends StatelessWidget {
             child: Text(
               title,
               style: HomeLook.text(24,
-                  weight: FontWeight.w700,
+                  weight: FontWeight.w600,
                   color: HomeLook.ink,
                   height: 1.2,
                   tracking: -.025),
@@ -281,7 +281,7 @@ class StepTitle extends StatelessWidget {
           ),
           if (body case final body?) ...[
             const SizedBox(height: 8),
-            Text(body, style: HomeLook.text(16, height: 1.45)),
+            Text(body, style: HomeLook.text(17, height: 1.45)),
           ],
         ],
       );
@@ -336,8 +336,8 @@ class AuthField extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Text(label,
-                style: HomeLook.text(14,
-                    weight: FontWeight.w600, color: HomeLook.ink)),
+                style: HomeLook.text(15,
+                    weight: FontWeight.w500, color: HomeLook.ink)),
             const SizedBox(height: 8),
             TextFormField(
               controller: controller,
@@ -354,7 +354,7 @@ class AuthField extends StatelessWidget {
               onChanged: onChanged,
               onFieldSubmitted: onSubmitted,
               cursorColor: HomeLook.accent,
-              style: HomeLook.text(16, color: HomeLook.ink),
+              style: HomeLook.text(17, color: HomeLook.ink),
               decoration: authFieldDecoration(
                 context,
                 hint: hint,
@@ -384,7 +384,7 @@ InputDecoration authFieldDecoration(
   final none = border(HomeLook.soft.withValues(alpha: 0));
   return InputDecoration(
     hintText: hint,
-    hintStyle: HomeLook.text(16, color: HomeLook.muted),
+    hintStyle: HomeLook.text(17, color: HomeLook.muted),
     helperText: helper,
     helperStyle: HomeLook.text(13, color: HomeLook.muted),
     errorText: errorText,
@@ -436,7 +436,7 @@ class LanguageMenu extends StatelessWidget {
               style: HomeLook.text(15,
                   color: HomeLook.ink,
                   weight: locale.languageCode == code
-                      ? FontWeight.w600
+                      ? FontWeight.w500
                       : FontWeight.w400),
             ),
           ),
@@ -449,7 +449,7 @@ class LanguageMenu extends StatelessWidget {
             Icon(BootstrapIcons.globe2, size: 17, color: HomeLook.muted),
             const SizedBox(width: 8),
             Text(languageNames[code] ?? code,
-                style: HomeLook.text(14,
+                style: HomeLook.text(15,
                     weight: FontWeight.w500, color: HomeLook.ink)),
             const SizedBox(width: 6),
             Icon(BootstrapIcons.chevron_down, size: 12, color: HomeLook.muted),

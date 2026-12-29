@@ -443,7 +443,7 @@ class _ChallengeSearchState extends State<ChallengeSearch> {
 
   Widget _field() {
     final l10n = context.l10n;
-    final style = HomeLook.text(16, color: HomeLook.ink);
+    final style = HomeLook.text(17, color: HomeLook.ink);
     return Stack(
       alignment: AlignmentDirectional.centerStart,
       children: [
@@ -688,8 +688,8 @@ class _ChallengeSearchState extends State<ChallengeSearch> {
                 child: Padding(
                   padding: const EdgeInsets.symmetric(vertical: 8),
                   child: Text(text,
-                      style: HomeLook.text(14,
-                          weight: FontWeight.w600, color: HomeLook.muted)),
+                      style: HomeLook.text(15,
+                          weight: FontWeight.w500, color: HomeLook.muted)),
                 ),
               ),
             ),
@@ -815,7 +815,7 @@ TextSpan markWords(String text, String query) {
     }
     spans.add(TextSpan(
       text: match[0],
-      style: const TextStyle(fontWeight: FontWeight.w800),
+      style: const TextStyle(fontWeight: FontWeight.w600),
     ));
     from = match.end;
   }

@@ -253,7 +253,7 @@ class _CollectionActionToastContentState
                           style:
                               Theme.of(context).textTheme.labelSmall?.copyWith(
                                     color: successColor,
-                                    fontWeight: FontWeight.w700,
+                                    fontWeight: FontWeight.w600,
                                     letterSpacing: 0.4,
                                   ),
                         ),
@@ -265,7 +265,7 @@ class _CollectionActionToastContentState
                           style:
                               Theme.of(context).textTheme.titleSmall?.copyWith(
                                     color: palette.textPrimary,
-                                    fontWeight: FontWeight.w700,
+                                    fontWeight: FontWeight.w600,
                                   ),
                         ),
                         if (widget.subtitle case final subtitle?

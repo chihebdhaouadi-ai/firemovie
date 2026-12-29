@@ -291,7 +291,7 @@ class _ExploreMovieListCardState extends State<ExploreMovieListCard> {
         owner.username,
         maxLines: 1,
         overflow: TextOverflow.ellipsis,
-        style: HomeLook.text(16, weight: FontWeight.w600, color: HomeLook.ink),
+        style: HomeLook.text(15, weight: FontWeight.w500, color: HomeLook.ink),
       ),
     );
     final kind = PostTag(
@@ -303,7 +303,7 @@ class _ExploreMovieListCardState extends State<ExploreMovieListCard> {
         : Text(
             relativeTakeTime(context, createdAt),
             maxLines: 1,
-            style: HomeLook.text(14, color: HomeLook.muted),
+            style: HomeLook.text(15, color: HomeLook.muted),
           );
     // Anywhere on the card opens the list; its buttons keep their own taps.
     return MouseRegion(
@@ -412,8 +412,8 @@ class _ExploreMovieListCardState extends State<ExploreMovieListCard> {
                         list.name,
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
-                        style: HomeLook.text(narrow ? 18 : 20,
-                            weight: FontWeight.w700,
+                        style: HomeLook.text(narrow ? 17 : 20,
+                            weight: FontWeight.w600,
                             color: HomeLook.ink,
                             height: 1.25,
                             tracking: -.02),
@@ -428,8 +428,8 @@ class _ExploreMovieListCardState extends State<ExploreMovieListCard> {
                       ),
                       child: Text(
                         l10n.listFilmCount(list.filmCount),
-                        style: HomeLook.text(14,
-                            weight: FontWeight.w600, color: HomeLook.accent),
+                        style: HomeLook.text(15,
+                            weight: FontWeight.w500, color: HomeLook.accent),
                       ),
                     ),
                   ],

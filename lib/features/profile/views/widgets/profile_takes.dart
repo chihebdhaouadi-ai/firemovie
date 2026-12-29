@@ -142,7 +142,7 @@ class _TakeRow extends StatelessWidget {
                     Text(about,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: HomeLook.text(14,
+                        style: HomeLook.text(15,
                             weight: FontWeight.w500, color: HomeLook.muted)),
                     const SizedBox(height: 4),
                   ],

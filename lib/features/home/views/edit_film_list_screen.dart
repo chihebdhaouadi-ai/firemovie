@@ -176,7 +176,7 @@ class EditFilmListScreen extends StatelessWidget {
                             foregroundColor: LuxeColors.bg,
                             minimumSize: const Size.fromHeight(52),
                             textStyle: const TextStyle(
-                              fontWeight: FontWeight.w700,
+                              fontWeight: FontWeight.w500,
                               fontSize: 15,
                             ),
                             shape: RoundedRectangleBorder(
@@ -369,7 +369,7 @@ class _FilmTile extends StatelessWidget {
           overflow: TextOverflow.ellipsis,
           style: theme.textTheme.bodySmall?.copyWith(
             color: LuxeColors.text,
-            fontSize: 11,
+            fontSize: 12,
             height: 1.2,
           ),
         ),
@@ -396,8 +396,8 @@ class _Badge extends StatelessWidget {
       child: DefaultTextStyle.merge(
         style: TextStyle(
           color: LuxeColors.text,
-          fontWeight: FontWeight.w700,
-          fontSize: 11,
+          fontWeight: FontWeight.w500,
+          fontSize: 12,
         ),
         child: IconTheme.merge(
           data: IconThemeData(color: LuxeColors.text),

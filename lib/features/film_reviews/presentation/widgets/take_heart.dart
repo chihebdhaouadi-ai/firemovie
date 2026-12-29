@@ -190,7 +190,7 @@ class _TakeHeartState extends State<TakeHeart> {
                           ? active
                           : widget.foregroundColor ?? LuxeColors.text,
                       fontSize: widget.size * .76,
-                      fontWeight: FontWeight.w700,
+                      fontWeight: FontWeight.w600,
                       fontFeatures: const [FontFeature.tabularFigures()],
                     ),
                   ),

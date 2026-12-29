@@ -244,7 +244,7 @@ class _UpcomingFilmCard extends StatelessWidget {
               overflow: TextOverflow.ellipsis,
               style: TextStyle(
                 fontFamily: AppFonts.brand,
-                fontSize: 11,
+                fontSize: 12,
                 height: 1.15,
                 fontWeight: FontWeight.w400,
                 color: themed(const Color.fromARGB(191, 255, 255, 255),

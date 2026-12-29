@@ -115,7 +115,7 @@ class ProfileTakeTile extends StatelessWidget {
                           color: Colors.white,
                           fontSize: 13,
                           height: 1.2,
-                          fontWeight: FontWeight.w700,
+                          fontWeight: FontWeight.w500,
                         ),
                       ),
                       const SizedBox(height: 4),
@@ -125,7 +125,7 @@ class ProfileTakeTile extends StatelessWidget {
                         overflow: TextOverflow.ellipsis,
                         style: const TextStyle(
                           color: Color(0xFFD8D8D8),
-                          fontSize: 11,
+                          fontSize: 12,
                         ),
                       ),
                     ],

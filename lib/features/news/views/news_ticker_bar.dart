@@ -89,8 +89,8 @@ class _NewsBrand extends StatelessWidget {
         Text(
           'BFILM',
           style: TextStyle(
-            fontSize: 11,
-            fontWeight: FontWeight.w800,
+            fontSize: 12,
+            fontWeight: FontWeight.w500,
             fontStyle: FontStyle.italic,
             color: scheme.onSurface,
             height: 1.1,
@@ -100,7 +100,7 @@ class _NewsBrand extends StatelessWidget {
           'NEWS',
           style: TextStyle(
             fontSize: 15,
-            fontWeight: FontWeight.w900,
+            fontWeight: FontWeight.w500,
             fontStyle: FontStyle.italic,
             color: scheme.primary,
             height: 1.1,

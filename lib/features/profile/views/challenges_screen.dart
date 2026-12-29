@@ -237,7 +237,7 @@ class _ChallengesScreenState extends State<ChallengesScreen> {
         const SizedBox(height: 8),
         Text(
           l10n.challengesLead,
-          style: HomeLook.text(16, color: HomeLook.muted, height: 1.4),
+          style: HomeLook.text(17, color: HomeLook.muted, height: 1.4),
         ),
       ],
     );

@@ -115,8 +115,8 @@ class _VoteButton extends StatelessWidget {
                     '$count',
                     style: TextStyle(
                       color: selected ? tint : LuxeColors.text,
-                      fontSize: 14,
-                      fontWeight: FontWeight.w700,
+                      fontSize: 15,
+                      fontWeight: FontWeight.w500,
                       fontFeatures: const [FontFeature.tabularFigures()],
                     ),
                   ),
@@ -189,7 +189,7 @@ class VoteSplitBar extends StatelessWidget {
                   style: TextStyle(
                     color: LuxeColors.muted,
                     fontSize: 12,
-                    fontWeight: FontWeight.w600,
+                    fontWeight: FontWeight.w500,
                   ),
                 ),
               ),

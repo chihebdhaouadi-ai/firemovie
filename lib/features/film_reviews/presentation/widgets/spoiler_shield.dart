@@ -150,7 +150,7 @@ class _GlassPill extends StatelessWidget {
                     const SizedBox(width: 16),
                     Text(l10n.homeSpoilerShow,
                         style: HomeLook.text(15,
-                            weight: FontWeight.w600, color: HomeLook.accent)),
+                            weight: FontWeight.w500, color: HomeLook.accent)),
                   ],
                 ),
               ),
@@ -247,7 +247,7 @@ class SpoilerChoice extends StatelessWidget {
           style: TextStyle(
             color: LuxeColors.muted,
             fontSize: 13,
-            fontWeight: FontWeight.w600,
+            fontWeight: FontWeight.w500,
             letterSpacing: .3,
           ),
         ),
@@ -272,7 +272,7 @@ class SpoilerChoice extends StatelessWidget {
               color: showError && value == null
                   ? LuxeColors.accentHi
                   : LuxeColors.muted,
-              fontSize: 12.5,
+              fontSize: 12,
               height: 1.35,
             ),
           ),

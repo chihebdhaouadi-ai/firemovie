@@ -122,7 +122,7 @@ class _SignInPromptState extends State<SignInPrompt>
                   widget.title,
                   style: textTheme.titleLarge?.copyWith(
                     color: AppColors.textPrimary,
-                    fontWeight: FontWeight.w700,
+                    fontWeight: FontWeight.w600,
                   ),
                 ),
               ),
@@ -276,8 +276,8 @@ class _SignInPromptButtonState extends State<_SignInPromptButton> {
               widget.label,
               style: TextStyle(
                 color: themed(const Color(0xFF0E0F12), Colors.white),
-                fontSize: 18,
-                fontWeight: FontWeight.w700,
+                fontSize: 17,
+                fontWeight: FontWeight.w600,
               ),
             ),
           ),

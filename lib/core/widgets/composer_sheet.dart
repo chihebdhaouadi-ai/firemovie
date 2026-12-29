@@ -273,8 +273,11 @@ class _StepDot extends StatelessWidget {
     final (fill, border, ink) = switch (state) {
       _DotState.current => (accent, accent, AppColors.background),
       _DotState.done => (accent.withValues(alpha: .16), accent, accent),
-      _DotState.upcoming =>
-        (Colors.transparent, AppColors.outline, AppColors.textMuted),
+      _DotState.upcoming => (
+          Colors.transparent,
+          AppColors.outline,
+          AppColors.textMuted
+        ),
     };
     return Semantics(
       button: onTap != null,
@@ -306,7 +309,7 @@ class _StepDot extends StatelessWidget {
                         style: TextStyle(
                           color: ink,
                           fontSize: 13,
-                          fontWeight: FontWeight.w800,
+                          fontWeight: FontWeight.w500,
                         ),
                       ),
               ),
@@ -318,8 +321,8 @@ class _StepDot extends StatelessWidget {
                     color: state == _DotState.current
                         ? AppColors.textPrimary
                         : AppColors.textMuted,
-                    fontSize: 14,
-                    fontWeight: FontWeight.w600,
+                    fontSize: 15,
+                    fontWeight: FontWeight.w500,
                   ),
                 ),
               ],
@@ -356,7 +359,7 @@ class ComposerPane extends StatelessWidget {
             lead,
             style: theme.textTheme.headlineSmall?.copyWith(
               color: AppColors.textPrimary,
-              fontWeight: FontWeight.w800,
+              fontWeight: FontWeight.w600,
               height: 1.15,
               letterSpacing: -.3,
             ),

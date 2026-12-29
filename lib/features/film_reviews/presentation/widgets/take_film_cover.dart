@@ -118,8 +118,8 @@ class TakeCoverTitle extends StatelessWidget {
                     l10n.topicAboutFilm.toUpperCase(),
                     style: TextStyle(
                       color: LuxeColors.accentHi,
-                      fontSize: 11,
-                      fontWeight: FontWeight.w700,
+                      fontSize: 12,
+                      fontWeight: FontWeight.w500,
                       letterSpacing: 1.6,
                     ),
                   ),
@@ -132,7 +132,7 @@ class TakeCoverTitle extends StatelessWidget {
                       color: LuxeColors.text,
                       fontSize: 24,
                       height: 1.15,
-                      fontWeight: FontWeight.w800,
+                      fontWeight: FontWeight.w600,
                       shadows: [
                         Shadow(
                           color: themed(
@@ -149,7 +149,7 @@ class TakeCoverTitle extends StatelessWidget {
                       style: TextStyle(
                         color: LuxeColors.muted,
                         fontSize: 13,
-                        fontWeight: FontWeight.w600,
+                        fontWeight: FontWeight.w500,
                       ),
                     ),
                   ],

@@ -233,8 +233,8 @@ class _Author extends StatelessWidget {
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             style: HomeLook.text(
-              16,
-              weight: FontWeight.w600,
+              15,
+              weight: FontWeight.w500,
               color: HomeLook.ink,
             ).copyWith(
               decoration: hovered ? TextDecoration.underline : null,
@@ -247,7 +247,7 @@ class _Author extends StatelessWidget {
       final age = Text(
         when,
         maxLines: 1,
-        style: HomeLook.text(14, color: HomeLook.muted),
+        style: HomeLook.text(15, color: HomeLook.muted),
       );
       return Row(
         children: [
@@ -506,8 +506,8 @@ class _CalmTakeCardState extends State<CalmTakeCard>
       reviews: widget.reviews,
       onOpen: open,
       onChanged: keep,
-      titleSize: 16,
-      bodySize: 16,
+      titleSize: 17,
+      bodySize: 17,
     );
     final words = Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -523,8 +523,8 @@ class _CalmTakeCardState extends State<CalmTakeCard>
                 item.film.displayTitle,
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
-                style: HomeLook.text(narrow ? 18 : 20,
-                        weight: FontWeight.w700,
+                style: HomeLook.text(narrow ? 17 : 20,
+                        weight: FontWeight.w600,
                         color: HomeLook.ink,
                         height: 1.2,
                         tracking: -.02)
@@ -553,8 +553,8 @@ class _CalmTakeCardState extends State<CalmTakeCard>
                       const SizedBox(width: 6),
                       Flexible(
                         child: Text(reactionLabel(l10n, feeling),
-                            style: HomeLook.text(14,
-                                weight: FontWeight.w600, color: HomeLook.ink)),
+                            style: HomeLook.text(15,
+                                weight: FontWeight.w500, color: HomeLook.ink)),
                       ),
                     ],
                   ),
@@ -687,13 +687,14 @@ class _CalmTopicCardState extends State<CalmTopicCard>
           onOpen: open,
           onChanged: keep,
           onRevealed: () => setState(() => _revealed = true),
-          headlineFrom: narrow ? 17 : 19,
-          titleSize: narrow ? 17 : 19,
-          bodySize: take.title.trim().isNotEmpty
-              ? 16
-              : take.body.trim().length <= 140
-                  ? (narrow ? 17 : 19)
-                  : 16,
+          loudTitle: true,
+          loudBody: take.title.trim().isEmpty && take.body.trim().length <= 140,
+          titleSize: narrow ? 17 : 20,
+          bodySize: take.title.trim().isEmpty &&
+                  take.body.trim().length <= 140 &&
+                  !narrow
+              ? 20
+              : 17,
         ),
       ],
     );
@@ -754,12 +755,14 @@ class _Words extends StatefulWidget {
     required this.onChanged,
     required this.titleSize,
     required this.bodySize,
-    this.headlineFrom = 24,
+    this.loudTitle = false,
+    this.loudBody = false,
     this.onRevealed,
   });
 
-  /// Words this large or larger are set as a headline.
-  final double headlineFrom;
+  /// Drawn as a headline: the title, or a few words that have none.
+  final bool loudTitle;
+  final bool loudBody;
 
   /// Called when a covered spoiler is asked for.
   final VoidCallback? onRevealed;
@@ -783,9 +786,9 @@ class _WordsState extends State<_Words> with FollowsShowSpoilers {
     final item = widget.item;
     final take = item.take;
     final body = take.body.trim();
-    TextStyle style(double size) => size >= widget.headlineFrom
+    TextStyle style(double size, bool loud) => loud
         ? HomeLook.text(size,
-            weight: FontWeight.w700,
+            weight: FontWeight.w600,
             color: HomeLook.ink,
             height: 1.3,
             tracking: -.015)
@@ -793,9 +796,9 @@ class _WordsState extends State<_Words> with FollowsShowSpoilers {
     if (take.spoiler && !take.isMine && !_revealed && !showSpoilers) {
       return CalmSpoilerCover(
         take: take,
-        titleStyle: style(widget.titleSize)
-            .copyWith(fontWeight: FontWeight.w700, color: HomeLook.ink),
-        bodyStyle: style(widget.bodySize),
+        titleStyle: style(widget.titleSize, widget.loudTitle)
+            .copyWith(fontWeight: FontWeight.w600, color: HomeLook.ink),
+        bodyStyle: style(widget.bodySize, widget.loudBody),
         onShow: () {
           setState(() => _revealed = true);
           widget.onRevealed?.call();
@@ -811,8 +814,8 @@ class _WordsState extends State<_Words> with FollowsShowSpoilers {
       children: [
         if (scene.isNotEmpty) ...[
           Text(scene,
-              style: HomeLook.text(14,
-                  weight: FontWeight.w600, color: HomeLook.muted)),
+              style: HomeLook.text(15,
+                  weight: FontWeight.w500, color: HomeLook.muted)),
           const SizedBox(height: 6),
         ],
         CalmTap(
@@ -821,15 +824,15 @@ class _WordsState extends State<_Words> with FollowsShowSpoilers {
           builder: (context, _) => TakeTextBlock(
             take: take,
             gap: 8,
-            titleStyle: style(widget.titleSize)
-                .copyWith(fontWeight: FontWeight.w700, color: HomeLook.ink),
+            titleStyle: style(widget.titleSize, widget.loudTitle)
+                .copyWith(fontWeight: FontWeight.w600, color: HomeLook.ink),
             body: body.isEmpty
                 ? null
                 : Text(
                     body,
                     maxLines: 8,
                     overflow: TextOverflow.ellipsis,
-                    style: style(widget.bodySize),
+                    style: style(widget.bodySize, widget.loudBody),
                   ),
           ),
         ),
@@ -997,16 +1000,16 @@ class _CalmPollState extends State<CalmPoll> {
                 children: [
                   Expanded(
                     child: Text(widget.labelOf?.call(option) ?? option.label,
-                        style: HomeLook.text(16,
-                            weight: mine ? FontWeight.w700 : FontWeight.w400,
+                        style: HomeLook.text(17,
+                            weight: mine ? FontWeight.w600 : FontWeight.w400,
                             color: mine ? HomeLook.ink : HomeLook.body,
                             height: 1.35)),
                   ),
                   if (results) ...[
                     const SizedBox(width: 12),
                     Text('${(share * 100).round()}%',
-                        style: HomeLook.text(14,
-                            weight: mine ? FontWeight.w700 : FontWeight.w400,
+                        style: HomeLook.text(15,
+                            weight: mine ? FontWeight.w500 : FontWeight.w400,
                             color: mine ? HomeLook.accent : HomeLook.muted)),
                   ],
                 ],

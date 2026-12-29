@@ -172,7 +172,7 @@ class _Words extends StatelessWidget {
                       SizedBox(height: wide ? 12 : 6),
                       _Balanced(
                         _of(scene, l10n).$2,
-                        style: HomeLook.text(wide ? 16 : 14,
+                        style: HomeLook.text(wide ? 17 : 15,
                             color: _soft, height: 1.45),
                       ),
                     ],
@@ -234,7 +234,7 @@ class _Title extends StatelessWidget {
         ).createShader(bounds),
         child: _Balanced(
           text,
-          style: HomeLook.text(wide ? 34 : 22,
+          style: HomeLook.text(wide ? 32 : 20,
               weight: FontWeight.w600,
               color: _ink,
               height: 1.14,

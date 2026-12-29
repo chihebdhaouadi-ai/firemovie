@@ -375,8 +375,8 @@ class _FeatureTile extends StatelessWidget {
               maxLines: 2,
               style: TextStyle(
                 color: fg,
-                fontSize: 16,
-                fontWeight: FontWeight.w700,
+                fontSize: 17,
+                fontWeight: FontWeight.w600,
                 height: 1.2,
               ),
             ),
@@ -422,8 +422,8 @@ class _TileGrid extends StatelessWidget {
                               maxLines: 2,
                               style: TextStyle(
                                 color: LuxeColors.text,
-                                fontSize: 14,
-                                fontWeight: FontWeight.w600,
+                                fontSize: 15,
+                                fontWeight: FontWeight.w500,
                                 height: 1.2,
                               ),
                             ),
@@ -466,8 +466,8 @@ class _PillRow extends StatelessWidget {
                       entry.label,
                       style: TextStyle(
                         color: LuxeColors.text,
-                        fontSize: 14,
-                        fontWeight: FontWeight.w600,
+                        fontSize: 15,
+                        fontWeight: FontWeight.w500,
                       ),
                     ),
                   ],

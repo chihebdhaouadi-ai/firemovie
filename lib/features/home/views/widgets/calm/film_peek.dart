@@ -388,7 +388,7 @@ class _PeekState extends State<_Peek> with SingleTickerProviderStateMixin {
                 widthFactor: 1,
                 child: Text(context.l10n.storyOpen,
                     style: HomeLook.text(15,
-                        weight: FontWeight.w600, color: Colors.black)),
+                        weight: FontWeight.w500, color: Colors.black)),
               ),
             ),
           ),

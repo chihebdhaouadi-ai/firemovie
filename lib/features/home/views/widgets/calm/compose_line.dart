@@ -49,7 +49,7 @@ class ComposeLine extends StatelessWidget {
                       text,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: HomeLook.text(16, color: HomeLook.muted),
+                      style: HomeLook.text(17, color: HomeLook.muted),
                     ),
                   ),
                   const SizedBox(width: 12),
@@ -79,7 +79,7 @@ class ComposeLine extends StatelessWidget {
                             overflow: TextOverflow.ellipsis,
                             style: HomeLook.text(
                               15,
-                              weight: FontWeight.w600,
+                              weight: FontWeight.w500,
                               color: HomeLook.ink,
                             ),
                           ),

@@ -525,7 +525,7 @@ class _Pill extends StatelessWidget {
       child: DefaultTextStyle.merge(
         style: TextStyle(
           color: LuxeColors.bg,
-          fontWeight: FontWeight.w700,
+          fontWeight: FontWeight.w500,
           fontSize: 13,
         ),
         child: IconTheme.merge(
@@ -573,7 +573,7 @@ class _PickedCard extends StatelessWidget {
               overflow: TextOverflow.ellipsis,
               style: TextStyle(
                 color: LuxeColors.text,
-                fontWeight: FontWeight.w700,
+                fontWeight: FontWeight.w500,
                 fontSize: 15,
               ),
             ),

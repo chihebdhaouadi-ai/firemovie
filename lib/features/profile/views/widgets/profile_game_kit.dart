@@ -86,7 +86,7 @@ class GameStatCard extends StatelessWidget {
                       const Color(0xFFAAB2C5), const Color(0xFF615B50)))),
           Text(value,
               style: TextStyle(
-                  fontSize: 26, fontWeight: FontWeight.w800, color: color)),
+                  fontSize: 24, fontWeight: FontWeight.w600, color: color)),
         ]),
       );
 }
@@ -112,7 +112,7 @@ class LevelPill extends StatelessWidget {
         child: Text(label ?? 'LEVEL $level',
             style: const TextStyle(
               color: Colors.white,
-              fontWeight: FontWeight.w800,
+              fontWeight: FontWeight.w500,
               fontSize: 12,
               letterSpacing: 2.4,
               shadows: [Shadow(color: Color(0x66000000), offset: Offset(0, 1))],
@@ -353,7 +353,7 @@ class GameAchievementCard extends StatelessWidget {
                 Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Text(title,
                   style: const TextStyle(
-                      fontSize: 15, fontWeight: FontWeight.w700)),
+                      fontSize: 15, fontWeight: FontWeight.w500)),
               const SizedBox(height: 2),
               Text(subtitle,
                   style: TextStyle(
@@ -373,7 +373,7 @@ class GameAchievementCard extends StatelessWidget {
                   const SizedBox(width: 8),
                   Text('$progress/$goal${done ? ' ✓' : ''}',
                       style: const TextStyle(
-                          fontSize: 12, fontWeight: FontWeight.w600)),
+                          fontSize: 12, fontWeight: FontWeight.w500)),
                 ]),
             ]),
           ),
@@ -402,7 +402,7 @@ class GameChip extends StatelessWidget {
             backgroundImage: avatar,
             child: avatar == null
                 ? Text(label.isEmpty ? '?' : label[0].toUpperCase(),
-                    style: const TextStyle(fontSize: 11, color: Colors.white))
+                    style: const TextStyle(fontSize: 12, color: Colors.white))
                 : null,
           ),
           const SizedBox(width: 8),
@@ -410,7 +410,7 @@ class GameChip extends StatelessWidget {
               style: TextStyle(
                   color: themed(Colors.white, const Color(0xFF1A1814)),
                   fontSize: 13,
-                  fontWeight: FontWeight.w600,
+                  fontWeight: FontWeight.w500,
                   shadows: AppPalette.current.isDark
                       ? const [
                           Shadow(

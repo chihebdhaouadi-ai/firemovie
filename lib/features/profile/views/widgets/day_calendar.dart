@@ -202,7 +202,7 @@ class _DayCalendarState extends State<DayCalendar> {
                 child: Text(
                   toBeginningOfSentenceCase(
                       DateFormat.yMMMM(locale).format(_month)),
-                  style: HomeLook.text(18,
+                  style: HomeLook.text(17,
                       weight: FontWeight.w600, color: HomeLook.ink),
                 ),
               ),
@@ -281,8 +281,8 @@ class _DayCell extends StatelessWidget {
     if (marks.isEmpty) {
       return Center(
         child: Text(number,
-            style: HomeLook.text(14,
-                weight: today ? FontWeight.w700 : FontWeight.w400,
+            style: HomeLook.text(15,
+                weight: today ? FontWeight.w500 : FontWeight.w400,
                 color: today ? HomeLook.accent : HomeLook.muted)),
       );
     }
@@ -332,7 +332,7 @@ class _DayCell extends StatelessWidget {
               start: 6,
               child: Text(number,
                   style: HomeLook.text(13,
-                      weight: FontWeight.w700,
+                      weight: FontWeight.w500,
                       color: onPicture
                           ? Colors.white
                           : today
@@ -353,8 +353,8 @@ class _DayCell extends StatelessWidget {
                   ),
                   child: Text(
                       NumberFormat.decimalPattern(locale).format(marks.length),
-                      style: HomeLook.text(11,
-                          weight: FontWeight.w700,
+                      style: HomeLook.text(12,
+                          weight: FontWeight.w500,
                           color: HomeLook.onAccent,
                           height: 1.3)),
                 ),

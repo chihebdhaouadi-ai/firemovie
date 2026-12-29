@@ -554,7 +554,7 @@ class _CreateTopicScreenState extends State<CreateTopicScreen> {
                         l10n.createPostTitle,
                         style: theme.textTheme.titleLarge?.copyWith(
                           color: AppColors.textPrimary,
-                          fontWeight: FontWeight.w800,
+                          fontWeight: FontWeight.w600,
                         ),
                       ),
                     ),
@@ -793,7 +793,7 @@ class _CreateTopicScreenState extends State<CreateTopicScreen> {
                 l10n.createLivePreview,
                 style: Theme.of(context).textTheme.titleSmall?.copyWith(
                       color: AppColors.textPrimary,
-                      fontWeight: FontWeight.w700,
+                      fontWeight: FontWeight.w600,
                     ),
               ),
               SizedBox(height: tokens.spaceSm),
@@ -863,7 +863,7 @@ class _SpoilerSwitch extends StatelessWidget {
                         l10n.topicSpoilerLabel,
                         style: theme.textTheme.titleSmall?.copyWith(
                           color: AppColors.textPrimary,
-                          fontWeight: FontWeight.w700,
+                          fontWeight: FontWeight.w600,
                         ),
                       ),
                       const SizedBox(height: 2),
@@ -926,7 +926,7 @@ class _Summary extends StatelessWidget {
                     color: strong
                         ? AppColors.textPrimary
                         : AppColors.textSecondary,
-                    fontWeight: strong ? FontWeight.w700 : FontWeight.w400,
+                    fontWeight: strong ? FontWeight.w600 : FontWeight.w400,
                   ),
                 ),
               ),
@@ -1827,7 +1827,7 @@ class _TypeChips extends StatelessWidget {
                         style: TextStyle(
                           color: AppColors.textPrimary,
                           fontWeight:
-                              chosen ? FontWeight.w700 : FontWeight.w500,
+                              chosen ? FontWeight.w600 : FontWeight.w500,
                         ),
                       ),
                     ],

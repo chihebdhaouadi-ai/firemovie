@@ -61,7 +61,7 @@ class SectionHeader extends StatelessWidget {
     final titleTap = onTitleTap;
     // Game-style section title (SAGE home): regular weight, pure white, no underline.
     final titleStyle = AppPalette.current.calm
-        ? HomeLook.text(18,
+        ? HomeLook.text(17,
             weight: FontWeight.w600, color: HomeLook.ink, tracking: -.015)
         : TextStyle(
             fontFamily: AppFonts.brand,

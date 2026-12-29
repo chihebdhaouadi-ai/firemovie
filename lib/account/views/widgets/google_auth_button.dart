@@ -88,7 +88,7 @@ class _GoogleAuthButtonState extends State<GoogleAuthButton> {
               child: Text(
                 context.l10n.authContinueWithGoogle,
                 style:
-                    const TextStyle(fontSize: 15, fontWeight: FontWeight.w600),
+                    const TextStyle(fontSize: 15, fontWeight: FontWeight.w500),
               ),
             ),
           ],

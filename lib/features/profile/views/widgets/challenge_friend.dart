@@ -96,7 +96,7 @@ class _SagaSheetState extends State<_SagaSheet> {
                   header: true,
                   child: Text(l10n.challengePickSagas,
                       style: HomeLook.text(20,
-                          weight: FontWeight.w700, color: HomeLook.ink)),
+                          weight: FontWeight.w600, color: HomeLook.ink)),
                 ),
               ),
               Padding(
@@ -104,10 +104,10 @@ class _SagaSheetState extends State<_SagaSheet> {
                 child: TextField(
                   key: const ValueKey('saga-search'),
                   onChanged: (value) => setState(() => _query = value.trim()),
-                  style: HomeLook.text(16, color: HomeLook.ink),
+                  style: HomeLook.text(17, color: HomeLook.ink),
                   decoration: InputDecoration(
                     hintText: l10n.sagaSearch,
-                    hintStyle: HomeLook.text(16, color: HomeLook.muted),
+                    hintStyle: HomeLook.text(17, color: HomeLook.muted),
                     prefixIcon: Icon(BootstrapIcons.search,
                         size: 18, color: HomeLook.muted),
                     filled: true,
@@ -203,11 +203,11 @@ class _SagaSheetState extends State<_SagaSheet> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(challengeName(context.l10n, saga),
-                        style: HomeLook.text(16,
-                            weight: FontWeight.w600, color: HomeLook.ink)),
+                        style: HomeLook.text(15,
+                            weight: FontWeight.w500, color: HomeLook.ink)),
                     const SizedBox(height: 2),
                     Text(context.l10n.listFilmCount(saga.total),
-                        style: HomeLook.text(14, color: HomeLook.muted)),
+                        style: HomeLook.text(15, color: HomeLook.muted)),
                   ],
                 ),
               ),

@@ -260,7 +260,7 @@ class _ListFilmPopupState extends State<ListFilmPopup> {
                                       style: theme.textTheme.headlineSmall
                                           ?.copyWith(
                                         color: LuxeColors.text,
-                                        fontWeight: FontWeight.w700,
+                                        fontWeight: FontWeight.w600,
                                         height: 1.15,
                                       ),
                                     ),
@@ -385,8 +385,8 @@ class _ListFilmPopupState extends State<ListFilmPopup> {
         key: const ValueKey('list-film-popup-count'),
         style: TextStyle(
           color: LuxeColors.text,
-          fontWeight: FontWeight.w700,
-          fontSize: 16,
+          fontWeight: FontWeight.w500,
+          fontSize: 15,
         ),
       ),
       const SizedBox(height: 4),
@@ -521,7 +521,7 @@ class _Rating extends StatelessWidget {
             style: TextStyle(
               color: LuxeColors.text,
               fontSize: 13,
-              fontWeight: FontWeight.w600,
+              fontWeight: FontWeight.w500,
             ),
           ),
         ],
@@ -566,7 +566,7 @@ class _PrimaryButton extends StatelessWidget {
           foregroundColor: LuxeColors.onAccent,
           minimumSize: const Size.fromHeight(46),
           shape: const StadiumBorder(),
-          textStyle: const TextStyle(fontWeight: FontWeight.w700),
+          textStyle: const TextStyle(fontWeight: FontWeight.w600),
         ),
         icon: Icon(icon, size: 16),
         label: Text(label),

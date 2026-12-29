@@ -270,7 +270,7 @@ class _ProfileStatsPanelState extends State<ProfileStatsPanel> {
                         Padding(
                           padding: const EdgeInsetsDirectional.only(end: 10),
                           child: Text(label,
-                              style: HomeLook.text(14,
+                              style: HomeLook.text(15,
                                   color: HomeLook.muted, height: 1.35)),
                         ),
                       ],
@@ -362,7 +362,7 @@ class _Ranking extends StatelessWidget {
         if (note case final note?)
           Padding(
             padding: const EdgeInsets.only(bottom: 6),
-            child: Text(note, style: HomeLook.text(14, color: HomeLook.muted)),
+            child: Text(note, style: HomeLook.text(15, color: HomeLook.muted)),
           ),
         for (final (i, row) in rows.indexed)
           Tooltip(
@@ -383,7 +383,7 @@ class _Ranking extends StatelessWidget {
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: HomeLook.text(15,
-                          weight: i == 0 ? FontWeight.w600 : FontWeight.w400,
+                          weight: i == 0 ? FontWeight.w500 : FontWeight.w400,
                           color: i == 0 ? HomeLook.ink : HomeLook.body),
                     ),
                   ),
@@ -460,7 +460,7 @@ class _Columns extends StatelessWidget {
             padding: const EdgeInsets.only(bottom: 12),
             child: Text(title,
                 style: HomeLook.text(15,
-                    weight: FontWeight.w600, color: HomeLook.body)),
+                    weight: FontWeight.w500, color: HomeLook.body)),
           )
         else
           FilmHeading(title),
@@ -490,7 +490,7 @@ class _Columns extends StatelessWidget {
                                   child: Text('${row.films}',
                                       style: HomeLook.text(13,
                                           weight: row.films == most
-                                              ? FontWeight.w600
+                                              ? FontWeight.w500
                                               : FontWeight.w400,
                                           color: row.films == most
                                               ? HomeLook.ink
@@ -604,7 +604,7 @@ class _Habits extends StatelessWidget {
       children: [
         FilmHeading(l10n.statsHabits),
         Text(l10n.statsHabitsNote,
-            style: HomeLook.text(14, color: HomeLook.muted, height: 1.4)),
+            style: HomeLook.text(15, color: HomeLook.muted, height: 1.4)),
         const SizedBox(height: 20),
         LayoutBuilder(builder: (context, constraints) {
           final wide = constraints.maxWidth >= 720;
@@ -652,16 +652,16 @@ class _Habits extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(label, style: HomeLook.text(14, color: HomeLook.muted)),
+            Text(label, style: HomeLook.text(15, color: HomeLook.muted)),
             const SizedBox(height: 3),
             Text(value,
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
-                style: HomeLook.text(22,
+                style: HomeLook.text(20,
                     weight: FontWeight.w600, color: HomeLook.ink, height: 1.2)),
             if (note != null) ...[
               const SizedBox(height: 3),
-              Text(note, style: HomeLook.text(14, color: HomeLook.body)),
+              Text(note, style: HomeLook.text(15, color: HomeLook.body)),
             ],
           ],
         ),
@@ -720,7 +720,7 @@ class _Edges extends StatelessWidget {
                                   maxLines: 2,
                                   overflow: TextOverflow.ellipsis,
                                   style: HomeLook.text(15,
-                                          weight: FontWeight.w600,
+                                          weight: FontWeight.w500,
                                           color: HomeLook.ink,
                                           height: 1.3)
                                       .copyWith(

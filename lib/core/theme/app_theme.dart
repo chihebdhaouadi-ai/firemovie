@@ -278,12 +278,12 @@ abstract final class AppTheme {
       titleSmall: TextStyle(
           fontFamily: AppFonts.display,
           fontSize: 15,
-          fontWeight: FontWeight.w600,
+          fontWeight: FontWeight.w500,
           height: 1.35,
           letterSpacing: 0),
       bodyLarge: TextStyle(
           fontFamily: AppFonts.body,
-          fontSize: 16,
+          fontSize: 17,
           fontWeight: FontWeight.w400,
           height: 1.5,
           letterSpacing: 0),
@@ -302,7 +302,7 @@ abstract final class AppTheme {
       labelLarge: TextStyle(
           fontFamily: AppFonts.mono,
           fontSize: 13,
-          fontWeight: FontWeight.w600,
+          fontWeight: FontWeight.w500,
           letterSpacing: 0,
           height: 1.35),
       labelSmall: TextStyle(
@@ -322,7 +322,7 @@ abstract final class AppTheme {
       fontFamilyFallback: AppFonts.fallback,
       textTheme: base.apply(
         fontFamily: p.font,
-      fontFamilyFallback: AppFonts.fallback,
+        fontFamilyFallback: AppFonts.fallback,
         bodyColor: p.textPrimary,
         displayColor: p.textPrimary,
       ),
@@ -364,9 +364,8 @@ abstract final class AppTheme {
 
     // Light only: black filled buttons with white labels, ink-coloured text
     // buttons, warm surfaces for sheets and dialogs, soft hairlines.
-    final buttonShape = RoundedRectangleBorder(
-      borderRadius: BorderRadius.circular(12),
-    );
+    // Fully round, as in the dark theme and the app's own pills.
+    const buttonShape = StadiumBorder();
     return theme.copyWith(
       filledButtonTheme: FilledButtonThemeData(
         style: FilledButton.styleFrom(

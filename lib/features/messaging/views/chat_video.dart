@@ -224,7 +224,7 @@ class VideoControls extends StatelessWidget {
                   children: [
                     Text(
                       '${_time(value.position)} / ${_time(value.duration)}',
-                      style: const TextStyle(color: Colors.white, fontSize: 11),
+                      style: const TextStyle(color: Colors.white, fontSize: 12),
                     ),
                     const SizedBox(width: 8),
                     Expanded(

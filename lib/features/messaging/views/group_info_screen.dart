@@ -170,7 +170,7 @@ class _GroupInfoScreenState extends State<GroupInfoScreen> {
           style: TextStyle(
             color: LuxeColors.text,
             fontSize: 17,
-            fontWeight: FontWeight.w700,
+            fontWeight: FontWeight.w600,
           ),
         ),
       ),
@@ -195,8 +195,8 @@ class _GroupInfoScreenState extends State<GroupInfoScreen> {
               textAlign: TextAlign.center,
               style: TextStyle(
                 color: LuxeColors.text,
-                fontSize: 22,
-                fontWeight: FontWeight.w700,
+                fontSize: 20,
+                fontWeight: FontWeight.w600,
               ),
             ),
             const SizedBox(height: 4),
@@ -224,7 +224,7 @@ class _GroupInfoScreenState extends State<GroupInfoScreen> {
                   color: convo.description.isEmpty
                       ? LuxeColors.muted
                       : LuxeColors.text,
-                  fontSize: 14,
+                  fontSize: 15,
                   height: 1.4,
                 ),
               ),
@@ -313,7 +313,7 @@ class _SectionLabel extends StatelessWidget {
         style: TextStyle(
           color: LuxeColors.muted,
           fontSize: 13,
-          fontWeight: FontWeight.w600,
+          fontWeight: FontWeight.w500,
         ),
       );
 }

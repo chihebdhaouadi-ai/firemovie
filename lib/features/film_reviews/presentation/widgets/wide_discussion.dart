@@ -598,10 +598,10 @@ class _WideDiscussionState extends State<WideDiscussion>
                       CalmPortrait(person: person, width: posterWidth),
                       const SizedBox(height: 12),
                       Text(person.name,
-                          style: HomeLook.text(16,
-                              weight: FontWeight.w600, color: HomeLook.ink)),
+                          style: HomeLook.text(15,
+                              weight: FontWeight.w500, color: HomeLook.ink)),
                       Text(personJob(context.l10n, person),
-                          style: HomeLook.text(14, color: HomeLook.muted)),
+                          style: HomeLook.text(15, color: HomeLook.muted)),
                     ] else ...[
                       CalmPoster(film: film, width: posterWidth),
                       const SizedBox(height: 12),
@@ -642,12 +642,12 @@ class _WideDiscussionState extends State<WideDiscussion>
                 person?.name ?? film.displayTitle,
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
-                style: HomeLook.text(16,
-                    weight: FontWeight.w600, color: HomeLook.ink),
+                style: HomeLook.text(15,
+                    weight: FontWeight.w500, color: HomeLook.ink),
               ),
               if (person != null)
                 Text(personJob(context.l10n, person),
-                    style: HomeLook.text(14, color: HomeLook.muted)),
+                    style: HomeLook.text(15, color: HomeLook.muted)),
             ],
           ),
         ),
@@ -716,7 +716,7 @@ class _WideDiscussionState extends State<WideDiscussion>
         titleStyle: HomeLook.headline(take.title.trim().length, narrow: narrow),
         bodyStyle: take.title.trim().isEmpty && body.length <= 160
             ? HomeLook.headline(body.length, narrow: narrow)
-            : HomeLook.text(18, color: HomeLook.body, height: 1.6),
+            : HomeLook.text(17, color: HomeLook.body, height: 1.6),
         onShow: () => setState(() => _spoilerShown = true),
       );
     }
@@ -734,7 +734,7 @@ class _WideDiscussionState extends State<WideDiscussion>
     final titleStyle = HomeLook.headline(title.length, narrow: narrow);
     final bodyStyle = headline
         ? HomeLook.headline(body.length, narrow: narrow)
-        : HomeLook.text(18, color: HomeLook.body, height: 1.6);
+        : HomeLook.text(17, color: HomeLook.body, height: 1.6);
     var left = height;
     if (scene.isNotEmpty) left -= 28;
     if (feelings.length > 1) left -= 34;
@@ -754,8 +754,8 @@ class _WideDiscussionState extends State<WideDiscussion>
       children: [
         if (scene.isNotEmpty) ...[
           Text(scene,
-              style: HomeLook.text(14,
-                  weight: FontWeight.w600, color: HomeLook.muted)),
+              style: HomeLook.text(15,
+                  weight: FontWeight.w500, color: HomeLook.muted)),
           const SizedBox(height: 8),
         ],
         Semantics(
@@ -795,7 +795,7 @@ class _WideDiscussionState extends State<WideDiscussion>
                 child: Text(
                   folded ? l10n.overviewShowMore : l10n.overviewShowLess,
                   style: HomeLook.text(15,
-                          weight: FontWeight.w600, color: HomeLook.accent)
+                          weight: FontWeight.w500, color: HomeLook.accent)
                       .copyWith(
                           decoration:
                               hovered ? TextDecoration.underline : null),
@@ -810,7 +810,7 @@ class _WideDiscussionState extends State<WideDiscussion>
             [
               for (final feeling in feelings) reactionLabel(l10n, feeling),
             ].join(', '),
-            style: HomeLook.text(14, color: HomeLook.muted),
+            style: HomeLook.text(15, color: HomeLook.muted),
           ),
         ],
         if (take.tag == TakeTag.poll) ...[
@@ -897,7 +897,7 @@ class _WideDiscussionState extends State<WideDiscussion>
               child: Text(
                 text,
                 style: HomeLook.text(15,
-                    weight: FontWeight.w600,
+                    weight: FontWeight.w500,
                     color: _byTop == byTop || hovered
                         ? HomeLook.ink
                         : HomeLook.muted),
@@ -919,7 +919,7 @@ class _WideDiscussionState extends State<WideDiscussion>
             header: true,
             child: Text(
               l10n.exploreReplyCount(count),
-              style: HomeLook.text(18,
+              style: HomeLook.text(17,
                   weight: FontWeight.w600, color: HomeLook.ink, tracking: -.02),
             ),
           ),
@@ -1084,7 +1084,7 @@ class _Person extends StatelessWidget {
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: HomeLook.text(15,
-                              weight: FontWeight.w600,
+                              weight: FontWeight.w500,
                               color: HomeLook.ink,
                               height: 1.35)
                           .copyWith(
@@ -1222,7 +1222,7 @@ class _Reply extends StatelessWidget {
                         child: Text(
                           _stance(l10n, comment.stance!),
                           style: HomeLook.text(13,
-                              weight: FontWeight.w600, color: HomeLook.accent),
+                              weight: FontWeight.w500, color: HomeLook.accent),
                         ),
                       ),
                   ],
@@ -1237,7 +1237,7 @@ class _Reply extends StatelessWidget {
                         TranslatableText(
                           text: comment.body,
                           page: translation,
-                          style: HomeLook.text(16,
+                          style: HomeLook.text(17,
                               color: HomeLook.body, height: 1.6),
                           linkStyle: HomeLook.text(13, color: HomeLook.muted),
                         ),

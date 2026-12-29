@@ -307,12 +307,12 @@ class _SubjectSearchState extends State<SubjectSearch> {
               autocorrect: false,
               enableSuggestions: false,
               cursorColor: HomeLook.accent,
-              style: HomeLook.text(16, color: HomeLook.ink),
+              style: HomeLook.text(17, color: HomeLook.ink),
               onChanged: (_) => _onChanged(),
               onSubmitted: (_) => _pickMarked(),
               decoration: InputDecoration(
                 hintText: widget.hint,
-                hintStyle: HomeLook.text(16, color: HomeLook.muted),
+                hintStyle: HomeLook.text(17, color: HomeLook.muted),
                 filled: false,
                 isDense: true,
                 border: border(HomeLook.muted),
@@ -354,7 +354,7 @@ class _SubjectSearchState extends State<SubjectSearch> {
                     ? l10n.topicSearchFailed
                     : l10n.composerNothingFound(_text.text.trim()),
                 key: const ValueKey('subject-none'),
-                style: HomeLook.text(14, color: HomeLook.muted),
+                style: HomeLook.text(15, color: HomeLook.muted),
               ),
             ),
           ),
@@ -507,7 +507,7 @@ class _FoundRow extends StatelessWidget {
       TextSpan(text: name.substring(0, at)),
       TextSpan(
         text: name.substring(at, end),
-        style: const TextStyle(fontWeight: FontWeight.w700),
+        style: const TextStyle(fontWeight: FontWeight.w600),
       ),
       TextSpan(text: name.substring(end)),
     ];

@@ -599,10 +599,10 @@ class _FilmDetailScreenState extends State<FilmDetailScreen> {
         Text(facts, style: HomeLook.text(15, color: HomeLook.muted));
     final directors = movie.directors;
     final titleSize = roomy
-        ? (movie.title.length > 28 ? 32.0 : 40.0)
-        : (movie.title.length > 24 ? 22.0 : 27.0);
-    // The year and who directed it are one size, a fixed part of the title's.
-    final asideSize = (titleSize * .4).clamp(14.0, 16.0);
+        ? (movie.title.length > 28 ? 24.0 : 32.0)
+        : (movie.title.length > 24 ? 20.0 : 24.0);
+    // The year and who directed it are one size.
+    const asideSize = 15.0;
     final title = !known
         ? null
         : Semantics(
@@ -623,7 +623,7 @@ class _FilmDetailScreenState extends State<FilmDetailScreen> {
               key: const ValueKey('film-title'),
               style: HomeLook.text(
                 titleSize,
-                weight: FontWeight.w700,
+                weight: FontWeight.w600,
                 color: HomeLook.ink,
                 height: 1.1,
                 tracking: -.035,
@@ -696,7 +696,7 @@ class _FilmDetailScreenState extends State<FilmDetailScreen> {
               overflow: _overviewExpanded
                   ? TextOverflow.visible
                   : TextOverflow.ellipsis,
-              style: HomeLook.text(16, height: 1.55),
+              style: HomeLook.text(17, height: 1.55),
             ),
             if (overview.length > (roomy ? 260 : 170))
               CalmTap(
@@ -711,7 +711,7 @@ class _FilmDetailScreenState extends State<FilmDetailScreen> {
                         ? l10n.overviewShowLess
                         : l10n.overviewShowMore,
                     style: HomeLook.text(15,
-                        weight: FontWeight.w600, color: HomeLook.accent),
+                        weight: FontWeight.w500, color: HomeLook.accent),
                   ),
                 ),
               ),
@@ -801,7 +801,7 @@ class _FilmDetailScreenState extends State<FilmDetailScreen> {
         overflow: TextOverflow.ellipsis,
         textAlign: TextAlign.center,
         style:
-            HomeLook.text(15, weight: FontWeight.w600, color: HomeLook.muted),
+            HomeLook.text(15, weight: FontWeight.w500, color: HomeLook.muted),
       ),
     );
     // The title is right beside it.
@@ -1060,8 +1060,8 @@ class _FilmDetailScreenState extends State<FilmDetailScreen> {
                   children: [
                     Expanded(
                       child: Text(l10n.filmYourTake,
-                          style: HomeLook.text(16,
-                              weight: FontWeight.w700, color: HomeLook.accent)),
+                          style: HomeLook.text(15,
+                              weight: FontWeight.w500, color: HomeLook.accent)),
                     ),
                     CalmPill(
                       key: const ValueKey('film-edit-take'),
@@ -1102,7 +1102,7 @@ class _FilmDetailScreenState extends State<FilmDetailScreen> {
             ),
           AsyncReady(:final value) when value.isEmpty => Text(
               l10n.reviewTakesEmpty,
-              style: HomeLook.text(16, color: HomeLook.muted),
+              style: HomeLook.text(17, color: HomeLook.muted),
             ),
           AsyncReady(:final value) => people([
               for (final take in value)
@@ -1178,7 +1178,7 @@ class _ShareTake extends StatelessWidget {
               child: Text(l10n.filmShareYourTake,
                   textAlign: TextAlign.center,
                   style: HomeLook.text(15,
-                      weight: FontWeight.w600, color: HomeLook.onAccent)),
+                      weight: FontWeight.w500, color: HomeLook.onAccent)),
             ),
           );
           final words = Row(
@@ -1268,7 +1268,7 @@ class _Genre extends StatelessWidget {
           borderRadius: BorderRadius.circular(8),
         ),
         child: Text(name,
-            style: HomeLook.text(14,
+            style: HomeLook.text(15,
                 weight: FontWeight.w500, color: HomeLook.accent, height: 1.3)),
       );
 }
@@ -1298,8 +1298,8 @@ class _AgeRating extends StatelessWidget {
             border: Border.all(color: HomeLook.muted),
           ),
           child: Text(age,
-              style: HomeLook.text(14,
-                  weight: FontWeight.w700, color: HomeLook.ink, height: 1.3)),
+              style: HomeLook.text(15,
+                  weight: FontWeight.w500, color: HomeLook.ink, height: 1.3)),
         ),
       ),
     );
@@ -1415,7 +1415,7 @@ class _TakeComposerSheetState extends State<_TakeComposerSheet> {
                           l10n.reviewNeedsFeeling,
                           style: TextStyle(
                             color: LuxeColors.text,
-                            fontSize: 14,
+                            fontSize: 15,
                             height: 1.4,
                           ),
                         ),
@@ -1434,11 +1434,11 @@ class _TakeComposerSheetState extends State<_TakeComposerSheet> {
                 maxLength: _maxTakeLength,
                 textInputAction: TextInputAction.send,
                 onSubmitted: (_) => _share(),
-                style: TextStyle(color: _pageInk, fontSize: 16),
+                style: TextStyle(color: _pageInk, fontSize: 17),
                 decoration: InputDecoration(
                   hintText: l10n.reviewWhyHint,
                   hintStyle: TextStyle(color: _pageMuted, fontSize: 15),
-                  counterStyle: TextStyle(color: _pageMuted, fontSize: 11),
+                  counterStyle: TextStyle(color: _pageMuted, fontSize: 12),
                   filled: true,
                   fillColor: _pageChip,
                   border: const OutlineInputBorder(

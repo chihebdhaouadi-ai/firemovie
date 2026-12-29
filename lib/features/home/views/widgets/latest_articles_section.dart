@@ -150,7 +150,7 @@ class _ArticleCard extends StatelessWidget {
                 style: TextStyle(
                   fontSize: 15,
                   height: 1.35,
-                  fontWeight: FontWeight.w700,
+                  fontWeight: FontWeight.w500,
                   color: themed(Colors.white, const Color(0xFF1A1814)),
                 ),
               ),
@@ -206,9 +206,9 @@ class _ArticleRow extends StatelessWidget {
                   maxLines: 3,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
-                    fontSize: 14,
+                    fontSize: 15,
                     height: 1.35,
-                    fontWeight: FontWeight.w600,
+                    fontWeight: FontWeight.w500,
                     color: themed(Colors.white, const Color(0xFF1A1814)),
                   ),
                 ),

@@ -550,7 +550,7 @@ class _ExploreTabState extends State<ExploreTab> {
         child: Text(
           l10n.exploreCaughtUp,
           textAlign: TextAlign.center,
-          style: TextStyle(color: LuxeColors.muted, fontSize: 14),
+          style: TextStyle(color: LuxeColors.muted, fontSize: 15),
         ),
       );
     }

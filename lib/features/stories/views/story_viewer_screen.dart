@@ -287,7 +287,7 @@ class _FriendStoryPageState extends State<_FriendStoryPage>
                             overflow: TextOverflow.ellipsis,
                             style: const TextStyle(
                               color: Colors.white,
-                              fontWeight: FontWeight.w700,
+                              fontWeight: FontWeight.w500,
                               fontSize: 15,
                             ),
                           ),
@@ -325,7 +325,7 @@ class _FriendStoryPageState extends State<_FriendStoryPage>
                         const Icon(BootstrapIcons.box_arrow_up_right, size: 18),
                     label: Text(
                       l10n.storyOpen,
-                      style: const TextStyle(fontWeight: FontWeight.w700),
+                      style: const TextStyle(fontWeight: FontWeight.w600),
                     ),
                   ),
                 ),
@@ -404,7 +404,7 @@ class _StoryCard extends StatelessWidget {
       overflow: TextOverflow.ellipsis,
       style: const TextStyle(
         color: Colors.white,
-        fontSize: 22,
+        fontSize: 20,
         height: 1.35,
         fontWeight: FontWeight.w600,
       ),
@@ -431,8 +431,8 @@ class _StoryCard extends StatelessWidget {
           textAlign: TextAlign.center,
           style: const TextStyle(
             color: Color(0xCCFFFFFF),
-            fontSize: 14,
-            fontWeight: FontWeight.w600,
+            fontSize: 15,
+            fontWeight: FontWeight.w500,
             letterSpacing: .3,
           ),
         ),

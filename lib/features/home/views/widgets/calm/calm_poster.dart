@@ -32,7 +32,7 @@ class CalmPoster extends StatelessWidget {
         overflow: TextOverflow.ellipsis,
         textAlign: TextAlign.center,
         style:
-            HomeLook.text(13, weight: FontWeight.w600, color: HomeLook.muted),
+            HomeLook.text(13, weight: FontWeight.w500, color: HomeLook.muted),
       ),
     );
     return Container(
@@ -202,8 +202,8 @@ class _Place extends StatelessWidget {
           fit: BoxFit.scaleDown,
           child: Text(
             '$position',
-            style: HomeLook.text(14,
-                weight: FontWeight.w600, color: Colors.white, height: 1),
+            style: HomeLook.text(15,
+                weight: FontWeight.w500, color: Colors.white, height: 1),
           ),
         ),
       );

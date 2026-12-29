@@ -92,7 +92,7 @@ class _TenFeelingsState extends State<TenFeelings>
         Text(
           named == null ? l10n.ourStoryTenFeelings : reactionLabel(l10n, named),
           key: const ValueKey('ten-feelings-caption'),
-          style: HomeLook.text(18,
+          style: HomeLook.text(17,
               weight: FontWeight.w600, color: HomeLook.accent, height: 1.4),
         ),
       ],
@@ -150,7 +150,7 @@ class _TenFeelingsState extends State<TenFeelings>
                       style: TextStyle(
                         fontFamily: AppFonts.display,
                         fontSize: side * .34,
-                        fontWeight: FontWeight.w700,
+                        fontWeight: FontWeight.w600,
                         color: HomeLook.muted,
                       ),
                     ),

@@ -167,14 +167,14 @@ class _Header extends StatelessWidget {
                 name,
                 style: theme.textTheme.headlineSmall?.copyWith(
                   color: LuxeColors.text,
-                  fontWeight: FontWeight.w700,
+                  fontWeight: FontWeight.w600,
                 ),
               ),
               if (subtitle != null && subtitle.isNotEmpty) ...[
                 const SizedBox(height: 4),
                 Text(
                   subtitle,
-                  style: TextStyle(color: LuxeColors.accent, fontSize: 14),
+                  style: TextStyle(color: LuxeColors.accent, fontSize: 15),
                 ),
               ],
               const SizedBox(height: 14),
@@ -238,8 +238,8 @@ class _Photo extends StatelessWidget {
         name.isEmpty ? '?' : name.characters.first.toUpperCase(),
         style: TextStyle(
           color: LuxeColors.accent,
-          fontSize: 28,
-          fontWeight: FontWeight.w700,
+          fontSize: 24,
+          fontWeight: FontWeight.w600,
         ),
       ),
     );
@@ -318,7 +318,7 @@ class _BiographyState extends State<_Biography> {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final style = TextStyle(color: LuxeColors.text, fontSize: 14, height: 1.5);
+    final style = TextStyle(color: LuxeColors.text, fontSize: 15, height: 1.5);
 
     return LayoutBuilder(
       builder: (context, constraints) {
@@ -454,7 +454,7 @@ class _CreditTile extends StatelessWidget {
               style: TextStyle(
                 color: LuxeColors.text,
                 fontSize: 13,
-                fontWeight: FontWeight.w600,
+                fontWeight: FontWeight.w500,
               ),
             ),
             if (credit.year case final year?)
@@ -493,7 +493,7 @@ class _PersonError extends StatelessWidget {
               name,
               style: Theme.of(context).textTheme.titleLarge?.copyWith(
                     color: LuxeColors.text,
-                    fontWeight: FontWeight.w700,
+                    fontWeight: FontWeight.w600,
                   ),
             ),
             const SizedBox(height: 8),
@@ -527,7 +527,7 @@ class _SectionTitle extends StatelessWidget {
         text,
         style: Theme.of(context).textTheme.titleMedium?.copyWith(
               color: LuxeColors.text,
-              fontWeight: FontWeight.w700,
+              fontWeight: FontWeight.w600,
             ),
       ),
     );

@@ -117,7 +117,7 @@ class _ConnectionsSheetState extends State<ConnectionsSheet> {
                 onChanged: (value) => setState(() => _query = value),
                 textInputAction: TextInputAction.search,
                 autocorrect: false,
-                style: HomeLook.text(16, color: HomeLook.ink),
+                style: HomeLook.text(17, color: HomeLook.ink),
                 decoration: authFieldDecoration(
                   context,
                   hint: l10n.profileConnectionsSearch,
@@ -147,7 +147,7 @@ class _ConnectionsSheetState extends State<ConnectionsSheet> {
                               ? l10n.profileNoConnections
                               : l10n.profileConnectionsNoMatch,
                           textAlign: TextAlign.center,
-                          style: HomeLook.text(16,
+                          style: HomeLook.text(17,
                               color: HomeLook.muted, height: 1.45),
                         ),
                       ),
@@ -237,8 +237,8 @@ class _UserRow extends StatelessWidget {
                 user.username,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: HomeLook.text(16,
-                    weight: FontWeight.w600, color: HomeLook.ink),
+                style: HomeLook.text(15,
+                    weight: FontWeight.w500, color: HomeLook.ink),
               ),
             ),
           ],

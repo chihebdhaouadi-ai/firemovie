@@ -82,8 +82,8 @@ class PostAction extends StatelessWidget {
                   Text(
                     text,
                     maxLines: 1,
-                    style: HomeLook.text(14,
-                            weight: FontWeight.w600,
+                    style: HomeLook.text(15,
+                            weight: FontWeight.w500,
                             color: selected ? on : HomeLook.ink)
                         .copyWith(fontFeatures: const [
                       FontFeature.tabularFigures(),

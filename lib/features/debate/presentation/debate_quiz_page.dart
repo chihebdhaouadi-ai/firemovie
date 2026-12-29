@@ -138,7 +138,7 @@ class _DebateQuizPageState extends State<DebateQuizPage> {
               '$_secondsLeft',
               style: theme.textTheme.titleLarge?.copyWith(
                 color: AppColors.accent,
-                fontWeight: FontWeight.w700,
+                fontWeight: FontWeight.w600,
               ),
             ),
           ],
@@ -200,7 +200,7 @@ class _DebateQuizPageState extends State<DebateQuizPage> {
             textAlign: TextAlign.center,
             style: theme.textTheme.titleLarge?.copyWith(
               color: AppColors.accentGlow,
-              fontWeight: FontWeight.w700,
+              fontWeight: FontWeight.w600,
             ),
           ),
         ],

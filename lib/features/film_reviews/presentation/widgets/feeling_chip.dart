@@ -106,9 +106,9 @@ class FeelingChip extends StatelessWidget {
                     style: TextStyle(
                       color: foreground,
                       // Text stops at 11.5 so the label stays readable.
-                      fontSize: tag ? 11.5 : (compact ? 13 : 15),
+                      fontSize: tag ? 12 : (compact ? 13 : 15),
                       height: 1.2,
-                      fontWeight: selected ? FontWeight.w600 : FontWeight.w400,
+                      fontWeight: selected ? FontWeight.w500 : FontWeight.w400,
                     ),
                   );
                   if (stacked) {

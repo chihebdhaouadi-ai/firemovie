@@ -503,7 +503,7 @@ class _ExploreThreadSheetState extends State<_ExploreThreadSheet> {
                       key: const ValueKey('explore-thread-title'),
                       style: Theme.of(context).textTheme.titleLarge?.copyWith(
                             color: LuxeColors.text,
-                            fontWeight: FontWeight.w700,
+                            fontWeight: FontWeight.w600,
                           ),
                     ),
                   ),
@@ -605,7 +605,7 @@ class _ExploreThreadSheetState extends State<_ExploreThreadSheet> {
           style: TextStyle(
             color: selected ? LuxeColors.accent : LuxeColors.muted,
             fontSize: 13,
-            fontWeight: FontWeight.w600,
+            fontWeight: FontWeight.w500,
           ),
         ),
       ),
@@ -649,8 +649,8 @@ class _ExploreThreadSheetState extends State<_ExploreThreadSheet> {
                 textAlign: TextAlign.center,
                 style: TextStyle(
                   color: LuxeColors.text,
-                  fontSize: 16,
-                  fontWeight: FontWeight.w600,
+                  fontSize: 15,
+                  fontWeight: FontWeight.w500,
                 ),
               ),
               const SizedBox(height: 6),

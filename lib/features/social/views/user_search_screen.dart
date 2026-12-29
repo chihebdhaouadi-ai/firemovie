@@ -130,8 +130,8 @@ class _UserSearchScreenState extends State<UserSearchScreen> {
                 l10n.searchPeopleTitle,
                 style: Theme.of(context).textTheme.titleLarge?.copyWith(
                       color: AppColors.textPrimary,
-                      fontSize: 22,
-                      fontWeight: FontWeight.w700,
+                      fontSize: 20,
+                      fontWeight: FontWeight.w600,
                     ),
               ),
             ),
@@ -240,8 +240,8 @@ class _UserSearchScreenState extends State<UserSearchScreen> {
           alignment: AlignmentDirectional.centerStart,
           child: Text(
             context.l10n.searchPeopleResults,
-            style: HomeLook.text(14,
-                weight: FontWeight.w600, color: HomeLook.muted),
+            style: HomeLook.text(15,
+                weight: FontWeight.w500, color: HomeLook.muted),
           ),
         ),
       ),
@@ -323,7 +323,7 @@ class _UserRow extends StatelessWidget {
     final tokens = context.tokens;
     final textStyle = Theme.of(context).textTheme.titleSmall?.copyWith(
           color: AppColors.textPrimary,
-          fontWeight: FontWeight.w700,
+          fontWeight: FontWeight.w600,
         );
     final match = user.username.toLowerCase().indexOf(query.toLowerCase());
     final username = TextSpan(
@@ -336,7 +336,7 @@ class _UserRow extends StatelessWidget {
                 text: user.username.substring(match, match + query.length),
                 style: textStyle?.copyWith(
                   color: AppColors.accentGlow,
-                  fontWeight: FontWeight.w800,
+                  fontWeight: FontWeight.w600,
                 ),
               ),
               TextSpan(text: user.username.substring(match + query.length)),
@@ -440,7 +440,7 @@ class _UserAvatar extends StatelessWidget {
                 initial,
                 style: Theme.of(context).textTheme.titleSmall?.copyWith(
                       color: AppColors.accentGlow,
-                      fontWeight: FontWeight.w700,
+                      fontWeight: FontWeight.w600,
                     ),
               ),
       ),
