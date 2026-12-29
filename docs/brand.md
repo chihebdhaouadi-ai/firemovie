@@ -35,6 +35,8 @@ Exceptions: emoji, letters inside avatars, the wordmark, prices and share pictur
 | Medium 500 | Names, tabs, menus, buttons, tags (15 and smaller) |
 | SemiBold 600 | Titles (17 and larger) |
 
+A title being typed is Regular 24: it stands out by size, not weight.
+
 Never Bold 700 or heavier. To make something stand out, change its colour or size first.
 A selected item changes colour or fill, not weight.
 

@@ -12,6 +12,7 @@ All notable changes to the FilmSage Flutter client. Format:
 - Web: a bee-guided tour of the app in all nine languages, with tasks to complete along the way and a short review at the end that is sent to the server (the privacy page says so) (saved on the device, copied by the person). It opens only from the invite link, `/?tour=invite`.
 
 ### Changed
+- The title of a topic being written is larger and no longer bold (#91).
 - Calmer text everywhere: seven sizes (12 to 32), three weights, softer inks in both themes, one text size for buttons and fully round buttons in the light theme too. The rules are in `docs/brand.md` (#90).
 - A post's page: its buttons stand level with Add To Watch, a long text is folded and pushes them down when opened, photos are under them (#89).
 - Replies, on posts and lists, have one heart instead of thumbs up and down; only first replies show, their answers on request (#89).

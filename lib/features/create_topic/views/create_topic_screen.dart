@@ -1100,6 +1100,10 @@ class _WriteStep extends StatelessWidget {
           TextField(
             key: const Key('topic-title-field'),
             controller: titleController,
+            style: Theme.of(context)
+                .textTheme
+                .bodyLarge
+                ?.copyWith(fontSize: 20, height: 1.3),
             maxLength: maxTopicTitleLength,
             textCapitalization: TextCapitalization.sentences,
             textInputAction: TextInputAction.next,
