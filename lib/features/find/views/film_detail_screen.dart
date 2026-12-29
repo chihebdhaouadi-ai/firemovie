@@ -53,6 +53,7 @@ import 'widgets/film/films_like.dart';
 import 'widgets/trailer_player_dialog.dart';
 import '../../../core/theme/app_icons.dart';
 import '../../../core/widgets/under_top_bar.dart';
+import '../../home/views/widgets/calm/page_bar.dart';
 
 // Same palette as Home (LuxeColors): matte surfaces, hairlines, one blue accent.
 Color get _pageBackground => LuxeColors.bg;
@@ -465,7 +466,7 @@ class _FilmDetailScreenState extends State<FilmDetailScreen> {
         titleSpacing: 0,
         leading: IconButton(
           tooltip: l10n.overviewBack,
-          icon: Icon(AppIcons.backFor(context), color: HomeLook.ink, size: 24),
+          icon: Icon(AppIcons.backFor(context), color: HomeLook.ink, size: 22),
           onPressed: () => Navigator.maybePop(context),
         ),
         title: ValueListenableBuilder<bool>(
@@ -778,13 +779,7 @@ class _FilmDetailScreenState extends State<FilmDetailScreen> {
         padding: const EdgeInsets.only(bottom: 12),
         child: Align(
           alignment: AlignmentDirectional.centerStart,
-          child: CalmPill(
-            key: const ValueKey('film-back'),
-            icon: AppIcons.backFor(context),
-            label: l10n.overviewBack,
-            tooltip: l10n.overviewBack,
-            onTap: () => Navigator.maybePop(context),
-          ),
+          child: const PageBack(key: ValueKey('film-back')),
         ),
       );
 

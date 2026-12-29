@@ -32,6 +32,7 @@ import 'widgets/take_actions.dart';
 import 'widgets/take_film_cover.dart';
 import 'widgets/translatable_text.dart';
 import 'widgets/take_text_block.dart';
+import '../../home/views/widgets/calm/page_bar.dart';
 
 /// A review on its own page, laid out like a topic: the review leads in a
 /// card (author, feelings, the take, the film and the three
@@ -273,12 +274,7 @@ class _ReviewDetailViewState extends State<_ReviewDetailView> {
 
         return Scaffold(
           backgroundColor: LuxeColors.bg,
-          appBar: AppBar(
-            backgroundColor: LuxeColors.bg,
-            elevation: 0,
-            scrolledUnderElevation: 0,
-            title: Text(l10n.reviewDetailTitle),
-          ),
+          appBar: SubpageAppBar(title: l10n.reviewDetailTitle),
           body: take == null
               ? _Missing(
                   loading: takes is AsyncLoading<List<Take>>,

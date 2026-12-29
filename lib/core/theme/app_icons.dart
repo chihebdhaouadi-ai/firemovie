@@ -8,7 +8,10 @@ import 'package:flutter/material.dart';
 /// Bootstrap variant by hand, so the same action always looks the same.
 abstract final class AppIcons {
   /// Back. Use [backFor] where the layout can be right-to-left.
-  static const back = BootstrapIcons.chevron_left;
+  ///
+  /// An arrow, so it is never taken for the chevrons that move a row of
+  /// films or open a page.
+  static const back = BootstrapIcons.arrow_left;
 
   /// Forward, or "opens a page". Use [forwardFor] where the layout can be
   /// right-to-left.
@@ -30,18 +33,18 @@ abstract final class AppIcons {
 
   /// Back arrow that points the right way for the reading direction.
   static IconData backFor(BuildContext context) =>
-      _rtl(context) ? forward : back;
+      _rtl(context) ? BootstrapIcons.arrow_right : back;
 
   /// Forward arrow that points the right way for the reading direction.
   static IconData forwardFor(BuildContext context) =>
-      _rtl(context) ? back : forward;
+      _rtl(context) ? BootstrapIcons.chevron_left : forward;
 }
 
 /// Theme hook so the back, close and drawer buttons Flutter adds on its own
 /// (AppBar leading, BackButton, CloseButton) use the app icons too.
 final appActionIconTheme = ActionIconThemeData(
-  backButtonIconBuilder: (context) => Icon(AppIcons.backFor(context)),
-  closeButtonIconBuilder: (context) => const Icon(AppIcons.close),
+  backButtonIconBuilder: (context) => Icon(AppIcons.backFor(context), size: 22),
+  closeButtonIconBuilder: (context) => const Icon(AppIcons.close, size: 20),
   drawerButtonIconBuilder: (context) => const Icon(AppIcons.menu),
   endDrawerButtonIconBuilder: (context) => const Icon(AppIcons.menu),
 );

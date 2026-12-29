@@ -117,6 +117,11 @@ class _Face extends StatelessWidget {
     final url = avatarUrl;
     final theme = Theme.of(context);
     final letter = initial.isEmpty ? '' : initial.substring(0, 1).toUpperCase();
+    // White does not show on the pale grounds of the light theme, nor on sage.
+    // At this luminance white and black read equally well.
+    final ink = backgroundColor.computeLuminance() > .18
+        ? const Color(0xFF1F1E1B)
+        : Colors.white;
 
     return Container(
       width: size,
@@ -134,7 +139,7 @@ class _Face extends StatelessWidget {
           ? Text(
               letter,
               style: theme.textTheme.titleMedium?.copyWith(
-                color: Colors.white,
+                color: ink,
                 fontSize: size * 0.38,
                 fontWeight: FontWeight.w600,
               ),
@@ -148,7 +153,7 @@ class _Face extends StatelessWidget {
               errorWidget: (context, url, error) => Text(
                 letter,
                 style: theme.textTheme.titleMedium?.copyWith(
-                  color: Colors.white,
+                  color: ink,
                   fontSize: size * 0.38,
                 ),
               ),

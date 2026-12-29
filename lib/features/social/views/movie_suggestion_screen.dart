@@ -11,6 +11,7 @@ import '../../find/data/movie.dart';
 import '../data/social_models.dart';
 import '../data/social_repository.dart';
 import '../../../core/widgets/game_button.dart';
+import '../../home/views/widgets/calm/page_bar.dart';
 
 const _debounce = Duration(milliseconds: 350);
 const _minQueryLength = 2;
@@ -204,18 +205,11 @@ class _MovieSuggestionScreenState extends State<MovieSuggestionScreen> {
 
     return Scaffold(
       backgroundColor: AppColors.background,
-      appBar: AppBar(
-        backgroundColor: AppColors.background,
-        elevation: 0,
-        scrolledUnderElevation: 0,
-        title: Text(
-          switch (_movie) {
-            final movie? => l10n.suggestionTitleFor(movie.displayTitle),
-            null => l10n.suggestionTitle,
-          },
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-        ),
+      appBar: SubpageAppBar(
+        title: switch (_movie) {
+          final movie? => l10n.suggestionTitleFor(movie.displayTitle),
+          null => l10n.suggestionTitle,
+        },
       ),
       body: SafeArea(
         top: false,

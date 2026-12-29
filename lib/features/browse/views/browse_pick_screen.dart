@@ -6,6 +6,7 @@ import '../../../core/widgets/shimmer_loading.dart';
 import '../../../core/l10n_context.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../find/views/widgets/empty_error_views.dart';
+import '../../home/views/widgets/calm/page_bar.dart';
 
 /// One choice on a [BrowsePickScreen].
 class BrowsePickOption {
@@ -57,10 +58,7 @@ class _BrowsePickScreenState extends State<BrowsePickScreen> {
 
     return Scaffold(
       backgroundColor: AppColors.background,
-      appBar: AppBar(
-        backgroundColor: AppColors.background,
-        title: Text(widget.title),
-      ),
+      appBar: SubpageAppBar(title: widget.title),
       body: SafeArea(
         top: false,
         child: FutureBuilder<List<BrowsePickOption>>(

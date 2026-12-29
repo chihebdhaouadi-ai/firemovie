@@ -8,9 +8,9 @@ import '../../../core/l10n_context.dart';
 import '../../../core/layout/window_size.dart';
 import '../../../core/motion.dart';
 import '../../../core/routing/app_address.dart';
-import '../../../core/theme/app_icons.dart';
 import '../../../core/theme/home_look.dart';
 import '../../home/views/widgets/calm/calm_controls.dart';
+import '../../home/views/widgets/calm/page_bar.dart';
 
 /// Challenges: the place for games with friends. There are none yet, so it is
 /// the board they will be played on, in 3D, and one line saying so.
@@ -48,13 +48,7 @@ class GamesScreen extends StatelessWidget implements AddressedPage {
                         Row(
                           children: [
                             if (canPop) ...[
-                              CalmPill(
-                                key: const ValueKey('games-back'),
-                                icon: AppIcons.backFor(context),
-                                label: l10n.overviewBack,
-                                tooltip: l10n.overviewBack,
-                                onTap: () => Navigator.maybePop(context),
-                              ),
+                              const PageBack(key: ValueKey('games-back')),
                               const SizedBox(width: 6),
                             ],
                             Expanded(child: CalmPageTitle(l10n.navChallenges)),

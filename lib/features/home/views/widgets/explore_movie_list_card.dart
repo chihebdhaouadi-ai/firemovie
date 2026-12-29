@@ -377,7 +377,7 @@ class _ExploreMovieListCardState extends State<ExploreMovieListCard> {
                 icon: Icon(
                   BootstrapIcons.three_dots_vertical,
                   color: LuxeColors.muted,
-                  size: 20,
+                  size: 22,
                 ),
               ),
             ],

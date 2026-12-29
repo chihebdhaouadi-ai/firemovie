@@ -11,6 +11,7 @@ import '../data/messaging_models.dart';
 import '../data/messaging_repository.dart';
 import 'chat_sheets.dart';
 import 'conversation_avatar.dart';
+import '../../home/views/widgets/calm/page_bar.dart';
 
 /// Opens [member]'s profile page.
 void openMemberProfile(BuildContext context, ChatUser member) {
@@ -161,19 +162,7 @@ class _GroupInfoScreenState extends State<GroupInfoScreen> {
 
     return Scaffold(
       backgroundColor: LuxeColors.bg,
-      appBar: AppBar(
-        backgroundColor: LuxeColors.bg,
-        surfaceTintColor: Colors.transparent,
-        foregroundColor: LuxeColors.text,
-        title: Text(
-          l10n.groupInfoTitle,
-          style: TextStyle(
-            color: LuxeColors.text,
-            fontSize: 17,
-            fontWeight: FontWeight.w600,
-          ),
-        ),
-      ),
+      appBar: SubpageAppBar(title: l10n.groupInfoTitle, gutter: 0),
       body: LayoutBuilder(builder: (context, box) {
         final side = math.max(20.0, (box.maxWidth - 640) / 2);
         return ListView(

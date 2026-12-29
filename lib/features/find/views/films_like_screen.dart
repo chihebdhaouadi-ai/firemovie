@@ -1,14 +1,13 @@
 import 'package:flutter/material.dart';
 
-import '../../../core/l10n_context.dart';
 import '../../../core/layout/window_size.dart';
-import '../../../core/theme/app_icons.dart';
 import '../../../core/theme/home_look.dart';
 import '../../home/data/home_models.dart' show Film;
 import '../../home/views/home_navigation.dart' show openOverview;
 import '../../home/views/widgets/calm/calm_controls.dart';
 import '../../home/views/widgets/calm/calm_poster.dart';
 import '../data/movie.dart';
+import '../../home/views/widgets/calm/page_bar.dart';
 
 /// All films of one row of the film page, such as Similar Films.
 class FilmsLikeScreen extends StatelessWidget {
@@ -19,7 +18,6 @@ class FilmsLikeScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final l10n = context.l10n;
     final wide = WindowSizeClass.of(context).hasSideNav;
     return Scaffold(
       backgroundColor: HomeLook.background,
@@ -35,13 +33,7 @@ class FilmsLikeScreen extends StatelessWidget {
                 children: [
                   Align(
                     alignment: AlignmentDirectional.centerStart,
-                    child: CalmPill(
-                      key: const ValueKey('films-like-back'),
-                      icon: AppIcons.backFor(context),
-                      label: l10n.overviewBack,
-                      tooltip: l10n.overviewBack,
-                      onTap: () => Navigator.maybePop(context),
-                    ),
+                    child: const PageBack(key: ValueKey('films-like-back')),
                   ),
                   const SizedBox(height: 12),
                   CalmPageTitle(title),

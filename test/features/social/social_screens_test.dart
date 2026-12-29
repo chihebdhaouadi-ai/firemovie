@@ -283,7 +283,7 @@ void main() {
       expect(
           find.descendant(
               of: find.byKey(const Key('notifications-tab-all')),
-              matching: find.text('3')),
+              matching: find.text('${_en.notificationsTabAll} 3')),
           findsOneWidget);
 
       await tester.tap(find.byKey(const Key('notifications-tab-mentions')));

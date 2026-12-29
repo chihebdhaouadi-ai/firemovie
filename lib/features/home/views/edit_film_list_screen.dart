@@ -16,6 +16,7 @@ import '../data/home_models.dart';
 import 'home_navigation.dart';
 import 'widgets/film_tile.dart';
 import 'random_pick_screen.dart';
+import 'widgets/calm/page_bar.dart';
 
 /// Opens the edit page for one of the home lists (Top 5, Watched,
 /// Watchlist). The page shares the home bloc, so changes show on both.
@@ -72,123 +73,132 @@ class EditFilmListScreen extends StatelessWidget {
     final tokens = context.tokens;
     return Scaffold(
       backgroundColor: LuxeColors.bg,
-      appBar: AppBar(
-        backgroundColor: LuxeColors.bg,
-        surfaceTintColor: Colors.transparent,
-        title: Text(l10n.homeEditList(title)),
+      appBar: SubpageAppBar(
+        title: l10n.homeEditList(title),
+        maxWidth: 1080,
         actions: [
-          BlocBuilder<HomeBloc, HomeScreenState>(
-            builder: (context, state) => _ListMenu(
-              list: list,
-              title: title,
-              films: _filmsOf(state),
-              share: share,
-            ),
-          ),
+          BarEdge(
+              child: SizedBox.square(
+                  dimension: 44,
+                  child: BlocBuilder<HomeBloc, HomeScreenState>(
+                    builder: (context, state) => _ListMenu(
+                      list: list,
+                      title: title,
+                      films: _filmsOf(state),
+                      share: share,
+                    ),
+                  )))
         ],
       ),
-      body: BlocBuilder<HomeBloc, HomeScreenState>(
-        builder: (context, state) {
-          final section = state is HomeLoaded ? state.sections[list] : null;
-          final films = switch (section) {
-            SectionContent(films: final films) => films,
-            _ => const <Film>[],
-          };
-          if (section == null || section is SectionLoading) {
-            return const ShimmerLoading(LoadingShape.posters);
-          }
-          final top5 = list == HomeList.top5;
-          final full = top5 && films.length >= HomeLimits.top5Slots;
-          void add() => openFind(
-                context,
-                args: FindFilmRouteArgs(
-                  target: _target,
-                  slot: top5 ? films.length + 1 : 0,
-                ),
+      body: Align(
+        alignment: Alignment.topCenter,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 1080),
+          child: BlocBuilder<HomeBloc, HomeScreenState>(
+            builder: (context, state) {
+              final section = state is HomeLoaded ? state.sections[list] : null;
+              final films = switch (section) {
+                SectionContent(films: final films) => films,
+                _ => const <Film>[],
+              };
+              if (section == null || section is SectionLoading) {
+                return const ShimmerLoading(LoadingShape.posters);
+              }
+              final top5 = list == HomeList.top5;
+              final full = top5 && films.length >= HomeLimits.top5Slots;
+              void add() => openFind(
+                    context,
+                    args: FindFilmRouteArgs(
+                      target: _target,
+                      slot: top5 ? films.length + 1 : 0,
+                    ),
+                  );
+
+              // The same poster grid as the browse pages.
+              final grid = films.isEmpty
+                  ? Center(
+                      child: Text(
+                        l10n.homeEditListEmpty,
+                        textAlign: TextAlign.center,
+                        style: TextStyle(color: LuxeColors.muted),
+                      ),
+                    )
+                  : GridView.builder(
+                      padding: EdgeInsets.all(tokens.spaceLg),
+                      gridDelegate: SliverGridDelegateWithMaxCrossAxisExtent(
+                        // Covers at 60% of the browse grid's size.
+                        maxCrossAxisExtent: 72,
+                        mainAxisSpacing: tokens.spaceMd,
+                        crossAxisSpacing: tokens.spaceMd,
+                        childAspectRatio: 0.46,
+                      ),
+                      itemCount: films.length,
+                      itemBuilder: (context, i) => _FilmTile(
+                        key: ValueKey(films[i].imdbId),
+                        film: films[i],
+                        rank: top5 ? i + 1 : null,
+                        onOpen: () => openOverview(context, films[i]),
+                        onRemove: () => context
+                            .read<HomeBloc>()
+                            .add(HomeFilmRemoved(list, films[i])),
+                      ),
+                    );
+
+              return Column(
+                children: [
+                  Expanded(child: grid),
+                  // Pinned to the bottom of the page.
+                  DecoratedBox(
+                    decoration: BoxDecoration(
+                      color: LuxeColors.bg,
+                      border: Border(top: BorderSide(color: LuxeColors.hair)),
+                    ),
+                    child: SafeArea(
+                      top: false,
+                      minimum: EdgeInsets.fromLTRB(
+                        tokens.spaceLg,
+                        tokens.spaceMd,
+                        tokens.spaceLg,
+                        tokens.spaceMd,
+                      ),
+                      child: full
+                          ? Padding(
+                              padding: const EdgeInsets.symmetric(vertical: 14),
+                              child: Text(
+                                l10n.homeEditListFull,
+                                textAlign: TextAlign.center,
+                                style: TextStyle(
+                                  color: LuxeColors.muted,
+                                  fontSize: 13,
+                                ),
+                              ),
+                            )
+                          : FilledButton.icon(
+                              key: const Key('edit-list-add'),
+                              onPressed: add,
+                              icon:
+                                  const Icon(BootstrapIcons.plus_lg, size: 16),
+                              label: Text(l10n.homeEditListAdd),
+                              style: FilledButton.styleFrom(
+                                backgroundColor: LuxeColors.text,
+                                foregroundColor: LuxeColors.bg,
+                                minimumSize: const Size.fromHeight(52),
+                                textStyle: const TextStyle(
+                                  fontWeight: FontWeight.w500,
+                                  fontSize: 15,
+                                ),
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(16),
+                                ),
+                              ),
+                            ),
+                    ),
+                  ),
+                ],
               );
-
-          // The same poster grid as the browse pages.
-          final grid = films.isEmpty
-              ? Center(
-                  child: Text(
-                    l10n.homeEditListEmpty,
-                    textAlign: TextAlign.center,
-                    style: TextStyle(color: LuxeColors.muted),
-                  ),
-                )
-              : GridView.builder(
-                  padding: EdgeInsets.all(tokens.spaceLg),
-                  gridDelegate: SliverGridDelegateWithMaxCrossAxisExtent(
-                    // Covers at 60% of the browse grid's size.
-                    maxCrossAxisExtent: 72,
-                    mainAxisSpacing: tokens.spaceMd,
-                    crossAxisSpacing: tokens.spaceMd,
-                    childAspectRatio: 0.46,
-                  ),
-                  itemCount: films.length,
-                  itemBuilder: (context, i) => _FilmTile(
-                    key: ValueKey(films[i].imdbId),
-                    film: films[i],
-                    rank: top5 ? i + 1 : null,
-                    onOpen: () => openOverview(context, films[i]),
-                    onRemove: () => context
-                        .read<HomeBloc>()
-                        .add(HomeFilmRemoved(list, films[i])),
-                  ),
-                );
-
-          return Column(
-            children: [
-              Expanded(child: grid),
-              // Pinned to the bottom of the page.
-              DecoratedBox(
-                decoration: BoxDecoration(
-                  color: LuxeColors.bg,
-                  border: Border(top: BorderSide(color: LuxeColors.hair)),
-                ),
-                child: SafeArea(
-                  top: false,
-                  minimum: EdgeInsets.fromLTRB(
-                    tokens.spaceLg,
-                    tokens.spaceMd,
-                    tokens.spaceLg,
-                    tokens.spaceMd,
-                  ),
-                  child: full
-                      ? Padding(
-                          padding: const EdgeInsets.symmetric(vertical: 14),
-                          child: Text(
-                            l10n.homeEditListFull,
-                            textAlign: TextAlign.center,
-                            style: TextStyle(
-                              color: LuxeColors.muted,
-                              fontSize: 13,
-                            ),
-                          ),
-                        )
-                      : FilledButton.icon(
-                          key: const Key('edit-list-add'),
-                          onPressed: add,
-                          icon: const Icon(BootstrapIcons.plus_lg, size: 16),
-                          label: Text(l10n.homeEditListAdd),
-                          style: FilledButton.styleFrom(
-                            backgroundColor: LuxeColors.text,
-                            foregroundColor: LuxeColors.bg,
-                            minimumSize: const Size.fromHeight(52),
-                            textStyle: const TextStyle(
-                              fontWeight: FontWeight.w500,
-                              fontSize: 15,
-                            ),
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(16),
-                            ),
-                          ),
-                        ),
-                ),
-              ),
-            ],
-          );
-        },
+            },
+          ),
+        ),
       ),
     );
   }
@@ -228,7 +238,8 @@ class _ListMenu extends StatelessWidget {
     return PopupMenuButton<_ListAction>(
       key: const Key('edit-list-menu'),
       tooltip: l10n.homeListMore,
-      icon: Icon(BootstrapIcons.three_dots_vertical, color: LuxeColors.text),
+      icon: Icon(BootstrapIcons.three_dots_vertical,
+          size: 22, color: LuxeColors.text),
       color: LuxeColors.surface,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
       onSelected: (action) => switch (action) {

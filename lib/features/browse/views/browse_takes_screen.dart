@@ -10,6 +10,7 @@ import '../../find/views/widgets/empty_error_views.dart';
 import '../../home/data/home_models.dart';
 import '../../home/views/widgets/feed_take_card.dart';
 import '../data/browse_repository.dart';
+import '../../home/views/widgets/calm/page_bar.dart';
 
 /// The top 100 takes of all time, or only those of one [tag]
 /// (polls, conversations, scenes, questions).
@@ -46,10 +47,7 @@ class _BrowseTakesScreenState extends State<BrowseTakesScreen> {
 
     return Scaffold(
       backgroundColor: AppColors.background,
-      appBar: AppBar(
-        backgroundColor: AppColors.background,
-        title: Text(widget.title),
-      ),
+      appBar: SubpageAppBar(title: widget.title),
       body: SafeArea(
         top: false,
         child: FutureBuilder<List<FeedItem>>(

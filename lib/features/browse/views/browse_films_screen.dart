@@ -9,6 +9,7 @@ import '../../find/data/movie.dart';
 import '../../find/views/film_detail_screen.dart';
 import '../../find/views/widgets/empty_error_views.dart';
 import '../data/browse_repository.dart';
+import '../../home/views/widgets/calm/page_bar.dart';
 
 /// A poster grid of films, most popular first, optionally for one release
 /// [year] or one streaming service. Loads the next page near the end.
@@ -143,10 +144,7 @@ class _BrowseFilmsScreenState extends State<BrowseFilmsScreen> {
 
     return Scaffold(
       backgroundColor: AppColors.background,
-      appBar: AppBar(
-        backgroundColor: AppColors.background,
-        title: Text(widget.title),
-      ),
+      appBar: SubpageAppBar(title: widget.title),
       body: SafeArea(top: false, child: body),
     );
   }

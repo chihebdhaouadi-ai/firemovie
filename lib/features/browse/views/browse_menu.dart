@@ -268,7 +268,7 @@ class _SectionTitle extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Padding(
-        padding: const EdgeInsetsDirectional.only(start: 2, bottom: 12),
+        padding: const EdgeInsets.only(bottom: 12),
         child: Semantics(
           header: true,
           child: Text(

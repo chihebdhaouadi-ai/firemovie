@@ -393,11 +393,8 @@ class _TakeTopActionsState extends State<TakeTopActions> {
       key: const Key('take-top-menu'),
       tooltip: context.l10n.takeMenuTooltip,
       onPressed: _open,
-      icon: widget.vertical
-          ? Icon(BootstrapIcons.three_dots_vertical,
-              color: widget.iconColor ?? LuxeColors.muted, size: 18)
-          : Icon(AppIcons.more,
-              color: widget.iconColor ?? LuxeColors.text, size: 22),
+      icon: Icon(AppIcons.more,
+          color: widget.iconColor ?? LuxeColors.muted, size: 22),
     );
   }
 }

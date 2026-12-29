@@ -12,7 +12,6 @@ import '../../../core/routing/app_address.dart';
 import '../../../core/l10n_context.dart';
 import '../../../core/layout/window_size.dart';
 import '../../../core/motion.dart';
-import '../../../core/theme/app_icons.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/theme/home_look.dart';
 import '../../../core/widgets/avatar_frame.dart';
@@ -43,6 +42,7 @@ import 'widgets/list_menu.dart';
 import 'widgets/share_list_sheet.dart';
 import 'list_thread_comment.dart';
 import '../../../core/widgets/under_top_bar.dart';
+import '../../home/views/widgets/calm/page_bar.dart';
 
 /// A posted list: its covers in a fan, who made it, every film as a numbered
 /// poster, and the comment thread, laid out like a topic's (replies, photos).
@@ -543,7 +543,7 @@ class _MovieListScreenState extends State<MovieListScreen> {
         tooltip: l10n.listMenuTooltip,
         onPressed: _openMenu,
         icon: Icon(BootstrapIcons.three_dots_vertical,
-            size: 20, color: HomeLook.ink),
+            size: 22, color: HomeLook.ink),
       );
 
   Widget _films() => PosterWall(
@@ -569,17 +569,14 @@ class _MovieListScreenState extends State<MovieListScreen> {
   /// Films first, the conversation beside them.
   Widget _widePage() {
     final l10n = context.l10n;
-    final back = Row(
-      children: [
-        CalmPill(
-          key: const ValueKey('list-back'),
-          icon: AppIcons.backFor(context),
-          label: l10n.overviewBack,
-          tooltip: l10n.overviewBack,
-          onTap: () => Navigator.maybePop(context),
+    final back = PageBar(
+      back: const PageBack(key: ValueKey('list-back')),
+      actions: [
+        PageMenu(
+          key: const Key('list-menu'),
+          label: l10n.listMenuTooltip,
+          onTap: _openMenu,
         ),
-        const Spacer(),
-        _menuButton(l10n),
       ],
     );
     final conversation = Column(
@@ -605,7 +602,7 @@ class _MovieListScreenState extends State<MovieListScreen> {
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
                           back,
-                          const SizedBox(height: 12),
+                          const SizedBox(height: PageBar.gap),
                           _header(l10n, roomy: true),
                           const SizedBox(height: 36),
                           if (constraints.maxWidth >= 860)
@@ -938,18 +935,9 @@ class _MovieListScreenState extends State<MovieListScreen> {
     }
     if (comments.isEmpty) {
       return Padding(
-        padding: const EdgeInsets.symmetric(vertical: 28),
-        child: Center(
-          child: Text(
-            l10n.listCommentsEmpty,
-            textAlign: TextAlign.center,
-            style: TextStyle(
-              color: LuxeColors.muted,
-              fontSize: 15,
-              height: 1.5,
-            ),
-          ),
-        ),
+        padding: const EdgeInsets.symmetric(vertical: 20),
+        child: Text(l10n.listCommentsEmpty,
+            style: HomeLook.text(15, color: HomeLook.muted, height: 1.5)),
       );
     }
     return CommentThread(

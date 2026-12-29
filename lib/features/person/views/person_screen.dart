@@ -4,6 +4,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl/intl.dart';
 
+import '../../../core/theme/home_look.dart';
+import '../../../core/layout/window_size.dart';
 import '../../../core/routing/app_address.dart';
 import '../../../core/l10n_context.dart';
 import '../../../core/theme/app_theme.dart';
@@ -14,6 +16,7 @@ import '../../find/views/film_detail_screen.dart';
 import '../bloc/person_cubit.dart';
 import '../data/person_repository.dart';
 import '../domain/person.dart';
+import '../../home/views/widgets/calm/page_bar.dart';
 
 const _bioPreviewLines = 5;
 const _photoWidth = 120.0;
@@ -50,12 +53,7 @@ class PersonScreen extends StatelessWidget implements AddressedPage {
       )..load(),
       child: Scaffold(
         backgroundColor: LuxeColors.bg,
-        appBar: AppBar(
-          backgroundColor: LuxeColors.bg,
-          surfaceTintColor: Colors.transparent,
-          foregroundColor: LuxeColors.text,
-          elevation: 0,
-        ),
+        appBar: const SubpageAppBar(gutter: 20),
         body: BlocBuilder<PersonCubit, PersonState>(
           builder: (context, state) => switch (state) {
             PersonLoading() => _PersonBody(
@@ -150,7 +148,6 @@ class _Header extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final theme = Theme.of(context);
     final person = this.person;
     final subtitle = this.subtitle;
 
@@ -165,9 +162,13 @@ class _Header extends StatelessWidget {
             children: [
               Text(
                 name,
-                style: theme.textTheme.headlineSmall?.copyWith(
-                  color: LuxeColors.text,
-                  fontWeight: FontWeight.w600,
+                // As large as a film's or a list's name.
+                style: HomeLook.text(
+                  WindowSizeClass.of(context).hasSideNav ? 32 : 24,
+                  weight: FontWeight.w600,
+                  color: HomeLook.ink,
+                  height: 1.1,
+                  tracking: -.03,
                 ),
               ),
               if (subtitle != null && subtitle.isNotEmpty) ...[

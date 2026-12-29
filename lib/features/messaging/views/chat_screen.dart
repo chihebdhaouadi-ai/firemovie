@@ -1023,7 +1023,8 @@ class _ChatScreenState extends State<ChatScreen> {
     final Widget menu = PopupMenuButton<String>(
       key: const Key('chat-menu'),
       tooltip: l10n.chatMenu,
-      icon: Icon(BootstrapIcons.three_dots, size: 18, color: LuxeColors.text),
+      icon: Icon(BootstrapIcons.three_dots_vertical,
+          size: 22, color: LuxeColors.text),
       color: LuxeColors.bg,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(20),

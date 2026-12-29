@@ -4,6 +4,7 @@ import '../../../core/theme/app_theme.dart';
 import '../../film_reviews/data/review_repository.dart';
 import '../data/home_models.dart';
 import 'widgets/feed_take_card.dart';
+import 'widgets/calm/page_bar.dart';
 
 class FeedListScreen extends StatelessWidget {
   const FeedListScreen({
@@ -22,7 +23,7 @@ class FeedListScreen extends StatelessWidget {
     final tokens = context.tokens;
 
     return Scaffold(
-      appBar: AppBar(title: Text(title)),
+      appBar: SubpageAppBar(title: title),
       body: Center(
         child: ConstrainedBox(
           constraints: BoxConstraints(maxWidth: tokens.maxContentWidth),

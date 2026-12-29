@@ -138,7 +138,7 @@ until the look is approved for other screens. Its controls (`CalmTap`, `CalmPill
 
 `lib/core/theme/app_theme.dart` defines a single dark theme. Shared "game-like" widgets
 live in `lib/core/widgets/` (`game_button`, `luxe_chip`, `avatar_frame`, `sage_nav_bar`).
-Type, colour and button rules: [brand.md](brand.md).
+Type, colour, button and page header rules: [brand.md](brand.md).
 Font: IBM Plex Sans everywhere (`AppFonts`), for Latin and Cyrillic, with IBM Plex Sans Arabic
 behind it for Arabic: four weights each, declared in `pubspec.yaml`. The older font
 files in `assets/fonts/` are not declared, so they do not ship.

@@ -41,6 +41,7 @@ import 'take_text_block.dart';
 import 'topic_video.dart';
 import 'thread_lines.dart';
 import 'translatable_text.dart';
+import '../../../home/views/widgets/calm/page_bar.dart';
 
 /// One reply as the page lists it: how deep it answers, and how many
 /// answers it has under it.
@@ -406,12 +407,13 @@ class _WideDiscussionState extends State<WideDiscussion>
                       child: Padding(
                         padding: MediaQuery.sizeOf(context).width < 600
                             ? const EdgeInsets.fromLTRB(16, 4, 16, 40)
-                            : const EdgeInsets.fromLTRB(32, 12, 32, 56),
+                            : const EdgeInsets.fromLTRB(
+                                32, PageBar.top, 32, 56),
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.stretch,
                           children: [
                             _topRow(),
-                            const SizedBox(height: 16),
+                            const SizedBox(height: PageBar.gap),
                             _post(),
                             const SizedBox(height: 40),
                             _repliesHeader(),
@@ -433,22 +435,9 @@ class _WideDiscussionState extends State<WideDiscussion>
   }
 
   Widget _topRow() {
-    final l10n = context.l10n;
     return Row(
       children: [
-        // Lines the arrow up with the text below it.
-        Transform.translate(
-          offset: const Offset(-10, 0),
-          child: CalmPill(
-            key: const ValueKey('discussion-back'),
-            icon: Directionality.of(context) == TextDirection.rtl
-                ? BootstrapIcons.arrow_right
-                : BootstrapIcons.arrow_left,
-            label: l10n.overviewBack,
-            tooltip: l10n.overviewBack,
-            onTap: () => Navigator.of(context).maybePop(),
-          ),
-        ),
+        const PageBack(key: ValueKey('discussion-back')),
         Expanded(
           child: Align(
             alignment: AlignmentDirectional.centerEnd,
@@ -457,18 +446,20 @@ class _WideDiscussionState extends State<WideDiscussion>
           ),
         ),
         const SizedBox(width: 4),
-        SizedBox.square(
-          dimension: 44,
-          child: TakeTopActions(
-            take: _take,
-            vertical: true,
-            actions: widget.actions,
-            social: widget.social,
-            reviews: widget.reviews,
-            iconColor: HomeLook.muted,
-            onSaved: widget.onTakeChanged,
-            onEdited: widget.onTakeChanged,
-            onDeleted: widget.onDeleted,
+        BarEdge(
+          child: SizedBox.square(
+            dimension: 44,
+            child: TakeTopActions(
+              take: _take,
+              vertical: true,
+              actions: widget.actions,
+              social: widget.social,
+              reviews: widget.reviews,
+              iconColor: HomeLook.ink,
+              onSaved: widget.onTakeChanged,
+              onEdited: widget.onTakeChanged,
+              onDeleted: widget.onDeleted,
+            ),
           ),
         ),
       ],
@@ -971,7 +962,7 @@ class _WideDiscussionState extends State<WideDiscussion>
       return Padding(
         padding: const EdgeInsets.symmetric(vertical: 20),
         child: Text(l10n.topicBeFirst,
-            style: HomeLook.text(17, color: HomeLook.muted)),
+            style: HomeLook.text(15, color: HomeLook.muted)),
       );
     }
     return Column(

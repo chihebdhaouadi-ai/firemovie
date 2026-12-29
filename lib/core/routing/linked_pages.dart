@@ -24,6 +24,7 @@ import '../layout/window_size.dart';
 import '../theme/app_theme.dart';
 import '../theme/home_look.dart';
 import 'app_address.dart';
+import '../../features/home/views/widgets/calm/page_bar.dart';
 
 /// The page at [address], for links, reloads and the browser's Forward.
 /// Null when nothing lives there; the visitor then stays on Home.
@@ -142,7 +143,7 @@ class _LinkedPageState<T> extends State<LinkedPage<T>> {
               : AppColors.background;
           return Scaffold(
             backgroundColor: background,
-            appBar: AppBar(backgroundColor: background),
+            appBar: const SubpageAppBar(maxWidth: 1080, gutter: 20),
             body: Center(
               child: error == null
                   ? const ShimmerLoading(LoadingShape.page)

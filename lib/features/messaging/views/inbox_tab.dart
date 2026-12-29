@@ -965,18 +965,15 @@ class _FolderTabs extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        border: Border(bottom: BorderSide(color: HomeLook.line)),
-      ),
-      child: SingleChildScrollView(
-        scrollDirection: Axis.horizontal,
-        child: Row(
-          children: [
-            for (final folder in _InboxFilter.values)
-              _tab(l10n, folder, countOf(folder)),
+    return SingleChildScrollView(
+      scrollDirection: Axis.horizontal,
+      child: Row(
+        children: [
+          for (final folder in _InboxFilter.values) ...[
+            if (folder != _InboxFilter.values.first) const SizedBox(width: 16),
+            _tab(l10n, folder, countOf(folder)),
           ],
-        ),
+        ],
       ),
     );
   }
@@ -989,32 +986,41 @@ class _FolderTabs extends StatelessWidget {
       onTap: () => onSelected(folder),
       label: count > 0 ? '$label, ${l10n.inboxUnreadLabel(count)}' : label,
       selected: on,
-      builder: (context, hovered) => Container(
+      radius: 8,
+      // As [CalmTabs], with the count of what is unread.
+      builder: (context, hovered) => ConstrainedBox(
         constraints: const BoxConstraints(minHeight: 44),
-        padding: const EdgeInsets.symmetric(horizontal: 10),
-        decoration: BoxDecoration(
-          border: Border(
-            bottom: BorderSide(
-              width: 2,
-              color:
-                  on ? HomeLook.accent : HomeLook.accent.withValues(alpha: 0),
+        child: Center(
+          widthFactor: 1,
+          heightFactor: 1,
+          child: Container(
+            padding: const EdgeInsets.only(bottom: 4),
+            decoration: BoxDecoration(
+              border: Border(
+                bottom: BorderSide(
+                  width: 2,
+                  color: on
+                      ? HomeLook.accent
+                      : HomeLook.accent.withValues(alpha: 0),
+                ),
+              ),
+            ),
+            child: Row(
+              children: [
+                Text(
+                  label,
+                  style: HomeLook.text(15,
+                      weight: FontWeight.w500,
+                      color: on || hovered ? HomeLook.ink : HomeLook.muted),
+                ),
+                // All repeats what the others say.
+                if (count > 0 && folder != _InboxFilter.all) ...[
+                  const SizedBox(width: 6),
+                  _Count(count),
+                ],
+              ],
             ),
           ),
-        ),
-        child: Row(
-          children: [
-            Text(
-              label,
-              style: HomeLook.text(15,
-                  weight: FontWeight.w500,
-                  color: on || hovered ? HomeLook.ink : HomeLook.muted),
-            ),
-            // All repeats what the others say.
-            if (count > 0 && folder != _InboxFilter.all) ...[
-              const SizedBox(width: 6),
-              _Count(count),
-            ],
-          ],
         ),
       ),
     );

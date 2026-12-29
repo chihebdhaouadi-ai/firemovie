@@ -10,6 +10,7 @@ import '../../../core/layout/window_size.dart';
 import '../../../core/routing/app_address.dart';
 import '../../../core/l10n_context.dart';
 import '../../../core/theme/app_theme.dart';
+import '../../../core/theme/home_look.dart';
 import '../../../core/widgets/game_button.dart';
 import '../../../core/widgets/luxe_palette.dart';
 import '../../../l10n/app_localizations.dart';
@@ -20,6 +21,7 @@ import '../data/social_repository.dart';
 import '../../profile/views/challenge_screen.dart';
 import '../../profile/views/widgets/watch_challenge_card.dart'
     show challengeCopy;
+import '../../home/views/widgets/calm/page_bar.dart';
 
 /// Which notifications a tab shows.
 enum _Tab { all, takes, mentions, requests }
@@ -232,46 +234,27 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
     return Scaffold(
       backgroundColor: LuxeColors.bg,
       // Over the list, not at the edges of a wide window.
-      appBar: PreferredSize(
-        preferredSize: const Size.fromHeight(kToolbarHeight),
-        child: Center(
-          child: ConstrainedBox(
-            constraints: BoxConstraints(maxWidth: tokens.maxContentWidth),
-            child: AppBar(
-              backgroundColor: LuxeColors.bg,
-              surfaceTintColor: Colors.transparent,
-              elevation: 0,
-              scrolledUnderElevation: 0,
-              centerTitle: false,
-              titleSpacing: 0,
-              title: WindowSizeClass.of(context).hasSideNav
-                  ? CalmPageTitle(l10n.notificationsTitle)
-                  : Text(
-                      l10n.notificationsTitle,
-                      style: TextStyle(
-                        color: LuxeColors.text,
-                        fontSize: 20,
-                        fontWeight: FontWeight.w600,
-                        letterSpacing: -.2,
-                      ),
-                    ),
-              actions: [
-                TextButton(
-                  key: const Key('notifications-mark-all'),
-                  onPressed: anyUnread && !_loading ? _markAllRead : null,
-                  style: TextButton.styleFrom(
-                    foregroundColor: LuxeColors.accent,
-                    disabledForegroundColor: LuxeColors.muted,
-                    textStyle: const TextStyle(
-                        fontSize: 13, fontWeight: FontWeight.w500),
-                  ),
-                  child: Text(l10n.notificationsMarkAllRead),
-                ),
-                const SizedBox(width: 8),
-              ],
+      appBar: SubpageAppBar(
+        title: l10n.notificationsTitle,
+        maxWidth: tokens.maxContentWidth,
+        gutter: 22,
+        destination: true,
+        actions: [
+          TextButton(
+            key: const Key('notifications-mark-all'),
+            onPressed: anyUnread && !_loading ? _markAllRead : null,
+            style: TextButton.styleFrom(
+              foregroundColor: LuxeColors.accent,
+              disabledForegroundColor: LuxeColors.muted,
+              padding: const EdgeInsets.symmetric(horizontal: 8),
+              textStyle: const TextStyle(
+                  fontFamily: HomeLook.font,
+                  fontSize: 15,
+                  fontWeight: FontWeight.w500),
             ),
-          ),
-        ),
+            child: Text(l10n.notificationsMarkAllRead),
+          )
+        ],
       ),
       body: SafeArea(
         top: false,
@@ -409,93 +392,18 @@ class _Tabs extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        border: Border(bottom: BorderSide(color: LuxeColors.hair)),
-      ),
-      child: SingleChildScrollView(
-        scrollDirection: Axis.horizontal,
-        padding: const EdgeInsets.symmetric(horizontal: 14),
-        child: Row(
-          children: [
-            for (final tab in _Tab.values)
-              _TabButton(
-                key: Key('notifications-tab-${tab.name}'),
-                label: _label(l10n, tab),
-                count: unread[tab] ?? 0,
-                selected: tab == selected,
-                onTap: () => onSelect(tab),
-              ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class _TabButton extends StatelessWidget {
-  const _TabButton({
-    super.key,
-    required this.label,
-    required this.count,
-    required this.selected,
-    required this.onTap,
-  });
-
-  final String label;
-  final int count;
-  final bool selected;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = context.l10n;
-    return Semantics(
-      selected: selected,
-      button: true,
-      label:
-          count > 0 ? '$label, ${l10n.notificationsUnreadCount(count)}' : label,
-      // The tap area is excluded below; keep its action for screen readers.
-      onTap: onTap,
-      excludeSemantics: true,
-      child: InkWell(
-        onTap: onTap,
-        child: Container(
-          constraints: const BoxConstraints(minHeight: 46),
-          padding: const EdgeInsets.symmetric(horizontal: 8),
-          decoration: BoxDecoration(
-            border: Border(
-              bottom: BorderSide(
-                color: selected ? LuxeColors.text : Colors.transparent,
-                width: 2,
-              ),
-            ),
-          ),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Text(
-                label,
-                style: TextStyle(
-                  color: selected ? LuxeColors.text : LuxeColors.muted,
-                  fontSize: 15,
-                  fontWeight: FontWeight.w500,
-                ),
-              ),
-              if (count > 0) ...[
-                const SizedBox(width: 5),
-                Text(
-                  '$count',
-                  style: TextStyle(
-                    color: LuxeColors.accent,
-                    fontSize: 12,
-                    fontWeight: FontWeight.w500,
-                  ),
-                ),
-              ],
-            ],
-          ),
-        ),
+    // One row on phones too: it scrolls rather than wraps.
+    return SingleChildScrollView(
+      scrollDirection: Axis.horizontal,
+      padding: const EdgeInsets.symmetric(horizontal: 22),
+      child: CalmTabs<_Tab>(
+        values: _Tab.values,
+        selected: selected,
+        label: (tab) => (unread[tab] ?? 0) > 0
+            ? '${_label(l10n, tab)} ${unread[tab]}'
+            : _label(l10n, tab),
+        keyOf: (tab) => 'notifications-tab-${tab.name}',
+        onSelected: onSelect,
       ),
     );
   }
@@ -779,20 +687,10 @@ class _BadgedAvatar extends StatelessWidget {
   final SocialUser user;
   final IconData badge;
 
-  static const _tints = [
-    Color(0xFF3B4F7A),
-    Color(0xFF7A6A5A),
-    Color(0xFF5B7A6A),
-    Color(0xFF7A5B6E),
-    Color(0xFF4A4A4A),
-    Color(0xFF6A5B8C),
-  ];
-
   @override
   Widget build(BuildContext context) {
     final name = user.username;
     final avatar = user.avatarUrl;
-    final tint = _tints[name.hashCode.abs() % _tints.length];
     return SizedBox.square(
       dimension: 46,
       child: Stack(
@@ -800,14 +698,14 @@ class _BadgedAvatar extends StatelessWidget {
         children: [
           CircleAvatar(
             radius: 22,
-            backgroundColor: tint,
+            backgroundColor: HomeLook.soft,
             backgroundImage:
                 avatar == null ? null : CachedNetworkImageProvider(avatar),
             child: avatar == null
                 ? Text(
                     name.isEmpty ? '?' : name[0].toUpperCase(),
-                    style: const TextStyle(
-                      color: Colors.white,
+                    style: TextStyle(
+                      color: HomeLook.ink,
                       fontSize: 15,
                       fontWeight: FontWeight.w500,
                     ),

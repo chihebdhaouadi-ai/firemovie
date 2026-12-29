@@ -34,7 +34,7 @@ import 'widgets/result_actions.dart';
 import 'widgets/result_tile.dart';
 import 'widgets/skeletons.dart';
 import '../../../core/widgets/game_button.dart';
-import '../../../core/theme/app_icons.dart';
+import '../../home/views/widgets/calm/page_bar.dart';
 
 /// The Find a film screen.
 ///
@@ -222,11 +222,8 @@ class _FindFilmViewState extends State<_FindFilmView> {
                     top: target == null ? 24 : 14,
                     Row(
                       children: [
-                        CalmPill(
+                        PageBack(
                           key: const ValueKey('search-back'),
-                          icon: AppIcons.backFor(context),
-                          label: l10n.overviewBack,
-                          tooltip: l10n.overviewBack,
                           onTap: () =>
                               Navigator.of(context).pop(const FindFilmResult()),
                         ),

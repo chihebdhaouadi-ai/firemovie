@@ -620,7 +620,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
           )
         : (
             const ValueKey('profile-more-button'),
-            BootstrapIcons.three_dots,
+            BootstrapIcons.three_dots_vertical,
             l10n.profileMoreTooltip,
             () => unawaited(showProfileBlockDialog(context)),
           );

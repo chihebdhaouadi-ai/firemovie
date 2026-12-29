@@ -6,7 +6,6 @@ import 'package:flutter/material.dart';
 import '../../../core/l10n_context.dart';
 import '../../../core/layout/window_size.dart';
 import '../../../core/routing/app_address.dart';
-import '../../../core/theme/app_icons.dart';
 import '../../../core/theme/home_look.dart';
 import '../../../core/widgets/app_sheet.dart';
 import '../../../core/widgets/shimmer_loading.dart';
@@ -30,6 +29,7 @@ import 'profile_screen.dart';
 import 'widgets/challenge_card.dart';
 import 'widgets/challenge_track.dart';
 import 'widgets/watch_challenge_card.dart' show challengeCopy;
+import '../../home/views/widgets/calm/page_bar.dart';
 
 /// One watch challenge: what it is, the race with everyone standing at the
 /// number of films they have watched, the films, and what people did.
@@ -355,7 +355,7 @@ class _ChallengeScreenState extends State<ChallengeScreen> {
             tooltip: l10n.challengeMenu,
             onPressed: () => _openMenu(challenge),
             icon: Icon(BootstrapIcons.three_dots_vertical,
-                size: 20, color: HomeLook.ink),
+                size: 22, color: HomeLook.ink),
           )
         : const SizedBox.square(dimension: 44);
     return Scaffold(
@@ -376,17 +376,16 @@ class _ChallengeScreenState extends State<ChallengeScreen> {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 if (wide) ...[
-                  Row(
-                    children: [
-                      CalmPill(
-                        key: const ValueKey('challenge-back'),
-                        icon: AppIcons.backFor(context),
-                        label: l10n.overviewBack,
-                        tooltip: l10n.overviewBack,
-                        onTap: () => Navigator.maybePop(context),
-                      ),
-                      const Spacer(),
-                      menu,
+                  PageBar(
+                    back: const PageBack(key: ValueKey('challenge-back')),
+                    actions: [
+                      if (challenge != null &&
+                          (challenge.isMine || challenge.joined))
+                        PageMenu(
+                          key: const Key('challenge-menu'),
+                          label: l10n.challengeMenu,
+                          onTap: () => _openMenu(challenge),
+                        ),
                     ],
                   ),
                   const SizedBox(height: 12),

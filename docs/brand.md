@@ -77,6 +77,25 @@ Always fully round, 44 high, text 15 Medium, one line, sentence case for new one
 
 One main or accent button in a group. Names say what happens: "Write a reply", not "Submit".
 
+## Page headers and icons
+
+Code: `PageBar`, `PageBack`, `PageMenu` and `SubpageAppBar` in
+`lib/features/home/views/widgets/calm/page_bar.dart`. Do not build a header by hand.
+
+- **Back is always the arrow ←**, 22, title colour. The icon stands exactly over the start of the text below it.
+- **‹ ›** only move a row of films or open something. They never mean back.
+- **More is always ⋮**, 22, in line with the page's right edge.
+- **×** closes what lies over a page: a form, a sheet, a photo.
+- Over a picture (profile cover, film wall) back stands in a dark circle.
+- Pages in the side bar (Explore, Notifications, Inbox, Collections, Challenges) have no back in wide windows.
+- Order: back and ⋮ in the first row, 16 from the top; the title 12 under it.
+- Title 32 for the name of a thing (a film, list, person, saga, story); 24 for the name of a page
+  (Notifications, Collections, a browse page).
+- An empty part of a page says so in 15, detail colour, from the start edge. An empty whole page says it in the middle.
+- A person without a photo is their first letter in a circle; `AvatarFrame` picks a dark or light letter for the ground.
+- Tabs are words with a sage line under the open one, `CalmTabs`; no line under the whole row.
+- Icons come from Bootstrap Icons, through `AppIcons` for the common actions.
+
 ## Corners
 
 Buttons and search: fully round. Posters: 8 to 12. Cards and panels: 16. Tags: 6 to 8.

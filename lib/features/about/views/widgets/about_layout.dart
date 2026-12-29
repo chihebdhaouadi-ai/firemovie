@@ -5,7 +5,6 @@ import 'package:flutter/material.dart';
 import '../../../../core/l10n_context.dart';
 import '../../../../core/layout/window_size.dart';
 import '../../../../core/routing/app_address.dart';
-import '../../../../core/theme/app_icons.dart';
 import '../../../../core/theme/home_look.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../home/views/widgets/calm/calm_controls.dart';
@@ -13,6 +12,7 @@ import '../../../pro/views/pro_pricing_screen.dart';
 import '../new_here_page.dart';
 import '../our_story_page.dart';
 import '../privacy_page.dart';
+import '../../../home/views/widgets/calm/page_bar.dart';
 
 /// The pages about BFilm itself. Everyone can read them, signed in or not.
 enum AboutPage {
@@ -145,15 +145,9 @@ class AboutLayout extends StatelessWidget {
                 children: [
                   Align(
                     alignment: AlignmentDirectional.centerStart,
-                    child: CalmPill(
-                      key: const ValueKey('about-back'),
-                      icon: AppIcons.backFor(context),
-                      label: context.l10n.profileBack,
-                      tooltip: context.l10n.profileBack,
-                      onTap: () => Navigator.maybePop(context),
-                    ),
+                    child: const PageBack(key: ValueKey('about-back')),
                   ),
-                  SizedBox(height: wide ? 24 : 12),
+                  const SizedBox(height: PageBar.gap),
                   ...children,
                   const SizedBox(height: 64),
                   Divider(height: 1, color: HomeLook.line),

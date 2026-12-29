@@ -4,6 +4,7 @@ import '../../../core/l10n_context.dart';
 import '../../../core/theme/app_theme.dart';
 import '../data/browse_repository.dart';
 import 'browse_films_screen.dart';
+import '../../home/views/widgets/calm/page_bar.dart';
 
 /// Step 1 of Browse by year: pick a year, grouped by decade, newest first.
 /// Step 2 is [BrowseFilmsScreen] for that year.
@@ -30,10 +31,7 @@ class BrowseYearsScreen extends StatelessWidget {
 
     return Scaffold(
       backgroundColor: AppColors.background,
-      appBar: AppBar(
-        backgroundColor: AppColors.background,
-        title: Text(l10n.browseYearsTitle),
-      ),
+      appBar: SubpageAppBar(title: l10n.browseYearsTitle),
       body: SafeArea(
         top: false,
         child: Center(

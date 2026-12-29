@@ -9,6 +9,7 @@ import '../../find/views/widgets/empty_error_views.dart';
 import '../data/browse_repository.dart';
 import '../domain/streaming_service.dart';
 import 'browse_films_screen.dart';
+import '../../home/views/widgets/calm/page_bar.dart';
 
 /// Step 1 of Browse by streaming service: pick a service. Step 2 is
 /// [BrowseFilmsScreen] with the films on that service.
@@ -38,10 +39,7 @@ class _StreamingServicesScreenState extends State<StreamingServicesScreen> {
 
     return Scaffold(
       backgroundColor: AppColors.background,
-      appBar: AppBar(
-        backgroundColor: AppColors.background,
-        title: Text(l10n.browseServicesTitle),
-      ),
+      appBar: SubpageAppBar(title: l10n.browseServicesTitle),
       body: SafeArea(
         top: false,
         child: FutureBuilder<List<StreamingService>>(
