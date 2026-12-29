@@ -15,6 +15,15 @@ void main() {
     expect(wide.scale(10), 10);
   });
 
+  test('Explore is 9 % larger than the pages around it', () {
+    final wide = WideTextScaler.forWidth(1440, none);
+    final explore = LargerTextScaler(wide);
+    for (final size in [12.0, 13.0, 15.0, 24.0]) {
+      expect(explore.scale(size), closeTo(wide.scale(size) * 1.09, .001));
+    }
+    expect(explore, LargerTextScaler(WideTextScaler.forWidth(1200, none)));
+  });
+
   test('phones keep their sizes', () {
     expect(WideTextScaler.forWidth(390, none), none);
   });

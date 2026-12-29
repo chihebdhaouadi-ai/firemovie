@@ -9,6 +9,7 @@ import '../../../core/layout/window_size.dart';
 import '../../../core/l10n_context.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/theme/home_look.dart';
+import '../../../core/theme/text_size.dart';
 import '../../film_reviews/data/api_review_repository.dart';
 import '../../film_reviews/data/review_repository.dart';
 import '../../find/data/find_repository.dart';
@@ -26,7 +27,7 @@ const double _wideGutter = 24;
 const double _phoneGutter = 16;
 
 /// Widest the Explore feed grows on wide windows.
-const double _wideMaxWidth = 630;
+const double _wideMaxWidth = 693;
 
 /// Page width from which the side column fits beside the feed.
 const double _sideFromWidth = 900;
@@ -103,7 +104,7 @@ class _ExplorePageState extends State<ExplorePage> {
     final shell = widget.shell;
     final phone = !WindowSizeClass.of(context).hasSideNav;
     final gutter = phone ? _phoneGutter : _wideGutter;
-    return Material(
+    final page = Material(
       color: HomeLook.background,
       child: LayoutBuilder(builder: (context, constraints) {
         final withSide = constraints.maxWidth >= _sideFromWidth;
@@ -183,6 +184,13 @@ class _ExplorePageState extends State<ExplorePage> {
           ),
         );
       }),
+    );
+    if (phone) return page;
+    return MediaQuery(
+      data: MediaQuery.of(context).copyWith(
+        textScaler: LargerTextScaler(MediaQuery.textScalerOf(context)),
+      ),
+      child: page,
     );
   }
 }

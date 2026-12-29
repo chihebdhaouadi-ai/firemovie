@@ -26,6 +26,7 @@ Rules for text, colour and buttons. In code: `HomeLook` (`lib/core/theme/home_lo
 
 These are the sizes as written in code. In windows with the side bar everything is drawn a tenth
 smaller, never under 12 (`WideTextScaler`): 29, 22, 18, 15, 13.5, 12, 12.
+Explore, side column included, is 9 % larger than that (`LargerTextScaler`).
 
 Nothing between these sizes. On phones, 32 becomes 24 and 24 becomes 20.
 Exceptions: emoji, letters inside avatars, the wordmark, prices and share pictures.

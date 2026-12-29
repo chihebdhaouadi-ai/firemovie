@@ -289,7 +289,10 @@ void main() {
     final posts =
         tester.getRect(find.byKey(const ValueKey('explore-feed-column')));
     final side = tester.getRect(find.byKey(const ValueKey('explore-side')));
-    expect(posts.width, 630);
+    expect(posts.width, 693);
+    // It starts under the filter bar, not beside it.
+    final kinds = tester.getRect(find.byKey(const ValueKey('explore-kinds')));
+    expect(side.top, greaterThan(kinds.bottom));
     expect(
       (posts.left + side.right - 30) / 2,
       moreOrLessEquals((DesktopSideNav.labelledWidth + 1440) / 2, epsilon: 1),

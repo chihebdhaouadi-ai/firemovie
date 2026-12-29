@@ -37,3 +37,29 @@ class WideTextScaler extends TextScaler {
   @override
   int get hashCode => Object.hash(WideTextScaler, own);
 }
+
+/// Sets the text of Explore a little larger than on the other wide pages: it
+/// is the one people read the longest.
+class LargerTextScaler extends TextScaler {
+  const LargerTextScaler(this.page);
+
+  /// The scaler of the pages around it.
+  final TextScaler page;
+
+  static const factor = 1.09;
+
+  @override
+  double scale(double fontSize) => page.scale(fontSize) * factor;
+
+  @override
+  // The interface still asks for it.
+  // ignore: deprecated_member_use
+  double get textScaleFactor => page.textScaleFactor * factor;
+
+  @override
+  bool operator ==(Object other) =>
+      other is LargerTextScaler && other.page == page;
+
+  @override
+  int get hashCode => Object.hash(LargerTextScaler, page);
+}

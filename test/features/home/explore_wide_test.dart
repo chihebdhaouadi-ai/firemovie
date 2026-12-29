@@ -593,7 +593,8 @@ void main() {
     expect(find.byType(TopicDetailScreen), findsOneWidget);
   });
 
-  testWidgets('the side column starts level with the kinds, and follows them',
+  testWidgets(
+      'the side column starts under the line of the kinds, and follows it',
       (tester) async {
     await _pump(
       tester,
@@ -602,16 +603,24 @@ void main() {
       ]),
     );
     double title() => tester.getTopLeft(find.text(_en.homePeopleTalking)).dy;
-    double kinds() => tester.getTopLeft(find.text(_en.exploreFilterAll)).dy;
-    expect(title(), closeTo(kinds(), 4));
+    double line() => tester.getRect(_key('explore-kinds')).bottom;
+    final gap = title() - line();
+    expect(gap, greaterThan(0));
     final before = title();
     for (final drag in [-60.0, -900.0]) {
       await tester.drag(_key('explore-feed'), Offset(0, drag));
       await tester.pump();
       await tester.pump(const Duration(seconds: 1));
-      expect(title(), closeTo(kinds(), 4), reason: '$drag');
+      expect(title() - line(), closeTo(gap, .5), reason: '$drag');
     }
     expect(title(), lessThan(before));
+    // The row of topic kinds moves the line down.
+    final closed = line();
+    await _tap(tester, 'explore-filter-topics');
+    await tester.pump(const Duration(seconds: 1));
+    await tester.pump();
+    expect(line(), greaterThan(closed));
+    expect(title() - line(), closeTo(gap, .5));
   });
 
   testWidgets('the ? tells what each kind of topic is for', (tester) async {

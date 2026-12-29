@@ -136,6 +136,7 @@ class _ExploreTabState extends State<ExploreTab> {
   bool get _wide => widget.columnWidth != null;
 
   final _headerKey = GlobalKey();
+  final _kindsKey = GlobalKey();
 
   /// The kinds stay under the top bar once the page's heading has scrolled
   /// away. A new kind or filter chosen there starts with its posts under
@@ -143,11 +144,10 @@ class _ExploreTabState extends State<ExploreTab> {
   bool _stuck = false;
 
   /// How far the heading reaches: from here on the kinds are stuck.
-  double get _headerHeight =>
-      (_headerKey.currentContext?.findRenderObject() as RenderBox?)
-          ?.size
-          .height ??
-      0;
+  double get _headerHeight => _heightOf(_headerKey);
+
+  static double _heightOf(GlobalKey key) =>
+      (key.currentContext?.findRenderObject() as RenderBox?)?.size.height ?? 0;
 
   void _keepKinds() =>
       _stuck = _scroll.hasClients && _scroll.offset > _headerHeight;
@@ -176,11 +176,12 @@ class _ExploreTabState extends State<ExploreTab> {
     unawaited(_open(_feed));
   }
 
-  /// Where the column beside the posts starts: level with the kinds, which
-  /// move up with the page and stop under the top bar. Null until measured.
+  /// Where the column beside the posts starts: under the line of the kinds,
+  /// which move up with the page and stop under the top bar. Null until
+  /// measured.
   final _sideTop = ValueNotifier<double?>(null);
 
-  void _placeSide() => _sideTop.value =
+  void _placeSide() => _sideTop.value = _heightOf(_kindsKey) +
       math.max(0, _headerHeight - (_scroll.hasClients ? _scroll.offset : 0));
 
   void _placeSideSoon() => WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -643,12 +644,15 @@ class _ExploreTabState extends State<ExploreTab> {
                     }
                   });
                 },
-                child: SingleChildScrollView(
-                  primary: false,
-                  clipBehavior: Clip.none,
-                  // Its first title is level with the names of the kinds.
-                  padding: const EdgeInsets.only(top: 20, bottom: 24),
-                  child: side,
+                child: ClipRect(
+                  clipper: const _BelowTheLine(),
+                  child: SingleChildScrollView(
+                    primary: false,
+                    clipBehavior: Clip.none,
+                    // Its first title is level with the top of the first post.
+                    padding: const EdgeInsets.only(top: 36, bottom: 24),
+                    child: side,
+                  ),
                 ),
               ),
             ),
@@ -765,32 +769,42 @@ class _ExploreTabState extends State<ExploreTab> {
         if (_wide)
           SliverLayoutBuilder(
             builder: (context, constraints) => PinnedHeaderSliver(
-              child: DecoratedBox(
-                key: const ValueKey('explore-kinds'),
-                decoration: BoxDecoration(
-                  color: HomeLook.background,
-                  border: Border(
-                    bottom: BorderSide(
-                      // Only over posts.
-                      color: constraints.overlap > 0 ||
-                              constraints.scrollOffset > 0
-                          ? HomeLook.line
-                          : HomeLook.line.withValues(alpha: 0),
+                child: NotificationListener<SizeChangedLayoutNotification>(
+              // The subtypes of topics open in it.
+              onNotification: (_) {
+                _placeSideSoon();
+                return false;
+              },
+              child: SizeChangedLayoutNotifier(
+                  child: KeyedSubtree(
+                key: _kindsKey,
+                child: DecoratedBox(
+                  key: const ValueKey('explore-kinds'),
+                  decoration: BoxDecoration(
+                    color: HomeLook.background,
+                    border: Border(
+                      bottom: BorderSide(
+                        // Only over posts.
+                        color: constraints.overlap > 0 ||
+                                constraints.scrollOffset > 0
+                            ? HomeLook.line
+                            : HomeLook.line.withValues(alpha: 0),
+                      ),
+                    ),
+                  ),
+                  child: Padding(
+                    padding: column,
+                    child: _Filters(
+                      selected: _kind,
+                      withLists: widget.showCommunityLists,
+                      onSelected: _show,
+                      filterOpen: _filterOpen,
+                      filters: _narrowed.count,
                     ),
                   ),
                 ),
-                child: Padding(
-                  padding: column,
-                  child: _Filters(
-                    selected: _kind,
-                    withLists: widget.showCommunityLists,
-                    onSelected: _show,
-                    filterOpen: _filterOpen,
-                    filters: _narrowed.count,
-                  ),
-                ),
-              ),
-            ),
+              )),
+            )),
           ),
         SliverPadding(
           padding: column,
@@ -908,6 +922,19 @@ class _PostGroundState extends State<_PostGround> {
           ),
         ),
       );
+}
+
+/// Keeps a side column taller than the window under the line of the kinds
+/// when it scrolls. What lights up in it still reaches past its sides.
+class _BelowTheLine extends CustomClipper<Rect> {
+  const _BelowTheLine();
+
+  @override
+  Rect getClip(Size size) => Rect.fromLTRB(
+      -ExploreSide.width, 0, size.width + ExploreSide.width, size.height);
+
+  @override
+  bool shouldReclip(_BelowTheLine oldClipper) => false;
 }
 
 /// The two kinds of post and lists, as quiet words in a row; topics open
