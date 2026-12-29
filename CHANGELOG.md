@@ -16,7 +16,7 @@ All notable changes to the FilmSage Flutter client. Format:
 - Pick at random covers the whole window: only the films and the way back; a click picks (#93).
 - Own profile: Takes stand before Lists and look as they do on other people's profiles; Favorite Films is in lighter words (#93).
 - People are talking: the hearts are grey outlines, not red (#93).
-- Explore: the center column is a quarter narrower, 525 instead of 700 (#92).
+- Explore: the center column is 630 wide instead of 700 (#92, #95).
 - The title of a topic being written is larger and no longer bold (#91).
 - Calmer text everywhere: seven sizes (12 to 32), three weights, softer inks in both themes, one text size for buttons and fully round buttons in the light theme too. The rules are in `docs/brand.md` (#90).
 - A post's page: its buttons stand level with Add To Watch, a long text is folded and pushes them down when opened, photos are under them (#89).

@@ -289,7 +289,7 @@ void main() {
     final posts =
         tester.getRect(find.byKey(const ValueKey('explore-feed-column')));
     final side = tester.getRect(find.byKey(const ValueKey('explore-side')));
-    expect(posts.width, 525);
+    expect(posts.width, 630);
     expect(
       (posts.left + side.right - 30) / 2,
       moreOrLessEquals((DesktopSideNav.labelledWidth + 1440) / 2, epsilon: 1),
