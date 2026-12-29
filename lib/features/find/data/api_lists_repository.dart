@@ -69,6 +69,17 @@ class ApiListsRepository implements ListsRepository {
     return _parseEntry(json);
   }
 
+  String _again(String filmId) =>
+      '${_paths[FilmListId.watched]}${Uri.encodeComponent(filmId)}/again/';
+
+  @override
+  Future<int> watchAgain(String filmId) async =>
+      (await _client.postJson(_again(filmId)))['times_watched'] as int;
+
+  @override
+  Future<int> undoWatchAgain(String filmId) async =>
+      (await _client.deleteJson(_again(filmId)))['times_watched'] as int;
+
   @override
   Future<void> remove(FilmListId list, String filmId) async {
     await _client.delete('${_paths[list]}$filmId/');

@@ -75,10 +75,27 @@ void main() {
     await tester.fling(find.byType(CoverReel), const Offset(-500, 0), 6000);
     await tester.pumpAndSettle();
     expect(_cover(11), findsOneWidget);
+    // The row is five places wide, however much room the post has.
     expect(tester.getRect(_cover(11)).right,
-        closeTo(tester.getRect(find.byType(CoverReel)).right, .5));
+        closeTo(tester.getRect(find.byType(CoverReel)).left + 116 * 3.56, .5));
     expect(find.text('Film 11'), findsOneWidget);
     expect((asked, taps), (1, 0));
+  });
+
+  testWidgets('a short list leaves its other places open', (tester) async {
+    await pump(tester, total: 3);
+    final first = tester.getRect(_cover(0));
+    expect(first.width, 116);
+    // The first in front, the next ones a step behind it.
+    expect(tester.getRect(_cover(1)).left, lessThan(first.right));
+    expect(_cover(3), findsNothing);
+    expect(
+        tester.widgetList(find.byWidgetPredicate((it) =>
+            it is DecoratedBox &&
+            it.decoration is BoxDecoration &&
+            (it.decoration as BoxDecoration).border != null &&
+            it.child == null)),
+        hasLength(2));
   });
 
   testWidgets('holding pops the film up, and sliding goes through them',

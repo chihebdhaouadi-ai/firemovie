@@ -163,7 +163,7 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
-  String get homeTop5Title => 'お気に入り5本';
+  String get homeTop5Title => 'お気に入りの映画';
 
   @override
   String get homeTop5AddLabel => 'トップ5に映画を追加';
@@ -3902,7 +3902,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get profileSavedHint => '保存したトピックとリストがここに表示されます。';
 
   @override
-  String get profileTopFive => 'お気に入り5本';
+  String get profileTopFive => 'お気に入りの映画';
 
   @override
   String get challengesIntro =>
@@ -4532,6 +4532,135 @@ class AppLocalizationsJa extends AppLocalizations {
   String get navDarkMode => 'ダークモード';
 
   @override
+  String get collectionsStudios => 'スタジオ';
+
+  @override
+  String suggestionTitleFor(String title) {
+    return '$title をすすめる';
+  }
+
+  @override
+  String get suggestionChange => '変更';
+
+  @override
+  String get suggestionFindFriend => '友達を検索';
+
+  @override
+  String get suggestionNoFriendFound => 'その名前の友達はいません。';
+
+  @override
+  String filmTakeInvite(String title) {
+    return '「$title」はどうでしたか？';
+  }
+
+  @override
+  String get filmYourTake => 'あなたの感想';
+
+  @override
+  String get takeEditedMark => '編集済み';
+
+  @override
+  String get takeHistory => '編集履歴';
+
+  @override
+  String get takeHistoryNow => '現在';
+
+  @override
+  String get takeHistoryNone => '以前のバージョンは保存されていません。';
+
+  @override
+  String get takeHistoryFailed => '履歴を読み込めませんでした。もう一度お試しください。';
+
+  @override
+  String get filmWatchedAgain => 'もう一度観た';
+
+  @override
+  String get gamesSoon => 'ゲームがここにやってきます';
+
+  @override
+  String get gamesSoonBody => '友達と遊ぶ映画ゲーム。まだ遊べるものはありません。';
+
+  @override
+  String get statsCountries => '国';
+
+  @override
+  String get statsMostDirectors => 'よく観た監督';
+
+  @override
+  String get statsActors => 'よく観た俳優';
+
+  @override
+  String get statsSubgenres => 'サブジャンル';
+
+  @override
+  String get statsFeelings => 'あなたの平均的な体験';
+
+  @override
+  String get statsHabits => '鑑賞の習慣';
+
+  @override
+  String get statsHabitsNote => '「観た」にした日で数えます。';
+
+  @override
+  String get statsMonths => '月';
+
+  @override
+  String get statsYears => '年';
+
+  @override
+  String get statsStreak => '最長連続';
+
+  @override
+  String get statsRewatch => '再鑑賞率';
+
+  @override
+  String get statsFavourite => '最も観た映画';
+
+  @override
+  String get statsReading => '映画の詳細を読み込み中です。1分後にもう一度ご覧ください。';
+
+  @override
+  String statsDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count日',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String statsStreakNow(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '現在$count日',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String statsFelt(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '評価した$count本から',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String statsRewatched(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count本をもう一度観ました',
+      zero: 'まだ2回観た映画はありません',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get homePost => '投稿';
 
   @override
@@ -5139,7 +5268,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get collectionsWatchlistEmpty => '何を見るか迷う夜のために、映画を保存しておきましょう。';
 
   @override
-  String get challengesLead => '好きなシリーズを友達と一緒に追いかけよう。';
+  String get challengesLead => 'シリーズ、監督、スタジオを友達と一緒に。';
 
   @override
   String get challengeNew => '新しいチャレンジ';
@@ -5166,13 +5295,13 @@ class AppLocalizationsJa extends AppLocalizations {
   String get challengesPeopleEmpty => '参加できる公開チャレンジはまだありません。最初に作りましょう。';
 
   @override
-  String get challengesNothingJoined => '参加したチャレンジがここに表示されます。';
+  String get challengesNothingJoined => '参加したコレクションがここに表示されます。';
 
   @override
   String get challengesNothingMine => '映画を選んで名前をつけ、友達を招待しましょう。';
 
   @override
-  String get challengesNothingDone => '達成したチャレンジがここに表示されます。';
+  String get challengesNothingDone => '達成したコレクションがここに表示されます。';
 
   @override
   String challengesNothingFound(String query) {
@@ -5238,7 +5367,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get challengeActivity => 'アクティビティ';
 
   @override
-  String get challengesActivityTitle => 'あなたのチャレンジで';
+  String get challengesActivityTitle => 'あなたのコレクションで';
 
   @override
   String get challengeActivityEmpty => '誰かが参加したり映画を見たりすると、ここに表示されます。';
@@ -5961,7 +6090,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get tourInboxMore => '映画をそのまま会話へ。「これ絶対観て！」にやっとボタンができました。';
 
   @override
-  String get tourListsSay => 'コレクション：Top 5、観た、観たい、自分のリスト。';
+  String get tourListsSay => 'プロフィール：お気に入り、観た、観たい、自分のリスト。';
 
   @override
   String get tourListsMore => '今夜迷ったら、リストからおまかせで選んで私のせいにしてください。';
@@ -6050,10 +6179,10 @@ class AppLocalizationsJa extends AppLocalizations {
   String get tourWatchDone => 'お見事！保存しました。映画の夜まで、コレクションの「観たい」で待っています。';
 
   @override
-  String get tourOpenTask => 'クエスト2：左の「チャレンジ」を開いてください。勇者はこちら。';
+  String get tourOpenTask => 'クエスト2：左の「コレクション」を開いてください。勇者はこちら。';
 
   @override
-  String get tourOpenHint => 'トロフィーのボタンです。ピカピカで見逃せません。';
+  String get tourOpenHint => '小さなカードの束のボタンです。見逃せません。';
 
   @override
   String get tourOpenDone => '闘技場を見つけましたね。シリーズがジャンル別に並んでいます。';

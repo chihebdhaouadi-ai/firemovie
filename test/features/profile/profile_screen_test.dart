@@ -173,6 +173,7 @@ Future<void> _pump(
         messaging: messaging,
         repository: _profiles(client),
         socialRepository: _social(client),
+        ownFilms: const SizedBox(key: ValueKey('own-films')),
         // Keep profile content on the injected test client.
         reviews: ApiReviewRepository(client: ApiClient(httpClient: client)),
         movieLists:
@@ -202,6 +203,7 @@ void main() {
 
     // Your own collections aren't on the profile, nor are won frames.
     expect(_tabs(tester), [
+      _en.navProfile,
       _en.profileSavedTitle,
       _en.activityTab,
       _en.profileTabStats,
@@ -445,7 +447,7 @@ void main() {
       await tester.pumpAndSettle();
       final isFriend = friendship == 'friends';
       expect(_tabs(tester), [
-        _en.homeCollectionsTitle,
+        _en.navProfile,
         _en.profileStatReviews,
         if (isFriend) _en.activityTab,
       ]);
@@ -543,7 +545,7 @@ void main() {
   });
 
   testWidgets(
-      'another user profile has the same layout plus Collections, read only',
+      'another user profile has the same layout plus their films, read only',
       (tester) async {
     final patches = <String>[];
     final client = MockClient((request) async {
@@ -559,7 +561,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(_tabs(tester), [
-      _en.homeCollectionsTitle,
+      _en.navProfile,
       _en.profileStatReviews,
     ]);
     expect(find.text(_en.profileTheirNoFilms), findsOneWidget);

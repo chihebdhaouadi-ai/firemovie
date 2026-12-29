@@ -281,9 +281,13 @@ class _ChallengeScreenState extends State<ChallengeScreen> {
     final l10n = context.l10n;
     final watch = !film.watched;
     setState(() => _challenge = before.withFilmWatched(filmId, watch));
+    // Watching one of its films is taking part. Before the film is marked,
+    // so that it counts as watched in here.
+    final joins = watch && !before.joined;
     final target =
         Film(imdbId: filmId, title: film.title, posterUrl: film.posterUrl);
     try {
+      if (joins) await _repository.join(widget.challengeKey);
       await (watch
           ? _home.add(HomeList.watched, target)
           : _home.remove(HomeList.watched, target));
@@ -314,7 +318,11 @@ class _ChallengeScreenState extends State<ChallengeScreen> {
               onPressed: () => _toggle(filmId),
             ),
     );
-    if (_saving.isEmpty) await _load();
+    if (_saving.isEmpty) {
+      await _load();
+    } else if (joins) {
+      await _loadPeople();
+    }
   }
 
   Future<void> _openFilm(String id, String title, String? posterUrl) async {
@@ -539,25 +547,35 @@ class _ChallengeScreenState extends State<ChallengeScreen> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Row(
+        Wrap(
+          spacing: 18,
+          runSpacing: 12,
+          crossAxisAlignment: WrapCrossAlignment.center,
           children: [
-            Expanded(
-              child: Semantics(
-                header: true,
-                child: Text(
-                  name,
-                  style: HomeLook.text(
-                    wide
-                        ? (name.length > 28 ? 28 : 34)
-                        : (name.length > 24 ? 20 : 24),
-                    weight: FontWeight.w700,
-                    color: HomeLook.ink,
-                    height: 1.08,
-                    tracking: -.035,
-                  ),
+            Semantics(
+              header: true,
+              child: Text(
+                name,
+                style: HomeLook.text(
+                  wide
+                      ? (name.length > 28 ? 28 : 34)
+                      : (name.length > 24 ? 20 : 24),
+                  weight: FontWeight.w700,
+                  color: HomeLook.ink,
+                  height: 1.08,
+                  tracking: -.035,
                 ),
               ),
             ),
+            // As high as the title's own line.
+            if (!challenge.joined)
+              CalmPill(
+                key: const Key('challenge-join'),
+                text: l10n.challengeJoin,
+                tone: CalmPillTone.accent,
+                height: wide ? 38 : 36,
+                onTap: _busy ? null : _join,
+              ),
           ],
         ),
         if (owner != null) const SizedBox(height: 12),
@@ -621,37 +639,33 @@ class _ChallengeScreenState extends State<ChallengeScreen> {
                 style: HomeLook.text(17, color: HomeLook.body, height: 1.5)),
           ),
         ],
-        const SizedBox(height: 20),
-        Wrap(
-          spacing: 8,
-          runSpacing: 8,
-          crossAxisAlignment: WrapCrossAlignment.center,
-          children: [
-            if (!challenge.joined)
-              CalmPill(
-                key: const Key('challenge-join'),
-                text: l10n.challengeJoin,
-                tone: CalmPillTone.accent,
-                onTap: _busy ? null : _join,
-              )
-            else if (next != null)
-              CalmPill(
-                key: const Key('challenge-continue'),
-                text: l10n.challengesContinueWith(next.title),
-                tone: CalmPillTone.accent,
-                onTap: () => _openFilm(next.filmId, next.title, next.posterUrl),
-              ),
-            // Its maker fills it with friends.
-            if (challenge.isMine)
-              CalmPill(
-                key: const Key('challenge-share'),
-                icon: BootstrapIcons.person_plus,
-                text: l10n.challengeInvite,
-                tone: CalmPillTone.soft,
-                onTap: () => _share(challenge),
-              ),
-          ],
-        ),
+        if (challenge.isMine || (challenge.joined && next != null)) ...[
+          const SizedBox(height: 20),
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            children: [
+              if (challenge.joined && next != null)
+                CalmPill(
+                  key: const Key('challenge-continue'),
+                  text: l10n.challengesContinueWith(next.title),
+                  tone: CalmPillTone.accent,
+                  onTap: () =>
+                      _openFilm(next.filmId, next.title, next.posterUrl),
+                ),
+              // Its maker fills it with friends.
+              if (challenge.isMine)
+                CalmPill(
+                  key: const Key('challenge-share'),
+                  icon: BootstrapIcons.person_plus,
+                  text: l10n.challengeInvite,
+                  tone: CalmPillTone.soft,
+                  onTap: () => _share(challenge),
+                ),
+            ],
+          ),
+        ],
         if (!challenge.joined) ...[
           const SizedBox(height: 10),
           Text(l10n.challengeJoinNote,

@@ -10,6 +10,7 @@ import '../../../core/viewer.dart';
 import '../../../core/auth/auth_gate.dart';
 import '../../../core/layout/center_navigator.dart';
 import '../../../core/layout/window_size.dart';
+import '../../../core/auth/sign_in_prompt.dart';
 import '../../../core/l10n_context.dart';
 import '../../../core/routing/app_address.dart';
 import '../../../core/routing/app_router.dart';
@@ -32,7 +33,7 @@ import '../../find/views/widgets/search_dropdown.dart';
 import 'home_navigation.dart';
 import 'explore_page.dart';
 import 'home_tab.dart';
-import 'tabs/films_tab.dart';
+import '../../profile/views/challenges_screen.dart';
 import 'tabs/friends_tab.dart';
 import 'tabs/you_tab.dart';
 import '../../articles/data/article_repository.dart';
@@ -417,10 +418,10 @@ class _HomeScreenState extends State<HomeScreen> implements PageHost {
       _openExplore();
     } else if (place == TourPlace.inbox) {
       _selectTab(HomeTab.friends);
-    } else if (place == TourPlace.collections) {
-      _selectTab(HomeTab.films);
+    } else if (place == TourPlace.profile) {
+      _openFromNav(_NavPage.profile, openProfile);
     } else {
-      _openFromNav(_NavPage.challenges, openChallenges);
+      _selectTab(HomeTab.films);
     }
   }
 
@@ -617,13 +618,14 @@ class _HomeScreenState extends State<HomeScreen> implements PageHost {
             selectedIcon: BootstrapIcons.collection_fill,
             id: 'collections',
             label: l10n.homeCollectionsTitle,
-            selected: onTab && _tab == HomeTab.films,
+            // A collection's own page belongs to it too.
+            selected:
+                onTab && _tab == HomeTab.films || page == _NavPage.collections,
             onTap: () => _selectTab(HomeTab.films),
           ),
         if (widget.signedIn)
           DesktopNavItem(
-            icon: BootstrapIcons.trophy,
-            selectedIcon: BootstrapIcons.trophy_fill,
+            icon: BootstrapIcons.controller,
             id: 'challenges',
             label: l10n.navChallenges,
             selected: page == _NavPage.challenges,
@@ -889,7 +891,11 @@ class _HomeScreenState extends State<HomeScreen> implements PageHost {
       signedIn: widget.signedIn,
       tucked:
           wide && !_exploring && _tab == HomeTab.friends && _centerDepth == 0,
-      address: () => pages.entries.lastOrNull?.address,
+      address: () =>
+          pages.entries.lastOrNull?.address ??
+          (!_exploring && _tab == HomeTab.films
+              ? AppAddress.collections
+              : null),
       child: scaffold,
     );
   }
@@ -980,6 +986,14 @@ class _HomeBody extends StatelessWidget {
       );
     }
 
+    // Collections scrolls by itself, at every width.
+    if (tab == HomeTab.films && signedIn) {
+      return SizedBox.expand(
+        child: ChallengesScreen(
+            key: ValueKey('collections-$refreshGeneration'), social: social),
+      );
+    }
+
     // Collections fills the centre on wide windows, so the wheel works over
     // its margins too; its content keeps its own readable width.
     final fullWidth =
@@ -1058,7 +1072,8 @@ class _HomeBody extends StatelessWidget {
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
                           for (final t in HomeTab.values)
-                            if (visitedTabs.contains(t) || t == tab)
+                            if (t == tab ||
+                                (visitedTabs.contains(t) && t != HomeTab.films))
                               _KeptAlive(
                                 visible: t == tab,
                                 inFlow: true,
@@ -1120,11 +1135,13 @@ class _HomeBody extends StatelessWidget {
               isStorySeen: isStorySeen,
               onOpenStory: onOpenStory,
             ),
-      HomeTab.films => FilmsTab(
-          state: state,
-          exitInset: exitInset,
-          reviews: reviews,
-          signedIn: signedIn,
+      // Members have a page of their own (see [build]).
+      HomeTab.films => Builder(
+          builder: (context) => SignInPrompt(
+            title: context.l10n.authGuestPromptTitle,
+            body: context.l10n.authGuestPromptBody,
+            reason: context.l10n.authReasonHome,
+          ),
         ),
     };
   }
@@ -1235,7 +1252,7 @@ void _showNotice(BuildContext context, HomeNotice notice) {
 }
 
 /// Side nav items that open a page in the centre column.
-enum _NavPage { search, notifications, challenges, profile }
+enum _NavPage { search, notifications, collections, challenges, profile }
 
 /// The side nav item a page belongs to, by its address.
 _NavPage? _navPageAt(String? address) => switch (address) {
@@ -1244,6 +1261,6 @@ _NavPage? _navPageAt(String? address) => switch (address) {
       AppAddress.challenges => _NavPage.challenges,
       AppAddress.profile => _NavPage.profile,
       final address? when address.startsWith('/challenge/') =>
-        _NavPage.challenges,
+        _NavPage.collections,
       _ => null,
     };

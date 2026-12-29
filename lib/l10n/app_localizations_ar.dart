@@ -166,7 +166,7 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get homeTop5Title => 'أفلامي الخمسة المفضلة';
+  String get homeTop5Title => 'الأفلام المفضلة';
 
   @override
   String get homeTop5AddLabel => 'أضف فيلماً إلى أفضل 5 خاصتك';
@@ -3972,7 +3972,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get profileSavedHint => 'تظهر هنا المواضيع والقوائم التي تحفظها.';
 
   @override
-  String get profileTopFive => 'أفلامي الخمسة المفضلة';
+  String get profileTopFive => 'الأفلام المفضلة';
 
   @override
   String get challengesIntro =>
@@ -4633,6 +4633,149 @@ class AppLocalizationsAr extends AppLocalizations {
   String get navDarkMode => 'الوضع الداكن';
 
   @override
+  String get collectionsStudios => 'استوديوهات';
+
+  @override
+  String suggestionTitleFor(String title) {
+    return 'أوصِ بفيلم $title';
+  }
+
+  @override
+  String get suggestionChange => 'تغيير';
+
+  @override
+  String get suggestionFindFriend => 'ابحث عن صديق';
+
+  @override
+  String get suggestionNoFriendFound => 'لا يوجد صديق بهذا الاسم.';
+
+  @override
+  String filmTakeInvite(String title) {
+    return 'ما رأيك في $title؟';
+  }
+
+  @override
+  String get filmYourTake => 'رأيك';
+
+  @override
+  String get takeEditedMark => 'معدّل';
+
+  @override
+  String get takeHistory => 'سجل التعديلات';
+
+  @override
+  String get takeHistoryNow => 'الآن';
+
+  @override
+  String get takeHistoryNone => 'لم تُحفظ النسخ السابقة من هذا الرأي.';
+
+  @override
+  String get takeHistoryFailed => 'تعذر تحميل السجل. حاول مرة أخرى.';
+
+  @override
+  String get filmWatchedAgain => 'شاهدته مجدداً';
+
+  @override
+  String get gamesSoon => 'الألعاب قادمة إلى هنا';
+
+  @override
+  String get gamesSoonBody =>
+      'ألعاب سينمائية تلعبها مع أصدقائك. لا يوجد ما تلعبه بعد.';
+
+  @override
+  String get statsCountries => 'البلدان';
+
+  @override
+  String get statsMostDirectors => 'أكثر المخرجين مشاهدة';
+
+  @override
+  String get statsActors => 'أكثر الممثلين مشاهدة';
+
+  @override
+  String get statsSubgenres => 'الأنواع الفرعية';
+
+  @override
+  String get statsFeelings => 'تجربتك المعتادة';
+
+  @override
+  String get statsHabits => 'عادات المشاهدة';
+
+  @override
+  String get statsHabitsNote =>
+      'يُحسب الفيلم في اليوم الذي تضع عليه علامة المشاهدة.';
+
+  @override
+  String get statsMonths => 'أشهر';
+
+  @override
+  String get statsYears => 'سنوات';
+
+  @override
+  String get statsStreak => 'أطول سلسلة';
+
+  @override
+  String get statsRewatch => 'نسبة إعادة المشاهدة';
+
+  @override
+  String get statsFavourite => 'الأكثر مشاهدة';
+
+  @override
+  String get statsReading => 'ما زالت تفاصيل أفلامك تُقرأ. عد بعد دقيقة.';
+
+  @override
+  String statsDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count يومًا',
+      few: '$count أيام',
+      two: 'يومان',
+      one: 'يوم واحد',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String statsStreakNow(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count يومًا الآن',
+      few: '$count أيام الآن',
+      two: 'يومان الآن',
+      one: 'يوم واحد الآن',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String statsFelt(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'من $count فيلمًا قيّمته',
+      few: 'من $count أفلام قيّمتها',
+      two: 'من فيلمين قيّمتهما',
+      one: 'من فيلم واحد قيّمته',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String statsRewatched(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count فيلمًا أعدت مشاهدته',
+      few: '$count أفلام أعدت مشاهدتها',
+      two: 'فيلمان أعدت مشاهدتهما',
+      one: 'فيلم واحد أعدت مشاهدته',
+      zero: 'لم تُعد مشاهدة أي فيلم بعد',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get homePost => 'نشر';
 
   @override
@@ -5268,7 +5411,7 @@ class AppLocalizationsAr extends AppLocalizations {
       'احفظ هنا أفلامًا للأمسيات التي لا تعرف فيها ماذا تشاهد.';
 
   @override
-  String get challengesLead => 'تابع سلاسلك المفضلة مع أصدقائك.';
+  String get challengesLead => 'سلاسل ومخرجون واستوديوهات لتشاهدها مع أصدقائك.';
 
   @override
   String get challengeNew => 'تحدٍّ جديد';
@@ -5296,14 +5439,14 @@ class AppLocalizationsAr extends AppLocalizations {
       'لا توجد تحديات عامة للانضمام إليها بعد. اصنع أول واحد.';
 
   @override
-  String get challengesNothingJoined => 'ستظهر هنا التحديات التي تنضم إليها.';
+  String get challengesNothingJoined => 'ستظهر هنا المجموعات التي تنضم إليها.';
 
   @override
   String get challengesNothingMine =>
       'اختر بعض الأفلام، وسمِّ التحدي، وادعُ أصدقاءك.';
 
   @override
-  String get challengesNothingDone => 'ستظهر هنا التحديات التي تنهيها.';
+  String get challengesNothingDone => 'ستظهر هنا المجموعات التي تنهيها.';
 
   @override
   String challengesNothingFound(String query) {
@@ -5370,7 +5513,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get challengeActivity => 'النشاط';
 
   @override
-  String get challengesActivityTitle => 'في تحدياتك';
+  String get challengesActivityTitle => 'في مجموعاتك';
 
   @override
   String get challengeActivityEmpty =>
@@ -6136,7 +6279,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get tourListsSay =>
-      'المجموعات: أفضل 5، وما شاهدته، وما ستشاهده، وقوائمك.';
+      'ملفك الشخصي: أفلامك المفضلة، وما شاهدته، وما ستشاهده، وقوائمك.';
 
   @override
   String get tourListsMore =>
@@ -6234,10 +6377,10 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get tourOpenTask =>
-      'المهمة الثانية: افتح التحديات من الجانب. الأبطال من هنا.';
+      'المهمة الثانية: افتح المجموعات من الجانب. الأبطال من هنا.';
 
   @override
-  String get tourOpenHint => 'إنه الكأس. لامع، يصعب ألا تراه.';
+  String get tourOpenHint => 'إنها كومة البطاقات الصغيرة. يصعب ألا تراها.';
 
   @override
   String get tourOpenDone => 'وجدت الحلبة. سلاسل أفلام مرتبة حسب النوع.';

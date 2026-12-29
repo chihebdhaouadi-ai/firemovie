@@ -48,10 +48,11 @@ import 'widgets/profile_saved_grid.dart';
 import 'widgets/profile_stats_panel.dart';
 import 'widgets/profile_widgets.dart' show showProfileBlockDialog;
 import 'widgets/friend_activity.dart';
+import 'widgets/own_films.dart';
 import 'widgets/public_profile_panels.dart';
 import '../../../core/widgets/under_top_bar.dart';
 
-enum _ProfileTab { activity, collections, takes, saved, stats }
+enum _ProfileTab { own, activity, collections, takes, saved, stats }
 
 class ProfileScreen extends StatefulWidget implements AddressedPage {
   @override
@@ -70,7 +71,11 @@ class ProfileScreen extends StatefulWidget implements AddressedPage {
     this.movieLists,
     this.challenges,
     this.messaging,
+    this.ownFilms,
   });
+
+  /// Stands in for the first tab of one's own profile, for tests.
+  final Widget? ownFilms;
 
   final int? userId;
   final ProfileRepository? repository;
@@ -116,6 +121,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
   /// Activity is between friends, and what a friend's profile opens with.
   List<_ProfileTab> _tabsOf(UserProfile profile) => _isOwn
       ? const [
+          _ProfileTab.own,
           _ProfileTab.saved,
           _ProfileTab.activity,
           _ProfileTab.stats,
@@ -730,7 +736,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
         selected: tab,
         label: (tab) => switch (tab) {
           _ProfileTab.activity => l10n.activityTab,
-          _ProfileTab.collections => l10n.homeCollectionsTitle,
+          _ProfileTab.own || _ProfileTab.collections => l10n.navProfile,
           _ProfileTab.takes => l10n.profileStatReviews,
           _ProfileTab.saved => l10n.profileSavedTitle,
           _ProfileTab.stats => l10n.profileTabStats,
@@ -752,12 +758,18 @@ class _ProfileScreenState extends State<ProfileScreen> {
         ),
       if (_isOwn) ...[
         kept(
-          _ProfileTab.saved,
-          ProfileSavedGrid(
-            reviews: widget.reviews,
-            movieLists: widget.movieLists,
-          ),
+          _ProfileTab.own,
+          widget.ownFilms ??
+              OwnFilms(reviews: widget.reviews, movieLists: widget.movieLists),
         ),
+        if (_opened.contains(_ProfileTab.saved))
+          kept(
+            _ProfileTab.saved,
+            ProfileSavedGrid(
+              reviews: widget.reviews,
+              movieLists: widget.movieLists,
+            ),
+          ),
         if (_opened.contains(_ProfileTab.stats))
           kept(
             _ProfileTab.stats,
@@ -780,7 +792,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
         PublicProfileCollections(
           content: content,
           movieLists: widget.movieLists,
-          // Yours are in Collections.
+          // Yours are on your own profile's first tab.
           showTopFive: profile.friendship != Friendship.self,
         )
       else

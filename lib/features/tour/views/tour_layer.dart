@@ -16,7 +16,7 @@ import '../data/tour_reviews.dart';
 import 'tour_bee.dart';
 
 /// Pages the tour can open while the bee talks.
-enum TourPlace { explore, inbox, collections, challenges }
+enum TourPlace { explore, inbox, profile, collections }
 
 const _languages = {
   'en': 'English',
@@ -71,13 +71,13 @@ final _allStops = <_Stop>[
   _Stop(['film-watchlist', ..._searching], (l) => l.tourWatchTask,
       (l) => l.tourWatchHint,
       quest: _Quest.watchlist, done: (l) => l.tourWatchDone, members: true),
-  _Stop(['tour-nav-collections'], (l) => l.tourListsSay, (l) => l.tourListsMore,
-      place: TourPlace.collections, members: true),
-  _Stop(['tour-nav-challenges'], (l) => l.tourOpenTask, (l) => l.tourOpenHint,
+  _Stop(['calm-profile'], (l) => l.tourListsSay, (l) => l.tourListsMore,
+      place: TourPlace.profile, members: true),
+  _Stop(['tour-nav-collections'], (l) => l.tourOpenTask, (l) => l.tourOpenHint,
       quest: _Quest.openChallenges, done: (l) => l.tourOpenDone, members: true),
   _Stop(['challenge-join', 'tour-sagas'], (l) => l.tourJoinTask,
       (l) => l.tourJoinHint,
-      place: TourPlace.challenges,
+      place: TourPlace.collections,
       quest: _Quest.join,
       done: (l) => l.tourJoinDone,
       members: true),
@@ -296,8 +296,10 @@ class _TourLayerState extends State<TourLayer> {
       busy = true;
       try {
         final done = switch (quest) {
-          _Quest.openChallenges =>
-            widget.address?.call()?.startsWith('/challenge') ?? false,
+          _Quest.openChallenges => switch (widget.address?.call()) {
+              final at? => at.startsWith('/challenge/') || at == '/collections',
+              null => false,
+            },
           _Quest.watchlist => await () async {
               final now = await _checks.watchlist();
               final before = films ??= now;

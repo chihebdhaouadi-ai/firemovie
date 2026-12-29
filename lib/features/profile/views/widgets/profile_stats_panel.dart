@@ -8,6 +8,7 @@ import '../../../../core/l10n_context.dart';
 import '../../../../core/theme/home_look.dart';
 import '../../../film_reviews/data/api_review_repository.dart';
 import '../../../film_reviews/data/review_repository.dart';
+import '../../../film_reviews/presentation/reaction_labels.dart';
 import '../../../find/views/widgets/film/film_facts.dart' show FilmHeading;
 import '../../../home/data/home_models.dart';
 import '../../../home/views/home_navigation.dart' show filmPage;
@@ -48,6 +49,16 @@ class _ProfileStatsPanelState extends State<ProfileStatsPanel> {
   @override
   void initState() {
     super.initState();
+  }
+
+  String? _language;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final language = Localizations.localeOf(context).languageCode;
+    if (language == _language) return;
+    _language = language;
     unawaited(_load());
   }
 
@@ -58,8 +69,8 @@ class _ProfileStatsPanelState extends State<ProfileStatsPanel> {
     final lists =
         _optional((widget.movieLists ?? ApiMovieListRepository()).fetchMine());
     try {
-      final watching =
-          await (widget.watching ?? ApiWatchingSummaryRepository()).fetch();
+      final watching = await (widget.watching ?? ApiWatchingSummaryRepository())
+          .fetch(_language!);
       final (mine, made) = (await takes, await lists);
       if (!mounted) return;
       setState(() {
@@ -93,21 +104,45 @@ class _ProfileStatsPanelState extends State<ProfileStatsPanel> {
     final watching = _watching;
     if (watching == null) return const ProfileLoading();
 
-    final genres = watching.genres.isEmpty
+    Widget? ranking(String key, String title, List<FilmTally> rows) =>
+        rows.isEmpty
+            ? null
+            : _Ranking(key: ValueKey('stats-$key'), title: title, rows: rows);
+    final genres = ranking('genres', l10n.statsGenres, watching.genres);
+    final subgenres =
+        ranking('subgenres', l10n.statsSubgenres, watching.subgenres);
+    final countries =
+        ranking('countries', l10n.statsCountries, watching.countries);
+    final directors =
+        ranking('directors', l10n.statsMostDirectors, watching.directors);
+    final actors = ranking('actors', l10n.statsActors, watching.actors);
+    final feelings = watching.feelings.isEmpty
         ? null
         : _Ranking(
-            key: const ValueKey('stats-genres'),
-            title: l10n.statsGenres,
-            rows: watching.genres);
-    final directors = watching.directors.isEmpty
-        ? null
-        : _Ranking(
-            key: const ValueKey('stats-directors'),
-            title: l10n.statsDirectors,
-            rows: watching.directors);
+            key: const ValueKey('stats-feelings'),
+            title: l10n.statsFeelings,
+            note: l10n.statsFelt(watching.felt),
+            // Of the films they said anything of.
+            total: watching.felt,
+            icons: [
+              for (final row in watching.feelings.take(6))
+                reactionIcon(row.feeling, size: 18),
+            ],
+            rows: [
+              for (final row in watching.feelings.take(6))
+                (name: reactionLabel(l10n, row.feeling), films: row.films),
+            ],
+          );
     final decades = watching.decades.length < 2
         ? null
-        : _Decades(decades: watching.decades);
+        : _Columns(
+            key: const ValueKey('stats-decades'),
+            title: l10n.statsDecades,
+            bars: [
+              for (final row in watching.decades)
+                (label: l10n.statsDecade(row.decade), films: row.films),
+            ],
+          );
     final edges = [
       if (watching.longest case final film?)
         (l10n.statsLongest, film, _minutes(context, film)),
@@ -122,21 +157,38 @@ class _ProfileStatsPanelState extends State<ProfileStatsPanel> {
 
     return LayoutBuilder(builder: (context, constraints) {
       final wide = constraints.maxWidth >= 720;
+      // Two beside each other where there is room.
+      List<Widget> paired(List<Widget?> all) {
+        final there = all.nonNulls.toList();
+        if (!wide) return there;
+        return [
+          for (var i = 0; i < there.length; i += 2)
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Expanded(child: there[i]),
+                const SizedBox(width: 72),
+                Expanded(
+                  child: i + 1 < there.length
+                      ? there[i + 1]
+                      : const SizedBox.shrink(),
+                ),
+              ],
+            ),
+        ];
+      }
+
       final sections = <Widget>[
         _Lead(watching: watching),
-        if (genres != null && directors != null && wide)
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Expanded(child: genres),
-              const SizedBox(width: 72),
-              Expanded(child: directors),
-            ],
-          )
-        else ...[
-          if (genres != null) genres,
-          if (directors != null) directors,
-        ],
+        if (watching.watched > 0) _Habits(watching: watching),
+        ...paired([
+          genres,
+          subgenres,
+          directors,
+          actors,
+          countries,
+          feelings,
+        ]),
         if (decades != null) decades,
         if (edges.isNotEmpty) _Edges(films: edges),
         if (posts != null) posts,
@@ -250,6 +302,7 @@ class _Lead extends StatelessWidget {
     final notes = [
       if (w.waiting > 0) l10n.statsWaiting(w.waiting),
       if (w.known < w.watched) l10n.statsKnown(w.known, w.watched),
+      if (w.read < w.watched) l10n.statsReading,
     ];
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -280,10 +333,24 @@ class _Lead extends StatelessWidget {
 /// Names by how many of your films go with them. The bars start on one line,
 /// so their lengths compare.
 class _Ranking extends StatelessWidget {
-  const _Ranking({super.key, required this.title, required this.rows});
+  const _Ranking({
+    super.key,
+    required this.title,
+    required this.rows,
+    this.note,
+    this.total,
+    this.icons,
+  });
 
   final String title;
   final List<FilmTally> rows;
+  final String? note;
+
+  /// Given, each row says its share of these films.
+  final int? total;
+
+  /// One before each name.
+  final List<Widget>? icons;
 
   @override
   Widget build(BuildContext context) {
@@ -292,6 +359,11 @@ class _Ranking extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         FilmHeading(title),
+        if (note case final note?)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 6),
+            child: Text(note, style: HomeLook.text(14, color: HomeLook.muted)),
+          ),
         for (final (i, row) in rows.indexed)
           Tooltip(
             message:
@@ -300,6 +372,10 @@ class _Ranking extends StatelessWidget {
               padding: const EdgeInsets.symmetric(vertical: 7),
               child: Row(
                 children: [
+                  if (icons?.elementAtOrNull(i) case final icon?) ...[
+                    icon,
+                    const SizedBox(width: 10),
+                  ],
                   Expanded(
                     flex: 5,
                     child: Text(
@@ -331,9 +407,13 @@ class _Ranking extends StatelessWidget {
                     ),
                   ),
                   SizedBox(
-                    width: 40,
+                    width: total == null ? 40 : 52,
                     child: Text(
-                      '${row.films}',
+                      switch (total) {
+                        final total? when total > 0 =>
+                          '${(100 * row.films / total).round()}%',
+                        _ => '${row.films}',
+                      },
                       textAlign: TextAlign.end,
                       style: HomeLook.text(15, color: HomeLook.muted),
                     ),
@@ -347,27 +427,47 @@ class _Ranking extends StatelessWidget {
   }
 }
 
-/// When your films were made, a column a decade.
-class _Decades extends StatelessWidget {
-  const _Decades({required this.decades});
+/// How many films went with each span of time, a column each.
+class _Columns extends StatelessWidget {
+  const _Columns({
+    super.key,
+    required this.title,
+    required this.bars,
+    this.small = false,
+    this.labelWidth = 58,
+  });
 
-  final List<({int decade, int films})> decades;
+  final String title;
+  final List<({String label, int films})> bars;
+
+  /// Under a larger heading.
+  final bool small;
+
+  /// Room a label needs before every other one is left out.
+  final double labelWidth;
 
   static const _tallest = 120.0;
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final most = decades.fold(1, (most, row) => math.max(most, row.films));
+    final most = bars.fold(1, (most, row) => math.max(most, row.films));
     return Column(
-      key: const ValueKey('stats-decades'),
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        FilmHeading(l10n.statsDecades),
+        if (small)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 12),
+            child: Text(title,
+                style: HomeLook.text(15,
+                    weight: FontWeight.w600, color: HomeLook.body)),
+          )
+        else
+          FilmHeading(title),
         LayoutBuilder(builder: (context, constraints) {
-          final each = constraints.maxWidth / decades.length;
-          // A century of films on a phone: every other decade is named.
-          final step = (58 / each).ceil();
+          final each = constraints.maxWidth / bars.length;
+          // A century of films on a phone: only some are named.
+          final step = (labelWidth / each).ceil();
           return Column(
             children: [
               Container(
@@ -376,10 +476,10 @@ class _Decades extends StatelessWidget {
                 child: Row(
                   crossAxisAlignment: CrossAxisAlignment.end,
                   children: [
-                    for (final row in decades)
+                    for (final row in bars)
                       Expanded(
                         child: Tooltip(
-                          message: '${l10n.statsDecade(row.decade)}: '
+                          message: '${row.label}: '
                               '${l10n.profileStatsFilmCount(row.films)}',
                           child: Column(
                             mainAxisSize: MainAxisSize.min,
@@ -415,7 +515,7 @@ class _Decades extends StatelessWidget {
               const SizedBox(height: 8),
               Row(
                 children: [
-                  for (final (i, row) in decades.indexed)
+                  for (final (i, row) in bars.indexed)
                     Expanded(
                       child: SizedBox(
                         height: MediaQuery.textScalerOf(context).scale(20),
@@ -426,7 +526,7 @@ class _Decades extends StatelessWidget {
                                 minWidth: 0,
                                 maxWidth: 120,
                                 child: Text(
-                                  l10n.statsDecade(row.decade),
+                                  row.label,
                                   maxLines: 1,
                                   softWrap: false,
                                   style:
@@ -443,6 +543,129 @@ class _Decades extends StatelessWidget {
       ],
     );
   }
+}
+
+/// When films are watched: month by month, year by year, days in a row, and
+/// how many are seen again.
+class _Habits extends StatelessWidget {
+  const _Habits({required this.watching});
+
+  final WatchingSummary watching;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final w = watching;
+    final locale = l10n.localeName;
+    final months = w.months.isEmpty
+        ? null
+        : _Columns(
+            key: const ValueKey('stats-months'),
+            title: l10n.statsMonths,
+            small: true,
+            labelWidth: 38,
+            bars: [
+              for (final row in w.months)
+                (
+                  label: DateFormat.MMM(locale).format(row.month),
+                  films: row.films
+                ),
+            ],
+          );
+    final years = w.years.length < 2
+        ? null
+        : _Columns(
+            key: const ValueKey('stats-years'),
+            title: l10n.statsYears,
+            small: true,
+            labelWidth: 44,
+            bars: [
+              for (final row in w.years)
+                (label: '${row.year}', films: row.films),
+            ],
+          );
+    final share = w.watched == 0 ? 0 : (100 * w.rewatched / w.watched).round();
+    final facts = [
+      _fact(
+        'streak',
+        l10n.statsStreak,
+        l10n.statsDays(w.streak),
+        w.streakNow > 0 ? l10n.statsStreakNow(w.streakNow) : null,
+      ),
+      _fact('rewatch', l10n.statsRewatch, '$share%',
+          l10n.statsRewatched(w.rewatched)),
+      if (w.favourite case final film?)
+        _fact('favourite', l10n.statsFavourite, film.film.displayTitle,
+            '×${film.times ?? 2}'),
+    ];
+    return Column(
+      key: const ValueKey('stats-habits'),
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        FilmHeading(l10n.statsHabits),
+        Text(l10n.statsHabitsNote,
+            style: HomeLook.text(14, color: HomeLook.muted, height: 1.4)),
+        const SizedBox(height: 20),
+        LayoutBuilder(builder: (context, constraints) {
+          final wide = constraints.maxWidth >= 720;
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Wrap(
+                spacing: 48,
+                runSpacing: 20,
+                children: [
+                  for (final fact in facts)
+                    ConstrainedBox(
+                      constraints: BoxConstraints(
+                          minWidth: 150,
+                          maxWidth: math.min(constraints.maxWidth, 280)),
+                      child: fact,
+                    ),
+                ],
+              ),
+              const SizedBox(height: 32),
+              if (wide && months != null && years != null)
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Expanded(flex: 2, child: months),
+                    const SizedBox(width: 56),
+                    Expanded(child: years),
+                  ],
+                )
+              else ...[
+                if (months != null) months,
+                if (months != null && years != null) const SizedBox(height: 32),
+                if (years != null) years,
+              ],
+            ],
+          );
+        }),
+      ],
+    );
+  }
+
+  Widget _fact(String key, String label, String value, String? note) =>
+      MergeSemantics(
+        key: ValueKey('stats-$key'),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(label, style: HomeLook.text(14, color: HomeLook.muted)),
+            const SizedBox(height: 3),
+            Text(value,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: HomeLook.text(22,
+                    weight: FontWeight.w600, color: HomeLook.ink, height: 1.2)),
+            if (note != null) ...[
+              const SizedBox(height: 3),
+              Text(note, style: HomeLook.text(14, color: HomeLook.body)),
+            ],
+          ],
+        ),
+      );
 }
 
 /// The longest, the shortest, the oldest and the newest film you watched.

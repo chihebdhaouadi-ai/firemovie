@@ -33,6 +33,11 @@ Take _take({bool mine = false}) => Take(
     );
 
 class _FakeActions implements TakeActionsRepository {
+  List<TakeVersion> versions = const [];
+
+  @override
+  Future<List<TakeVersion>> history(int takeId) async => versions;
+
   final List<String> calls = [];
   ReportReason? reason;
   List<int>? recipients;

@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:bootstrap_icons/bootstrap_icons.dart';
 import 'package:flutter/material.dart';
 
@@ -8,8 +10,9 @@ import '../../../data/home_models.dart';
 import '../calm/calm_controls.dart';
 import '../calm/calm_poster.dart';
 
-/// The viewer's five favourite films, in no order. With room they stand side by
-/// side; on phones the first is as tall as the other four together.
+/// The viewer's five favourite films, in no order: side by side where there is
+/// room, three and two on phones. Always larger than the posters of the
+/// shelves under them, and no larger than they need to be.
 class TopFive extends StatelessWidget {
   const TopFive({
     super.key,
@@ -27,7 +30,10 @@ class TopFive extends StatelessWidget {
   final ValueChanged<int>? onAdd;
   final ValueChanged<Film> onOpen;
 
-  static const _gap = 8.0;
+  static const _gap = 14.0;
+
+  /// Width of one with room for all five.
+  static const _wide = 132.0;
 
   @override
   Widget build(BuildContext context) {
@@ -59,40 +65,16 @@ class TopFive extends StatelessWidget {
     return LayoutBuilder(
       builder: (context, constraints) {
         final width = constraints.maxWidth;
-        if (width >= 600) {
-          return Row(
-            children: [
-              for (var i = 0; i < 5; i++) ...[
-                if (i > 0) const SizedBox(width: _gap * 1.75),
-                Expanded(
-                  child: AspectRatio(aspectRatio: 2 / 3, child: place(i)),
-                ),
-              ],
-            ],
-          );
-        }
-        // Every poster keeps its 2:3 shape in this arrangement.
-        final first = (width - _gap * 4 / 3) / 2;
-        return SizedBox(
-          height: first * 1.5,
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              SizedBox(width: first, child: place(0)),
-              for (final pair in const [(1, 3), (2, 4)]) ...[
-                const SizedBox(width: _gap),
-                Expanded(
-                  child: Column(
-                    children: [
-                      Expanded(child: place(pair.$1)),
-                      const SizedBox(height: _gap),
-                      Expanded(child: place(pair.$2)),
-                    ],
-                  ),
-                ),
-              ],
-            ],
-          ),
+        final across = width >= 5 * 100 + 4 * _gap ? 5 : 3;
+        final each = math.min(_wide, (width - _gap * (across - 1)) / across);
+        return Wrap(
+          spacing: _gap,
+          runSpacing: _gap,
+          children: [
+            for (var i = 0; i < 5; i++)
+              // Rounding must not push the last one to a new row.
+              SizedBox(width: each - .01, height: each * 1.5, child: place(i)),
+          ],
         );
       },
     );
@@ -116,7 +98,7 @@ class _Place extends StatelessWidget {
   final VoidCallback onAdd;
   final ValueChanged<Film> onOpen;
 
-  static const _radius = 14.0;
+  static const _radius = 12.0;
 
   @override
   Widget build(BuildContext context) {

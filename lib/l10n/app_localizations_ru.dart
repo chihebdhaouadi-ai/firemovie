@@ -167,7 +167,7 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
-  String get homeTop5Title => 'Мои пять любимых';
+  String get homeTop5Title => 'Любимые фильмы';
 
   @override
   String get homeTop5AddLabel => 'Добавить фильм в твой топ-5';
@@ -4048,7 +4048,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get profileSavedHint => 'Здесь появятся сохранённые темы и списки.';
 
   @override
-  String get profileTopFive => 'Мои пять любимых';
+  String get profileTopFive => 'Любимые фильмы';
 
   @override
   String get challengesIntro =>
@@ -4725,6 +4725,148 @@ class AppLocalizationsRu extends AppLocalizations {
   String get navDarkMode => 'Тёмная тема';
 
   @override
+  String get collectionsStudios => 'Студии';
+
+  @override
+  String suggestionTitleFor(String title) {
+    return 'Посоветовать «$title»';
+  }
+
+  @override
+  String get suggestionChange => 'Изменить';
+
+  @override
+  String get suggestionFindFriend => 'Найти друга';
+
+  @override
+  String get suggestionNoFriendFound => 'Нет друга с таким именем.';
+
+  @override
+  String filmTakeInvite(String title) {
+    return 'Что скажешь о «$title»?';
+  }
+
+  @override
+  String get filmYourTake => 'Твоё мнение';
+
+  @override
+  String get takeEditedMark => 'Изменено';
+
+  @override
+  String get takeHistory => 'История изменений';
+
+  @override
+  String get takeHistoryNow => 'Сейчас';
+
+  @override
+  String get takeHistoryNone => 'Прежние версии этого мнения не сохранились.';
+
+  @override
+  String get takeHistoryFailed =>
+      'Не удалось загрузить историю. Попробуй ещё раз.';
+
+  @override
+  String get filmWatchedAgain => 'Пересмотрено';
+
+  @override
+  String get gamesSoon => 'Здесь скоро будут игры';
+
+  @override
+  String get gamesSoonBody =>
+      'Киноигры, чтобы играть с друзьями. Пока играть не во что.';
+
+  @override
+  String get statsCountries => 'Страны';
+
+  @override
+  String get statsMostDirectors => 'Самые частые режиссёры';
+
+  @override
+  String get statsActors => 'Самые частые актёры';
+
+  @override
+  String get statsSubgenres => 'Поджанры';
+
+  @override
+  String get statsFeelings => 'Твои обычные впечатления';
+
+  @override
+  String get statsHabits => 'Привычки';
+
+  @override
+  String get statsHabitsNote => 'Фильм считается в день, когда ты его отметил.';
+
+  @override
+  String get statsMonths => 'Месяцы';
+
+  @override
+  String get statsYears => 'Годы';
+
+  @override
+  String get statsStreak => 'Лучшая серия';
+
+  @override
+  String get statsRewatch => 'Доля пересмотров';
+
+  @override
+  String get statsFavourite => 'Чаще всего';
+
+  @override
+  String get statsReading =>
+      'Сведения о твоих фильмах ещё загружаются. Загляни через минуту.';
+
+  @override
+  String statsDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count дня',
+      many: '$count дней',
+      few: '$count дня',
+      one: '$count день',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String statsStreakNow(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Сейчас $count дня',
+      many: 'Сейчас $count дней',
+      few: 'Сейчас $count дня',
+      one: 'Сейчас $count день',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String statsFelt(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'По $count оценённым фильмам',
+      one: 'По $count оценённому фильму',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String statsRewatched(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count фильма пересмотрено',
+      many: '$count фильмов пересмотрено',
+      few: '$count фильма пересмотрено',
+      one: '$count фильм пересмотрен',
+      zero: 'Пока ничего не пересмотрено',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get homePost => 'Опубликовать';
 
   @override
@@ -5359,7 +5501,8 @@ class AppLocalizationsRu extends AppLocalizations {
       'Сохраняйте сюда фильмы на вечер, когда не знаете, что посмотреть.';
 
   @override
-  String get challengesLead => 'Следи за любимыми сагами вместе с друзьями.';
+  String get challengesLead =>
+      'Саги, режиссёры и студии, чтобы смотреть с друзьями.';
 
   @override
   String get challengeNew => 'Новый челлендж';
@@ -5388,14 +5531,14 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get challengesNothingJoined =>
-      'Здесь будут челленджи, в которых ты участвуешь.';
+      'Здесь будут коллекции, в которых ты участвуешь.';
 
   @override
   String get challengesNothingMine =>
       'Выбери несколько фильмов, придумай название и позови друзей.';
 
   @override
-  String get challengesNothingDone => 'Здесь будут пройденные челленджи.';
+  String get challengesNothingDone => 'Здесь будут пройденные коллекции.';
 
   @override
   String challengesNothingFound(String query) {
@@ -5463,7 +5606,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get challengeActivity => 'Активность';
 
   @override
-  String get challengesActivityTitle => 'В твоих челленджах';
+  String get challengesActivityTitle => 'В твоих коллекциях';
 
   @override
   String get challengeActivityEmpty =>
@@ -6229,7 +6372,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get tourListsSay =>
-      'Коллекции: ваш топ-5, просмотренное, «посмотреть» и свои списки.';
+      'Ваш профиль: любимые фильмы, просмотренное, «посмотреть» и свои списки.';
 
   @override
   String get tourListsMore =>
@@ -6335,10 +6478,10 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get tourOpenTask =>
-      'Задание второе: откройте «Вызовы» слева. Герои, сюда.';
+      'Задание второе: откройте «Коллекции» слева. Герои, сюда.';
 
   @override
-  String get tourOpenHint => 'Это кубок. Блестит, не пропустите.';
+  String get tourOpenHint => 'Это маленькая стопка карточек. Не пропустите.';
 
   @override
   String get tourOpenDone => 'Вы нашли арену. Саги, разложенные по жанрам.';

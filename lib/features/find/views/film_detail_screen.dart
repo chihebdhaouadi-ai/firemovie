@@ -9,7 +9,10 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../../features/home/views/widgets/calm/calm_controls.dart';
-import '../../../features/home/views/widgets/calm/compose_line.dart';
+import '../../film_reviews/presentation/widgets/take_actions.dart'
+    show editTake;
+import '../../../features/home/views/widgets/calm/compose_line.dart'
+    show WriterFace;
 import '../../../core/motion.dart';
 import '../../../core/theme/home_look.dart';
 import '../../../core/widgets/shimmer_loading.dart';
@@ -128,6 +131,10 @@ class _FilmDetailScreenState extends State<FilmDetailScreen> {
   Set<String>? _inLists;
   final Set<FilmListId> _listBusy = {};
 
+  /// How often the viewer saw it, once changed here.
+  int? _times;
+  bool _timesBusy = false;
+
   @override
   void initState() {
     super.initState();
@@ -244,6 +251,8 @@ class _FilmDetailScreenState extends State<FilmDetailScreen> {
             }
           } else {
             await _lists.remove(list, movie.id);
+            // Off the list, it starts afresh.
+            if (list == FilmListId.watched) _times = 1;
           }
         } catch (_) {
           if (!mounted) return;
@@ -254,6 +263,36 @@ class _FilmDetailScreenState extends State<FilmDetailScreen> {
         }
       },
     );
+  }
+
+  /// Seen once more, or with [undo] that taken back.
+  Future<void> _watchAgain(Movie movie, {bool undo = false}) async {
+    if (_timesBusy) return;
+    final l10n = context.l10n;
+    setState(() => _timesBusy = true);
+    try {
+      final times = await (undo
+          ? _lists.undoWatchAgain(movie.id)
+          : _lists.watchAgain(movie.id));
+      if (!mounted) return;
+      setState(() => _times = times);
+      if (undo) return;
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(SnackBar(
+          content: Text('${l10n.filmWatchedAgain} ×$times'),
+          action: SnackBarAction(
+            label: l10n.challengesUndo,
+            onPressed: () {
+              if (mounted) unawaited(_watchAgain(movie, undo: true));
+            },
+          ),
+        ));
+    } catch (_) {
+      if (mounted) _snack(l10n.filmListFailed);
+    } finally {
+      if (mounted) setState(() => _timesBusy = false);
+    }
   }
 
   Future<void> _openSuggest(Movie movie) async {
@@ -559,6 +598,11 @@ class _FilmDetailScreenState extends State<FilmDetailScreen> {
     final factsLine =
         Text(facts, style: HomeLook.text(15, color: HomeLook.muted));
     final directors = movie.directors;
+    final titleSize = roomy
+        ? (movie.title.length > 28 ? 32.0 : 40.0)
+        : (movie.title.length > 24 ? 22.0 : 27.0);
+    // The year and who directed it are one size, a fixed part of the title's.
+    final asideSize = (titleSize * .4).clamp(14.0, 16.0);
     final title = !known
         ? null
         : Semantics(
@@ -571,16 +615,14 @@ class _FilmDetailScreenState extends State<FilmDetailScreen> {
                   if (movie.year case final year?)
                     TextSpan(
                       text: '\u2002$year',
-                      style: HomeLook.text(roomy ? 22 : 17,
+                      style: HomeLook.text(asideSize,
                           color: HomeLook.muted, height: 1.1),
                     ),
                 ],
               ),
               key: const ValueKey('film-title'),
               style: HomeLook.text(
-                roomy
-                    ? (movie.title.length > 28 ? 32 : 40)
-                    : (movie.title.length > 24 ? 22 : 27),
+                titleSize,
                 weight: FontWeight.w700,
                 color: HomeLook.ink,
                 height: 1.1,
@@ -595,15 +637,15 @@ class _FilmDetailScreenState extends State<FilmDetailScreen> {
         if (title != null)
           // The director beside the title, or under a long one.
           Wrap(
-            spacing: 28,
-            runSpacing: 8,
+            spacing: 20,
+            runSpacing: 6,
             crossAxisAlignment: WrapCrossAlignment.end,
             children: [
               title,
               if (directors.isNotEmpty)
                 _Directors(
                   people: directors,
-                  size: roomy ? 17 : 16,
+                  size: asideSize,
                   onOpen: _openPerson,
                 ),
             ],
@@ -824,6 +866,16 @@ class _FilmDetailScreenState extends State<FilmDetailScreen> {
         toggle(FilmListId.watched),
         on: watched,
       ),
+      if (watched)
+        action(
+          'again',
+          BootstrapIcons.arrow_repeat,
+          switch (_times ?? movie.timesWatched) {
+            final times when times > 1 => '${l10n.filmWatchedAgain} ×$times',
+            _ => l10n.filmWatchedAgain,
+          },
+          _timesBusy ? null : () => unawaited(_watchAgain(movie)),
+        ),
       action(
         'watchlist',
         watchlist ? BootstrapIcons.clock_fill : BootstrapIcons.clock,
@@ -845,7 +897,11 @@ class _FilmDetailScreenState extends State<FilmDetailScreen> {
             children: [
               Expanded(child: buttons[i]),
               const SizedBox(width: 8),
-              Expanded(child: buttons[i + 1]),
+              Expanded(
+                child: i + 1 < buttons.length
+                    ? buttons[i + 1]
+                    : const SizedBox.shrink(),
+              ),
             ],
           ),
         ],
@@ -960,32 +1016,78 @@ class _FilmDetailScreenState extends State<FilmDetailScreen> {
     }
   }
 
-  /// One review per person: once the viewer has shared theirs, sharing goes.
-  static bool _canShare(MovieReviewsState state) {
-    final takes = state.takes;
-    return takes is AsyncReady<List<Take>> &&
-        !takes.value.any((take) => take.isMine && take.tag == TakeTag.review);
-  }
+  /// One review per person: once the viewer has shared theirs, it stands
+  /// where sharing was.
+  static Take? _mine(MovieReviewsState state) => switch (state.takes) {
+        AsyncReady(:final value) => value
+            .where((take) => take.isMine && take.tag == TakeTag.review)
+            .firstOrNull,
+        _ => null,
+      };
+
+  static bool _canShare(MovieReviewsState state) =>
+      state.takes is AsyncReady<List<Take>> && _mine(state) == null;
 
   Widget _takesSection(AppLocalizations l10n, MovieReviewsState state) {
     final movie = _detail ?? widget.movie;
+    final mine = _mine(state);
+    Widget people(List<Take> takes) => PeopleTakes(
+          takes: takes,
+          movieId: widget.movie.id,
+          repository: widget.reviewRepository,
+          cover: TakeCoverInfo(
+            film: Film(
+              imdbId: widget.movie.id,
+              title: movie.title,
+              posterUrl: movie.posterUrl,
+            ),
+            backdropUrl: movie.backdropUrl,
+            year: movie.year,
+          ),
+        );
     return Column(
       key: _takesKey,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         FilmHeading(l10n.reviewTakesTitle),
-        if (_canShare(state))
-          Padding(
-            padding: const EdgeInsets.only(bottom: 20),
-            child: ValueListenableBuilder(
-              valueListenable: Viewer.current,
-              builder: (context, viewer, _) => ComposeLine(
-                key: const ValueKey('film-add-take'),
-                text: l10n.filmShareYourTake,
-                name: viewer?.name,
-                avatarUrl: viewer?.avatarUrl,
-                onTap: _openTakeComposer,
-              ),
+        if (mine != null)
+          _TakePlace(
+            key: const ValueKey('film-my-take'),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Row(
+                  children: [
+                    Expanded(
+                      child: Text(l10n.filmYourTake,
+                          style: HomeLook.text(16,
+                              weight: FontWeight.w700, color: HomeLook.accent)),
+                    ),
+                    CalmPill(
+                      key: const ValueKey('film-edit-take'),
+                      icon: BootstrapIcons.pencil,
+                      text: l10n.takeActionEdit,
+                      tone: CalmPillTone.soft,
+                      height: 38,
+                      onTap: () => unawaited(editTake(context,
+                          take: mine, onEdited: _reviews.takeEdited)),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 12),
+                people([mine]),
+              ],
+            ),
+          )
+        else if (_canShare(state))
+          ValueListenableBuilder(
+            valueListenable: Viewer.current,
+            builder: (context, viewer, _) => _ShareTake(
+              key: const ValueKey('film-add-take'),
+              title: movie.title,
+              name: viewer?.name,
+              avatarUrl: viewer?.avatarUrl,
+              onTap: _openTakeComposer,
             ),
           ),
         switch (state.takes) {
@@ -1002,22 +1104,108 @@ class _FilmDetailScreenState extends State<FilmDetailScreen> {
               l10n.reviewTakesEmpty,
               style: HomeLook.text(16, color: HomeLook.muted),
             ),
-          AsyncReady(:final value) => PeopleTakes(
-              takes: value,
-              movieId: widget.movie.id,
-              repository: widget.reviewRepository,
-              cover: TakeCoverInfo(
-                film: Film(
-                  imdbId: widget.movie.id,
-                  title: movie.title,
-                  posterUrl: movie.posterUrl,
-                ),
-                backdropUrl: movie.backdropUrl,
-                year: movie.year,
-              ),
-            ),
+          AsyncReady(:final value) => people([
+              for (final take in value)
+                if (take != mine) take,
+            ]),
         },
       ],
+    );
+  }
+}
+
+/// Where the viewer's own take is or will be: the one tinted place among the
+/// takes, so it is seen first.
+class _TakePlace extends StatelessWidget {
+  const _TakePlace({super.key, required this.child, this.hovered = false});
+
+  final Widget child;
+  final bool hovered;
+
+  @override
+  Widget build(BuildContext context) => AnimatedContainer(
+        duration: calmMotion(HomeLook.hover),
+        margin: const EdgeInsets.only(bottom: 28),
+        padding: EdgeInsets.all(FilmPanel.inset(context)),
+        decoration: BoxDecoration(
+          color: HomeLook.accent.withValues(alpha: hovered ? .18 : .11),
+          borderRadius: BorderRadius.circular(FilmPanel.radius),
+          border: Border.all(
+              color: HomeLook.accent.withValues(alpha: hovered ? .9 : .5),
+              width: 1.5),
+        ),
+        child: child,
+      );
+}
+
+/// The way to a take of one's own. All of it is one button.
+class _ShareTake extends StatelessWidget {
+  const _ShareTake({
+    super.key,
+    required this.title,
+    required this.onTap,
+    this.name,
+    this.avatarUrl,
+  });
+
+  final String title;
+  final VoidCallback onTap;
+  final String? name;
+  final String? avatarUrl;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final ask =
+        title.isEmpty ? l10n.filmShareYourTake : l10n.filmTakeInvite(title);
+    return CalmTap(
+      onTap: onTap,
+      radius: FilmPanel.radius,
+      label: '$ask ${l10n.filmShareYourTake}',
+      builder: (context, hovered) => _TakePlace(
+        hovered: hovered,
+        child: LayoutBuilder(builder: (context, constraints) {
+          final button = Container(
+            constraints: const BoxConstraints(minHeight: 44),
+            padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 10),
+            decoration: BoxDecoration(
+              color: HomeLook.accent,
+              borderRadius: BorderRadius.circular(24),
+            ),
+            child: Center(
+              widthFactor: 1,
+              heightFactor: 1,
+              child: Text(l10n.filmShareYourTake,
+                  textAlign: TextAlign.center,
+                  style: HomeLook.text(15,
+                      weight: FontWeight.w600, color: HomeLook.onAccent)),
+            ),
+          );
+          final words = Row(
+            children: [
+              WriterFace(name: name, url: avatarUrl, size: 44),
+              const SizedBox(width: 14),
+              Expanded(
+                child: Text(ask,
+                    style: HomeLook.text(17,
+                        weight: FontWeight.w600,
+                        color: HomeLook.ink,
+                        height: 1.35)),
+              ),
+            ],
+          );
+          return constraints.maxWidth >= 480
+              ? Row(children: [
+                  Expanded(child: words),
+                  const SizedBox(width: 16),
+                  button,
+                ])
+              : Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [words, const SizedBox(height: 14), button],
+                );
+        }),
+      ),
     );
   }
 }
@@ -1040,7 +1228,7 @@ class _Directors extends StatelessWidget {
         crossAxisAlignment: WrapCrossAlignment.center,
         children: [
           Text(context.l10n.findDirectedBy,
-              style: HomeLook.text(15, color: HomeLook.muted, height: 1.4)),
+              style: HomeLook.text(size, color: HomeLook.muted, height: 1.4)),
           for (final (index, person) in people.indexed)
             _name(person, last: index == people.length - 1),
         ],

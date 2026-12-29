@@ -37,19 +37,21 @@ void main() {
     expect(find.text(_en.collectionsWatchlistEmpty), findsOneWidget);
   });
 
-  testWidgets('phones make the first of the top 5 as tall as the others',
+  testWidgets('favourites are small, and still larger than the shelves',
       (tester) async {
-    await _pumpTab(tester, _bloc(),
-        size: const Size(390, 844), top5: _films(5));
-    Rect place(int i) => tester.getRect(find.byKey(ValueKey('top5-$i')));
-
-    expect(place(1).top, moreOrLessEquals(place(2).top));
-    expect(place(1).bottom, moreOrLessEquals(place(4).bottom));
-    expect(place(2).right, lessThan(place(3).left));
-    for (var i = 1; i <= 5; i++) {
-      expect(place(i).height / place(i).width, closeTo(1.5, .03));
+    for (final (width, across) in const [(390.0, 3), (1000.0, 5)]) {
+      await _pumpTab(tester, _bloc(),
+          size: Size(width, 1600), top5: _films(5), watched: _films(9));
+      Rect place(int i) => tester.getRect(find.byKey(ValueKey('top5-$i')));
+      expect(place(across).top, place(1).top);
+      for (var i = 1; i <= 5; i++) {
+        expect(place(i).height / place(i).width, closeTo(1.5, .03));
+        expect(place(i).width, lessThanOrEqualTo(132));
+      }
+      final watched = tester.getSize(find.byKey(const ValueKey('wall-tt1')));
+      expect(watched.width, lessThan(place(1).width), reason: '$width');
+      await tester.pumpWidget(const SizedBox());
     }
-    expect(place(5).right, moreOrLessEquals(390, epsilon: .1));
   });
 
   testWidgets('shelves show films only, without adding or editing',
@@ -311,7 +313,6 @@ Future<void> _pumpTab(
       body: SingleChildScrollView(
         child: FilmsTab(
           movieLists: lists ?? FakeMovieListRepository(),
-          exitInset: (_) => 0,
           state: HomeLoaded(sections: {
             HomeList.top5: SectionContent(top5),
             HomeList.watched: SectionContent(watched),

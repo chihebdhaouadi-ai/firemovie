@@ -12,6 +12,7 @@ import '../../../../home/views/widgets/calm/calm_controls.dart';
 import '../../../../home/views/widgets/calm/shelf_poster.dart';
 import '../../../data/find_repository.dart';
 import '../../../data/movie.dart';
+import '../../films_like_screen.dart';
 import 'film_facts.dart';
 
 /// Where to go on from a film: the other parts of its story, then films like
@@ -160,6 +161,14 @@ class _RowState extends State<_Row> {
             children: [
               FilmHeading(
                 widget.title,
+                onTap: films == null
+                    ? null
+                    : () => unawaited(Navigator.of(context).push<void>(
+                          MaterialPageRoute<void>(
+                            builder: (_) => FilmsLikeScreen(
+                                title: widget.title, films: films),
+                          ),
+                        )),
                 // A mouse has no finger to swipe with.
                 trailing: wide && length > constraints.maxWidth
                     ? Row(

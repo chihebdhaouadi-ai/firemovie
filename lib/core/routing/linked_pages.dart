@@ -15,7 +15,7 @@ import '../../features/movie_lists/data/movie_list_repository.dart';
 import '../../features/movie_lists/presentation/movie_list_screen.dart';
 import '../../features/person/views/person_screen.dart';
 import '../../features/profile/views/challenge_screen.dart';
-import '../../features/profile/views/challenges_screen.dart';
+import '../../features/games/views/games_screen.dart';
 import '../../features/profile/views/profile_screen.dart';
 import '../../features/social/data/social_repository.dart';
 import '../../features/social/views/notifications_screen.dart';
@@ -33,7 +33,7 @@ Widget? pageForAddress(Uri address) {
     case AppAddress.search:
       return const FindFilmScreen();
     case AppAddress.challenges:
-      return const ChallengesScreen();
+      return const GamesScreen();
     case AppAddress.newHere:
       return const NewHerePage();
     case AppAddress.story:

@@ -12,6 +12,7 @@ import '../../../l10n/app_localizations.dart';
 import '../../find/data/recent_searches_store.dart';
 import '../../find/views/widgets/film/film_facts.dart' show FilmHeading;
 import '../../home/data/home_repository.dart';
+import '../../home/views/home_navigation.dart' show openChallenges;
 import '../../home/views/widgets/calm/calm_controls.dart';
 import '../../social/data/social_repository.dart';
 import '../data/challenge_repository.dart';
@@ -23,15 +24,15 @@ import 'widgets/challenge_search.dart';
 import 'widgets/saga_groups.dart';
 
 /// Which challenges the page lists.
-enum ChallengeFilter { all, joined, completed }
+enum ChallengeFilter { all, films, directors, studios, joined, completed }
 
-/// The sagas to watch with friends: those you were invited to and those you
+/// Collections: sagas, directors and studios to watch with friends: those you were invited to and those you
 /// are in, then the rest. Challenges people made themselves only show to those
 /// already in them. Wide windows show what the others in your challenges did
 /// beside them; phones a few lines of it.
 class ChallengesScreen extends StatefulWidget implements AddressedPage {
   @override
-  String? get address => AppAddress.challenges;
+  String? get address => AppAddress.collections;
 
   const ChallengesScreen({
     super.key,
@@ -213,7 +214,26 @@ class _ChallengesScreenState extends State<ChallengesScreen> {
     final heading = Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        CalmPageTitle(l10n.challengesTitle),
+        // Large text puts the button under the title.
+        Wrap(
+          alignment: WrapAlignment.spaceBetween,
+          crossAxisAlignment: WrapCrossAlignment.center,
+          spacing: 14,
+          runSpacing: 8,
+          children: [
+            CalmPageTitle(l10n.homeCollectionsTitle),
+            // Wide windows have the games in the side bar.
+            if (!WindowSizeClass.of(context).hasSideNav)
+              CalmPill(
+                key: const ValueKey('collections-challenges'),
+                icon: BootstrapIcons.controller,
+                text: l10n.navChallenges,
+                tone: CalmPillTone.soft,
+                height: 40,
+                onTap: () => openChallenges(context),
+              ),
+          ],
+        ),
         const SizedBox(height: 8),
         Text(
           l10n.challengesLead,
@@ -258,16 +278,23 @@ class _ChallengesScreenState extends State<ChallengesScreen> {
         ),
         if (_query.isEmpty) ...[
           const SizedBox(height: 10),
-          CalmTabs<ChallengeFilter>(
-            values: ChallengeFilter.values,
-            selected: _filter,
-            keyOf: (filter) => 'challenges-filter-${filter.name}',
-            label: (filter) => switch (filter) {
-              ChallengeFilter.all => l10n.challengesFilterAll,
-              ChallengeFilter.joined => l10n.challengesFilterJoined,
-              ChallengeFilter.completed => l10n.challengesFilterCompleted,
-            },
-            onSelected: (filter) => setState(() => _filter = filter),
+          // On one line; phones move it.
+          SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            child: CalmTabs<ChallengeFilter>(
+              values: ChallengeFilter.values,
+              selected: _filter,
+              keyOf: (filter) => 'challenges-filter-${filter.name}',
+              label: (filter) => switch (filter) {
+                ChallengeFilter.all => l10n.challengesFilterAll,
+                ChallengeFilter.films => l10n.challengeFilms,
+                ChallengeFilter.directors => l10n.statsDirectors,
+                ChallengeFilter.studios => l10n.collectionsStudios,
+                ChallengeFilter.joined => l10n.challengesFilterJoined,
+                ChallengeFilter.completed => l10n.challengesFilterCompleted,
+              },
+              onSelected: (filter) => setState(() => _filter = filter),
+            ),
           ),
         ],
       ],
@@ -304,6 +331,30 @@ class _ChallengesScreenState extends State<ChallengesScreen> {
     if (_query.isNotEmpty) return _results(l10n, curated);
 
     final all = [..._mine, ...curated];
+    final kind = switch (_filter) {
+      ChallengeFilter.directors => 'directors',
+      ChallengeFilter.studios => 'studios',
+      _ => null,
+    };
+    if (kind != null) {
+      return _cards([
+        for (final c in curated)
+          if (c.group == kind) c,
+      ]);
+    }
+    if (_filter == ChallengeFilter.films) {
+      final sagas = [
+        for (final c in curated)
+          if (!_makers.contains(c.group)) c,
+      ];
+      return _grouped([
+        for (final group in sagaGroups(sagas).entries)
+          (
+            null,
+            _sagas(group.key, sagaGroupName(l10n, group.key), group.value),
+          ),
+      ]);
+    }
     if (_filter != ChallengeFilter.all) {
       final shown = [
         for (final c in all)
@@ -314,10 +365,11 @@ class _ChallengesScreenState extends State<ChallengesScreen> {
             c,
       ];
       if (shown.isNotEmpty) return _cards(shown);
-      return switch (_filter) {
-        ChallengeFilter.joined => CalmEmpty(text: l10n.challengesNothingJoined),
-        _ => CalmEmpty(text: l10n.challengesNothingDone),
-      };
+      return CalmEmpty(
+        text: _filter == ChallengeFilter.joined
+            ? l10n.challengesNothingJoined
+            : l10n.challengesNothingDone,
+      );
     }
 
     final invited = [
@@ -342,7 +394,7 @@ class _ChallengesScreenState extends State<ChallengesScreen> {
         (l10n.challengesGroupInvites, _cards(invited, invited: true)),
       if (going.isNotEmpty) (l10n.challengesGroupContinue, _cards(going)),
       if (showActivity) (null, _activityList(l10n, 3)),
-      for (final group in sagaGroups(rest).entries)
+      for (final group in _makersFirst(sagaGroups(rest)))
         (
           null,
           _sagas(group.key, sagaGroupName(l10n, group.key), group.value),
@@ -350,18 +402,33 @@ class _ChallengesScreenState extends State<ChallengesScreen> {
       if (done.isNotEmpty)
         (null, _sagas('done', l10n.challengesFilterCompleted, done)),
     ];
-    return Column(
-      key: const ValueKey('tour-sagas'),
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        for (final (index, (title, content)) in groups.indexed) ...[
-          if (index > 0) const SizedBox(height: 44),
-          if (title != null) FilmHeading(title),
-          content,
-        ],
-      ],
-    );
+    return _grouped(groups);
   }
+
+  static const _makers = {'directors', 'studios'};
+
+  /// Directors and studios are two kinds among many, so they do not wait at
+  /// the end of the page.
+  static Iterable<MapEntry<String, List<WatchChallenge>>> _makersFirst(
+          Map<String, List<WatchChallenge>> groups) =>
+      [
+        for (final entry in groups.entries)
+          if (_makers.contains(entry.key)) entry,
+        for (final entry in groups.entries)
+          if (!_makers.contains(entry.key)) entry,
+      ];
+
+  Widget _grouped(List<(String?, Widget)> groups) => Column(
+        key: const ValueKey('tour-sagas'),
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          for (final (index, (title, content)) in groups.indexed) ...[
+            if (index > 0) const SizedBox(height: 44),
+            if (title != null) FilmHeading(title),
+            content,
+          ],
+        ],
+      );
 
   /// One kind of sagas: a first row of them, and the rest on request.
   Widget _sagas(String group, String name, List<WatchChallenge> sagas) =>

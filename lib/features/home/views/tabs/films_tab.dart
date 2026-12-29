@@ -2,10 +2,8 @@ import 'package:bootstrap_icons/bootstrap_icons.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
-import '../../../../core/auth/sign_in_prompt.dart';
 import '../../../../core/l10n_context.dart';
 import '../../../../core/layout/window_size.dart';
-import '../../../../core/widgets/scroll_exit_effect.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../film_reviews/data/review_repository.dart';
 import '../../../find/data/movie.dart';
@@ -25,28 +23,22 @@ import '../widgets/collections/list_shelf.dart';
 import '../widgets/collections/top_five.dart';
 import '../widgets/take_list_section.dart';
 
-/// What the lower part of Collections shows.
+/// What the lower part of one's own films shows.
 enum CollectionShelf { watched, watchlist, lists, takes }
 
-/// Collections: the top 5, then one shelf at a time of everything else.
+/// The first tab of one's own profile: five favourite films, then one shelf
+/// at a time of everything else.
 class FilmsTab extends StatefulWidget {
   const FilmsTab({
     super.key,
     required this.state,
-    required this.exitInset,
     this.reviews,
-    this.signedIn = true,
     this.movieLists,
   });
 
   final HomeLoaded state;
 
-  /// Pinned header height; the top 5 blurs and narrows once it passes it.
-  final ExitInset exitInset;
   final ReviewRepository? reviews;
-
-  /// Lists belong to an account, so guests see a sign-in prompt.
-  final bool signedIn;
 
   /// Where the lists load from; the real API when left out.
   final MovieListRepository? movieLists;
@@ -75,24 +67,14 @@ class _FilmsTabState extends State<FilmsTab> {
         counted(l10n.homeWatchedTitle, HomeList.watched),
       CollectionShelf.watchlist =>
         counted(l10n.homeWatchlistTitle, HomeList.watchlist),
-      CollectionShelf.lists => l10n.myListsTitle,
-      CollectionShelf.takes => l10n.homeMyTakesTitle,
+      CollectionShelf.lists => l10n.profileFilterLists,
+      CollectionShelf.takes => l10n.profileStatReviews,
     };
   }
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    if (!widget.signedIn) {
-      return ScrollExitEffect(
-        exitInset: widget.exitInset,
-        child: SignInPrompt(
-          title: l10n.authGuestPromptTitle,
-          body: l10n.authGuestPromptBody,
-          reason: l10n.authReasonHome,
-        ),
-      );
-    }
     final wide = WindowSizeClass.of(context).hasSideNav;
     final hasTop5 = switch (_section(HomeList.top5)) {
       SectionContent(:final films) => films.isNotEmpty,
@@ -102,66 +84,33 @@ class _FilmsTabState extends State<FilmsTab> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        if (wide)
-          CalmPageTitle(l10n.homeCollectionsTitle)
-        else
-          // Large text puts the button under the title.
-          Wrap(
-            alignment: WrapAlignment.spaceBetween,
-            crossAxisAlignment: WrapCrossAlignment.center,
-            spacing: 12,
-            runSpacing: 8,
-            children: [
-              CalmPageTitle(l10n.homeCollectionsTitle),
-              // Wide windows have challenges in the side bar.
-              CalmPill(
-                key: const ValueKey('collections-challenges'),
-                icon: BootstrapIcons.trophy,
-                text: l10n.navChallenges,
-                tone: CalmPillTone.soft,
-                height: 40,
-                onTap: () => openChallenges(context),
-              ),
-            ],
-          ),
-        SizedBox(height: wide ? 28 : 20),
-        ScrollExitEffect(
-          exitInset: widget.exitInset,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              FilmHeading(
-                l10n.homeTop5Title,
-                light: true,
-                trailing: hasTop5
-                    ? CalmPill(
-                        key: const ValueKey('top5-edit'),
-                        text: l10n.collectionsEdit,
-                        label: l10n.homeEditList(l10n.homeTop5Title),
-                        tone: CalmPillTone.soft,
-                        height: 40,
-                        onTap: () => openEditFilmList(
-                          context,
-                          list: HomeList.top5,
-                          title: l10n.homeTop5Title,
-                        ),
-                      )
-                    : null,
-              ),
-              TopFive(
-                state: _section(HomeList.top5),
-                onRetry: () => _retry(HomeList.top5),
-                onAdd: (slot) => openFind(
-                  context,
-                  args: FindFilmRouteArgs(target: AddTarget.top5, slot: slot),
-                ),
-                onOpen: (film) => openOverview(context, film),
-              ),
-            ],
-          ),
+        FilmHeading(
+          l10n.homeTop5Title,
+          trailing: hasTop5
+              ? CalmPill(
+                  key: const ValueKey('top5-edit'),
+                  text: l10n.collectionsEdit,
+                  label: l10n.homeEditList(l10n.homeTop5Title),
+                  tone: CalmPillTone.soft,
+                  height: 40,
+                  onTap: () => openEditFilmList(
+                    context,
+                    list: HomeList.top5,
+                    title: l10n.homeTop5Title,
+                  ),
+                )
+              : null,
         ),
-        SizedBox(height: wide ? 48 : 36),
+        TopFive(
+          state: _section(HomeList.top5),
+          onRetry: () => _retry(HomeList.top5),
+          onAdd: (slot) => openFind(
+            context,
+            args: FindFilmRouteArgs(target: AddTarget.top5, slot: slot),
+          ),
+          onOpen: (film) => openOverview(context, film),
+        ),
+        SizedBox(height: wide ? 40 : 32),
         CalmTabs<CollectionShelf>(
           values: CollectionShelf.values,
           selected: _shelf,

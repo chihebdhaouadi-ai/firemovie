@@ -127,6 +127,40 @@ void main() {
     expect(card('batman'), findsOneWidget);
   });
 
+  testWidgets('directors, studios and films apart', (tester) async {
+    WatchChallenge of(String key, String group) => WatchChallenge(
+        key: key,
+        name: key,
+        group: group,
+        total: 3,
+        watched: 0,
+        joined: false,
+        completed: false);
+    when(repository.fetchAll).thenAnswer((_) async => [
+          of('saw', 'horror'),
+          of('tarantino', 'directors'),
+          of('a24', 'studios'),
+        ]);
+    when(repository.fetchMine).thenAnswer((_) async => const []);
+    await pump(tester);
+    // Directors do not wait at the end of the page.
+    expect(tester.getRect(card('tarantino')).top,
+        lessThan(tester.getRect(card('saw')).top));
+    for (final (filter, key) in const [
+      (ChallengeFilter.films, 'saw'),
+      (ChallengeFilter.directors, 'tarantino'),
+      (ChallengeFilter.studios, 'a24'),
+    ]) {
+      await tester
+          .tap(find.byKey(ValueKey('challenges-filter-${filter.name}')));
+      await tester.pumpAndSettle();
+      for (final other in ['saw', 'tarantino', 'a24']) {
+        expect(card(other), other == key ? findsOneWidget : findsNothing,
+            reason: '${filter.name} $other');
+      }
+    }
+  });
+
   final field = find.byKey(const Key('challenges-search'));
   final panel = find.byKey(const Key('challenge-suggestions'));
   Finder offer(String key) => find.byKey(ValueKey('challenge-suggest-$key'));

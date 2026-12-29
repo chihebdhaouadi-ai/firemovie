@@ -140,7 +140,9 @@ class _FilmShelfState extends State<FilmShelf> {
           if (shown.isEmpty)
             CalmEmpty(text: l10n.listSearchEmpty)
           else
+            // Smaller than the favourites above them.
             PosterWall(
+              small: true,
               films: [
                 for (final film in shown)
                   WallFilm(

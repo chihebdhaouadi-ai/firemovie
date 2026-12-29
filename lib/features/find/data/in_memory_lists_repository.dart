@@ -79,6 +79,16 @@ class InMemoryListsRepository implements ListsRepository {
     );
   }
 
+  final _again = <String, int>{};
+
+  @override
+  Future<int> watchAgain(String filmId) async =>
+      1 + (_again[filmId] = (_again[filmId] ?? 0) + 1);
+
+  @override
+  Future<int> undoWatchAgain(String filmId) async =>
+      1 + (_again[filmId] = (_again[filmId] ?? 1) - 1);
+
   @override
   Future<void> remove(FilmListId list, String filmId) async {
     _lists[list]!.remove(filmId);

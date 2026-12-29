@@ -163,7 +163,7 @@ class AppLocalizationsKo extends AppLocalizations {
   }
 
   @override
-  String get homeTop5Title => '내 최애 다섯 편';
+  String get homeTop5Title => '좋아하는 영화';
 
   @override
   String get homeTop5AddLabel => '톱 5에 영화 추가';
@@ -3902,7 +3902,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get profileSavedHint => '저장한 토픽과 리스트가 여기에 보여요.';
 
   @override
-  String get profileTopFive => '내 최애 다섯 편';
+  String get profileTopFive => '좋아하는 영화';
 
   @override
   String get challengesIntro =>
@@ -4533,6 +4533,135 @@ class AppLocalizationsKo extends AppLocalizations {
   String get navDarkMode => '다크 모드';
 
   @override
+  String get collectionsStudios => '스튜디오';
+
+  @override
+  String suggestionTitleFor(String title) {
+    return '$title 추천하기';
+  }
+
+  @override
+  String get suggestionChange => '변경';
+
+  @override
+  String get suggestionFindFriend => '친구 검색';
+
+  @override
+  String get suggestionNoFriendFound => '그 이름의 친구가 없어요.';
+
+  @override
+  String filmTakeInvite(String title) {
+    return '$title, 어땠나요?';
+  }
+
+  @override
+  String get filmYourTake => '내 감상';
+
+  @override
+  String get takeEditedMark => '수정됨';
+
+  @override
+  String get takeHistory => '수정 기록';
+
+  @override
+  String get takeHistoryNow => '현재';
+
+  @override
+  String get takeHistoryNone => '이전 버전은 저장되지 않았어요.';
+
+  @override
+  String get takeHistoryFailed => '기록을 불러오지 못했어요. 다시 시도하세요.';
+
+  @override
+  String get filmWatchedAgain => '다시 봤어요';
+
+  @override
+  String get gamesSoon => '게임이 여기로 와요';
+
+  @override
+  String get gamesSoonBody => '친구와 함께하는 영화 게임. 아직 할 수 있는 게임은 없어요.';
+
+  @override
+  String get statsCountries => '국가';
+
+  @override
+  String get statsMostDirectors => '가장 많이 본 감독';
+
+  @override
+  String get statsActors => '가장 많이 본 배우';
+
+  @override
+  String get statsSubgenres => '하위 장르';
+
+  @override
+  String get statsFeelings => '나의 평균 감상';
+
+  @override
+  String get statsHabits => '관람 습관';
+
+  @override
+  String get statsHabitsNote => '본 영화로 표시한 날을 기준으로 세요.';
+
+  @override
+  String get statsMonths => '월별';
+
+  @override
+  String get statsYears => '연도별';
+
+  @override
+  String get statsStreak => '최장 연속';
+
+  @override
+  String get statsRewatch => '재관람 비율';
+
+  @override
+  String get statsFavourite => '가장 많이 본 영화';
+
+  @override
+  String get statsReading => '영화 정보를 아직 읽는 중이에요. 잠시 후 다시 보세요.';
+
+  @override
+  String statsDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count일',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String statsStreakNow(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '지금 $count일',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String statsFelt(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '평가한 $count편 기준',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String statsRewatched(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count편을 다시 봤어요',
+      zero: '아직 다시 본 영화가 없어요',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get homePost => '게시';
 
   @override
@@ -5142,7 +5271,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get collectionsWatchlistEmpty => '뭘 볼지 모르는 저녁을 위해 영화를 저장해 두세요.';
 
   @override
-  String get challengesLead => '좋아하는 시리즈를 친구와 함께 따라가세요.';
+  String get challengesLead => '시리즈, 감독, 스튜디오를 친구와 함께 보세요.';
 
   @override
   String get challengeNew => '새 챌린지';
@@ -5169,13 +5298,13 @@ class AppLocalizationsKo extends AppLocalizations {
   String get challengesPeopleEmpty => '아직 참여할 공개 챌린지가 없어요. 첫 챌린지를 만들어 보세요.';
 
   @override
-  String get challengesNothingJoined => '참여한 챌린지가 여기에 보여요.';
+  String get challengesNothingJoined => '참여한 컬렉션이 여기에 보여요.';
 
   @override
   String get challengesNothingMine => '영화를 몇 편 고르고 이름을 정해 친구를 초대하세요.';
 
   @override
-  String get challengesNothingDone => '완료한 챌린지가 여기에 보여요.';
+  String get challengesNothingDone => '완료한 컬렉션이 여기에 보여요.';
 
   @override
   String challengesNothingFound(String query) {
@@ -5241,7 +5370,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get challengeActivity => '활동';
 
   @override
-  String get challengesActivityTitle => '내 챌린지에서';
+  String get challengesActivityTitle => '내 컬렉션에서';
 
   @override
   String get challengeActivityEmpty => '누군가 참여하거나 영화를 보면 여기에 보여요.';
@@ -5967,7 +6096,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get tourInboxMore => '영화를 대화로 바로 보내요. ‘이건 꼭 봐!’ 버튼이 드디어 생겼어요.';
 
   @override
-  String get tourListsSay => '컬렉션: Top 5, 본 영화, 볼 영화, 내 목록.';
+  String get tourListsSay => '프로필: 좋아하는 영화, 본 영화, 볼 영화, 내 목록.';
 
   @override
   String get tourListsMore => '오늘 못 고르겠으면 목록에서 랜덤으로 뽑고 제 탓을 하세요.';
@@ -6059,10 +6188,10 @@ class AppLocalizationsKo extends AppLocalizations {
   String get tourWatchDone => '대단해요! 저장됐어요. 영화의 밤까지 컬렉션의 ‘볼 영화’에서 기다려요.';
 
   @override
-  String get tourOpenTask => '퀘스트 2: 왼쪽의 ‘챌린지’를 열어요. 영웅은 이쪽.';
+  String get tourOpenTask => '퀘스트 2: 왼쪽의 ‘컬렉션’을 열어요. 영웅은 이쪽.';
 
   @override
-  String get tourOpenHint => '트로피 버튼이에요. 반짝여서 못 지나쳐요.';
+  String get tourOpenHint => '작은 카드 더미 버튼이에요. 못 지나쳐요.';
 
   @override
   String get tourOpenDone => '경기장을 찾았네요. 시리즈가 종류별로 정리돼 있어요.';

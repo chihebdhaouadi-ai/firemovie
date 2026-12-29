@@ -12,6 +12,8 @@ Map<String, List<WatchChallenge>> sagaGroups(List<WatchChallenge> sagas) {
 
 /// What a kind of sagas is called; empty for one this version does not know.
 String sagaGroupName(AppLocalizations l10n, String group) => switch (group) {
+      'directors' => l10n.statsDirectors,
+      'studios' => l10n.collectionsStudios,
       'heroes' => l10n.sagaGroupHeroes,
       'scifi' => l10n.sagaGroupScifi,
       'action' => l10n.sagaGroupAction,

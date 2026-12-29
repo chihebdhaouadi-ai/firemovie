@@ -1,7 +1,7 @@
 import 'package:bootstrap_icons/bootstrap_icons.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
-import 'package:intl/intl.dart';
+import 'package:intl/intl.dart' show NumberFormat;
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../../../../core/l10n_context.dart';
@@ -13,13 +13,27 @@ import '../../../data/movie.dart';
 
 /// A heading of the film page.
 class FilmHeading extends StatelessWidget {
-  const FilmHeading(this.text, {super.key, this.trailing, this.light = false});
+  const FilmHeading(this.text,
+      {super.key, this.trailing, this.light = false, this.onTap});
 
   final String text;
   final Widget? trailing;
 
   /// Under a page's own title, which it should not compete with.
   final bool light;
+
+  /// Opens all of what it stands over; a chevron says so.
+  final VoidCallback? onTap;
+
+  Widget _words(bool hovered) => Text(
+        text,
+        style: HomeLook.text(18,
+                weight: light ? FontWeight.w400 : FontWeight.w600,
+                color: light ? HomeLook.body : HomeLook.ink,
+                height: 1.25,
+                tracking: -.015)
+            .copyWith(decoration: hovered ? TextDecoration.underline : null),
+      );
 
   @override
   Widget build(BuildContext context) => Padding(
@@ -29,14 +43,33 @@ class FilmHeading extends StatelessWidget {
             Expanded(
               child: Semantics(
                 header: true,
-                child: Text(
-                  text,
-                  style: HomeLook.text(18,
-                      weight: light ? FontWeight.w400 : FontWeight.w600,
-                      color: light ? HomeLook.body : HomeLook.ink,
-                      height: 1.25,
-                      tracking: -.015),
-                ),
+                child: switch (onTap) {
+                  null => _words(false),
+                  final onTap => Align(
+                      alignment: AlignmentDirectional.centerStart,
+                      child: CalmTap(
+                        onTap: onTap,
+                        radius: 8,
+                        builder: (context, hovered) => Padding(
+                          padding: const EdgeInsets.symmetric(vertical: 8),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Flexible(child: _words(hovered)),
+                              const SizedBox(width: 8),
+                              Icon(
+                                Directionality.of(context) == TextDirection.rtl
+                                    ? BootstrapIcons.chevron_left
+                                    : BootstrapIcons.chevron_right,
+                                size: 14,
+                                color: hovered ? HomeLook.ink : HomeLook.muted,
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ),
+                },
               ),
             ),
             if (trailing case final trailing?) ...[

@@ -32,6 +32,7 @@ import '../page_translation.dart';
 import '../reaction_labels.dart';
 import 'take_actions.dart';
 import 'post_action.dart';
+import 'take_history.dart';
 import 'take_heart.dart';
 import 'take_save_button.dart';
 import 'take_photo.dart';
@@ -612,15 +613,23 @@ class _WideDiscussionState extends State<WideDiscussion>
   }
 
   Widget _author() {
-    final l10n = context.l10n;
     final take = _take;
-    final details = postDetails(context, widget.item);
-    return _Person(
-      name: take.authorName,
-      avatarUrl: take.authorAvatarUrl,
-      size: 44,
-      onTap: () => _openPerson(take.authorId, isMe: take.isMine),
-      detail: take.edited ? '$details, ${l10n.takeEdited}' : details,
+    return Row(
+      children: [
+        Flexible(
+          child: _Person(
+            name: take.authorName,
+            avatarUrl: take.authorAvatarUrl,
+            size: 44,
+            onTap: () => _openPerson(take.authorId, isMe: take.isMine),
+            detail: postDetails(context, widget.item),
+          ),
+        ),
+        if (take.edited) ...[
+          const SizedBox(width: 14),
+          TakeEditedMark(take: take, actions: widget.actions),
+        ],
+      ],
     );
   }
 

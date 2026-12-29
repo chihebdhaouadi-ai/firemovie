@@ -149,6 +149,16 @@ enum _TakeAction { share, save, edit, delete, report, copyLink, copyText }
 String takeShareLink(Take take) =>
     '${ApiConfig.webUrl}${AppAddress.take(take.id)}';
 
+/// Lets the author change [take]; [onEdited] gets it as it is then.
+Future<void> editTake(
+  BuildContext context, {
+  required Take take,
+  required ValueChanged<Take> onEdited,
+  TakeActionsRepository? actions,
+}) =>
+    _runTakeAction(context, _TakeAction.edit,
+        take: take, onEdited: onEdited, onDeleted: () {}, actions: actions);
+
 /// Runs one take action: the same whether it comes from the ⋯ sheet on a
 /// review or the ⋯ options in the top right of a take's page. Save is handled
 /// by the page's options button itself, since it keeps the bookmark state.

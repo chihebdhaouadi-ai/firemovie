@@ -33,7 +33,7 @@ class _Watching implements WatchingSummaryRepository {
   bool fail = true;
 
   @override
-  Future<WatchingSummary> fetch() async =>
+  Future<WatchingSummary> fetch([String language = 'en']) async =>
       fail ? throw Exception('offline') : _summary;
 }
 
@@ -55,6 +55,34 @@ final _summary = WatchingSummary.fromJson({
     for (var decade = 1920; decade <= 2020; decade += 10)
       {'decade': decade, 'films': decade == 1930 ? 0 : (decade - 1900) ~/ 10},
   ],
+  'countries': [
+    {'name': 'United States', 'films': 30},
+  ],
+  'actors': [
+    {'name': 'Al Pacino', 'films': 6},
+  ],
+  'subgenres': [
+    {'name': 'Neo-noir', 'films': 9},
+  ],
+  'read': 48,
+  'feelings': [
+    {'reaction': 'loved', 'films': 6},
+    {'reaction': 'from_a_newer_server', 'films': 5},
+    {'reaction': 'scary', 'films': 2},
+  ],
+  'felt': 8,
+  'months': [
+    for (var month = 1; month <= 12; month++)
+      {'year': 2026, 'month': month, 'films': month % 5},
+  ],
+  'years': [
+    {'year': 2025, 'films': 20},
+    {'year': 2026, 'films': 28},
+  ],
+  'streak': 6,
+  'streak_now': 2,
+  'rewatched': 12,
+  'favourite': {'film_id': 'tt7', 'title': 'Heat', 'times': 4},
   'longest': {
     'film_id': 'tt1',
     'title': 'The Longest Film With A Long Name',
@@ -102,6 +130,51 @@ Future<void> _pump(
 }
 
 void main() {
+  testWidgets('habits, actors, countries, subgenres and feelings',
+      (tester) async {
+    tester.view.physicalSize = const Size(1000, 4000);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(MaterialApp(
+      theme: AppTheme.dark(),
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      supportedLocales: AppLocalizations.supportedLocales,
+      home: Scaffold(
+        body: SingleChildScrollView(
+          child: ProfileStatsPanel(
+            reviews: _Reviews(const []),
+            movieLists: FakeMovieListRepository(),
+            watching: _Watching()..fail = false,
+          ),
+        ),
+      ),
+    ));
+    await tester.pumpAndSettle();
+    for (final text in [
+      _en.statsHabits,
+      _en.statsMonths,
+      _en.statsYears,
+      _en.statsDays(6),
+      _en.statsStreakNow(2),
+      // Twelve of 48.
+      '25%',
+      _en.statsRewatched(12),
+      'Heat',
+      '×4',
+      'United States',
+      'Al Pacino',
+      'Neo-noir',
+      _en.statsFelt(8),
+      // Loved six of the eight.
+      '75%',
+    ]) {
+      expect(find.text(text), findsWidgets, reason: text);
+    }
+    // Every film was read.
+    expect(find.text(_en.statsReading), findsNothing);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('says what the films add up to', (tester) async {
     await _pump(tester);
     expect(find.text('${_en.statsSeen(48)} ${_en.statsHours(97)}'),

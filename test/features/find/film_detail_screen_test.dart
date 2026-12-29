@@ -229,7 +229,7 @@ void main() {
     expect(find.text(_en.filmAddTake), findsNothing);
   });
 
-  testWidgets('Share your take is a line right under What people said',
+  testWidgets('Share your take is right under What people said',
       (tester) async {
     for (final size in const [Size(390, 844), Size(1280, 1600)]) {
       await _pump(
@@ -251,12 +251,66 @@ void main() {
 
       await tester.ensureVisible(line);
       await tester.pumpAndSettle();
-      await tester.tap(find.text(_en.homePost));
+      await tester.tap(find.text(_en.filmShareYourTake));
       await tester.pumpAndSettle();
       // A sheet on phones, a pop-up on wide windows.
       expect(find.text(_en.takeSpoilerNo), findsOneWidget);
       await tester.pumpWidget(const SizedBox());
     }
+  });
+
+  testWidgets('your own take stands where sharing was, once', (tester) async {
+    await _pump(
+      tester,
+      reviewApi: ReviewApi(takes: [
+        takeJson(id: 1, body: 'Somebody else'),
+        takeJson(id: 2, body: 'My words', isMine: true, edited: true),
+      ]),
+    );
+    final place = find.byKey(const ValueKey('film-my-take'));
+    expect(find.byKey(const ValueKey('film-add-take')), findsNothing);
+    expect(
+        find.descendant(of: place, matching: find.textContaining('My words')),
+        findsOneWidget);
+    expect(find.textContaining('My words'), findsOneWidget);
+    expect(tester.getRect(place).bottom,
+        lessThan(tester.getRect(find.textContaining('Somebody else')).top));
+    expect(find.byKey(const ValueKey('take-edited-2')), findsOneWidget);
+    expect(find.byKey(const ValueKey('take-edited-1')), findsNothing);
+    await tester.ensureVisible(find.byKey(const ValueKey('film-edit-take')));
+    await tester.tap(find.byKey(const ValueKey('film-edit-take')));
+    await tester.pumpAndSettle();
+    expect(find.widgetWithText(TextField, 'My words'), findsOneWidget);
+  });
+
+  testWidgets('a watched film can be seen again, and that taken back',
+      (tester) async {
+    await _pump(tester, reviewApi: ReviewApi());
+    final again = find.byKey(const ValueKey('film-again'));
+    expect(again, findsNothing);
+    await _tapText(tester, _en.homeWatchedTitle);
+    await tester.tap(again);
+    await tester.pumpAndSettle();
+    expect(find.text('${_en.filmWatchedAgain} ×2'), findsNWidgets(2));
+    await tester.tap(find.text(_en.challengesUndo));
+    await tester.pumpAndSettle();
+    expect(
+        find.descendant(of: again, matching: find.text(_en.filmWatchedAgain)),
+        findsOneWidget);
+  });
+
+  testWidgets('the year and the director are one size, well under the title',
+      (tester) async {
+    await _pump(tester, reviewApi: ReviewApi());
+    final title = tester.widget<Text>(find.byKey(const ValueKey('film-title')));
+    final span = title.textSpan! as TextSpan;
+    final year = (span.children!.single as TextSpan).style!.fontSize!;
+    final director = tester
+        .widget<Text>(find.textContaining('Quentin Tarantino'))
+        .style!
+        .fontSize!;
+    expect(year, director);
+    expect(year, lessThan(title.style!.fontSize! / 2 + 2));
   });
 
   testWidgets('the director stands beside the title and opens their page',
@@ -320,6 +374,16 @@ void main() {
     // The other parts of the story come first.
     expect(tester.getTopLeft(find.text(_en.filmRelated)).dy,
         lessThan(tester.getTopLeft(find.text(_en.filmSimilar)).dy));
+    // The words over a row open all of it.
+    await tester.ensureVisible(find.text(_en.filmSimilar));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(_en.filmSimilar));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('films-like-all')), findsOneWidget);
+    expect(find.byWidgetPredicate((it) => '${it.key}'.contains('wall-tt')),
+        findsWidgets);
+    await tester.tap(find.byKey(const ValueKey('films-like-back')));
+    await tester.pumpAndSettle();
   });
 
   testWidgets('without such films the page has no rows for them',

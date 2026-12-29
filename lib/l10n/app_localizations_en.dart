@@ -169,7 +169,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get homeTop5Title => 'My five faves';
+  String get homeTop5Title => 'Favorite Films';
 
   @override
   String get homeTop5AddLabel => 'Add a film to your Top 5';
@@ -3982,7 +3982,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get profileSavedHint => 'Topics and lists you save show up here.';
 
   @override
-  String get profileTopFive => 'My five faves';
+  String get profileTopFive => 'Favorite Films';
 
   @override
   String get challengesIntro =>
@@ -4637,6 +4637,141 @@ class AppLocalizationsEn extends AppLocalizations {
   String get navDarkMode => 'Dark mode';
 
   @override
+  String get collectionsStudios => 'Studios';
+
+  @override
+  String suggestionTitleFor(String title) {
+    return 'Recommend $title';
+  }
+
+  @override
+  String get suggestionChange => 'Change';
+
+  @override
+  String get suggestionFindFriend => 'Search friends';
+
+  @override
+  String get suggestionNoFriendFound => 'No friend by that name.';
+
+  @override
+  String filmTakeInvite(String title) {
+    return 'What did you think of $title?';
+  }
+
+  @override
+  String get filmYourTake => 'Your take';
+
+  @override
+  String get takeEditedMark => 'Edited';
+
+  @override
+  String get takeHistory => 'Edit history';
+
+  @override
+  String get takeHistoryNow => 'Now';
+
+  @override
+  String get takeHistoryNone => 'Earlier versions of this take were not kept.';
+
+  @override
+  String get takeHistoryFailed => 'Couldn’t load the history. Try again.';
+
+  @override
+  String get filmWatchedAgain => 'Watched again';
+
+  @override
+  String get gamesSoon => 'Games are coming here';
+
+  @override
+  String get gamesSoonBody =>
+      'Film games to play with your friends. Nothing to play yet.';
+
+  @override
+  String get statsCountries => 'Countries';
+
+  @override
+  String get statsMostDirectors => 'Most watched directors';
+
+  @override
+  String get statsActors => 'Most watched actors';
+
+  @override
+  String get statsSubgenres => 'Subgenres';
+
+  @override
+  String get statsFeelings => 'Your average experience';
+
+  @override
+  String get statsHabits => 'Viewing habits';
+
+  @override
+  String get statsHabitsNote => 'Films count on the day you mark them watched.';
+
+  @override
+  String get statsMonths => 'Months';
+
+  @override
+  String get statsYears => 'Years';
+
+  @override
+  String get statsStreak => 'Longest streak';
+
+  @override
+  String get statsRewatch => 'Rewatch rate';
+
+  @override
+  String get statsFavourite => 'Watched most';
+
+  @override
+  String get statsReading =>
+      'Still reading details of your films. Look again in a minute.';
+
+  @override
+  String statsDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count days',
+      one: '1 day',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String statsStreakNow(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count days right now',
+      one: '1 day right now',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String statsFelt(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'From $count films you rated',
+      one: 'From 1 film you rated',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String statsRewatched(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count films seen again',
+      one: '1 film seen again',
+      zero: 'No film seen twice yet',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get homePost => 'Post';
 
   @override
@@ -5266,7 +5401,8 @@ class AppLocalizationsEn extends AppLocalizations {
       'Save films here for the evenings you don’t know what to watch.';
 
   @override
-  String get challengesLead => 'Track your favorite sagas with friends.';
+  String get challengesLead =>
+      'Sagas, directors and studios to watch with friends.';
 
   @override
   String get challengeNew => 'New challenge';
@@ -5294,14 +5430,14 @@ class AppLocalizationsEn extends AppLocalizations {
       'No public challenges to join yet. Make the first one.';
 
   @override
-  String get challengesNothingJoined => 'Challenges you join will be here.';
+  String get challengesNothingJoined => 'Collections you join will be here.';
 
   @override
   String get challengesNothingMine =>
       'Pick a few films, give it a name and invite your friends.';
 
   @override
-  String get challengesNothingDone => 'Challenges you finish will be here.';
+  String get challengesNothingDone => 'Collections you finish will be here.';
 
   @override
   String challengesNothingFound(String query) {
@@ -5370,7 +5506,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get challengeActivity => 'Activity';
 
   @override
-  String get challengesActivityTitle => 'In your challenges';
+  String get challengesActivityTitle => 'In your collections';
 
   @override
   String get challengeActivityEmpty =>
@@ -6124,7 +6260,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get tourListsSay =>
-      'Collections: your Top 5, what you watched, what you\'ll watch and your own lists.';
+      'Your profile: your favorite films, what you watched, what you\'ll watch and your own lists.';
 
   @override
   String get tourListsMore =>
@@ -6231,10 +6367,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get tourOpenTask =>
-      'Quest two: open Challenges, on the left. Heroes this way.';
+      'Quest two: open Collections, on the left. Heroes this way.';
 
   @override
-  String get tourOpenHint => 'It\'s the trophy. Shiny, hard to miss.';
+  String get tourOpenHint => 'It\'s the little stack of cards. Hard to miss.';
 
   @override
   String get tourOpenDone => 'You found the arena. Sagas, sorted by kind.';

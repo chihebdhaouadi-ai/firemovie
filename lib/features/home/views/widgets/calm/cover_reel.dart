@@ -39,15 +39,16 @@ class CoverReel extends StatefulWidget {
 }
 
 class _CoverReelState extends State<CoverReel> {
-  /// Fewer covers than this keep the size they have in a longer list.
-  static const _least = 4;
+  /// Five places, the first cover in front and each next one a step behind
+  /// it. A shorter list leaves the last ones open; a longer one goes on when
+  /// it is moved.
+  static const _slots = 5;
 
   /// How much of a cover shows beside the one in front of it.
-  static const _shown = .82;
-  static const _widest = 210.0;
+  static const _shown = .64;
 
-  /// Covers of a longer list are cut off at the end, so the row goes on.
-  static const _cut = .45;
+  /// Large enough to tell the films, small enough to leave the post its words.
+  static const _widest = 116.0;
   static const _hold = Duration(milliseconds: 320);
   static const _again = Duration(seconds: 4);
 
@@ -155,21 +156,14 @@ class _CoverReelState extends State<CoverReel> {
   @override
   Widget build(BuildContext context) => LayoutBuilder(
         builder: (context, constraints) {
-          final wide = constraints.maxWidth;
           final films = _films.value;
           final count = math.max(1, films.length);
-          final slots = math.max(_least, count);
-          // Five or fewer are shown whole.
-          final whole = 1 + (math.min(slots, 5) - 1) * _shown;
-          final cut = 1 + (_least - 1) * _shown + _cut;
-          final width = math.min(wide / (count <= 5 ? whole : cut), _widest);
-          final covers = width + (count - 1) * width * _shown;
-          final scrolls = covers > wide + 1;
-          // With room to spare they stand apart.
-          final step = scrolls || count == 1
-              ? width * _shown
-              : math.min(width + 6, (wide - width) / (count - 1));
-          final length = width + (count - 1) * step;
+          const across = 1 + (_slots - 1) * _shown;
+          final width = math.min(constraints.maxWidth / across, _widest);
+          final wide = width * across;
+          final step = width * _shown;
+          final scrolls = count > _slots;
+          final length = width + (math.max(count, _slots) - 1) * step;
           final radius = (width * .07).clamp(5.0, 12.0);
           final rtl = Directionality.of(context) == TextDirection.rtl;
 
@@ -177,6 +171,7 @@ class _CoverReelState extends State<CoverReel> {
 
           int? at(Offset position) {
             final x = (rtl ? wide - position.dx : position.dx) + offset();
+            if (x < 0) return null;
             final index = x <= width ? 0 : ((x - width) / step).ceil();
             return index < count ? index : null;
           }
@@ -184,8 +179,9 @@ class _CoverReelState extends State<CoverReel> {
           Rect place(int index) {
             final start = index * step - offset();
             final box = context.findRenderObject()! as RenderBox;
-            return box.localToGlobal(
-                    Offset(rtl ? wide - start - width : start, 0)) &
+            // In a wider post the row stands at the start.
+            return box.localToGlobal(Offset(
+                    rtl ? constraints.maxWidth - start - width : start, 0)) &
                 Size(width, width * 1.5);
           }
 
@@ -215,6 +211,21 @@ class _CoverReelState extends State<CoverReel> {
                 ),
               );
 
+          // Where a film could still be.
+          Widget open(int index) => PositionedDirectional(
+                start: step * index,
+                top: 0,
+                bottom: 0,
+                width: width,
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    color: HomeLook.background,
+                    borderRadius: BorderRadius.circular(radius),
+                    border: Border.all(color: HomeLook.line),
+                  ),
+                ),
+              );
+
           final row = SingleChildScrollView(
             controller: _scroll,
             scrollDirection: Axis.horizontal,
@@ -231,6 +242,7 @@ class _CoverReelState extends State<CoverReel> {
                   return Stack(
                     clipBehavior: Clip.none,
                     children: [
+                      for (var i = _slots - 1; i >= count; i--) open(i),
                       for (var i = math.min(last, count - 1);
                           i >= math.max(first, 0);
                           i--)
@@ -243,78 +255,90 @@ class _CoverReelState extends State<CoverReel> {
             ),
           );
 
-          return RawGestureDetector(
-            gestures: {
-              LongPressGestureRecognizer: GestureRecognizerFactoryWithHandlers<
-                  LongPressGestureRecognizer>(
-                () => LongPressGestureRecognizer(duration: _hold),
-                (recognizer) => recognizer
-                  ..onLongPressStart = (details) {
-                    final index = at(details.localPosition);
-                    if (index != null) _pop(index, place(index));
-                  }
-                  // Still held: sliding runs through the films.
-                  ..onLongPressMoveUpdate = (details) {
-                    _peek?.slide(details.localOffsetFromOrigin.dx);
-                  }
-                  ..onLongPressEnd = (_) {
-                    _peek?.settle();
-                  },
-              ),
-            },
-            excludeFromSemantics: true,
-            child: Listener(
-              onPointerDown: (_) => unawaited(_reach()),
-              child: MouseRegion(
-                onEnter: (_) {
-                  unawaited(_reach());
-                  setState(() => _mouse = true);
+          return Align(
+            alignment: AlignmentDirectional.centerStart,
+            heightFactor: 1,
+            child: SizedBox(
+              width: wide,
+              child: RawGestureDetector(
+                gestures: {
+                  LongPressGestureRecognizer:
+                      GestureRecognizerFactoryWithHandlers<
+                          LongPressGestureRecognizer>(
+                    () => LongPressGestureRecognizer(duration: _hold),
+                    (recognizer) => recognizer
+                      ..onLongPressStart = (details) {
+                        final index = at(details.localPosition);
+                        if (index != null) _pop(index, place(index));
+                      }
+                      // Still held: sliding runs through the films.
+                      ..onLongPressMoveUpdate = (details) {
+                        _peek?.slide(details.localOffsetFromOrigin.dx);
+                      }
+                      ..onLongPressEnd = (_) {
+                        _peek?.settle();
+                      },
+                  ),
                 },
-                onHover: (event) => _raise(at(event.localPosition)),
-                onExit: (_) => setState(() {
-                  _mouse = false;
-                  _raised = null;
-                }),
-                child: SizedBox(
-                  height: width * 1.5,
-                  child: ClipRect(
-                    clipper: const _Sideways(),
-                    child: Stack(
-                      fit: StackFit.expand,
-                      clipBehavior: Clip.none,
-                      children: [
-                        ScrollConfiguration(
-                          behavior: ScrollConfiguration.of(context).copyWith(
-                            scrollbars: false,
-                            // The mouse drags the row like a finger.
-                            dragDevices: PointerDeviceKind.values.toSet(),
-                          ),
-                          child: row,
+                excludeFromSemantics: true,
+                child: Listener(
+                  onPointerDown: (_) => unawaited(_reach()),
+                  child: MouseRegion(
+                    onEnter: (_) {
+                      unawaited(_reach());
+                      setState(() => _mouse = true);
+                    },
+                    onHover: (event) => _raise(at(event.localPosition)),
+                    onExit: (_) => setState(() {
+                      _mouse = false;
+                      _raised = null;
+                    }),
+                    child: SizedBox(
+                      height: width * 1.5,
+                      child: ClipRect(
+                        clipper: const _Sideways(),
+                        child: Stack(
+                          fit: StackFit.expand,
+                          clipBehavior: Clip.none,
+                          children: [
+                            ScrollConfiguration(
+                              behavior:
+                                  ScrollConfiguration.of(context).copyWith(
+                                scrollbars: false,
+                                // The mouse drags the row like a finger.
+                                dragDevices: PointerDeviceKind.values.toSet(),
+                              ),
+                              child: row,
+                            ),
+                            if (scrolls)
+                              ListenableBuilder(
+                                listenable: _scroll,
+                                builder: (context, _) {
+                                  final left = offset();
+                                  final right = length - wide - left;
+                                  return Stack(
+                                    fit: StackFit.expand,
+                                    children: [
+                                      CoverShade(
+                                          width: width * .35,
+                                          strength: left / 60,
+                                          atStart: true),
+                                      CoverShade(
+                                          width: width * .35,
+                                          strength: right / 60),
+                                      if (_mouse && left > 1)
+                                        _Arrow(
+                                            back: true, onTap: () => _page(-1)),
+                                      if (_mouse && right > 1)
+                                        _Arrow(
+                                            back: false, onTap: () => _page(1)),
+                                    ],
+                                  );
+                                },
+                              ),
+                          ],
                         ),
-                        if (scrolls)
-                          ListenableBuilder(
-                            listenable: _scroll,
-                            builder: (context, _) {
-                              final left = offset();
-                              final right = length - wide - left;
-                              return Stack(
-                                fit: StackFit.expand,
-                                children: [
-                                  CoverShade(
-                                      width: width * .8,
-                                      strength: left / 60,
-                                      atStart: true),
-                                  CoverShade(
-                                      width: width * .8, strength: right / 60),
-                                  if (_mouse && left > 1)
-                                    _Arrow(back: true, onTap: () => _page(-1)),
-                                  if (_mouse && right > 1)
-                                    _Arrow(back: false, onTap: () => _page(1)),
-                                ],
-                              );
-                            },
-                          ),
-                      ],
+                      ),
                     ),
                   ),
                 ),

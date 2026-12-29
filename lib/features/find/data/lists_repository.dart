@@ -77,6 +77,12 @@ abstract class ListsRepository {
 
   Future<void> remove(FilmListId list, String filmId);
 
+  /// A watched film seen once more; how often that makes.
+  Future<int> watchAgain(String filmId);
+
+  /// Takes the last time back.
+  Future<int> undoWatchAgain(String filmId);
+
   /// Merge [movie] with up-to-date membership flags for the current user.
   Future<List<String>> membershipFlags(String filmId);
 }

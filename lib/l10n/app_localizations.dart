@@ -415,7 +415,7 @@ abstract class AppLocalizations {
   /// No description provided for @homeTop5Title.
   ///
   /// In en, this message translates to:
-  /// **'My five faves'**
+  /// **'Favorite Films'**
   String get homeTop5Title;
 
   /// No description provided for @homeTop5AddLabel.
@@ -6890,7 +6890,7 @@ abstract class AppLocalizations {
   /// No description provided for @profileTopFive.
   ///
   /// In en, this message translates to:
-  /// **'My five faves'**
+  /// **'Favorite Films'**
   String get profileTopFive;
 
   /// No description provided for @challengesIntro.
@@ -7883,6 +7883,198 @@ abstract class AppLocalizations {
   /// **'Dark mode'**
   String get navDarkMode;
 
+  /// No description provided for @collectionsStudios.
+  ///
+  /// In en, this message translates to:
+  /// **'Studios'**
+  String get collectionsStudios;
+
+  /// No description provided for @suggestionTitleFor.
+  ///
+  /// In en, this message translates to:
+  /// **'Recommend {title}'**
+  String suggestionTitleFor(String title);
+
+  /// No description provided for @suggestionChange.
+  ///
+  /// In en, this message translates to:
+  /// **'Change'**
+  String get suggestionChange;
+
+  /// No description provided for @suggestionFindFriend.
+  ///
+  /// In en, this message translates to:
+  /// **'Search friends'**
+  String get suggestionFindFriend;
+
+  /// No description provided for @suggestionNoFriendFound.
+  ///
+  /// In en, this message translates to:
+  /// **'No friend by that name.'**
+  String get suggestionNoFriendFound;
+
+  /// No description provided for @filmTakeInvite.
+  ///
+  /// In en, this message translates to:
+  /// **'What did you think of {title}?'**
+  String filmTakeInvite(String title);
+
+  /// No description provided for @filmYourTake.
+  ///
+  /// In en, this message translates to:
+  /// **'Your take'**
+  String get filmYourTake;
+
+  /// No description provided for @takeEditedMark.
+  ///
+  /// In en, this message translates to:
+  /// **'Edited'**
+  String get takeEditedMark;
+
+  /// No description provided for @takeHistory.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit history'**
+  String get takeHistory;
+
+  /// No description provided for @takeHistoryNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Now'**
+  String get takeHistoryNow;
+
+  /// No description provided for @takeHistoryNone.
+  ///
+  /// In en, this message translates to:
+  /// **'Earlier versions of this take were not kept.'**
+  String get takeHistoryNone;
+
+  /// No description provided for @takeHistoryFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn’t load the history. Try again.'**
+  String get takeHistoryFailed;
+
+  /// No description provided for @filmWatchedAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Watched again'**
+  String get filmWatchedAgain;
+
+  /// No description provided for @gamesSoon.
+  ///
+  /// In en, this message translates to:
+  /// **'Games are coming here'**
+  String get gamesSoon;
+
+  /// No description provided for @gamesSoonBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Film games to play with your friends. Nothing to play yet.'**
+  String get gamesSoonBody;
+
+  /// No description provided for @statsCountries.
+  ///
+  /// In en, this message translates to:
+  /// **'Countries'**
+  String get statsCountries;
+
+  /// No description provided for @statsMostDirectors.
+  ///
+  /// In en, this message translates to:
+  /// **'Most watched directors'**
+  String get statsMostDirectors;
+
+  /// No description provided for @statsActors.
+  ///
+  /// In en, this message translates to:
+  /// **'Most watched actors'**
+  String get statsActors;
+
+  /// No description provided for @statsSubgenres.
+  ///
+  /// In en, this message translates to:
+  /// **'Subgenres'**
+  String get statsSubgenres;
+
+  /// No description provided for @statsFeelings.
+  ///
+  /// In en, this message translates to:
+  /// **'Your average experience'**
+  String get statsFeelings;
+
+  /// No description provided for @statsHabits.
+  ///
+  /// In en, this message translates to:
+  /// **'Viewing habits'**
+  String get statsHabits;
+
+  /// No description provided for @statsHabitsNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Films count on the day you mark them watched.'**
+  String get statsHabitsNote;
+
+  /// No description provided for @statsMonths.
+  ///
+  /// In en, this message translates to:
+  /// **'Months'**
+  String get statsMonths;
+
+  /// No description provided for @statsYears.
+  ///
+  /// In en, this message translates to:
+  /// **'Years'**
+  String get statsYears;
+
+  /// No description provided for @statsStreak.
+  ///
+  /// In en, this message translates to:
+  /// **'Longest streak'**
+  String get statsStreak;
+
+  /// No description provided for @statsRewatch.
+  ///
+  /// In en, this message translates to:
+  /// **'Rewatch rate'**
+  String get statsRewatch;
+
+  /// No description provided for @statsFavourite.
+  ///
+  /// In en, this message translates to:
+  /// **'Watched most'**
+  String get statsFavourite;
+
+  /// No description provided for @statsReading.
+  ///
+  /// In en, this message translates to:
+  /// **'Still reading details of your films. Look again in a minute.'**
+  String get statsReading;
+
+  /// No description provided for @statsDays.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 day} other{{count} days}}'**
+  String statsDays(int count);
+
+  /// No description provided for @statsStreakNow.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 day right now} other{{count} days right now}}'**
+  String statsStreakNow(int count);
+
+  /// No description provided for @statsFelt.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{From 1 film you rated} other{From {count} films you rated}}'**
+  String statsFelt(int count);
+
+  /// No description provided for @statsRewatched.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{No film seen twice yet} =1{1 film seen again} other{{count} films seen again}}'**
+  String statsRewatched(int count);
+
   /// No description provided for @homePost.
   ///
   /// In en, this message translates to:
@@ -8780,7 +8972,7 @@ abstract class AppLocalizations {
   /// No description provided for @challengesLead.
   ///
   /// In en, this message translates to:
-  /// **'Track your favorite sagas with friends.'**
+  /// **'Sagas, directors and studios to watch with friends.'**
   String get challengesLead;
 
   /// No description provided for @challengeNew.
@@ -8834,7 +9026,7 @@ abstract class AppLocalizations {
   /// No description provided for @challengesNothingJoined.
   ///
   /// In en, this message translates to:
-  /// **'Challenges you join will be here.'**
+  /// **'Collections you join will be here.'**
   String get challengesNothingJoined;
 
   /// No description provided for @challengesNothingMine.
@@ -8846,7 +9038,7 @@ abstract class AppLocalizations {
   /// No description provided for @challengesNothingDone.
   ///
   /// In en, this message translates to:
-  /// **'Challenges you finish will be here.'**
+  /// **'Collections you finish will be here.'**
   String get challengesNothingDone;
 
   /// No description provided for @challengesNothingFound.
@@ -8966,7 +9158,7 @@ abstract class AppLocalizations {
   /// No description provided for @challengesActivityTitle.
   ///
   /// In en, this message translates to:
-  /// **'In your challenges'**
+  /// **'In your collections'**
   String get challengesActivityTitle;
 
   /// No description provided for @challengeActivityEmpty.
@@ -10178,7 +10370,7 @@ abstract class AppLocalizations {
   /// No description provided for @tourListsSay.
   ///
   /// In en, this message translates to:
-  /// **'Collections: your Top 5, what you watched, what you\'ll watch and your own lists.'**
+  /// **'Your profile: your favorite films, what you watched, what you\'ll watch and your own lists.'**
   String get tourListsSay;
 
   /// No description provided for @tourListsMore.
@@ -10352,13 +10544,13 @@ abstract class AppLocalizations {
   /// No description provided for @tourOpenTask.
   ///
   /// In en, this message translates to:
-  /// **'Quest two: open Challenges, on the left. Heroes this way.'**
+  /// **'Quest two: open Collections, on the left. Heroes this way.'**
   String get tourOpenTask;
 
   /// No description provided for @tourOpenHint.
   ///
   /// In en, this message translates to:
-  /// **'It\'s the trophy. Shiny, hard to miss.'**
+  /// **'It\'s the little stack of cards. Hard to miss.'**
   String get tourOpenHint;
 
   /// No description provided for @tourOpenDone.

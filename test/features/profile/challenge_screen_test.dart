@@ -96,6 +96,35 @@ void main() {
     await tester.pumpAndSettle();
   });
 
+  testWidgets('marking a film of one you are not in joins it first',
+      (tester) async {
+    shown = challenge('c1', name: 'Heist month');
+    final home = await pump(tester);
+    var joinedBefore = false;
+    when(() => repository.join('c1')).thenAnswer((_) async {
+      joinedBefore = home.calls.isEmpty;
+      return shown = challenge('c1', name: 'Heist month', joined: true);
+    });
+    await tester.tap(find.byKey(const ValueKey('challenge-check-c1-1')));
+    await tester.pumpAndSettle();
+    expect(joinedBefore, isTrue);
+    expect(home.calls, ['add watched c1-1']);
+    expect(find.byKey(const Key('challenge-join')), findsNothing);
+    // Taking it back does not join again.
+    await tester.tap(find.byKey(const ValueKey('challenge-check-c1-1')));
+    await tester.pumpAndSettle();
+    verify(() => repository.join('c1')).called(1);
+  });
+
+  testWidgets('Join stands beside the name', (tester) async {
+    shown = challenge('c1', name: 'Heist month');
+    await pump(tester);
+    final name = tester.getRect(find.text('Heist month').first);
+    final join = tester.getRect(find.byKey(const Key('challenge-join')));
+    expect(join.left, greaterThan(name.right));
+    expect(join.center.dy, closeTo(name.center.dy, 2));
+  });
+
   testWidgets('a film that cannot be saved goes back', (tester) async {
     await pump(tester, home: FakeHome(fail: true));
     final before = at(tester, meUser);

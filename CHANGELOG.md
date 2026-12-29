@@ -12,6 +12,13 @@ All notable changes to the FilmSage Flutter client. Format:
 - Web: a bee-guided tour of the app in all nine languages, with tasks to complete along the way and a short review at the end that is sent to the server (the privacy page says so) (saved on the device, copied by the person). It opens only from the invite link, `/?tour=invite`.
 
 ### Changed
+- Collections (`/collections`) is what Watch challenges was, with 22 directors and 15 studios beside the sagas; Join stands beside the name, and marking a film of one joins it (#88, server #100).
+- Challenges (`/challenges`) is a place for games to come: a 3D board that answers the pointer (`shaders/arcade.frag`) (#88).
+- One's own films, lists and takes moved from Collections to the profile's first tab, with smaller favourites (#88).
+- Film page: the year and the director are one size; your own take stands first in a tinted box where sharing was, with Edit; an edited take opens its history; Similar Films opens all of them; a watched film can be marked watched again (#88).
+- Lists in posts: five overlapping covers, places left open where there are fewer (#88).
+- Recommend: named after the film, with a search for friends (#88).
+- Stats: habits by month and year, longest streak, rewatch rate, subgenres, countries, actors and how films make you feel (#88).
 - Wide windows: notifications, light or dark, Post and the profile are in the side bar; the top bar keeps the wordmark and search (#87).
 - Explore: the column beside the posts starts level with the kinds and moves with them, has quieter words and larger links, and suggests who to follow (#87).
 - Posts light up under the mouse and open from anywhere on them; shelf posters lift (#87).

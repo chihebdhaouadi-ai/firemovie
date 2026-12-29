@@ -9,7 +9,7 @@ import '../../find/data/movie.dart';
 import '../../find/views/find_film_screen.dart';
 import '../../find/views/find_route_args.dart';
 import '../../find/views/film_detail_screen.dart';
-import '../../profile/views/challenges_screen.dart';
+import '../../games/views/games_screen.dart';
 import '../../profile/views/profile_screen.dart';
 import '../bloc/home_bloc.dart';
 import '../bloc/home_screen_event.dart';
@@ -30,7 +30,7 @@ void openProfile(BuildContext context) {
   ));
 }
 
-/// Every watch challenge, with search and filters. Account-only.
+/// The place for games with friends. Account-only.
 void openChallenges(BuildContext context) {
   unawaited(requireAuth(
     context,
@@ -38,7 +38,7 @@ void openChallenges(BuildContext context) {
     action: () async {
       if (!context.mounted) return;
       await Navigator.of(context).push<void>(
-        MaterialPageRoute<void>(builder: (_) => const ChallengesScreen()),
+        MaterialPageRoute<void>(builder: (_) => const GamesScreen()),
       );
     },
   ));

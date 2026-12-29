@@ -48,7 +48,7 @@ void main() {
         reviews: reviews ?? _Reviews(),
         signedIn: signedIn,
         tucked: tucked,
-        address: () => '/challenges',
+        address: () => '/collections',
         child: Stack(children: [
           for (final MapEntry(:key, :value) in targets.entries)
             Positioned.fromRect(
@@ -101,7 +101,7 @@ void main() {
     }
     // Challenges were open and the friend asked before the bee got there.
     expect(tasks, 3);
-    expect(opened, contains(TourPlace.challenges));
+    expect(opened, contains(TourPlace.collections));
     expect(opened.last, TourPlace.explore);
 
     await tap(tester, 'tour-face-🤩');

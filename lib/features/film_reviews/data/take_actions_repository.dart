@@ -4,6 +4,9 @@ import '../domain/report_reason.dart';
 import '../domain/take.dart';
 import 'review_parser.dart';
 
+/// What a take said, from [writtenAt] until it was changed.
+typedef TakeVersion = ({String body, DateTime writtenAt});
+
 /// What a viewer can do to a take beyond voting and commenting: open it on
 /// its own, edit or delete their own, report someone else's, or send it to
 /// friends.
@@ -17,6 +20,9 @@ abstract interface class TakeActionsRepository {
     required String body,
     bool? spoiler,
   });
+
+  /// What it said before it was edited, the latest first.
+  Future<List<TakeVersion>> history(int takeId);
 
   Future<void> deleteTake(int takeId);
 
@@ -63,6 +69,17 @@ class ApiTakeActionsRepository implements TakeActionsRepository {
         },
       ),
     );
+  }
+
+  @override
+  Future<List<TakeVersion>> history(int takeId) async {
+    final json = await _client.getJson('${_path(takeId)}history/');
+    return [
+      for (final row in json['data'] as List? ?? const [])
+        if (row case {'body': final String body, 'written_at': final String at})
+          if (DateTime.tryParse(at) case final written?)
+            (body: body, writtenAt: written),
+    ];
   }
 
   @override

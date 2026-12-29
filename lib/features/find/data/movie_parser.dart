@@ -70,6 +70,7 @@ abstract final class MovieParser {
       rated: _string(json['rated']),
       voteAverage: vote,
       inLists: inLists,
+      timesWatched: json['times_watched'] as int? ?? 0,
       trailerUrl: _httpsUrl(json['trailer_url']),
       trailerYoutubeId: _youtubeId(json['trailer_youtube_id']),
       cast: [
@@ -184,6 +185,7 @@ extension MovieCopy on Movie {
       rated: rated,
       watchProviders: providers,
       inLists: inLists,
+      timesWatched: timesWatched,
       trailerUrl: trailerUrl,
       trailerYoutubeId: trailerYoutubeId,
       cast: cast,
@@ -206,6 +208,7 @@ extension MovieCopy on Movie {
       rated: rated,
       watchProviders: watchProviders,
       inLists: value,
+      timesWatched: timesWatched,
       trailerUrl: trailerUrl,
       trailerYoutubeId: trailerYoutubeId,
       cast: cast,

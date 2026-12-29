@@ -28,6 +28,7 @@ import 'take_heart.dart';
 import 'take_film_cover.dart';
 import 'spoiler_shield.dart';
 import 'take_actions.dart';
+import 'take_history.dart';
 import 'translatable_text.dart';
 
 /// "What people said" on the film page: the best liked takes, and more on
@@ -510,6 +511,10 @@ class _TakeMeta extends StatelessWidget {
       children: [
         if (createdAt != null)
           Text(relativeTakeTime(context, createdAt), style: muted),
+        if (take.edited) ...[
+          const SizedBox(width: 10),
+          TakeEditedMark(take: take),
+        ],
         if (isTop) ...[
           const SizedBox(width: 8),
           Container(

@@ -39,6 +39,7 @@ class MovieSuggestionScreen extends StatefulWidget {
 class _MovieSuggestionScreenState extends State<MovieSuggestionScreen> {
   final _searchController = TextEditingController();
   final _commentController = TextEditingController();
+  final _friendController = TextEditingController();
   final Set<int> _selected = {};
   Timer? _timer;
   int _searchSequence = 0;
@@ -66,6 +67,7 @@ class _MovieSuggestionScreenState extends State<MovieSuggestionScreen> {
     _timer?.cancel();
     _searchController.dispose();
     _commentController.dispose();
+    _friendController.dispose();
     super.dispose();
   }
 
@@ -206,7 +208,14 @@ class _MovieSuggestionScreenState extends State<MovieSuggestionScreen> {
         backgroundColor: AppColors.background,
         elevation: 0,
         scrolledUnderElevation: 0,
-        title: Text(l10n.suggestionTitle),
+        title: Text(
+          switch (_movie) {
+            final movie? => l10n.suggestionTitleFor(movie.displayTitle),
+            null => l10n.suggestionTitle,
+          },
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+        ),
       ),
       body: SafeArea(
         top: false,
@@ -216,8 +225,6 @@ class _MovieSuggestionScreenState extends State<MovieSuggestionScreen> {
             child: ListView(
               padding: EdgeInsets.symmetric(horizontal: tokens.spaceLg),
               children: [
-                _SectionTitle(title: l10n.suggestionMovieSection),
-                SizedBox(height: tokens.spaceSm),
                 _movieSection(context),
                 SizedBox(height: tokens.spaceLg),
                 _SectionTitle(title: l10n.suggestionRecipientsSection),
@@ -258,7 +265,7 @@ class _MovieSuggestionScreenState extends State<MovieSuggestionScreen> {
         movie: movie,
         trailing: TextButton(
           onPressed: _clearMovie,
-          child: Text(l10n.suggestionChangeMovie),
+          child: Text(l10n.suggestionChange),
         ),
       );
     }
@@ -329,17 +336,35 @@ class _MovieSuggestionScreenState extends State<MovieSuggestionScreen> {
     if (_friendsFailed) return _Message(text: l10n.suggestionFriendsFailed);
     if (_friends.isEmpty) return _Message(text: l10n.suggestionNoFriends);
 
+    final words = _friendController.text.trim().toLowerCase();
+    final shown = [
+      for (final friend in _friends)
+        if (friend.username.toLowerCase().contains(words)) friend,
+    ];
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        CheckboxListTile(
-          value: _allSelected,
-          onChanged: _toggleAll,
-          title: Text(l10n.suggestionSelectAll),
-          controlAffinity: ListTileControlAffinity.leading,
-          contentPadding: EdgeInsets.zero,
+        TextField(
+          key: const ValueKey('suggestion-find-friend'),
+          controller: _friendController,
+          onChanged: (_) => setState(() {}),
+          decoration: InputDecoration(
+            hintText: l10n.suggestionFindFriend,
+            prefixIcon: const Icon(BootstrapIcons.search, size: 18),
+          ),
         ),
-        for (final friend in _friends)
+        const SizedBox(height: 6),
+        if (shown.isEmpty) _Message(text: l10n.suggestionNoFriendFound),
+        // Everyone, so not beside a few found by name.
+        if (words.isEmpty)
+          CheckboxListTile(
+            value: _allSelected,
+            onChanged: _toggleAll,
+            title: Text(l10n.suggestionSelectAll),
+            controlAffinity: ListTileControlAffinity.leading,
+            contentPadding: EdgeInsets.zero,
+          ),
+        for (final friend in shown)
           CheckboxListTile(
             value: _selected.contains(friend.id),
             onChanged: (value) => _toggleFriend(friend.id, value),

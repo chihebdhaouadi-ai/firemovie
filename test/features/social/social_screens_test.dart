@@ -520,6 +520,27 @@ void main() {
       expect(sendButton(tester).onPressed, isNull);
     });
 
+    testWidgets('friends are found by name, and stay chosen', (tester) async {
+      final client = MockClient((request) async => http.Response(
+            jsonEncode(friendsJson([user(9, 'kira'), user(10, 'milo')])),
+            200,
+            headers: _json,
+          ));
+      await pumpSuggest(tester, client, preselected: {9});
+      final field = find.byKey(const ValueKey('suggestion-find-friend'));
+      await tester.enterText(field, 'MIL');
+      await tester.pumpAndSettle();
+      expect(find.text('milo'), findsOneWidget);
+      expect(find.text('kira'), findsNothing);
+      expect(find.text(_en.suggestionSelectAll), findsNothing);
+      await tester.enterText(field, 'nobody');
+      await tester.pumpAndSettle();
+      expect(find.text(_en.suggestionNoFriendFound), findsOneWidget);
+      await tester.enterText(field, '');
+      await tester.pumpAndSettle();
+      expect(checkbox(tester, 'kira').value, isTrue);
+    });
+
     testWidgets('select all toggles every friend', (tester) async {
       final client = MockClient((request) async {
         return http.Response(
