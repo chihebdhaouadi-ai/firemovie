@@ -15,6 +15,7 @@ import 'package:film_wise_mobile/core/routing/app_router.dart';
 import 'package:film_wise_mobile/core/routing/linked_pages.dart';
 import 'package:film_wise_mobile/core/session.dart';
 import 'package:film_wise_mobile/core/theme/app_theme.dart';
+import 'package:film_wise_mobile/core/theme/text_size.dart';
 import 'package:film_wise_mobile/core/web_phone_frame.dart';
 import 'package:film_wise_mobile/core/widgets/app_sheet.dart';
 import 'package:film_wise_mobile/core/widgets/paper_grain.dart';
@@ -193,6 +194,9 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
                 .copyWith(
               disableAnimations:
                   kIsWeb || MediaQuery.of(context).disableAnimations,
+              textScaler: WideTextScaler.forWidth(
+                  MediaQuery.sizeOf(context).width,
+                  MediaQuery.textScalerOf(context)),
             ),
             // Default status-bar style for the theme. Screens that draw under
             // the status bar (the profile cover) set their own; this one

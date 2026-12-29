@@ -12,6 +12,7 @@ All notable changes to the FilmSage Flutter client. Format:
 - Web: a bee-guided tour of the app in all nine languages, with tasks to complete along the way and a short review at the end that is sent to the server (the privacy page says so) (saved on the device, copied by the person). It opens only from the invite link, `/?tour=invite`.
 
 ### Changed
+- Text is a tenth smaller in windows with the side bar, never under 12; phones keep their sizes (#94).
 - Pick at random covers the whole window: only the films and the way back; a click picks (#93).
 - Own profile: Takes stand before Lists and look as they do on other people's profiles; Favorite Films is in lighter words (#93).
 - People are talking: the hearts are grey outlines, not red (#93).
