@@ -2,10 +2,12 @@ import 'dart:async';
 
 import 'package:bootstrap_icons/bootstrap_icons.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart' show OverflowBoxFit;
 import 'package:image_picker/image_picker.dart';
 
 import '../../../../about/views/widgets/about_layout.dart';
 import '../../../../../core/l10n_context.dart';
+import '../../../../../core/motion.dart';
 import '../../../../../core/theme/home_look.dart';
 import '../../../../film_reviews/data/review_repository.dart';
 import '../../../../film_reviews/domain/take.dart';
@@ -32,7 +34,11 @@ class ExploreShell {
     this.onJoin,
     this.onSignIn,
     this.posted = 0,
+    this.people,
   });
+
+  /// People to follow, beside the feed on wide windows; members only.
+  final Widget? people;
 
   /// Goes up with every post written on its own page (phones), so the feed
   /// shows it from the top.
@@ -57,21 +63,24 @@ class ExploreShell {
   final VoidCallback? onSignIn;
 }
 
-/// The quiet column beside Explore: what people are talking about, and links
-/// to Pro and the about pages.
+/// The quiet column beside Explore: what people are talking about, who to
+/// follow, and links to Pro and the about pages.
 class ExploreSide extends StatelessWidget {
   const ExploreSide({
     super.key,
     required this.reviews,
     this.recent = const [],
+    this.people,
   });
+
+  final Widget? people;
 
   final ReviewRepository reviews;
 
   /// The newest posts in the feed beside it.
   final List<FeedItem> recent;
 
-  static const width = 264.0;
+  static const width = 300.0;
 
   /// The most answered recent topics that give nothing away.
   static List<FeedItem> talking(List<FeedItem> recent) => ([
@@ -89,27 +98,25 @@ class ExploreSide extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final talks = talking(recent);
-    final sections = [
-      if (talks.isNotEmpty)
-        _SideSection(
-          title: l10n.homePeopleTalking,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              for (final item in talks) _Talking(item: item, reviews: reviews),
-            ],
-          ),
-        ),
-      const AboutLinks(oneLine: true),
-    ];
+    // Titles and words stand in line; what lies under the mouse reaches past.
     return Column(
       key: const ValueKey('explore-side'),
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        for (final (i, section) in sections.indexed) ...[
-          if (i > 0) const SizedBox(height: 36),
-          section,
-        ],
+        if (talks.isNotEmpty)
+          _SideSection(
+            title: l10n.homePeopleTalking,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                for (final item in talks)
+                  _Talking(item: item, reviews: reviews),
+              ],
+            ),
+          ),
+        if (people case final people?) people,
+        const SizedBox(height: 28),
+        const AboutLinks(oneLine: true),
       ],
     );
   }
@@ -211,6 +218,25 @@ class GuestWelcome extends StatelessWidget {
   }
 }
 
+/// Lets [child] reach 12 past both sides of the column.
+class SideBleed extends StatelessWidget {
+  const SideBleed({super.key, required this.child});
+
+  final Widget child;
+
+  static const reach = 12.0;
+
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(
+        builder: (context, constraints) => OverflowBox(
+          fit: OverflowBoxFit.deferToChild,
+          minWidth: constraints.maxWidth + 2 * reach,
+          maxWidth: constraints.maxWidth + 2 * reach,
+          child: child,
+        ),
+      );
+}
+
 class _SideSection extends StatelessWidget {
   const _SideSection({required this.title, required this.child});
 
@@ -221,15 +247,16 @@ class _SideSection extends StatelessWidget {
   Widget build(BuildContext context) => Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Semantics(header: true, child: Text(title, style: HomeLook.heading)),
+          Semantics(
+              header: true, child: Text(title, style: HomeLook.sideTitle)),
           const SizedBox(height: 8),
           child,
         ],
       );
 }
 
-/// One lively discussion in the side column: who started it, its words in
-/// bold, then its likes and replies.
+/// One lively discussion in the side column: who started it, its words, then
+/// its likes and replies.
 class _Talking extends StatelessWidget {
   const _Talking({required this.item, required this.reviews});
 
@@ -242,11 +269,19 @@ class _Talking extends StatelessWidget {
     final Take take = item.take;
     final title = take.title.trim();
     final likes = heartCount(take);
-    return CalmTap(
+    return SideBleed(
+        child: CalmTap(
       onTap: () => openPost(context, item, reviews),
-      radius: 10,
-      builder: (context, hovered) => Padding(
-        padding: const EdgeInsets.symmetric(vertical: 10),
+      builder: (context, hovered) => AnimatedContainer(
+        duration: calmMotion(HomeLook.hover),
+        padding: const EdgeInsets.symmetric(
+            horizontal: SideBleed.reach, vertical: 10),
+        decoration: BoxDecoration(
+          color: hovered
+              ? HomeLook.hovered
+              : HomeLook.hovered.withValues(alpha: 0),
+          borderRadius: BorderRadius.circular(12),
+        ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -279,13 +314,8 @@ class _Talking extends StatelessWidget {
               title.isEmpty ? take.body.trim() : title,
               maxLines: 3,
               overflow: TextOverflow.ellipsis,
-              style: HomeLook.text(16,
-                      weight: FontWeight.w700,
-                      color: HomeLook.ink,
-                      height: 1.35,
-                      tracking: -.01)
-                  .copyWith(
-                      decoration: hovered ? TextDecoration.underline : null),
+              // Under the section's title in weight as well as in place.
+              style: HomeLook.text(15, color: HomeLook.ink, height: 1.4),
             ),
             const SizedBox(height: 7),
             Wrap(
@@ -301,7 +331,7 @@ class _Talking extends StatelessWidget {
           ],
         ),
       ),
-    );
+    ));
   }
 
   Widget _fact(IconData icon, Color color, String text) => Row(

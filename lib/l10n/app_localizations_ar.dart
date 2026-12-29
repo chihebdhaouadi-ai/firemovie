@@ -4621,6 +4621,18 @@ class AppLocalizationsAr extends AppLocalizations {
   String get listReportTitle => 'الإبلاغ عن هذه القائمة';
 
   @override
+  String get whoToFollow => 'من تتابع';
+
+  @override
+  String get followOn => 'متابَع';
+
+  @override
+  String get navLightMode => 'الوضع الفاتح';
+
+  @override
+  String get navDarkMode => 'الوضع الداكن';
+
+  @override
   String get homePost => 'نشر';
 
   @override

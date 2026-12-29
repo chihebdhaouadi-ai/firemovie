@@ -215,7 +215,7 @@ class CalmPill extends StatelessWidget {
   }
 }
 
-/// Lifts a poster a little under the mouse.
+/// Lifts a poster a little under the mouse and brings it closer.
 class CalmLift extends StatelessWidget {
   const CalmLift({super.key, required this.lifted, required this.child});
 
@@ -226,7 +226,9 @@ class CalmLift extends StatelessWidget {
   Widget build(BuildContext context) => AnimatedContainer(
         duration: calmMotion(HomeLook.hover),
         curve: Curves.easeOut,
-        transform: Matrix4.translationValues(0, lifted ? -4 : 0, 0),
+        transform: Matrix4.translationValues(0, lifted ? -4 : 0, 0)
+          ..scaleByDouble(lifted ? 1.03 : 1, lifted ? 1.03 : 1, 1, 1),
+        transformAlignment: Alignment.center,
         child: child,
       );
 }

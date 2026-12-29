@@ -4625,6 +4625,18 @@ class AppLocalizationsEn extends AppLocalizations {
   String get listReportTitle => 'Report this list';
 
   @override
+  String get whoToFollow => 'Who to follow';
+
+  @override
+  String get followOn => 'Following';
+
+  @override
+  String get navLightMode => 'Light mode';
+
+  @override
+  String get navDarkMode => 'Dark mode';
+
+  @override
   String get homePost => 'Post';
 
   @override

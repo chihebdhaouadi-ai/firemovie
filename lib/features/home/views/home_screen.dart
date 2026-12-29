@@ -39,6 +39,7 @@ import '../../articles/data/article_repository.dart';
 import '../../news/views/news_ticker_section.dart';
 import 'widgets/calm/calm_composer.dart';
 import 'widgets/calm/calm_top_bar.dart';
+import 'widgets/calm/who_to_follow.dart';
 import 'widgets/calm/phone_bars.dart';
 import 'widgets/calm/snowfall.dart';
 import '../../film_reviews/data/api_review_repository.dart';
@@ -572,8 +573,7 @@ class _HomeScreenState extends State<HomeScreen> implements PageHost {
     final page = _centerDepth > 0 ? _navPage : null;
     final onRoot = _centerDepth == 0;
     final onTab = !_exploring && onRoot;
-    // Signed in: search, notifications, Post and the profile sit in the top
-    // bar, so the side nav is destinations only.
+    final dark = Theme.of(context).brightness == Brightness.dark;
     return DesktopSideNav(
       calm: true,
       showLabels: size.hasNavLabels,
@@ -587,6 +587,19 @@ class _HomeScreenState extends State<HomeScreen> implements PageHost {
           selected: _exploring && onRoot,
           onTap: _openExplore,
         ),
+        if (widget.signedIn)
+          DesktopNavItem(
+            icon: BootstrapIcons.bell,
+            selectedIcon: BootstrapIcons.bell_fill,
+            id: 'calm-notifications',
+            label: l10n.notificationsTitle,
+            selected: page == _NavPage.notifications,
+            badge: _unreadCount,
+            onTap: () {
+              setState(() => _navPage = _NavPage.notifications);
+              _openNotifications();
+            },
+          ),
         if (widget.signedIn)
           DesktopNavItem(
             icon: BootstrapIcons.chat,
@@ -616,8 +629,27 @@ class _HomeScreenState extends State<HomeScreen> implements PageHost {
             selected: page == _NavPage.challenges,
             onTap: () => _openFromNav(_NavPage.challenges, openChallenges),
           ),
+        DesktopNavItem(
+          icon: dark ? BootstrapIcons.sun : BootstrapIcons.moon,
+          id: 'calm-theme',
+          label: dark ? l10n.navLightMode : l10n.navDarkMode,
+          onTap: () =>
+              AppThemeMode.select(dark ? ThemeMode.light : ThemeMode.dark),
+        ),
       ],
-      footer: const [],
+      onPost: widget.signedIn ? _openCalmComposer : null,
+      footer: [
+        if (widget.signedIn)
+          DesktopNavItem(
+            icon: BootstrapIcons.person,
+            id: 'calm-profile',
+            label: l10n.navProfile,
+            name: _myName,
+            avatarUrl: _avatarUrl,
+            selected: page == _NavPage.profile,
+            onTap: () => _openFromNav(_NavPage.profile, openProfile),
+          ),
+      ],
     );
   }
 
@@ -704,6 +736,11 @@ class _HomeScreenState extends State<HomeScreen> implements PageHost {
                       name: _myName,
                       avatarUrl: avatarUrl,
                       posted: _posted,
+                      people: switch (widget.social) {
+                        final social? when widget.signedIn =>
+                          WhoToFollow(social: social),
+                        _ => null,
+                      },
                       onCloseComposer: () => setState(() => _composing = false),
                       guest: !widget.signedIn,
                       onJoin: () => _signIn(newAccount: true),
@@ -785,9 +822,6 @@ class _HomeScreenState extends State<HomeScreen> implements PageHost {
                         onJoin: widget.signedIn
                             ? null
                             : () => _signIn(newAccount: true),
-                        unread: _unreadCount,
-                        name: _myName,
-                        avatarUrl: avatarUrl,
                         onHome: () => _selectTab(HomeTab.you),
                         search: SearchDropdown(
                           // Signing in or out starts it afresh.
@@ -802,13 +836,6 @@ class _HomeScreenState extends State<HomeScreen> implements PageHost {
                             ),
                           ),
                         ),
-                        onNotifications: () {
-                          setState(() => _navPage = _NavPage.notifications);
-                          _openNotifications();
-                        },
-                        onPost: _openCalmComposer,
-                        onProfile: () =>
-                            _openFromNav(_NavPage.profile, openProfile),
                       )),
                     ),
                 ],

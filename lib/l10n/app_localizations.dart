@@ -7859,6 +7859,30 @@ abstract class AppLocalizations {
   /// **'Report this list'**
   String get listReportTitle;
 
+  /// No description provided for @whoToFollow.
+  ///
+  /// In en, this message translates to:
+  /// **'Who to follow'**
+  String get whoToFollow;
+
+  /// No description provided for @followOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Following'**
+  String get followOn;
+
+  /// No description provided for @navLightMode.
+  ///
+  /// In en, this message translates to:
+  /// **'Light mode'**
+  String get navLightMode;
+
+  /// No description provided for @navDarkMode.
+  ///
+  /// In en, this message translates to:
+  /// **'Dark mode'**
+  String get navDarkMode;
+
   /// No description provided for @homePost.
   ///
   /// In en, this message translates to:

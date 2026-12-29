@@ -33,6 +33,7 @@ import 'package:film_wise_mobile/features/home/views/widgets/pro_promo_card.dart
 import 'package:film_wise_mobile/features/movie_lists/data/movie_list.dart';
 import 'package:film_wise_mobile/features/movie_lists/data/movie_list_repository.dart';
 import 'package:film_wise_mobile/l10n/app_localizations.dart';
+import 'package:flutter/gestures.dart' show PointerDeviceKind;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -196,6 +197,18 @@ class _Reviews implements ReviewRepository {
         .firstWhere((item) => item.take.id == takeId)
         .take
         .withPollVote(optionId);
+  }
+
+  bool failSave = false;
+
+  @override
+  Future<Take> setSaved(int takeId, {required bool active}) async {
+    if (failSave) throw Exception('offline');
+    sent.add('${active ? 'save' : 'unsave'} $takeId');
+    return explore
+        .firstWhere((item) => item.take.id == takeId)
+        .take
+        .copyWith(isSaved: active);
   }
 
   @override
@@ -496,17 +509,44 @@ void main() {
     expect(find.text('75%'), findsOneWidget);
   });
 
-  testWidgets('one click puts a film on the watchlist, another takes it off',
+  testWidgets('the bookmark keeps the post itself, and lets go of it',
       (tester) async {
-    await _pump(tester, _Reviews(explore: [_item(1, 'Heat', 'Hi')]));
-    await _tap(tester, 'calm-watchlist-ttHeat');
-    // The bookmark lists have too; its words are for the pointer and readers.
-    expect(find.byIcon(BootstrapIcons.bookmark_fill), findsOneWidget);
-    expect(find.byTooltip(_en.homeOnWatchlist), findsOneWidget);
-    expect(find.text(_en.homeOnWatchlist), findsNothing);
-    await _tap(tester, 'calm-watchlist-ttHeat');
-    expect(find.byIcon(BootstrapIcons.bookmark), findsOneWidget);
-    expect(find.byTooltip(_en.homeAddWatchlist), findsOneWidget);
+    final reviews = _Reviews(explore: [
+      _item(1, 'Heat', 'A topic'),
+      _item(2, 'Ronin', 'A take', tag: TakeTag.review),
+      _item(3, '', 'About no film'),
+    ]);
+    // Seen already or not, a post can be kept.
+    await _pump(tester, reviews,
+        watched: const [Film(imdbId: 'ttHeat', title: 'Heat')]);
+    for (final id in [1, 2, 3]) {
+      await tester.ensureVisible(_key('take-save-$id'));
+      await _tap(tester, 'take-save-$id');
+      expect(
+          find.descendant(
+              of: _key('take-save-$id'),
+              matching: find.byIcon(BootstrapIcons.bookmark_fill)),
+          findsOneWidget);
+    }
+    expect(reviews.sent, ['save 1', 'save 2', 'save 3']);
+    expect(find.text(_en.takeSavedToast), findsOneWidget);
+    await _tap(tester, 'take-save-3');
+    expect(reviews.sent.last, 'unsave 3');
+    expect(
+        find.descendant(
+            of: _key('take-save-3'),
+            matching: find.byIcon(BootstrapIcons.bookmark)),
+        findsOneWidget);
+
+    // It turns back when the server refuses, and says so.
+    reviews.failSave = true;
+    await _tap(tester, 'take-save-3');
+    expect(
+        find.descendant(
+            of: _key('take-save-3'),
+            matching: find.byIcon(BootstrapIcons.bookmark)),
+        findsOneWidget);
+    expect(find.text(_en.takeSaveFailed), findsOneWidget);
   });
 
   testWidgets('your own post has no save icon', (tester) async {
@@ -518,19 +558,60 @@ void main() {
         _item(3, 'Thief', 'Theirs'),
       ]),
     );
-    expect(_key('calm-watchlist-ttHeat'), findsNothing);
-    expect(_key('calm-watchlist-ttRonin'), findsNothing);
-    expect(_key('calm-watchlist-ttThief'), findsOneWidget);
+    expect(find.byIcon(BootstrapIcons.bookmark), findsOneWidget);
+    expect(
+        find.descendant(
+            of: _key('take-save-3'),
+            matching: find.byIcon(BootstrapIcons.bookmark)),
+        findsOneWidget);
   });
 
-  testWidgets('a film already watched offers no Add To Watch', (tester) async {
+  testWidgets('a post lights up under the mouse and opens from anywhere on it',
+      (tester) async {
+    await _pump(tester, _Reviews(explore: [_item(1, 'Heat', 'Hi')]));
+    final ground = _key('explore-ground-take-1');
+    Color color() => (tester
+            .widget<AnimatedContainer>(find
+                .descendant(
+                    of: ground, matching: find.byType(AnimatedContainer))
+                .first)
+            .decoration! as BoxDecoration)
+        .color!;
+    expect(color().a, 0);
+    final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
+    await mouse.addPointer(location: Offset.zero);
+    addTearDown(mouse.removePointer);
+    await mouse.moveTo(tester.getCenter(ground));
+    await tester.pump();
+    expect(color().a, 1);
+    // Its words stay in line with the kinds above it.
+    expect(tester.getRect(_key('calm-topic-1')).left,
+        tester.getRect(_key('explore-feed-column')).left);
+    await tester.tapAt(tester.getTopLeft(ground) + const Offset(6, 60));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
+    expect(find.byType(TopicDetailScreen), findsOneWidget);
+  });
+
+  testWidgets('the side column starts level with the kinds, and follows them',
+      (tester) async {
     await _pump(
       tester,
-      _Reviews(explore: [_item(1, 'Heat', 'Hi'), _item(2, 'Pulp', 'Yo')]),
-      watched: const [Film(imdbId: 'ttHeat', title: 'Heat')],
+      _Reviews(explore: [
+        for (var i = 1; i < 12; i++) _item(i, 'Heat', 'Topic $i', comments: i),
+      ]),
     );
-    expect(_key('calm-watchlist-ttHeat').hitTestable(), findsNothing);
-    expect(_key('calm-watchlist-ttPulp'), findsOneWidget);
+    double title() => tester.getTopLeft(find.text(_en.homePeopleTalking)).dy;
+    double kinds() => tester.getTopLeft(find.text(_en.exploreFilterAll)).dy;
+    expect(title(), closeTo(kinds(), 4));
+    final before = title();
+    for (final drag in [-60.0, -900.0]) {
+      await tester.drag(_key('explore-feed'), Offset(0, drag));
+      await tester.pump();
+      await tester.pump(const Duration(seconds: 1));
+      expect(title(), closeTo(kinds(), 4), reason: '$drag');
+    }
+    expect(title(), lessThan(before));
   });
 
   testWidgets('the ? tells what each kind of topic is for', (tester) async {

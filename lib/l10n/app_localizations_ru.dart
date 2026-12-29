@@ -4713,6 +4713,18 @@ class AppLocalizationsRu extends AppLocalizations {
   String get listReportTitle => 'Пожаловаться на список';
 
   @override
+  String get whoToFollow => 'На кого подписаться';
+
+  @override
+  String get followOn => 'Вы подписаны';
+
+  @override
+  String get navLightMode => 'Светлая тема';
+
+  @override
+  String get navDarkMode => 'Тёмная тема';
+
+  @override
   String get homePost => 'Опубликовать';
 
   @override

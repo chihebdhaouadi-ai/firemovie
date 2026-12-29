@@ -1,35 +1,25 @@
 import 'dart:ui' show ImageFilter;
 
-import 'package:bootstrap_icons/bootstrap_icons.dart';
 import 'package:flutter/material.dart';
 
 import '../../../../../core/widgets/brand.dart';
 import '../../../../../core/l10n_context.dart';
-import '../../../../../core/theme/app_theme.dart';
 import '../../../../../core/theme/home_look.dart';
-import '../take_summary_card.dart' show TakeAvatar;
 import 'calm_controls.dart';
 
-/// The wide shell's top bar for signed-in people: the wordmark, search,
-/// light or dark, notifications, Post and the profile. Pages scroll under it.
+/// The wide shell's top bar: the wordmark and search, and for guests the ways
+/// in. Everything else is in the side bar. Pages scroll under it.
 class CalmTopBar extends StatelessWidget {
   const CalmTopBar({
     super.key,
     required this.onHome,
     required this.search,
-    required this.onNotifications,
-    required this.onPost,
-    required this.onProfile,
-    this.unread = 0,
-    this.name,
-    this.avatarUrl,
     this.showSearch = true,
     this.onSignIn,
     this.onJoin,
   });
 
-  /// Set for guests: Sign in and Create account take the place of
-  /// notifications, Post and the profile.
+  /// Set for guests: Sign in and Create account.
   final VoidCallback? onSignIn;
   final VoidCallback? onJoin;
 
@@ -40,17 +30,10 @@ class CalmTopBar extends StatelessWidget {
 
   /// The search field with its panel.
   final Widget search;
-  final VoidCallback onNotifications;
-  final VoidCallback onPost;
-  final VoidCallback onProfile;
-  final int unread;
-  final String? name;
-  final String? avatarUrl;
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final dark = Theme.of(context).brightness == Brightness.dark;
     final bar = Container(
       key: const ValueKey('calm-top-bar'),
       height: HomeLook.barHeight,
@@ -85,16 +68,7 @@ class CalmTopBar extends StatelessWidget {
             ),
           ),
           const SizedBox(width: 24),
-          CalmPill(
-            key: const ValueKey('calm-theme'),
-            icon: BootstrapIcons.circle_half,
-            label: l10n.homeThemeSwitch,
-            tooltip: l10n.homeThemeSwitch,
-            onTap: () =>
-                AppThemeMode.select(dark ? ThemeMode.light : ThemeMode.dark),
-          ),
           if (onSignIn != null) ...[
-            const SizedBox(width: 6),
             CalmPill(
               key: const ValueKey('calm-sign-in'),
               text: l10n.authSignIn,
@@ -107,35 +81,9 @@ class CalmTopBar extends StatelessWidget {
               tone: CalmPillTone.ink,
               onTap: onJoin,
             ),
-          ] else ...[
-            CalmPill(
-              key: const ValueKey('calm-notifications'),
-              icon: BootstrapIcons.bell,
-              label: unread > 0
-                  ? '${l10n.notificationsTitle}, $unread'
-                  : l10n.notificationsTitle,
-              tooltip: l10n.notificationsTitle,
-              badge: unread,
-              onTap: onNotifications,
-            ),
-            const SizedBox(width: 10),
-            CalmPill(
-              key: const ValueKey('calm-post'),
-              text: l10n.homePost,
-              tone: CalmPillTone.ink,
-              onTap: onPost,
-            ),
-            const SizedBox(width: 14),
-            CalmTap(
-              key: const ValueKey('calm-profile'),
-              onTap: onProfile,
-              radius: 20,
-              label: l10n.navProfile,
-              tooltip: l10n.navProfile,
-              builder: (context, _) =>
-                  TakeAvatar(name: name ?? '', url: avatarUrl, size: 38),
-            ),
-          ],
+          ] else
+            // As wide as the wordmark, so search is in the middle.
+            const SizedBox(width: 111),
         ],
       ),
     );

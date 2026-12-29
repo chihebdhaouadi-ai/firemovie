@@ -22,6 +22,7 @@ import '../../../../film_reviews/presentation/widgets/feeling_motion.dart';
 import '../../../../film_reviews/presentation/widgets/take_actions.dart';
 import '../../../../film_reviews/presentation/widgets/take_heart.dart';
 import '../../../../film_reviews/presentation/widgets/take_photo.dart';
+import '../../../../film_reviews/presentation/widgets/take_save_button.dart';
 import '../../../../film_reviews/presentation/widgets/spoiler_shield.dart';
 import '../../../../film_reviews/presentation/widgets/take_text_block.dart';
 import '../../../../film_reviews/presentation/widgets/topic_video.dart';
@@ -155,7 +156,7 @@ class CalmWatchlistButton extends StatelessWidget {
 
   final Film film;
 
-  /// The filled button with words under the lead poster; a bookmark elsewhere.
+  /// As wide as the lead poster it stands under.
   final bool prominent;
 
   @override
@@ -195,21 +196,11 @@ class CalmWatchlistButton extends StatelessWidget {
 
     final key = ValueKey('calm-watchlist-${film.imdbId}');
     final label = on ? l10n.homeOnWatchlist : l10n.homeAddWatchlist;
-    if (!prominent) {
-      // As lists are saved.
-      return PostAction(
-        key: key,
-        icon: on ? BootstrapIcons.bookmark_fill : BootstrapIcons.bookmark,
-        label: label,
-        selected: on,
-        onTap: () => unawaited(toggle()),
-      );
-    }
     return CalmPill(
       key: key,
       text: label,
       tone: on ? CalmPillTone.accent : CalmPillTone.soft,
-      expand: true,
+      expand: prominent,
       selected: on,
       onTap: () => unawaited(toggle()),
     );
@@ -319,7 +310,7 @@ class _Author extends StatelessWidget {
   }
 }
 
-/// Heart, replies and send, then the watchlist button for posts on a film.
+/// Heart, replies and send, then the bookmark that keeps the post.
 class _Actions extends StatelessWidget {
   const _Actions({
     required this.item,
@@ -374,9 +365,7 @@ class _Actions extends StatelessWidget {
               ),
             ],
           ),
-          // Your own post needs no saving.
-          if (hasFilm(item) && !take.isMine)
-            CalmWatchlistButton(film: item.film),
+          TakeSaveButton(take: take, reviews: reviews, onChanged: onChanged),
         ],
       ),
     );

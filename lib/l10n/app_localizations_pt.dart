@@ -4662,6 +4662,18 @@ class AppLocalizationsPt extends AppLocalizations {
   String get listReportTitle => 'Denunciar esta lista';
 
   @override
+  String get whoToFollow => 'Quem seguir';
+
+  @override
+  String get followOn => 'Seguindo';
+
+  @override
+  String get navLightMode => 'Modo claro';
+
+  @override
+  String get navDarkMode => 'Modo escuro';
+
+  @override
   String get homePost => 'Publicar';
 
   @override

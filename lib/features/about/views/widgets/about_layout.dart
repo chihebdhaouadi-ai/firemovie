@@ -54,7 +54,7 @@ class AboutLinks extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final size = oneLine ? 14.0 : 13.0;
+    final size = oneLine ? 16.0 : 13.0;
     final links = [
       AboutLink(
         key: const ValueKey('calm-pro-link'),
@@ -77,7 +77,7 @@ class AboutLinks extends StatelessWidget {
       alignment: AlignmentDirectional.centerStart,
       child: FittedBox(
         fit: BoxFit.scaleDown,
-        child: Row(spacing: 13, children: links),
+        child: Row(spacing: 14, children: links),
       ),
     );
   }

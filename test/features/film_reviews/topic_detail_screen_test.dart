@@ -341,7 +341,8 @@ void main() {
 
     await tester.tap(find.byKey(const Key('take-top-menu')));
     await tester.pumpAndSettle();
-    expect(find.byIcon(BootstrapIcons.bookmark), findsOneWidget);
+    // On the page and in its menu.
+    expect(find.byIcon(BootstrapIcons.bookmark), findsNWidgets(2));
     await tester.tap(find.byKey(const Key('take-top-save')));
     await tester.pumpAndSettle();
 
@@ -350,7 +351,15 @@ void main() {
     // Reopened, the options now offer to unsave.
     await tester.tap(find.byKey(const Key('take-top-menu')));
     await tester.pumpAndSettle();
-    expect(find.byIcon(BootstrapIcons.bookmark_fill), findsOneWidget);
+    expect(find.byIcon(BootstrapIcons.bookmark_fill), findsNWidgets(2));
+    await tester.tapAt(const Offset(5, 5));
+    await tester.pumpAndSettle();
+
+    // The one on the page lets go of it again.
+    await tester.ensureVisible(find.byKey(const ValueKey('take-save-42')));
+    await tester.tap(find.byKey(const ValueKey('take-save-42')));
+    await tester.pumpAndSettle();
+    expect(reviews.saveCalls.last, (42, false));
   });
 
   testWidgets('the author of a topic sees Edit and Delete in the ⋯ options',

@@ -4675,6 +4675,18 @@ class AppLocalizationsFr extends AppLocalizations {
   String get listReportTitle => 'Signaler cette liste';
 
   @override
+  String get whoToFollow => 'À suivre';
+
+  @override
+  String get followOn => 'Suivi';
+
+  @override
+  String get navLightMode => 'Mode clair';
+
+  @override
+  String get navDarkMode => 'Mode sombre';
+
+  @override
   String get homePost => 'Publier';
 
   @override

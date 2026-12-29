@@ -4520,6 +4520,18 @@ class AppLocalizationsJa extends AppLocalizations {
   String get listReportTitle => 'このリストを報告';
 
   @override
+  String get whoToFollow => 'おすすめユーザー';
+
+  @override
+  String get followOn => 'フォロー中';
+
+  @override
+  String get navLightMode => 'ライトモード';
+
+  @override
+  String get navDarkMode => 'ダークモード';
+
+  @override
   String get homePost => '投稿';
 
   @override

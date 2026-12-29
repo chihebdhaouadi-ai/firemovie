@@ -23,6 +23,11 @@ abstract final class HomeLook {
             ? const Color(0xFFF1EFEA)
             : const Color(0xFFE6E1D6),
       );
+
+  /// Under the mouse: a whole post or a person in a list. Quieter than
+  /// [soft], which the buttons on it are filled with.
+  static Color get hovered =>
+      themed(const Color(0xFF111110), const Color(0xFFF7F4EE));
   static Color get line =>
       themed(const Color(0x1CFFFFFF), const Color(0x1A0A0A09));
   static Color get ink =>
@@ -71,6 +76,10 @@ abstract final class HomeLook {
 
   static TextStyle get heading =>
       text(17, weight: FontWeight.w600, color: ink, tracking: -.01);
+
+  /// Over a section of the column beside the feed; nothing in it is louder.
+  static TextStyle get sideTitle =>
+      text(18, weight: FontWeight.w700, color: ink, tracking: -.01);
 
   /// The lead discussion's headline: smaller as the words get longer, so it
   /// stays a few lines tall.

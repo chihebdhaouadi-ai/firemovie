@@ -35,13 +35,17 @@ class ShelfPoster extends StatelessWidget {
         builder: (context, hovered) => Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            DecoratedBox(
-              position: DecorationPosition.foreground,
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(8),
-                border: Border.all(color: HomeLook.line),
+            CalmLift(
+              lifted: hovered,
+              child: DecoratedBox(
+                position: DecorationPosition.foreground,
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(8),
+                  border: Border.all(color: HomeLook.line),
+                ),
+                child:
+                    FilmPoster(film: film, width: shelfPosterWidth, radius: 8),
               ),
-              child: FilmPoster(film: film, width: shelfPosterWidth, radius: 8),
             ),
             const SizedBox(height: 8),
             Text(

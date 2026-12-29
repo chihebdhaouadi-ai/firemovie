@@ -171,8 +171,21 @@ class _ExploreTabState extends State<ExploreTab> {
     _filterOpen
       ..addListener(_loadChoices)
       ..addListener(_showFilter);
+    _scroll.addListener(_placeSide);
+    _placeSideSoon();
     unawaited(_open(_feed));
   }
+
+  /// Where the column beside the posts starts: level with the kinds, which
+  /// move up with the page and stop under the top bar. Null until measured.
+  final _sideTop = ValueNotifier<double?>(null);
+
+  void _placeSide() => _sideTop.value =
+      math.max(0, _headerHeight - (_scroll.hasClients ? _scroll.offset : 0));
+
+  void _placeSideSoon() => WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _placeSide();
+      });
 
   /// Without them the search still finds films and people.
   Future<void> _loadChoices() async {
@@ -232,6 +245,7 @@ class _ExploreTabState extends State<ExploreTab> {
       ..removeListener(_showFilter);
     if (widget.filterOpen == null) _filterOpen.dispose();
     _scroll.dispose();
+    _sideTop.dispose();
     super.dispose();
   }
 
@@ -600,26 +614,42 @@ class _ExploreTabState extends State<ExploreTab> {
         children: [
           posts,
           PositionedDirectional(
-            end: start,
+            // A little further from the posts where the window has the room.
+            end: start - math.min(_sideOut, math.max(0, start - _postReach)),
             top: 0,
             bottom: 0,
             width: ExploreSide.width,
-            // The wheel over it moves the posts, unless it is taller than the
-            // window and scrolls itself.
-            child: Listener(
-              onPointerSignal: (event) {
-                if (event is! PointerScrollEvent) return;
-                GestureBinding.instance.pointerSignalResolver.register(event,
-                    (_) {
-                  if (_scroll.hasClients) {
-                    _scroll.position.pointerScroll(event.scrollDelta.dy);
-                  }
-                });
-              },
-              child: SingleChildScrollView(
-                primary: false,
-                padding: EdgeInsets.only(top: 40 + inset, bottom: 24),
-                child: side,
+            child: ValueListenableBuilder<double?>(
+              valueListenable: _sideTop,
+              builder: (context, top, child) => Visibility(
+                visible: top != null,
+                maintainState: true,
+                maintainAnimation: true,
+                maintainSize: true,
+                child: Padding(
+                  padding: EdgeInsets.only(top: inset + (top ?? 0)),
+                  child: child,
+                ),
+              ),
+              // The wheel over it moves the posts, unless it is taller than
+              // the window and scrolls itself.
+              child: Listener(
+                onPointerSignal: (event) {
+                  if (event is! PointerScrollEvent) return;
+                  GestureBinding.instance.pointerSignalResolver.register(event,
+                      (_) {
+                    if (_scroll.hasClients) {
+                      _scroll.position.pointerScroll(event.scrollDelta.dy);
+                    }
+                  });
+                },
+                child: SingleChildScrollView(
+                  primary: false,
+                  clipBehavior: Clip.none,
+                  // Its first title is level with the names of the kinds.
+                  padding: const EdgeInsets.only(top: 20, bottom: 24),
+                  child: side,
+                ),
               ),
             ),
           ),
@@ -672,8 +702,22 @@ class _ExploreTabState extends State<ExploreTab> {
   /// on wide windows.
   int get _postsBeforeShelf => WindowSizeClass.of(context).hasSideNav ? 1 : 2;
 
-  /// Between the posts and the column beside them.
+  /// Between the posts and the column beside them, and how much further out
+  /// that goes on windows with room.
   static const _sideGap = 56.0;
+  static const _sideOut = 30.0;
+
+  /// How far a post's ground reaches past its words, on each side.
+  static const _postReach = 16.0;
+
+  /// What is not a post keeps the posts' margins and distances.
+  Widget _inColumn(Widget child) => _wide
+      ? Padding(
+          padding: const EdgeInsets.symmetric(
+              horizontal: _postReach, vertical: _PostGround.above),
+          child: child,
+        )
+      : child;
 
   Widget _posts(
     BuildContext context,
@@ -706,7 +750,16 @@ class _ExploreTabState extends State<ExploreTab> {
           SliverPadding(
             padding: column,
             sliver: SliverToBoxAdapter(
-              child: KeyedSubtree(key: _headerKey, child: header),
+              child: NotificationListener<SizeChangedLayoutNotification>(
+                // The composer opens in it.
+                onNotification: (_) {
+                  _placeSideSoon();
+                  return false;
+                },
+                child: SizeChangedLayoutNotifier(
+                  child: KeyedSubtree(key: _headerKey, child: header),
+                ),
+              ),
             ),
           ),
         if (_wide)
@@ -763,20 +816,39 @@ class _ExploreTabState extends State<ExploreTab> {
           SliverToBoxAdapter(child: SizedBox(height: _headerHeight)),
         if (instead == null)
           SliverPadding(
-            padding: column.add(EdgeInsets.only(bottom: widget.bottomPadding)),
+            padding: _wide
+                ? EdgeInsetsDirectional.only(
+                    start: column.start - _postReach,
+                    end: column.end - _postReach,
+                    bottom: widget.bottomPadding)
+                : column.add(EdgeInsets.only(bottom: widget.bottomPadding)),
             sliver: SliverList.separated(
               itemCount: rows + 1,
               separatorBuilder: (_, index) => index == rows - 1
                   // Nothing divides the last post from the footer.
                   ? const SizedBox.shrink()
                   : _wide
-                      ? Divider(height: 33, thickness: 1, color: HomeLook.line)
+                      ? Divider(
+                          height: 17,
+                          thickness: 1,
+                          indent: _postReach,
+                          endIndent: _postReach,
+                          color: HomeLook.line)
                       : const _PostGap(),
               itemBuilder: (context, index) {
-                if (index < lead) return _listLoadError(context);
-                if (index == rows) return _footer(context);
-                if (index == shelfAt) return shelf;
-                return _entry(context, entries[entryAt(index)]);
+                if (index < lead) return _inColumn(_listLoadError(context));
+                if (index == rows) return _inColumn(_footer(context));
+                if (index == shelfAt) return _inColumn(shelf!);
+                final entry = entries[entryAt(index)];
+                if (!_wide) return _entry(context, entry);
+                return _PostGround(
+                  key: ValueKey('explore-ground-${entry.key}'),
+                  onTap: () => unawaited(switch (entry) {
+                    final TakeEntry take => _openThread(take),
+                    final ListEntry list => _openList(list),
+                  }),
+                  child: _entry(context, entry),
+                );
               },
             ),
           ),
@@ -792,6 +864,50 @@ class _ExploreTabState extends State<ExploreTab> {
       child: feed,
     );
   }
+}
+
+/// What a post lies on. It lights up under the mouse, and a click anywhere
+/// on it opens the post; its buttons keep their own.
+class _PostGround extends StatefulWidget {
+  const _PostGround({super.key, required this.onTap, required this.child});
+
+  final VoidCallback onTap;
+  final Widget child;
+
+  static const above = 8.0;
+
+  @override
+  State<_PostGround> createState() => _PostGroundState();
+}
+
+class _PostGroundState extends State<_PostGround> {
+  bool _hovered = false;
+
+  @override
+  Widget build(BuildContext context) => MouseRegion(
+        cursor: SystemMouseCursors.click,
+        onEnter: (_) => setState(() => _hovered = true),
+        onExit: (_) => setState(() => _hovered = false),
+        child: GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          // Screen readers have the words and the replies for this.
+          excludeFromSemantics: true,
+          onTap: widget.onTap,
+          child: AnimatedContainer(
+            duration: calmMotion(HomeLook.hover),
+            padding: const EdgeInsets.symmetric(
+                horizontal: _ExploreTabState._postReach,
+                vertical: _PostGround.above),
+            decoration: BoxDecoration(
+              color: _hovered
+                  ? HomeLook.hovered
+                  : HomeLook.hovered.withValues(alpha: 0),
+              borderRadius: BorderRadius.circular(16),
+            ),
+            child: widget.child,
+          ),
+        ),
+      );
 }
 
 /// The two kinds of post and lists, as quiet words in a row; topics open

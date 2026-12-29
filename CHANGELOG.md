@@ -12,6 +12,9 @@ All notable changes to the FilmSage Flutter client. Format:
 - Web: a bee-guided tour of the app in all nine languages, with tasks to complete along the way and a short review at the end that is sent to the server (the privacy page says so) (saved on the device, copied by the person). It opens only from the invite link, `/?tour=invite`.
 
 ### Changed
+- Wide windows: notifications, light or dark, Post and the profile are in the side bar; the top bar keeps the wordmark and search (#87).
+- Explore: the column beside the posts starts level with the kinds and moves with them, has quieter words and larger links, and suggests who to follow (#87).
+- Posts light up under the mouse and open from anywhere on them; shelf posters lift (#87).
 - The Christmas card on phones is one clean scene: a whole gift and bauble on snow that runs from edge to edge, no cut tree, no flakes through the words (#86).
 - The Christmas welcome card on phones and narrow windows is one scene: the gift and the snow stand on the card's lower edge, under the words, instead of a strip above them that ended in a hard line (#85).
 - Ratings: twelve boxes with colour emoji, always in the same place, three across (two on phones); the ones you choose are yellow. New: Feel-Good, Thrilling, Scary, Disturbing. "Broke my heart" shows as Moved Me and "Shocked me" as Disturbing (#83).
@@ -301,6 +304,7 @@ All notable changes to the FilmSage Flutter client. Format:
   tab on the film page is gone.
 
 ### Fixed
+- The bookmark on takes and topics saves the post to the profile; it used to put the film on To Watch (#87).
 - A long feeling no longer runs out of its label on a take's card (#47).
 - Devices in a language the app does not have get English instead of Arabic (#47).
 - A heart given on a card in Explore shows on the post's own page too (#35).

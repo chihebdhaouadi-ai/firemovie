@@ -4707,6 +4707,18 @@ class AppLocalizationsDe extends AppLocalizations {
   String get listReportTitle => 'Diese Liste melden';
 
   @override
+  String get whoToFollow => 'Wem folgen?';
+
+  @override
+  String get followOn => 'Gefolgt';
+
+  @override
+  String get navLightMode => 'Heller Modus';
+
+  @override
+  String get navDarkMode => 'Dunkler Modus';
+
+  @override
   String get homePost => 'Posten';
 
   @override

@@ -3,11 +3,13 @@ import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 
 import '../../../../core/widgets/brand.dart';
+import '../../../../core/l10n_context.dart';
 import '../../../../core/motion.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/theme/home_look.dart';
 import '../../../../core/widgets/luxe_palette.dart';
 import 'calm/calm_controls.dart';
+import 'calm/compose_line.dart' show WriterFace;
 
 /// One destination in [DesktopSideNav].
 class DesktopNavItem {
@@ -21,10 +23,15 @@ class DesktopNavItem {
     this.badge = 0,
     this.dot = false,
     this.avatarUrl,
+    this.name,
   });
 
-  /// Names the row for the guided tour.
+  /// Names the row for the guided tour, which knows the ones that came from
+  /// the top bar as `calm-…`.
   final String? id;
+
+  /// Whose [avatarUrl] it is.
+  final String? name;
   final IconData icon;
 
   /// Filled variant shown while [selected].
@@ -58,11 +65,15 @@ class DesktopSideNav extends StatelessWidget {
     this.onLogoTap,
     this.action,
     this.calm = false,
+    this.onPost,
   });
 
-  /// The look beside the calm top bar, which carries the wordmark, Post and
-  /// the profile: destinations only, on Home's colours.
+  /// The look beside the calm top bar, which carries the wordmark and search:
+  /// destinations, Post and at the bottom the person, on Home's colours.
   final bool calm;
+
+  /// Post under the destinations of the [calm] look; none for guests.
+  final VoidCallback? onPost;
 
   /// A call to action under the destinations (New take), when given.
   final DesktopNavAction? action;
@@ -98,35 +109,80 @@ class DesktopSideNav extends StatelessWidget {
             horizontal: showLabels ? tokens.spaceMd : tokens.spaceSm,
             vertical: tokens.spaceLg,
           ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              if (!calm) ...[
-                _Wordmark(compact: !showLabels, onTap: onLogoTap),
-                SizedBox(height: tokens.spaceLg + tokens.spaceSm),
-              ],
-              for (final item in items)
-                calm
-                    ? KeyedSubtree(
-                        key: item.id == null
-                            ? null
-                            : ValueKey('tour-nav-${item.id}'),
-                        child: _CalmNavRow(item: item, showLabel: showLabels),
-                      )
-                    : _NavRow(item: item, showLabel: showLabels),
-              if (action case final action?) ...[
-                SizedBox(height: tokens.spaceMd),
-                _ActionButton(action: action, showLabel: showLabels),
-              ],
-              const Spacer(),
-              for (final item in footer)
-                _NavRow(item: item, showLabel: showLabels),
-            ],
-          ),
+          child: calm
+              ? _calm(context)
+              : Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    _Wordmark(compact: !showLabels, onTap: onLogoTap),
+                    SizedBox(height: tokens.spaceLg + tokens.spaceSm),
+                    for (final item in items)
+                      _NavRow(item: item, showLabel: showLabels),
+                    if (action case final action?) ...[
+                      SizedBox(height: tokens.spaceMd),
+                      _ActionButton(action: action, showLabel: showLabels),
+                    ],
+                    const Spacer(),
+                    for (final item in footer)
+                      _NavRow(item: item, showLabel: showLabels),
+                  ],
+                ),
         ),
       ),
     );
   }
+
+  /// Destinations and Post, which scroll on very low windows, over the
+  /// person, who stays at the bottom.
+  Widget _calm(BuildContext context) => Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Expanded(
+            child: SingleChildScrollView(
+              primary: false,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  for (final item in items)
+                    KeyedSubtree(
+                      key: switch (item.id) {
+                        null => null,
+                        final id when id.startsWith('calm-') => ValueKey(id),
+                        final id => ValueKey('tour-nav-$id'),
+                      },
+                      child: _CalmNavRow(item: item, showLabel: showLabels),
+                    ),
+                  if (onPost case final onPost?)
+                    Padding(
+                      padding: const EdgeInsets.only(top: 12),
+                      child: showLabels
+                          ? CalmPill(
+                              key: const ValueKey('calm-post'),
+                              text: context.l10n.homePost,
+                              tone: CalmPillTone.ink,
+                              height: 48,
+                              expand: true,
+                              onTap: onPost,
+                            )
+                          : Center(
+                              child: CalmPill(
+                                key: const ValueKey('calm-post'),
+                                icon: BootstrapIcons.plus_lg,
+                                label: context.l10n.homePost,
+                                tooltip: context.l10n.homePost,
+                                tone: CalmPillTone.ink,
+                                height: 48,
+                                onTap: onPost,
+                              ),
+                            ),
+                    ),
+                ],
+              ),
+            ),
+          ),
+          for (final item in footer) _Me(item: item, showLabel: showLabels),
+        ],
+      );
 }
 
 class _CalmNavRow extends StatelessWidget {
@@ -138,21 +194,126 @@ class _CalmNavRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final selected = item.selected;
-    final ink = selected ? HomeLook.ink : HomeLook.muted;
+    final badge = item.badge;
     return Padding(
       padding: const EdgeInsets.only(bottom: 4),
       child: CalmTap(
         onTap: item.onTap,
+        radius: 24,
         selected: selected,
-        label: item.label,
+        label: badge > 0 ? '${item.label}, $badge' : item.label,
+        tooltip: showLabel ? null : item.label,
+        builder: (context, hovered) {
+          final ink = selected || hovered ? HomeLook.ink : HomeLook.body;
+          final icon = Icon(
+              selected ? (item.selectedIcon ?? item.icon) : item.icon,
+              size: 21,
+              color: ink);
+          return AnimatedContainer(
+            duration: calmMotion(HomeLook.hover),
+            height: 48,
+            padding: EdgeInsets.symmetric(horizontal: showLabel ? 14 : 0),
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(24),
+              color: selected || hovered
+                  ? HomeLook.soft
+                  : HomeLook.soft.withValues(alpha: 0),
+            ),
+            child: showLabel
+                ? Row(
+                    children: [
+                      icon,
+                      const SizedBox(width: 16),
+                      Expanded(
+                        child: Text(
+                          item.label,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: HomeLook.text(16,
+                              weight:
+                                  selected ? FontWeight.w700 : FontWeight.w500,
+                              color: ink),
+                        ),
+                      ),
+                      if (badge > 0)
+                        _Unread(count: badge)
+                      else if (item.dot)
+                        const _Unread(),
+                    ],
+                  )
+                : Stack(
+                    alignment: Alignment.center,
+                    children: [
+                      icon,
+                      if (badge > 0 || item.dot)
+                        const Align(
+                          alignment: AlignmentDirectional(.38, -.5),
+                          child: _Unread(),
+                        ),
+                    ],
+                  ),
+          );
+        },
+      ),
+    );
+  }
+}
+
+/// Something new: how many, or a dot where a number has no room or no
+/// meaning.
+class _Unread extends StatelessWidget {
+  const _Unread({this.count});
+
+  final int? count;
+
+  @override
+  Widget build(BuildContext context) => count == null
+      ? Container(
+          width: 9,
+          height: 9,
+          decoration:
+              BoxDecoration(color: HomeLook.accent, shape: BoxShape.circle),
+        )
+      : Container(
+          height: 22,
+          constraints: const BoxConstraints(minWidth: 22),
+          padding: const EdgeInsets.symmetric(horizontal: 6),
+          alignment: Alignment.center,
+          decoration: BoxDecoration(
+            color: HomeLook.accent,
+            borderRadius: BorderRadius.circular(11),
+          ),
+          child: Text(
+            count! > 99 ? '99+' : '$count',
+            style: HomeLook.text(12,
+                weight: FontWeight.w700, color: HomeLook.onAccent, height: 1),
+          ),
+        );
+}
+
+/// The person at the bottom of the side bar: photo, name, and a way to their
+/// profile.
+class _Me extends StatelessWidget {
+  const _Me({required this.item, required this.showLabel});
+
+  final DesktopNavItem item;
+  final bool showLabel;
+
+  @override
+  Widget build(BuildContext context) => CalmTap(
+        key: item.id == null ? null : ValueKey(item.id!),
+        onTap: item.onTap,
+        radius: 30,
+        selected: item.selected,
+        label: item.name == null ? item.label : '${item.label}, ${item.name}',
         tooltip: showLabel ? null : item.label,
         builder: (context, hovered) => AnimatedContainer(
           duration: calmMotion(HomeLook.hover),
-          height: 48,
-          padding: EdgeInsets.symmetric(horizontal: showLabel ? 14 : 0),
+          height: 60,
+          padding: EdgeInsets.symmetric(horizontal: showLabel ? 10 : 0),
           decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(12),
-            color: selected || hovered
+            borderRadius: BorderRadius.circular(30),
+            color: item.selected || hovered
                 ? HomeLook.soft
                 : HomeLook.soft.withValues(alpha: 0),
           ),
@@ -160,36 +321,37 @@ class _CalmNavRow extends StatelessWidget {
             mainAxisAlignment:
                 showLabel ? MainAxisAlignment.start : MainAxisAlignment.center,
             children: [
-              Icon(selected ? (item.selectedIcon ?? item.icon) : item.icon,
-                  size: 20, color: ink),
+              // A plain figure until the name is here.
+              WriterFace(name: item.name, url: item.avatarUrl, size: 40),
               if (showLabel) ...[
-                const SizedBox(width: 14),
+                const SizedBox(width: 12),
                 Expanded(
-                  child: Text(
-                    item.label,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: HomeLook.text(15,
-                        weight: selected ? FontWeight.w600 : FontWeight.w500,
-                        color: ink),
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      if (item.name case final name?)
+                        Text(
+                          name,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: HomeLook.text(15,
+                              weight: FontWeight.w600, color: HomeLook.ink),
+                        ),
+                      Text(
+                        item.label,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: HomeLook.text(13, color: HomeLook.muted),
+                      ),
+                    ],
                   ),
                 ),
               ],
-              // Unread messages.
-              if (item.dot)
-                Container(
-                  width: 8,
-                  height: 8,
-                  margin: const EdgeInsetsDirectional.only(start: 6),
-                  decoration: BoxDecoration(
-                      color: HomeLook.accent, shape: BoxShape.circle),
-                ),
             ],
           ),
         ),
-      ),
-    );
-  }
+      );
 }
 
 class _Wordmark extends StatelessWidget {

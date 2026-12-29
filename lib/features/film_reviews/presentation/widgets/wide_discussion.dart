@@ -33,6 +33,7 @@ import '../reaction_labels.dart';
 import 'take_actions.dart';
 import 'post_action.dart';
 import 'take_heart.dart';
+import 'take_save_button.dart';
 import 'take_photo.dart';
 import 'take_text_block.dart';
 import 'topic_video.dart';
@@ -747,6 +748,11 @@ class _WideDiscussionState extends State<WideDiscussion>
           icon: BootstrapIcons.link_45deg,
           label: l10n.takeActionCopyLink,
           onTap: _copyLink,
+        ),
+        TakeSaveButton(
+          take: _take,
+          reviews: widget.reviews,
+          onChanged: widget.onTakeChanged,
         ),
       ],
     );

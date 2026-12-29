@@ -285,13 +285,13 @@ void main() {
     expect(find.byType(ExploreTab), findsOneWidget);
     expect(find.byKey(const ValueKey('explore-side')), findsOneWidget);
     expect(find.byKey(const ValueKey('desktop-right-rail')), findsNothing);
-    // The posts and the column beside them are centred together.
+    // They are centred together, then the column goes a little further out.
     final posts =
         tester.getRect(find.byKey(const ValueKey('explore-feed-column')));
     final side = tester.getRect(find.byKey(const ValueKey('explore-side')));
     expect(posts.width, 700);
     expect(
-      (posts.left + side.right) / 2,
+      (posts.left + side.right - 30) / 2,
       moreOrLessEquals((DesktopSideNav.labelledWidth + 1440) / 2, epsilon: 1),
     );
   });
@@ -674,7 +674,7 @@ void main() {
       await tester.pump(const Duration(milliseconds: 300));
     }
 
-    testWidgets('four destinations, the rest in the top bar', (tester) async {
+    testWidgets('everything but search is in the side bar', (tester) async {
       await pumpSignedIn(tester, const Size(1280, 800));
       final nav = find.byKey(const ValueKey('desktop-side-nav'));
       for (final label in [
@@ -692,15 +692,34 @@ void main() {
               of: nav, matching: find.text(_en.homeQuickActionAddFilm)),
           findsNothing);
       for (final key in [
-        'calm-search',
         'calm-theme',
         'calm-notifications',
         'calm-post',
         'calm-profile',
       ]) {
-        expect(find.byKey(ValueKey(key)), findsOneWidget, reason: key);
+        expect(find.descendant(of: nav, matching: find.byKey(ValueKey(key))),
+            findsOneWidget,
+            reason: key);
       }
+      expect(find.byKey(const ValueKey('calm-search')), findsOneWidget);
       expect(_logo, findsOneWidget);
+      // The person is at the bottom, under Post.
+      expect(
+          tester.getTopLeft(find.byKey(const ValueKey('calm-profile'))).dy,
+          greaterThan(tester
+              .getBottomLeft(find.byKey(const ValueKey('calm-post')))
+              .dy));
+    });
+
+    testWidgets('the side bar fits narrow and very low windows',
+        (tester) async {
+      for (final size in const [Size(900, 700), Size(1280, 420)]) {
+        await pumpSignedIn(tester, size);
+        expect(tester.takeException(), isNull, reason: '$size');
+        expect(find.byKey(const ValueKey('calm-profile')).hitTestable(),
+            findsOneWidget,
+            reason: '$size');
+      }
     });
 
     testWidgets('Post opens the composer on Explore from another page',

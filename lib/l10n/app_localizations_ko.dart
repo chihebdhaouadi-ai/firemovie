@@ -4521,6 +4521,18 @@ class AppLocalizationsKo extends AppLocalizations {
   String get listReportTitle => '이 리스트 신고';
 
   @override
+  String get whoToFollow => '팔로우 추천';
+
+  @override
+  String get followOn => '팔로잉';
+
+  @override
+  String get navLightMode => '라이트 모드';
+
+  @override
+  String get navDarkMode => '다크 모드';
+
+  @override
   String get homePost => '게시';
 
   @override

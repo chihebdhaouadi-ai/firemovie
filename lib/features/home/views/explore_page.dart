@@ -129,6 +129,7 @@ class _ExplorePageState extends State<ExplorePage> {
                 ? ExploreSide(
                     reviews: _reviews,
                     recent: _recent,
+                    people: shell.people,
                   )
                 : null,
             header: Column(
