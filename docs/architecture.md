@@ -139,6 +139,12 @@ until the look is approved for other screens. Its controls (`CalmTap`, `CalmPill
 `lib/core/theme/app_theme.dart` defines a single dark theme. Shared "game-like" widgets
 live in `lib/core/widgets/` (`game_button`, `luxe_chip`, `avatar_frame`, `sage_nav_bar`).
 Type, colour, button and page header rules: [brand.md](brand.md).
+
+Page scale (web on computers): `PageScaleBinding` and `PageScaleQuery` draw the app as if the window
+were about 2133 wide, whatever the screen, so everyone sees the same proportions. Text is not scaled
+under .9 on ordinary screens or .68 on sharp ones. All sizes and pointer positions in the app are
+those of the scaled window.
+
 Font: IBM Plex Sans everywhere (`AppFonts`), for Latin and Cyrillic, with IBM Plex Sans Arabic
 behind it for Arabic: four weights each, declared in `pubspec.yaml`. The older font
 files in `assets/fonts/` are not declared, so they do not ship.

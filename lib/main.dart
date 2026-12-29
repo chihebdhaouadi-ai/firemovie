@@ -14,6 +14,7 @@ import 'package:film_wise_mobile/core/routing/app_address.dart';
 import 'package:film_wise_mobile/core/routing/app_router.dart';
 import 'package:film_wise_mobile/core/routing/linked_pages.dart';
 import 'package:film_wise_mobile/core/session.dart';
+import 'package:film_wise_mobile/core/page_scale/page_scale.dart';
 import 'package:film_wise_mobile/core/theme/app_theme.dart';
 import 'package:film_wise_mobile/core/theme/text_size.dart';
 import 'package:film_wise_mobile/core/web_phone_frame.dart';
@@ -45,8 +46,8 @@ void main() async {
   usePathUrlStrategy();
   // Read now: the router changes the address once the app is up.
   TourLayer.arrivedByInvite = TourLayer.isInvite(Uri.base);
-  WidgetsFlutterBinding
-      .ensureInitialized(); // Ensure Flutter binding is initialized
+  // Sets up Flutter, drawing the page alike on every computer screen.
+  PageScaleBinding();
 
   LastClick.listen();
 
@@ -59,7 +60,7 @@ void main() async {
   final auth = AuthCubit(store: SharedPrefsAuthTokenStore());
   await auth.restore();
 
-  runApp(MyApp(auth: auth));
+  runApp(PageScaleQuery(child: MyApp(auth: auth)));
 }
 
 class MyApp extends StatefulWidget {
