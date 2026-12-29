@@ -1,0 +1,65 @@
+import 'dart:math' as math;
+
+import 'package:flutter/widgets.dart';
+
+import '../layout/window_size.dart';
+
+/// Sets text a tenth smaller in windows with the side navigation, where it is
+/// read beside a lot of other things. Phones keep the sizes as written.
+///
+/// Every size keeps its place in the scale of docs/brand.md, but nothing goes
+/// under [least]. The person's own text size still applies on top.
+class WideTextScaler extends TextScaler {
+  const WideTextScaler(this.own);
+
+  /// The device's scaler.
+  final TextScaler own;
+
+  static const factor = .9;
+  static const least = 12.0;
+
+  /// The scaler for a window [width] wide.
+  static TextScaler forWidth(double width, TextScaler own) =>
+      WindowSizeClass.forWidth(width).hasSideNav ? WideTextScaler(own) : own;
+
+  @override
+  double scale(double fontSize) =>
+      own.scale(math.max(fontSize * factor, math.min(fontSize, least)));
+
+  @override
+  // The interface still asks for it.
+  // ignore: deprecated_member_use
+  double get textScaleFactor => own.textScaleFactor * factor;
+
+  @override
+  bool operator ==(Object other) => other is WideTextScaler && other.own == own;
+
+  @override
+  int get hashCode => Object.hash(WideTextScaler, own);
+}
+
+/// Sets the text of Explore a little larger than on the other wide pages: it
+/// is the one people read the longest.
+class LargerTextScaler extends TextScaler {
+  const LargerTextScaler(this.page);
+
+  /// The scaler of the pages around it.
+  final TextScaler page;
+
+  static const factor = 1.09;
+
+  @override
+  double scale(double fontSize) => page.scale(fontSize) * factor;
+
+  @override
+  // The interface still asks for it.
+  // ignore: deprecated_member_use
+  double get textScaleFactor => page.textScaleFactor * factor;
+
+  @override
+  bool operator ==(Object other) =>
+      other is LargerTextScaler && other.page == page;
+
+  @override
+  int get hashCode => Object.hash(LargerTextScaler, page);
+}

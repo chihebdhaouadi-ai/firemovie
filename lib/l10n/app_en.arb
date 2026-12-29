@@ -1,0 +1,3691 @@
+{
+  "@@locale": "en",
+  "listStepFilms": "Films",
+  "listStepName": "Name",
+  "listFilmsLead": "What goes in your list?",
+  "listFilmsSub": "Search films and add them. The order you see is the order people get.",
+  "listSearchPrompt": "Search for a film to add it",
+  "listSearchMore": "Search for more films, or go on to name your list",
+  "listDragToReorder": "Drag to reorder",
+  "listNameLead": "Name your list",
+  "listNameSub": "A short name people will recognise.",
+  "listEditFilms": "Edit films",
+  "listMissingFilms": "Add at least one film",
+  "listMissingName": "Name your list to post it",
+  "listPreviewUntitled": "Untitled list",
+  "listDiscardTitle": "Discard this list?",
+  "listDiscardEditTitle": "Discard your changes?",
+  "navCreate": "Create",
+  "navCreateTake": "Take",
+  "navCreateTakeHint": "A take, question, poll or scene",
+  "navCreateList": "List",
+  "navCreateListHint": "Films you pick, in one collection",
+  "createStepFilm": "Film",
+  "createStepWrite": "Write",
+  "createStepStyle": "Check",
+  "createFilmLead": "Which film is it about?",
+  "createFilmSub": "Every post is about a film or a photo. Polls stand on their own.",
+  "createStartPoll": "Start a poll instead",
+  "createWriteSub": "Choose a format, then say it in 280 characters.",
+  "createWritePollSub": "Ask one question and give people 2 to 4 choices.",
+  "createStyleLead": "Last touches",
+  "createStyleSub": "Hide spoilers and check your post.",
+  "createSpoilerOnHint": "Readers see it blurred until they tap to reveal.",
+  "createSpoilerOffHint": "Everyone sees it straight away.",
+  "createLivePreview": "Live preview",
+  "createSummaryNoFilm": "No film: a poll",
+  "createSummarySpoiler": "Hidden behind a spoiler warning",
+  "createSummaryVisible": "Visible to everyone straight away",
+  "createMissingFilm": "Pick a film to continue",
+  "createMissingPhoto": "Choose a photo to continue",
+  "createMissingText": "Write something to continue",
+  "createMissingScene": "Name the scene to continue",
+  "createMissingFeeling": "Pick how it made you feel",
+  "createMissingOptions": "Add at least two choices",
+  "createBack": "Back",
+  "createDiscardTitle": "Discard this post?",
+  "createDiscardBody": "What you wrote won’t be saved.",
+  "createDiscard": "Discard",
+  "createKeepEditing": "Keep editing",
+  "createPosted": "Posted",
+  "createStepOf": "Step {number} of {total}: {name}",
+  "@createStepOf": {
+    "description": "Screen-reader label of a step in the post composer's step bar.",
+    "placeholders": {
+      "number": {"type": "int"},
+      "total": {"type": "int"},
+      "name": {"type": "String"}
+    }
+  },
+  "homePointsLabel": "{points} Points",
+  "@homePointsLabel": {
+    "placeholders": {
+      "points": {
+        "type": "int"
+      }
+    }
+  },
+  "homeTop5Title": "Favorite Films",
+  "homeTop5AddLabel": "Add a film to your Top 5",
+  "homeCollectionsTitle": "Collections",
+  "homeTabYou": "You",
+  "homeTabFriends": "Friends",
+  "homeTabExplore": "Explore",
+  "homeTabFilms": "Films",
+  "homePopularTakesTitle": "Popular takes",
+  "homeTrendingTopicsTitle": "Trending topics",
+  "homeTrendingEmpty": "No questions or discussions this week yet.",
+  "homeLatestArticlesTitle": "Latest articles",
+  "homeUpcomingThisMonthTitle": "Upcoming Films",
+  "upcomingNotOutYet": "{title} is not out yet. It releases on {date}.",
+  "@upcomingNotOutYet": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "homePopularThisWeekTitle": "Popular Films",
+  "homeFriendsFilmsTitle": "Popular with Friends",
+  "homeFriendsReviewsTitle": "Friends' latest takes",
+  "homeMyTakesTitle": "My Takes",
+  "homeComingSoon": "Coming soon",
+  "homeInboxTitle": "Inbox",
+  "homeInboxSoonTitle": "Under construction",
+  "homeInboxSoonBody": "Messages with your friends will land here soon.",
+  "@homeInboxTitle": {
+    "description": "Friends tab heading for the messaging inbox"
+  },
+  "@homeInboxSoonTitle": {
+    "description": "Shown while messaging is not built yet"
+  },
+  "homeFriendsReviewsEmpty": "Your friends haven't posted any takes yet.",
+  "homeMyTakesEmpty": "You haven't shared any takes yet.",
+  "homeUnderConstruction": "This section is under construction.",
+  "exploreSkipStamp": "SKIP",
+  "exploreOpenStamp": "OPEN",
+  "exploreCaughtUp": "You are all caught up",
+  "exploreReviewButton": "Take",
+  "exploreSubtitle": "Discover takes, conversations and questions about films.",
+  "createSceneMovieHint": "Your scene appears in that movie's discussion.",
+  "createPollQuestionHint": "What do you want to ask?",
+  "exploreFilterAll": "All",
+  "exploreFilterConversations": "Conversations",
+  "exploreFilterPolls": "Polls",
+  "exploreFilterScenes": "Scenes",
+  "exploreFilterQuestions": "Questions",
+  "exploreFilterReviews": "Takes",
+  "exploreSpoilerReveal": "Tap to reveal",
+  "topicTagPoll": "Poll",
+  "topicTagScene": "Scene",
+  "topicSpoilerLabel": "Contains spoilers",
+  "pollVoteHint": "Tap an option to vote",
+  "pollChangeVoteHint": "Tap another option to change your vote",
+  "pollVoteCount": "{count, plural, =1{1 vote} other{{count} votes}}",
+  "@pollVoteCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "createTypePollSubtitle": "Let people vote between 2 and 4 options.",
+  "createTypeSceneSubtitle": "Pick one moment from a film and explain why it works.",
+  "createWritePollTitle": "Write your poll question",
+  "createPollOptionsTitle": "Add the options",
+  "createPollOptionsHint": "Give 2 to 4 choices. People pick one.",
+  "createPollOptionLabel": "Option {number}",
+  "@createPollOptionLabel": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "createPollAddOption": "Add option",
+  "createPollRemoveOption": "Remove option",
+  "createSceneTitle": "Describe the scene",
+  "createSceneNameLabel": "Scene",
+  "createSceneNameHint": "The interrogation room",
+  "createSceneTimecodeLabel": "Timecode (optional)",
+  "createSceneTimecodeHint": "1h 12m",
+  "createSceneExplainLabel": "Why it works",
+  "createSceneExplainHint": "Say what makes this moment special",
+  "exploreRepliesButton": "View all {count} replies",
+  "@exploreRepliesButton": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "exploreViewReplies": "{count, plural, =1{View 1 reply} other{View all {count} replies}}",
+  "@exploreViewReplies": {
+    "description": "Link under an Explore post's reply preview that opens all replies.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "exploreStripConversation": "Conversation",
+  "exploreRepliesShort": "{count, plural, =1{1 reply} other{{count} replies}}",
+  "@exploreRepliesShort": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "exploreNoRepliesYet": "No replies yet",
+  "exploreBeFirstRespond": "Be the first to respond",
+  "exploreReplyCount": "{count, plural, =0{Replies} =1{1 reply} other{{count} replies}}",
+  "@exploreReplyCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "exploreSortTop": "Top",
+  "exploreSortNewest": "Newest",
+  "exploreWriteReply": "Write a reply…",
+  "explorePeopleTalking": "{count, plural, =1{1 person talking} other{{count} people talking}}",
+  "@explorePeopleTalking": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "exploreLastReply": "last reply {time}",
+  "@exploreLastReply": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "explorePickedBy": "picked by {name}",
+  "@explorePickedBy": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "exploreThanksVoting": "Thanks for voting",
+  "exploreJoinConversation": "Join the conversation",
+  "homeCollectionsResizeLabel": "Resize collections",
+  "homeFeedTitle": "Takes From Your Collections",
+  "homeFeedEmpty": "No takes on the films in your collections yet.",
+  "homeFeedShowAsRow": "Show as row",
+  "homeFeedShowAsColumn": "Show as column",
+  "homeQuickActionsLabel": "Quick actions",
+  "homeQuickActionSearch": "Search",
+  "homeQuickActionAddFilm": "Add film",
+  "homeWatchedTitle": "Watched",
+  "homeWatchlistTitle": "To Watch",
+  "homePopularTitle": "Popular With Friends",
+  "homeFilmCount": "{count, plural, =1{1 film} other{{count} films}}",
+  "@homeFilmCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "homeAddTileLabel": "Add to {section}",
+  "@homeAddTileLabel": {
+    "placeholders": {
+      "section": {
+        "type": "String"
+      }
+    }
+  },
+  "homeFilmTileSemantics": "{title}, {section}",
+  "@homeFilmTileSemantics": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      },
+      "section": {
+        "type": "String"
+      }
+    }
+  },
+  "homeRemoveFilm": "Remove {title}",
+  "@homeRemoveFilm": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "homeSectionEmptyTitle": "Nothing here yet",
+  "homeSectionEmptyAction": "Add a film",
+  "homeSectionErrorTitle": "Couldn't load this list",
+  "homeSectionErrorRetry": "Retry",
+  "homeRemovedSnackbar": "Removed {title}",
+  "@homeRemovedSnackbar": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "homeUndo": "Undo",
+  "homeTop5FullSnackbar": "Your Top 5 is full. Remove a film first.",
+  "homeGenericErrorSnackbar": "Something went wrong. Please try again.",
+  "findTitleTop5": "Add to Top 5",
+  "findTitleWatched": "Add to Watched",
+  "findTitleWatchlist": "Add to Watchlist",
+  "findTitleSearch": "Find a film",
+  "findBodySearch": "All films",
+  "findSearchHint": "Name of film…",
+  "findSearchClear": "Clear search",
+  "findSearchSubmit": "Search",
+  "findMinCharsTitle": "Keep typing",
+  "findMinCharsBody": "Type at least 2 characters to search.",
+  "findLoadingTitle": "Searching films…",
+  "findEmptyTitle": "No results for “{query}”",
+  "@findEmptyTitle": {
+    "placeholders": {
+      "query": {
+        "type": "String"
+      }
+    }
+  },
+  "findEmptyTip1": "Check the spelling or try another title.",
+  "findEmptyTip2": "Try a shorter keyword or a director’s name.",
+  "findErrorTitle": "Couldn’t search right now",
+  "findErrorRetry": "Retry",
+  "findOfflineTitle": "You’re offline",
+  "findOfflineBody": "Search and adding are disabled while offline.",
+  "findNoMoreResults": "End of results",
+  "findLoadMore": "Load more",
+  "findRecentTitle": "Recent searches",
+  "findRecentClear": "Clear",
+  "findRecentSwipeDelete": "Remove recent search",
+  "findRecentEmpty": "No recent searches yet.",
+  "findDirectedBy": "Directed by",
+  "findGenreChip": "Genre",
+  "findAddToTop5": "Add to Top 5",
+  "findAddToWatched": "Add to Watched",
+  "findAddToWatchlist": "Add to Watchlist",
+  "findResultSemantics": "{title}, {year}, directed by {director}. {action}",
+  "@findResultSemantics": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      },
+      "year": {
+        "type": "String"
+      },
+      "director": {
+        "type": "String"
+      },
+      "action": {
+        "type": "String"
+      }
+    }
+  },
+  "findAddedSemantics": "{title} is already in {target}",
+  "@findAddedSemantics": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      },
+      "target": {
+        "type": "String"
+      }
+    }
+  },
+  "findResultDetailsAction": "Open details for {title}",
+  "@findResultDetailsAction": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "findViewDetails": "Details",
+  "findSendToFriend": "Send to a friend",
+  "findAddedSnackbar": "Added to {target}",
+  "@findAddedSnackbar": {
+    "placeholders": {
+      "target": {
+        "type": "String"
+      }
+    }
+  },
+  "findUndo": "Undo",
+  "findRemovedSnackbar": "Removed from {target}",
+  "collectionToastRemovedLabel": "Removed",
+  "@findRemovedSnackbar": {
+    "placeholders": {
+      "target": {
+        "type": "String"
+      }
+    }
+  },
+  "findMovedToWatched": "Moved to Watched",
+  "findReplaceSlotTitle": "Replace {current}?",
+  "@findReplaceSlotTitle": {
+    "placeholders": {
+      "current": {
+        "type": "String"
+      }
+    }
+  },
+  "findReplaceSlotBody": "This spot is already taken by {current}. Replace it with {replacement}?",
+  "@findReplaceSlotBody": {
+    "placeholders": {
+      "current": {
+        "type": "String"
+      },
+      "replacement": {
+        "type": "String"
+      }
+    }
+  },
+  "findReplace": "Replace",
+  "findCancel": "Cancel",
+  "findTop5FullTitle": "Top 5 is full",
+  "findTop5FullBody": "Remove a film before adding to your Top 5.",
+  "findAlreadyWatchedTitle": "Already watched",
+  "findAlreadyWatchedBody": "You can’t add an already-watched film to your Watchlist.",
+  "findAlreadyInListTitle": "Already added",
+  "findAlreadyInListBody": "{title} is already in {target}.",
+  "@findAlreadyInListBody": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      },
+      "target": {
+        "type": "String"
+      }
+    }
+  },
+  "findGenericErrorTitle": "Something went wrong",
+  "findGenericErrorBody": "Please try again.",
+  "findDetailsErrorTitle": "Couldn’t load the film",
+  "findDetailsRetry": "Retry",
+  "findDetailsCast": "Cast",
+  "findDetailsOverview": "Overview",
+  "findDetailsRuntime": "{minutes} min",
+  "@findDetailsRuntime": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "findDetailsVote": "{value} stars",
+  "@findDetailsVote": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "findWatchNow": "Watch now",
+  "findAttribution": "Film data and posters via TMDB. Streaming availability via JustWatch.",
+  "overviewBack": "Back",
+  "overviewRating": "{value} / 10",
+  "@overviewRating": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "overviewNoRating": "No rating yet",
+  "overviewWhereToWatch": "Where to watch?",
+  "overviewNoStreaming": "No streaming providers found",
+  "overviewRatingsCount": "Ratings: {count} BFilm",
+  "@overviewRatingsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "overviewStarsValue": "{value} out of 5 stars",
+  "@overviewStarsValue": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "overviewTrailer": "Trailer",
+  "overviewNoGenres": "No genres listed",
+  "overviewTabGenres": "GENRES",
+  "overviewTabProd": "PROD",
+  "overviewActivityTitle": "Activity From Friends",
+  "overviewWantsToWatch": "Wants to watch",
+  "overviewNoFriendActivity": "No activity from your friends yet.",
+  "overviewShowMore": "more",
+  "overviewShowLess": "less",
+  "overviewReviewsTitle": "Takes",
+  "overviewAddReviewHint": "Add a take...",
+  "overviewYourReview": "Your Take",
+  "overviewFriendsReviews": "Friends' Takes",
+  "overviewPopularReviews": "Popular Takes",
+  "overviewSeeAll": "See All",
+  "reviewTrustedLabel": "from trusted viewers",
+  "reviewEveryoneTogether": "Everyone together: {value}",
+  "@reviewEveryoneTogether": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "reviewMostFelt": "Most felt:",
+  "reviewWhatIsTrusted": "What is “trusted”?",
+  "reviewTrustedNote": "Viewers earn trust when others find their takes well argued. Their votes count a little more, so the score feels fair and thoughtful.",
+  "reviewReactionTitle": "How did it make you feel?",
+  "reviewReactionHint": "Tap the one that fits best.",
+  "reviewReactionLoved": "Loved It",
+  "reviewReactionFeelGood": "Feel-Good",
+  "reviewReactionThrilling": "Thrilling",
+  "reviewReactionScary": "Scary",
+  "reviewReactionDisturbing": "Disturbing",
+  "reviewReactionBlewMind": "Mind-Blown",
+  "reviewReactionMadeCry": "Moved Me",
+  "reviewReactionMadeLaugh": "Funny",
+  "reviewReactionBored": "Boring",
+  "reviewReactionDisappointed": "Disappointing",
+  "reviewReactionMadeThink": "Thought-Provoking",
+  "reviewReactionMasterpiece": "Masterpiece",
+  "reviewReactionTapToReact": "Tap to react",
+  "reviewReactionChange": "Change",
+  "reviewReactionPickOne": "Pick one",
+  "reviewReactionClose": "Close",
+  "reviewWhyPrompt": "Want to add a line about why? It's optional.",
+  "reviewWhyHint": "What stayed with you?",
+  "reviewShare": "Share",
+  "reviewNoThanks": "No thanks",
+  "reviewSharedThanks": "Thanks for sharing your take!",
+  "reviewCountedThanks": "Thanks! Your reaction is counted.",
+  "reviewReactionFailed": "Couldn't save your reaction. Try again.",
+  "reviewSummaryFailed": "Couldn't load the reactions.",
+  "reviewDetailTitle": "Take",
+  "reviewTakesTitle": "What people said",
+  "reviewTakesHint": "Short takes from other viewers.",
+  "reviewMostHelpful": "Most helpful take",
+  "sageNavUnread": "Has unread",
+  "sageNavCloseMenu": "Close menu",
+  "reviewWriterBadge": "Writer",
+  "reviewCommentsButton": "{count, plural, =0{Comment} other{Comments {count}}}",
+  "@reviewCommentsButton": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "reviewCommentHint": "Add a comment",
+  "reviewSend": "Send",
+  "reviewCommentsFailed": "Couldn't load comments.",
+  "reviewCommentFailed": "Couldn't post that comment. Try again.",
+  "reviewReply": "Reply",
+  "reviewReplyingTo": "Replying to {name}",
+  "@reviewReplyingTo": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "reviewCancelReply": "Cancel reply",
+  "reviewShowReplies": "{count, plural, =1{Show 1 reply} other{Show {count} replies}}",
+  "@reviewShowReplies": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "reviewViewAllReplies": "View all replies",
+  "reviewHideReplies": "Hide replies",
+  "reviewTimeJustNow": "Just now",
+  "reviewTimeMinutes": "{count}m ago",
+  "@reviewTimeMinutes": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "reviewTimeHours": "{count}h ago",
+  "@reviewTimeHours": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "reviewTimeDays": "{count}d ago",
+  "@reviewTimeDays": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "reviewVoteChangedMyMind": "Changed my mind",
+  "reviewVoteWellArgued": "Well argued",
+  "reviewVoteDisagreeFair": "Disagree but fair",
+  "reviewVoteFailed": "Couldn't update that vote. Try again.",
+  "reviewTakeFailed": "Couldn't post that. Try again.",
+  "reviewTakesEmpty": "No takes here yet.",
+  "reviewTakesFailed": "Couldn't load takes.",
+  "reviewRetry": "Try again",
+  "overviewReviewBy": "Take by {name} on {date}",
+  "@overviewReviewBy": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "homeOpenProfile": "Open profile",
+  "profileBack": "Back",
+  "profileSearchTooltip": "Search",
+  "profileMoreTooltip": "More options",
+  "profileLogout": "Log out",
+  "profileFollowers": "Followers",
+  "profileFollowing": "Following",
+  "profileBioHint": "Edit your bio…",
+  "profileChat": "Chat",
+  "profileFollow": "Follow",
+  "profileSend": "Send",
+  "profileAchievementsTitle": "Achievements",
+  "profileAchievementRookie": "CINEPHILE ROOKIE",
+  "profileAchievementMaster": "CINEPHILE MASTER",
+  "profileAchievementLegend": "CINEPHILE LEGEND",
+  "profileAchievementFilms": "{count, plural, =1{1 film} other{{count} films}}",
+  "@profileAchievementFilms": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "profileClaim": "Claim",
+  "profileStatisticsTitle": "Statistics",
+  "profileStatWatched": "Watched",
+  "profileStatWatchlist": "To Watch",
+  "profileStatReviews": "Takes",
+  "profileTakesWord": "{count, plural, =1{take} other{takes}}",
+  "@profileTakesWord": {
+    "description": "Word after the takes count in the profile header.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "profileBlockTitle": "You want to block this user?",
+  "profileBlockReasonHint": "Why?…",
+  "profileBlockYes": "Yes",
+  "profileBlockNo": "No",
+  "profileErrorTitle": "We couldn't load your profile.",
+  "profileRetry": "Try again",
+  "profileLanguageButton": "Manage languages",
+  "profileLanguageDialogTitle": "App language",
+  "profileLanguageSystem": "System default",
+  "profileThemeButton": "Appearance",
+  "@profileThemeButton": {
+    "description": "Profile: button that opens the light / dark appearance picker."
+  },
+  "profileThemeDialogTitle": "Appearance",
+  "@profileThemeDialogTitle": {
+    "description": "Title of the appearance (light / dark) picker dialog."
+  },
+  "profileThemeSystem": "Match system",
+  "@profileThemeSystem": {
+    "description": "Appearance option that follows the device light or dark setting."
+  },
+  "profileThemeLight": "Light",
+  "@profileThemeLight": {
+    "description": "Appearance option: light mode."
+  },
+  "profileThemeDark": "Dark",
+  "@profileThemeDark": {
+    "description": "Appearance option: dark mode."
+  },
+  "onboardingStepCounter": "Step {current} of {total}",
+  "@onboardingStepCounter": {
+    "placeholders": {
+      "current": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "onboardingContinue": "Continue",
+  "onboardingSkip": "Skip for now",
+  "onboardingSaveFailed": "Couldn't save that. Check your connection and try again.",
+  "onboardingTop5Title": "Choose your top 5 movies",
+  "onboardingTop5Body": "Your favourite films, shown first on your profile.",
+  "onboardingTop5Progress": "{count} of 5 chosen",
+  "@onboardingTop5Progress": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "profileNotificationsTooltip": "Notifications",
+  "profileEditPhoto": "Edit photo",
+  "profileEditCover": "Edit cover",
+  "profileEditBio": "Edit bio",
+  "profileEditBioTitle": "Edit your bio",
+  "profileSave": "Save",
+  "profileCancel": "Cancel",
+  "profileSaveFailed": "Couldn't save that. Try again.",
+  "profileNoConnections": "No one here yet.",
+  "friendAdd": "Follow",
+  "friendCancelRequest": "Unfollow",
+  "friendAccept": "Follow back",
+  "friendDecline": "Remove",
+  "friendFriends": "Friends",
+  "friendRequestSent": "Friend request sent.",
+  "friendActionFailed": "Couldn't change that. Try again.",
+  "friendRequestGone": "This request is no longer available.",
+  "friendAlreadyConnected": "You're already friends or have a pending request.",
+  "searchPeopleTitle": "Find people",
+  "searchPeopleResults": "Results",
+  "searchPeopleHint": "Search by username",
+  "searchPeopleMinChars": "Type at least 2 characters.",
+  "searchPeopleEmpty": "No users found.",
+  "searchPeopleFailed": "Couldn't search right now. Try again.",
+  "suggestMovieAction": "Recommend a movie",
+  "suggestionTitle": "Recommend a movie",
+  "suggestionSearchHint": "Search a movie title",
+  "suggestionSearchMinChars": "Type at least 2 characters.",
+  "suggestionSearchEmpty": "No movies found.",
+  "suggestionSearchFailed": "Couldn't search right now. Try again.",
+  "suggestionMovieSection": "Movie",
+  "suggestionPickMovie": "Pick a movie to recommend.",
+  "suggestionChangeMovie": "Change movie",
+  "suggestionRecipientsSection": "Send to",
+  "suggestionSelectAll": "Select all",
+  "suggestionNoFriends": "Add friends first to recommend movies to them.",
+  "suggestionFriendsFailed": "Couldn't load your friends.",
+  "suggestionCommentHint": "Add a comment (optional)",
+  "suggestionSend": "Send recommendation",
+  "suggestionSent": "Recommendation sent.",
+  "suggestionFailed": "Couldn't send the recommendation. Try again.",
+  "suggestionNotFriends": "You can only recommend movies to friends. Update your selection and try again.",
+  "notificationMovieSuggestion": "{name} recommended {title} to you.",
+  "@notificationMovieSuggestion": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "notificationsTitle": "Notifications",
+  "notificationsEmpty": "No notifications yet.",
+  "notificationsFailed": "Couldn't load notifications.",
+  "notificationFriendRequest": "{name} followed you.",
+  "@notificationFriendRequest": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "notificationFriendAccepted": "{name} followed you back.",
+  "@notificationFriendAccepted": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "angelBirdQuestion": "Want to join a debate about one of your top 5 movies? The BFilm community would love to hear your opinion.",
+  "angelBirdYes": "Yes, let's debate",
+  "angelBirdNotNow": "Not now",
+  "angelBirdPickFilm": "Pick a film to debate",
+  "angelBirdEmptyTop5": "Your top 5 is empty. Add five films to start a debate.",
+  "angelBirdLoadFailed": "Couldn't load your top 5.",
+  "angelBirdRetry": "Try again",
+  "angelBirdReviewQuestion": "Want to open a debate about this take? Pick someone from this conversation to talk with.",
+  "angelBirdPickPerson": "Who do you want to debate with?",
+  "angelBirdNoPeople": "Nobody to debate with yet. Wait for a comment on this take.",
+  "angelBirdPeopleFailed": "Could not load the people in this take.",
+  "debateWaitingTitle": "Waiting for {name}",
+  "@debateWaitingTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "debateWaitingBody": "Your invite is sent. The debate starts as soon as {name} accepts.",
+  "@debateWaitingBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "debateDeclined": "{name} can't debate right now. Try someone else from the conversation.",
+  "@debateDeclined": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "debateInviteFailed": "Couldn't send your invite. Try again.",
+  "debateLoadFailed": "Couldn't load the questions. Try again.",
+  "debateSubmitFailed": "Couldn't send your answers. Try again.",
+  "debateRetry": "Try again",
+  "debateCancel": "Cancel",
+  "debateDone": "Done",
+  "debateVsTitle": "You vs {name}",
+  "@debateVsTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "debateQuestionCounter": "Question {current} of {total}",
+  "@debateQuestionCounter": {
+    "placeholders": {
+      "current": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "debateResultWon": "You won the debate!",
+  "debateResultLost": "{name} won this round.",
+  "@debateResultLost": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "debateResultTied": "It's a tie.",
+  "debateScoreLine": "You {mine} · {name} {theirs}",
+  "@debateScoreLine": {
+    "placeholders": {
+      "mine": {
+        "type": "int"
+      },
+      "name": {
+        "type": "String"
+      },
+      "theirs": {
+        "type": "int"
+      }
+    }
+  },
+  "debateSagePointsWon": "+{points} BFilm points",
+  "@debateSagePointsWon": {
+    "placeholders": {
+      "points": {
+        "type": "int"
+      }
+    }
+  },
+  "debateSagePointsLost": "{points} BFilm points go to {name}.",
+  "@debateSagePointsLost": {
+    "placeholders": {
+      "points": {
+        "type": "int"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "authSignIn": "Sign in",
+  "authEmail": "Email",
+  "authPassword": "Password",
+  "authForgotPassword": "Forgot password?",
+  "authNoAccountPrompt": "Don't have an account?",
+  "authSignUp": "Sign up",
+  "authCreateAccount": "Create account",
+  "authUsername": "Username",
+  "authHaveAccountPrompt": "Already have an account?",
+  "authEmailRequired": "Please enter your email",
+  "authEmailInvalid": "Please enter a valid email",
+  "authPasswordRequired": "Please enter your password",
+  "authPasswordTooShort": "Password must be at least 6 characters",
+  "authUsernameRequired": "Please enter a username",
+  "authUsernameTooShort": "Username must be at least 6 characters",
+  "authHidePassword": "Hide password",
+  "authShowPassword": "Show password",
+  "authOr": "or",
+  "authContinueWithApple": "Continue with Apple",
+  "authContinueWithGoogle": "Continue with Google",
+  "authContinueWithReddit": "Continue with Reddit",
+  "authWelcomeBack": "Welcome back",
+  "authSignInSubtitle": "Sign in to pick up where you left off.",
+  "authCreateAccountSubtitle": "Join the community and start sharing your takes.",
+  "authMinLengthHint": "At least 6 characters",
+  "authErrorInvalidCredentials": "Incorrect email or password. Please try again.",
+  "authErrorRegisterFailed": "Could not create your account. Please try again.",
+  "authErrorNetwork": "Could not reach the server. Check your connection and try again.",
+  "authCaptchaPrompt": "Confirm that you’re human to continue.",
+  "authErrorCaptcha": "The security check did not work. Check your connection and try again.",
+  "authErrorGoogle": "Could not sign in with Google. Please try again.",
+  "authErrorWrongPassword": "Wrong password. Please try again.",
+  "authConnectGoogleTitle": "Connect Google",
+  "authConnectGoogleBody": "You already have a BFilm account with this email. Enter its password once to sign in with Google from now on.",
+  "authConnectGoogleAction": "Connect",
+  "appWindowTitle": "BFilm",
+  "@appWindowTitle": {
+    "description": "Browser tab and window title."
+  },
+  "navHome": "Home",
+  "@navHome": {
+    "description": "Side navigation on wide screens: the home feed."
+  },
+  "navProfile": "Profile",
+  "navChallenges": "Challenges",
+  "youHeroFriendsWatched": "{count, plural, =1{1 friend watched} other{{count} friends watched}}",
+  "@youHeroFriendsWatched": {
+    "description": "Small caps line on the wide Home banner: how many friends took this film.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "youHeroSeeTakes": "See their takes",
+  "@youHeroSeeTakes": {
+    "description": "Button on the wide Home banner: shows friends' takes."
+  },
+  "youTabForYou": "For you",
+  "@youTabForYou": {
+    "description": "Wide Home tab: popular takes picked for you."
+  },
+  "youTabTrending": "Trending",
+  "@youTabTrending": {
+    "description": "Wide Home tab: the most hearted and discussed takes."
+  },
+  "exploreOpenProfile": "Open {name}'s profile",
+  "@exploreOpenProfile": {
+    "description": "Screen reader label for an author's photo or name in Explore; opens their profile.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "authPromoLabel": "What you can do on BFilm",
+  "@authPromoLabel": {
+    "description": "Screen readers: names the moving banner on the sign-in page."
+  },
+  "authPromoPause": "Pause the animation",
+  "@authPromoPause": {
+    "description": "Button under the sign-in banner: stops it."
+  },
+  "authPromoPlay": "Play the animation",
+  "@authPromoPlay": {
+    "description": "Same button once stopped."
+  },
+  "authPromoTop5": "Build your Top 5",
+  "@authPromoTop5": {
+    "description": "Sign-in banner, title of a scene."
+  },
+  "authPromoTop5Body": "Pick your five favourite films. They come first on your profile.",
+  "@authPromoTop5Body": {
+    "description": "Under authPromoTop5."
+  },
+  "authPromoCollections": "Keep every film in its place",
+  "@authPromoCollections": {
+    "description": "Sign-in banner, title of a scene: watchlist and watched films."
+  },
+  "authPromoCollectionsBody": "Save what you want to see. Once you’ve seen it, it moves to Watched.",
+  "@authPromoCollectionsBody": {
+    "description": "Under authPromoCollections."
+  },
+  "authPromoChallenge": "Race friends in a challenge",
+  "@authPromoChallenge": {
+    "description": "Sign-in banner, title of a scene: watch challenges."
+  },
+  "authPromoChallengeBody": "Pick a set of films and invite friends, or open it to everyone.",
+  "@authPromoChallengeBody": {
+    "description": "Under authPromoChallenge."
+  },
+  "authPromoTake": "Just watched it? Post a take",
+  "@authPromoTake": {
+    "description": "Sign-in banner, title of a scene, after guideTitle. A take is a short review."
+  },
+  "authPromoTakeBody": "Say what stayed with you and how the film made you feel.",
+  "@authPromoTakeBody": {
+    "description": "Under authPromoTake."
+  },
+  "authPromoChat": "Talk about it together",
+  "@authPromoChat": {
+    "description": "Sign-in banner, title of a scene: chats."
+  },
+  "authPromoChatBody": "Message friends or groups, and share takes and topics in the chat.",
+  "@authPromoChatBody": {
+    "description": "Under authPromoChat."
+  },
+  "authSlideshowPause": "Pause the photos",
+  "@authSlideshowPause": {
+    "description": "Button over the changing film photos on the wide sign-in page: stops them changing."
+  },
+  "authSlideshowPlay": "Play the photos",
+  "@authSlideshowPlay": {
+    "description": "Same button once paused: the photos change again."
+  },
+  "@navProfile": {
+    "description": "Side navigation on wide screens: your profile."
+  },
+  "findActionAdd": "Add",
+  "findActionAdded": "Added",
+  "reviewTranslate": "Translate",
+  "reviewShowOriginal": "Show original",
+  "reviewTranslateFailed": "Couldn't translate this right now.",
+  "reviewQuote": "“{body}”",
+  "@reviewQuote": {
+    "placeholders": {
+      "body": {
+        "type": "String"
+      }
+    }
+  },
+  "exploreCreateButton": "Create",
+  "topicCreateTitle": "Create topic",
+  "createPostTitle": "Create post",
+  "createYou": "You",
+  "createAudience": "Public · Explore",
+  "createPreviewTitle": "Preview",
+  "exploreComposerHint": "What's on your mind about a film, {name}?",
+  "@exploreComposerHint": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "exploreComposerHintGuest": "What's on your mind about a film?",
+  "topicFindMovie": "Find a movie",
+  "topicSearchHint": "Search movies",
+  "topicNoResults": "No movies found",
+  "topicChangeMovie": "Change",
+  "topicTypeLabel": "Type",
+  "topicTagReview": "Take",
+  "topicTagQuestion": "Question",
+  "topicTagDiscussion": "Discussion",
+  "topicReviewHint": "Takes are about one movie and need how it made you feel.",
+  "topicBodyHint": "Write your take, question or discussion",
+  "topicPostButton": "Post",
+  "topicPostFailed": "Could not post. Please try again.",
+  "topicSearchFailed": "Search failed. Please try again.",
+  "createTypeTitle": "Choose what you want to share.",
+  "createTypeReviewSubtitle": "Tell people how a movie made you feel.",
+  "createTypeQuestionSubtitle": "Ask about a movie or share a photo.",
+  "createTypeDiscussionSubtitle": "Start a conversation about a movie or a photo.",
+  "createWriteReviewTitle": "Write your take",
+  "createWriteQuestionTitle": "Write your question",
+  "createWriteDiscussionTitle": "Start the discussion",
+  "createReviewMovieTitle": "Which movie is it about?",
+  "createReviewMovieHint": "Your take appears on that movie's page.",
+  "createFeelTitle": "How did it make you feel?",
+  "createFeelHint": "Pick one reaction. It shows with your take.",
+  "createSubjectTitle": "What is it about?",
+  "createSubjectMovie": "A movie",
+  "createSubjectPhoto": "A photo",
+  "createAddPhoto": "Choose a photo",
+  "createChangePhoto": "Change photo",
+  "createPhotoFailed": "Could not open your photos. Please try again.",
+  "createNext": "Next",
+  "leaderboardTabLabel": "Leaderboard",
+  "leaderboardTitle": "Top critics",
+  "leaderboardSubtitle": "Ranked by reactions on their takes",
+  "leaderboardHowItWorks": "How it works",
+  "leaderboardPeriodWeek": "This week",
+  "leaderboardPeriodMonth": "This month",
+  "leaderboardPeriodAll": "All time",
+  "leaderboardReactionsLabel": "reactions",
+  "leaderboardReactionsWord": "{count, plural, =1{reaction} other{reactions}}",
+  "@leaderboardReactionsWord": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "leaderboardReviewsCount": "{count, plural, =1{1 take} other{{count} takes}}",
+  "@leaderboardReviewsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "leaderboardYouSuffix": "(you)",
+  "leaderboardEmpty": "No reactions yet this period.",
+  "leaderboardLoadFailed": "We couldn't load the leaderboard.",
+  "leaderboardRetry": "Try again",
+  "howRankingTitle": "How ranking works",
+  "howStep1Title": "Write a take",
+  "howStep1Body": "Share a take on any film. It shows up in Explore and Friends.",
+  "howStep2Title": "Collect reactions",
+  "howStep2Body": "Readers react to your take. Every reaction is worth one point.",
+  "howStep3Title": "Climb the board",
+  "howStep3Body": "The critics with the most reactions in the period take the podium.",
+  "howNoteReset": "This week resets every Monday at 00:00. This month and All time keep counting.",
+  "howNoteOncePerReview": "Each person can react once per take. Reacting to your own take doesn't count.",
+  "howNoteTie": "If two critics tie, the one who reached the total first ranks higher.",
+  "howLevelsTitle": "Levels and XP",
+  "howXpReview": "Write a take",
+  "howXpComment": "Write a comment",
+  "howXpReaction": "Receive a reaction",
+  "howXpValue": "+{xp} XP",
+  "@howXpValue": {
+    "placeholders": {
+      "xp": {
+        "type": "int"
+      }
+    }
+  },
+  "howLevelFoot": "Each level needs 50 XP more than the one before.",
+  "profileBadgesTitle": "Badges",
+  "badgeWellArguedTitle": "Well argued",
+  "badgeWellArguedDesc": "Receive {count} “Well argued” reactions.",
+  "@badgeWellArguedDesc": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "badgeChangedMindTitle": "Changed my mind",
+  "badgeChangedMindDesc": "Receive {count} “Changed my mind” reactions.",
+  "@badgeChangedMindDesc": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "badgeDisagreeTitle": "Disagree but fair",
+  "badgeDisagreeDesc": "Receive {count} “Disagree but fair” reactions.",
+  "@badgeDisagreeDesc": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "badgeTopCriticTitle": "Top critic",
+  "badgeTopCriticDesc": "Finish in the weekly top 3.",
+  "badgeFirstTakeTitle": "First take",
+  "badgeFirstTakeDesc": "Be the first person to share a take on a film.",
+  "achFilmCriticTitle": "Film critic",
+  "achFilmCriticDesc": "Write {count} takes.",
+  "@achFilmCriticDesc": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "achDebaterTitle": "Debater",
+  "achDebaterDesc": "Get {count} “Well argued” reactions.",
+  "@achDebaterDesc": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "achLocalCinemaTitle": "Local cinema",
+  "achLocalCinemaDesc": "Share takes on {count} Tunisian films.",
+  "@achLocalCinemaDesc": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "achComingSoon": "Coming soon",
+  "frameNewcomerTitle": "Newcomer",
+  "frameExplorerTitle": "Explorer",
+  "frameDebaterTitle": "Debater",
+  "frameTopCriticTitle": "Top critic",
+  "frameLegendTitle": "Legend",
+  "frameAlwaysUnlocked": "Everyone starts with this frame.",
+  "frameLevelRequirement": "Reach Level {level}.",
+  "@frameLevelRequirement": {
+    "placeholders": {
+      "level": {
+        "type": "int"
+      }
+    }
+  },
+  "frameDebaterRequirement": "Receive {count} “Well argued” reactions.",
+  "@frameDebaterRequirement": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "frameUnlocked": "Unlocked",
+  "frameLocked": "Locked",
+  "profileLevelLabel": "LEVEL {level}",
+  "@profileLevelLabel": {
+    "placeholders": {
+      "level": {
+        "type": "int"
+      }
+    }
+  },
+  "profileStatComments": "Comments",
+  "profileStatReactions": "Reactions",
+  "profileFramesTitle": "Frames",
+  "profileXpProgress": "{into} / {span} XP to level {next}",
+  "@profileXpProgress": {
+    "placeholders": {
+      "into": {
+        "type": "int"
+      },
+      "span": {
+        "type": "int"
+      },
+      "next": {
+        "type": "int"
+      }
+    }
+  },
+  "topicDetailTitle": "Topic",
+  "topicCommentsHeading": "{count, plural, =0{No comments yet} =1{1 comment} other{{count} comments}}",
+  "@topicCommentsHeading": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "topicAboutFilm": "About this movie",
+  "topicBeFirst": "Be the first to answer.",
+  "authClose": "Close",
+  "authReasonSearch": "Sign in to search and add films",
+  "authReasonProfile": "Sign in to open your profile",
+  "authReasonChallenges": "Sign in to join watch challenges",
+  "authReasonExplore": "Sign in to explore takes and topics",
+  "authReasonNotifications": "Sign in to see your notifications",
+  "authReasonFilm": "Sign in to open film details",
+  "authReasonHome": "Sign in to see your films, friends and takes",
+  "authGuestPromptTitle": "Sign in to see your films and friends",
+  "authGuestPromptBody": "Upcoming films and news are open to everyone. Sign in to build your lists and join the conversation.",
+  "browseSectionDiscover": "Discover",
+  "browseTopTakes": "Top 100 takes",
+  "browsePopularFilms": "Most popular films",
+  "browseByYear": "Browse by year",
+  "browseByStreaming": "Browse by streaming service",
+  "browseSectionTopics": "Most popular topics",
+  "browsePolls": "Polls",
+  "browseConversations": "Conversations",
+  "browseScenes": "Scenes",
+  "browseQuestions": "Questions",
+  "browseSectionFilmSage": "BFilm",
+  "browseNewHere": "New here?",
+  "browseSocialMedia": "Social media",
+  "browseFollowUs": "Follow us",
+  "browseGifts": "Gifts",
+  "browseContact": "Contact",
+  "browseTerms": "Terms of use / Community policy",
+  "browseYearsTitle": "Pick a year",
+  "browseDecade": "{decade}s",
+  "@browseDecade": {
+    "description": "Decade heading on the Browse by year page, e.g. 1990s.",
+    "placeholders": {
+      "decade": {
+        "type": "String"
+      }
+    }
+  },
+  "browseServicesTitle": "Pick a streaming service",
+  "browseServicesEmpty": "No streaming services available.",
+  "browseFilmsEmpty": "No films here yet.",
+  "browseTakesEmpty": "Nothing posted here yet.",
+  "browseComingSoonTitle": "Coming soon",
+  "browseComingSoonBody": "We're still working on this page. Check back soon.",
+  "browseByGenre": "Browse by genre",
+  "browseByCountry": "Browse by country",
+  "browseByLanguage": "Browse by language",
+  "browseGenresTitle": "Pick a genre",
+  "browseCountriesTitle": "Pick a country",
+  "browseCountriesHint": "Popular films streaming in each country.",
+  "browseStreamingIn": "Streaming in {country}",
+  "@browseStreamingIn": {
+    "description": "Title of the film list for one country.",
+    "placeholders": {
+      "country": {
+        "type": "String"
+      }
+    }
+  },
+  "browseLanguagesTitle": "Pick a language",
+  "browsePickEmpty": "Nothing to pick from right now.",
+  "browseLanguageEn": "English",
+  "browseLanguageFr": "French",
+  "browseLanguageEs": "Spanish",
+  "browseLanguageIt": "Italian",
+  "browseLanguageDe": "German",
+  "browseLanguagePt": "Portuguese",
+  "browseLanguageRu": "Russian",
+  "browseLanguageAr": "Arabic",
+  "browseLanguageTr": "Turkish",
+  "browseLanguageHi": "Hindi",
+  "browseLanguageKo": "Korean",
+  "browseLanguageJa": "Japanese",
+  "browseLanguageZh": "Chinese",
+  "browseLanguageSv": "Swedish",
+  "overviewPlayTrailer": "Trailer",
+  "overviewTrailerUnavailable": "Couldn't open the trailer.",
+  "overviewLoading": "Loading…",
+  "overviewNoCastCrew": "No cast and crew information yet.",
+  "overviewOfferStream": "Stream",
+  "overviewOfferFree": "Free",
+  "overviewOfferTvProvider": "With a TV provider",
+  "overviewOfferRent": "Rent",
+  "overviewOfferBuy": "Buy",
+  "overviewCloseTrailer": "Close trailer",
+  "filmToWatch": "To Watch",
+  "@filmToWatch": {
+    "description": "Film page: puts the film on the watchlist. As short as Watched."
+  },
+  "filmSimilar": "Similar Films",
+  "@filmSimilar": {
+    "description": "Film page: a row of films."
+  },
+  "filmRelated": "Related Films",
+  "@filmRelated": {
+    "description": "Film page: a row of films."
+  },
+  "filmSuggest": "Recommend",
+  "filmListFailed": "Couldn't update your list. Try again.",
+  "filmExperience": "Your experience",
+  "filmFeelingsHint": "Choose up to 3",
+  "filmFeelingsCount": "{count} of 3 picked",
+  "filmFeelingsSave": "Save",
+  "filmFeelingsClear": "Clear",
+  "filmAudiencePositive": "enjoyed it",
+  "filmYourTakeTitle": "Your take",
+  "filmTakeCount": "{count, plural, =1{1 take} other{{count} takes}}",
+  "@filmTakeCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "filmTopTake": "Hot Take",
+  "filmShowMoreTakes": "{count, plural, =1{Show 1 more take} other{Show {count} more takes}}",
+  "@filmShowMoreTakes": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "filmShowLessTakes": "Show less",
+  "filmShareYourTake": "Share your take",
+  "filmAddTake": "Add take",
+  "overviewFriendStoryNew": "{name}, new: {feeling}",
+  "@overviewFriendStoryNew": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "feeling": {
+        "type": "String"
+      }
+    }
+  },
+  "overviewFriendStorySeen": "{name}: {feeling}",
+  "@overviewFriendStorySeen": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "feeling": {
+        "type": "String"
+      }
+    }
+  },
+  "filmPersonFeelings": "Felt: {feelings}",
+  "@filmPersonFeelings": {
+    "placeholders": {
+      "feelings": {
+        "type": "String"
+      }
+    }
+  },
+  "filmTakeComments": "{count, plural, =0{No comments} =1{1 comment} other{{count} comments}}",
+  "@filmTakeComments": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@filmFeelingsCount": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "personBiography": "Biography",
+  "personFilmography": "Movies",
+  "personHeight": "Height",
+  "personBorn": "Born",
+  "personDied": "Died",
+  "personNoFilms": "No movies found for this person yet.",
+  "personLoadFailed": "Couldn't load this person's page.",
+  "personAsCharacter": "as {character}",
+  "@personAsCharacter": {
+    "placeholders": {
+      "character": {
+        "type": "String"
+      }
+    }
+  },
+  "createScrollDown": "Scroll down",
+  "reviewAlreadyShared": "You already shared a take for this film.",
+  "reviewNeedsFeeling": "Pick how the film made you feel first, then share your take.",
+  "reviewYourTake": "Your take — others react to it",
+  "reviewBeFirstComment": "Be the first to comment on this take.",
+  "takeMenuTooltip": "More options",
+  "takeActionShare": "Send to friends",
+  "takeActionEdit": "Edit",
+  "takeActionDelete": "Delete",
+  "takeActionReport": "Report",
+  "takeEdited": "edited",
+  "takeCancel": "Cancel",
+  "takeEditTitle": "Edit your take",
+  "takeEditSave": "Save",
+  "takeEditSaved": "Your take was updated.",
+  "takeEditFailed": "Couldn't save your changes. Try again.",
+  "takeDeleteTitle": "Delete this take?",
+  "takeDeleteBody": "It will be removed for everyone, along with its comments.",
+  "takeDeleted": "Take deleted.",
+  "takeDeleteFailed": "Couldn't delete it. Try again.",
+  "takeReportTitle": "Report this take",
+  "takeReportHint": "Why are you reporting it? Only moderators see reports.",
+  "takeReportSpam": "Spam",
+  "takeReportHarassment": "Harassment or bullying",
+  "takeReportHate": "Hate speech",
+  "takeReportSpoiler": "Unmarked spoiler",
+  "takeReportOther": "Something else",
+  "takeReportDetailsHint": "Add details (optional)",
+  "takeReportSend": "Send report",
+  "takeReportThanks": "Thanks. Our team will review it.",
+  "takeReportFailed": "Couldn't send the report. Try again.",
+  "takeShareTitle": "Send to friends",
+  "takeShareMessageHint": "Add a message (optional)",
+  "takeShareNoFriends": "Add friends to send them takes.",
+  "takeShareFriendsFailed": "Couldn't load your friends.",
+  "takeShareFailed": "Couldn't send it. Try again.",
+  "notificationTakeGone": "This take is no longer available.",
+  "mentionSuggestionsLabel": "Mention a friend",
+  "takeShareSend": "{count, plural, =0{Send} =1{Send to 1 friend} other{Send to {count} friends}}",
+  "@takeShareSend": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "takeShareSent": "{count, plural, =1{Sent to 1 friend} other{Sent to {count} friends}}",
+  "@takeShareSent": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "notificationTakeShared": "{name} sent you a take",
+  "@notificationTakeShared": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "notificationTakeMention": "{name} mentioned you in a comment",
+  "@notificationTakeMention": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "takeSpoilerTitle": "Does it have spoilers?",
+  "@takeSpoilerTitle": {
+    "description": "Spoiler question shown when sharing a take."
+  },
+  "takeSpoilerNo": "No spoilers",
+  "@takeSpoilerNo": {
+    "description": "Spoiler question shown when sharing a take."
+  },
+  "takeSpoilerHint": "Pick one so readers know what to expect.",
+  "@takeSpoilerHint": {
+    "description": "Spoiler question shown when sharing a take."
+  },
+  "takeSpoilerRequired": "Say whether your take has spoilers before sharing.",
+  "@takeSpoilerRequired": {
+    "description": "Spoiler question shown when sharing a take."
+  },
+  "takeSpoilerBlurNote": "Others will see it blurred until they tap to reveal.",
+  "@takeSpoilerBlurNote": {
+    "description": "Spoiler question shown when sharing a take."
+  },
+  "reviewVoteUp": "Up",
+  "reviewVoteDraw": "Draw",
+  "reviewVoteDown": "Down",
+  "@reviewVoteUp": {
+    "description": "Name of a review vote, read by screen readers and tooltips; the button shows only an icon."
+  },
+  "@reviewVoteDraw": {
+    "description": "Name of a review vote, read by screen readers and tooltips; the button shows only an icon."
+  },
+  "@reviewVoteDown": {
+    "description": "Name of a review vote, read by screen readers and tooltips; the button shows only an icon."
+  },
+  "storyTake": "Shared a take on {film}",
+  "@storyTake": {
+    "placeholders": {
+      "film": {
+        "type": "String"
+      }
+    }
+  },
+  "storyQuestion": "Asked about {film}",
+  "@storyQuestion": {
+    "placeholders": {
+      "film": {
+        "type": "String"
+      }
+    }
+  },
+  "storyDiscussion": "Started a discussion on {film}",
+  "@storyDiscussion": {
+    "placeholders": {
+      "film": {
+        "type": "String"
+      }
+    }
+  },
+  "storyPoll": "Made a poll about {film}",
+  "@storyPoll": {
+    "placeholders": {
+      "film": {
+        "type": "String"
+      }
+    }
+  },
+  "storyScene": "Shared a scene from {film}",
+  "@storyScene": {
+    "placeholders": {
+      "film": {
+        "type": "String"
+      }
+    }
+  },
+  "storyComment": "Commented on a post about {film}",
+  "@storyComment": {
+    "placeholders": {
+      "film": {
+        "type": "String"
+      }
+    }
+  },
+  "storyUnknownFilm": "a film",
+  "storyOpen": "Open",
+  "storyClose": "Close",
+  "storyRingLabel": "{name}'s story",
+  "@storyRingLabel": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "storiesTitle": "Friends' stories",
+  "inboxUnreadFilter": "Unread",
+  "chatDraft": "Draft",
+  "chatNewMessages": "New messages",
+  "chatSearchHere": "Search in this chat",
+  "chatSearchPrevious": "Previous result",
+  "chatSearchNext": "Next result",
+  "chatToNewest": "Go to the newest message",
+  "inboxSearch": "Search",
+  "inboxSearchHint": "Search conversations",
+  "inboxCloseSearch": "Close search",
+  "inboxUnreadOnly": "Show only unread",
+  "inboxAddFriend": "Add friend",
+  "inboxCreate": "New chat",
+  "inboxNewMessage": "New message",
+  "inboxCreateGroup": "Create a group",
+  "inboxAllChats": "All chats",
+  "inboxAllFilter": "All",
+  "inboxGroupsFilter": "Groups",
+  "inboxEmptyTitle": "No conversations yet",
+  "inboxEmptyBody": "Message a friend to start chatting.",
+  "inboxNoResults": "No conversations found",
+  "inboxLoadFailed": "Couldn't load your messages.",
+  "inboxYouSaid": "You: {text}",
+  "@inboxYouSaid": {
+    "placeholders": {
+      "text": {
+        "type": "String"
+      }
+    }
+  },
+  "inboxNoMessagesYet": "No messages yet",
+  "inboxGroupName": "Group name",
+  "inboxPickFriends": "Choose friends",
+  "inboxPickFriend": "Message a friend",
+  "inboxNoFriends": "Add friends first to chat with them.",
+  "inboxCreateAction": "Create",
+  "inboxCancel": "Cancel",
+  "inboxCreateFailed": "Couldn't create it. Try again.",
+  "inboxMembers": "{count} members",
+  "@inboxMembers": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "inboxGroupPhoto": "Add a group photo",
+  "inboxGroupDescription": "Description (optional)",
+  "inboxPhotoFailed": "Created, but the photo didn't upload.",
+  "chatOpenInfo": "Group info",
+  "groupInfoTitle": "Group info",
+  "groupInfoDescription": "Description",
+  "groupInfoNoDescription": "No description yet.",
+  "groupInfoMembers": "Members · {count}",
+  "@groupInfoMembers": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "groupInfoYou": "You",
+  "groupInfoCreator": "Creator",
+  "inboxUnreadLabel": "{count} unread",
+  "@inboxUnreadLabel": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "chatHint": "Send a message",
+  "chatSend": "Send",
+  "chatStart": "Start the conversation",
+  "chatSendFailed": "Message not sent. Try again.",
+  "inboxSelectChat": "Pick a conversation to start chatting",
+  "chatMenu": "Group menu",
+  "chatReport": "Report",
+  "chatLeaveGroup": "Leave group",
+  "chatShareBody": "Send the group to a conversation.",
+  "chatReportTitle": "Report this group",
+  "chatReportBody": "Tell us what is wrong. Members are not notified.",
+  "chatReportSpam": "Spam or scam",
+  "chatReportHarassment": "Harassment",
+  "chatReportOther": "Something else",
+  "chatReportSent": "Report sent",
+  "chatCancel": "Cancel",
+  "chatClose": "Close",
+  "chatBack": "Back",
+  "chatActionFailed": "That didn't work. Try again.",
+  "chatPinned": "Pinned",
+  "chatPinnedCount": "Pinned ({count})",
+  "@chatPinnedCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "chatReply": "Reply",
+  "chatReplyingTo": "Replying to {name}",
+  "@chatReplyingTo": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "chatCancelReply": "Cancel reply",
+  "chatPin": "Pin message",
+  "chatUnpin": "Unpin message",
+  "chatMessagePinned": "Message pinned",
+  "chatMessageUnpinned": "Message unpinned",
+  "chatMention": "Mention {name}",
+  "@chatMention": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "chatViewProfile": "View profile",
+  "chatMoreReactions": "More reactions",
+  "chatNotified": "Notified {names}",
+  "@chatNotified": {
+    "placeholders": {
+      "names": {
+        "type": "String"
+      }
+    }
+  },
+  "chatNoMatch": "No one matches",
+  "chatAdd": "Add photo, video, movie or poll",
+  "chatEmojiButton": "Emoji, GIFs and stickers",
+  "chatAddTitle": "Add to chat",
+  "chatPhoto": "Photo",
+  "chatPhotoBody": "Choose a photo from your device.",
+  "chatVideo": "Video",
+  "chatVideoBody": "Choose a video from your device.",
+  "chatMovie": "Movie",
+  "chatMovieBody": "Search a film and share it as a card.",
+  "chatPoll": "Poll",
+  "chatPollBody": "Ask the group a question.",
+  "chatSendPhoto": "Send photo",
+  "chatSendVideo": "Send video",
+  "chatShareMovie": "Share movie",
+  "chatNewPoll": "New poll",
+  "chatCaption": "Add a caption",
+  "chatPollQuestion": "Ask a question",
+  "chatPollOption": "Option {number}",
+  "@chatPollOption": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "chatAddOption": "Add option",
+  "chatAllowedReactions": "Reactions allowed on this post",
+  "chatAllowedReactionsBody": "Members can react with the emojis you choose. They hold a message to see them.",
+  "chatPollInvalid": "Add a question and at least two options",
+  "chatFileTooBig": "That file is too big (12 MB max)",
+  "chatSearchMovie": "Search a movie",
+  "chatSearchMovieHint": "Film title",
+  "chatNoMovie": "No movie found.",
+  "chatVotes": "{count, plural, =1{1 vote} other{{count} votes}}",
+  "@chatVotes": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "chatPlayVideo": "Play video",
+  "chatGif": "GIF",
+  "chatSticker": "Sticker",
+  "chatTabEmoji": "Emoji",
+  "chatTabGif": "GIF",
+  "chatTabStickers": "Stickers",
+  "chatSearchEmoji": "Find the perfect emoji",
+  "chatSearchGif": "Search GIFs",
+  "chatSearchStickers": "Search stickers",
+  "chatNothingFound": "Nothing found for “{query}”.",
+  "@chatNothingFound": {
+    "placeholders": {
+      "query": {
+        "type": "String"
+      }
+    }
+  },
+  "chatCatFrequent": "Frequently used",
+  "chatCatFaces": "Faces",
+  "chatCatHands": "Hands",
+  "chatCatObjects": "Objects",
+  "chatCatSymbols": "Symbols",
+  "chatClosePicker": "Close picker",
+  "sysPinned": "{name} pinned a message",
+  "@sysPinned": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "sysRemoved": "{name} removed {target} from the group",
+  "@sysRemoved": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "target": {
+        "type": "String"
+      }
+    }
+  },
+  "sysLeft": "{name} left the group",
+  "@sysLeft": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "sysHeritage": "{name} made {target} Heritage creator",
+  "@sysHeritage": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "target": {
+        "type": "String"
+      }
+    }
+  },
+  "sysPassed": "{name} passed the creator tag to {target} and left",
+  "@sysPassed": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "target": {
+        "type": "String"
+      }
+    }
+  },
+  "sysVoteStarted": "{name} started a vote on keeping this group",
+  "@sysVoteStarted": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "sysVoteCancelled": "{name} cancelled the vote",
+  "@sysVoteCancelled": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "sysVoteKeep": "Most members voted to keep the group. Now choose a new owner.",
+  "sysVoteOwnerWon": "{target} won the vote and is now Heritage creator",
+  "@sysVoteOwnerWon": {
+    "placeholders": {
+      "target": {
+        "type": "String"
+      }
+    }
+  },
+  "voteKeepTitle": "Keep this group?",
+  "voteKeepBody": "{name} asked to leave. Members have {time} left to vote. Most votes decide; a tie keeps the group.",
+  "@voteKeepBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "voteStay": "Stay",
+  "voteDelete": "Delete",
+  "voteKeepTally": "Stay {stay} · Delete {delete}",
+  "@voteKeepTally": {
+    "placeholders": {
+      "stay": {
+        "type": "int"
+      },
+      "delete": {
+        "type": "int"
+      }
+    }
+  },
+  "voteOwnPoll": "You can't vote on your own poll.",
+  "voteCancel": "Cancel poll and stay creator",
+  "voteOwnerTitle": "Who should own this group?",
+  "voteOwnerBody": "The group is staying. Pick one member other than yourself. {time} left.",
+  "@voteOwnerBody": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "voteOwnerHint": "Tap a member to vote.",
+  "voteOwnerChange": "You can change your vote until the poll ends.",
+  "voteTimeLeft": "{hours}h {minutes}m",
+  "@voteTimeLeft": {
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      },
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "voteRunning": "A vote is already running",
+  "leaveCreatorTitle": "You created this group",
+  "leaveCreatorBody": "Before you leave, choose what happens to the group.",
+  "leavePass": "Pass the creator tag",
+  "leavePassBody": "Pick a member. They take over right away.",
+  "leaveVote": "Let the group decide",
+  "leaveVoteBody": "Members vote on keeping or deleting the group, then on who owns it. Each vote takes 24 hours.",
+  "leavePickTitle": "Who takes over?",
+  "leavePickBody": "They get the Heritage creator tag and keep report, share and boost.",
+  "leaveContinue": "Continue",
+  "leavePassConfirmTitle": "Pass the tag to {name} and leave?",
+  "@leavePassConfirmTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "leavePassConfirmBody": "{name} becomes Heritage creator right away. You will leave the group.",
+  "@leavePassConfirmBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "leavePassConfirm": "Pass tag and leave",
+  "leaveVoteConfirmTitle": "Start the group vote?",
+  "leaveVoteConfirmBody": "Step 1: members vote to keep or delete the group for 24 hours. If most vote Stay, step 2 lets them choose the new owner for another 24 hours. You stay creator until it ends.",
+  "leaveVoteConfirm": "Start vote",
+  "leaveSimpleTitle": "Leave {group}?",
+  "@leaveSimpleTitle": {
+    "placeholders": {
+      "group": {
+        "type": "String"
+      }
+    }
+  },
+  "leaveSimpleBody": "You will stop seeing messages from this group.",
+  "confirmType": "To confirm, type {name}",
+  "@confirmType": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "groupInfoSearch": "Search members",
+  "groupInfoNoMatch": "No members match “{query}”.",
+  "@groupInfoNoMatch": {
+    "placeholders": {
+      "query": {
+        "type": "String"
+      }
+    }
+  },
+  "groupInfoHeritage": "Heritage creator",
+  "memberViewProfileBody": "See {name}'s films and collections.",
+  "@memberViewProfileBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "memberMakeHeritage": "Make Heritage creator",
+  "memberMakeHeritageBody": "{name} takes over the group. You become a regular member.",
+  "@memberMakeHeritageBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "memberRemove": "Remove from group",
+  "memberRemoveBody": "{name} loses access to the group and its messages.",
+  "@memberRemoveBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "memberMakeHeritageTitle": "Make {name} Heritage creator?",
+  "@memberMakeHeritageTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "memberMakeHeritageConfirmBody": "{name} gets the Heritage creator tag and can report, share and boost the group. You stay in the group as a regular member.",
+  "@memberMakeHeritageConfirmBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "memberRemoveTitle": "Remove {name}?",
+  "@memberRemoveTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "memberRemoveConfirmBody": "{name} will lose access to {group} and won't see new messages.",
+  "@memberRemoveConfirmBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "group": {
+        "type": "String"
+      }
+    }
+  },
+  "memberRemoveConfirm": "Remove {name}",
+  "@memberRemoveConfirm": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "chatVideoFailed": "Couldn't play this video.",
+  "chatPauseVideo": "Pause video",
+  "chatFullScreen": "Full screen",
+  "chatMute": "Mute",
+  "chatUnmute": "Unmute",
+  "chatMutedToast": "Chat muted",
+  "chatUnmutedToast": "Chat unmuted",
+  "chatPinChat": "Pin to top",
+  "chatUnpinChat": "Unpin from top",
+  "chatMarkUnread": "Mark as unread",
+  "chatMarkRead": "Mark as read",
+  "chatClearHistory": "Clear history",
+  "chatClearTitle": "Clear the history?",
+  "chatClearBody": "Every message so far disappears for you. The others still see them.",
+  "chatCleared": "History cleared",
+  "chatDeleteChat": "Delete chat",
+  "chatDeleteChatTitle": "Delete this chat?",
+  "chatDeleteChatBody": "It leaves your inbox and its history is cleared for you. It comes back if {name} writes again.",
+  "@chatDeleteChatBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "chatChatDeleted": "Chat deleted",
+  "chatBlock": "Block {name}",
+  "@chatBlock": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "chatUnblock": "Unblock {name}",
+  "@chatUnblock": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "chatBlockTitle": "Block {name}?",
+  "@chatBlockTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "chatBlockBody": "Neither of you can message the other until you unblock them. They won't be told.",
+  "chatBlockedToast": "{name} is blocked",
+  "@chatBlockedToast": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "chatUnblockedToast": "{name} is unblocked",
+  "@chatUnblockedToast": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "chatYouBlocked": "You blocked {name}.",
+  "@chatYouBlocked": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "chatBlockedYou": "You can't reply to this conversation.",
+  "chatBlockedPeople": "Blocked people",
+  "chatNoBlocked": "You haven't blocked anyone.",
+  "chatUnblockShort": "Unblock",
+  "chatCopy": "Copy text",
+  "chatCopied": "Copied",
+  "chatEdit": "Edit",
+  "chatEditing": "Editing message",
+  "chatCancelEdit": "Cancel editing",
+  "chatDeleteMessage": "Delete",
+  "chatDeleteMessageTitle": "Delete this message?",
+  "chatDeleteMessageBody": "It's deleted for everyone in the chat.",
+  "chatMessageDeleted": "This message was deleted",
+  "chatEdited": "edited",
+  "chatReportMessage": "Report message",
+  "chatReportHate": "Hate speech",
+  "chatReportNsfw": "Sexual content",
+  "chatSeen": "Seen",
+  "chatAddMembers": "Add members",
+  "chatAddMembersTitle": "Add to {name}",
+  "@chatAddMembersTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "chatAddMembersNone": "All your friends are already here.",
+  "chatAddSelected": "Add",
+  "chatMembersAdded": "Members added",
+  "chatConfirm": "Confirm",
+  "chatViewProfileMenu": "View profile",
+  "inboxChatOptions": "Options for {name}",
+  "@inboxChatOptions": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "inboxPinnedLabel": "Pinned",
+  "inboxMutedLabel": "Muted",
+  "sysAdded": "{name} added {target}",
+  "@sysAdded": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "target": {
+        "type": "String"
+      }
+    }
+  },
+  "homeTopicFirstReply": "Be the first to reply",
+  "homeFriendsActivityTitle": "Friends Activity",
+  "homeFriendsActivityResize": "Resize friends activity",
+  "topicTitleHint": "Title (optional)",
+  "topicSeeMore": "See more",
+  "topicCommentsExpand": "Expand comments",
+  "topicCommentsShrink": "Shrink comments",
+  "chatTakeShared": "Shared a take",
+  "chatTopicShared": "Shared a topic",
+  "chatTaggedYou": "Tagged you in a comment",
+  "chatYouTagged": "You tagged them in a comment",
+  "chatTaggedThem": "Tagged them in a comment",
+  "chatYouSharedTopic": "You shared a topic",
+  "chatYouSharedTake": "You shared a take",
+  "commentAddPhoto": "Add a photo",
+  "commentRemovePhoto": "Remove photo",
+  "takeFeltLabel": "Felt",
+  "homeEditList": "Edit {list}",
+  "@homeEditList": {
+    "description": "Title and pen-button label for editing a home film list.",
+    "placeholders": {
+      "list": {
+        "type": "String"
+      }
+    }
+  },
+  "homeEditListAdd": "Add a film",
+  "@homeEditListAdd": {
+    "description": "Edit film list page."
+  },
+  "homeEditListRemove": "Remove {title}",
+  "@homeEditListRemove": {
+    "description": "Remove button label on the edit list page.",
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "homeEditListEmpty": "No films here yet.",
+  "@homeEditListEmpty": {
+    "description": "Edit film list page."
+  },
+  "homeEditListFull": "Your Top 5 is full. Remove a film to add another.",
+  "@homeEditListFull": {
+    "description": "Edit film list page."
+  },
+  "homeLensHint": "Drag your finger over the covers",
+  "homeLensOpen": "Open {title}",
+  "@homeLensHint": {
+    "description": "Hint on the Watchlist edit page's cover wall before the first touch."
+  },
+  "@homeLensOpen": {
+    "description": "Open button for the picked film on the cover wall.",
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "homeListMore": "More options",
+  "@homeListMore": {
+    "description": "Tooltip of the ⋮ menu on the edit list page."
+  },
+  "homeListShare": "Share your list",
+  "@homeListShare": {
+    "description": "Menu item that shares the list as text."
+  },
+  "homeListRandom": "Pick at random",
+  "@homeListRandom": {
+    "description": "Menu item and page title: the cover wall that lands on a random film."
+  },
+  "homeListShuffle": "Pick another",
+  "@homeListShuffle": {
+    "description": "Button on the random page that picks another film."
+  },
+  "homeListShareText": "My {list} on BFilm:",
+  "@homeListShareText": {
+    "description": "First line of a shared list.",
+    "placeholders": {
+      "list": {
+        "type": "String"
+      }
+    }
+  },
+  "takeHeartLike": "Like",
+  "takeHeartCount": "{count, plural, =0{No likes} =1{1 like} other{{count} likes}}",
+  "@takeHeartLike": {
+    "description": "The heart reaction on takes and topics (tooltip and screen reader)."
+  },
+  "@takeHeartCount": {
+    "description": "Screen reader count of hearts.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "myListsTitle": "My Lists",
+  "@myListsTitle": {
+    "description": "Movie lists: myListsTitle"
+  },
+  "myListsHint": "Lists you made and posted",
+  "@myListsHint": {
+    "description": "Movie lists: myListsHint"
+  },
+  "friendsListsTitle": "Friends' lists",
+  "@friendsListsTitle": {
+    "description": "Movie lists: friendsListsTitle"
+  },
+  "friendsListsHint": "What your friends put together",
+  "@friendsListsHint": {
+    "description": "Movie lists: friendsListsHint"
+  },
+  "listNew": "Create list",
+  "@listNew": {
+    "description": "Movie lists: listNew"
+  },
+  "listsEmptyMine": "Your taste, your list. Name it and add films.",
+  "@listsEmptyMine": {
+    "description": "Movie lists: listsEmptyMine"
+  },
+  "listCreateTitle": "Create list",
+  "@listCreateTitle": {
+    "description": "Movie lists: listCreateTitle"
+  },
+  "listNameLabel": "List name",
+  "@listNameLabel": {
+    "description": "Movie lists: listNameLabel"
+  },
+  "listNameHint": "Best heist films",
+  "@listNameHint": {
+    "description": "Movie lists: listNameHint"
+  },
+  "listSearchHint": "Search films to add",
+  "@listSearchHint": {
+    "description": "Movie lists: listSearchHint"
+  },
+  "listAddFilm": "Add {title}",
+  "@listAddFilm": {
+    "description": "Movie lists: listAddFilm",
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "listRemoveFilm": "Remove {title}",
+  "@listRemoveFilm": {
+    "description": "Movie lists: listRemoveFilm",
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "listPost": "Post list",
+  "@listPost": {
+    "description": "Movie lists: listPost"
+  },
+  "listFilmCount": "{count, plural, =1{1 film} other{{count} films}}",
+  "@listFilmCount": {
+    "description": "Movie lists: listFilmCount",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "listBy": "By {name}",
+  "@listBy": {
+    "description": "Movie lists: listBy",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "exploreCollectionTag": "List",
+  "@exploreCollectionTag": {
+    "description": "Tag identifying a movie-list post in Explore"
+  },
+  "exploreCollectionOpen": "Open list",
+  "@exploreCollectionOpen": {
+    "description": "Explore movie-list overflow action"
+  },
+  "listCommentsTitle": "Comments",
+  "@listCommentsTitle": {
+    "description": "Movie lists: listCommentsTitle"
+  },
+  "listCommentHint": "Add a comment",
+  "@listCommentHint": {
+    "description": "Movie lists: listCommentHint"
+  },
+  "listCommentsEmpty": "No comments yet. Say what you think of this list.",
+  "@listCommentsEmpty": {
+    "description": "Movie lists: listCommentsEmpty"
+  },
+  "listCommentCount": "{count, plural, =0{No comments} =1{1 comment} other{{count} comments}}",
+  "@listCommentCount": {
+    "description": "Movie lists: listCommentCount",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "listFollowAction": "Follow",
+  "@listFollowAction": {
+    "description": "Follow the owner of a movie list."
+  },
+  "listFollowStatusFailed": "Couldn't load follow status.",
+  "@listFollowStatusFailed": {
+    "description": "Error shown when a list owner's relationship status cannot load."
+  },
+  "listDelete": "Delete list",
+  "@listDelete": {
+    "description": "Movie lists: listDelete"
+  },
+  "listDeleteConfirm": "Delete this list? This can't be undone.",
+  "@listDeleteConfirm": {
+    "description": "Movie lists: listDeleteConfirm"
+  },
+  "listCancel": "Cancel",
+  "@listCancel": {
+    "description": "Movie lists: listCancel"
+  },
+  "listPostFailed": "Couldn't post the list. Try again.",
+  "@listPostFailed": {
+    "description": "Movie lists: listPostFailed"
+  },
+  "listLoadFailed": "Couldn't load lists.",
+  "@listLoadFailed": {
+    "description": "Movie lists: listLoadFailed"
+  },
+  "listPicked": "{count, plural, =0{No films yet} =1{1 film picked} other{{count} films picked}}",
+  "@listPicked": {
+    "description": "Movie lists: listPicked",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "listSearchEmpty": "No films found.",
+  "@listSearchEmpty": {
+    "description": "Movie lists: listSearchEmpty"
+  },
+  "listSendFailed": "Couldn't send. Try again.",
+  "@listSendFailed": {
+    "description": "Movie lists: listSendFailed"
+  },
+  "takeActionSave": "Save",
+  "@takeActionSave": {
+    "description": "Top-right button on a topic you did not write: save it to your profile."
+  },
+  "takeActionUnsave": "Remove from saved",
+  "@takeActionUnsave": {
+    "description": "Tooltip of the Save button once the topic is saved."
+  },
+  "takeSavedToast": "Saved to your profile",
+  "@takeSavedToast": {
+    "description": "Shown after saving a topic."
+  },
+  "takeUnsavedToast": "Removed from your saved topics",
+  "@takeUnsavedToast": {
+    "description": "Shown after unsaving a topic."
+  },
+  "takeSaveFailed": "Couldn't save. Try again.",
+  "@takeSaveFailed": {
+    "description": "Shown when saving a topic failed."
+  },
+  "profileSavedTitle": "Saved",
+  "@profileSavedTitle": {
+    "description": "Profile section with the topics you saved."
+  },
+  "profileSavedEmpty": "Topics you save show up here.",
+  "@profileSavedEmpty": {
+    "description": "Empty state of the saved topics section."
+  },
+  "listShare": "Share",
+  "listFilmSeeAllTakes": "{count, plural, =1{See the take} other{See all {count} takes}}",
+  "@listFilmSeeAllTakes": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "listFilmFirstTake": "No takes yet. Be the first to give it a take.",
+  "listFilmWriteTake": "Write a take",
+  "@listShare": {
+    "description": "Top-right button on a list page: share it."
+  },
+  "listShareText": "{name} — a list by {owner} on Film Wise",
+  "@listShareText": {
+    "description": "First line of the shared text of a list; the films follow, one per line.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "owner": {
+        "type": "String"
+      }
+    }
+  },
+  "listSave": "Save",
+  "@listSave": {
+    "description": "Top-right button on someone else's list: save it to your profile."
+  },
+  "listSavedNow": "Saved",
+  "@listSavedNow": {
+    "description": "The Save button on a list once it is saved."
+  },
+  "listUnsave": "Remove from saved",
+  "@listUnsave": {
+    "description": "Tooltip of the Save button once the list is saved."
+  },
+  "listSaveCount": "{count, plural, =0{No saves yet} =1{Saved by 1 person} other{Saved by {count} people}}",
+  "@listSaveCount": {
+    "description": "Screen-reader label for the save count on your own list card.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "listSavedToast": "List saved to your profile",
+  "@listSavedToast": {
+    "description": "Shown after saving a list."
+  },
+  "listUnsavedToast": "List removed from your saved lists",
+  "@listUnsavedToast": {
+    "description": "Shown after unsaving a list."
+  },
+  "listSaveFailed": "Couldn't save the list. Try again.",
+  "@listSaveFailed": {
+    "description": "Shown when saving a list failed."
+  },
+  "listEdit": "Edit list",
+  "@listEdit": {
+    "description": "Top-right button on your own list: edit it."
+  },
+  "listEditTitle": "Edit list",
+  "@listEditTitle": {
+    "description": "Title of the screen that edits a list."
+  },
+  "listSaveChanges": "Save changes",
+  "@listSaveChanges": {
+    "description": "Button that saves the edited list."
+  },
+  "savedListsTitle": "Saved lists",
+  "@savedListsTitle": {
+    "description": "Profile section with the lists you saved."
+  },
+  "savedListsHint": "Lists you kept from others",
+  "@savedListsHint": {
+    "description": "Subtitle of the saved lists section."
+  },
+  "listMenuTooltip": "More",
+  "@listMenuTooltip": {
+    "description": "Tooltip of the ⋮ menu on a list page (Share, Edit, Delete, Save)."
+  },
+  "listShareNoFriends": "Add friends to send them lists.",
+  "@listShareNoFriends": {
+    "description": "Share sheet of a list when you have no friends yet."
+  },
+  "chatListShared": "Shared a list",
+  "@chatListShared": {
+    "description": "Label on a list card a friend sent you in the chat."
+  },
+  "chatYouSharedList": "You shared a list",
+  "@chatYouSharedList": {
+    "description": "Label on a list card you sent in the chat."
+  },
+  "notificationsMarkAllRead": "Mark all read",
+  "@notificationsMarkAllRead": {
+    "description": "Notifications: top-right action that marks every notification read."
+  },
+  "notificationsTabAll": "All",
+  "@notificationsTabAll": {
+    "description": "Notifications: filter tab showing everything."
+  },
+  "notificationsTabTakes": "Takes",
+  "@notificationsTabTakes": {
+    "description": "Notifications: filter tab for takes friends sent you."
+  },
+  "notificationsTabMentions": "Mentions",
+  "@notificationsTabMentions": {
+    "description": "Notifications: filter tab for comments that tagged you."
+  },
+  "notificationsTabRequests": "Requests",
+  "@notificationsTabRequests": {
+    "description": "Notifications: filter tab for friend requests."
+  },
+  "notificationsGroupRequests": "New followers",
+  "@notificationsGroupRequests": {
+    "description": "Notifications: section heading over pending friend requests."
+  },
+  "notificationsGroupNew": "New",
+  "@notificationsGroupNew": {
+    "description": "Notifications: section heading over unread notifications."
+  },
+  "notificationsGroupEarlier": "Earlier",
+  "@notificationsGroupEarlier": {
+    "description": "Notifications: section heading over read notifications."
+  },
+  "notificationsNowFriends": "You're now friends",
+  "@notificationsNowFriends": {
+    "description": "Notifications: shown on a friend request after accepting it."
+  },
+  "notificationsRequestDeclined": "Request from {name} declined",
+  "@notificationsRequestDeclined": {
+    "description": "Notifications: toast after declining a friend request, with Undo.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "notificationsUndo": "Undo",
+  "@notificationsUndo": {
+    "description": "Notifications: action on the decline toast that brings the request back."
+  },
+  "notificationsNothingHere": "Nothing here yet.",
+  "@notificationsNothingHere": {
+    "description": "Notifications: empty state of a filter tab."
+  },
+  "notificationsTimeNow": "now",
+  "@notificationsTimeNow": {
+    "description": "Notifications: short time for something under a minute old."
+  },
+  "notificationsTimeMinutes": "{count}m",
+  "@notificationsTimeMinutes": {
+    "description": "Notifications: short time in minutes, like 5m.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "notificationsTimeHours": "{count}h",
+  "@notificationsTimeHours": {
+    "description": "Notifications: short time in hours, like 3h.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "notificationsTimeYesterday": "Yesterday",
+  "@notificationsTimeYesterday": {
+    "description": "Notifications: time for something from yesterday."
+  },
+  "notificationsTimeDays": "{count}d",
+  "@notificationsTimeDays": {
+    "description": "Notifications: short time in days, like 4d.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "notificationsUnreadCount": "{count} unread",
+  "@notificationsUnreadCount": {
+    "description": "Notifications: screen-reader label for a tab's unread count.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "profileFilterAll": "All",
+  "profileFilterTakes": "Takes",
+  "profileFilterLists": "Lists",
+  "profileAddBio": "Add a bio",
+  "profileSettingsTooltip": "Settings",
+  "profileFollowersLower": "followers",
+  "profileFollowingLower": "following",
+  "profileBadgesEarned": "{earned} of {total} earned",
+  "@profileBadgesEarned": {
+    "placeholders": {
+      "earned": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "challengesTitle": "Watch Challenges",
+  "challengesSubtitle": "Watch every film in a set to win its profile frame.",
+  "challengesSearchHint": "Search challenges or films",
+  "challengesClearSearch": "Clear search",
+  "challengesLoadFailed": "Couldn't load challenges.",
+  "challengesEmpty": "No challenges match.",
+  "challengesFilterAll": "All",
+  "challengesFilterInProgress": "In progress",
+  "challengesFilterCompleted": "Completed",
+  "challengesFilterNotStarted": "Not started",
+  "challengesFilterTrending": "Trending",
+  "challengesJoinedCount": "{count, plural, =1{1 person joined} other{{count} people joined}}",
+  "@challengesJoinedCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "challengesJoinedThisWeek": "{count, plural, =1{1 joined this week} other{{count} joined this week}}",
+  "@challengesJoinedThisWeek": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "challengeBatmanTitle": "The Batman Saga",
+  "challengeBatmanBlurb": "Watch every Batman film to earn the Gotham frame.",
+  "challengeProgress": "{watched} of {total} watched",
+  "@challengeProgress": {
+    "placeholders": {
+      "watched": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "challengeStart": "Start challenge",
+  "challengeJoined": "Added {count} films to your watchlist",
+  "@challengeJoined": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "challengeKeepGoing": "Keep watching",
+  "challengeCompleted": "Challenge complete!",
+  "challengeEquip": "Equip frame",
+  "challengeEquipped": "Frame equipped",
+  "challengeReward": "Reward",
+  "challengeWatched": "Watched",
+  "challengeQueued": "In To Watch",
+  "challengeTodo": "Not watched yet",
+  "challengeLoadFailed": "Couldn't load the challenge.",
+  "challengeJoinFailed": "Couldn't start the challenge. Try again.",
+  "frameGothamTitle": "Gotham",
+  "frameGothamRequirement": "Watch all {total} Batman films",
+  "@frameGothamRequirement": {
+    "placeholders": {
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "challengeWizardingTitle": "Wizarding World",
+  "challengeWizardingBlurb": "Watch all 8 Harry Potter films to earn the Wizarding frame.",
+  "frameWizardingTitle": "Wizarding",
+  "frameWizardingRequirement": "Watch all {total} Harry Potter films",
+  "@frameWizardingRequirement": {
+    "placeholders": {
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "challengeHungerGamesTitle": "The Hunger Games",
+  "challengeHungerGamesBlurb": "Survive all 5 Hunger Games films to earn the Tribute frame.",
+  "frameTributeTitle": "Tribute",
+  "frameTributeRequirement": "Watch all {total} Hunger Games films",
+  "@frameTributeRequirement": {
+    "placeholders": {
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "profileConnectionsSearch": "Search by username",
+  "profileConnectionsNoMatch": "No one matches that name.",
+  "@profileConnectionsSearch": {
+    "description": "Hint in the followers/following sheet search bar."
+  },
+  "@profileConnectionsNoMatch": {
+    "description": "Shown when no follower or following matches the search."
+  },
+  "takeActionCopyLink": "Copy link",
+  "takeLinkCopied": "Link copied",
+  "@takeActionCopyLink": {
+    "description": "Post menu action that copies a link to the post."
+  },
+  "@takeLinkCopied": {
+    "description": "Snackbar after the post link is copied."
+  },
+  "profileEditAction": "Edit profile",
+  "profileJoined": "Joined",
+  "profileTopThree": "Top 3",
+  "profileNothingSaved": "Nothing saved yet",
+  "profileSavedHint": "Takes, topics and lists you save show up here.",
+  "profileTopFive": "Favorite Films",
+  "challengesIntro": "Watch every film in a set to win its profile frame. Tap a poster to mark it watched.",
+  "challengesGroupContinue": "Continue",
+  "challengesGroupNew": "Start something new",
+  "challengesContinueWith": "Continue with {title}",
+  "@challengesContinueWith": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "challengesEquipNamed": "Equip {frame} frame",
+  "@challengesEquipNamed": {
+    "placeholders": {
+      "frame": {
+        "type": "String"
+      }
+    }
+  },
+  "challengesEquippedAsYours": "Equipped as your frame",
+  "challengesToGo": "{count, plural, =1{1 to go} other{{count} to go}}",
+  "@challengesToGo": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "challengesFrameUnlocked": "Frame unlocked",
+  "challengesFrameUnlockedNamed": "{frame} frame unlocked",
+  "@challengesFrameUnlockedNamed": {
+    "placeholders": {
+      "frame": {
+        "type": "String"
+      }
+    }
+  },
+  "challengesMarkedWatched": "Marked {title} as watched",
+  "@challengesMarkedWatched": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "challengesUnmarkedWatched": "Removed {title} from watched",
+  "@challengesUnmarkedWatched": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "challengesMarkFailed": "Couldn't update your watched films. Try again.",
+  "challengesUndo": "Undo",
+  "challengesPosterLabel": "{title}, {status}",
+  "@challengesPosterLabel": {
+    "description": "Screen reader label for a challenge poster: film title and whether it is watched.",
+    "placeholders": {
+      "title": {
+        "type": "String"
+      },
+      "status": {
+        "type": "String"
+      }
+    }
+  },
+  "challengesNoMatchHint": "No challenges match. Clear the search or pick another filter.",
+  "proLabel": "BFilm Pro",
+  "proBadge": "PRO",
+  "proTitle": "Get BFilm Pro.",
+  "proBody": "BFilm without ads.",
+  "proPerkNoAds": "No ads, ever",
+  "proUpgrade": "Upgrade to Pro",
+  "proComingSoon": "BFilm Pro is coming soon.",
+  "pricingTagPro": "For watching without ads",
+  "pricingLeadPro": "Everything in Free, with no ads.",
+  "proOwned": "You have BFilm Pro",
+  "proSignInReason": "Sign in to get BFilm Pro",
+  "proPaymentPending": "Payment received. Switching Pro on…",
+  "proWelcome": "Welcome to BFilm Pro.",
+  "proCheckoutFailed": "Could not open the checkout. Try again.",
+  "@proComingSoon": {
+    "description": "Shown when Upgrade to Pro is tapped; there is no Pro purchase yet."
+  },
+  "pricingTitleLead": "Stop rating.",
+  "@pricingTitleLead": {
+    "description": "First line of the pricing screen headline."
+  },
+  "pricingTitleAccent": "Start speaking.",
+  "@pricingTitleAccent": {
+    "description": "Second, gold line of the pricing screen headline."
+  },
+  "pricingSubtitle": "No stars and no scores out of ten, free or Pro.",
+  "pricingYearlySaves": "Yearly: save 30%",
+  "pricingBillingLabel": "Billing period",
+  "pricingMonthly": "Monthly",
+  "pricingYearly": "Yearly",
+  "pricingPlanLabel": "Plan",
+  "pricingPlanFree": "Free",
+  "pricingTagFree": "For finding your voice",
+  "pricingLeadFree": "Everything you need to start talking about film.",
+  "pricingPerMonth": "/mo",
+  "@pricingPerMonth": {
+    "description": "Suffix after a monthly price, e.g. $4.99/mo."
+  },
+  "pricingPerYear": "/yr",
+  "@pricingPerYear": {
+    "description": "Suffix after a yearly price, e.g. $49.90/yr."
+  },
+  "pricingBilledMonthly": "billed every month",
+  "pricingBilledYearly": "billed every year",
+  "pricingNoPayment": "no payment needed",
+  "pricingPanelFreeTitle": "BFilm Free",
+  "pricingFeatNoStars": "No star ratings. You speak.",
+  "pricingFeatTaggedAds": "Ads, each one tagged “Ad”",
+  "pricingFeatJoinChallenges": "Join every challenge",
+  "pricingCtaFree": "Keep using Free",
+  "pricingFinePrint": "Prices in US dollars, before any sales tax. Plans renew at the price shown. Cancel any time before your next billing date.",
+  "profileTabStats": "Stats",
+  "profileStatsWeekTakes": "{count, plural, =0{No takes this week.} =1{You posted 1 take this week.} other{You posted {count} takes this week.}}",
+  "@profileStatsWeekTakes": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "profileStatsWeekReactions": "{count, plural, =0{No reactions on them yet.} =1{1 reaction on it so far.} other{{count} reactions on them so far.}}",
+  "@profileStatsWeekReactions": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "profileStatsWeekEmpty": "Post a take and see how people react.",
+  "profileStatsLastWeek": "{count, plural, =0{None the week before.} =1{1 the week before.} other{{count} the week before.}}",
+  "@profileStatsLastWeek": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "profileStatsTakesTitle": "Your takes",
+  "profileStatsReactions": "Reactions",
+  "profileStatsComments": "Comments",
+  "profileStatsMostReacted": "Your most reacted take",
+  "profileStatsReactionCount": "{count, plural, =1{1 reaction} other{{count} reactions}}",
+  "@profileStatsReactionCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "profileStatsNoTakes": "Your takes and how people react to them will show here.",
+  "profileStatsCollectionsTitle": "Your collections",
+  "profileStatsCollections": "Collections",
+  "profileStatsFilms": "Films",
+  "profileStatsLikesAndSaves": "Likes and saves",
+  "profileStatsTrendingTop": "Most popular right now in your collections",
+  "profileStatsAddsThisWeek": "{count, plural, =1{Added once this week} other{Added {count} times this week}}",
+  "@profileStatsAddsThisWeek": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "profileStatsInCollection": "In {name}",
+  "@profileStatsInCollection": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "profileStatsTrendingMore": "Also trending in your collections",
+  "profileStatsTrendingNone": "None of your collection films are popular this week.",
+  "profileStatsMostCollected": "In the most of your collections",
+  "profileStatsInCollections": "In {count} of your collections",
+  "@profileStatsInCollections": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "profileStatsTopCollection": "Your most liked collection",
+  "profileStatsLikesSaves": "{likes} likes, {saves} saves",
+  "@profileStatsLikesSaves": {
+    "placeholders": {
+      "likes": {
+        "type": "int"
+      },
+      "saves": {
+        "type": "int"
+      }
+    }
+  },
+  "profileStatsNoCollections": "Make a collection to see which of its films are trending.",
+  "profileStatsInboxTitle": "Inbox",
+  "profileStatsInboxBody": "Who you talk to most, how fast you reply and which suggestions landed.",
+  "profileStatsInboxSoon": "Not available yet.",
+  "profileStatsInboxRequest": "Request early access",
+  "profileStatsInboxRequested": "You're on the list. We'll tell you when it opens.",
+  "profileStatsLoadFailed": "Couldn't load your stats.",
+  "profileStatsWatchingTitle": "Watching",
+  "profileStatsWatched": "Watched",
+  "profileStatsThisWeek": "This week",
+  "profileStatsLast30Days": "Last 30 days",
+  "profileStatsWatchlistBalance": "{watched} watched, {waiting} waiting on your watchlist",
+  "@profileStatsWatchlistBalance": {
+    "placeholders": {
+      "watched": {
+        "type": "int"
+      },
+      "waiting": {
+        "type": "int"
+      }
+    }
+  },
+  "profileStatsWatchlistAddedThisWeek": "{count, plural, =0{Nothing added to your watchlist this week.} =1{1 film added to your watchlist this week.} other{{count} films added to your watchlist this week.}}",
+  "@profileStatsWatchlistAddedThisWeek": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "profileStatsLastWatched": "Last watched",
+  "profileStatsWatchedOn": "Watched {date}",
+  "@profileStatsWatchedOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "profileStatsWaitingLongest": "Waiting longest on your watchlist",
+  "profileStatsAddedOn": "Added {date}",
+  "@profileStatsAddedOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "profileStatsNoWatching": "Mark films as watched or add them to your watchlist to see this.",
+  "profileStatsBiggestCollection": "Your biggest collection",
+  "profileStatsFilmCount": "{count, plural, =1{1 film} other{{count} films}}",
+  "@profileStatsFilmCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "homeWhatsNew": "What film is on your mind?",
+  "challengeFriend": "Challenge your friend",
+  "challengeRemindNote": "Your friend gets a reminder every few days until they finish or say no.",
+  "challengeFrom": "{name} challenged you to watch this.",
+  "@challengeFrom": {"placeholders": {"name": {"type": "String"}}},
+  "challengeNoReminders": "No thanks",
+  "notificationChallenge": "{name} challenged you to watch {title}.",
+  "@notificationChallenge": {"placeholders": {"name": {"type": "String"}, "title": {"type": "String"}}},
+  "notificationChallengeReminder": "Reminder: {name} is waiting for you to finish {title}.",
+  "@notificationChallengeReminder": {"placeholders": {"name": {"type": "String"}, "title": {"type": "String"}}},
+  "viewAsList": "Show as a list",
+  "viewAsCalendar": "Show as a calendar",
+  "calendarNothing": "Nothing on this day.",
+  "ageRatingNote": "Rated {code} in the United States",
+  "@ageRatingNote": {"placeholders": {"code": {"type": "String"}}},
+  "composerHelp": "What are these?",
+  "composerHelpDiscussion": "Start a talk about a film or a person.",
+  "composerHelpQuestion": "Ask something you want answered.",
+  "composerHelpPoll": "Give 2 to 4 choices and let people vote.",
+  "composerHelpScene": "Talk about one scene, with its name.",
+  "sagaGroupHeroes": "Superheroes",
+  "sagaGroupScifi": "Science fiction and fantasy",
+  "sagaGroupAction": "Action and adventure",
+  "sagaGroupDrama": "Crime and drama",
+  "sagaSearch": "Search a saga or a film",
+  "challengeNoFriends": "None of your friends have joined yet.",
+  "challengeFriends": "Friends",
+  "composerThink": "What did you think?",
+  "composerSpoilers": "Spoilers",
+  "listNewTitle": "New list",
+  "listStepOf": "{step} of {count}",
+  "@listStepOf": {"placeholders": {"step": {"type": "int"}, "count": {"type": "int"}}},
+  "listAdd": "Add",
+  "listAdded": "Added",
+  "listStart": "Add at least one film. Try “Batman”.",
+  "listYourName": "Name your list",
+  "listDescription": "Description (optional)",
+  "listCreateNow": "Create",
+  "unfollowConfirm": "Unfollow {name}? You will no longer be friends.",
+  "@unfollowConfirm": {"placeholders": {"name": {"type": "String"}}},
+  "settingsAccount": "Account",
+  "settingsPhoto": "Photo",
+  "settingsName": "Name",
+  "settingsCurrentPassword": "Current password",
+  "settingsNewPassword": "New password",
+  "settingsSetPassword": "Not set",
+  "settingsWrongPassword": "That is not your current password.",
+  "settingsNameTaken": "This name is taken.",
+  "settingsNameRules": "Use letters, numbers and . _ - without spaces.",
+  "settingsEmailTaken": "Another account uses this email.",
+  "settingsPasswordFirst": "Set a password first. Then you can change your email.",
+  "settingsPasswordNote": "Your other devices will be signed out.",
+  "settingsTooMany": "Too many tries. Wait an hour.",
+  "settingsSaved": "Saved",
+  "randomOpen": "See the film",
+  "@randomOpen": {"description": "Pick at random: opens the page of the film it landed on."},
+  "statsSeen": "{count, plural, =1{You have watched 1 film.} other{You have watched {count} films.}}",
+  "@statsSeen": {"placeholders": {"count": {"type": "int"}}},
+  "statsHours": "{count, plural, =1{That is 1 hour of cinema.} other{That is {count} hours of cinema.}}",
+  "@statsHours": {"placeholders": {"count": {"type": "int"}}},
+  "statsWaiting": "{count, plural, =1{1 more is waiting in To Watch.} other{{count} more are waiting in To Watch.}}",
+  "@statsWaiting": {"placeholders": {"count": {"type": "int"}}},
+  "statsKnown": "Counted from {known} of your {total} films. The others count once you open their page.",
+  "@statsKnown": {"placeholders": {"known": {"type": "int"}, "total": {"type": "int"}}},
+  "statsGenres": "Genres",
+  "statsDirectors": "Directors",
+  "statsDecades": "Decades",
+  "statsDecade": "{decade}s",
+  "@statsDecade": {"placeholders": {"decade": {"type": "int"}}},
+  "statsRecords": "Records",
+  "statsLongest": "Longest",
+  "statsShortest": "Shortest",
+  "statsOldest": "Oldest",
+  "statsNewest": "Newest",
+  "statsPosts": "Takes and lists",
+  "challengePickSagas": "Which sagas? Choose one or more.",
+  "challengeSagasNext": "{count, plural, =0{Choose a saga} =1{Continue with 1 saga} other{Continue with {count} sagas}}",
+  "@challengeSagasNext": {"description": "The button under the sagas; disabled with none.", "placeholders": {"count": {"type": "int"}}},
+  "listReportTitle": "Report this list",
+  "whoToFollow": "Who to follow",
+  "followOn": "Following",
+  "navLightMode": "Light mode",
+  "navDarkMode": "Dark mode",
+  "collectionsStudios": "Studios",
+  "suggestionTitleFor": "Recommend {title}",
+  "@suggestionTitleFor": {"placeholders": {"title": {"type": "String"}}},
+  "suggestionChange": "Change",
+  "suggestionFindFriend": "Search friends",
+  "suggestionNoFriendFound": "No friend by that name.",
+  "filmTakeInvite": "What did you think of {title}?",
+  "@filmTakeInvite": {"placeholders": {"title": {"type": "String"}}},
+  "filmYourTake": "Your take",
+  "takeEditedMark": "Edited",
+  "takeHistory": "Edit history",
+  "takeHistoryNow": "Now",
+  "takeHistoryNone": "Earlier versions of this take were not kept.",
+  "takeHistoryFailed": "Couldn’t load the history. Try again.",
+  "filmWatchedAgain": "Watched again",
+  "gamesSoon": "Games are coming here",
+  "gamesSoonBody": "Film games to play with your friends. Nothing to play yet.",
+  "statsCountries": "Countries",
+  "statsMostDirectors": "Most watched directors",
+  "statsActors": "Most watched actors",
+  "statsSubgenres": "Subgenres",
+  "statsFeelings": "Your average experience",
+  "statsHabits": "Viewing habits",
+  "statsHabitsNote": "Films count on the day you mark them watched.",
+  "statsMonths": "Months",
+  "statsYears": "Years",
+  "statsStreak": "Longest streak",
+  "statsRewatch": "Rewatch rate",
+  "statsFavourite": "Watched most",
+  "statsReading": "Still reading details of your films. Look again in a minute.",
+  "statsDays": "{count, plural, =1{1 day} other{{count} days}}",
+  "@statsDays": {"placeholders": {"count": {"type": "int"}}},
+  "statsStreakNow": "{count, plural, =1{1 day right now} other{{count} days right now}}",
+  "@statsStreakNow": {"placeholders": {"count": {"type": "int"}}},
+  "statsFelt": "{count, plural, =1{From 1 film you rated} other{From {count} films you rated}}",
+  "@statsFelt": {"placeholders": {"count": {"type": "int"}}},
+  "statsRewatched": "{count, plural, =0{No film seen twice yet} =1{1 film seen again} other{{count} films seen again}}",
+  "@statsRewatched": {"placeholders": {"count": {"type": "int"}}},
+  "homePost": "Post",
+  "homeSearchHint": "Search films",
+  "homeThemeSwitch": "Switch between light and dark",
+  "homeReadReplies": "{count, plural, =1{Read the reply} other{Read all {count} replies}}",
+  "@homeReadReplies": {"placeholders": {"count": {"type": "int"}}},
+  "homeReplies": "{count, plural, =0{Reply} =1{1 reply} other{{count} replies}}",
+  "@homeReplies": {"placeholders": {"count": {"type": "int"}}},
+  "homeAddWatchlist": "Add To Watch",
+  "homeOnWatchlist": "In To Watch",
+  "homePeopleTalking": "People are talking",
+  "homeSpoilerShow": "Show it",
+  "homeKindOnFilm": "{kind} on {film}",
+  "@homeKindOnFilm": {"placeholders": {"kind": {"type": "String"}, "film": {"type": "String"}}},
+  "homeFilmFeeling": "{film}: {feeling}",
+  "@homeFilmFeeling": {"placeholders": {"film": {"type": "String"}, "feeling": {"type": "String"}}},
+  "homeListDetails": "{count, plural, =1{List of 1 film} other{List of {count} films}}",
+  "@homeListDetails": {"placeholders": {"count": {"type": "int"}}},
+  "homeEmptySeePopular": "See what people are talking about",
+  "homeFeedQuiet": "No posts yet. Write the first one.",
+  "homeComposerPollHint": "Ask a question",
+  "homeComposerChoice": "Choice {number}",
+  "@homeComposerChoice": {"placeholders": {"number": {"type": "int"}}},
+  "homeComposerAddChoice": "Add a choice",
+  "homeComposerSpoilers": "Contains spoilers",
+  "homeComposerNewList": "Create a List",
+  "homeComposerCancel": "Cancel",
+  "homeComposerPosting": "Posting",
+  "linkGone": "This page isn’t here anymore, or the link is wrong.",
+  "discussionWrite": "Write a reply",
+  "discussionKeys": "Keys: J and K move between replies, R answers, Esc leaves the reply box.",
+  "discussionLike": "Like",
+  "discussionDislike": "Dislike",
+  "discussionPhoto": "Open photo",
+  "exploreFilterLists": "Lists",
+  "exploreFilterEmpty": "Nothing here yet.",
+  "exploreMoreFailed": "Couldn't load older posts.",
+  "searchAllHint": "Search films and people",
+  "searchTabFilms": "Films",
+  "searchTabPeople": "People",
+  "searchSeeAllPeople": "See all people",
+  "searchNoFilms": "No films found for “{query}”",
+  "@searchNoFilms": {
+    "placeholders": {
+      "query": {"type": "String"}
+    }
+  },
+  "authReasonReact": "Sign in to like and vote",
+  "authReasonReply": "Sign in to reply",
+  "authReasonSave": "Sign in to save this for later",
+  "authReasonShare": "Sign in to send this to a friend",
+  "authReasonReport": "Sign in to report this",
+  "authReasonPost": "Sign in to share your take",
+  "authReasonPeople": "Sign in to see people's profiles",
+  "authProfilesTitle": "Profiles are for members",
+  "authProfilesBody": "Sign in to see what people watch, their lists and their takes.",
+  "authUsernameNotEmail": "Everyone sees your username, so don't use your email address",
+  "guestIntroTitle": "Read what people say about films",
+  "guestIntroBody": "Reading is free and open. Join to reply, keep a watchlist and share your own takes.",
+  "homeSeeDiscussions": "See what people discuss",
+  "notificationsEmptyHint": "Nothing yet. When someone answers, mentions you or sends you a film, it shows up here.",
+  "profileFindFilm": "Find a film to talk about",
+  "challengesShowAll": "Show all challenges",
+  "exploreFilterTopics": "Topics",
+  "exploreFilterDiscussions": "Discussions",
+  "exploreTopicsAll": "All topics",
+  "postKindTopic": "Topic",
+  "composerTitle": "Title",
+  "composerSubject": "Search a film or crew member",
+  "composerSubjectOptional": "Film or person (optional)",
+  "composerSceneFilm": "Which film is the scene from?",
+  "composerSceneName": "Name of the scene",
+  "composerNothingFound": "Nothing found for “{query}”",
+  "@composerNothingFound": {
+    "placeholders": {
+      "query": {"type": "String"}
+    }
+  },
+  "composerMissingTitle": "Add a title",
+  "composerRemoveSubject": "Choose something else",
+  "composerRemovePhoto": "Remove photo",
+  "createSubjectPhotoShort": "Photo",
+  "jobDirector": "Director",
+  "jobActor": "Actor",
+  "jobWriter": "Writer",
+  "jobProducer": "Producer",
+  "jobCrew": "Film crew",
+  "topicAboutPerson": "About this person",
+  "composerDetails": "Details",
+  "composerMissingDetails": "Add details",
+  "composerMissingSubject": "Choose a film or a person, or add a video",
+  "composerVideoChecking": "Checking the video",
+  "composerVideoKind": "Use an MP4, MOV or WebM video.",
+  "composerVideoTooLarge": "Videos can be up to 50 MB.",
+  "composerVideoOpenFailed": "Could not open your videos. Please try again.",
+  "composerVideoUnplayable": "This video can't be played here, so others may not see it. Try an MP4.",
+  "composerRemoveVideo": "Remove video",
+  "composerVideoUploading": "Uploading your video. Keep this page open.",
+  "topicVideoFailed": "This video could not be loaded.",
+  "topicVideoMute": "Mute",
+  "topicVideoUnmute": "Unmute",
+  "topicVideoExitFull": "Leave full screen",
+  "searchTabCrew": "Cast and crew",
+  "searchTabMembers": "Members",
+  "searchRecent": "Recent",
+  "searchClearRecent": "Clear",
+  "searchBrowseFilms": "Browse films",
+  "searchPopular": "Most popular",
+  "searchByYear": "By year",
+  "searchByGenre": "By genre",
+  "searchByStreaming": "By streaming service",
+  "searchByCountry": "By country",
+  "searchByLanguage": "By language",
+  "searchSeeAll": "See all results for “{query}”",
+  "@searchSeeAll": {
+    "placeholders": {
+      "query": {"type": "String"}
+    }
+  },
+  "authYourAccount": "Your account",
+  "authChooseUsername": "Choose your username",
+  "authChooseUsernameBody": "People see this name next to your takes.",
+  "authEmailHint": "Enter your email address",
+  "authPasswordHint": "Enter your password",
+  "authNewPasswordHint": "Choose a password",
+  "authUsernameHint": "For example noir_fan",
+  "authEmailTaken": "This email already has an account. Sign in, or use another email.",
+  "authUsernameTaken": "Someone already uses this name. Try another one.",
+  "authNext": "Next",
+  "onboardingFaceTitle": "Give your profile a face",
+  "onboardingFaceBody": "Dress up your own bee, or upload a photo.",
+  "onboardingUploadPhoto": "Upload a photo",
+  "onboardingUseBee": "Make a bee instead",
+  "onboardingBeeMood": "Expression",
+  "onboardingBeeSkin": "Bee",
+  "onboardingBeeSurprise": "Surprise me",
+  "beeMoodName": "{mood, select, open{Calm} happy{Happy} wink{Wink} sleepy{Sleepy} wide{Surprised} love{In love} starry{Starstruck} other{{mood}}}",
+  "@beeMoodName": {"placeholders": {"mood": {"type": "String"}}},
+  "beeSkinName": "{skin, select, ivory{Ivory} honey{Honey} rose{Pink} coral{Coral} mint{Mint} sky{Blue} lilac{Lilac} gold{Gold} other{{skin}}}",
+  "@beeSkinName": {"placeholders": {"skin": {"type": "String"}}},
+  "onboardingBeeColor": "Background",
+  "onboardingBeeProp": "Outfit",
+  "onboardingGenresTitle": "What do you love to watch?",
+  "onboardingGenresBody": "Pick at least one. We use it to show films for your top 5.",
+  "onboardingFindFilm": "Search any film",
+  "onboardingNoFilms": "No film found. Check the spelling.",
+  "onboardingPeopleTitle": "Find people to follow",
+  "onboardingPeopleBody": "Their takes get the most hearts. You follow the people you pick.",
+  "onboardingRequested": "Requested",
+  "onboardingPeopleEmpty": "You are one of the first here. Add people later from their profile.",
+  "onboardingLoadFailed": "Couldn't load this. Check your connection.",
+  "onboardingDoneTitle": "You're in",
+  "onboardingDoneBody": "There are two ways to talk about films here.",
+  "onboardingTakeName": "Take",
+  "onboardingTakeBody": "How one film made you feel.",
+  "onboardingTakeSample": "I still think about that last shot.",
+  "onboardingTopicName": "Topic",
+  "onboardingTopicBody": "A question or a debate that others answer.",
+  "onboardingTopicSample": "Which film would you watch again for the first time?",
+  "onboardingStart": "Start exploring",
+  "onboardingTakes": "{count, plural, =1{1 take} other{{count} takes}}",
+  "@onboardingTakes": {"placeholders": {"count": {"type": "int"}}},
+  "beePropName": "{prop, select, none{Nothing} glasses3d{3D glasses} shades{Sunglasses} heartGlasses{Heart glasses} patch{Eye patch} beret{Beret} crown{Crown} wizardHat{Wizard hat} cowboyHat{Cowboy hat} topHat{Top hat} partyHat{Party hat} headphones{Headphones} bowTie{Bow tie} scarf{Scarf} popcorn{Popcorn} clapper{Clapperboard} other{{prop}}}",
+  "@beePropName": {"placeholders": {"prop": {"type": "String"}}},
+  "beeColorName": "{color, select, sunset{Sunset} aurora{Northern lights} ocean{Ocean} candy{Candy} neon{Neon} lagoon{Lagoon} sage{Sage} night{Night blue} velvet{Velvet red} amber{Amber} plum{Plum} ink{Black} other{{color}}}",
+  "@beeColorName": {"placeholders": {"color": {"type": "String"}}},
+  "genreName": "{genre, select, g1{Action} g2{Adventure} g3{Animation} g33{Anime} g31{Biography} g4{Comedy} g5{Crime} g6{Documentary} g7{Drama} g8{Family} g9{Fantasy} g10{History} g11{Horror} g12{Music} g32{Musical} g13{Mystery} g14{Romance} g15{Science fiction} g29{Sports} g17{Thriller} g18{War} g19{Western} other{{fallback}}}",
+  "@genreName": {"placeholders": {"genre": {"type": "String"}, "fallback": {"type": "String"}}},
+  "filmCast": "Cast",
+  "filmCrew": "Crew",
+  "filmWatchCountry": "Services and prices in the United States.",
+  "filmShowAll": "Show all {count}",
+  "@filmShowAll": {"placeholders": {"count": {"type": "int"}}},
+  "filmFeltBy": "{count, plural, =1{1 person} other{{count} people}}",
+  "@filmFeltBy": {"placeholders": {"count": {"type": "int"}}},
+  "collectionsEdit": "Edit",
+  "collectionsFind": "Find in {count} films",
+  "@collectionsFind": {"placeholders": {"count": {"type": "int"}}},
+  "collectionsWatchedEmpty": "Films you have seen are kept here.",
+  "collectionsWatchlistEmpty": "Save films here for the evenings you don’t know what to watch.",
+  "challengesLead": "Sagas, directors and studios to watch with friends.",
+  "challengeNew": "New challenge",
+  "challengesFind": "Search by name, person or film",
+  "challengesFilterJoined": "Joined",
+  "challengesFilterMine": "Made by you",
+  "challengesGroupInvites": "You’re invited",
+  "challengesGroupFrames": "Win a frame",
+  "challengesGroupPeople": "From people",
+  "challengesPeopleEmpty": "No public challenges to join yet. Make the first one.",
+  "challengesNothingJoined": "Collections you join will be here.",
+  "challengesNothingMine": "Pick a few films, give it a name and invite your friends.",
+  "challengesNothingDone": "Collections you finish will be here.",
+  "challengesNothingFound": "Nothing found for “{query}”.",
+  "@challengesNothingFound": {"placeholders": {"query": {"type": "String"}}},
+  "challengeNext": "Next: {title}",
+  "@challengeNext": {"placeholders": {"title": {"type": "String"}}},
+  "challengeIncludes": "Includes {title}",
+  "@challengeIncludes": {"placeholders": {"title": {"type": "String"}}},
+  "challengeJoin": "Join",
+  "challengeDecline": "No thanks",
+  "challengeLeave": "Leave challenge",
+  "challengeLeaveConfirm": "Leave this challenge? Its films stay on your lists.",
+  "challengeInvite": "Invite friends",
+  "challengeShare": "Share",
+  "challengeMenu": "More",
+  "challengeEdit": "Edit challenge",
+  "challengeDelete": "Delete challenge",
+  "challengeDeleteConfirm": "Delete this challenge for everyone in it?",
+  "challengePrivate": "Private",
+  "challengePublic": "Public",
+  "challengeJoinNote": "People in it will see which of its films you watch.",
+  "challengeFilms": "Films",
+  "challengePeople": "People",
+  "challengeActivity": "Activity",
+  "challengesActivityTitle": "In your collections",
+  "challengeActivityEmpty": "When people join or watch a film, you’ll see it here.",
+  "challengeYou": "You",
+  "challengeEventJoined": "{name} joined",
+  "@challengeEventJoined": {"placeholders": {"name": {"type": "String"}}},
+  "challengeEventWatched": "{name} watched {film}",
+  "@challengeEventWatched": {"placeholders": {"name": {"type": "String"}, "film": {"type": "String"}}},
+  "challengeEventFinished": "{name} watched every film",
+  "@challengeEventFinished": {"placeholders": {"name": {"type": "String"}}},
+  "challengeYouJoined": "You joined",
+  "challengeYouWatched": "You watched {film}",
+  "@challengeYouWatched": {"placeholders": {"film": {"type": "String"}}},
+  "challengeYouFinished": "You watched every film",
+  "challengeMark": "Mark {title} as watched",
+  "@challengeMark": {"placeholders": {"title": {"type": "String"}}},
+  "challengeUnmark": "Mark {title} as not watched",
+  "@challengeUnmark": {"placeholders": {"title": {"type": "String"}}},
+  "challengeWins": "Wins the {frame} frame",
+  "@challengeWins": {"placeholders": {"frame": {"type": "String"}}},
+  "challengeFailed": "That didn’t work. Try again.",
+  "challengeFormName": "Name",
+  "challengeFormNameHint": "Scorsese in a month",
+  "challengeFormAbout": "What it’s about (optional)",
+  "challengeFormAboutHint": "Two films a week, then we argue",
+  "challengeFormWho": "Who can join",
+  "challengeFormPublic": "Anyone can find it and join.",
+  "challengeFormPrivate": "Only friends you invite can see it.",
+  "challengeFormSearch": "Search for a film to add",
+  "challengeFormNeedsName": "Give it a name",
+  "challengeFormNeedsFilms": "Add at least 2 films",
+  "challengeFormFull": "30 films is the most a challenge can hold",
+  "challengeFormRemove": "Remove {title}",
+  "@challengeFormRemove": {"placeholders": {"title": {"type": "String"}}},
+  "challengeFormCreate": "Create challenge",
+  "challengeFormDiscard": "Leave without saving?",
+  "chatChallengeShared": "Shared a challenge",
+  "chatYouSharedChallenge": "You shared a challenge",
+  "challengeSuggestPopular": "Popular challenges",
+  "challengeSuggestIn": "{count, plural, =1{In 1 challenge} other{In {count} challenges}}",
+  "@challengeSuggestIn": {"placeholders": {"count": {"type": "int"}}},
+  "challengeSuggestMade": "{count, plural, =1{Made 1 challenge} other{Made {count} challenges}}",
+  "@challengeSuggestMade": {"placeholders": {"count": {"type": "int"}}},
+  "profileChangePhoto": "Change photo",
+  "profileCoverLabel": "Cover",
+  "profileAddCover": "Add a cover",
+  "profileChangeCover": "Change cover",
+  "profileBioLabel": "Bio",
+  "profileBioPrompt": "What do you love to watch?",
+  "profileTheirNoTakes": "No takes yet.",
+  "profileTheirNoFilms": "No films or lists here yet.",
+  "aboutNewHere": "New Here?",
+  "aboutStory": "Our Story",
+  "aboutPrivacy": "Privacy",
+  "ourStoryTitle": "Seven out of ten what?",
+  "ourStoryTenFeelings": "Twelve feelings instead of ten points.",
+  "ourStoryTalk": "We’re two guys who love cinema and talk about films way too much. The credits roll, the lights come up, and we’re already arguing about the last scene. We argue on the way out, on the way home, and in messages the next day.",
+  "ourStoryNumber": "Then one of us would open an app to say what he thought, and the app would ask for a number. Seven? Eight? A film could keep us awake all night and still end up with the same score as one we’d forgotten by Tuesday.",
+  "ourStoryScore": "A score tells you how much. It never tells you what.",
+  "ourStoryQuestion": "So we started asking each other a different question. Not “how good was it?” but “what did it do to you?” It broke my heart. It blew my mind. I laughed, then felt bad for laughing. Those were answers we could talk about for hours.",
+  "ourStoryPlace": "We wanted a place for that conversation. Somewhere cinephiles can share what they felt, stand by their takes, discover films through people, challenge each other, and connect over the one thing we all love: cinema.",
+  "ourStoryBuilt": "We couldn’t find it, so we built it. Not to change how people watch movies, but to change how we share the experience.",
+  "ourStoryBeeTitle": "Why a bee?",
+  "ourStoryBee": "A bee goes out, finds something good, and comes back to tell the others where it is. We do the same with films.",
+  "ourStoryEnd": "Less rating.\nMore feeling.\nMore cinema.",
+  "ourStorySigned": "The two of us, BFilm",
+  "guideTitle": "You just watched a film. Now what?",
+  "guideLead": "BFilm is a place to talk about films without giving them a score. This is how it goes, from the end credits to the group chat. The frames work, so try them.",
+  "guideFeelTitle": "Say how it felt",
+  "guideFeel": "There are twelve feelings, from “Loved It” to “Boring”. Pick up to three. Every film’s page shows what it did to other people.",
+  "guideTakeTitle": "Write a take",
+  "guideTake": "A take is what you think of one film, in a line or a whole page. Mark your spoilers, and nobody reads them by accident.",
+  "guideTakeSample": "I knew how it ended and I still held my breath.",
+  "guideTopicTitle": "Open a topic",
+  "guideTopic": "A topic starts a conversation: a question, a debate, a poll or a single scene. It can be about a film or about someone who makes them.",
+  "guideTopicSample": "Which film did you only understand the second time?",
+  "guideTopTitle": "Choose your top 5",
+  "guideTop": "Everyone who opens your profile sees your five favourites first. You pick them in Collections, where Watched, your Watchlist and your lists are too.",
+  "guideRaceTitle": "Race your friends",
+  "guideRace": "Make a challenge from 2 to 30 films and invite your friends. Everyone moves along the strip with each film they watch.",
+  "guideRaceNext": "Watch one more film",
+  "guideRaceAgain": "Start again",
+  "guideChatTitle": "Talk it over",
+  "guideChat": "Chat with a friend or a group, and send them a take, a list or a challenge.",
+  "guideChatOne": "Just finished it. I have questions.",
+  "guideChatTwo": "Finally! Start with the ending.",
+  "guideChatThree": "Give me an hour to recover.",
+  "guideEndGuest": "Reading is open to everyone. To post, answer and chat, create a free account.",
+  "guideEnd": "That’s all of it. The rest is films.",
+  "privacyTitle": "Your privacy",
+  "privacyLead": "What you post is public. What you chat stays between you and the people in the chat. BFilm has no ads and no analytics, and we don’t sell your data.",
+  "privacyWho": "Who can see what",
+  "privacyEveryone": "Everyone",
+  "privacyEveryoneNote": "Even without an account",
+  "privacyEveryoneSees": "Your takes and topics\nYour comments\nYour lists\nYour name and photo beside them",
+  "privacyMembers": "Members",
+  "privacyMembersNote": "Anyone signed in to BFilm",
+  "privacyMembersSee": "Your cover, bio and top 5\nWhat you watched and your watchlist\nPublic challenges you’re in and how far you are",
+  "privacyChosen": "People you choose",
+  "privacyChosenNote": "Friends and people you invite",
+  "privacyChosenSee": "Your chats, and what you send in them\nPrivate challenges, for the people in them",
+  "privacyOnlyYou": "Only you",
+  "privacyOnlyYouNote": "Not shown to anyone else",
+  "privacyOnlyYouSees": "Your email address\nThe posts and lists you saved",
+  "privacyKeep": "What we keep",
+  "privacyKeepAccount": "Your account: your email, your username and your password. The password is stored scrambled, so we can’t read it. If you sign in with Google, we receive your email, your first name and an ID that recognises you next time.",
+  "privacyKeepAdded": "What you add: your photos and bio, your films, feelings, takes, topics, comments, lists and challenges, who your friends are, and what you save.",
+  "privacyKeepChats": "Your chats are stored on our server, so that you find them on every device. They are not end-to-end encrypted. In a direct chat, the other person can see when you last read it.",
+  "privacyHelpers": "Who helps us run BFilm",
+  "privacyHelpersLead": "These companies do one job each. When your device talks to one of them directly, it sees your IP address, as any website does.",
+  "privacyRender": "Runs our server and our database.",
+  "privacySupabase": "Stores the photos and videos people upload.",
+  "privacyGoogle": "Shows its button on the sign-in page, and signs you in if you choose it.",
+  "privacyYoutube": "Plays the trailers.",
+  "privacyPosters": "Send the film posters and the photos of actors and directors.",
+  "privacyTranslate": "Delivers the website to your browser. Passes the app’s requests to our server, and translates a post when you ask for it. The translator receives the text of the post, not your name. When you sign up or sign in, it checks that you are a person, using technical details of your browser and your internet address.",
+  "privacyDevice": "What stays on your device",
+  "privacyDeviceBody": "BFilm remembers there that you’re signed in, your theme and language, whether spoilers show, your recent searches, and which friends’ stories you’ve seen. None of it is used to follow you on other websites.",
+  "privacyDelete": "Changing and deleting",
+  "privacyDeleteBody": "You can edit or delete your takes, topics, lists, challenges and messages, and change your profile, whenever you like. A message you delete is erased for everyone in the chat.",
+  "privacyDeleteAccount": "There is no button yet to delete a comment or your whole account.",
+  "privacyContact": "Write to {email}",
+  "@privacyContact": {"placeholders": {"email": {"type": "String"}}},
+  "privacyChanges": "If this changes",
+  "privacyChangesBody": "When BFilm starts to collect or share something new, we will say so on this page.",
+  "privacyChanged": "Last changed on {date}",
+  "@privacyChanged": {"placeholders": {"date": {"type": "String"}}},
+  "coverChoose": "Choose a cover",
+  "coverUpload": "Use your own photo",
+  "coverGradients": "Gradients",
+  "coverColors": "Plain colours",
+  "coverRemove": "Remove cover",
+  "coverColorName": "{color, select, sand{Sand} peach{Peach} honey{Honey} sage{Sage} sky{Sky blue} lilac{Lilac} brick{Brick red} forest{Forest green} navy{Navy blue} graphite{Graphite} other{{color}}}",
+  "@coverColorName": {"placeholders": {"color": {"type": "String"}}},
+  "spoilerAlert": "Spoiler alert",
+  "exploreFilter": "Filter",
+  "exploreFilterHint": "Film, person, service or production",
+  "exploreFilterService": "Streaming",
+  "@exploreFilterService": {"description": "Explore's filter: streaming services; also what a found service is. Short: it stands in half a phone's width."},
+  "exploreFilterAny": "Any",
+  "exploreFilterFindService": "Find a service",
+  "exploreFilterFindCompany": "Find a production",
+  "exploreFilterClearAll": "Clear all",
+  "exploreFilterDone": "Done",
+  "exploreFilterCompany": "Production",
+  "@exploreFilterCompany": {"description": "Explore's filter: production companies; also what a found company is."},
+  "exploreFilterNoMatch": "No posts match this filter yet.",
+  "@exploreFilterNoMatch": {"description": "Explore narrowed by streaming service, company and person, with nothing left."},
+  "exploreFilterPosts": "{count, plural, one{{count} post} other{{count} posts}}",
+  "@exploreFilterPosts": {"description": "How many posts a service or company has.", "placeholders": {"count": {"type": "int"}}},
+  "jobCinematographer": "Cinematographer",
+  "@jobCinematographer": {"description": "What someone in films is known as."},
+  "jobComposer": "Composer",
+  "@jobComposer": {"description": "What someone in films is known as."},
+  "jobEditor": "Editor",
+  "@jobEditor": {"description": "What someone in films is known as: film editing."},
+  "exploreFilterClear": "Stop filtering by {name}",
+  "@exploreFilterClear": {"placeholders": {"name": {"type": "String"}}},
+  "exploreFilterNothing": "Nothing about {name} yet.",
+  "@exploreFilterNothing": {"placeholders": {"name": {"type": "String"}}},
+  "exploreFilterShowAll": "Show everything",
+  "spoilersShow": "Show spoilers",
+  "spoilersShowNote": "Posts with spoilers open without a warning.",
+  "postSheetTakeBody": "Pick a film and say how it felt",
+  "postSheetTopic": "Topic",
+  "postSheetTopicBody": "Ask something, start a discussion or a poll",
+  "postSheetList": "List",
+  "postSheetListBody": "Films that belong together",
+  "postSheetChallenge": "Challenge",
+  "postSheetChallengeBody": "Watch a set of films with friends",
+  "composerPageTitle": "New post",
+  "shelfPopular": "Popular Films",
+  "shelfFriends": "With Friends",
+  "shelfSoon": "Upcoming",
+  "shelfFriendCount": "{count, plural, =1{1 friend} other{{count} friends}}",
+  "shelfFriendsEmpty": "Films your friends watch and save show up here.",
+  "shelfFindFriends": "Find friends",
+  "shelfNext": "More films",
+  "shelfBack": "Previous films",
+  "@shelfFriendCount": {
+    "description": "How many friends watched or saved a film.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "activityTab": "Activity",
+  "activityToday": "Today",
+  "activityShared": "{count, plural, =1{You both watched 1 film} other{You both watched {count} films}}",
+  "@activityShared": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "activitySeenToo": "You too",
+  "activityWatched": "{count, plural, =1{Watched} other{Watched {count} films}}",
+  "@activityWatched": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "activityWatchlist": "Wants to watch",
+  "activityTopFive": "Added to the five faves",
+  "activityPosted": "Posted",
+  "activityReplied": "Replied to {name}",
+  "@activityReplied": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "activityRepliedYours": "Replied to you",
+  "activityRepliedOwn": "Replied under own post",
+  "activityLiked": "Liked a post by {name}",
+  "@activityLiked": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "activityLikedYours": "Liked your post",
+  "activityListMade": "Made a list",
+  "activityListReplied": "Commented on a list by {name}",
+  "@activityListReplied": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "activityListRepliedYours": "Commented on your list",
+  "activityListRepliedOwn": "Commented on own list",
+  "activityListLiked": "Liked a list by {name}",
+  "@activityListLiked": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "activityListLikedYours": "Liked your list",
+  "activityOwnNote": "This is what your friends see on your profile. Nobody else does.",
+  "activityEmpty": "Nothing yet. What {name} watches, writes and likes will show up here.",
+  "@activityEmpty": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "activityEmptyOwn": "Nothing yet. What you watch, write and like shows up here for your friends.",
+  "activityOlder": "Show older",
+  "translateAll": "Translate all",
+  "translateAllHint": "Translate the post and every reply",
+  "translateAllBusy": "Translating…",
+  "translateNothing": "All of this is already in your language.",
+  "translatePartly": "Some of this couldn't be translated.",
+  "tourPick": "Bzzz! I'm the BFilm bee. Which language shall we chat in? Choose, and I'll pretend I was born speaking it.",
+  "tourWelcome": "Welcome, honoured first users!",
+  "tourAbout": "BFilm is a home for people who love films: say what you think, see what friends felt, keep your lists and find tonight's movie. We are so happy you're the very first to try it. I even polished my antennae.",
+  "tourStart": "Start the tour",
+  "tourNext": "Next",
+  "tourBack": "Back",
+  "tourMore": "Tell me more",
+  "tourSkip": "Skip to the questions",
+  "tourSkipAll": "Close the tour",
+  "tourReplay": "Take the tour",
+  "tourComposeSay": "This line is where stories begin. Tap it and tell the world what you thought of a film.",
+  "tourComposeMore": "A take, a question, a poll, even a video. Spoilers stay blurred until someone dares to tap. I once spoiled an ending. They still don't talk to me.",
+  "tourSearchSay": "Lost a film? Search here: films, crew and members, all in one place.",
+  "tourSearchMore": "Press the / key and I'll jump straight to it. Faster than me chasing a picnic.",
+  "tourFilmsSay": "These posters are a door each. Behind it: the story, the cast, where to watch and the trailer.",
+  "tourFilmsMore": "On a film's page you can pick up to 3 feelings. “Hungry” is not one. I asked.",
+  "tourInboxSay": "Your chats live here, one to one or in groups.",
+  "tourInboxMore": "Send a film straight into a chat. “You HAVE to see this” finally has a button.",
+  "tourListsSay": "Your profile: your favorite films, what you watched, what you'll watch and your own lists.",
+  "tourListsMore": "Can't decide tonight? Pick at random from your watchlist and blame me.",
+  "tourChallengesSay": "Challenges: finish a whole film saga, one film at a time.",
+  "tourChallengesMore": "Dare a friend. They get a card, then reminders. Popcorn not included. I ate it.",
+  "tourBellSay": "The bell tells you who answered, who mentioned you and who wants to be friends.",
+  "tourBellMore": "A red number means someone has thoughts about your thoughts.",
+  "tourPostSay": "In a hurry? This button opens the composer from any page.",
+  "tourPostMore": "Write it while it's hot. Unlike honey, opinions go stale.",
+  "tourThemeSay": "Night owl or early bee? This switches light and dark.",
+  "tourThemeMore": "Dark for the cinema, light for pretending you're working.",
+  "tourProfileSay": "And this is you: takes, stats, badges and your cover.",
+  "tourProfileMore": "Earn badges like “Changed my mind”. I never got that one. I'm always right.",
+  "tourAskTrip": "Before I buzz off: how was the journey?",
+  "tourAskBetter": "What should we improve? Honesty only, I have a stinger.",
+  "tourAskHint": "Confusing, missing, ugly, lovely…",
+  "tourAskFriend": "Last one: would you invite a friend?",
+  "tourYes": "Yes",
+  "tourMaybe": "Maybe",
+  "tourNotYet": "Not yet",
+  "tourSend": "Send",
+  "tourBye": "Thank you! You were wonderful company. The app is yours now. If you miss me, tap the little bee. Bzz-bye!",
+  "tourCopy": "Copy my answers",
+  "tourCopied": "Copied! Paste it in a message to whoever invited you.",
+  "tourStay": "Stay in the app",
+  "tourExploreSay": "This is Explore, the town square. All, Takes, Topics and Lists: pick your flavour.",
+  "tourExploreMore": "Takes are opinions on films, Topics are conversations, Lists are films someone stacked with love. The filter narrows it all down.",
+  "tourWatchTask": "Your first quest! Find any film with the search bar, open it and press “To watch”. I'll wait. I have snacks.",
+  "tourWatchHint": "Click the search bar, type a title such as Matrix, pick the film, then press the clock button.",
+  "tourWatchDone": "Look at you! It's saved. It waits in Collections, under To watch, until movie night.",
+  "tourOpenTask": "Quest two: open Collections, on the left. Heroes this way.",
+  "tourOpenHint": "It's the little stack of cards. Hard to miss.",
+  "tourOpenDone": "You found the arena. Sagas, sorted by kind.",
+  "tourJoinTask": "Quest three: pick a saga you like and press Join.",
+  "tourJoinHint": "Open a card, then press the Join button. Its films drop into your watchlist by themselves.",
+  "tourJoinDone": "You're in! Every film of that saga is now on your To watch list.",
+  "tourPretendTask": "Now let's pretend you watched one. Tick the little circle on a film.",
+  "tourPretendHint": "It really marks the film on your account. Tick it again, or press Undo, to take it back.",
+  "tourPretendDone": "Boom! It moved to Watched, and your face just walked forward on the film strip.",
+  "tourTrackSay": "This strip is the race. Each face stands at the number of films watched, so you see who's ahead.",
+  "tourTrackMore": "Finish every film and you've won. Lose and… well, there is popcorn.",
+  "tourFriendTask": "Last quest: follow someone. Search for {name}, open the profile and press Follow.",
+  "@tourFriendTask": {"placeholders": {"name": {"type": "String"}}},
+  "tourFriendHint": "Type {name} in the search bar, pick the member, then press Follow.",
+  "@tourFriendHint": {"placeholders": {"name": {"type": "String"}}},
+  "tourFriendDone": "Followed! {name} will be thrilled. Probably. I'd be.",
+  "@tourFriendDone": {"placeholders": {"name": {"type": "String"}}},
+  "tourSkipTask": "Skip this task",
+  "tourHide": "Hide",
+  "tourGuest": "Some quests need an account. Create one and call me back to play them all.",
+  "tourSendNote": "Your answers go to the BFilm team, with your username if you're signed in.",
+  "tourSent": "Your answers reached the team. ✓",
+  "tourSendFailed": "I couldn't send your answers. Try again, or copy them and send them to whoever invited you.",
+  "tourRetry": "Try again",
+  "privacyKeepReview": "A review of the guided tour, if you send one: your answers and language, with your account if you're signed in. Only the BFilm team reads it.",
+  "randomPick": "Pick a film for me",
+  "@randomPick": {"description": "Pick at random: throws the ball that picks a film."},
+  "randomHint": "Hold, move, and let go to pick",
+  "@randomHint": {"description": "Pick at random: how to pick by hand on the film wall."},
+  "randomClose": "Close",
+  "@randomClose": {"description": "Pick at random: closes the picked film and goes back to the wall."}
+}

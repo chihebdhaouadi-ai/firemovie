@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<!--
+  Cloudflare Turnstile for sign-up and email sign-in. The app shows this page in a
+  frame on the web and in a web view on iPhone, Android and Mac, because Turnstile
+  only runs in a page of our own site (lib/account/captcha/).
+
+  In the address: key (public site key), action, theme, lang, bg (page colour).
+  Tells the app, as JSON: token, expired, interactive (with the height needed), error.
+-->
+<html>
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>BFilm</title>
+  <style>html, body { margin: 0; overflow: hidden; background: transparent; }</style>
+</head>
+<body>
+  <div id="check"></div>
+  <script>
+    var asked = new URLSearchParams(location.search);
+    var bg = asked.get('bg') || '';
+    if (/^[0-9a-f]{6}$/i.test(bg)) document.documentElement.style.background = '#' + bg;
+
+    function tell(type, extra) {
+      var message = JSON.stringify(Object.assign({ captcha: type }, extra));
+      if (window.CaptchaApp) window.CaptchaApp.postMessage(message);
+      else if (parent !== window) parent.postMessage(message, location.origin);
+    }
+
+    function ready() {
+      var narrow = innerWidth < 300;
+      try {
+        turnstile.render('#check', {
+          sitekey: asked.get('key') || '',
+          action: asked.get('action') || '',
+          theme: asked.get('theme') === 'light' ? 'light' : 'dark',
+          language: asked.get('lang') || 'auto',
+          size: narrow ? 'compact' : 'flexible',
+          appearance: 'interaction-only',
+          'response-field': false,
+          callback: function (token) { tell('token', { token: token }); },
+          'expired-callback': function () { tell('expired'); },
+          'before-interactive-callback': function () {
+            tell('interactive', { height: narrow ? 140 : 65 });
+          },
+          'timeout-callback': function () { tell('error', { code: 'timeout' }); },
+          'unsupported-callback': function () { tell('error', { code: 'unsupported' }); },
+          'error-callback': function (code) { tell('error', { code: String(code) }); return true; }
+        });
+      } catch (error) {
+        tell('error', { code: 'render' });
+      }
+    }
+  </script>
+  <script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit&onload=ready"
+          async defer onerror="tell('error', { code: 'blocked' })"></script>
+</body>
+</html>

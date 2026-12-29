@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 
 import '../../../account/views/pages/login.dart';
 import '../../../core/core.dart';
+import '../../../core/session.dart';
 
 
 class SideMenu extends StatelessWidget {
@@ -86,7 +87,7 @@ class SideMenu extends StatelessWidget {
                                 color: Theme.of(context)
                                     .colorScheme
                                     .primary, // Set the text color
-                                fontFamily: 'Poppins', // Set the font family
+                                fontFamily: 'IBM Plex Sans', // Set the font family
                                 fontWeight:
                                     FontWeight.w100, // Set the font weight
                                 fontSize: 8,
@@ -100,7 +101,7 @@ class SideMenu extends StatelessWidget {
                                 color: Theme.of(context)
                                     .colorScheme
                                     .primary, // Set the text color
-                                fontFamily: 'Poppins', // Set the font family
+                                fontFamily: 'IBM Plex Sans', // Set the font family
                                 fontWeight:
                                     FontWeight.w300, // Set the font weight
                                 fontSize: 23,
@@ -113,7 +114,7 @@ class SideMenu extends StatelessWidget {
                                 color: Theme.of(context)
                                     .colorScheme
                                     .primary, // Set the text color
-                                fontFamily: 'Poppins', // Set the font family
+                                fontFamily: 'IBM Plex Sans', // Set the font family
                                 fontWeight:
                                     FontWeight.w100, // Set the font weight
                                 fontSize: 8,
@@ -182,7 +183,7 @@ class SideMenu extends StatelessWidget {
                                                 .colorScheme
                                                 .primary, // Set the text color
                                             fontFamily:
-                                            'Poppins', // Set the font family
+                                            'IBM Plex Sans', // Set the font family
                                             fontWeight:
                                             FontWeight.w300, // Set the font weight
                                             fontSize: 15, // Set the font size
@@ -193,7 +194,7 @@ class SideMenu extends StatelessWidget {
                                   ),
                                 )),
                           ),
-                                          trailing: Icon(Icons.arrow_drop_down),
+                                          trailing: Icon(BootstrapIcons.chevron_down),
                           children: [
 
                             Container(
@@ -212,7 +213,7 @@ class SideMenu extends StatelessWidget {
                                         Container(
                                           margin: EdgeInsets.only(bottom: 3),
                                           child: Icon(
-                                           Icons.access_alarm,
+                                           BootstrapIcons.alarm,
                                             color: Theme.of(context).colorScheme.primary,
                                             size: 29,
                                           ),
@@ -229,7 +230,7 @@ class SideMenu extends StatelessWidget {
                                                   .colorScheme
                                                   .primary, // Set the text color
                                               fontFamily:
-                                              'Poppins', // Set the font family
+                                              'IBM Plex Sans', // Set the font family
                                               fontWeight:
                                               FontWeight.w300, // Set the font weight
                                               fontSize: 15, // Set the font size
@@ -255,8 +256,11 @@ class SideMenu extends StatelessWidget {
                     ),
                     child: GestureDetector(
                         onTap: () {
-                          if (element["option_name"] == "logout")
-                                         Navigator.pushReplacementNamed(context, '/');          
+                          if (element["option_name"] == "logout") {
+                            Session.clear();
+                            Navigator.pushNamedAndRemoveUntil(
+                                context, '/', (route) => false);
+                          }
 
 
                        /*   if (element["option_name"] == "Settings")
@@ -290,7 +294,7 @@ class SideMenu extends StatelessWidget {
                                         .colorScheme
                                         .primary, // Set the text color
                                     fontFamily:
-                                        'Poppins', // Set the font family
+                                        'IBM Plex Sans', // Set the font family
                                     fontWeight:
                                         FontWeight.w300, // Set the font weight
                                     fontSize: 15, // Set the font size

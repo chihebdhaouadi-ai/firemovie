@@ -1,12 +1,12 @@
 {
-    "name": "film_wise_mobile",
-    "short_name": "film_wise_mobile",
+    "name": "BFilm",
+    "short_name": "BFilm",
     "start_url": ".",
     "display": "standalone",
-    "background_color": "#0175C2",
-    "theme_color": "#0175C2",
-    "description": "A new Flutter project.",
-    "orientation": "portrait-primary",
+    "background_color": "#000000",
+    "theme_color": "#000000",
+    "description": "Find, rate and talk about films with friends.",
+    "orientation": "any",
     "prefer_related_applications": false,
     "icons": [
         {

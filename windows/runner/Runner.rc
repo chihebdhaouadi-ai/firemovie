@@ -90,12 +90,12 @@ BEGIN
         BLOCK "040904e4"
         BEGIN
             VALUE "CompanyName", "com.example" "\0"
-            VALUE "FileDescription", "film_wise_mobile" "\0"
+            VALUE "FileDescription", "BFilm" "\0"
             VALUE "FileVersion", VERSION_AS_STRING "\0"
             VALUE "InternalName", "film_wise_mobile" "\0"
             VALUE "LegalCopyright", "Copyright (C) 2023 com.example. All rights reserved." "\0"
             VALUE "OriginalFilename", "film_wise_mobile.exe" "\0"
-            VALUE "ProductName", "film_wise_mobile" "\0"
+            VALUE "ProductName", "BFilm" "\0"
             VALUE "ProductVersion", VERSION_AS_STRING "\0"
         END
     END

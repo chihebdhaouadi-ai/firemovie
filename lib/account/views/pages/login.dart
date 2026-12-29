@@ -1,1045 +1,647 @@
-import 'dart:developer';
-import 'dart:ffi';
-
 import 'package:bootstrap_icons/bootstrap_icons.dart';
-import 'package:film_wise_mobile/account/blocs/login_bloc.dart';
-import 'package:film_wise_mobile/account/blocs/login_event.dart';
-import 'package:film_wise_mobile/account/data/auth_entity.dart';
-import 'package:film_wise_mobile/core/core.dart';
 import 'package:flutter/material.dart';
-
-import 'dart:ui' as ui;
-
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:fluttertoast/fluttertoast.dart';
-import 'package:lottie/lottie.dart';
 
-import '../../../home/views/pages/home.dart';
-import '../../../home/views/widgets/custom_dialgo.dart';
+import '../../../core/auth/auth_cubit.dart';
+import '../../../core/auth/auth_gate.dart';
+import '../../../core/l10n_context.dart';
+import '../../../core/theme/app_theme.dart';
+import '../../../core/theme/home_look.dart';
+import '../../../core/widgets/bee_face.dart';
+import '../../../features/home/views/widgets/calm/calm_controls.dart';
+import '../../../l10n/app_localizations.dart';
+import '../../blocs/login_bloc.dart';
+import '../../blocs/login_event.dart';
 import '../../blocs/login_state.dart';
+import '../../captcha/captcha.dart';
+import '../../captcha/captcha_view.dart';
+import '../../data/auth_entity.dart';
+import '../widgets/auth_shell.dart';
+import '../widgets/google_auth_button.dart';
 
+final _emailRegExp = RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$');
+const _minLength = 6;
 
+/// Signing up asks one thing at a time: the account, then the public name.
+enum _AuthStep { signIn, account, username }
+
+/// Sign-in and sign-up. The bee watches while the email is typed and looks
+/// away from the password.
 class Login extends StatefulWidget {
+  const Login({super.key});
+
   @override
-  _Login createState() => _Login();
+  State<Login> createState() => _LoginState();
 }
 
-class _Login extends State<Login> with TickerProviderStateMixin {
-  GlobalKey<ScaffoldState> _drawerKey = GlobalKey();
-  late AnimationController _controller;
-  late Animation<double> _animation;
-  List<bool> d = [false, false, false];
-  List<bool> g = [false, false, false, false, false, false];
-  bool next = false;
-  bool show = false;
-  bool loginload = true;
-  String value = 'Initial Value';
- late bool showanimationpopup=false;
-late bool AccountCreationstate=false;
-late bool showanimationpopup_ster=false;
+class _LoginState extends State<Login> {
+  final _formKey = GlobalKey<FormState>();
+  final _email = TextEditingController();
+  final _password = TextEditingController();
+  final _username = TextEditingController();
+  final _emailFocus = FocusNode();
+  final _passwordFocus = FocusNode();
+  final _usernameFocus = FocusNode();
 
-  int _currentPage = 0;
+  _AuthStep _step = _AuthStep.signIn;
+  bool _argsRead = false;
+  bool _submitted = false;
+  bool _passwordVisible = false;
+  String? _reason;
 
-  var _pageController = PageController(initialPage: 0);
-  bool _isPasswordVisible = false;
-  final GlobalKey<FormState> _formKey = GlobalKey<FormState>();
-  final GlobalKey<FormState> _formKey1 = GlobalKey<FormState>();
- final TextEditingController emailController = TextEditingController();
-  final TextEditingController passwordController = TextEditingController();
+  /// What went wrong, next to the field it is about when there is one.
+  String? _error;
+  String? _emailError;
+  String? _usernameError;
 
-
- final TextEditingController usernameregisterControler= TextEditingController();
- final TextEditingController emailregisterControler= TextEditingController();
- final TextEditingController passwordregisterControler= TextEditingController();
- final TextEditingController passwordreapetregisterControler= TextEditingController();
-
-late final AnimationController _animationController_popup;
-
-  void handleValueChanged(String newValue) {
-    setState(() {
-      value = newValue;
-    });
-  }
-
-  bool isImage1 = true;
-  
-  void _toggleImage() {
-    setState(() {
-      isImage1 = !isImage1;
-    });
-  }
+  Listenable get _beeListens => Listenable.merge([
+        _email,
+        _username,
+        _emailFocus,
+        _passwordFocus,
+        _usernameFocus,
+      ]);
 
   @override
-  void initState() {
-    super.initState();
-
-    _animationController_popup=AnimationController(      duration: const Duration(milliseconds: 3000),
-vsync: this);
-    _controller = AnimationController(
-      duration: const Duration(milliseconds: 3000),
-      vsync: this,
-    );
-    _animation = CurvedAnimation(
-      parent: _controller,
-      curve: Curves.easeInOut,
-    );
-    _controller.forward();
-
-_animationController_popup.addStatusListener((AnimationStatus status)  {
-      if (status == AnimationStatus.forward) {
-     print('Animation Started');
-     Future.delayed(Duration(seconds: 5), () {
-        print('Code executed after 2 seconds');
-
-        // Code here will execute after the delay
-
-   setState(() {
-      showanimationpopup = false;
-    });
-
-
-        // Additional code if needed after setting showanimationpopup to false
-      });
- 
-    
-      }
-    });
-
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_argsRead) return;
+    _argsRead = true;
+    final args = ModalRoute.of(context)?.settings.arguments;
+    if (args is LoginRouteArgs) {
+      _reason = args.reason;
+      if (args.startOnSignUp) _step = _AuthStep.account;
+    }
   }
 
   @override
   void dispose() {
-    _controller.dispose();
+    _email.dispose();
+    _password.dispose();
+    _username.dispose();
+    _emailFocus.dispose();
+    _passwordFocus.dispose();
+    _usernameFocus.dispose();
     super.dispose();
   }
 
+  bool get _busy => context.read<LoginBLoc>().state is LoginInProgress;
 
+  void _go(_AuthStep step) => setState(() {
+        _step = step;
+        _submitted = false;
+        _error = null;
+        _emailError = null;
+        _usernameError = null;
+      });
 
-
-  @override
- Widget build(BuildContext context) {
-  Map<String, dynamic>? arguments =
-      ModalRoute.of(context)?.settings.arguments as Map<String, dynamic>?;
-
-  if (arguments != null) {
-    String? comeFrom = arguments['come_from'] as String?;
-
-    if (comeFrom != null) {
-      print('come_from: $comeFrom');
-
-      AccountCreationstate = true;
-      if(showanimationpopup_ster == false){
-      showanimationpopup = true;
-      showanimationpopup_ster=true;
-
-      }
-      
-
-      _animationController_popup.forward();
-
-      // You don't need 'await' here since build method cannot be marked as 'async'
-
+  void _submit() {
+    if (_busy) return;
+    setState(() {
+      _submitted = true;
+      _error = null;
+    });
+    if (!(_formKey.currentState?.validate() ?? false)) return;
+    final bloc = context.read<LoginBLoc>();
+    switch (_step) {
+      case _AuthStep.signIn:
+        bloc.add(LoginSubmitted(LoginEntity(
+          email: _email.text.trim(),
+          password: _password.text,
+        )));
+      case _AuthStep.account:
+        _go(_AuthStep.username);
+      case _AuthStep.username:
+        bloc.add(RegisterSubmitted(RegisterEntity(
+          username: _username.text.trim(),
+          email: _email.text.trim(),
+          password: _password.text,
+        )));
     }
   }
-    return Scaffold(
-        backgroundColor: Theme.of(context).colorScheme.background,
-        body: ListView(
-          scrollDirection: Axis.vertical,
-          children: [
-            Expanded(
-              child: Container(
-                height: MediaQuery.of(context).size.height,
-                width: MediaQuery.of(context).size.width,
-                child: Stack(
-                  children: [
-                    Stack(
-                      children: [
-                        Container(
-                          child: Column(
-                            children: [
-                              AnimatedContainer(
-                                padding: EdgeInsets.only(
-                                    bottom: (MediaQuery.of(context).size.height *
-                                            130) /
-                                        792),
-                                duration: Duration(microseconds: 1),
-                                decoration: BoxDecoration(
-                                  image: DecorationImage(
-                                    image: isImage1
-                                        ? AssetImage("assets/loginbg.png")
-                                        : AssetImage("assets/createbg.png"),
-                                    fit: BoxFit.cover,
-                                  ),
-                                ),
-                                height:
-                                    (MediaQuery.of(context).size.height * 480) /
-                                        792,
-                              ),
-                              Stack(
-                                children: [
-                                  Container(
-                                    color: Color.fromARGB(250, 30, 30, 30),
-                                    height: (MediaQuery.of(context).size.height *
-                                            200) /
-                                        792,
-                                  ),
-                                  Positioned(
-                                    top: 0,
-                                    width: MediaQuery.of(context).size.width,
-                                    child: Container(
-                                      decoration: BoxDecoration(
-                                        color: Color.fromARGB(250, 30, 30, 30),
-                                        boxShadow: [
-                                          BoxShadow(
-                                            color:
-                                                Color.fromARGB(255, 28, 20, 77),
-              
-                                            // Shadow color
-                                            spreadRadius: 12, // Spread radius
-                                            blurRadius: 8, // Blur radius
-                                            offset: Offset(0,
-                                                -4), // Offset to the top (negative y value)
-                                          ),
-                                        ],
-                                      ),
-                                      height: 0,
-                                    ),
-                                  ),
-                                ],
-                              )
-                            ],
-                          ),
-                        ),
-                        Positioned(
-                          bottom:
-                              (MediaQuery.of(context).size.height * 200) / 792,
-                          child: Container(
-                            height:
-                                (MediaQuery.of(context).size.height * 600) / 792,
-                            width: MediaQuery.of(context).size.width,
-                            decoration: BoxDecoration(
-                              gradient: LinearGradient(
-                                begin: Alignment.topCenter,
-                                end: Alignment.bottomCenter,
-                                colors: [
-                                  Color.fromARGB(10, 24, 20, 136),
-                                  Color.fromARGB(20, 24, 20, 136),
-                                  Color.fromARGB(30, 24, 20, 136),
-                                  Color.fromARGB(70, 24, 20, 136),
-                                  Color.fromARGB(110, 24, 20, 136),
-                                  Color.fromARGB(130, 24, 20, 136),
-                                  Color.fromARGB(130, 24, 20, 136),
-                                  Color.fromARGB(70, 24, 20, 136),
-                                  Color.fromARGB(10, 24, 20, 136),
-                                ],
-                              ),
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                    PageView(
-                      allowImplicitScrolling: false,
-                      scrollDirection: Axis.horizontal,
-                      controller: _pageController,
-                      onPageChanged: (int page) {
-                        setState(() {
-                          _currentPage = page;
-                        });
-                      },
-                      children: [
-                        ListView(
-                          children: [
-                            SizedBox(
-                              height: (MediaQuery.of(context).size.height * 220) /
-                                  792,
-                            ),
-                             Center(
-                                         child: BlocBuilder<LoginBLoc, LoginState>(
-                                            builder: (context, state)  {
-          if (state is LoginLoadingState) {
-            return CircularProgressIndicator(color: Colors.white);
-          } else if (state is LoginErrorState) {
-              // Show a pop-up dialog when there is a login error
-          
-            }
-      return SizedBox();
-    },
-                                                     ),
-                                       ),
-                            Center(
-                              
-                            
-                              child: Container(
-                                margin: EdgeInsets.fromLTRB(25, 0, 25, 25),
-                                child: Form(
-                                  key: _formKey,
-                                  child: Column(
-                                    mainAxisSize: MainAxisSize.min,
-                                    mainAxisAlignment: MainAxisAlignment.center,
-                                    children: [
-                                      SizedBox(
-                                        height: 8,
-                                      ), AccountCreationstate?
-                                      Text(
-                                      "Account created successfully",
-                                      style: TextStyle(
-                                        color: Color.fromARGB(199, 49, 252, 42), // Set the text color
-                                        // Set the text color
-                                        fontFamily:
-                                            'Poppins', // Set the font family
-                                        fontWeight: FontWeight
-                                            .w400, // Set the font weight
-                                        fontSize: 12,
-                                        // Set the font size
-                                      ),
-                                    ):SizedBox(),
-                                      Text(
-                                        "SIGN IN AND",
-                                        style: TextStyle(
-                                          color: Color.fromARGB(200, 217, 217,
-                                              217), // Set the text color
-                                          // Set the text color
-                                          fontFamily:
-                                              'Poppins', // Set the font family
-                                          fontWeight: FontWeight
-                                              .w400, // Set the font weight
-                                          fontSize: 12,
-                                          // Set the font size
-                                        ),
-                                      ),
-                                      Text(
-                                        "UNLOCK YOUR INNER FILM BUFF",
-                                        style: TextStyle(
-                                          color: Color.fromARGB(200, 217, 217,
-                                              217), // Set the text color
-              // Set the text color
-                                          fontFamily:
-                                              'Poppins', // Set the font family
-                                          fontWeight: FontWeight
-                                              .w400, // Set the font weight
-                                          fontSize: 12,
-                                          // Set the font size
-                                        ),
-                                      ),
-                                      SizedBox(
-                                        height: 8,
-                                      ),
-                                      Container(
-                                        color: Color.fromARGB(250, 6, 94, 153),
-                                        height: 1,
-                                        width: MediaQuery.of(context).size.width *
-                                            0.9,
-                                      ),
-                                      SizedBox(
-                                        height: 14,
-                                      ),
-                                      TextFormField(
-                                        controller: emailController,
-                                        validator: (value) {
-                                          // add email validation
-                                          if (value == null || value.isEmpty) {
-                                            return 'Please enter some text';
-                                          }
-              
-                                          bool emailValid = RegExp(
-                                                  r"^[a-zA-Z0-9.a-zA-Z0-9.!#$%&'*+-/=?^_`{|}~]+@[a-zA-Z0-9]+\.[a-zA-Z]+")
-                                              .hasMatch(value);
-                                          if (!emailValid) {
-                                            return 'Please enter a valid email';
-                                          }
-              
-                                          return null;
-                                        },
-                                        decoration: InputDecoration(
-                                          labelText: 'Email',
-                                          hintText: 'Enter youremail',
-                                          prefixIcon: Icon(
-                                            Icons.email_outlined,
-                                            color: Theme.of(context)
-                                                .colorScheme
-                                                .primary,
-                                          ),
-                                          border: OutlineInputBorder(),
-                                          labelStyle: TextStyle(
-                                              color: Theme.of(context)
-                                                  .colorScheme
-                                                  .primary),
-              
-                                          // Customize the border color
-                                          focusedBorder: OutlineInputBorder(
-                                            borderSide: BorderSide(
-                                                color: Theme.of(context)
-                                                    .colorScheme
-                                                    .primary),
-                                          ),
-                                          enabledBorder: OutlineInputBorder(
-                                            borderSide: BorderSide(
-                                              color: Color.fromARGB(255, 217, 217,
-                                                  217), // Change the color to your desired color
-                                            ),
-                                          ),
-                                          contentPadding: EdgeInsets.symmetric(
-                                            vertical:
-                                                15.0, // Adjust the vertical padding as needed
-                                          ),
-                                        ),
-                                        style: TextStyle(
-                                            color: Theme.of(context)
-                                                .colorScheme
-                                                .primary),
-                                      ),
-                                      SizedBox(height: 16),
-                                      TextFormField(
-                                        controller: passwordController,
-                                        style: TextStyle(
-                                            color: Theme.of(context)
-                                                .colorScheme
-                                                .primary),
-                                        validator: (value) {
-                                          if (value == null || value.isEmpty) {
-                                            return 'Please enter some text';
-                                          }
-              
-                                          if (value.length < 6) {
-                                            return 'Password must be at least 6 characters';
-                                          }
-                                          return null;
-                                        },
-                                        obscureText: !_isPasswordVisible,
-                                        decoration: InputDecoration(
-                                          contentPadding: EdgeInsets.symmetric(
-                                            vertical:
-                                                15.0, // Adjust the vertical padding as needed
-                                          ),
-                                          labelText: 'Password',
-                                          hintText: 'Enter your password',
-                                          prefixIcon: Icon(
-                                            Icons.lock_outline_rounded,
-                                            color: Theme.of(context)
-                                                .colorScheme
-                                                .primary,
-                                          ),
-                                          border: OutlineInputBorder(
-                                            borderSide: BorderSide(
-                                              color: Color.fromARGB(255, 0, 217,
-                                                  217), // Change the color to your desired color
-                                            ),
-                                          ),
-                                          enabledBorder: OutlineInputBorder(
-                                            borderSide: BorderSide(
-                                              color: Color.fromARGB(255, 217, 217,
-                                                  217), // Change the color to your desired color
-                                            ),
-                                          ),
-                                          suffixIcon: IconButton(
-                                            icon: Icon(
-                                              _isPasswordVisible
-                                                  ? Icons.visibility_off
-                                                  : Icons.visibility,
-                                              color: Theme.of(context)
-                                                  .colorScheme
-                                                  .primary,
-                                            ),
-                                            onPressed: () {
-                                              setState(() {
-                                                _isPasswordVisible =
-                                                    !_isPasswordVisible;
-                                              });
-                                            },
-                                          ),
-                                          labelStyle: TextStyle(
-                                              color: Theme.of(context)
-                                                  .colorScheme
-                                                  .primary),
-                                          focusedBorder: OutlineInputBorder(
-                                            borderSide: BorderSide(
-                                                color: Theme.of(context)
-                                                    .colorScheme
-                                                    .primary),
-                                          ),
-                                        ),
-                                      ),
-                                      SizedBox(height: 16),
-                                      Row(
-                                        mainAxisAlignment: MainAxisAlignment.end,
-                                        children: [
-                                          Text(
-                                            "Forget Password?",
-                                            style: TextStyle(
-                                              decoration:
-                                                  TextDecoration.underline,
-                                              decorationThickness: 2.0,
-                                              color: Color.fromARGB(255, 12, 85,
-                                                  155), // Set the text color
-                                              fontFamily:
-                                                  'Poppins', // Set the font family
-                                              fontWeight: FontWeight
-                                                  .w500, // Set the font weight
-                                              fontSize: 14,
-              
-                                              // Set the font size
-                                            ),
-                                          ),
-                                        ],
-                                      ),
-                                      SizedBox(height: 16),
-                                     
-                                     
-                                     
-                                      SizedBox(
-                                        width: double.infinity,
-                                        child: ElevatedButton(
-                                          style: ElevatedButton.styleFrom(
-                                            backgroundColor:
-                                                Color.fromARGB(255, 12, 85, 155),
-                                            shape: RoundedRectangleBorder(
-                                                borderRadius:
-                                                    BorderRadius.circular(4)),
-                                          ),
-                                          child: Padding(
-                                            padding: EdgeInsets.all(10.0),
-                                            child: Text(
-                                              'LOGIN',
-                                              style: TextStyle(
-                                                  color: Theme.of(context)
-                                                      .colorScheme
-                                                      .primary,
-                                                  fontSize: 16,
-                                                  fontWeight: FontWeight.bold),
-                                            ),
-                                          ),
-                                          onPressed: () {
-                                            if (_formKey.currentState
-                                                    ?.validate() ??
-                                                false) {
-                                              /// do something
-                                              if (_currentPage < 1) {
-                                                
-                                             
-                                             
 
-
-
-                                                             BlocProvider.of<LoginBLoc>(context).mapEventToState(LoginTrigerState(loginEntity:LoginEntity(email: "${emailController.text}"
-                                                             ,passowrd:'${passwordController.text}' ) ));
-                                             
-                                             
-                                             
-                                              }
-                                            }
-                                          },
-                                        ),
-                                      ),
-                                      SizedBox(height: 15),
-                                      Row(
-                                        mainAxisAlignment:
-                                            MainAxisAlignment.center,
-                                        children: [
-                                          Text(
-                                            "Don’t have an account?",
-                                            style: TextStyle(
-                                              decorationThickness: 2.0,
-                                              color: Color.fromARGB(255, 217, 217,
-                                                  217), // Set the text color
-                                              // Set the text color
-                                              fontFamily:
-                                                  'Poppins', // Set the font family
-                                              fontWeight: FontWeight
-                                                  .w500, // Set the font weight
-                                              fontSize: 13,
-              
-                                              // Set the font size
-                                            ),
-                                          ),
-                                          SizedBox(
-                                            width: 5,
-                                          ),
-                                          GestureDetector(
-                                            onTap: () {
-                                              if (_currentPage < 1) {
-                                                _toggleImage();
-                                                _pageController.nextPage(
-                                                  duration:
-                                                      Duration(milliseconds: 500),
-                                                  curve: Curves.easeInOut,
-                                                );
-                                              }
-                                            },
-                                            child: Text(
-                                              "Signup",
-                                              style: TextStyle(
-                                                decoration:
-                                                    TextDecoration.underline,
-                                                decorationThickness: 2.0,
-                                                color: Color.fromARGB(255, 12, 85,
-                                                    155), // Set the text color
-                                                // Set the text color
-                                                fontFamily:
-                                                    'Poppins', // Set the font family
-                                                fontWeight: FontWeight
-                                                    .w500, // Set the font weight
-                                                fontSize: 13,
-              
-                                                // Set the font size
-                                              ),
-                                            ),
-                                          ),
-                                        ],
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                              ),
-                            ),
-                          ],
-                        ),
-                        ListView(
-                          children: [
-                            SizedBox(
-                              height: (MediaQuery.of(context).size.height * 240) /
-                                  792,
-                            ),
-                            Container(
-                              margin: EdgeInsets.fromLTRB(25, 0, 25, 0),
-                              child: Form(
-                                key: _formKey1,
-                                child: Column(
-                                  mainAxisSize: MainAxisSize.min,
-                                  mainAxisAlignment: MainAxisAlignment.center,
-                                  children: [
-                                    SizedBox(height: 16),
-                                    SizedBox(
-                                      height: 8,
-                                    ),
-                                   
-                                    Text(
-                                      "SIGN IN AND ",
-                                      style: TextStyle(
-                                        color: Color.fromARGB(200, 217, 217,
-                                            217), // Set the text color
-                                        // Set the text color
-                                        fontFamily:
-                                            'Poppins', // Set the font family
-                                        fontWeight: FontWeight
-                                            .w400, // Set the font weight
-                                        fontSize: 12,
-                                        // Set the font size
-                                      ),
-                                    ),
-                                    Text(
-                                      "UNLOCK YOUR INNER FILM BUFF",
-                                      style: TextStyle(
-                                        color: Color.fromARGB(200, 217, 217,
-                                            217), // Set the text color
-                                        // Set the text color
-                                        fontFamily:
-                                            'Poppins', // Set the font family
-                                        fontWeight: FontWeight
-                                            .w400, // Set the font weight
-                                        fontSize: 12,
-                                        // Set the font size
-                                      ),
-                                    ),
-                                    SizedBox(
-                                      height: 8,
-                                    ),
-                                    Container(
-                                      color: Color.fromARGB(250, 6, 94, 153),
-                                      height: 1,
-                                      width:
-                                          MediaQuery.of(context).size.width * 0.9,
-                                    ),
-                                    SizedBox(
-                                      height: 14,
-                                    ),
-                                    TextFormField(
-                                      controller: usernameregisterControler,
-                                    validator: (value) {
-                                        if (value == null || value.isEmpty) {
-                                          return 'Please enter some text';
-                                        }
-              
-                                        if (value.length < 6) {
-                                          return 'Username must be at least 6 characters';
-                                        }
-                                        return null;
-                                      },
-                                      
-                                      decoration: InputDecoration(
-                                        labelText: 'Username',
-                                        hintText: 'Enter your username',
-                                        prefixIcon: Icon(
-                                          Icons.email_outlined,
-                                          color: Theme.of(context)
-                                              .colorScheme
-                                              .primary,
-                                        ),
-                                        border: OutlineInputBorder(),
-                                        labelStyle: TextStyle(
-                                            color: Theme.of(context)
-                                                .colorScheme
-                                                .primary),
-              
-                                        // Customize the border color
-                                        focusedBorder: OutlineInputBorder(
-                                          borderSide: BorderSide(
-                                              color: Theme.of(context)
-                                                  .colorScheme
-                                                  .primary),
-                                        ),
-                                        enabledBorder: OutlineInputBorder(
-                                          borderSide: BorderSide(
-                                              color: Theme.of(context)
-                                                  .colorScheme
-                                                  .primary),
-                                        ),
-                                        contentPadding: EdgeInsets.symmetric(
-                                          vertical:
-                                              15.0, // Adjust the vertical padding as needed
-                                        ),
-                                      ),
-                                      style: TextStyle(
-                                          color: Theme.of(context)
-                                              .colorScheme
-                                              .primary),
-                                    ),
-                                    SizedBox(height: 16),
-                                    TextFormField(
-                                      controller: emailregisterControler,
-                                      validator: (value) {
-                                        // add email validation
-                                        if (value == null || value.isEmpty) {
-                                          return 'Please enter some text';
-                                        }
-              
-                                        bool emailValid = RegExp(
-                                                r"^[a-zA-Z0-9.a-zA-Z0-9.!#$%&'*+-/=?^_`{|}~]+@[a-zA-Z0-9]+\.[a-zA-Z]+")
-                                            .hasMatch(value);
-                                        if (!emailValid) {
-                                          return 'Please enter a valid email';
-                                        }
-              
-                                        return null;
-                                      },
-                                      decoration: InputDecoration(
-                                        labelText: 'Email',
-                                        hintText: 'Enter your email',
-                                        prefixIcon: Icon(
-                                          Icons.email_outlined,
-                                          color: Theme.of(context)
-                                              .colorScheme
-                                              .primary,
-                                        ),
-                                        border: OutlineInputBorder(),
-                                        labelStyle: TextStyle(
-                                            color: Theme.of(context)
-                                                .colorScheme
-                                                .primary),
-              
-                                        // Customize the border color
-                                        focusedBorder: OutlineInputBorder(
-                                          borderSide: BorderSide(
-                                              color: Theme.of(context)
-                                                  .colorScheme
-                                                  .primary),
-                                        ),
-                                        enabledBorder: OutlineInputBorder(
-                                          borderSide: BorderSide(
-                                              color: Theme.of(context)
-                                                  .colorScheme
-                                                  .primary),
-                                        ),
-                                        contentPadding: EdgeInsets.symmetric(
-                                          vertical:
-                                              15.0, // Adjust the vertical padding as needed
-                                        ),
-                                      ),
-                                      style: TextStyle(
-                                          color: Theme.of(context)
-                                              .colorScheme
-                                              .primary),
-                                    ),
-                                    SizedBox(height: 16),
-                                    TextFormField(
-                                      controller: passwordregisterControler,
-                                      style: TextStyle(
-                                          color: Theme.of(context)
-                                              .colorScheme
-                                              .primary),
-                                      validator: (value) {
-                                        if (value == null || value.isEmpty) {
-                                          return 'Please enter some text';
-                                        }
-              
-                                        if (value.length < 6) {
-                                          return 'Password must be at least 6 characters';
-                                        }
-                                                                if (value != passwordreapetregisterControler.text) {
-      return 'Passwords do not match';
+  Future<void> _handleAuthState(BuildContext context, LoginState state) async {
+    switch (state) {
+      case LoginSucceeded(:final token, :final isNewAccount):
+        final navigator = Navigator.of(context);
+        await context.read<AuthCubit>().signIn(token);
+        if (navigator.canPop()) {
+          // Opened by a gate: hand the result back so the caller resumes.
+          navigator.pop(LoginOutcome(isNewAccount: isNewAccount));
+        } else {
+          navigator.pushReplacementNamed(
+            isNewAccount ? onboardingRouteName : '/',
+          );
+        }
+      case GooglePasswordRequired(:final idToken, :final wrongPassword):
+        final bloc = context.read<LoginBLoc>();
+        final password = await showDialog<String>(
+          context: context,
+          builder: (_) => _ConnectGoogleDialog(wrongPassword: wrongPassword),
+        );
+        if (password != null && !bloc.isClosed) {
+          bloc.add(GoogleTokenReceived(idToken, password: password));
+        }
+      case final LoginFailed failure:
+        _showFailure(context.l10n, failure);
+      case LoginIdle() || LoginInProgress():
+        break;
     }
-                     
-                                        return null;
-                                      },
-                                      obscureText: !_isPasswordVisible,
-                                      decoration: InputDecoration(
-                                        labelText: 'Password',
-                                        hintText: 'Enter your password',
-                                        prefixIcon: Icon(
-                                          Icons.lock_outline_rounded,
-                                          color: Theme.of(context)
-                                              .colorScheme
-                                              .primary,
-                                        ),
-                                        border: const OutlineInputBorder(),
-                                        suffixIcon: IconButton(
-                                          icon: Icon(
-                                            _isPasswordVisible
-                                                ? Icons.visibility_off
-                                                : Icons.visibility,
-                                            color: Theme.of(context)
-                                                .colorScheme
-                                                .primary,
-                                          ),
-                                          onPressed: () {
-                                            setState(() {
-                                              _isPasswordVisible =
-                                                  !_isPasswordVisible;
-                                            });
-                                          },
-                                        ),
-                                        labelStyle: TextStyle(
-                                            color: Theme.of(context)
-                                                .colorScheme
-                                                .primary),
-                                        focusedBorder: OutlineInputBorder(
-                                          borderSide: BorderSide(
-                                              color: Theme.of(context)
-                                                  .colorScheme
-                                                  .primary),
-                                        ),
-                                        enabledBorder: OutlineInputBorder(
-                                          borderSide: BorderSide(
-                                              color: Theme.of(context)
-                                                  .colorScheme
-                                                  .primary),
-                                        ),
-                                        contentPadding: EdgeInsets.symmetric(
-                                          vertical:
-                                              15.0, // Adjust the vertical padding as needed
-                                        ),
-                                      ),
-                                    ),
-                                    SizedBox(height: 16),
-                                    TextFormField(
-                                      controller: passwordreapetregisterControler,
-                                      style: TextStyle(
-                                          color: Theme.of(context)
-                                              .colorScheme
-                                              .primary),
-                                      validator: (value) {
-                                        if (value == null || value.isEmpty) {
-                                          return 'Please enter some text';
-                                        }
-              
-                                        if (value.length < 6) {
-                                          return 'Password must be at least 6 characters';
-                                        }
-                                        if (value != passwordregisterControler.text) {
-      return 'Passwords do not match';
-    }
-                                        return null;
-                                      },
-                                      obscureText: !_isPasswordVisible,
-                                      decoration: InputDecoration(
-                                        labelText: ' Repeat Password',
-                                        hintText: 'Enter your  repeat password',
-                                        prefixIcon: Icon(
-                                          Icons.lock_outline_rounded,
-                                          color: Theme.of(context)
-                                              .colorScheme
-                                              .primary,
-                                        ),
-                                        border: const OutlineInputBorder(),
-                                        suffixIcon: IconButton(
-                                          icon: Icon(
-                                            _isPasswordVisible
-                                                ? Icons.visibility_off
-                                                : Icons.visibility,
-                                            color: Theme.of(context)
-                                                .colorScheme
-                                                .primary,
-                                          ),
-                                          onPressed: () {
-                                            setState(() {
-                                              _isPasswordVisible =
-                                                  !_isPasswordVisible;
-                                            });
-                                          },
-                                        ),
-                                        labelStyle: TextStyle(
-                                            color: Theme.of(context)
-                                                .colorScheme
-                                                .primary),
-                                        focusedBorder: OutlineInputBorder(
-                                          borderSide: BorderSide(
-                                              color: Theme.of(context)
-                                                  .colorScheme
-                                                  .primary),
-                                        ),
-                                        enabledBorder: OutlineInputBorder(
-                                          borderSide: BorderSide(
-                                              color: Theme.of(context)
-                                                  .colorScheme
-                                                  .primary),
-                                        ),
-                                        contentPadding: EdgeInsets.symmetric(
-                                          vertical:
-                                              15.0, // Adjust the vertical padding as needed
-                                        ),
-                                      ),
-                                    ),
-                                    SizedBox(height: 16),
-                                    SizedBox(
-                                      width: double.infinity,
-                                      child: ElevatedButton(
-                                        style: ElevatedButton.styleFrom(
-                                          backgroundColor:
-                                              Color.fromARGB(255, 12, 85, 155),
-                                          shape: RoundedRectangleBorder(
-                                              borderRadius:
-                                                  BorderRadius.circular(4)),
-                                        ),
-                                        child: Padding(
-                                          padding: EdgeInsets.all(10.0),
-                                          child: Text(
-                                            'CREATE',
-                                            style: TextStyle(
-                                                color: Theme.of(context)
-                                                    .colorScheme
-                                                    .primary,
-                                                fontSize: 16,
-                                                fontWeight: FontWeight.bold),
-                                          ),
-                                        ),
-                                        onPressed: () {
-                                          if (_formKey1.currentState?.validate() ??
-                                              false) {
-                                            /// do something
-                                          
-                                             
-                                                             BlocProvider.of<LoginBLoc>(context).createaccount(RegisterTrigerState(registerEntity:RegisterEntity(
-                                                              username: "${usernameregisterControler.text}",
-                                                              email: "${emailregisterControler.text}"
-                                                             ,passowrd:'${passwordregisterControler.text}' ) ));
-                                            
-                                          }
-                                        },
-                                      ),
-                                    ),
-                                    SizedBox(height: 16),
-                                    Row(
-                                      mainAxisAlignment: MainAxisAlignment.center,
-                                      children: [
-                                        Text(
-                                          "You have an account?",
-                                          style: TextStyle(
-                                            decorationThickness: 2.0,
-                                            color: Color.fromARGB(255, 217, 217,
-                                                217), // Set the text color
-                                            // Set the text color
-                                            fontFamily:
-                                                'Poppins', // Set the font family
-                                            fontWeight: FontWeight
-                                                .w500, // Set the font weight
-                                            fontSize: 13,
-              
-                                            // Set the font size
-                                          ),
-                                        ),
-                                        SizedBox(
-                                          width: 5,
-                                        ),
-                                        GestureDetector(
-                                          onTap: () {
-                                            _toggleImage();
-              
-                                            if (_currentPage >= 1) {
-                                              _pageController.previousPage(
-                                                duration:
-                                                    Duration(milliseconds: 500),
-                                                curve: Curves.easeInOut,
-                                              );
-                                            }
-                                          },
-                                          child: Text(
-                                            "Login",
-                                            style: TextStyle(
-                                              decoration:
-                                                  TextDecoration.underline,
-                                              decorationThickness: 2.0,
-                                              color: Color.fromARGB(
-                                                  255, 0, 122, 204),
-                                              // Set the text color
-                                              fontFamily:
-                                                  'Poppins', // Set the font family
-                                              fontWeight: FontWeight
-                                                  .w500, // Set the font weight
-                                              fontSize: 13,
-              
-                                              // Set the font size
-                                            ),
-                                          ),
-                                        ),
-                                      ],
-                                    ),
-                                  ],
-                                ),
-                              ),
-                            ),
-                          ],
-                        ),
-                      ],
-                    ),
-               
-          showanimationpopup?     Center(
-                child: Lottie.network("https://lottie.host/2041a391-2eeb-4eac-bf8b-a9fc2a5d7b62/Ygg9wslNj9.json",controller: _animationController_popup),
-               ):SizedBox()
-               
-                  ],
-                ),
-              ),
-            ),
-          ],
-        ));
   }
-}
 
-class _Logo extends StatelessWidget {
-  const _Logo({Key? key}) : super(key: key);
+  void _showFailure(AppLocalizations l10n, LoginFailed failure) {
+    final server = failure.serverMessage;
+    final taken = server?.contains('already exists') ?? false;
+    if (failure.field == 'email') {
+      _go(_AuthStep.account);
+      setState(() => _emailError = taken ? l10n.authEmailTaken : server);
+      _emailFocus.requestFocus();
+    } else if (failure.field == 'username') {
+      setState(() => _usernameError = taken ? l10n.authUsernameTaken : server);
+      _usernameFocus.requestFocus();
+    } else {
+      setState(() => _error = server ?? _errorText(l10n, failure.kind));
+    }
+  }
+
+  /// The eyes travel along with what is typed.
+  Offset get _look {
+    double along(TextEditingController text) =>
+        (text.text.length / 24).clamp(0.0, 1.0) * 1.6 - .6;
+    if (_emailFocus.hasFocus) return Offset(along(_email), .7);
+    if (_usernameFocus.hasFocus) return Offset(along(_username), .5);
+    return const Offset(.6, 0);
+  }
+
+  BeeEyes get _eyes => !_passwordFocus.hasFocus
+      ? BeeEyes.open
+      : _passwordVisible
+          ? BeeEyes.peek
+          : BeeEyes.shut;
 
   @override
   Widget build(BuildContext context) {
-    final bool isSmallScreen = MediaQuery.of(context).size.width < 600;
-
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        FlutterLogo(size: isSmallScreen ? 100 : 200),
-        Padding(
-          padding: const EdgeInsets.all(16.0),
-          child: Text(
-            "Welcome to Flutter!",
-            textAlign: TextAlign.center,
-            style: isSmallScreen
-                ? Theme.of(context).textTheme.headline5
-                : Theme.of(context)
-                    .textTheme
-                    .headline4
-                    ?.copyWith(color: Colors.black),
+    final l10n = context.l10n;
+    final signIn = _step == _AuthStep.signIn;
+    final canClose = Navigator.canPop(context);
+    return PopScope(
+      // Back from the second step returns to the first.
+      canPop: _step != _AuthStep.username,
+      onPopInvokedWithResult: (popped, _) {
+        if (!popped) _go(_AuthStep.account);
+      },
+      child: BlocListener<LoginBLoc, LoginState>(
+        listener: _handleAuthState,
+        child: ListenableBuilder(
+          listenable: _beeListens,
+          builder: (context, form) => AuthShell(
+            title: signIn ? l10n.authWelcomeBack : l10n.authCreateAccount,
+            subtitle: signIn
+                ? l10n.authSignInSubtitle
+                : l10n.authCreateAccountSubtitle,
+            stepping: !signIn,
+            look: _look,
+            eyes: _eyes,
+            onClose: canClose ? () => Navigator.of(context).pop() : null,
+            form: form!,
+            footer: _SwitchPrompt(
+              prompt: signIn
+                  ? l10n.authNoAccountPrompt
+                  : l10n.authHaveAccountPrompt,
+              action: signIn ? l10n.authSignUp : l10n.authSignIn,
+              onTap: () => _go(signIn ? _AuthStep.account : _AuthStep.signIn),
+            ),
           ),
-        )
+          child: AutofillGroup(
+            child: Form(
+              key: _formKey,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  if (_reason case final reason?
+                      when _step == _AuthStep.signIn) ...[
+                    _Notice(icon: BootstrapIcons.lock, text: reason),
+                    const SizedBox(height: 20),
+                  ],
+                  ...switch (_step) {
+                    _AuthStep.signIn => _signInFields(l10n),
+                    _AuthStep.account => _accountFields(l10n),
+                    _AuthStep.username => _usernameFields(l10n),
+                  },
+                  if (context.read<LoginBLoc>().captcha case final captcha?)
+                    CaptchaView(
+                      key: const ValueKey('auth-captcha'),
+                      captcha: captcha,
+                      action:
+                          signIn ? CaptchaAction.login : CaptchaAction.register,
+                    ),
+                  if (_error case final error?) ...[
+                    const SizedBox(height: 16),
+                    _Notice(
+                      icon: BootstrapIcons.exclamation_circle,
+                      text: error,
+                      isError: true,
+                    ),
+                  ],
+                  const SizedBox(height: 24),
+                  _actions(l10n),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  AutovalidateMode get _validate => _submitted
+      ? AutovalidateMode.onUserInteraction
+      : AutovalidateMode.disabled;
+
+  List<Widget> _signInFields(AppLocalizations l10n) => [
+        const _GoogleSection(),
+        _emailField(l10n),
+        const SizedBox(height: 18),
+        _passwordField(l10n, isNew: false),
+      ];
+
+  List<Widget> _accountFields(AppLocalizations l10n) => [
+        StepTitle(step: 1, total: 2, title: l10n.authYourAccount),
+        const SizedBox(height: 24),
+        const _GoogleSection(),
+        _emailField(l10n),
+        const SizedBox(height: 18),
+        _passwordField(l10n, isNew: true),
+      ];
+
+  List<Widget> _usernameFields(AppLocalizations l10n) => [
+        StepTitle(
+          step: 2,
+          total: 2,
+          title: l10n.authChooseUsername,
+          body: l10n.authChooseUsernameBody,
+        ),
+        const SizedBox(height: 24),
+        AuthField(
+          key: const ValueKey('auth-username'),
+          controller: _username,
+          focusNode: _usernameFocus,
+          autofocus: true,
+          label: l10n.authUsername,
+          hint: l10n.authUsernameHint,
+          icon: BootstrapIcons.at,
+          helper: l10n.authMinLengthHint,
+          errorText: _usernameError,
+          autofillHints: const [AutofillHints.newUsername],
+          action: TextInputAction.done,
+          validator: (value) => _validateUsername(value, l10n),
+          validate: _validate,
+          onChanged: (_) {
+            if (_usernameError != null) setState(() => _usernameError = null);
+          },
+          onSubmitted: (_) => _submit(),
+        ),
+      ];
+
+  Widget _emailField(AppLocalizations l10n) => AuthField(
+        key: const ValueKey('auth-email'),
+        controller: _email,
+        focusNode: _emailFocus,
+        label: l10n.authEmail,
+        hint: l10n.authEmailHint,
+        icon: BootstrapIcons.envelope,
+        errorText: _emailError,
+        keyboardType: TextInputType.emailAddress,
+        autofillHints: const [AutofillHints.email],
+        validator: (value) => _validateEmail(value, l10n),
+        validate: _validate,
+        onChanged: (_) {
+          if (_emailError != null) setState(() => _emailError = null);
+        },
+      );
+
+  Widget _passwordField(AppLocalizations l10n, {required bool isNew}) =>
+      AuthField(
+        key: const ValueKey('auth-password'),
+        controller: _password,
+        focusNode: _passwordFocus,
+        label: l10n.authPassword,
+        hint: isNew ? l10n.authNewPasswordHint : l10n.authPasswordHint,
+        icon: BootstrapIcons.lock,
+        helper: isNew ? l10n.authMinLengthHint : null,
+        obscure: !_passwordVisible,
+        suffix: IconButton(
+          tooltip:
+              _passwordVisible ? l10n.authHidePassword : l10n.authShowPassword,
+          onPressed: () => setState(() => _passwordVisible = !_passwordVisible),
+          icon: Icon(
+            _passwordVisible ? BootstrapIcons.eye_slash : BootstrapIcons.eye,
+            size: 19,
+            color: HomeLook.muted,
+          ),
+        ),
+        action: TextInputAction.done,
+        autofillHints: [
+          isNew ? AutofillHints.newPassword : AutofillHints.password,
+        ],
+        validator: (value) => _validatePassword(value, l10n),
+        validate: _validate,
+        onSubmitted: (_) => _submit(),
+      );
+
+  Widget _actions(AppLocalizations l10n) =>
+      BlocSelector<LoginBLoc, LoginState, bool>(
+        selector: (state) => state is LoginInProgress,
+        builder: (context, busy) => switch (_step) {
+          _AuthStep.signIn => _MainButton(
+              text: l10n.authSignIn,
+              busy: busy,
+              onTap: _submit,
+              expand: true,
+            ),
+          _AuthStep.account => Align(
+              alignment: AlignmentDirectional.centerEnd,
+              child:
+                  _MainButton(text: l10n.authNext, busy: busy, onTap: _submit),
+            ),
+          _AuthStep.username => Row(
+              children: [
+                CalmPill(
+                  text: l10n.createBack,
+                  tone: CalmPillTone.soft,
+                  height: 48,
+                  onTap: busy ? null : () => _go(_AuthStep.account),
+                ),
+                const Spacer(),
+                Flexible(
+                  flex: 4,
+                  child: Align(
+                    alignment: AlignmentDirectional.centerEnd,
+                    child: _MainButton(
+                      text: l10n.authCreateAccount,
+                      busy: busy,
+                      onTap: _submit,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+        },
+      );
+}
+
+String _errorText(AppLocalizations l10n, LoginErrorKind kind) => switch (kind) {
+      LoginErrorKind.invalidCredentials => l10n.authErrorInvalidCredentials,
+      LoginErrorKind.registerFailed => l10n.authErrorRegisterFailed,
+      LoginErrorKind.captcha => l10n.authErrorCaptcha,
+      LoginErrorKind.google => l10n.authErrorGoogle,
+      LoginErrorKind.network => l10n.authErrorNetwork,
+    };
+
+String? _validateEmail(String? value, AppLocalizations l10n) {
+  final trimmed = value?.trim() ?? '';
+  if (trimmed.isEmpty) return l10n.authEmailRequired;
+  if (!_emailRegExp.hasMatch(trimmed)) return l10n.authEmailInvalid;
+  return null;
+}
+
+String? _validatePassword(String? value, AppLocalizations l10n) {
+  if (value == null || value.isEmpty) return l10n.authPasswordRequired;
+  if (value.length < _minLength) return l10n.authPasswordTooShort;
+  return null;
+}
+
+String? _validateUsername(String? value, AppLocalizations l10n) {
+  final trimmed = value?.trim() ?? '';
+  if (trimmed.isEmpty) return l10n.authUsernameRequired;
+  if (trimmed.length < _minLength) return l10n.authUsernameTooShort;
+  // Usernames are public; an email address there would be too.
+  if (trimmed.contains('@')) return l10n.authUsernameNotEmail;
+  return null;
+}
+
+/// The step's main button; it waits with a small circle.
+class _MainButton extends StatelessWidget {
+  const _MainButton({
+    required this.text,
+    required this.busy,
+    required this.onTap,
+    this.expand = false,
+  });
+
+  final String text;
+  final bool busy;
+  final VoidCallback onTap;
+  final bool expand;
+
+  @override
+  Widget build(BuildContext context) => Stack(
+        alignment: Alignment.center,
+        children: [
+          CalmPill(
+            key: const ValueKey('auth-submit'),
+            text: text,
+            tone: CalmPillTone.accent,
+            height: 48,
+            expand: expand,
+            onTap: busy ? null : onTap,
+          ),
+          if (busy)
+            SizedBox.square(
+              dimension: 20,
+              child: CircularProgressIndicator(
+                strokeWidth: 2.5,
+                color: HomeLook.accent,
+              ),
+            ),
+        ],
+      );
+}
+
+/// Why the page opened, or what went wrong.
+class _Notice extends StatelessWidget {
+  const _Notice({required this.icon, required this.text, this.isError = false});
+
+  final IconData icon;
+  final String text;
+  final bool isError;
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+        liveRegion: isError,
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Padding(
+              padding: const EdgeInsets.only(top: 2),
+              child: Icon(icon,
+                  size: 16, color: isError ? AppColors.error : HomeLook.accent),
+            ),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Text(
+                text,
+                style: HomeLook.text(15,
+                    height: 1.4,
+                    color: isError ? AppColors.error : HomeLook.ink),
+              ),
+            ),
+          ],
+        ),
+      );
+}
+
+class _OrDivider extends StatelessWidget {
+  const _OrDivider();
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      children: [
+        Expanded(child: Divider(color: HomeLook.line)),
+        Padding(
+          padding: EdgeInsets.symmetric(horizontal: context.tokens.spaceMd),
+          child: Text(
+            context.l10n.authOr,
+            style: HomeLook.text(15, color: HomeLook.muted),
+          ),
+        ),
+        Expanded(child: Divider(color: HomeLook.line)),
       ],
     );
   }
+}
+
+/// "Continue with Google" over the email form. Apple and Reddit sign-in are
+/// not offered: the server does not support them.
+class _GoogleSection extends StatelessWidget {
+  const _GoogleSection();
+
+  @override
+  Widget build(BuildContext context) {
+    final google = context.read<LoginBLoc>().google;
+    if (google == null || !google.isAvailable) return const SizedBox.shrink();
+    final gap = SizedBox(height: context.tokens.spaceLg);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        BlocSelector<LoginBLoc, LoginState, bool>(
+          selector: (state) => state is LoginInProgress,
+          builder: (context, loading) => GoogleAuthButton(
+            google: google,
+            onPressed: loading
+                ? null
+                : () => context
+                    .read<LoginBLoc>()
+                    .add(const GoogleSignInRequested()),
+          ),
+        ),
+        gap,
+        const _OrDivider(),
+        gap,
+      ],
+    );
+  }
+}
+
+/// Asks once for the BFilm password of the account that already uses the
+/// Google account's email. Pops with the password, or null.
+class _ConnectGoogleDialog extends StatefulWidget {
+  const _ConnectGoogleDialog({required this.wrongPassword});
+
+  final bool wrongPassword;
+
+  @override
+  State<_ConnectGoogleDialog> createState() => _ConnectGoogleDialogState();
+}
+
+class _ConnectGoogleDialogState extends State<_ConnectGoogleDialog> {
+  final _password = TextEditingController();
+
+  @override
+  void dispose() {
+    _password.dispose();
+    super.dispose();
+  }
+
+  void _submit() {
+    if (_password.text.isNotEmpty) Navigator.of(context).pop(_password.text);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    return AlertDialog(
+      backgroundColor: AppColors.surface,
+      scrollable: true,
+      title: Text(l10n.authConnectGoogleTitle),
+      content: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(l10n.authConnectGoogleBody),
+          SizedBox(height: context.tokens.spaceLg),
+          TextField(
+            controller: _password,
+            autofocus: true,
+            obscureText: true,
+            autofillHints: const [AutofillHints.password],
+            onSubmitted: (_) => _submit(),
+            style: HomeLook.text(17, color: HomeLook.ink),
+            decoration: authFieldDecoration(
+              context,
+              hint: l10n.authPasswordHint,
+              icon: BootstrapIcons.lock,
+              errorText:
+                  widget.wrongPassword ? l10n.authErrorWrongPassword : null,
+            ),
+          ),
+        ],
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(),
+          child: Text(l10n.profileCancel),
+        ),
+        TextButton(
+          onPressed: _submit,
+          child: Text(l10n.authConnectGoogleAction),
+        ),
+      ],
+    );
+  }
+}
+
+class _SwitchPrompt extends StatelessWidget {
+  const _SwitchPrompt({
+    required this.prompt,
+    required this.action,
+    required this.onTap,
+  });
+
+  final String prompt;
+  final String action;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) => Wrap(
+        crossAxisAlignment: WrapCrossAlignment.center,
+        children: [
+          Text(prompt, style: HomeLook.text(15, color: HomeLook.muted)),
+          CalmTap(
+            key: const ValueKey('auth-switch'),
+            onTap: onTap,
+            radius: 8,
+            builder: (context, hovered) => Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 12),
+              child: Text(
+                action,
+                style: HomeLook.text(15,
+                        weight: FontWeight.w500, color: HomeLook.accent)
+                    .copyWith(
+                        decoration: hovered ? TextDecoration.underline : null),
+              ),
+            ),
+          ),
+        ],
+      );
 }

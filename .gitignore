@@ -5,9 +5,11 @@
 *.swp
 .DS_Store
 .atom/
+.build/
 .buildlog/
 .history
 .svn/
+.swiftpm/
 migrate_working_dir/
 
 # IntelliJ related
@@ -41,3 +43,26 @@ app.*.map.json
 /android/app/debug
 /android/app/profile
 /android/app/release
+
+# Local Claude Code settings may contain credentials
+.claude/settings.json
+.claude/settings.local.json
+# Widget Preview related
+.widget_preview/
+
+# Environment files (the app uses --dart-define; see .env.example)
+.env
+.env.*
+!.env.example
+
+# Local tooling output
+.firebase/
+.vscode/
+graphify-out/
+.climpire-worktrees/
+
+# Claude Code worktrees
+.claude/worktrees/
+
+# Cloudflare
+.wrangler/
