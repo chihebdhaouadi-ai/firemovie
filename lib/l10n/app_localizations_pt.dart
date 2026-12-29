@@ -4011,7 +4011,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get profileSavedHint =>
-      'Os tópicos e listas que você salvar aparecem aqui.';
+      'As opiniões, tópicos e listas que você salvar aparecem aqui.';
 
   @override
   String get profileTopFive => 'Filmes favoritos';

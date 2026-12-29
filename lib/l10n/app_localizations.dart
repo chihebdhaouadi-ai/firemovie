@@ -6884,7 +6884,7 @@ abstract class AppLocalizations {
   /// No description provided for @profileSavedHint.
   ///
   /// In en, this message translates to:
-  /// **'Topics and lists you save show up here.'**
+  /// **'Takes, topics and lists you save show up here.'**
   String get profileSavedHint;
 
   /// No description provided for @profileTopFive.

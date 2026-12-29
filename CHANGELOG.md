@@ -12,6 +12,9 @@ All notable changes to the FilmSage Flutter client. Format:
 - Web: a bee-guided tour of the app in all nine languages, with tasks to complete along the way and a short review at the end that is sent to the server (the privacy page says so) (saved on the device, copied by the person). It opens only from the invite link, `/?tour=invite`.
 
 ### Changed
+- A post's page: its buttons stand level with Add To Watch, a long text is folded and pushes them down when opened, photos are under them (#89).
+- Replies, on posts and lists, have one heart instead of thumbs up and down; only first replies show, their answers on request (#89).
+- Saved on the profile: takes, topics and lists one kind at a time (#89).
 - Collections (`/collections`) is what Watch challenges was, with 22 directors and 15 studios beside the sagas; Join stands beside the name, and marking a film of one joins it (#88, server #100).
 - Challenges (`/challenges`) is a place for games to come: a 3D board that answers the pointer (`shaders/arcade.frag`) (#88).
 - One's own films, lists and takes moved from Collections to the profile's first tab, with smaller favourites (#88).

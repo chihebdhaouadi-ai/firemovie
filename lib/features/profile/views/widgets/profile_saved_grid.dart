@@ -6,16 +6,20 @@ import '../../../../features/home/views/widgets/calm/calm_controls.dart';
 import '../../../../core/l10n_context.dart';
 import '../../../film_reviews/data/api_review_repository.dart';
 import '../../../film_reviews/data/review_repository.dart';
+import '../../../film_reviews/domain/take_tag.dart';
 import '../../../home/data/home_models.dart';
 import '../../../movie_lists/data/movie_list.dart';
 import '../../../movie_lists/data/movie_list_repository.dart';
 import '../../../movie_lists/presentation/movie_list_screen.dart';
-import '../../../find/views/widgets/film/film_facts.dart' show FilmHeading;
 import '../../../home/views/widgets/collections/list_shelf.dart' show ListWall;
 import 'profile_loading.dart';
 import 'profile_takes.dart';
 
-/// The takes and lists someone saved, on their own profile.
+/// The takes, topics and lists someone saved, on their own profile, one kind
+/// at a time.
+/// What can be saved.
+enum _Kind { takes, topics, lists }
+
 class ProfileSavedGrid extends StatefulWidget {
   const ProfileSavedGrid({super.key, this.reviews, this.movieLists});
   final ReviewRepository? reviews;
@@ -29,6 +33,7 @@ class _ProfileSavedGridState extends State<ProfileSavedGrid> {
   late final _reviews = widget.reviews ?? ApiReviewRepository();
   late final _lists = widget.movieLists ?? ApiMovieListRepository();
   late Future<(List<FeedItem>, List<MovieList>)> _data = _load();
+  _Kind? _chosen;
 
   Future<(List<FeedItem>, List<MovieList>)> _load() async {
     final results = await Future.wait<Object>([
@@ -54,8 +59,21 @@ class _ProfileSavedGridState extends State<ProfileSavedGrid> {
             );
           }
           if (!snapshot.hasData) return const ProfileLoading();
-          final (takes, lists) = snapshot.data!;
-          if (takes.isEmpty && lists.isEmpty) {
+          final (posts, lists) = snapshot.data!;
+          final takes = [
+            for (final item in posts)
+              if (item.take.tag == TakeTag.review) item,
+          ];
+          final topics = [
+            for (final item in posts)
+              if (item.take.tag != TakeTag.review) item,
+          ];
+          final kinds = [
+            if (takes.isNotEmpty) _Kind.takes,
+            if (topics.isNotEmpty) _Kind.topics,
+            if (lists.isNotEmpty) _Kind.lists,
+          ];
+          if (kinds.isEmpty) {
             final wide = WindowSizeClass.of(context).hasSideNav;
             return CalmEmpty(
               text: l10n.profileSavedHint,
@@ -63,29 +81,45 @@ class _ProfileSavedGridState extends State<ProfileSavedGrid> {
               onAction: wide ? () => openExplore(context) : null,
             );
           }
-          // Named only when both kinds are there.
-          final both = takes.isNotEmpty && lists.isNotEmpty;
+          final kind = kinds.contains(_chosen) ? _chosen! : kinds.first;
           return Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              if (takes.isNotEmpty) ...[
-                if (both) FilmHeading(l10n.profileFilterTakes),
-                ProfileTakes(items: takes, reviews: _reviews, showAuthor: true),
-              ],
-              if (both) const SizedBox(height: 36),
-              if (lists.isNotEmpty) ...[
-                if (both) FilmHeading(l10n.profileFilterLists),
-                ListWall(
-                  lists: lists,
-                  showOwner: true,
-                  onOpen: (list) => Navigator.of(context).push<void>(
-                    MaterialPageRoute(
-                      builder: (_) =>
-                          MovieListScreen(list: list, repository: _lists),
+              CalmTabs<_Kind>(
+                values: kinds,
+                selected: kind,
+                label: (kind) => switch (kind) {
+                  _Kind.takes => '${l10n.profileFilterTakes} ${takes.length}',
+                  _Kind.topics =>
+                    '${l10n.exploreFilterTopics} ${topics.length}',
+                  _Kind.lists => '${l10n.profileFilterLists} ${lists.length}',
+                },
+                keyOf: (kind) => 'saved-${kind.name}',
+                onSelected: (kind) => setState(() => _chosen = kind),
+              ),
+              const SizedBox(height: 18),
+              switch (kind) {
+                _Kind.takes => ProfileTakes(
+                    key: const ValueKey('saved-all-takes'),
+                    items: takes,
+                    reviews: _reviews,
+                    showAuthor: true),
+                _Kind.topics => ProfileTakes(
+                    key: const ValueKey('saved-all-topics'),
+                    items: topics,
+                    reviews: _reviews,
+                    showAuthor: true),
+                _Kind.lists => ListWall(
+                    lists: lists,
+                    showOwner: true,
+                    onOpen: (list) => Navigator.of(context).push<void>(
+                      MaterialPageRoute(
+                        builder: (_) =>
+                            MovieListScreen(list: list, repository: _lists),
+                      ),
                     ),
                   ),
-                ),
-              ],
+              },
             ],
           );
         },

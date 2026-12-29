@@ -18,6 +18,7 @@ import '../../../../core/widgets/avatar_frame.dart';
 import '../../../home/views/widgets/take_summary_card.dart' show absoluteApiUrl;
 import 'take_photo.dart';
 import 'thread_lines.dart';
+import 'take_heart.dart' show heartColor;
 import 'translatable_text.dart';
 
 /// Answers deeper than this are not set in further: words need the room.
@@ -54,7 +55,7 @@ class CommentThread extends StatelessWidget {
   final bool previewFirstReply;
   final bool animateReplies;
 
-  /// Shows like and dislike on each comment when set.
+  /// Shows a heart on each comment when set.
   final void Function(TakeComment comment, TopicVote kind)? onVote;
   final bool showReviewStance;
 
@@ -185,6 +186,10 @@ class _CommentTree {
 
   List<TakeComment> childrenOf(int id) => _childrenOf[id] ?? const [];
 
+  /// How many of the answers under it are the viewer's own.
+  int ownBelow(int id) => childrenOf(id).fold(
+      0, (sum, child) => sum + (child.isMine ? 1 : 0) + ownBelow(child.id));
+
   int descendantCount(int id) {
     var total = 0;
     for (final child in childrenOf(id)) {
@@ -237,7 +242,24 @@ class _CommentNodeState extends State<_CommentNode> {
   @override
   void initState() {
     super.initState();
-    _collapsed = widget.previewFirstReply;
+    // Only first comments show; their answers when asked for, or when one of
+    // them is what the page was opened for.
+    _collapsed = widget.previewFirstReply ||
+        (widget.depth == 0 && !_holds(widget.comment.id, widget.highlightId));
+  }
+
+  bool _holds(int id, int? wanted) =>
+      wanted != null &&
+      widget.tree
+          .childrenOf(id)
+          .any((child) => child.id == wanted || _holds(child.id, wanted));
+
+  @override
+  void didUpdateWidget(_CommentNode old) {
+    super.didUpdateWidget(old);
+    // An answer just sent shows where it landed.
+    int own(_CommentNode node) => node.tree.ownBelow(node.comment.id);
+    if (own(widget) > own(old)) _collapsed = false;
   }
 
   @override
@@ -608,46 +630,63 @@ class _StanceChip extends StatelessWidget {
 /// Quiet text action (icon and label) used under each comment.
 class _GhostAction extends StatelessWidget {
   const _GhostAction({
+    super.key,
     required this.icon,
     required this.label,
     required this.onTap,
     this.active = false,
+    this.activeColor,
+    this.hint,
   });
 
   final IconData icon;
-  final String label;
+
+  /// Nothing beside the icon when null; [hint] then names it.
+  final String? label;
+  final String? hint;
+  final Color? activeColor;
   final VoidCallback? onTap;
   final bool active;
 
   @override
   Widget build(BuildContext context) {
-    final color = active ? LuxeColors.accent : LuxeColors.muted;
-    return InkWell(
+    final on = activeColor ?? LuxeColors.accent;
+    final color = active ? on : LuxeColors.muted;
+    final button = InkWell(
       borderRadius: BorderRadius.circular(10),
       onTap: onTap,
       child: Container(
         height: 36,
         padding: const EdgeInsets.symmetric(horizontal: 9),
         decoration: BoxDecoration(
-          color: active ? LuxeColors.accent.withValues(alpha: .12) : null,
+          color: active ? on.withValues(alpha: .12) : null,
           borderRadius: BorderRadius.circular(10),
         ),
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
             Icon(icon, size: 18, color: color),
-            const SizedBox(width: 5),
-            Text(
-              label,
-              style: TextStyle(
-                color: color,
-                fontSize: 13,
-                fontWeight: FontWeight.w600,
+            if (label case final label?) ...[
+              const SizedBox(width: 5),
+              Text(
+                label,
+                style: TextStyle(
+                  color: color,
+                  fontSize: 13,
+                  fontWeight: FontWeight.w600,
+                ),
               ),
-            ),
+            ],
           ],
         ),
       ),
+    );
+    final hint = this.hint;
+    if (hint == null) return button;
+    return Tooltip(
+      message: hint,
+      child:
+          Semantics(button: true, selected: active, label: hint, child: button),
     );
   }
 }
@@ -708,7 +747,7 @@ class _RepliesToggle extends StatelessWidget {
   }
 }
 
-/// Like and dislike for one comment. The parent owns the counts and updates them.
+/// A heart for one comment. The parent owns the count and updates it.
 class _CommentVoteRow extends StatelessWidget {
   const _CommentVoteRow({required this.comment, required this.onVote});
 
@@ -720,23 +759,14 @@ class _CommentVoteRow extends StatelessWidget {
     // Authors cannot vote on their own comment, so the buttons are only shown.
     final enabled = !comment.isMine;
     final liked = comment.myVote == TopicVote.like;
-    final disliked = comment.myVote == TopicVote.dislike;
-    return Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        _GhostAction(
-          icon: BootstrapIcons.hand_thumbs_up,
-          label: '${comment.likes}',
-          active: liked,
-          onTap: enabled ? () => onVote(TopicVote.like) : null,
-        ),
-        _GhostAction(
-          icon: BootstrapIcons.hand_thumbs_down,
-          label: '${comment.dislikes}',
-          active: disliked,
-          onTap: enabled ? () => onVote(TopicVote.dislike) : null,
-        ),
-      ],
+    return _GhostAction(
+      key: Key('comment-heart-${comment.id}'),
+      icon: liked ? BootstrapIcons.heart_fill : BootstrapIcons.heart,
+      label: comment.likes == 0 ? null : '${comment.likes}',
+      hint: context.l10n.discussionLike,
+      active: liked,
+      activeColor: heartColor,
+      onTap: enabled ? () => onVote(TopicVote.like) : null,
     );
   }
 }

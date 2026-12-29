@@ -3969,7 +3969,8 @@ class AppLocalizationsAr extends AppLocalizations {
   String get profileNothingSaved => 'لا توجد محفوظات بعد';
 
   @override
-  String get profileSavedHint => 'تظهر هنا المواضيع والقوائم التي تحفظها.';
+  String get profileSavedHint =>
+      'تظهر هنا الآراء والمواضيع والقوائم التي تحفظها.';
 
   @override
   String get profileTopFive => 'الأفلام المفضلة';

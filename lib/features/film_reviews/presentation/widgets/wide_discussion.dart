@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:bootstrap_icons/bootstrap_icons.dart';
 import 'package:flutter/material.dart';
@@ -80,7 +81,7 @@ List<ReplyRow> replyRows(
 
   roots.sort((a, b) {
     if (byTop) {
-      final order = (b.likes - b.dislikes).compareTo(a.likes - a.dislikes);
+      final order = b.likes.compareTo(a.likes);
       if (order != 0) return order;
     }
     return byAge(b, a);
@@ -170,7 +171,14 @@ class _WideDiscussionState extends State<WideDiscussion>
 
   final _scroll = ScrollController();
   final Map<int, GlobalKey> _keys = {};
+
+  /// First replies whose answers were asked for: those start closed. Inside an
+  /// open conversation answers are there, unless [_folded].
+  final Set<int> _opened = {};
   final Set<int> _folded = {};
+
+  /// Whether all of a long post is shown.
+  bool _wholeText = false;
   bool _byTop = true;
   bool _spoilerShown = false;
 
@@ -284,7 +292,13 @@ class _WideDiscussionState extends State<WideDiscussion>
   List<ReplyRow> get _rows => replyRows(
         widget.comments ?? const [],
         byTop: _byTop,
-        folded: _folded,
+        folded: {
+          ..._folded,
+          for (final row
+              in replyRows(widget.comments ?? const [], byTop: _byTop))
+            if (row.depth == 0 && !_opened.contains(row.comment.id))
+              row.comment.id,
+        },
       );
 
   /// Makes [id] the current reply, unfolding what hides it, and brings it
@@ -298,6 +312,7 @@ class _WideDiscussionState extends State<WideDiscussion>
     final seen = <int>{};
     while (parent != null && seen.add(parent)) {
       _folded.remove(parent);
+      _opened.add(parent);
       parent = byId[parent]?.parentId;
     }
     setState(() => _current = id);
@@ -484,97 +499,126 @@ class _WideDiscussionState extends State<WideDiscussion>
 
   // --- The post ----------------------------------------------------------
 
+  /// Under the buttons, at full width: what comes with the words.
+  Widget? _media() {
+    if (_take.spoiler && !_take.isMine && !_spoilerShown && !showSpoilers) {
+      return null;
+    }
+    final photo = switch (_take.imageUrl) {
+      final url? when url.isNotEmpty => TakePhoto(url: url),
+      _ => null,
+    };
+    final video = switch (_take.videoUrl) {
+      final url? => TopicVideo(url: url, maxHeight: 620),
+      null => null,
+    };
+    if (photo == null && video == null) return null;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        for (final part in [photo, video].nonNulls)
+          Padding(padding: const EdgeInsets.only(top: 24), child: part),
+      ],
+    );
+  }
+
+  static const _authorHeight = 44.0;
+  static const _buttons = 44.0;
+
   Widget _post() {
     final item = widget.item;
     final film = item.film;
+    final media = _media();
     return LayoutBuilder(builder: (context, constraints) {
       final narrow = constraints.maxWidth < 560;
-      // A video takes the whole width, under the words and the poster.
-      final video = _take.videoUrl;
-      Widget withVideo(Widget top) => video == null
-          ? top
-          : Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                top,
-                if (!_take.spoiler ||
-                    _take.isMine ||
-                    _spoilerShown ||
-                    showSpoilers) ...[
-                  const SizedBox(height: 24),
-                  TopicVideo(url: video, maxHeight: 620),
-                ],
-                const SizedBox(height: 18),
-                _postActions(),
-              ],
-            );
-      final words = Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          _author(),
-          const SizedBox(height: 22),
-          _words(narrow),
-          if (video == null) ...[
-            const SizedBox(height: 18),
-            _postActions(),
-          ],
-        ],
-      );
       final person = _take.person;
-      if (person == null && !hasFilm(item)) return withVideo(words);
+      final about = person != null || hasFilm(item);
       // Phones: the words take the whole width, what they are about sits in a
       // row of its own under them.
-      if (constraints.maxWidth < 460) {
+      final beside = about && constraints.maxWidth >= 460;
+      if (!beside) {
         return Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             _author(),
-            const SizedBox(height: 18),
-            _words(narrow),
-            if (video != null &&
-                (!_take.spoiler ||
-                    _take.isMine ||
-                    _spoilerShown ||
-                    showSpoilers)) ...[
-              const SizedBox(height: 18),
-              TopicVideo(url: video, maxHeight: 620),
-            ],
             const SizedBox(height: 20),
-            _about(),
+            _words(narrow, width: constraints.maxWidth, height: 300),
+            if (about) ...[const SizedBox(height: 20), _about()],
             const SizedBox(height: 18),
             _postActions(),
+            if (media != null) media,
           ],
         );
       }
       final posterWidth = narrow ? 120.0 : 172.0;
-      return withVideo(Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
+      final gap = narrow ? 20.0 : 36.0;
+      // As high as the poster with its button, so that the post's own buttons
+      // stand on that button's line. All of a long text pushes them down.
+      final height = posterWidth * 1.5 + 12 + _buttons;
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Expanded(child: words),
-          SizedBox(width: narrow ? 20 : 36),
-          SizedBox(
-            width: posterWidth,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                if (person != null) ...[
-                  CalmPortrait(person: person, width: posterWidth),
-                  const SizedBox(height: 12),
-                  Text(person.name,
-                      style: HomeLook.text(16,
-                          weight: FontWeight.w600, color: HomeLook.ink)),
-                  Text(personJob(context.l10n, person),
-                      style: HomeLook.text(14, color: HomeLook.muted)),
-                ] else ...[
-                  CalmPoster(film: film, width: posterWidth),
-                  const SizedBox(height: 12),
-                  CalmWatchlistButton(film: film, prominent: true),
-                ],
-              ],
-            ),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Expanded(
+                child: ConstrainedBox(
+                  constraints: BoxConstraints(minHeight: height),
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          _author(),
+                          const SizedBox(height: 18),
+                          _words(
+                            narrow,
+                            width: constraints.maxWidth - posterWidth - gap,
+                            height: height - _authorHeight - 18 - 14 - _buttons,
+                          ),
+                        ],
+                      ),
+                      Padding(
+                        padding: const EdgeInsets.only(top: 14),
+                        child: _postActions(),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+              SizedBox(width: gap),
+              SizedBox(
+                width: posterWidth,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    if (person != null) ...[
+                      CalmPortrait(person: person, width: posterWidth),
+                      const SizedBox(height: 12),
+                      Text(person.name,
+                          style: HomeLook.text(16,
+                              weight: FontWeight.w600, color: HomeLook.ink)),
+                      Text(personJob(context.l10n, person),
+                          style: HomeLook.text(14, color: HomeLook.muted)),
+                    ] else ...[
+                      CalmPoster(film: film, width: posterWidth),
+                      const SizedBox(height: 12),
+                      SizedBox(
+                        key: const ValueKey('discussion-poster-side'),
+                        height: _buttons,
+                        child: CalmWatchlistButton(film: film, prominent: true),
+                      ),
+                    ],
+                  ],
+                ),
+              ),
+            ],
           ),
+          if (media != null) media,
         ],
-      ));
+      );
     });
   }
 
@@ -643,7 +687,26 @@ class _WideDiscussionState extends State<WideDiscussion>
     );
   }
 
-  Widget _words(bool narrow) {
+  /// How many lines of [text] fit in [height], or null when all of them do.
+  int? _linesIn(String text, TextStyle style, double width, double height) {
+    final painter = TextPainter(
+      text: TextSpan(
+          text: text, style: DefaultTextStyle.of(context).style.merge(style)),
+      textDirection: Directionality.of(context),
+      textScaler: MediaQuery.textScalerOf(context),
+    )..layout(maxWidth: width);
+    final (all, line) = (painter.height, painter.preferredLineHeight);
+    painter.dispose();
+    if (all <= height + 1) return null;
+    // Room for the word that opens the rest.
+    return math.max(2, ((height - _moreHeight) / line).floor());
+  }
+
+  static const _moreHeight = 34.0;
+
+  /// The post's words, [width] wide. Text that would be higher than [height]
+  /// is folded until the reader asks for all of it.
+  Widget _words(bool narrow, {required double width, required double height}) {
     final l10n = context.l10n;
     final take = _take;
     if (take.spoiler && !take.isMine && !_spoilerShown && !showSpoilers) {
@@ -668,6 +731,24 @@ class _WideDiscussionState extends State<WideDiscussion>
     final feelings = take.tag == TakeTag.review
         ? take.authorFeelings
         : const <FilmReaction>[];
+    final titleStyle = HomeLook.headline(title.length, narrow: narrow);
+    final bodyStyle = headline
+        ? HomeLook.headline(body.length, narrow: narrow)
+        : HomeLook.text(18, color: HomeLook.body, height: 1.6);
+    var left = height;
+    if (scene.isNotEmpty) left -= 28;
+    if (feelings.length > 1) left -= 34;
+    if (title.isNotEmpty) {
+      final painter = TextPainter(
+        text: TextSpan(text: title, style: titleStyle),
+        textDirection: Directionality.of(context),
+        textScaler: MediaQuery.textScalerOf(context),
+      )..layout(maxWidth: width);
+      left -= painter.height + 14;
+      painter.dispose();
+    }
+    final lines = body.isEmpty ? null : _linesIn(body, bodyStyle, width, left);
+    final folded = lines != null && !_wholeText;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -683,18 +764,45 @@ class _WideDiscussionState extends State<WideDiscussion>
             take: take,
             title: title,
             gap: 14,
-            titleStyle: HomeLook.headline(title.length, narrow: narrow),
+            titleStyle: titleStyle,
             body: body.isEmpty
                 ? null
-                : SelectableText(
-                    body,
-                    key: const ValueKey('discussion-body'),
-                    style: headline
-                        ? HomeLook.headline(body.length, narrow: narrow)
-                        : HomeLook.text(18, color: HomeLook.body, height: 1.6),
-                  ),
+                : folded
+                    ? Text(
+                        body,
+                        key: const ValueKey('discussion-body-folded'),
+                        maxLines: lines,
+                        overflow: TextOverflow.ellipsis,
+                        style: bodyStyle,
+                      )
+                    : SelectableText(
+                        body,
+                        key: const ValueKey('discussion-body'),
+                        style: bodyStyle,
+                      ),
           ),
         ),
+        if (lines != null)
+          Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: CalmTap(
+              key: const ValueKey('discussion-more'),
+              onTap: () => setState(() => _wholeText = !_wholeText),
+              radius: 6,
+              builder: (context, hovered) => Container(
+                height: _moreHeight,
+                alignment: AlignmentDirectional.centerStart,
+                child: Text(
+                  folded ? l10n.overviewShowMore : l10n.overviewShowLess,
+                  style: HomeLook.text(15,
+                          weight: FontWeight.w600, color: HomeLook.accent)
+                      .copyWith(
+                          decoration:
+                              hovered ? TextDecoration.underline : null),
+                ),
+              ),
+            ),
+          ),
         // More than one feeling: the line under the name shows only one.
         if (feelings.length > 1) ...[
           const SizedBox(height: 14),
@@ -704,10 +812,6 @@ class _WideDiscussionState extends State<WideDiscussion>
             ].join(', '),
             style: HomeLook.text(14, color: HomeLook.muted),
           ),
-        ],
-        if (take.imageUrl case final url? when url.isNotEmpty) ...[
-          const SizedBox(height: 20),
-          TakePhoto(url: url),
         ],
         if (take.tag == TakeTag.poll) ...[
           const SizedBox(height: 22),
@@ -881,9 +985,12 @@ class _WideDiscussionState extends State<WideDiscussion>
             translation: _translation.part('comment:${row.comment.id}'),
             showStance: _take.tag == TakeTag.review,
             current: row.comment.id == _current,
-            folded: _folded.contains(row.comment.id),
+            folded: row.depth == 0
+                ? !_opened.contains(row.comment.id)
+                : _folded.contains(row.comment.id),
             onFold: () => setState(() {
-              if (!_folded.remove(row.comment.id)) _folded.add(row.comment.id);
+              final turned = row.depth == 0 ? _opened : _folded;
+              if (!turned.remove(row.comment.id)) turned.add(row.comment.id);
             }),
             onReply: () {
               setState(() => _current = row.comment.id);
@@ -1159,19 +1266,7 @@ class _Reply extends StatelessWidget {
 
   Widget _actions(AppLocalizations l10n) {
     final comment = row.comment;
-    Widget vote(TopicVote kind, IconData icon, String label) {
-      final count = comment.votesOf(kind);
-      return CalmPill(
-        key: ValueKey('discussion-${kind.name}-${comment.id}'),
-        icon: icon,
-        text: count == 0 ? null : '$count',
-        label: '$label, $count',
-        tooltip: label,
-        selected: comment.myVote == kind,
-        // Nobody votes on their own reply.
-        onTap: comment.isMine ? null : () => onVote(kind),
-      );
-    }
+    final liked = comment.myVote == TopicVote.like;
 
     return Transform.translate(
       // Lines the first icon up with the text.
@@ -1179,10 +1274,17 @@ class _Reply extends StatelessWidget {
       child: Wrap(
         crossAxisAlignment: WrapCrossAlignment.center,
         children: [
-          vote(TopicVote.like, BootstrapIcons.hand_thumbs_up,
-              l10n.discussionLike),
-          vote(TopicVote.dislike, BootstrapIcons.hand_thumbs_down,
-              l10n.discussionDislike),
+          // One reaction, as on the post itself.
+          CalmPill(
+            key: ValueKey('discussion-like-${comment.id}'),
+            icon: liked ? BootstrapIcons.heart_fill : BootstrapIcons.heart,
+            iconColor: liked ? heartColor : null,
+            text: comment.likes == 0 ? null : '${comment.likes}',
+            label: '${l10n.discussionLike}, ${comment.likes}',
+            tooltip: l10n.discussionLike,
+            // Nobody likes their own reply.
+            onTap: comment.isMine ? null : () => onVote(TopicVote.like),
+          ),
           CalmPill(
             key: ValueKey('discussion-answer-${comment.id}'),
             text: l10n.reviewReply,

@@ -4022,7 +4022,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get profileSavedHint =>
-      'Les sujets et listes sauvegardés apparaissent ici.';
+      'Les avis, sujets et listes sauvegardés apparaissent ici.';
 
   @override
   String get profileTopFive => 'Films préférés';

@@ -3899,7 +3899,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get profileNothingSaved => 'Nothing saved yet';
 
   @override
-  String get profileSavedHint => '저장한 토픽과 리스트가 여기에 보여요.';
+  String get profileSavedHint => '저장한 감상, 토픽, 리스트가 여기에 보여요.';
 
   @override
   String get profileTopFive => '좋아하는 영화';

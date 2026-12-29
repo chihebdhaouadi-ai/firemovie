@@ -4012,7 +4012,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get profileSavedHint =>
-      'Los temas y listas que guardes aparecen aquí.';
+      'Las opiniones, temas y listas que guardes aparecen aquí.';
 
   @override
   String get profileTopFive => 'Películas favoritas';

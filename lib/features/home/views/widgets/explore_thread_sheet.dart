@@ -32,7 +32,7 @@ abstract class ExploreThreadSource {
   /// Review takes label each reply's stance.
   bool get showReviewStance => false;
 
-  /// Whether comments carry like / dislike votes.
+  /// Whether comments carry hearts.
   bool get canVote => false;
 
   Future<List<TakeComment>> fetch();
@@ -682,8 +682,8 @@ class _ExploreThreadSheetState extends State<_ExploreThreadSheet> {
     if (a.id == _latestPostedCommentId) return 1;
     if (b.id == _latestPostedCommentId) return -1;
     if (_sortByTop) {
-      final aScore = a.votesOf(TopicVote.like) - a.votesOf(TopicVote.dislike);
-      final bScore = b.votesOf(TopicVote.like) - b.votesOf(TopicVote.dislike);
+      final aScore = a.votesOf(TopicVote.like);
+      final bScore = b.votesOf(TopicVote.like);
       final byScore = bScore.compareTo(aScore);
       if (byScore != 0) return byScore;
     }

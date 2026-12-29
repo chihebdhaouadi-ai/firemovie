@@ -35,7 +35,7 @@ import 'widgets/take_text_block.dart';
 
 /// A review on its own page, laid out like a topic: the review leads in a
 /// card (author, feelings, the take, the film and the three
-/// reactions), then the threaded comments with like, dislike and reply, and
+/// reactions), then the threaded comments with a heart and reply, and
 /// a composer pinned at the bottom.
 class ReviewDetailScreen extends StatelessWidget {
   const ReviewDetailScreen({

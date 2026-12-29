@@ -1,3 +1,4 @@
+import 'package:bootstrap_icons/bootstrap_icons.dart';
 import 'package:film_wise_mobile/core/theme/app_theme.dart';
 import 'package:film_wise_mobile/core/theme/home_look.dart';
 import 'package:film_wise_mobile/features/film_reviews/data/review_repository.dart';
@@ -88,14 +89,19 @@ class _Reviews implements ReviewRepository {
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
 
-Take _take({bool spoiler = false, String title = ''}) => Take(
+Take _take({
+  bool spoiler = false,
+  String title = '',
+  String body = 'Jackie Brown is better than Pulp Fiction.',
+}) =>
+    Take(
       id: 42,
       authorId: 7,
       authorName: 'maya',
       isMine: false,
       reaction: null,
       title: title,
-      body: 'Jackie Brown is better than Pulp Fiction.',
+      body: body,
       votes: const {},
       myVotes: const {},
       commentCount: 5,
@@ -133,6 +139,13 @@ Future<_Reviews> _pump(
 }
 
 Finder _key(String key) => find.byKey(ValueKey(key));
+
+/// Asks for the answers to a first reply.
+Future<void> _open(WidgetTester tester, int id) async {
+  await tester.ensureVisible(_key('discussion-fold-$id'));
+  await tester.tap(_key('discussion-fold-$id'));
+  await tester.pumpAndSettle();
+}
 
 /// The reply J and K are on, by its soft background.
 int? _current(WidgetTester tester) {
@@ -183,6 +196,12 @@ void main() {
   testWidgets('shows the post large, then every reply set in under its parent',
       (tester) async {
     await _pump(tester);
+    // Only first replies, until their answers are asked for.
+    expect(_key('discussion-reply-1'), findsOneWidget);
+    expect(_key('discussion-reply-5'), findsOneWidget);
+    expect(_key('discussion-reply-2'), findsNothing);
+    expect(find.text(_en.reviewShowReplies(3)), findsOneWidget);
+    await _open(tester, 1);
     final headline = tester.widget<SelectableText>(_key('discussion-body'));
     // Well above the replies, without shouting.
     expect(headline.style!.fontSize, 28);
@@ -202,6 +221,8 @@ void main() {
     await tester.tap(_key('discussion-sort-newest'));
     await tester.pumpAndSettle();
     expect(top(5), lessThan(top(1)));
+    await _open(tester, 1);
+    expect(_key('discussion-reply-4'), findsOneWidget);
 
     await tester.tap(_key('discussion-fold-1'));
     await tester.pumpAndSettle();
@@ -212,6 +233,7 @@ void main() {
   testWidgets('lines go from photo to photo and end at the last answer',
       (tester) async {
     await _pump(tester, size: const Size(1280, 2000));
+    await _open(tester, 1);
     Finder paint(int id) => find.ancestor(
           of: _key('discussion-reply-$id'),
           matching: find.byWidgetPredicate((widget) =>
@@ -257,6 +279,7 @@ void main() {
         _reply(4, 'Another answer', to: 1),
       ],
     );
+    await _open(tester, 1);
     final lines = tester
         .widgetList<CustomPaint>(find.byType(CustomPaint))
         .map((paint) => paint.foregroundPainter)
@@ -269,6 +292,7 @@ void main() {
   testWidgets('comments on lists have the same lines', (tester) async {
     for (final direction in TextDirection.values) {
       await tester.pumpWidget(MaterialApp(
+        key: UniqueKey(),
         theme: AppTheme.dark(),
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
@@ -284,6 +308,10 @@ void main() {
           ),
         ),
       ));
+      await tester.pumpAndSettle();
+      // Closed at first, here too.
+      expect(find.byKey(const Key('comment-avatar-2')), findsNothing);
+      await tester.tap(find.text(_en.reviewShowReplies(3)));
       await tester.pumpAndSettle();
       double x(int id) =>
           tester.getCenter(find.byKey(Key('comment-avatar-$id'))).dx;
@@ -305,6 +333,7 @@ void main() {
   testWidgets('J and K step through the replies and stop at the ends',
       (tester) async {
     await _pump(tester);
+    await _open(tester, 1);
     expect(_current(tester), isNull);
     await _press(tester, LogicalKeyboardKey.keyJ);
     expect(_current(tester), 1);
@@ -324,6 +353,7 @@ void main() {
   testWidgets('R answers the current reply; Escape leaves without answering it',
       (tester) async {
     final reviews = await _pump(tester);
+    await _open(tester, 1);
     await _press(tester, LogicalKeyboardKey.keyJ);
     await _press(tester, LogicalKeyboardKey.keyJ);
     await _press(tester, LogicalKeyboardKey.keyR);
@@ -365,7 +395,7 @@ void main() {
     expect(_current(tester), isNull);
   });
 
-  testWidgets('a vote shows at once and goes back when refused',
+  testWidgets('a heart shows at once and goes back when refused',
       (tester) async {
     final reviews = await _pump(tester);
     Finder count(String text) => find.descendant(
@@ -376,15 +406,51 @@ void main() {
     expect(count('3'), findsOneWidget);
 
     reviews.failVotes = true;
-    await tester.ensureVisible(_key('discussion-dislike-2'));
-    await tester.tap(_key('discussion-dislike-2'));
+    // Hearts are all there is.
+    expect(find.byIcon(BootstrapIcons.hand_thumbs_up), findsNothing);
+    expect(find.byIcon(BootstrapIcons.hand_thumbs_down), findsNothing);
+    await tester.tap(_key('discussion-like-5'));
     await tester.pumpAndSettle();
     expect(find.text(_en.reviewVoteFailed), findsOneWidget);
     expect(
-      find.descendant(
-          of: _key('discussion-dislike-2'), matching: find.text('1')),
+      find.descendant(of: _key('discussion-like-5'), matching: find.text('1')),
       findsNothing,
     );
+  });
+
+  testWidgets(
+      'its buttons stand level with Add To Watch; a long text is folded',
+      (tester) async {
+    double buttons() => tester.getCenter(_key('discussion-write')).dy;
+    double watch() => tester
+        .getCenter(find.byKey(const ValueKey('discussion-poster-side')))
+        .dy;
+    final long = List.filled(40, 'He says it and nobody answers.').join(' ');
+    for (final take in [
+      _take(),
+      _take(title: 'About the end', body: 'Short.'),
+      _take(body: long),
+      _take(title: 'A title that is there', body: long),
+    ]) {
+      await _pump(tester, take: take);
+      expect(buttons(), closeTo(watch(), 2), reason: take.body);
+      final folds = take.body == long;
+      expect(_key('discussion-more'), folds ? findsOneWidget : findsNothing);
+      if (folds) {
+        final before = buttons();
+        await tester.tap(_key('discussion-more'));
+        await tester.pumpAndSettle();
+        expect(_key('discussion-body'), findsOneWidget);
+        expect(buttons(), greaterThan(before + 100));
+        await tester.ensureVisible(_key('discussion-more'));
+        await tester.pumpAndSettle();
+        await tester.tap(_key('discussion-more'));
+        await tester.pumpAndSettle();
+        expect(buttons(), closeTo(watch(), 2));
+      }
+      expect(tester.takeException(), isNull);
+      await tester.pumpWidget(const SizedBox());
+    }
   });
 
   testWidgets('a spoiler stays covered on its own page too', (tester) async {

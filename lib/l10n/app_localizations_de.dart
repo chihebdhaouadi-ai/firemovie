@@ -4051,7 +4051,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get profileSavedHint =>
-      'Themen und Listen, die du dir merkst, stehen hier.';
+      'Meinungen, Themen und Listen, die du dir merkst, stehen hier.';
 
   @override
   String get profileTopFive => 'Lieblingsfilme';

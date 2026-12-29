@@ -110,6 +110,7 @@ class _ExploreRepository implements ReviewRepository {
       id: 1000 + list.length,
       authorId: 1,
       authorName: 'me',
+      isMine: true,
       body: body,
       isWriter: false,
       parentId: parentId,

@@ -4045,7 +4045,8 @@ class AppLocalizationsRu extends AppLocalizations {
   String get profileNothingSaved => 'Пока ничего не сохранено';
 
   @override
-  String get profileSavedHint => 'Здесь появятся сохранённые темы и списки.';
+  String get profileSavedHint =>
+      'Здесь появятся сохранённые мнения, темы и списки.';
 
   @override
   String get profileTopFive => 'Любимые фильмы';

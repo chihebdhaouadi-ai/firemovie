@@ -183,17 +183,16 @@ void main() {
     expect(find.text(_en.topicBeFirst), findsOneWidget);
   });
 
-  testWidgets('replies take a vote; the topic itself only a heart',
-      (tester) async {
+  testWidgets('replies have a heart, as the topic does', (tester) async {
     final reviews = _TopicReviews(comments: [_comment(likes: 2)]);
     await _pump(
       tester,
       TopicDetailScreen(item: _item(), repository: reviews),
     );
 
-    // One reply, so one pair of thumbs on the page.
-    expect(find.byIcon(BootstrapIcons.hand_thumbs_up), findsOneWidget);
-    expect(find.byIcon(BootstrapIcons.hand_thumbs_down), findsOneWidget);
+    expect(find.byKey(const ValueKey('discussion-like-9')), findsOneWidget);
+    expect(find.byIcon(BootstrapIcons.hand_thumbs_up), findsNothing);
+    expect(find.byIcon(BootstrapIcons.hand_thumbs_down), findsNothing);
     expect(find.text('Reply'), findsWidgets);
   });
 

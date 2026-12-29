@@ -29,7 +29,7 @@ import '../domain/topic_person.dart';
 import '../domain/topic_vote.dart';
 
 /// A question or discussion on its own page: the question leads, the movie
-/// (if any) sits under it, and the comments follow with like and dislike.
+/// (if any) sits under it, and the comments follow with a heart each.
 class TopicDetailScreen extends StatefulWidget implements AddressedPage {
   @override
   String? get address => AppAddress.take(item.take.id);

@@ -3899,7 +3899,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get profileNothingSaved => 'Nothing saved yet';
 
   @override
-  String get profileSavedHint => '保存したトピックとリストがここに表示されます。';
+  String get profileSavedHint => '保存した感想、トピック、リストがここに表示されます。';
 
   @override
   String get profileTopFive => 'お気に入りの映画';

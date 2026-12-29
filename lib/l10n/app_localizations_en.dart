@@ -3979,7 +3979,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get profileNothingSaved => 'Nothing saved yet';
 
   @override
-  String get profileSavedHint => 'Topics and lists you save show up here.';
+  String get profileSavedHint =>
+      'Takes, topics and lists you save show up here.';
 
   @override
   String get profileTopFive => 'Favorite Films';
