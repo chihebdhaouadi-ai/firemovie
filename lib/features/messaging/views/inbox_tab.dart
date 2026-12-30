@@ -10,6 +10,7 @@ import '../../../core/widgets/shimmer_loading.dart';
 import '../../../core/auth/sign_in_prompt.dart';
 import '../../../core/l10n_context.dart';
 import '../../../core/motion.dart' show scrollEffectsEnabled;
+import '../../../core/realtime/realtime.dart';
 import '../../../core/widgets/luxe_palette.dart';
 import '../../../core/widgets/scroll_exit_effect.dart';
 import '../../home/views/widgets/take_summary_card.dart'
@@ -294,7 +295,9 @@ class _InboxTabState extends State<InboxTab> {
 
   /// Asked for once someone searches, to start chats with friends too.
   List<SocialUser>? _friendList;
-  Timer? _poll;
+
+  /// Live inbox over the realtime socket; polls REST while it is down.
+  RealtimeRefresher? _live;
 
   /// The chat open in the right pane (two-pane layout only).
   Conversation? _selected;
@@ -308,9 +311,15 @@ class _InboxTabState extends State<InboxTab> {
     widget.actionsController?._attach(_buildActions);
     if (widget.signedIn) {
       unawaited(_load());
-      _poll = Timer.periodic(inboxPollInterval, (_) {
-        if (widget.active) unawaited(_load());
-      });
+      _live = RealtimeRefresher(
+        fallbackInterval: inboxPollInterval,
+        matches: (event) =>
+            event.name.startsWith('message.') ||
+            event.name.startsWith('conversation.'),
+        onRefresh: () {
+          if (widget.active) unawaited(_load());
+        },
+      )..start();
       ChatToOpen.instance.addListener(_openAsked);
       _openAsked();
     }
@@ -348,8 +357,9 @@ class _InboxTabState extends State<InboxTab> {
   void dispose() {
     ChatToOpen.instance.removeListener(_openAsked);
     widget.actionsController?._detach(_buildActions);
-    _poll?.cancel();
-    _search.dispose();
+    _live?.dispose();
+      ChatToOpen.instance.addListener(_openAsked);
+      _openAsked();
     super.dispose();
   }
 

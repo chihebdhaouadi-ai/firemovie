@@ -12,6 +12,7 @@ import '../../../core/layout/center_navigator.dart';
 import '../../../core/layout/window_size.dart';
 import '../../../core/auth/sign_in_prompt.dart';
 import '../../../core/l10n_context.dart';
+import '../../../core/realtime/realtime.dart';
 import '../../../core/routing/app_address.dart';
 import '../../../core/routing/app_router.dart';
 import '../../../core/routing/page_stack.dart';
@@ -261,12 +262,34 @@ class _HomeScreenState extends State<HomeScreen> implements PageHost {
     open(_navContext);
   }
 
+  /// Live badges: unread chats and notifications follow realtime events and
+  /// catch up after the socket reconnects.
+  late final RealtimeRefresher _liveBadges;
+  StreamSubscription<RealtimeEvent>? _notificationEvents;
+
   @override
   void initState() {
     super.initState();
     Viewer.current.addListener(_viewerChanged);
     HardwareKeyboard.instance.addHandler(_onKey);
     if (widget.signedIn) unawaited(_loadNavData());
+    _liveBadges = RealtimeRefresher(
+      matches: (event) =>
+          event.name == 'message.created' ||
+          event.name.startsWith('conversation.'),
+      onRefresh: () {
+        unawaited(_loadUnreadMessages());
+        unawaited(_loadUnreadNotifications());
+      },
+    )..start();
+    _notificationEvents = RealtimeService.instance.events
+        .where((event) => event.name.startsWith('notification.'))
+        .listen((event) {
+      final unread = event.id('unread_count');
+      if (unread != null && mounted && widget.signedIn) {
+        setState(() => _unreadCount = unread);
+      }
+    });
   }
 
   @override
@@ -280,6 +303,8 @@ class _HomeScreenState extends State<HomeScreen> implements PageHost {
       _paperOwner = null;
       PaperGrain.hidden.value = false;
     }
+    _liveBadges.dispose();
+    unawaited(_notificationEvents?.cancel());
     _inboxActions.dispose();
     super.dispose();
   }
@@ -384,15 +409,18 @@ class _HomeScreenState extends State<HomeScreen> implements PageHost {
         // The avatar keeps its icon fallback.
       }
     }
+    await _loadUnreadNotifications();
+  }
+
+  Future<void> _loadUnreadNotifications() async {
     final social = widget.social;
-    if (social != null) {
-      try {
-        final page = await social.notifications();
-        if (!mounted) return;
-        setState(() => _unreadCount = page.unreadCount);
-      } on Exception {
-        // The friends tab keeps no unread dot.
-      }
+    if (social == null || !widget.signedIn) return;
+    try {
+      final page = await social.notifications();
+      if (!mounted) return;
+      setState(() => _unreadCount = page.unreadCount);
+    } on Exception {
+      // The friends tab keeps no unread dot.
     }
   }
 

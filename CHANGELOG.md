@@ -6,6 +6,7 @@ All notable changes to the FilmSage Flutter client. Format:
 
 ## [Unreleased]
 
+- Live chat, inbox and notifications through a Cloudflare Worker (`lib/core/realtime`), **off by default**: build with `--dart-define=REALTIME_ENABLED=true`. While connected, screens still check the server once a minute; while it is down they poll as before (#15).
 - Pick at random is now a wall of tiny covers in wavy rows: an eye of bigger covers follows the pointer. Hold, move and let go to pick, or throw a ball that bounces off the edges; the film then turns over from a question mark. It replaces the strip of film.
 - BFilm Pro can be bought on the web through Paddle: $2.99 a month or $24.99 a year, for no ads. The pricing screen has two plans, Free and BFilm Pro; Critic, Auteur and their perks are gone. Until the server has its `PADDLE_*` settings, and outside the web, upgrading still says Pro is coming soon.
 - Web: a bee-guided tour of the app in all nine languages, with tasks to complete along the way and a short review at the end that is sent to the server (the privacy page says so) (saved on the device, copied by the person).

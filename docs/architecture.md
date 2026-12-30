@@ -55,6 +55,22 @@ Follow the pattern already used inside the feature you touch.
     `/api/upcoming/`, `/api/account/`.
   The full endpoint list is in the backend repo: `docs/api.md`.
 
+## Realtime
+
+`lib/core/realtime/`, **off by default**: only builds with `--dart-define=REALTIME_ENABLED=true`
+connect. The socket is held by a Cloudflare Worker (backend `realtime-worker/`), for
+notifications and the inbox only.
+
+- `RealtimeService` runs while signed in (`RealtimeAuthLink`, started in `main.dart`). Each
+  connection asks `POST /api/realtime/ticket/` for the address and a 60 s ticket, sent in the
+  first frame, never in the URL. It reconnects with backoff (1 s to 30 s) and drops a
+  connection that does not answer a ping (every 25 s).
+- Events carry ids and counts only; REST stays the source of truth.
+- `RealtimeRefresher` re-fetches on matching events and after a reconnect. A screen that
+  polls does so at its old interval while the socket is down and once a minute while it is up,
+  because the backend drops an event it cannot publish.
+- Tests use `FakeRealtime` (`test/core/realtime/fake_realtime.dart`).
+
 ## Navigation
 
 Pages are opened with `Navigator.push` and `MaterialPageRoute`, anywhere. `AppRouter`

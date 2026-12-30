@@ -13,6 +13,7 @@ import '../../../core/theme/home_look.dart';
 import '../../../core/widgets/app_sheet.dart' show LastClick;
 import '../../../core/widgets/shimmer_loading.dart';
 import '../../../core/l10n_context.dart';
+import '../../../core/realtime/realtime.dart';
 import '../../../core/widgets/luxe_palette.dart';
 import '../data/messaging_models.dart';
 import '../data/messaging_repository.dart';
@@ -102,7 +103,9 @@ class _ChatScreenState extends State<ChatScreen> {
   final List<ChatMessage> _messages = [];
   final Map<int, GlobalKey> _keys = {};
   late Conversation _convo = widget.conversation;
-  Timer? _poll;
+
+  /// Live updates over the realtime socket; polls REST while it is down.
+  late final RealtimeRefresher _live;
   bool _loading = true;
   bool _sending = false;
   ChatMessage? _replyTo;
@@ -139,12 +142,19 @@ class _ChatScreenState extends State<ChatScreen> {
       ..addListener(_keepDraft);
     _scroll.addListener(_watchScroll);
     unawaited(_load());
-    _poll = Timer.periodic(chatPollInterval, (_) => unawaited(_refresh()));
+    _live = RealtimeRefresher(
+      fallbackInterval: chatPollInterval,
+      matches: (event) =>
+          event.isAboutConversation(_convo.id) &&
+          (event.name.startsWith('message.') ||
+              event.name == 'conversation.updated'),
+      onRefresh: () => unawaited(_refresh()),
+    )..start();
   }
 
   @override
   void dispose() {
-    _poll?.cancel();
+    _live.dispose();
     _flash?.cancel();
     _composer.dispose();
     _focus.dispose();

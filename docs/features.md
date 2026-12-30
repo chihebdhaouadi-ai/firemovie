@@ -100,7 +100,7 @@ Legend: ✅ implemented and verified · 🟡 partial or unverified · 🧪 mock 
 |---|---|---|
 | Notifications list | ✅ | `/api/social/notifications`. Tabs All / Takes / Mentions / Requests with unread counts; sections Friend requests / New / Earlier; kind badge, short time, unread dot. Opening a row marks it read (`notifications/<id>/read`); Mark all read. Verified on iPhone 16e |
 | Friend requests from notifications | ✅ | Accept shows "You're now friends"; Decline removes the row with Undo and is sent when the toast closes. Answered requests come back without buttons |
-| Notification freshness | 🟡 | No push or polling: the bell count refreshes when Home loads and after leaving the screen |
+| Notification freshness | 🟡 | By default no push or polling: the bell count refreshes when Home loads and after leaving the screen. Builds with `REALTIME_ENABLED` update it, the inbox and the open chat live (#15); not yet run against a deployed server; no OS push notifications |
 | User search, friend requests (send/accept/decline/cancel) | 🟡 | Find People has a centered search layout with highlighted username results and profile navigation; live search and friend-request API flows not exercised |
 | Suggest a film to friends | 🟡 | `POST /api/social/movie-suggestions` |
 | Public profiles | ✅ | `/api/account/users/<id>` 200 |

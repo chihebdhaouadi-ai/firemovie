@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:bootstrap_icons/bootstrap_icons.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
@@ -9,6 +11,7 @@ import '../../../features/home/views/widgets/calm/calm_controls.dart';
 import '../../../core/layout/window_size.dart';
 import '../../../core/routing/app_address.dart';
 import '../../../core/l10n_context.dart';
+import '../../../core/realtime/realtime.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/theme/home_look.dart';
 import '../../../core/widgets/app_sheet.dart';
@@ -74,10 +77,45 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
   bool _loading = true;
   bool _failed = false;
 
+  /// New notifications and cancelled requests arrive while the page is open.
+  late final RealtimeRefresher _live;
+
   @override
   void initState() {
     super.initState();
     _load();
+    _live = RealtimeRefresher(
+      matches: (event) =>
+          event.name == 'notification.created' ||
+          event.name == 'friend_request.removed',
+      onRefresh: () => unawaited(_refreshQuietly()),
+    )..start();
+  }
+
+  @override
+  void dispose() {
+    _live.dispose();
+    super.dispose();
+  }
+
+  /// Reloads without the spinner; rows that arrive now count as new too.
+  Future<void> _refreshQuietly() async {
+    if (_loading) return;
+    try {
+      final page = await widget.repository.notifications();
+      if (!mounted) return;
+      final known = {for (final item in _items) item.id};
+      setState(() {
+        _items = page.items;
+        _newAtLoad = {
+          ..._newAtLoad,
+          for (final item in page.items)
+            if (!item.read && !known.contains(item.id)) item.id,
+        };
+      });
+    } on Exception {
+      // Keep what is shown.
+    }
   }
 
   Future<void> _load() async {

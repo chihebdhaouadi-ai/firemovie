@@ -13,6 +13,7 @@ import 'package:film_wise_mobile/core/motion.dart';
 import 'package:film_wise_mobile/core/routing/app_address.dart';
 import 'package:film_wise_mobile/core/routing/app_router.dart';
 import 'package:film_wise_mobile/core/routing/linked_pages.dart';
+import 'package:film_wise_mobile/core/realtime/realtime.dart';
 import 'package:film_wise_mobile/core/session.dart';
 import 'package:film_wise_mobile/core/page_scale/page_scale.dart';
 import 'package:film_wise_mobile/core/theme/app_theme.dart';
@@ -59,6 +60,9 @@ void main() async {
   // knowing whether the person is a guest or signed in.
   final auth = AuthCubit(store: SharedPrefsAuthTokenStore());
   await auth.restore();
+  // One realtime socket while signed in, only when the build enables it;
+  // screens poll REST whenever it is off or down.
+  if (RealtimeService.enabled) RealtimeAuthLink(auth, RealtimeService.instance);
 
   runApp(PageScaleQuery(child: MyApp(auth: auth)));
 }
