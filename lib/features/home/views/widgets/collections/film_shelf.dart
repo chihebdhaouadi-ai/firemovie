@@ -1,6 +1,7 @@
 import 'package:bootstrap_icons/bootstrap_icons.dart';
 import 'package:flutter/material.dart';
 
+import 'package:film_wise_mobile/core/layout/window_size.dart';
 import '../../../../../account/views/widgets/auth_shell.dart'
     show authFieldDecoration;
 import '../../../../../core/l10n_context.dart';
@@ -86,6 +87,8 @@ class _FilmShelfState extends State<FilmShelf> {
     final folds = words.isEmpty && !_open && found.length > FilmShelf._folded;
     final shown = folds ? found.take(FilmShelf._folded).toList() : found;
     final random = widget.onRandom;
+    // Fingers keep the size they need.
+    final small = WindowSizeClass.of(context).hasSideNav;
 
     final pick = random != null && films.length > 1
         ? CalmPill(
@@ -93,6 +96,7 @@ class _FilmShelfState extends State<FilmShelf> {
             icon: BootstrapIcons.shuffle,
             text: l10n.homeListRandom,
             tone: CalmPillTone.soft,
+            small: small,
             onTap: random,
           )
         : null;
@@ -102,7 +106,7 @@ class _FilmShelfState extends State<FilmShelf> {
       onChanged: (_) => setState(() {}),
       textInputAction: TextInputAction.search,
       cursorColor: HomeLook.accent,
-      style: HomeLook.text(15, color: HomeLook.ink),
+      style: HomeLook.text(small ? 13 : 15, color: HomeLook.ink),
       decoration: authFieldDecoration(
         context,
         hint: l10n.collectionsFind(films.length),
@@ -110,7 +114,13 @@ class _FilmShelfState extends State<FilmShelf> {
       ).copyWith(
         isDense: true,
         contentPadding:
-            const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+            EdgeInsets.symmetric(horizontal: 12, vertical: small ? 9 : 12),
+        hintStyle: small ? HomeLook.text(13, color: HomeLook.muted) : null,
+        prefixIcon: small
+            ? Icon(BootstrapIcons.search, size: 14, color: HomeLook.muted)
+            : null,
+        prefixIconConstraints:
+            small ? const BoxConstraints(minWidth: 36, minHeight: 32) : null,
       ),
     );
 
@@ -129,7 +139,7 @@ class _FilmShelfState extends State<FilmShelf> {
                 if (searchable)
                   SizedBox(
                     width: constraints.maxWidth >= 680
-                        ? 260
+                        ? (small ? 190 : 260)
                         : constraints.maxWidth,
                     child: search,
                   ),

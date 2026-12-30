@@ -4,6 +4,7 @@ import 'package:bootstrap_icons/bootstrap_icons.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import 'package:film_wise_mobile/core/theme/home_look.dart';
 import '../../../../core/session.dart';
 import '../../../../core/auth/auth_gate.dart';
 import '../../../../core/l10n_context.dart';
@@ -172,12 +173,7 @@ class _MovieListCardState extends State<MovieListCard> {
                             list.name,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: TextStyle(
-                              color: LuxeColors.text,
-                              fontSize: 17,
-                              fontWeight: FontWeight.w600,
-                              letterSpacing: -.3,
-                            ),
+                            style: HomeLook.title(17),
                           ),
                         ],
                       ),

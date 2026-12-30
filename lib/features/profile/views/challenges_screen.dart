@@ -24,10 +24,18 @@ import 'widgets/challenge_search.dart';
 import 'widgets/saga_groups.dart';
 
 /// Which challenges the page lists.
-enum ChallengeFilter { all, films, directors, studios, joined, completed }
+enum ChallengeFilter {
+  all,
+  films,
+  actors,
+  directors,
+  studios,
+  joined,
+  completed
+}
 
-/// Collections: sagas, directors and studios to watch with friends: those you were invited to and those you
-/// are in, then the rest. Challenges people made themselves only show to those
+/// Collections: sagas, actors, directors and studios to watch with friends:
+/// those you were invited to and those you are in, then the rest. Challenges people made themselves only show to those
 /// already in them. Wide windows show what the others in your challenges did
 /// beside them; phones a few lines of it.
 class ChallengesScreen extends StatefulWidget implements AddressedPage {
@@ -282,12 +290,19 @@ class _ChallengesScreenState extends State<ChallengesScreen> {
           SingleChildScrollView(
             scrollDirection: Axis.horizontal,
             child: CalmTabs<ChallengeFilter>(
-              values: ChallengeFilter.values,
+              values: [
+                for (final filter in ChallengeFilter.values)
+                  // A server that has none yet.
+                  if (filter != ChallengeFilter.actors ||
+                      (_curated ?? const []).any((c) => c.group == 'actors'))
+                    filter,
+              ],
               selected: _filter,
               keyOf: (filter) => 'challenges-filter-${filter.name}',
               label: (filter) => switch (filter) {
                 ChallengeFilter.all => l10n.challengesFilterAll,
                 ChallengeFilter.films => l10n.challengeFilms,
+                ChallengeFilter.actors => l10n.collectionsActors,
                 ChallengeFilter.directors => l10n.statsDirectors,
                 ChallengeFilter.studios => l10n.collectionsStudios,
                 ChallengeFilter.joined => l10n.challengesFilterJoined,
@@ -332,6 +347,7 @@ class _ChallengesScreenState extends State<ChallengesScreen> {
 
     final all = [..._mine, ...curated];
     final kind = switch (_filter) {
+      ChallengeFilter.actors => 'actors',
       ChallengeFilter.directors => 'directors',
       ChallengeFilter.studios => 'studios',
       _ => null,
@@ -405,15 +421,15 @@ class _ChallengesScreenState extends State<ChallengesScreen> {
     return _grouped(groups);
   }
 
-  static const _makers = {'directors', 'studios'};
+  static const _makers = {'actors', 'directors', 'studios'};
 
-  /// Directors and studios are two kinds among many, so they do not wait at
-  /// the end of the page.
+  /// People and studios are a few kinds among many, so they do not wait at
+  /// the end of the page. In the order of the tabs.
   static Iterable<MapEntry<String, List<WatchChallenge>>> _makersFirst(
           Map<String, List<WatchChallenge>> groups) =>
       [
-        for (final entry in groups.entries)
-          if (_makers.contains(entry.key)) entry,
+        for (final maker in _makers)
+          if (groups[maker] case final sagas?) MapEntry(maker, sagas),
         for (final entry in groups.entries)
           if (!_makers.contains(entry.key)) entry,
       ];

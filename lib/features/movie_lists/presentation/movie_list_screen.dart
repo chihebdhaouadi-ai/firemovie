@@ -712,14 +712,11 @@ class _MovieListScreenState extends State<MovieListScreen> {
           header: true,
           child: Text(
             list.name,
-            style: HomeLook.text(
+            style: HomeLook.title(
               roomy
                   ? (list.name.length > 28 ? 24 : 32)
                   : (list.name.length > 24 ? 20 : 24),
-              weight: FontWeight.w600,
-              color: HomeLook.ink,
-              height: 1.08,
-              tracking: -.035,
+              height: 1.12,
             ),
           ),
         ),

@@ -412,11 +412,7 @@ class _ExploreMovieListCardState extends State<ExploreMovieListCard> {
                         list.name,
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
-                        style: HomeLook.text(narrow ? 17 : 20,
-                            weight: FontWeight.w600,
-                            color: HomeLook.ink,
-                            height: 1.25,
-                            tracking: -.02),
+                        style: HomeLook.title(20),
                       ),
                     ),
                     Container(

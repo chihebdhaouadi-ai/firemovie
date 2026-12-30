@@ -2558,6 +2558,11 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
+  String notificationListMention(String name, String list) {
+    return '$name упомянул(а) вас в комментарии к списку «$list»';
+  }
+
+  @override
   String notificationTakeMention(String name) {
     return '$name упомянул(а) вас в комментарии';
   }
@@ -4726,6 +4731,9 @@ class AppLocalizationsRu extends AppLocalizations {
   String get navDarkMode => 'Тёмная тема';
 
   @override
+  String get collectionsActors => 'Актёры';
+
+  @override
   String get collectionsStudios => 'Студии';
 
   @override
@@ -5503,13 +5511,13 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get challengesLead =>
-      'Саги, режиссёры и студии, чтобы смотреть с друзьями.';
+      'Саги, актёры, режиссёры и студии, чтобы смотреть с друзьями.';
 
   @override
   String get challengeNew => 'Новый челлендж';
 
   @override
-  String get challengesFind => 'Название, человек или фильм';
+  String get challengesFind => 'Фильм, актёр, режиссёр или студия';
 
   @override
   String get challengesFilterJoined => 'Участвую';

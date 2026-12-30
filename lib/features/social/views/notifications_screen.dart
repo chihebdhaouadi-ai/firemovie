@@ -11,6 +11,7 @@ import '../../../core/routing/app_address.dart';
 import '../../../core/l10n_context.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/theme/home_look.dart';
+import '../../../core/widgets/app_sheet.dart';
 import '../../../core/widgets/game_button.dart';
 import '../../../core/widgets/luxe_palette.dart';
 import '../../../l10n/app_localizations.dart';
@@ -18,16 +19,22 @@ import '../../film_reviews/presentation/open_take.dart';
 import '../../find/data/movie.dart';
 import '../data/social_models.dart';
 import '../data/social_repository.dart';
+import '../../movie_lists/data/movie_list.dart';
+import '../../movie_lists/data/movie_list_repository.dart';
+import '../../movie_lists/presentation/movie_list_screen.dart';
 import '../../profile/views/challenge_screen.dart';
 import '../../profile/views/widgets/watch_challenge_card.dart'
     show challengeCopy;
 import '../../home/views/widgets/calm/page_bar.dart';
 
 /// Which notifications a tab shows.
-enum _Tab { all, takes, mentions, requests }
+enum _Tab { all, mentions, requests }
 
-/// Your notifications, filtered by tab (All, Takes, Mentions, Requests) and
-/// grouped: pending friend requests first, then what is new, then what came
+/// What they are about, chosen beside the tabs.
+enum _About { all, takes, topics, lists }
+
+/// Your notifications by tab (All, Mentions, Requests) and by what they are
+/// about (takes, topics, lists), grouped: pending friend requests first, then what is new, then what came
 /// earlier. Unread rows carry a dot; opening one marks it read, and Mark all
 /// read clears them all. Friend requests are answered in place: Accept turns
 /// the row into "You're now friends", Decline removes it with an Undo.
@@ -63,6 +70,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
   final Set<int> _accepted = {};
   final Set<int> _busy = {};
   _Tab _tab = _Tab.all;
+  _About _about = _About.all;
   bool _loading = true;
   bool _failed = false;
 
@@ -103,9 +111,16 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
 
   bool _matches(NotificationItem item, _Tab tab) => switch (tab) {
         _Tab.all => true,
-        _Tab.takes => item.kind == NotificationKind.takeShared,
-        _Tab.mentions => item.kind == NotificationKind.takeMention,
+        _Tab.mentions => item.kind == NotificationKind.takeMention ||
+            item.kind == NotificationKind.listMention,
         _Tab.requests => item.kind == NotificationKind.friendRequest,
+      };
+
+  bool _isAbout(NotificationItem item) => switch (_about) {
+        _About.all => true,
+        _About.takes => item.take?.isReview ?? false,
+        _About.topics => item.take != null && !item.take!.isReview,
+        _About.lists => item.list != null,
       };
 
   int _unread(_Tab tab) =>
@@ -146,6 +161,10 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
       ));
       return;
     }
+    if (item.list case final list?) {
+      _openList(list.id);
+      return;
+    }
     final take = item.take;
     if (take == null) {
       widget.onOpenUser(item.actor);
@@ -157,6 +176,25 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
       return;
     }
     openTakeById(context, take.id, replyToCommentId: item.commentId);
+  }
+
+  Future<void> _openList(int id) async {
+    final navigator = Navigator.of(context);
+    final l10n = context.l10n;
+    final lists = ApiMovieListRepository();
+    final MovieList list;
+    try {
+      list = await lists.fetchList(id);
+    } on ServerFailure {
+      if (mounted) _showSnack(l10n.linkGone);
+      return;
+    } catch (_) {
+      if (mounted) _showSnack(l10n.listLoadFailed);
+      return;
+    }
+    await navigator.push<void>(MaterialPageRoute<void>(
+      builder: (_) => MovieListScreen(list: list, repository: lists),
+    ));
   }
 
   Future<void> _accept(NotificationItem item) async {
@@ -267,7 +305,16 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                 _Tabs(
                   selected: _tab,
                   unread: {for (final tab in _Tab.values) tab: _unread(tab)},
-                  onSelect: (tab) => setState(() => _tab = tab),
+                  onSelect: (tab) => setState(() {
+                    _tab = tab;
+                    // Requests are about nobody's post.
+                    if (tab == _Tab.requests) _about = _About.all;
+                  }),
+                  about: _about,
+                  onAbout: (about) => setState(() {
+                    _about = about;
+                    if (_tab == _Tab.requests) _tab = _Tab.all;
+                  }),
                 ),
                 Expanded(child: _buildBody(context)),
               ],
@@ -319,7 +366,8 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
       );
     }
 
-    final shown = _items.where((item) => _matches(item, _tab)).toList();
+    final shown =
+        _items.where((item) => _matches(item, _tab) && _isAbout(item)).toList();
     final requests = shown.where(_isRequest).toList();
     final rest = shown.where((item) => !_isRequest(item));
     final fresh = rest.where((item) => _newAtLoad.contains(item.id)).toList();
@@ -370,21 +418,25 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
   }
 }
 
-/// The filter tabs under the title, each with its unread count.
+/// The tabs under the title, each with its unread count, then the filter. It
+/// follows them, so that nothing stands under Mark all read.
 class _Tabs extends StatelessWidget {
   const _Tabs({
     required this.selected,
     required this.unread,
     required this.onSelect,
+    required this.about,
+    required this.onAbout,
   });
 
   final _Tab selected;
   final Map<_Tab, int> unread;
   final ValueChanged<_Tab> onSelect;
+  final _About about;
+  final ValueChanged<_About> onAbout;
 
   String _label(AppLocalizations l10n, _Tab tab) => switch (tab) {
         _Tab.all => l10n.notificationsTabAll,
-        _Tab.takes => l10n.notificationsTabTakes,
         _Tab.mentions => l10n.notificationsTabMentions,
         _Tab.requests => l10n.notificationsTabRequests,
       };
@@ -396,15 +448,83 @@ class _Tabs extends StatelessWidget {
     return SingleChildScrollView(
       scrollDirection: Axis.horizontal,
       padding: const EdgeInsets.symmetric(horizontal: 22),
-      child: CalmTabs<_Tab>(
-        values: _Tab.values,
-        selected: selected,
-        label: (tab) => (unread[tab] ?? 0) > 0
-            ? '${_label(l10n, tab)} ${unread[tab]}'
-            : _label(l10n, tab),
-        keyOf: (tab) => 'notifications-tab-${tab.name}',
-        onSelected: onSelect,
+      child: Row(children: [
+        CalmTabs<_Tab>(
+          values: _Tab.values,
+          selected: selected,
+          label: (tab) => (unread[tab] ?? 0) > 0
+              ? '${_label(l10n, tab)} ${unread[tab]}'
+              : _label(l10n, tab),
+          keyOf: (tab) => 'notifications-tab-${tab.name}',
+          onSelected: onSelect,
+        ),
+        const SizedBox(width: 20),
+        _AboutFilter(about: about, onSelected: onAbout),
+      ]),
+    );
+  }
+}
+
+/// What the notifications are about, chosen from a short menu.
+class _AboutFilter extends StatelessWidget {
+  const _AboutFilter({required this.about, required this.onSelected});
+
+  final _About about;
+  final ValueChanged<_About> onSelected;
+
+  static String _label(AppLocalizations l10n, _About about) => switch (about) {
+        _About.all => l10n.notificationsTabAll,
+        _About.takes => l10n.exploreFilterReviews,
+        _About.topics => l10n.exploreFilterTopics,
+        _About.lists => l10n.exploreFilterLists,
+      };
+
+  Future<void> _choose(BuildContext context) async {
+    final l10n = context.l10n;
+    final chosen = await showAppSheet<_About>(
+      menu: true,
+      context: context,
+      backgroundColor: HomeLook.card,
+      showDragHandle: true,
+      builder: (context) => SafeArea(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            for (final choice in _About.values)
+              ListTile(
+                key: Key('notifications-about-${choice.name}'),
+                selected: choice == about,
+                title: Text(_label(l10n, choice),
+                    style: HomeLook.text(15,
+                        weight: FontWeight.w500, color: HomeLook.ink)),
+                trailing: choice == about
+                    ? Icon(BootstrapIcons.check_lg,
+                        size: 16, color: HomeLook.accent)
+                    : null,
+                onTap: () => Navigator.of(context).pop(choice),
+              ),
+            const SizedBox(height: 8),
+          ],
+        ),
       ),
+    );
+    if (chosen != null) onSelected(chosen);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final on = about != _About.all;
+    return CalmPill(
+      key: const Key('notifications-filter'),
+      icon: on ? BootstrapIcons.funnel_fill : BootstrapIcons.funnel,
+      text: on ? _label(l10n, about) : l10n.exploreFilter,
+      tooltip: l10n.exploreFilter,
+      tone: CalmPillTone.outline,
+      small: WindowSizeClass.of(context).hasSideNav,
+      height: 40,
+      selected: on,
+      onTap: () => _choose(context),
     );
   }
 }
@@ -477,7 +597,9 @@ class _NotificationRow extends StatelessWidget {
         NotificationKind.friendAccepted => BootstrapIcons.person_check,
         NotificationKind.movieSuggestion => BootstrapIcons.film,
         NotificationKind.takeShared => BootstrapIcons.card_text,
-        NotificationKind.takeMention => BootstrapIcons.at,
+        NotificationKind.takeMention ||
+        NotificationKind.listMention =>
+          BootstrapIcons.at,
         NotificationKind.challenge ||
         NotificationKind.challengeReminder =>
           BootstrapIcons.trophy,
@@ -495,6 +617,8 @@ class _NotificationRow extends StatelessWidget {
         l10n.notificationMovieSuggestion(name, suggestion?.title ?? ''),
       NotificationKind.takeShared => l10n.notificationTakeShared(name),
       NotificationKind.takeMention => l10n.notificationTakeMention(name),
+      NotificationKind.listMention =>
+        l10n.notificationListMention(name, item.list?.name ?? ''),
       NotificationKind.challenge =>
         l10n.notificationChallenge(name, _saga(l10n)),
       NotificationKind.challengeReminder =>

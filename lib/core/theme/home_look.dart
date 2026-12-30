@@ -56,7 +56,8 @@ abstract final class HomeLook {
   static const font = AppFonts.body;
 
   /// Sizes come from one scale: 12, 13, 15, 17, 20, 24 and 32. Weights are
-  /// three: w400 to read, w500 for names, tabs and buttons, w600 for titles.
+  /// three: w400 to read, w500 for names, tabs and buttons, w600 for the
+  /// names of pages and sections. What people write has [title].
   /// See docs/brand.md.
   ///
   /// [tracking] was chosen for a wider face; Plex is drawn snug, so half of a
@@ -85,6 +86,11 @@ abstract final class HomeLook {
   static TextStyle get sideTitle =>
       text(17, weight: FontWeight.w600, color: ink, tracking: -.01);
 
+  /// What a post, a topic or a list is called: not bold, but larger and
+  /// brighter than the words under it.
+  static TextStyle title(double size, {double height = 1.25}) =>
+      text(size, color: ink, height: height, tracking: -.015);
+
   /// The lead discussion's headline: smaller as the words get longer, so it
   /// stays a few lines tall.
   static TextStyle headline(int length, {bool narrow = false}) {
@@ -93,12 +99,6 @@ abstract final class HomeLook {
       <= 160 => 20.0,
       _ => 17.0,
     };
-    return text(
-      narrow && size > 20 ? 20 : size,
-      weight: FontWeight.w600,
-      color: ink,
-      height: 1.25,
-      tracking: -.02,
-    );
+    return title(narrow && size > 20 ? 20 : size);
   }
 }

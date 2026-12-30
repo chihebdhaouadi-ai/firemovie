@@ -2538,6 +2538,11 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
+  String notificationListMention(String name, String list) {
+    return '$name mencionou você em um comentário em $list';
+  }
+
+  @override
   String notificationTakeMention(String name) {
     return '$name mencionou você em um comentário';
   }
@@ -4674,6 +4679,9 @@ class AppLocalizationsPt extends AppLocalizations {
   String get navDarkMode => 'Modo escuro';
 
   @override
+  String get collectionsActors => 'Atores';
+
+  @override
   String get collectionsStudios => 'Estúdios';
 
   @override
@@ -5442,13 +5450,13 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get challengesLead =>
-      'Sagas, diretores e estúdios para ver com amigos.';
+      'Sagas, atores, diretores e estúdios para ver com amigos.';
 
   @override
   String get challengeNew => 'Novo desafio';
 
   @override
-  String get challengesFind => 'Buscar por nome, pessoa ou filme';
+  String get challengesFind => 'Buscar por filme, ator, diretor, estúdio';
 
   @override
   String get challengesFilterJoined => 'Participo';

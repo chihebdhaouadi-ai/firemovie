@@ -31,6 +31,12 @@ Explore, side column included, is 9 % larger than that (`LargerTextScaler`).
 Nothing between these sizes. On phones, 32 becomes 24 and 24 becomes 20.
 Exceptions: emoji, letters inside avatars, the wordmark, prices and share pictures.
 
+## Titles people write
+
+The name of a list, a topic, or the film in a take is 400, never bold: `HomeLook.title`, one or two
+sizes above the words under it and in the brightest ink. 600 is for the names of pages and sections.
+A button beside a title is `CalmPill(small: true)` in wide windows, 32 high.
+
 ## Weights
 
 | Weight | Use |

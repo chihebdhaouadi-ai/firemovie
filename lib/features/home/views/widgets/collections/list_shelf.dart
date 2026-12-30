@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:bootstrap_icons/bootstrap_icons.dart';
 import 'package:flutter/material.dart';
 
+import 'package:film_wise_mobile/core/layout/window_size.dart';
 import '../../../../../core/l10n_context.dart';
 import '../../../../../core/theme/home_look.dart';
 import '../../../../../core/widgets/shimmer_loading.dart';
@@ -105,6 +106,7 @@ class _ListShelfState extends State<ListShelf> {
               icon: BootstrapIcons.plus_lg,
               text: l10n.listNew,
               tone: CalmPillTone.soft,
+              small: WindowSizeClass.of(context).hasSideNav,
               onTap: _create,
             ),
           ),
@@ -188,11 +190,7 @@ class _ListTile extends StatelessWidget {
             list.name,
             maxLines: 2,
             overflow: TextOverflow.ellipsis,
-            style: HomeLook.text(17,
-                weight: FontWeight.w600,
-                color: HomeLook.ink,
-                height: 1.25,
-                tracking: -.01),
+            style: HomeLook.title(17),
           ),
           const SizedBox(height: 3),
           Text(facts,

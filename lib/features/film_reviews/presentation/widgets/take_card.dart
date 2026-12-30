@@ -2,6 +2,7 @@ import 'package:bootstrap_icons/bootstrap_icons.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import 'package:film_wise_mobile/core/theme/home_look.dart';
 import '../../../../core/l10n_context.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../l10n/app_localizations.dart';
@@ -245,10 +246,7 @@ class _TakeCardState extends State<TakeCard> {
             ],
             TakeTextBlock(
               take: take,
-              titleStyle: theme.textTheme.titleMedium?.copyWith(
-                color: AppColors.textPrimary,
-                fontWeight: FontWeight.w600,
-              ),
+              titleStyle: HomeLook.title(20, height: 1.3),
               plainWrapper: (child) => Container(
                 width: double.infinity,
                 padding: EdgeInsetsDirectional.only(

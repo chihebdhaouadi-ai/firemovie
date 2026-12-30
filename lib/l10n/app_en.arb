@@ -1478,6 +1478,17 @@
       }
     }
   },
+  "notificationListMention": "{name} mentioned you in a comment on {list}",
+  "@notificationListMention": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "list": {
+        "type": "String"
+      }
+    }
+  },
   "notificationTakeMention": "{name} mentioned you in a comment",
   "@notificationTakeMention": {
     "placeholders": {
@@ -3096,6 +3107,7 @@
   "followOn": "Following",
   "navLightMode": "Light mode",
   "navDarkMode": "Dark mode",
+  "collectionsActors": "Actors",
   "collectionsStudios": "Studios",
   "suggestionTitleFor": "Recommend {title}",
   "@suggestionTitleFor": {"placeholders": {"title": {"type": "String"}}},
@@ -3313,9 +3325,9 @@
   "@collectionsFind": {"placeholders": {"count": {"type": "int"}}},
   "collectionsWatchedEmpty": "Films you have seen are kept here.",
   "collectionsWatchlistEmpty": "Save films here for the evenings you don’t know what to watch.",
-  "challengesLead": "Sagas, directors and studios to watch with friends.",
+  "challengesLead": "Sagas, actors, directors and studios to watch with friends.",
   "challengeNew": "New challenge",
-  "challengesFind": "Search by name, person or film",
+  "challengesFind": "Search by film, actor, director, studio",
   "challengesFilterJoined": "Joined",
   "challengesFilterMine": "Made by you",
   "challengesGroupInvites": "You’re invited",

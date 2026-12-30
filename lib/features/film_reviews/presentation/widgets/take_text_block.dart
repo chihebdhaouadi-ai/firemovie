@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../../../../core/widgets/luxe_palette.dart';
+import 'package:film_wise_mobile/core/theme/home_look.dart';
 import '../../domain/take.dart';
 
 /// A take's own words as every list and page shows them: its title (when it
@@ -53,13 +53,7 @@ class TakeTextBlock extends StatelessWidget {
               key: ValueKey('take-title-${take.id}'),
               maxLines: titleMaxLines,
               overflow: titleMaxLines == null ? null : TextOverflow.ellipsis,
-              style: titleStyle ??
-                  TextStyle(
-                    color: LuxeColors.text,
-                    fontSize: 17,
-                    fontWeight: FontWeight.w600,
-                    height: 1.3,
-                  ),
+              style: titleStyle ?? HomeLook.title(20, height: 1.3),
             ),
           ),
         if (body != null) body,

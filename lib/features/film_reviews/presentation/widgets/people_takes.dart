@@ -4,6 +4,7 @@ import 'package:bootstrap_icons/bootstrap_icons.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import 'package:film_wise_mobile/core/theme/home_look.dart';
 import '../../../../core/l10n_context.dart';
 import '../../../../core/theme/app_palette.dart';
 import '../../../../core/widgets/luxe_palette.dart';
@@ -352,12 +353,7 @@ class _ThreadTake extends StatelessWidget {
                             Text(
                               take.title.trim(),
                               key: ValueKey('take-title-${take.id}'),
-                              style: TextStyle(
-                                color: LuxeColors.text,
-                                fontSize: 17,
-                                height: 1.3,
-                                fontWeight: FontWeight.w600,
-                              ),
+                              style: HomeLook.title(20, height: 1.3),
                             ),
                             const SizedBox(height: 4),
                           ],

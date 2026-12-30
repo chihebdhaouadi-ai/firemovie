@@ -255,6 +255,34 @@ void main() {
           return onCall?.call(request) ?? http.Response('', 204);
         });
 
+    testWidgets('the filter keeps takes, topics or lists', (tester) async {
+      final take = takeNotif(1);
+      (take['take'] as Map<String, dynamic>)['tag'] = 'review';
+      final list = takeNotif(3, kind: 'list_mention')
+        ..['take'] = null
+        ..['list'] = {'id': 9, 'name': 'Rainy night'};
+      await pumpNotifications(
+          tester, serve([take, takeNotif(2, kind: 'take_mention'), list], []));
+      await tester.pumpAndSettle();
+      Finder row(int id) => find.byKey(ValueKey('notification-$id'));
+      expect(find.textContaining('Rainy night', findRichText: true),
+          findsOneWidget);
+      for (final (about, id) in [('takes', 1), ('topics', 2), ('lists', 3)]) {
+        await tester.tap(find.byKey(const Key('notifications-filter')));
+        await tester.pumpAndSettle();
+        await tester.tap(find.byKey(Key('notifications-about-$about')));
+        await tester.pumpAndSettle();
+        for (final other in [1, 2, 3]) {
+          expect(row(other), other == id ? findsOneWidget : findsNothing,
+              reason: '$about $other');
+        }
+      }
+      // Mentions in lists are mentions too; Requests drops the filter.
+      await tester.tap(find.byKey(const Key('notifications-tab-mentions')));
+      await tester.pumpAndSettle();
+      expect(row(3), findsOneWidget);
+    });
+
     testWidgets(
         'groups requests, new and earlier, with unread counts on the tabs',
         (tester) async {

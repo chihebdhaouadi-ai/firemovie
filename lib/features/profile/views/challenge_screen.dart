@@ -566,6 +566,19 @@ class _ChallengeScreenState extends State<ChallengeScreen> {
                 ),
               ),
             ),
+            if (challenge.joined && next != null)
+              CalmPill(
+                key: const Key('challenge-continue'),
+                // Phones have no room for the film's name beside the title.
+                text: wide
+                    ? l10n.challengesContinueWith(next.title)
+                    : l10n.challengesGroupContinue,
+                label: wide ? null : l10n.challengesContinueWith(next.title),
+                tone: CalmPillTone.accent,
+                small: wide,
+                height: 36,
+                onTap: () => _openFilm(next.filmId, next.title, next.posterUrl),
+              ),
             // As high as the title's own line.
             if (!challenge.joined)
               CalmPill(
@@ -638,31 +651,15 @@ class _ChallengeScreenState extends State<ChallengeScreen> {
                 style: HomeLook.text(17, color: HomeLook.body, height: 1.5)),
           ),
         ],
-        if (challenge.isMine || (challenge.joined && next != null)) ...[
+        // Its maker fills it with friends.
+        if (challenge.isMine) ...[
           const SizedBox(height: 20),
-          Wrap(
-            spacing: 8,
-            runSpacing: 8,
-            crossAxisAlignment: WrapCrossAlignment.center,
-            children: [
-              if (challenge.joined && next != null)
-                CalmPill(
-                  key: const Key('challenge-continue'),
-                  text: l10n.challengesContinueWith(next.title),
-                  tone: CalmPillTone.accent,
-                  onTap: () =>
-                      _openFilm(next.filmId, next.title, next.posterUrl),
-                ),
-              // Its maker fills it with friends.
-              if (challenge.isMine)
-                CalmPill(
-                  key: const Key('challenge-share'),
-                  icon: BootstrapIcons.person_plus,
-                  text: l10n.challengeInvite,
-                  tone: CalmPillTone.soft,
-                  onTap: () => _share(challenge),
-                ),
-            ],
+          CalmPill(
+            key: const Key('challenge-share'),
+            icon: BootstrapIcons.person_plus,
+            text: l10n.challengeInvite,
+            tone: CalmPillTone.soft,
+            onTap: () => _share(challenge),
           ),
         ],
         if (!challenge.joined) ...[

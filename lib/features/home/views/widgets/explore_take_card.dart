@@ -4,6 +4,7 @@ import 'dart:ui' show ImageFilter;
 import 'package:bootstrap_icons/bootstrap_icons.dart';
 import 'package:flutter/material.dart';
 
+import 'package:film_wise_mobile/core/theme/home_look.dart';
 import '../../../../core/show_spoilers.dart';
 import '../../../../core/session.dart';
 import '../../../../core/auth/auth_gate.dart';
@@ -328,12 +329,7 @@ class _ExploreTakeCardState extends State<ExploreTakeCard>
             child: Text(
               title,
               key: ValueKey('explore-title-${take.id}'),
-              style: TextStyle(
-                color: LuxeColors.text,
-                fontSize: 17,
-                fontWeight: FontWeight.w600,
-                height: 1.3,
-              ),
+              style: HomeLook.title(20, height: 1.3),
             ),
           ),
         if (body.isNotEmpty)

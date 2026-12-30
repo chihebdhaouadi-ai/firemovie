@@ -41,6 +41,9 @@ enum NotificationKind {
   /// A friend tagged the viewer with `@name` in a comment.
   takeMention,
 
+  /// The same in a comment on a list.
+  listMention,
+
   /// A friend challenged the viewer to watch a saga.
   challenge,
   challengeReminder,
@@ -104,6 +107,19 @@ class MovieSuggestion {
   final String comment;
 }
 
+/// The list a notification is about.
+class ListRef {
+  const ListRef({required this.id, required this.name});
+
+  factory ListRef.fromJson(Map<String, dynamic> json) => ListRef(
+        id: (json['id'] as num).toInt(),
+        name: json['name'] as String? ?? '',
+      );
+
+  final int id;
+  final String name;
+}
+
 class NotificationItem {
   const NotificationItem({
     required this.id,
@@ -116,11 +132,15 @@ class NotificationItem {
     this.commentId,
     this.message = '',
     this.challengeKey = '',
+    this.list,
     this.createdAt,
   });
 
   /// Challenges: which one; [message] is what it is called.
   final String challengeKey;
+
+  /// Mentions in a comment on a list: the list to open.
+  final ListRef? list;
 
   final int id;
   final NotificationKind kind;
@@ -152,6 +172,7 @@ class NotificationItem {
         commentId: commentId,
         message: message,
         challengeKey: challengeKey,
+        list: list,
         createdAt: createdAt,
       );
 }
@@ -191,6 +212,7 @@ NotificationItem? _notification(Map<String, dynamic> json) {
     'movie_suggestion' => NotificationKind.movieSuggestion,
     'take_shared' => NotificationKind.takeShared,
     'take_mention' => NotificationKind.takeMention,
+    'list_mention' => NotificationKind.listMention,
     'challenge' => NotificationKind.challenge,
     'challenge_reminder' => NotificationKind.challengeReminder,
     _ => null,
@@ -209,6 +231,10 @@ NotificationItem? _notification(Map<String, dynamic> json) {
   final aboutTake = kind == NotificationKind.takeShared ||
       kind == NotificationKind.takeMention;
   if (aboutTake && take == null) return null;
+  final rawList = json['list'];
+  final list =
+      rawList is Map<String, dynamic> ? ListRef.fromJson(rawList) : null;
+  if (kind == NotificationKind.listMention && list == null) return null;
   return NotificationItem(
     id: json['id'] as int,
     kind: kind,
@@ -220,6 +246,7 @@ NotificationItem? _notification(Map<String, dynamic> json) {
     commentId: json['comment_id'] as int?,
     message: json['message'] as String? ?? '',
     challengeKey: json['challenge_key'] as String? ?? '',
+    list: list,
     createdAt:
         DateTime.tryParse(json['created_at'] as String? ?? '')?.toLocal(),
   );

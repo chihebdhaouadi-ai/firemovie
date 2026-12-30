@@ -523,13 +523,9 @@ class _CalmTakeCardState extends State<CalmTakeCard>
                 item.film.displayTitle,
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
-                style: HomeLook.text(narrow ? 17 : 20,
-                        weight: FontWeight.w600,
-                        color: HomeLook.ink,
-                        height: 1.2,
-                        tracking: -.02)
-                    .copyWith(
-                        decoration: hovered ? TextDecoration.underline : null),
+                // The first thing seen in a take, by its size.
+                style: HomeLook.title(narrow ? 20 : 24, height: 1.2).copyWith(
+                    decoration: hovered ? TextDecoration.underline : null),
               ),
             ),
           ),
@@ -541,7 +537,7 @@ class _CalmTakeCardState extends State<CalmTakeCard>
             children: [
               for (final feeling in feelings)
                 Container(
-                  padding: const EdgeInsetsDirectional.fromSTEB(9, 5, 12, 5),
+                  padding: const EdgeInsetsDirectional.fromSTEB(7, 3, 9, 3),
                   decoration: BoxDecoration(
                     color: reactionColors(feeling).$1.withValues(alpha: .22),
                     borderRadius: BorderRadius.circular(16),
@@ -549,12 +545,11 @@ class _CalmTakeCardState extends State<CalmTakeCard>
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      FeelingIcon(feeling: feeling, size: 17),
-                      const SizedBox(width: 6),
+                      FeelingIcon(feeling: feeling, size: 14),
+                      const SizedBox(width: 5),
                       Flexible(
                         child: Text(reactionLabel(l10n, feeling),
-                            style: HomeLook.text(15,
-                                weight: FontWeight.w500, color: HomeLook.ink)),
+                            style: HomeLook.text(13, color: HomeLook.ink)),
                       ),
                     ],
                   ),
@@ -689,7 +684,7 @@ class _CalmTopicCardState extends State<CalmTopicCard>
           onRevealed: () => setState(() => _revealed = true),
           loudTitle: true,
           loudBody: take.title.trim().isEmpty && take.body.trim().length <= 140,
-          titleSize: narrow ? 17 : 20,
+          titleSize: narrow || take.title.trim().length > 60 ? 20 : 24,
           bodySize: take.title.trim().isEmpty &&
                   take.body.trim().length <= 140 &&
                   !narrow
@@ -787,17 +782,13 @@ class _WordsState extends State<_Words> with FollowsShowSpoilers {
     final take = item.take;
     final body = take.body.trim();
     TextStyle style(double size, bool loud) => loud
-        ? HomeLook.text(size,
-            weight: FontWeight.w600,
-            color: HomeLook.ink,
-            height: 1.3,
-            tracking: -.015)
+        ? HomeLook.title(size, height: 1.3)
         : HomeLook.text(size, color: HomeLook.body, height: 1.5);
     if (take.spoiler && !take.isMine && !_revealed && !showSpoilers) {
       return CalmSpoilerCover(
         take: take,
         titleStyle: style(widget.titleSize, widget.loudTitle)
-            .copyWith(fontWeight: FontWeight.w600, color: HomeLook.ink),
+            .copyWith(color: HomeLook.ink),
         bodyStyle: style(widget.bodySize, widget.loudBody),
         onShow: () {
           setState(() => _revealed = true);
@@ -825,7 +816,7 @@ class _WordsState extends State<_Words> with FollowsShowSpoilers {
             take: take,
             gap: 8,
             titleStyle: style(widget.titleSize, widget.loudTitle)
-                .copyWith(fontWeight: FontWeight.w600, color: HomeLook.ink),
+                .copyWith(color: HomeLook.ink),
             body: body.isEmpty
                 ? null
                 : Text(

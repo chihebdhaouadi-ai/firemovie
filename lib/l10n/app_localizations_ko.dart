@@ -2457,6 +2457,11 @@ class AppLocalizationsKo extends AppLocalizations {
   }
 
   @override
+  String notificationListMention(String name, String list) {
+    return '$name님이 $list 댓글에서 회원님을 멘션했어요';
+  }
+
+  @override
   String notificationTakeMention(String name) {
     return '$name님이 댓글에서 회원님을 멘션했어요';
   }
@@ -4533,6 +4538,9 @@ class AppLocalizationsKo extends AppLocalizations {
   String get navDarkMode => '다크 모드';
 
   @override
+  String get collectionsActors => '배우';
+
+  @override
   String get collectionsStudios => '스튜디오';
 
   @override
@@ -5271,13 +5279,13 @@ class AppLocalizationsKo extends AppLocalizations {
   String get collectionsWatchlistEmpty => '뭘 볼지 모르는 저녁을 위해 영화를 저장해 두세요.';
 
   @override
-  String get challengesLead => '시리즈, 감독, 스튜디오를 친구와 함께 보세요.';
+  String get challengesLead => '시리즈, 배우, 감독, 스튜디오를 친구와 함께 보세요.';
 
   @override
   String get challengeNew => '새 챌린지';
 
   @override
-  String get challengesFind => '이름, 사람, 영화로 검색';
+  String get challengesFind => '영화, 배우, 감독, 스튜디오로 검색';
 
   @override
   String get challengesFilterJoined => '참여 중';

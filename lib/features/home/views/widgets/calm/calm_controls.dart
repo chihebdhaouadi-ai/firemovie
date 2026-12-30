@@ -101,20 +101,24 @@ class CalmPill extends StatelessWidget {
     this.text,
     this.icon,
     this.tone = CalmPillTone.plain,
-    this.height = 44,
+    double height = 44,
+    this.small = false,
     this.label,
     this.tooltip,
     this.selected,
     this.expand = false,
     this.badge = 0,
     this.iconColor,
-  });
+  }) : height = small ? 32 : height;
 
   final VoidCallback? onTap;
   final String? text;
   final IconData? icon;
   final CalmPillTone tone;
   final double height;
+
+  /// Beside something that matters more, where a mouse points at it.
+  final bool small;
 
   /// Name for screen readers when there is no [text].
   final String? label;
@@ -165,7 +169,11 @@ class CalmPill extends StatelessWidget {
             duration: calmMotion(HomeLook.hover),
             constraints: BoxConstraints(minHeight: height, minWidth: height),
             padding: EdgeInsets.symmetric(
-              horizontal: text == null ? 10 : (strong ? 22 : 14),
+              horizontal: small
+                  ? (strong ? 14 : 12)
+                  : text == null
+                      ? 10
+                      : (strong ? 22 : 14),
             ),
             decoration: BoxDecoration(
               color: fill,
@@ -181,7 +189,7 @@ class CalmPill extends StatelessWidget {
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
                 if (icon != null)
-                  Icon(icon, size: 19, color: iconColor ?? color),
+                  Icon(icon, size: small ? 14 : 19, color: iconColor ?? color),
                 if (icon != null && (text != null || badge > 0))
                   const SizedBox(width: 7),
                 if (text != null)
@@ -191,7 +199,7 @@ class CalmPill extends StatelessWidget {
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: HomeLook.text(
-                        15,
+                        small ? 13 : 15,
                         weight: strong || tone == CalmPillTone.soft
                             ? FontWeight.w500
                             : FontWeight.w500,

@@ -2498,6 +2498,11 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String notificationListMention(String name, String list) {
+    return 'أشار إليك $name في تعليق على $list';
+  }
+
+  @override
   String notificationTakeMention(String name) {
     return 'أشار إليك $name في تعليق';
   }
@@ -4634,6 +4639,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get navDarkMode => 'الوضع الداكن';
 
   @override
+  String get collectionsActors => 'الممثلون';
+
+  @override
   String get collectionsStudios => 'استوديوهات';
 
   @override
@@ -5412,13 +5420,14 @@ class AppLocalizationsAr extends AppLocalizations {
       'احفظ هنا أفلامًا للأمسيات التي لا تعرف فيها ماذا تشاهد.';
 
   @override
-  String get challengesLead => 'سلاسل ومخرجون واستوديوهات لتشاهدها مع أصدقائك.';
+  String get challengesLead =>
+      'سلاسل وممثلون ومخرجون واستوديوهات لتشاهدها مع أصدقائك.';
 
   @override
   String get challengeNew => 'تحدٍّ جديد';
 
   @override
-  String get challengesFind => 'ابحث باسم التحدي أو شخص أو فيلم';
+  String get challengesFind => 'ابحث بالفيلم أو الممثل أو المخرج أو الاستوديو';
 
   @override
   String get challengesFilterJoined => 'انضممت إليها';

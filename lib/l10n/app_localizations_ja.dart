@@ -2456,6 +2456,11 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
+  String notificationListMention(String name, String list) {
+    return '$nameさんが「$list」のコメントであなたをメンションしました';
+  }
+
+  @override
   String notificationTakeMention(String name) {
     return '$nameさんがコメントであなたをメンションしました';
   }
@@ -4532,6 +4537,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get navDarkMode => 'ダークモード';
 
   @override
+  String get collectionsActors => '俳優';
+
+  @override
   String get collectionsStudios => 'スタジオ';
 
   @override
@@ -5268,13 +5276,13 @@ class AppLocalizationsJa extends AppLocalizations {
   String get collectionsWatchlistEmpty => '何を見るか迷う夜のために、映画を保存しておきましょう。';
 
   @override
-  String get challengesLead => 'シリーズ、監督、スタジオを友達と一緒に。';
+  String get challengesLead => 'シリーズ、俳優、監督、スタジオを友達と一緒に。';
 
   @override
   String get challengeNew => '新しいチャレンジ';
 
   @override
-  String get challengesFind => '名前、人、映画で検索';
+  String get challengesFind => '映画、俳優、監督、スタジオで検索';
 
   @override
   String get challengesFilterJoined => '参加中';

@@ -2546,6 +2546,11 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
+  String notificationListMention(String name, String list) {
+    return '$name t’a mentionné dans un commentaire sur $list';
+  }
+
+  @override
   String notificationTakeMention(String name) {
     return '$name t’a mentionné dans un commentaire';
   }
@@ -4687,6 +4692,9 @@ class AppLocalizationsFr extends AppLocalizations {
   String get navDarkMode => 'Mode sombre';
 
   @override
+  String get collectionsActors => 'Acteurs';
+
+  @override
   String get collectionsStudios => 'Studios';
 
   @override
@@ -5458,13 +5466,13 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get challengesLead =>
-      'Sagas, cinéastes et studios à regarder entre amis.';
+      'Sagas, acteurs, cinéastes et studios à regarder entre amis.';
 
   @override
   String get challengeNew => 'Nouveau défi';
 
   @override
-  String get challengesFind => 'Chercher un nom, une personne ou un film';
+  String get challengesFind => 'Chercher par film, acteur, réalisateur, studio';
 
   @override
   String get challengesFilterJoined => 'Rejoints';

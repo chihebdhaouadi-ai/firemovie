@@ -4427,6 +4427,12 @@ abstract class AppLocalizations {
   /// **'{name} sent you a take'**
   String notificationTakeShared(String name);
 
+  /// No description provided for @notificationListMention.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} mentioned you in a comment on {list}'**
+  String notificationListMention(String name, String list);
+
   /// No description provided for @notificationTakeMention.
   ///
   /// In en, this message translates to:
@@ -7883,6 +7889,12 @@ abstract class AppLocalizations {
   /// **'Dark mode'**
   String get navDarkMode;
 
+  /// No description provided for @collectionsActors.
+  ///
+  /// In en, this message translates to:
+  /// **'Actors'**
+  String get collectionsActors;
+
   /// No description provided for @collectionsStudios.
   ///
   /// In en, this message translates to:
@@ -8972,7 +8984,7 @@ abstract class AppLocalizations {
   /// No description provided for @challengesLead.
   ///
   /// In en, this message translates to:
-  /// **'Sagas, directors and studios to watch with friends.'**
+  /// **'Sagas, actors, directors and studios to watch with friends.'**
   String get challengesLead;
 
   /// No description provided for @challengeNew.
@@ -8984,7 +8996,7 @@ abstract class AppLocalizations {
   /// No description provided for @challengesFind.
   ///
   /// In en, this message translates to:
-  /// **'Search by name, person or film'**
+  /// **'Search by film, actor, director, studio'**
   String get challengesFind;
 
   /// No description provided for @challengesFilterJoined.

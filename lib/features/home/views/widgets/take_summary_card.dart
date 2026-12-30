@@ -3,6 +3,7 @@ import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 
+import 'package:film_wise_mobile/core/theme/home_look.dart';
 import '../../../../core/api_config.dart';
 import '../../../../core/l10n_context.dart';
 import '../../../../core/theme/app_theme.dart';
@@ -110,12 +111,7 @@ class _TakeSummaryCardState extends State<TakeSummaryCard> {
               TakeTextBlock(
                 take: take,
                 titleMaxLines: 2,
-                titleStyle: TextStyle(
-                  color: LuxeColors.text,
-                  fontSize: 17,
-                  fontWeight: FontWeight.w600,
-                  height: 1.3,
-                ),
+                titleStyle: HomeLook.title(20, height: 1.3),
                 body: take.body.trim().isEmpty
                     ? null
                     : _SeeMoreText(

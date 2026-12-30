@@ -120,6 +120,9 @@ void main() {
       await tester.pumpAndSettle();
     }
 
+    // No tab for a kind the server does not have.
+    expect(
+        find.byKey(const ValueKey('challenges-filter-actors')), findsNothing);
     await choose(ChallengeFilter.joined);
     expect(cards(), findsNWidgets(2));
     await choose(ChallengeFilter.completed);
@@ -127,7 +130,7 @@ void main() {
     expect(card('batman'), findsOneWidget);
   });
 
-  testWidgets('directors, studios and films apart', (tester) async {
+  testWidgets('actors, directors, studios and films apart', (tester) async {
     WatchChallenge of(String key, String group) => WatchChallenge(
         key: key,
         name: key,
@@ -139,6 +142,7 @@ void main() {
     when(repository.fetchAll).thenAnswer((_) async => [
           of('saw', 'horror'),
           of('tarantino', 'directors'),
+          of('hanks', 'actors'),
           of('a24', 'studios'),
         ]);
     when(repository.fetchMine).thenAnswer((_) async => const []);
@@ -148,13 +152,14 @@ void main() {
         lessThan(tester.getRect(card('saw')).top));
     for (final (filter, key) in const [
       (ChallengeFilter.films, 'saw'),
+      (ChallengeFilter.actors, 'hanks'),
       (ChallengeFilter.directors, 'tarantino'),
       (ChallengeFilter.studios, 'a24'),
     ]) {
       await tester
           .tap(find.byKey(ValueKey('challenges-filter-${filter.name}')));
       await tester.pumpAndSettle();
-      for (final other in ['saw', 'tarantino', 'a24']) {
+      for (final other in ['saw', 'hanks', 'tarantino', 'a24']) {
         expect(card(other), other == key ? findsOneWidget : findsNothing,
             reason: '${filter.name} $other');
       }
