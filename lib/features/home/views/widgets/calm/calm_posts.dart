@@ -715,6 +715,9 @@ class _CalmTopicCardState extends State<CalmTopicCard>
             Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
+                // The words lead a topic; the film leads a take.
+                Expanded(child: words),
+                const SizedBox(width: PostLook.posterGap),
                 if (take.person case final person?)
                   CalmPortrait(
                     person: person,
@@ -723,8 +726,6 @@ class _CalmTopicCardState extends State<CalmTopicCard>
                   )
                 else
                   CalmPoster(film: item.film, width: PostLook.posterWidth),
-                const SizedBox(width: PostLook.posterGap),
-                Expanded(child: words),
               ],
             )
           else

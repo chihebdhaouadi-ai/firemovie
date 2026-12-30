@@ -45,7 +45,7 @@ Takes, topics and lists in the feed have sizes of their own (`PostLook`), drawn 
 | Review | 16, line 1.6 | 400 | `#E4E4E4` |
 | Text of a topic | 16, line 1.6 | 400 | `#B8B8B8` |
 
-Poster 120 x 180, corners 8, on the left, 20 from the words. Buttons 44 high. 24 above, 28 below,
+Poster 120 x 180, corners 8, 20 from the words: on the left in a take, on the right in a topic. Buttons 44 high. 24 above, 28 below,
 a `#222222` line between posts. A take shows no title of its own.
 
 ## Titles people write
