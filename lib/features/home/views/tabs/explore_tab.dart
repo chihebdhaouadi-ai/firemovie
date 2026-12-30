@@ -14,6 +14,7 @@ import '../../../../core/motion.dart';
 import '../../../../core/layout/window_size.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/theme/home_look.dart';
+import '../../../../core/theme/post_look.dart';
 import '../../../../core/widgets/luxe_palette.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../film_reviews/domain/take.dart';
@@ -654,7 +655,7 @@ class _ExploreTabState extends State<ExploreTab> {
                     primary: false,
                     clipBehavior: Clip.none,
                     // Its first title is level with the top of the first post.
-                    padding: const EdgeInsets.only(top: 36, bottom: 24),
+                    padding: const EdgeInsets.only(top: 32, bottom: 24),
                     child: side,
                   ),
                 ),
@@ -722,7 +723,7 @@ class _ExploreTabState extends State<ExploreTab> {
   Widget _inColumn(Widget child) => _wide
       ? Padding(
           padding: const EdgeInsets.symmetric(
-              horizontal: _postReach, vertical: _PostGround.above),
+              horizontal: _postReach, vertical: _PostGround.above * 2),
           child: child,
         )
       : child;
@@ -847,11 +848,11 @@ class _ExploreTabState extends State<ExploreTab> {
                   ? const SizedBox.shrink()
                   : _wide
                       ? Divider(
-                          height: 17,
+                          height: 1,
                           thickness: 1,
                           indent: _postReach,
                           endIndent: _postReach,
-                          color: HomeLook.line)
+                          color: PostLook.divider)
                       : const _PostGap(),
               itemBuilder: (context, index) {
                 if (index < lead) return _inColumn(_listLoadError(context));
@@ -911,18 +912,28 @@ class _PostGroundState extends State<_PostGround> {
           // Screen readers have the words and the replies for this.
           excludeFromSemantics: true,
           onTap: widget.onTap,
-          child: AnimatedContainer(
-            duration: calmMotion(HomeLook.hover),
-            padding: const EdgeInsets.symmetric(
-                horizontal: _ExploreTabState._postReach,
-                vertical: _PostGround.above),
-            decoration: BoxDecoration(
-              color: _hovered
-                  ? HomeLook.hovered
-                  : HomeLook.hovered.withValues(alpha: 0),
-              borderRadius: BorderRadius.circular(16),
-            ),
-            child: widget.child,
+          child: Stack(
+            children: [
+              // A little inside the lines above and below it.
+              Positioned.fill(
+                top: _PostGround.above,
+                bottom: _PostGround.above,
+                child: AnimatedContainer(
+                  duration: calmMotion(HomeLook.hover),
+                  decoration: BoxDecoration(
+                    color: _hovered
+                        ? HomeLook.hovered
+                        : HomeLook.hovered.withValues(alpha: 0),
+                    borderRadius: BorderRadius.circular(16),
+                  ),
+                ),
+              ),
+              Padding(
+                padding: const EdgeInsets.symmetric(
+                    horizontal: _ExploreTabState._postReach),
+                child: widget.child,
+              ),
+            ],
           ),
         ),
       );

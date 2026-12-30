@@ -9,7 +9,7 @@ import '../../../../core/auth/auth_gate.dart';
 import '../../../../core/l10n_context.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../../core/widgets/luxe_palette.dart';
-import '../../../../core/theme/home_look.dart';
+import '../../../../core/theme/post_look.dart';
 import '../../../film_reviews/presentation/widgets/post_tag.dart';
 import '../../../film_reviews/presentation/widgets/post_action.dart';
 import '../../../film_reviews/presentation/widgets/take_heart.dart'
@@ -284,14 +284,14 @@ class _ExploreMovieListCardState extends State<ExploreMovieListCard> {
 
     // As the other posts: phones give the name a line of its own.
     final narrow = MediaQuery.sizeOf(context).width < 600;
-    const photo = 40.0;
+    final photo = narrow ? 40.0 : 32.0;
     final name = _ownerTarget(
       key: Key('explore-list-owner-name-${list.id}'),
       child: Text(
         owner.username,
         maxLines: 1,
         overflow: TextOverflow.ellipsis,
-        style: HomeLook.text(15, weight: FontWeight.w500, color: HomeLook.ink),
+        style: PostLook.name,
       ),
     );
     final kind = PostTag(
@@ -303,7 +303,7 @@ class _ExploreMovieListCardState extends State<ExploreMovieListCard> {
         : Text(
             relativeTakeTime(context, createdAt),
             maxLines: 1,
-            style: HomeLook.text(15, color: HomeLook.muted),
+            style: PostLook.detail,
           );
     // Anywhere on the card opens the list; its buttons keep their own taps.
     return MouseRegion(
@@ -313,8 +313,10 @@ class _ExploreMovieListCardState extends State<ExploreMovieListCard> {
         // Screen readers have the covers and the title for this.
         excludeFromSemantics: true,
         onTap: widget.onOpenList,
-        child: _card(l10n, list,
-            narrow: narrow, name: name, kind: kind, age: age, photo: photo),
+        child: PostTextSize(
+          child: _card(l10n, list,
+              narrow: narrow, name: name, kind: kind, age: age, photo: photo),
+        ),
       ),
     );
   }
@@ -331,7 +333,7 @@ class _ExploreMovieListCardState extends State<ExploreMovieListCard> {
     final owner = list.owner;
     return Padding(
       key: Key('explore-list-${list.id}'),
-      padding: EdgeInsets.symmetric(vertical: narrow ? 12 : 20),
+      padding: PostLook.padding,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -345,7 +347,7 @@ class _ExploreMovieListCardState extends State<ExploreMovieListCard> {
                   size: photo,
                 ),
               ),
-              const SizedBox(width: 12),
+              SizedBox(width: narrow ? 12 : 10),
               Expanded(
                 child: narrow
                     ? Column(
@@ -387,6 +389,28 @@ class _ExploreMovieListCardState extends State<ExploreMovieListCard> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.baseline,
+                  textBaseline: TextBaseline.alphabetic,
+                  children: [
+                    Flexible(
+                      child: InkWell(
+                        key: Key('explore-list-title-${list.id}'),
+                        onTap: widget.onOpenList,
+                        child: Text(
+                          list.name,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: PostLook.title,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 10),
+                    Text(l10n.listFilmCount(list.filmCount),
+                        style: PostLook.detail),
+                  ],
+                ),
+                const SizedBox(height: 12),
                 Semantics(
                   button: true,
                   label: '${l10n.exploreCollectionOpen}: ${list.name}',
@@ -399,38 +423,7 @@ class _ExploreMovieListCardState extends State<ExploreMovieListCard> {
                     onOpenFilm: _openFilm,
                   ),
                 ),
-                const SizedBox(height: 12),
-                Wrap(
-                  spacing: 12,
-                  runSpacing: 6,
-                  crossAxisAlignment: WrapCrossAlignment.center,
-                  children: [
-                    InkWell(
-                      key: Key('explore-list-title-${list.id}'),
-                      onTap: widget.onOpenList,
-                      child: Text(
-                        list.name,
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
-                        style: HomeLook.title(20),
-                      ),
-                    ),
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                          horizontal: 10, vertical: 4),
-                      decoration: BoxDecoration(
-                        color: HomeLook.accent.withValues(alpha: .16),
-                        borderRadius: BorderRadius.circular(8),
-                      ),
-                      child: Text(
-                        l10n.listFilmCount(list.filmCount),
-                        style: HomeLook.text(15,
-                            weight: FontWeight.w500, color: HomeLook.accent),
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 12),
+                const SizedBox(height: 20),
                 Row(
                   children: [
                     PostAction(

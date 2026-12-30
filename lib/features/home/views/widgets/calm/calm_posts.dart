@@ -10,6 +10,7 @@ import '../../../../../core/l10n_context.dart';
 import '../../../../../core/motion.dart';
 import '../../../../../core/show_spoilers.dart';
 import '../../../../../core/theme/home_look.dart';
+import '../../../../../core/theme/post_look.dart';
 import '../../../../film_reviews/data/review_repository.dart';
 import '../../../../film_reviews/data/take_actions_repository.dart';
 import '../../../../film_reviews/domain/poll_option.dart';
@@ -123,10 +124,18 @@ class CalmPoster extends StatelessWidget {
 
 /// The portrait of the person a topic is about, which opens their page.
 class CalmPortrait extends StatelessWidget {
-  const CalmPortrait({super.key, required this.person, required this.width});
+  const CalmPortrait({
+    super.key,
+    required this.person,
+    required this.width,
+    this.height,
+  });
 
   final TopicPerson person;
   final double width;
+
+  /// A little under a poster's when left out.
+  final double? height;
 
   @override
   Widget build(BuildContext context) {
@@ -139,7 +148,10 @@ class CalmPortrait extends StatelessWidget {
       builder: (context, hovered) => CalmLift(
         lifted: hovered,
         child: PersonPhoto(
-            person: person, width: width, height: width * 1.3, radius: radius),
+            person: person,
+            width: width,
+            height: height ?? width * 1.3,
+            radius: radius),
       ),
     );
   }
@@ -232,11 +244,7 @@ class _Author extends StatelessWidget {
             take.authorName,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: HomeLook.text(
-              15,
-              weight: FontWeight.w500,
-              color: HomeLook.ink,
-            ).copyWith(
+            style: PostLook.name.copyWith(
               decoration: hovered ? TextDecoration.underline : null,
             ),
           );
@@ -247,7 +255,7 @@ class _Author extends StatelessWidget {
       final age = Text(
         when,
         maxLines: 1,
-        style: HomeLook.text(15, color: HomeLook.muted),
+        style: PostLook.detail,
       );
       return Row(
         children: [
@@ -268,9 +276,10 @@ class _Author extends StatelessWidget {
                     TakeAvatar(
                       name: take.authorName,
                       url: take.authorAvatarUrl,
-                      size: 40,
+                      // As tall as the lines beside it.
+                      size: narrow ? 40 : 32,
                     ),
-                    const SizedBox(width: 12),
+                    SizedBox(width: narrow ? 12 : 10),
                     Flexible(
                       child: narrow
                           ? Column(
@@ -489,8 +498,8 @@ class _CalmTakeCardState extends State<CalmTakeCard>
 
   @override
   Widget build(BuildContext context) => LayoutBuilder(
-        builder: (context, constraints) =>
-            _card(context, narrow: constraints.maxWidth < 480),
+        builder: (context, constraints) => PostTextSize(
+            child: _card(context, narrow: constraints.maxWidth < 480)),
       );
 
   Widget _card(BuildContext context, {required bool narrow}) {
@@ -506,8 +515,10 @@ class _CalmTakeCardState extends State<CalmTakeCard>
       reviews: widget.reviews,
       onOpen: open,
       onChanged: keep,
-      titleSize: 17,
-      bodySize: 17,
+      // The film is the title.
+      withTitle: false,
+      titleStyle: PostLook.title,
+      bodyStyle: PostLook.review,
     );
     final words = Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -523,8 +534,7 @@ class _CalmTakeCardState extends State<CalmTakeCard>
                 item.film.displayTitle,
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
-                // The first thing seen in a take, by its size.
-                style: HomeLook.title(narrow ? 20 : 24, height: 1.2).copyWith(
+                style: PostLook.title.copyWith(
                     decoration: hovered ? TextDecoration.underline : null),
               ),
             ),
@@ -549,7 +559,7 @@ class _CalmTakeCardState extends State<CalmTakeCard>
                       const SizedBox(width: 5),
                       Flexible(
                         child: Text(reactionLabel(l10n, feeling),
-                            style: HomeLook.text(13, color: HomeLook.ink)),
+                            style: HomeLook.text(12, color: HomeLook.ink)),
                       ),
                     ],
                   ),
@@ -557,13 +567,13 @@ class _CalmTakeCardState extends State<CalmTakeCard>
             ],
           ),
         ],
-        if (!narrow) ...[const SizedBox(height: 18), said],
+        if (!narrow) ...[const SizedBox(height: 12), said],
       ],
     );
     // Open on the page, as topics are; a line between posts is enough.
     return Padding(
       key: ValueKey('calm-take-${take.id}'),
-      padding: EdgeInsets.symmetric(vertical: narrow ? 12 : 20),
+      padding: PostLook.padding,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -577,15 +587,15 @@ class _CalmTakeCardState extends State<CalmTakeCard>
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               if (hasFilm(item)) ...[
-                CalmPoster(film: item.film, width: narrow ? 92 : 148),
-                SizedBox(width: narrow ? 16 : 24),
+                CalmPoster(film: item.film, width: PostLook.posterWidth),
+                const SizedBox(width: PostLook.posterGap),
               ],
               Expanded(child: words),
             ],
           ),
           // Phones: the words get the whole width, under the film.
           if (narrow) ...[const SizedBox(height: 14), said],
-          const SizedBox(height: 16),
+          const SizedBox(height: 20),
           _Actions(
             item: item,
             reviews: widget.reviews,
@@ -652,8 +662,8 @@ class _CalmTopicCardState extends State<CalmTopicCard>
 
   @override
   Widget build(BuildContext context) => LayoutBuilder(
-        builder: (context, constraints) =>
-            _card(context, narrow: constraints.maxWidth < 480),
+        builder: (context, constraints) => PostTextSize(
+            child: _card(context, narrow: constraints.maxWidth < 480)),
       );
 
   Widget _card(BuildContext context, {required bool narrow}) {
@@ -671,10 +681,9 @@ class _CalmTopicCardState extends State<CalmTopicCard>
             key: ValueKey('calm-topic-subject-${take.id}'),
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: HomeLook.text(15,
-                weight: FontWeight.w500, color: HomeLook.muted),
+            style: PostLook.label,
           ),
-          const SizedBox(height: 6),
+          const SizedBox(height: 4),
         ],
         _Words(
           item: item,
@@ -682,20 +691,17 @@ class _CalmTopicCardState extends State<CalmTopicCard>
           onOpen: open,
           onChanged: keep,
           onRevealed: () => setState(() => _revealed = true),
-          loudTitle: true,
-          loudBody: take.title.trim().isEmpty && take.body.trim().length <= 140,
-          titleSize: narrow || take.title.trim().length > 60 ? 20 : 24,
-          bodySize: take.title.trim().isEmpty &&
-                  take.body.trim().length <= 140 &&
-                  !narrow
-              ? 20
-              : 17,
+          titleStyle: PostLook.title,
+          // A few words without a title are one themselves.
+          bodyStyle: take.title.trim().isEmpty && take.body.trim().length <= 140
+              ? PostLook.title
+              : PostLook.body,
         ),
       ],
     );
     return Padding(
       key: ValueKey('calm-topic-${take.id}'),
-      padding: EdgeInsets.symmetric(vertical: narrow ? 12 : 20),
+      padding: PostLook.padding,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -704,17 +710,21 @@ class _CalmTopicCardState extends State<CalmTopicCard>
             when: _age(context, take),
             menu: menu(widget.reviews, onRemoved: widget.onRemoved),
           ),
-          const SizedBox(height: 18),
+          const SizedBox(height: 16),
           if (take.person != null || hasFilm(item))
             Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Expanded(child: words),
-                SizedBox(width: narrow ? 14 : 24),
                 if (take.person case final person?)
-                  CalmPortrait(person: person, width: narrow ? 76 : 104)
+                  CalmPortrait(
+                    person: person,
+                    width: PostLook.posterWidth,
+                    height: PostLook.posterHeight,
+                  )
                 else
-                  CalmPoster(film: item.film, width: narrow ? 76 : 104),
+                  CalmPoster(film: item.film, width: PostLook.posterWidth),
+                const SizedBox(width: PostLook.posterGap),
+                Expanded(child: words),
               ],
             )
           else
@@ -727,7 +737,7 @@ class _CalmTopicCardState extends State<CalmTopicCard>
             const SizedBox(height: 18),
             TopicVideo(url: url),
           ],
-          const SizedBox(height: 14),
+          const SizedBox(height: 20),
           _Actions(
             item: item,
             reviews: widget.reviews,
@@ -748,16 +758,15 @@ class _Words extends StatefulWidget {
     required this.reviews,
     required this.onOpen,
     required this.onChanged,
-    required this.titleSize,
-    required this.bodySize,
-    this.loudTitle = false,
-    this.loudBody = false,
+    required this.titleStyle,
+    required this.bodyStyle,
+    this.withTitle = true,
     this.onRevealed,
   });
 
-  /// Drawn as a headline: the title, or a few words that have none.
-  final bool loudTitle;
-  final bool loudBody;
+  /// Whether the post's own title shows. Words that are only a title always
+  /// do.
+  final bool withTitle;
 
   /// Called when a covered spoiler is asked for.
   final VoidCallback? onRevealed;
@@ -766,8 +775,8 @@ class _Words extends StatefulWidget {
   final ReviewRepository reviews;
   final VoidCallback onOpen;
   final ValueChanged<Take> onChanged;
-  final double titleSize;
-  final double bodySize;
+  final TextStyle titleStyle;
+  final TextStyle bodyStyle;
 
   @override
   State<_Words> createState() => _WordsState();
@@ -781,15 +790,13 @@ class _WordsState extends State<_Words> with FollowsShowSpoilers {
     final item = widget.item;
     final take = item.take;
     final body = take.body.trim();
-    TextStyle style(double size, bool loud) => loud
-        ? HomeLook.title(size, height: 1.3)
-        : HomeLook.text(size, color: HomeLook.body, height: 1.5);
+    final title = widget.withTitle || body.isEmpty ? null : '';
     if (take.spoiler && !take.isMine && !_revealed && !showSpoilers) {
       return CalmSpoilerCover(
         take: take,
-        titleStyle: style(widget.titleSize, widget.loudTitle)
-            .copyWith(color: HomeLook.ink),
-        bodyStyle: style(widget.bodySize, widget.loudBody),
+        title: title,
+        titleStyle: widget.titleStyle,
+        bodyStyle: widget.bodyStyle,
         onShow: () {
           setState(() => _revealed = true);
           widget.onRevealed?.call();
@@ -804,10 +811,8 @@ class _WordsState extends State<_Words> with FollowsShowSpoilers {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         if (scene.isNotEmpty) ...[
-          Text(scene,
-              style: HomeLook.text(15,
-                  weight: FontWeight.w500, color: HomeLook.muted)),
-          const SizedBox(height: 6),
+          Text(scene, style: PostLook.label),
+          const SizedBox(height: 4),
         ],
         CalmTap(
           onTap: widget.onOpen,
@@ -815,15 +820,15 @@ class _WordsState extends State<_Words> with FollowsShowSpoilers {
           builder: (context, _) => TakeTextBlock(
             take: take,
             gap: 8,
-            titleStyle: style(widget.titleSize, widget.loudTitle)
-                .copyWith(color: HomeLook.ink),
+            title: title,
+            titleStyle: widget.titleStyle,
             body: body.isEmpty
                 ? null
                 : Text(
                     body,
                     maxLines: 8,
                     overflow: TextOverflow.ellipsis,
-                    style: style(widget.bodySize, widget.loudBody),
+                    style: widget.bodyStyle,
                   ),
           ),
         ),
@@ -853,7 +858,11 @@ class CalmSpoilerCover extends StatelessWidget {
     required this.onShow,
     required this.titleStyle,
     required this.bodyStyle,
+    this.title,
   });
+
+  /// Shown for the post's own title; empty for none.
+  final String? title;
 
   final Take take;
   final VoidCallback onShow;
@@ -869,6 +878,7 @@ class CalmSpoilerCover extends StatelessWidget {
       child: TakeTextBlock(
         take: take,
         gap: 8,
+        title: title,
         titleStyle: titleStyle,
         titleMaxLines: 2,
         body: body.isEmpty

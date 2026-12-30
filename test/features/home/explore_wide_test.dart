@@ -414,6 +414,38 @@ void main() {
           findsOneWidget);
     });
 
+    testWidgets('both keep the poster on the left, 120 by 180', (tester) async {
+      await _pump(
+        tester,
+        _Reviews(explore: [
+          _item(1, 'Heat', 'A verdict', tag: TakeTag.review),
+          _item(2, 'Heat', 'Best heist?', tag: TakeTag.question),
+        ]),
+      );
+      for (final (card, words) in [
+        ('calm-take-1', 'A verdict'),
+        ('calm-topic-2', 'Best heist?'),
+      ]) {
+        final poster = tester.getRect(
+            find.descendant(of: _key(card), matching: find.byType(CalmPoster)));
+        final text = tester.getRect(
+            find.descendant(of: _key(card), matching: find.text(words)));
+        expect(poster.size, const Size(120, 180));
+        expect(poster.left, tester.getRect(_key(card)).left);
+        expect(text.left, poster.right + 20);
+      }
+    });
+
+    testWidgets('their text is drawn at the sizes written', (tester) async {
+      await _pump(
+        tester,
+        _Reviews(explore: [_item(1, 'Heat', 'A verdict', tag: TakeTag.review)]),
+      );
+      final review = find.text('A verdict');
+      expect(tester.widget<Text>(review).style?.fontSize, 16);
+      expect(MediaQuery.textScalerOf(tester.element(review)).scale(16), 16);
+    });
+
     testWidgets('a heart given on the card is on its page too', (tester) async {
       Session.token = 'token';
       addTearDown(() => Session.token = '');

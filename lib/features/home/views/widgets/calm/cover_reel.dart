@@ -9,6 +9,7 @@ import 'package:flutter/services.dart';
 import '../../../../../core/l10n_context.dart';
 import '../../../../../core/motion.dart';
 import '../../../../../core/theme/home_look.dart';
+import '../../../../../core/theme/post_look.dart';
 import '../../../../movie_lists/data/movie_list.dart';
 import 'calm_controls.dart';
 import 'calm_poster.dart';
@@ -48,7 +49,7 @@ class _CoverReelState extends State<CoverReel> {
   static const _shown = .64;
 
   /// Large enough to tell the films, small enough to leave the post its words.
-  static const _widest = 116.0;
+  static const _widest = PostLook.posterWidth;
   static const _hold = Duration(milliseconds: 320);
   static const _again = Duration(seconds: 4);
 
@@ -164,7 +165,7 @@ class _CoverReelState extends State<CoverReel> {
           final step = width * _shown;
           final scrolls = count > _slots;
           final length = width + (math.max(count, _slots) - 1) * step;
-          final radius = (width * .07).clamp(5.0, 12.0);
+          final radius = (width * .07).clamp(5.0, PostLook.posterRadius);
           final rtl = Directionality.of(context) == TextDirection.rtl;
 
           double offset() => _scroll.hasClients ? _scroll.offset : 0;
