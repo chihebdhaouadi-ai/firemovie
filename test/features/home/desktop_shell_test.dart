@@ -278,24 +278,26 @@ void main() {
 
   testWidgets('wide windows open on Explore, with its own side column',
       (tester) async {
-    await _pumpHome(tester, const Size(1440, 900));
+    await _pumpHome(tester, const Size(1600, 900));
 
     // No You / Inbox / Collections bar: the side nav has those.
     expect(find.text(_en.homeTabYou), findsNothing);
     expect(find.byType(ExploreTab), findsOneWidget);
     expect(find.byKey(const ValueKey('explore-side')), findsOneWidget);
     expect(find.byKey(const ValueKey('desktop-right-rail')), findsNothing);
-    // They are centred together, then the column goes a little further out.
+    // They are centred together.
     final posts =
         tester.getRect(find.byKey(const ValueKey('explore-feed-column')));
     final side = tester.getRect(find.byKey(const ValueKey('explore-side')));
-    expect(posts.width, 693);
+    expect(posts.width, 798);
+    // Its edges are those of the other pages.
+    expect(side.right - posts.left, PageWidth.page);
     // It starts under the filter bar, not beside it.
     final kinds = tester.getRect(find.byKey(const ValueKey('explore-kinds')));
     expect(side.top, greaterThan(kinds.bottom));
     expect(
-      (posts.left + side.right - 30) / 2,
-      moreOrLessEquals((DesktopSideNav.labelledWidth + 1440) / 2, epsilon: 1),
+      (posts.left + side.right) / 2,
+      moreOrLessEquals((DesktopSideNav.labelledWidth + 1600) / 2, epsilon: 1),
     );
   });
 

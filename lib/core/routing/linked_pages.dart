@@ -143,7 +143,7 @@ class _LinkedPageState<T> extends State<LinkedPage<T>> {
               : AppColors.background;
           return Scaffold(
             backgroundColor: background,
-            appBar: const SubpageAppBar(maxWidth: 1080, gutter: 20),
+            appBar: const SubpageAppBar(maxWidth: PageWidth.page, gutter: 20),
             body: Center(
               child: error == null
                   ? const ShimmerLoading(LoadingShape.page)

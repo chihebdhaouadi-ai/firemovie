@@ -26,8 +26,12 @@ const double _wideGutter = 24;
 /// Room beside the feed on phones.
 const double _phoneGutter = 16;
 
-/// Widest the Explore feed grows on wide windows.
-const double _wideMaxWidth = 693;
+/// Between the posts and the column beside them, at its widest.
+const double _sideRoom = 86;
+
+/// Widest the Explore feed grows on wide windows: with its side column it is
+/// as wide as the other pages.
+const double _wideMaxWidth = PageWidth.page - _sideRoom - ExploreSide.width;
 
 /// Page width from which the side column fits beside the feed.
 const double _sideFromWidth = 900;

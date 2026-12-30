@@ -539,7 +539,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
                       wide ? 12 : 0, inset, wide ? 12 : 0, 56),
                   child: Center(
                     child: ConstrainedBox(
-                      constraints: BoxConstraints(maxWidth: 1080 + gutter * 2),
+                      constraints:
+                          BoxConstraints(maxWidth: PageWidth.page + gutter * 2),
                       child: profile == null
                           ? _waiting(l10n, canGoBack: canGoBack)
                           : Column(

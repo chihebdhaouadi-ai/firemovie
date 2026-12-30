@@ -39,7 +39,8 @@ class GamesScreen extends StatelessWidget implements AddressedPage {
                 child: Center(
                   child: Container(
                     constraints: BoxConstraints(
-                        maxWidth: 1080 + 40, minHeight: constraints.maxHeight),
+                        maxWidth: PageWidth.page + 40,
+                        minHeight: constraints.maxHeight),
                     padding: EdgeInsets.fromLTRB(20, wide ? 24 : 8, 20, 32),
                     child: Column(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,

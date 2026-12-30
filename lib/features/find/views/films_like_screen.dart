@@ -26,7 +26,7 @@ class FilmsLikeScreen extends StatelessWidget {
           padding: EdgeInsets.fromLTRB(20, wide ? 16 : 4, 20, 56),
           child: Center(
             child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 1080),
+              constraints: const BoxConstraints(maxWidth: PageWidth.page),
               child: Column(
                 key: const ValueKey('films-like-all'),
                 crossAxisAlignment: CrossAxisAlignment.stretch,

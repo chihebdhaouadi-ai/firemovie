@@ -597,11 +597,16 @@ class _ExploreTabState extends State<ExploreTab> {
   ) {
     final side = widget.side;
     return LayoutBuilder(builder: (context, constraints) {
-      final beside = side == null ? 0.0 : _sideGap + ExploreSide.width;
-      final start = math.max(
-        0.0,
-        (constraints.maxWidth - widget.columnWidth! - beside) / 2,
-      );
+      final least = side == null ? 0.0 : _sideGap + ExploreSide.width;
+      final free =
+          math.max(0.0, constraints.maxWidth - widget.columnWidth! - least);
+      // A little further from the posts where the window has the room.
+      final out = side == null
+          ? 0.0
+          : math.min(_sideOut, math.max(0.0, free - 2 * _postReach));
+      final beside = least + out;
+      // Posts and column stand in the middle together.
+      final start = (free - out) / 2;
       final posts = _posts(
         context,
         entries ?? const [],
@@ -615,8 +620,7 @@ class _ExploreTabState extends State<ExploreTab> {
         children: [
           posts,
           PositionedDirectional(
-            // A little further from the posts where the window has the room.
-            end: start - math.min(_sideOut, math.max(0, start - _postReach)),
+            end: start,
             top: 0,
             bottom: 0,
             width: ExploreSide.width,

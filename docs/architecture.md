@@ -110,7 +110,7 @@ there, between the side nav and the rail. Code outside the column reaches it thr
 `CenterNavigatorScope.of(context)` (`lib/core/layout/center_navigator.dart`); code inside
 uses `Navigator.of(context)` as usual. Named routes (`/`, login) need the root navigator
 (`rootNavigator: true`). A `NavigatorObserver` tells the side nav which page is open so it
-highlights the right item. Explore fills its column, so the mouse wheel works over the margins, and keeps its posts 693 pt wide, centred; other content keeps its readable width
+highlights the right item. Explore fills its column, so the mouse wheel works over the margins, and keeps its posts 798 pt wide (1184 with its side column, like the other pages: `PageWidth`), centred; other content keeps its readable width
 (`tokens.maxContentWidth`, the inbox panes). The web build fills the browser window
 (`web/index.html`); the old iPhone frame is gone. That page also gives phone browsers the app's
 colour for their bars (from the `theme-color` Flutter writes), keeps `#app` inside the safe area,

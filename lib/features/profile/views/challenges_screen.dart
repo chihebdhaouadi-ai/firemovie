@@ -186,7 +186,7 @@ class _ChallengesScreenState extends State<ChallengesScreen> {
           padding: EdgeInsets.fromLTRB(20, canPop ? 8 : 24, 20, 56),
           child: Center(
             child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 1080),
+              constraints: const BoxConstraints(maxWidth: PageWidth.page),
               child: LayoutBuilder(builder: (context, constraints) {
                 final beside = constraints.maxWidth >= 860;
                 final side =

@@ -1,5 +1,18 @@
 import 'package:flutter/widgets.dart';
 
+/// How wide pages grow in a large window. They share these, so that their
+/// edges stay in line when going from one to another.
+abstract final class PageWidth {
+  /// Collections, profiles, films and lists; Explore with its side column.
+  static const page = 1184.0;
+
+  /// Pages that are one list, such as Notifications and Search.
+  static const column = 736.0;
+
+  /// A post and its replies.
+  static const post = 897.0;
+}
+
 /// Material 3 window size classes: the one breakpoint vocabulary for the app.
 ///
 /// Layout decisions read the window's *width*, never the platform, so a

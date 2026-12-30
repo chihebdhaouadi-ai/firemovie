@@ -429,8 +429,8 @@ class _FilmDetailScreenState extends State<FilmDetailScreen> {
                           SliverToBoxAdapter(
                             child: Center(
                               child: ConstrainedBox(
-                                constraints:
-                                    const BoxConstraints(maxWidth: 1080),
+                                constraints: const BoxConstraints(
+                                    maxWidth: PageWidth.page + 2 * 20),
                                 child: Padding(
                                   padding: EdgeInsets.fromLTRB(
                                       20, _isWide ? 16 : 4, 20, 56),

@@ -1,3 +1,4 @@
+import 'package:film_wise_mobile/core/layout/window_size.dart';
 import 'package:film_wise_mobile/core/theme/app_icons.dart';
 import 'package:film_wise_mobile/core/theme/app_theme.dart';
 import 'package:film_wise_mobile/features/home/views/widgets/calm/page_bar.dart';
@@ -31,7 +32,10 @@ void main() {
                 ),
                 body: const Align(
                   alignment: Alignment.topCenter,
-                  child: SizedBox(key: Key('body'), width: 608, height: 40),
+                  child: SizedBox(
+                      key: Key('body'),
+                      width: PageWidth.column - 2 * 16,
+                      height: 40),
                 ),
               ),
             ),

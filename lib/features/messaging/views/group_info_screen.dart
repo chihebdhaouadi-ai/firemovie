@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:bootstrap_icons/bootstrap_icons.dart';
 import 'package:flutter/material.dart';
 
+import '../../../core/layout/window_size.dart';
 import '../../../core/l10n_context.dart';
 import '../../../core/widgets/avatar_frame.dart';
 import '../../../core/widgets/luxe_palette.dart';
@@ -164,7 +165,7 @@ class _GroupInfoScreenState extends State<GroupInfoScreen> {
       backgroundColor: LuxeColors.bg,
       appBar: SubpageAppBar(title: l10n.groupInfoTitle, gutter: 0),
       body: LayoutBuilder(builder: (context, box) {
-        final side = math.max(20.0, (box.maxWidth - 640) / 2);
+        final side = math.max(20.0, (box.maxWidth - PageWidth.column) / 2);
         return ListView(
           // A readable width on wide windows.
           padding: EdgeInsets.fromLTRB(side, 12, side, 32),

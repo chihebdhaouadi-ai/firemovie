@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:share_plus/share_plus.dart';
 
+import '../../../core/layout/window_size.dart';
 import '../../../core/widgets/shimmer_loading.dart';
 import '../../../core/l10n_context.dart';
 import '../../../core/theme/app_theme.dart';
@@ -75,7 +76,7 @@ class EditFilmListScreen extends StatelessWidget {
       backgroundColor: LuxeColors.bg,
       appBar: SubpageAppBar(
         title: l10n.homeEditList(title),
-        maxWidth: 1080,
+        maxWidth: PageWidth.page,
         actions: [
           BarEdge(
               child: SizedBox.square(
@@ -93,7 +94,7 @@ class EditFilmListScreen extends StatelessWidget {
       body: Align(
         alignment: Alignment.topCenter,
         child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 1080),
+          constraints: const BoxConstraints(maxWidth: PageWidth.page),
           child: BlocBuilder<HomeBloc, HomeScreenState>(
             builder: (context, state) {
               final section = state is HomeLoaded ? state.sections[list] : null;

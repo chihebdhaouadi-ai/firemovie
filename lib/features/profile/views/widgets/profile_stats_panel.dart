@@ -196,7 +196,7 @@ class _ProfileStatsPanelState extends State<ProfileStatsPanel> {
       return Align(
         alignment: AlignmentDirectional.topStart,
         child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 960),
+          constraints: const BoxConstraints(maxWidth: 1052),
           child: Column(
             key: const ValueKey('profile-stats'),
             crossAxisAlignment: CrossAxisAlignment.stretch,

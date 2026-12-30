@@ -168,8 +168,6 @@ class WideDiscussion extends StatefulWidget {
 
 class _WideDiscussionState extends State<WideDiscussion>
     with FollowsShowSpoilers {
-  static const _width = 780.0;
-
   final _scroll = ScrollController();
   final Map<int, GlobalKey> _keys = {};
 
@@ -403,7 +401,8 @@ class _WideDiscussionState extends State<WideDiscussion>
                   child: Align(
                     alignment: Alignment.topCenter,
                     child: ConstrainedBox(
-                      constraints: const BoxConstraints(maxWidth: _width),
+                      constraints:
+                          const BoxConstraints(maxWidth: PageWidth.post),
                       child: Padding(
                         padding: MediaQuery.sizeOf(context).width < 600
                             ? const EdgeInsets.fromLTRB(16, 4, 16, 40)
@@ -1019,7 +1018,7 @@ class _WideDiscussionState extends State<WideDiscussion>
             child: Center(
               heightFactor: 1,
               child: ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: _width),
+                constraints: const BoxConstraints(maxWidth: PageWidth.post),
                 child: Padding(
                   padding: MediaQuery.sizeOf(context).width < 600
                       ? const EdgeInsets.fromLTRB(12, 10, 12, 10)

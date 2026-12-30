@@ -596,7 +596,7 @@ class _MovieListScreenState extends State<MovieListScreen> {
                 padding: EdgeInsets.fromLTRB(20, 16 + inset, 20, 56),
                 child: Center(
                   child: ConstrainedBox(
-                    constraints: const BoxConstraints(maxWidth: 1080),
+                    constraints: const BoxConstraints(maxWidth: PageWidth.page),
                     child: LayoutBuilder(
                       builder: (context, constraints) => Column(
                         crossAxisAlignment: CrossAxisAlignment.stretch,

@@ -371,7 +371,7 @@ class _ChallengeScreenState extends State<ChallengeScreen> {
         padding: EdgeInsets.fromLTRB(20, wide ? 16 : 4, 20, 56),
         child: Center(
           child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 1080),
+            constraints: const BoxConstraints(maxWidth: PageWidth.page),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [

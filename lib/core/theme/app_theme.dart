@@ -1,3 +1,4 @@
+import '../layout/window_size.dart';
 import 'package:flutter/material.dart';
 
 import 'app_palette.dart';
@@ -121,7 +122,7 @@ class AppTokens extends ThemeExtension<AppTokens> {
     filmTileWidth: 78,
     recommendCardWidth: 77,
     generateButtonHeight: 48,
-    maxContentWidth: 640,
+    maxContentWidth: PageWidth.column,
     logoHeight: 28,
     posterAspectRatio: 2 / 3,
     iconSmall: 16,

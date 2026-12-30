@@ -127,7 +127,7 @@ class SubpageAppBar extends StatelessWidget implements PreferredSizeWidget {
     super.key,
     this.title,
     this.actions = const [],
-    this.maxWidth = 640,
+    this.maxWidth = PageWidth.column,
     this.gutter = 16,
     this.destination = false,
   });
