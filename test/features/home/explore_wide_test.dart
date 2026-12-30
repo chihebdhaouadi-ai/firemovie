@@ -414,7 +414,8 @@ void main() {
           findsOneWidget);
     });
 
-    testWidgets('both keep the poster on the left, 120 by 180', (tester) async {
+    testWidgets('a take has its poster on the left, a topic on the right',
+        (tester) async {
       await _pump(
         tester,
         _Reviews(explore: [
@@ -431,8 +432,14 @@ void main() {
         final text = tester.getRect(
             find.descendant(of: _key(card), matching: find.text(words)));
         expect(poster.size, const Size(120, 180));
-        expect(poster.left, tester.getRect(_key(card)).left);
-        expect(text.left, poster.right + 20);
+        final whole = tester.getRect(_key(card));
+        if (card == 'calm-take-1') {
+          expect(poster.left, whole.left);
+          expect(text.left, poster.right + 20);
+        } else {
+          expect(poster.right, whole.right);
+          expect(text.left, whole.left);
+        }
       }
     });
 
