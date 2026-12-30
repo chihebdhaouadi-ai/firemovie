@@ -38,6 +38,13 @@ class WideTextScaler extends TextScaler {
   int get hashCode => Object.hash(WideTextScaler, own);
 }
 
+/// The person's own scaler, without what the page adds to it.
+TextScaler asWritten(TextScaler scaler) => switch (scaler) {
+      LargerTextScaler(:final page) => asWritten(page),
+      WideTextScaler(:final own) => own,
+      _ => scaler,
+    };
+
 /// Sets the text of Explore a little larger than on the other wide pages: it
 /// is the one people read the longest.
 class LargerTextScaler extends TextScaler {

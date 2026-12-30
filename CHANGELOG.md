@@ -12,6 +12,7 @@ All notable changes to the FilmSage Flutter client. Format:
 - Web: a bee-guided tour of the app in all nine languages, with tasks to complete along the way and a short review at the end that is sent to the server (the privacy page says so) (saved on the device, copied by the person). It opens only from the invite link, `/?tour=invite`.
 
 ### Changed
+- Takes, topics and lists in the feed share one set of sizes and colours; posters 120 x 180 on the left (#108).
 - Pages are wider on computers and share their widths (`PageWidth`): Explore's center column is 798 instead of 693, pages 1184, a post's page 897, pages that are one list 736 (#107).
 - Titles of films in takes, topics and lists are no longer bold; they stand out by size and a brighter ink (`HomeLook.title`). Feelings on takes are smaller (#106).
 - Collections has actors, and its search says what it finds: film, actor, director, studio (#106, server #102).

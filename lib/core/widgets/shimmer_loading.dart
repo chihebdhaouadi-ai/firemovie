@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../theme/post_look.dart';
 import '../l10n_context.dart';
 import '../theme/app_palette.dart';
 import 'brand.dart' show BrandMotion;
@@ -55,7 +56,7 @@ class ShimmerLoading extends StatelessWidget {
             child: SizedBox(
               width: double.infinity,
               child: switch (shape) {
-                LoadingShape.posts => _posts(count ?? 3, wide),
+                LoadingShape.posts => _posts(count ?? 3),
                 LoadingShape.posters => _posters(count ?? 2, wide),
                 LoadingShape.rows => _rows(count ?? 5),
                 LoadingShape.page => _page(wide),
@@ -98,22 +99,22 @@ class ShimmerLoading extends StatelessWidget {
         ],
       );
 
-  static Widget _posts(int count, bool wide) => _stack(gap: 48, [
+  static Widget _posts(int count) => _stack(gap: 48, [
         for (var i = 0; i < count; i++)
           _stack(gap: 18, [
             _who(),
             Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                ShimmerBox(
-                    width: wide ? 148 : 96,
-                    height: wide ? 222 : 144,
-                    radius: 10),
-                SizedBox(width: wide ? 24 : 14),
+                const ShimmerBox(
+                    width: PostLook.posterWidth,
+                    height: PostLook.posterHeight,
+                    radius: PostLook.posterRadius),
+                const SizedBox(width: PostLook.posterGap),
                 Expanded(
                   child: _stack(gap: 12, [
                     const SizedBox(height: 4),
-                    _line(.55, height: 20),
+                    _line(.55, height: 17),
                     const SizedBox(height: 4),
                     _line(.95),
                     _line(.88),
@@ -124,11 +125,11 @@ class ShimmerLoading extends StatelessWidget {
             ),
             const Row(
               children: [
-                ShimmerBox(width: 44, height: 38, radius: 19),
+                ShimmerBox(width: 48, height: 44, radius: 22),
                 SizedBox(width: 8),
-                ShimmerBox(width: 88, height: 38, radius: 19),
+                ShimmerBox(width: 88, height: 44, radius: 22),
                 SizedBox(width: 8),
-                ShimmerBox(width: 44, height: 38, radius: 19),
+                ShimmerBox(width: 48, height: 44, radius: 22),
               ],
             ),
           ]),

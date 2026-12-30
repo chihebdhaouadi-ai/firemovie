@@ -77,7 +77,7 @@ void main() {
     expect(_cover(11), findsOneWidget);
     // The row is five places wide, however much room the post has.
     expect(tester.getRect(_cover(11)).right,
-        closeTo(tester.getRect(find.byType(CoverReel)).left + 116 * 3.56, .5));
+        closeTo(tester.getRect(find.byType(CoverReel)).left + 120 * 3.56, .5));
     expect(find.text('Film 11'), findsOneWidget);
     expect((asked, taps), (1, 0));
   });
@@ -85,7 +85,7 @@ void main() {
   testWidgets('a short list leaves its other places open', (tester) async {
     await pump(tester, total: 3);
     final first = tester.getRect(_cover(0));
-    expect(first.width, 116);
+    expect(first.width, 120);
     // The first in front, the next ones a step behind it.
     expect(tester.getRect(_cover(1)).left, lessThan(first.right));
     expect(_cover(3), findsNothing);

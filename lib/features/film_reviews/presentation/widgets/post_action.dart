@@ -40,7 +40,7 @@ class PostAction extends StatelessWidget {
     final text = this.text;
     return CalmTap(
       onTap: onTap,
-      radius: 20,
+      radius: 22,
       label: label,
       tooltip: label,
       selected: selected,
@@ -50,16 +50,16 @@ class PostAction extends StatelessWidget {
           widthFactor: 1,
           child: AnimatedContainer(
             duration: calmMotion(HomeLook.hover),
-            height: 38,
-            constraints: const BoxConstraints(minWidth: 44),
-            padding: const EdgeInsets.symmetric(horizontal: 13),
+            height: 44,
+            constraints: const BoxConstraints(minWidth: 48),
+            padding: const EdgeInsets.symmetric(horizontal: 15),
             decoration: BoxDecoration(
               color: selected
                   ? on.withValues(alpha: hovered ? .24 : .16)
                   : hovered
                       ? Color.alphaBlend(HomeLook.line, HomeLook.soft)
                       : HomeLook.soft,
-              borderRadius: BorderRadius.circular(19),
+              borderRadius: BorderRadius.circular(22),
             ),
             child: Row(
               mainAxisSize: MainAxisSize.min,

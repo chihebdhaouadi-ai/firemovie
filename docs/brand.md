@@ -31,9 +31,26 @@ Explore, side column included, is 9 % larger than that (`LargerTextScaler`).
 Nothing between these sizes. On phones, 32 becomes 24 and 24 becomes 20.
 Exceptions: emoji, letters inside avatars, the wordmark, prices and share pictures.
 
+## Posts
+
+Takes, topics and lists in the feed have sizes of their own (`PostLook`), drawn as written
+(`PostTextSize`): the two rules above do not change them.
+
+| Part | Size | Weight | Dark colour |
+|---|---|---|---|
+| Name of the author | 13 | 500 | `#D0D0D0` |
+| Time, number of films | 13 | 400 | `#8A8A8A` |
+| Film over a topic | 13 | 500 | `#8A8A8A` |
+| Title: film of a take, topic, list | 17, line 1.35 | 500 | `#EDEDED` |
+| Review | 16, line 1.6 | 400 | `#E4E4E4` |
+| Text of a topic | 16, line 1.6 | 400 | `#B8B8B8` |
+
+Poster 120 x 180, corners 8, on the left, 20 from the words. Buttons 44 high. 24 above, 28 below,
+a `#222222` line between posts. A take shows no title of its own.
+
 ## Titles people write
 
-The name of a list, a topic, or the film in a take is 400, never bold: `HomeLook.title`, one or two
+On their own pages, the name of a list, a topic, or the film in a take is 400, never bold: `HomeLook.title`, one or two
 sizes above the words under it and in the brightest ink. 600 is for the names of pages and sections.
 A button beside a title is `CalmPill(small: true)` in wide windows, 32 high.
 
