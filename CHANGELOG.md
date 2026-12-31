@@ -13,6 +13,8 @@ All notable changes to the FilmSage Flutter client. Format:
 - Favorite Films are changed in place: a cross on each and a search under them. Takes on a profile look as in Explore, two by two; lists say their size beside the name (#110).
 - Collections: no Continue button; a line under the name says what it holds (#110).
 - Posts older than 7 days say their date. Free places in a list's covers have a shade of their own (#110).
+- Web: typing in a text field no longer pushes the app up and leaves a blank band at the bottom on computers where the page is scaled.
+
 - Live chat, inbox and notifications through a Cloudflare Worker (`lib/core/realtime`), **off by default**: build with `--dart-define=REALTIME_ENABLED=true`. While connected, screens still check the server once a minute; while it is down they poll as before (#15).
 - Pick at random is now a wall of tiny covers in wavy rows: an eye of bigger covers follows the pointer. Hold, move and let go to pick, or throw a ball that bounces off the edges; the film then turns over from a question mark. It replaces the strip of film.
 - BFilm Pro can be bought on the web through Paddle: $2.99 a month or $24.99 a year, for no ads. The pricing screen has two plans, Free and BFilm Pro; Critic, Auteur and their perks are gone. Until the server has its `PADDLE_*` settings, and outside the web, upgrading still says Pro is coming soon.

@@ -3,10 +3,12 @@ import 'dart:ui' show FlutterView;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/rendering.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
 import 'browser_width.dart'
     if (dart.library.js_interop) 'browser_width_web.dart';
+import 'text_input_scale.dart';
 
 /// The page as it was designed: this much room across.
 const _designWidth = 2133.0;
@@ -65,6 +67,14 @@ double _scaleOf(FlutterView view) {
 /// Draws the whole app at [pageScale]. Everything in the app, pointers too,
 /// sees the scaled window as the real one.
 class PageScaleBinding extends WidgetsFlutterBinding {
+  /// The browser's own text input is told where fields really are.
+  @override
+  BinaryMessenger createBinaryMessenger() =>
+      PageScaleMessenger(super.createBinaryMessenger(), () {
+        final view = platformDispatcher.implicitView;
+        return view == null ? 1 : _scaleOf(view);
+      });
+
   @override
   ViewConfiguration createViewConfigurationFor(RenderView renderView) {
     final real = super.createViewConfigurationFor(renderView);
