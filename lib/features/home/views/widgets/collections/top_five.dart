@@ -10,6 +10,34 @@ import '../../../data/home_models.dart';
 import '../calm/calm_controls.dart';
 import '../calm/calm_poster.dart';
 
+/// Over the five favourites, close to them, with what can be done at the end.
+class FavoritesHeading extends StatelessWidget {
+  const FavoritesHeading({super.key, this.trailing});
+
+  final Widget? trailing;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+        padding: const EdgeInsets.only(bottom: 8),
+        child: Row(
+          // The words stand on the films, however high the button is.
+          crossAxisAlignment: CrossAxisAlignment.end,
+          children: [
+            Expanded(
+              child: Semantics(
+                header: true,
+                child: Text(
+                  context.l10n.homeTop5Title,
+                  style: HomeLook.text(17, height: 1.25, tracking: -.015),
+                ),
+              ),
+            ),
+            if (trailing case final trailing?) trailing,
+          ],
+        ),
+      );
+}
+
 /// The viewer's five favourite films, in no order: side by side where there is
 /// room, three and two on phones. Always larger than the posters of the
 /// shelves under them, and no larger than they need to be.
@@ -19,6 +47,7 @@ class TopFive extends StatelessWidget {
     required this.state,
     required this.onRetry,
     this.onAdd,
+    this.onRemove,
     required this.onOpen,
   });
 
@@ -29,6 +58,9 @@ class TopFive extends StatelessWidget {
   /// their free places stay blank.
   final ValueChanged<int>? onAdd;
   final ValueChanged<Film> onOpen;
+
+  /// While they are being changed: a cross on each film takes it out.
+  final ValueChanged<Film>? onRemove;
 
   static const _gap = 14.0;
 
@@ -61,6 +93,7 @@ class TopFive extends StatelessWidget {
             next: !loading && index == films.length,
             onAdd: () => onAdd?.call(index + 1),
             onOpen: onOpen,
+            onRemove: onRemove,
           );
     return LayoutBuilder(
       builder: (context, constraints) {
@@ -89,6 +122,7 @@ class _Place extends StatelessWidget {
     required this.next,
     required this.onAdd,
     required this.onOpen,
+    required this.onRemove,
   });
 
   final int position;
@@ -97,6 +131,7 @@ class _Place extends StatelessWidget {
   final bool next;
   final VoidCallback onAdd;
   final ValueChanged<Film> onOpen;
+  final ValueChanged<Film>? onRemove;
 
   static const _radius = 12.0;
 
@@ -116,7 +151,7 @@ class _Place extends StatelessWidget {
       );
     }
     final title = film.title ?? '';
-    return CalmTap(
+    final poster = CalmTap(
       key: ValueKey('top5-$position'),
       onTap: () => onOpen(film),
       radius: _radius,
@@ -126,6 +161,42 @@ class _Place extends StatelessWidget {
         lifted: hovered,
         child: CalmPoster(title: title, url: film.posterUrl, radius: _radius),
       ),
+    );
+    final onRemove = this.onRemove;
+    if (onRemove == null) return poster;
+    final remove = l10n.homeEditListRemove(title);
+    return Stack(
+      fit: StackFit.expand,
+      children: [
+        poster,
+        PositionedDirectional(
+          top: 2,
+          end: 2,
+          child: CalmTap(
+            key: ValueKey('top5-remove-$position'),
+            onTap: () => onRemove(film),
+            radius: 22,
+            label: remove,
+            tooltip: remove,
+            builder: (context, hovered) => SizedBox.square(
+              dimension: 44,
+              child: Center(
+                child: Container(
+                  width: 30,
+                  height: 30,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    color: Color(hovered ? 0xFF000000 : 0xD9000000),
+                    border: Border.all(color: const Color(0x66FFFFFF)),
+                  ),
+                  child: const Icon(BootstrapIcons.x_lg,
+                      size: 13, color: Colors.white),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ],
     );
   }
 

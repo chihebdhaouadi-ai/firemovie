@@ -136,7 +136,11 @@ class _WhoToFollowState extends State<WhoToFollow> {
                           weight: FontWeight.w500, color: HomeLook.ink),
                     ),
                     Text(
-                      l10n.leaderboardReviewsCount(person.reviews),
+                      [
+                        if (person.watched case final films?)
+                          l10n.listFilmCount(films),
+                        l10n.leaderboardReviewsCount(person.reviews),
+                      ].join(', '),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: HomeLook.text(13, color: HomeLook.muted),

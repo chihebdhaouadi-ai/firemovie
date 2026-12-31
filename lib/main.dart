@@ -3,6 +3,7 @@ import 'package:film_wise_mobile/account/captcha/captcha.dart';
 import 'package:film_wise_mobile/account/data/google_auth.dart';
 import 'package:film_wise_mobile/account/data/login_repo.dart';
 import 'package:film_wise_mobile/core/show_spoilers.dart';
+import 'package:film_wise_mobile/core/show_talking.dart';
 import 'package:film_wise_mobile/core/app_locale.dart';
 import 'package:film_wise_mobile/core/auth/auth_cubit.dart';
 import 'package:film_wise_mobile/core/auth/auth_gate.dart';
@@ -55,6 +56,7 @@ void main() async {
   await AppLocale.load();
   await AppThemeMode.load();
   await ShowSpoilers.load();
+  await ShowTalking.load();
 
   // Restore the session before the first frame so the app opens already
   // knowing whether the person is a guest or signed in.

@@ -8,6 +8,7 @@ import '../../../../../core/layout/window_size.dart';
 import '../../../../../core/motion.dart';
 import '../../../../../core/session.dart';
 import '../../../../../core/theme/home_look.dart';
+import '../../../../../l10n/app_localizations.dart';
 import '../../../../popular/data/popular_film.dart';
 import '../../../../popular/data/popular_repository.dart';
 import '../../../../profile/views/profile_screen.dart';
@@ -72,7 +73,7 @@ class _FilmsShelfState extends State<FilmsShelf>
     if (Session.isLoggedIn) {
       unawaited(_load(FilmsShelfTab.friends, _popular.fetchWithFriends));
     }
-    unawaited(_load(FilmsShelfTab.soon, _upcoming.fetchUpcoming));
+    unawaited(_load(FilmsShelfTab.soon, _comingSoon));
   }
 
   @override
@@ -133,6 +134,30 @@ class _FilmsShelfState extends State<FilmsShelf>
     if (_scroll.hasClients) _scroll.jumpTo(0);
   }
 
+  /// What the open row covers, beside the tabs; nothing when it covers more.
+  String? _span(AppLocalizations l10n, List<Object>? sources) => switch (_tab) {
+        FilmsShelfTab.popular => l10n.shelfThisWeek,
+        FilmsShelfTab.friends => sources != null &&
+                sources.isNotEmpty &&
+                sources.every((film) => film is PopularFilm && film.thisWeek)
+            ? l10n.shelfThisWeek
+            : null,
+        FilmsShelfTab.soon => sources != null && sources.every(_withinMonth)
+            ? l10n.shelfThisMonth
+            : null,
+      };
+
+  static bool _withinMonth(Object film) =>
+      film is UpcomingFilm &&
+      film.releaseDate.isBefore(DateTime.now().add(const Duration(days: 31)));
+
+  /// Films out within a month; every one that is known when there are none.
+  Future<List<Object>> _comingSoon() async {
+    final films = await _upcoming.fetchUpcoming();
+    final month = films.where(_withinMonth).toList();
+    return month.isEmpty ? films : month;
+  }
+
   void _page(int direction) {
     if (!_scroll.hasClients) return;
     final position = _scroll.position;
@@ -186,37 +211,30 @@ class _FilmsShelfState extends State<FilmsShelf>
         Row(
           children: [
             Expanded(
-              child: CalmTabs<FilmsShelfTab>(
-                values: tabs,
-                selected: _tab,
-                label: (tab) => switch (tab) {
-                  FilmsShelfTab.popular => l10n.shelfPopular,
-                  FilmsShelfTab.friends => l10n.shelfFriends,
-                  FilmsShelfTab.soon => l10n.shelfSoon,
-                },
-                keyOf: (tab) => 'films-shelf-${tab.name}',
-                onSelected: _show,
+              child: SingleChildScrollView(
+// One line in every language: it slides rather than wraps.
+                scrollDirection: Axis.horizontal,
+                child: CalmTabs<FilmsShelfTab>(
+                  // The second row of tabs on the page.
+                  tone: CalmTabsTone.quiet,
+                  values: tabs,
+                  selected: _tab,
+                  label: (tab) => switch (tab) {
+                    FilmsShelfTab.popular => l10n.shelfPopular,
+                    FilmsShelfTab.friends => l10n.shelfFriends,
+                    FilmsShelfTab.soon => l10n.shelfSoon,
+                  },
+                  keyOf: (tab) => 'films-shelf-${tab.name}',
+                  onSelected: _show,
+                ),
               ),
             ),
-            // A mouse has no finger to swipe with.
-            if (wide && (films?.isNotEmpty ?? false)) ...[
-              CalmPill(
-                key: const ValueKey('films-shelf-back'),
-                icon: Directionality.of(context) == TextDirection.rtl
-                    ? BootstrapIcons.chevron_right
-                    : BootstrapIcons.chevron_left,
-                label: l10n.shelfBack,
-                tooltip: l10n.shelfBack,
-                onTap: () => _page(-1),
-              ),
-              CalmPill(
-                key: const ValueKey('films-shelf-next'),
-                icon: Directionality.of(context) == TextDirection.rtl
-                    ? BootstrapIcons.chevron_left
-                    : BootstrapIcons.chevron_right,
-                label: l10n.shelfNext,
-                tooltip: l10n.shelfNext,
-                onTap: () => _page(1),
+            if (_span(l10n, sources) case final span?) ...[
+              const SizedBox(width: 12),
+              Text(
+                span,
+                key: const ValueKey('films-shelf-span'),
+                style: HomeLook.text(13, color: HomeLook.muted),
               ),
             ],
           ],
@@ -243,27 +261,32 @@ class _FilmsShelfState extends State<FilmsShelf>
             ),
           )
         else
-          SingleChildScrollView(
-            key: const ValueKey('films-shelf-row'),
-            controller: _scroll,
-            scrollDirection: Axis.horizontal,
-            // On phones the posters run on to the edge of the screen.
-            clipBehavior: wide ? Clip.hardEdge : Clip.none,
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                if (films == null)
-                  for (var i = 0; i < 6; i++) _slot(i, const ShelfWaiting())
-                else
-                  for (final (i, film) in films.indexed)
-                    _slot(
-                        i,
-                        ShelfPoster(
-                          key: ValueKey('films-shelf-${film.film.imdbId}'),
-                          film: film.film,
-                          note: film.note,
-                        )),
-              ],
+          _SwipeHints(
+            key: ValueKey('films-shelf-hints-${_tab.name}'),
+            both: wide,
+            onPage: _page,
+            child: SingleChildScrollView(
+              key: const ValueKey('films-shelf-row'),
+              controller: _scroll,
+              scrollDirection: Axis.horizontal,
+              // On phones the posters run on to the edge of the screen.
+              clipBehavior: wide ? Clip.hardEdge : Clip.none,
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  if (films == null)
+                    for (var i = 0; i < 6; i++) _slot(i, const ShelfWaiting())
+                  else
+                    for (final (i, film) in films.indexed)
+                      _slot(
+                          i,
+                          ShelfPoster(
+                            key: ValueKey('films-shelf-${film.film.imdbId}'),
+                            film: film.film,
+                            note: film.note,
+                          )),
+                ],
+              ),
             ),
           ),
       ],
@@ -274,4 +297,137 @@ class _FilmsShelfState extends State<FilmsShelf>
         padding: EdgeInsetsDirectional.only(start: index == 0 ? 0 : shelfGap),
         child: SizedBox(width: shelfPosterWidth, child: child),
       );
+}
+
+/// Says that a row goes on: a faint arrow over its last poster that comes and
+/// goes until the row is moved. It can be clicked, as can the one back that a
+/// mouse gets with [both].
+class _SwipeHints extends StatefulWidget {
+  const _SwipeHints({
+    super.key,
+    required this.both,
+    required this.onPage,
+    required this.child,
+  });
+
+  final bool both;
+  final ValueChanged<int> onPage;
+  final Widget child;
+
+  @override
+  State<_SwipeHints> createState() => _SwipeHintsState();
+}
+
+class _SwipeHintsState extends State<_SwipeHints>
+    with SingleTickerProviderStateMixin {
+  /// Long enough to be noticed; then it rests, so the page does too.
+  static const _blinks = 10;
+
+  late final _glow = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 900),
+    // The app turns motion off for the web build; this one answers to the
+    // browser's own setting, as [calmMotion] does.
+    animationBehavior: AnimationBehavior.preserve,
+  );
+  bool _before = false;
+  bool _after = false;
+
+  @override
+  void initState() {
+    super.initState();
+    if (calmMotion(HomeLook.open) > Duration.zero) unawaited(_blink());
+  }
+
+  Future<void> _blink() async {
+    try {
+      await _glow.repeat(reverse: true, count: _blinks * 2).orCancel;
+      _glow.value = 0;
+    } on TickerCanceled {
+      // Moved, or gone.
+    }
+  }
+
+  @override
+  void dispose() {
+    _glow.dispose();
+    super.dispose();
+  }
+
+  bool _measure(ScrollMetrics metrics) {
+    final before = metrics.extentBefore > 1;
+    final after = metrics.extentAfter > 1;
+    // Moved once: it is known now.
+    if (before && _glow.isAnimating) _glow.value = 0;
+    if (before != _before || after != _after) {
+      setState(() {
+        _before = before;
+        _after = after;
+      });
+    }
+    return false;
+  }
+
+  @override
+  Widget build(BuildContext context) =>
+      NotificationListener<ScrollMetricsNotification>(
+        onNotification: (note) => _measure(note.metrics),
+        child: NotificationListener<ScrollUpdateNotification>(
+          onNotification: (note) => _measure(note.metrics),
+          child: Stack(
+            clipBehavior: Clip.none,
+            children: [
+              widget.child,
+              if (_after) _arrow(context, back: false),
+              if (_before && widget.both) _arrow(context, back: true),
+            ],
+          ),
+        ),
+      );
+
+  Widget _arrow(BuildContext context, {required bool back}) {
+    final l10n = context.l10n;
+    final rtl = Directionality.of(context) == TextDirection.rtl;
+    final label = back ? l10n.shelfBack : l10n.shelfNext;
+    return PositionedDirectional(
+      start: back ? 6 : null,
+      end: back ? null : 6,
+      top: 0,
+      height: shelfPosterWidth * 1.5,
+      child: Center(
+        child: CalmTap(
+          key: ValueKey(back ? 'films-shelf-back' : 'films-shelf-next'),
+          onTap: () => widget.onPage(back ? -1 : 1),
+          radius: 22,
+          label: label,
+          tooltip: label,
+          builder: (context, hovered) => FadeTransition(
+            opacity: hovered
+                ? kAlwaysCompleteAnimation
+                : back
+                    ? const AlwaysStoppedAnimation(.6)
+                    : Tween<double>(begin: .7, end: .2).animate(CurvedAnimation(
+                        parent: _glow, curve: Curves.easeInOut)),
+            child: Container(
+              width: 44,
+              height: 44,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                color: const Color(0xCC000000),
+                // Seen on dark covers too.
+                border: Border.all(color: const Color(0x66FFFFFF)),
+              ),
+              child: Icon(
+                back == rtl
+                    ? BootstrapIcons.chevron_right
+                    : BootstrapIcons.chevron_left,
+                size: 20,
+                color: Colors.white,
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
 }

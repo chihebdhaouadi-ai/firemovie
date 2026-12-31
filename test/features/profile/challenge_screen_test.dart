@@ -145,7 +145,28 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text(l10n.challengeJoined(3)), findsOneWidget);
     expect(find.text(l10n.challengeJoinNote), findsNothing);
-    expect(find.byKey(const Key('challenge-continue')), findsOneWidget);
+    // Nothing beside the name once you are in.
+    expect(find.byKey(const Key('challenge-continue')), findsNothing);
+  });
+
+  testWidgets('a line under the name says what it holds', (tester) async {
+    shown = const WatchChallenge(
+      key: 'a24',
+      name: 'A24',
+      group: 'studios',
+      total: 1,
+      watched: 0,
+      joined: true,
+      completed: false,
+    );
+    await pump(tester);
+    final about = find.text(l10n.collectionByStudio('A24'));
+    expect(tester.getTopLeft(about).dy,
+        greaterThan(tester.getBottomLeft(find.text('A24')).dy - 1));
+    expect(
+        tester.getBottomLeft(about).dy,
+        lessThan(
+            tester.getTopLeft(find.byKey(const ValueKey('tour-track'))).dy));
   });
 
   testWidgets('leaving asks first', (tester) async {

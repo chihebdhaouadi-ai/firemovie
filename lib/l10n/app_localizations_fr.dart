@@ -6028,43 +6028,10 @@ class AppLocalizationsFr extends AppLocalizations {
   String get exploreFilter => 'Filtrer';
 
   @override
-  String get exploreFilterHint => 'Film, personne, plateforme ou production';
-
-  @override
-  String get exploreFilterService => 'Streaming';
-
-  @override
-  String get exploreFilterAny => 'Tous';
-
-  @override
-  String get exploreFilterFindService => 'Chercher une plateforme';
-
-  @override
-  String get exploreFilterFindCompany => 'Chercher une production';
-
-  @override
-  String get exploreFilterClearAll => 'Tout effacer';
+  String get exploreFilterHint => 'Film, acteur ou membre de l’équipe';
 
   @override
   String get exploreFilterDone => 'OK';
-
-  @override
-  String get exploreFilterCompany => 'Production';
-
-  @override
-  String get exploreFilterNoMatch =>
-      'Aucune publication ne correspond encore à ce filtre.';
-
-  @override
-  String exploreFilterPosts(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count publications',
-      one: '$count publication',
-    );
-    return '$_temp0';
-  }
 
   @override
   String get jobCinematographer => 'Direction de la photographie';
@@ -6531,4 +6498,40 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get randomClose => 'Fermer';
+
+  @override
+  String get exploreFilterPopular => 'Populaire';
+
+  @override
+  String get shelfThisWeek => 'Cette semaine';
+
+  @override
+  String get shelfThisMonth => 'Ce mois-ci';
+
+  @override
+  String get sideHide => 'Masquer';
+
+  @override
+  String get sideShow => 'Afficher';
+
+  @override
+  String get favoritesFind => 'Cherche un film à ajouter';
+
+  @override
+  String collectionByDirector(String name) {
+    return 'Films réalisés par $name.';
+  }
+
+  @override
+  String collectionByStudio(String name) {
+    return 'Une sélection de films de $name.';
+  }
+
+  @override
+  String collectionByActor(String name) {
+    return 'Une sélection de films avec $name.';
+  }
+
+  @override
+  String get collectionSaga => 'Les films de la saga, à regarder entre amis.';
 }

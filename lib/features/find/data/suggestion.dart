@@ -11,6 +11,12 @@ sealed class Suggestion {
 
   String get name;
 
+  /// The film's or the person's own id.
+  String get id;
+
+  /// As the server sends it, to keep on the device.
+  Map<String, dynamic> toJson();
+
   /// Unknown kinds are left out rather than failing the list.
   static List<Suggestion> listFromJson(Map<String, dynamic> json) => [
         if (json['results'] case final List<dynamic> rows)
@@ -30,6 +36,18 @@ final class FilmSuggestion extends Suggestion {
 
   @override
   String get name => film.title;
+
+  @override
+  String get id => film.id;
+
+  @override
+  Map<String, dynamic> toJson() => {
+        'type': 'film',
+        'film_id': film.id,
+        'title': film.title,
+        'year': film.year,
+        'poster_url': film.posterUrl,
+      };
 }
 
 final class PersonSuggestion extends Suggestion {
@@ -39,4 +57,16 @@ final class PersonSuggestion extends Suggestion {
 
   @override
   String get name => person.name;
+
+  @override
+  String get id => person.id;
+
+  @override
+  Map<String, dynamic> toJson() => {
+        'type': 'person',
+        'person_id': person.id,
+        'name': person.name,
+        'job': person.job,
+        'photo_url': person.photoUrl,
+      };
 }

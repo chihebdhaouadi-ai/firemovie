@@ -446,8 +446,9 @@ class _ChallengeScreenState extends State<ChallengeScreen> {
             _dared(l10n, friend),
             const SizedBox(height: 24),
           ],
+          // The title and a line about it stand right over the race.
           _header(l10n, challenge, wide: wide),
-          const SizedBox(height: 32),
+          const SizedBox(height: 24),
           if (_canNarrow) ...[
             CalmTabs<bool>(
               values: const [true, false],
@@ -533,6 +534,21 @@ class _ChallengeScreenState extends State<ChallengeScreen> {
         ),
       );
 
+  /// What its maker wrote, or a line about what the app's own holds.
+  static String _about(AppLocalizations l10n, WatchChallenge challenge) {
+    if (challenge.description.isNotEmpty || challenge.owner != null) {
+      return challenge.description;
+    }
+    final name = challengeName(l10n, challenge);
+    return switch (challenge.group) {
+      '' => '',
+      'directors' => l10n.collectionByDirector(name),
+      'studios' => l10n.collectionByStudio(name),
+      'actors' => l10n.collectionByActor(name),
+      _ => l10n.collectionSaga,
+    };
+  }
+
   Widget _header(
     AppLocalizations l10n,
     WatchChallenge challenge, {
@@ -540,9 +556,7 @@ class _ChallengeScreenState extends State<ChallengeScreen> {
   }) {
     final name = challengeName(l10n, challenge);
     final owner = challenge.owner;
-    // What its maker wrote; the app's own say it all in their name.
-    final about = challenge.description;
-    final next = challenge.nextFilm;
+    final about = _about(l10n, challenge);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -566,19 +580,6 @@ class _ChallengeScreenState extends State<ChallengeScreen> {
                 ),
               ),
             ),
-            if (challenge.joined && next != null)
-              CalmPill(
-                key: const Key('challenge-continue'),
-                // Phones have no room for the film's name beside the title.
-                text: wide
-                    ? l10n.challengesContinueWith(next.title)
-                    : l10n.challengesGroupContinue,
-                label: wide ? null : l10n.challengesContinueWith(next.title),
-                tone: CalmPillTone.accent,
-                small: wide,
-                height: 36,
-                onTap: () => _openFilm(next.filmId, next.title, next.posterUrl),
-              ),
             // As high as the title's own line.
             if (!challenge.joined)
               CalmPill(
@@ -590,6 +591,14 @@ class _ChallengeScreenState extends State<ChallengeScreen> {
               ),
           ],
         ),
+        if (about.isNotEmpty) ...[
+          const SizedBox(height: 8),
+          ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 620),
+            child: Text(about,
+                style: HomeLook.text(15, color: HomeLook.muted, height: 1.45)),
+          ),
+        ],
         if (owner != null) const SizedBox(height: 12),
         Wrap(
           spacing: 14,
@@ -643,14 +652,6 @@ class _ChallengeScreenState extends State<ChallengeScreen> {
               ),
           ],
         ),
-        if (about.isNotEmpty) ...[
-          const SizedBox(height: 12),
-          ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 620),
-            child: Text(about,
-                style: HomeLook.text(17, color: HomeLook.body, height: 1.5)),
-          ),
-        ],
         // Its maker fills it with friends.
         if (challenge.isMine) ...[
           const SizedBox(height: 20),

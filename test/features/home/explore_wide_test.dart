@@ -1,3 +1,4 @@
+import 'package:film_wise_mobile/core/show_talking.dart';
 import 'package:bootstrap_icons/bootstrap_icons.dart';
 import 'package:film_wise_mobile/core/show_spoilers.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -18,7 +19,6 @@ import 'package:film_wise_mobile/features/film_reviews/presentation/topic_detail
 import 'package:film_wise_mobile/features/film_reviews/presentation/widgets/post_tag.dart';
 import 'package:film_wise_mobile/features/film_reviews/presentation/widgets/take_heart.dart';
 import 'package:film_wise_mobile/features/film_reviews/presentation/widgets/topic_video.dart';
-import 'package:film_wise_mobile/features/find/data/explore_choice.dart';
 import 'package:film_wise_mobile/features/find/data/find_repository.dart';
 import 'package:film_wise_mobile/features/find/data/movie.dart';
 import 'package:film_wise_mobile/features/find/data/suggestion.dart';
@@ -218,24 +218,11 @@ class _Reviews implements ReviewRepository {
 class _Finder extends FindRepository {
   final asked = <String>[];
   bool fail = false;
-  final choicesAsked = <String>[];
 
   @override
-  Future<ExploreChoices> fetchExploreChoices(String language) async {
-    choicesAsked.add(language);
+  Future<List<Suggestion>> fetchPopularNames() async {
     if (fail) throw Exception('offline');
-    return ExploreChoices(
-      services: const [
-        ExploreChoice(id: '203', name: 'Netflix', posts: 12),
-        ExploreChoice(id: '157', name: 'Hulu', posts: 1),
-      ],
-      companies: [
-        const ExploreChoice(id: 'Q1', name: 'Barunson', posts: 4),
-        const ExploreChoice(id: 'Q2', name: 'Toho', posts: 3),
-        for (var i = 3; i < 12; i++)
-          ExploreChoice(id: 'Q$i', name: 'Studio $i', posts: 1),
-      ],
-    );
+    return [_all[0], _all[2]];
   }
 
   static const _all = <Suggestion>[
@@ -999,6 +986,35 @@ void main() {
     expect(find.byTooltip(_en.homeAddWatchlist), findsNothing);
   });
 
+  testWidgets('People are talking can be put away and brought back',
+      (tester) async {
+    SharedPreferences.setMockInitialValues({});
+    addTearDown(() => ShowTalking.current.value = true);
+    await tester.binding.setSurfaceSize(const Size(400, 900));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    final talk =
+        _item(1, 'Heat', 'The diner scene', tag: TakeTag.question, comments: 3);
+    await tester.pumpWidget(MaterialApp(
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      supportedLocales: AppLocalizations.supportedLocales,
+      home: Scaffold(
+        body: SingleChildScrollView(
+          child: ExploreSide(reviews: _Reviews(), recent: [talk]),
+        ),
+      ),
+    ));
+    await _settle(tester);
+    expect(find.text('The diner scene'), findsOneWidget);
+    await _tap(tester, 'side-talking-toggle');
+    expect(find.text('The diner scene'), findsNothing);
+    expect(find.text(_en.homePeopleTalking), findsOneWidget);
+    expect(
+        (await SharedPreferences.getInstance()).getBool('show_people_talking'),
+        isFalse);
+    await _tap(tester, 'side-talking-toggle');
+    expect(find.text('The diner scene'), findsOneWidget);
+  });
+
   group('the filter', () {
     final posts = [
       _item(1, 'Parasite', 'About that house'),
@@ -1044,146 +1060,53 @@ void main() {
       expect(reviews.subjects.last, isNull);
     });
 
-    testWidgets('a service, a company and a person go together',
+    testWidgets('popular names before typing; the picked one comes back',
         (tester) async {
+      SharedPreferences.setMockInitialValues({});
       final reviews = _Reviews(explore: posts);
-      final finder = _Finder();
-      await _pump(tester, reviews, finder: finder);
-      expect(finder.choicesAsked, isEmpty);
+      await _pump(tester, reviews);
       await _tap(tester, 'explore-filter-button');
-      expect(finder.choicesAsked, ['en']);
-
-      // Tapped ones leave the panel open for more.
-      await _tap(tester, 'explore-services-open');
-      await _tap(tester, 'explore-choice-203');
-      expect(reviews.subjects.last, const FeedSubject(serviceId: '203'));
-      // The list has closed, and the chooser says what it is.
-      expect(_key('explore-choices'), findsNothing);
-      expect(find.text('Netflix'), findsOneWidget);
-      await _tap(tester, 'explore-companies-open');
-      await _tap(tester, 'explore-choice-Q1');
-      expect(reviews.subjects.last,
-          const FeedSubject(serviceId: '203', companyId: 'Q1'));
-      await _type(tester, 'bong');
-      await _tap(tester, 'subject-nm1');
-      expect(
-          reviews.subjects.last,
-          const FeedSubject(
-              personId: 'nm1', serviceId: '203', companyId: 'Q1'));
+      expect(_key('explore-recent'), findsNothing);
+      expect(_key('explore-popular'), findsOneWidget);
+      await _tap(tester, 'explore-name-nm1');
+      expect(reviews.subjects.last, const FeedSubject.person('nm1'));
       expect(_key('explore-filter-panel'), findsNothing);
 
-      // Each goes on its own.
-      await _tap(tester, 'explore-service');
-      expect(reviews.subjects.last,
-          const FeedSubject(personId: 'nm1', companyId: 'Q1'));
-      await _tap(tester, 'explore-subject');
-      await _tap(tester, 'explore-company');
-      expect(reviews.subjects.last, isNull);
-    });
-
-    testWidgets('typing finds services and companies', (tester) async {
-      final reviews = _Reviews(explore: posts);
-      await _pump(tester, reviews);
+      // Searched lately now, and not said twice.
       await _tap(tester, 'explore-filter-button');
-      await _type(tester, 'net');
-      expect(_key('subject-203'), findsOneWidget);
-      expect(find.text('Streaming, 12 posts'), findsOneWidget);
-      await _type(tester, 'toh');
-      await _tap(tester, 'subject-Q2');
-      expect(reviews.subjects.last, const FeedSubject(companyId: 'Q2'));
-      expect(_key('explore-filter-panel'), findsNothing);
-    });
-
-    testWidgets('a film stands alone', (tester) async {
-      final reviews = _Reviews(explore: posts);
-      await _pump(tester, reviews);
-      await _tap(tester, 'explore-filter-button');
-      await _tap(tester, 'explore-services-open');
-      await _tap(tester, 'explore-choice-203');
-      await _type(tester, 'paras');
-      await _tap(tester, 'subject-ttParasite');
-      expect(reviews.subjects.last, const FeedSubject.film('ttParasite'));
-      expect(_key('explore-service'), findsNothing);
-      await _tap(tester, 'explore-filter-button');
-      await _tap(tester, 'explore-services-open');
-      await _tap(tester, 'explore-choice-157');
-      expect(reviews.subjects.last, const FeedSubject(serviceId: '157'));
-      expect(_key('explore-subject'), findsNothing);
-    });
-
-    testWidgets('a long list narrows while typing; one list at a time',
-        (tester) async {
-      final reviews = _Reviews(explore: posts);
-      await _pump(tester, reviews);
-      await _tap(tester, 'explore-filter-button');
-      await _tap(tester, 'explore-services-open');
-      expect(_key('explore-choice-203'), findsOneWidget);
-      await _tap(tester, 'explore-companies-open');
-      expect(_key('explore-choice-203'), findsNothing);
-      expect(_key('explore-choice-Q1'), findsOneWidget);
-
-      final field = _key('explore-choices-find');
-      await tester.enterText(field, 'zzz');
-      await _settle(tester);
-      expect(find.text(_en.exploreFilterNothing('zzz')), findsOneWidget);
-      await tester.enterText(field, '11');
-      await _settle(tester);
-      expect(_key('explore-choice-Q1'), findsNothing);
-      // Enter takes the first.
-      await tester.testTextInput.receiveAction(TextInputAction.done);
-      await _settle(tester);
-      expect(reviews.subjects.last, const FeedSubject(companyId: 'Q11'));
-
-      // Tapping the chosen one again lets it go.
-      await _tap(tester, 'explore-companies-open');
-      await tester.enterText(field, '11');
-      await _settle(tester);
-      await _tap(tester, 'explore-choice-Q11');
-      expect(reviews.subjects.last, isNull);
-    });
-
-    testWidgets('the button counts; clear all and done', (tester) async {
-      final reviews = _Reviews(explore: posts);
-      await _pump(tester, reviews);
-      await _tap(tester, 'explore-filter-button');
-      expect(_key('explore-filter-clear'), findsNothing);
-      await _tap(tester, 'explore-services-open');
-      await _tap(tester, 'explore-choice-203');
-      await _tap(tester, 'explore-companies-open');
-      await _tap(tester, 'explore-choice-Q1');
       expect(
           find.descendant(
-              of: _key('explore-filter-button'), matching: find.text('2')),
+              of: _key('explore-recent'), matching: _key('explore-name-nm1')),
           findsOneWidget);
-      // One goes by its own cross.
-      await _tap(tester, 'explore-services-clear');
-      expect(reviews.subjects.last, const FeedSubject(companyId: 'Q1'));
-      await _tap(tester, 'explore-filter-clear');
-      expect(reviews.subjects.last, isNull);
-      expect(_key('explore-filter-panel'), findsOneWidget);
-      await _tap(tester, 'explore-services-open');
-      await _tap(tester, 'explore-choice-157');
-      await _tap(tester, 'explore-filter-done');
-      expect(_key('explore-filter-panel'), findsNothing);
-      expect(_key('explore-service'), findsOneWidget);
+      expect(_key('explore-name-nm1'), findsOneWidget);
+      // They make room for what typing finds.
+      await _type(tester, 'para');
+      expect(_key('explore-popular'), findsNothing);
+      expect(_key('explore-recent'), findsNothing);
+      await _type(tester, '');
+      await _tap(tester, 'explore-recent-clear');
+      expect(_key('explore-recent'), findsNothing);
+      expect(_key('explore-popular'), findsOneWidget);
     });
 
-    testWidgets('without the choices the search still works', (tester) async {
-      final reviews = _Reviews(explore: posts);
-      final finder = _Finder()..fail = true;
-      await _pump(tester, reviews, finder: finder);
+    testWidgets('has the field and spoilers only', (tester) async {
+      await _pump(tester, _Reviews(explore: posts));
       await _tap(tester, 'explore-filter-button');
-      // The choosers wait.
-      await _tap(tester, 'explore-services-open');
-      expect(_key('explore-choices'), findsNothing);
+      expect(_key('subject-search'), findsOneWidget);
+      expect(_key('show-spoilers'), findsOneWidget);
+      expect(find.text('Streaming'), findsNothing);
+      expect(find.text('Production'), findsNothing);
+    });
+
+    testWidgets('without popular names the search still works', (tester) async {
+      SharedPreferences.setMockInitialValues({});
+      final finder = _Finder()..fail = true;
+      await _pump(tester, _Reviews(explore: posts), finder: finder);
+      await _tap(tester, 'explore-filter-button');
+      expect(_key('explore-popular'), findsNothing);
       finder.fail = false;
       await _type(tester, 'paras');
       expect(_key('subject-ttParasite'), findsOneWidget);
-      // Opening it again asks again.
-      await _tap(tester, 'explore-filter-button');
-      await _tap(tester, 'explore-filter-button');
-      await _tap(tester, 'explore-services-open');
-      expect(_key('explore-choices'), findsOneWidget);
     });
 
     testWidgets('phones have it too', (tester) async {

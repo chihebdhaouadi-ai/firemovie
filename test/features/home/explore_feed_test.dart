@@ -83,8 +83,7 @@ class _Reviews implements ReviewRepository {
 
 class _BrokenLists extends FakeMovieListRepository {
   @override
-  Future<List<MovieList>> fetchExplore(
-      {int? before, FeedSubject? subject}) =>
+  Future<List<MovieList>> fetchExplore({int? before, FeedSubject? subject}) =>
       Future.error(Exception('offline'));
 }
 
@@ -256,6 +255,8 @@ void main() {
       // Newest first: post 5 leads.
       expect(top(6 - before), lessThan(shelf));
       expect(top(5 - before), greaterThan(shelf));
+      await tester
+          .ensureVisible(find.byKey(const ValueKey('explore-filter-topics')));
       await tester.tap(find.byKey(const ValueKey('explore-filter-topics')));
       await tester.pumpAndSettle();
       expect(find.byKey(const ValueKey('shelf')), findsNothing);

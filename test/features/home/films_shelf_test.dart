@@ -84,6 +84,13 @@ Future<void> _pump(
 Finder _tab(FilmsShelfTab tab) =>
     find.byKey(ValueKey('films-shelf-${tab.name}'));
 
+/// A tab can stand off the end of a phone's row.
+Future<void> _open(WidgetTester tester, FilmsShelfTab tab) async {
+  await tester.ensureVisible(_tab(tab));
+  await tester.pump();
+  await tester.tap(_tab(tab));
+}
+
 void main() {
   setUp(() => Session.token = 'token');
   tearDown(() => Session.token = '');
@@ -97,13 +104,13 @@ void main() {
     expect(find.text('Heat'), findsOneWidget);
     expect(find.text('1995'), findsOneWidget);
 
-    await tester.tap(_tab(FilmsShelfTab.friends));
+    await _open(tester, FilmsShelfTab.friends);
     await tester.pump();
     expect(find.text('Heat'), findsNothing);
     expect(find.text('Alien'), findsOneWidget);
     expect(find.text(_en.shelfFriendCount(2)), findsOneWidget);
 
-    await tester.tap(_tab(FilmsShelfTab.soon));
+    await _open(tester, FilmsShelfTab.soon);
     await tester.pump();
     expect(find.text('Shrek 5'), findsOneWidget);
     expect(find.text('Jun 30, 2027'), findsOneWidget);
@@ -136,11 +143,11 @@ void main() {
 
   testWidgets('without friends it offers to find some', (tester) async {
     await _pump(tester, _Popular(week: [_heat], friends: []));
-    await tester.tap(_tab(FilmsShelfTab.friends));
+    await _open(tester, FilmsShelfTab.friends);
     await tester.pump();
     expect(find.text(_en.shelfFriendsEmpty), findsOneWidget);
-    expect(find.byKey(const ValueKey('films-shelf-find-friends')),
-        findsOneWidget);
+    expect(
+        find.byKey(const ValueKey('films-shelf-find-friends')), findsOneWidget);
   });
 
   testWidgets('guests are not asked about friends', (tester) async {
@@ -151,14 +158,73 @@ void main() {
     expect(_tab(FilmsShelfTab.friends), findsNothing);
   });
 
-  testWidgets('arrows are for wide windows; large text fits on small phones',
-      (tester) async {
+  testWidgets('says what the row covers, only when it is so', (tester) async {
+    UpcomingFilm due(String title, int days) => UpcomingFilm(
+          id: days,
+          title: title,
+          posterUrl: '',
+          releaseDate: DateTime.now().add(Duration(days: days)),
+          description: '',
+          filmId: 'tt$days',
+        );
+    final span = find.byKey(const ValueKey('films-shelf-span'));
+    await _pump(tester, _Popular(week: [_heat], friends: [_alien]),
+        upcoming: [due('Soon', 9), due('Later', 90)]);
+    expect(tester.widget<Text>(span).data, _en.shelfThisWeek);
+    await _open(tester, FilmsShelfTab.friends);
+    await tester.pump();
+    expect(tester.widget<Text>(span).data, _en.shelfThisWeek);
+    await _open(tester, FilmsShelfTab.soon);
+    await tester.pump();
+    expect(tester.widget<Text>(span).data, _en.shelfThisMonth);
+    expect(find.text('Soon'), findsOneWidget);
+    expect(find.text('Later'), findsNothing);
+
+    // A quiet week and a month without films show more, and do not say so.
+    await tester.pumpWidget(const SizedBox());
+    await _pump(
+        tester,
+        _Popular(week: [
+          _heat
+        ], friends: const [
+          PopularFilm(
+              filmId: 'tt2', title: 'Alien', friends: 2, thisWeek: false)
+        ]),
+        upcoming: [due('Later', 90)]);
+    await _open(tester, FilmsShelfTab.friends);
+    await tester.pump();
+    expect(span, findsNothing);
+    await _open(tester, FilmsShelfTab.soon);
+    await tester.pump();
+    expect(find.text('Later'), findsOneWidget);
+    expect(span, findsNothing);
+  });
+
+  testWidgets('an arrow says the row goes on, and moves it', (tester) async {
+    final next = find.byKey(const ValueKey('films-shelf-next'));
+    final back = find.byKey(const ValueKey('films-shelf-back'));
+    final many = [
+      for (var i = 0; i < 11; i++)
+        PopularFilm(filmId: 'tt$i', title: 'Film $i'),
+    ];
+    await _pump(tester, _Popular(week: many), size: const Size(1100, 800));
+    await tester.pumpAndSettle();
+    expect(next, findsOneWidget);
+    expect(back, findsNothing);
+    await tester.tap(next);
+    await tester.pumpAndSettle();
+    expect(back, findsOneWidget);
+    expect(next, findsNothing);
+    // A row that fits has none.
+    await tester.pumpWidget(const SizedBox());
+    await _pump(tester, _Popular(week: [_heat]), size: const Size(1100, 800));
+    await tester.pumpAndSettle();
+    expect(next, findsNothing);
+  });
+
+  testWidgets('large text fits on small phones', (tester) async {
     final popular = _Popular(week: [_heat], friends: [_alien]);
     await _pump(tester, popular, size: const Size(320, 568), textScale: 2);
     expect(tester.takeException(), isNull);
-    expect(find.byKey(const ValueKey('films-shelf-next')), findsNothing);
-    await tester.pumpWidget(const SizedBox());
-    await _pump(tester, popular, size: const Size(1280, 800));
-    expect(find.byKey(const ValueKey('films-shelf-next')), findsOneWidget);
   });
 }

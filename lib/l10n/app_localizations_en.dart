@@ -5969,42 +5969,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get exploreFilter => 'Filter';
 
   @override
-  String get exploreFilterHint => 'Film, person, service or production';
-
-  @override
-  String get exploreFilterService => 'Streaming';
-
-  @override
-  String get exploreFilterAny => 'Any';
-
-  @override
-  String get exploreFilterFindService => 'Find a service';
-
-  @override
-  String get exploreFilterFindCompany => 'Find a production';
-
-  @override
-  String get exploreFilterClearAll => 'Clear all';
+  String get exploreFilterHint => 'Film, actor or crew member';
 
   @override
   String get exploreFilterDone => 'Done';
-
-  @override
-  String get exploreFilterCompany => 'Production';
-
-  @override
-  String get exploreFilterNoMatch => 'No posts match this filter yet.';
-
-  @override
-  String exploreFilterPosts(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count posts',
-      one: '$count post',
-    );
-    return '$_temp0';
-  }
 
   @override
   String get jobCinematographer => 'Cinematographer';
@@ -6467,4 +6435,40 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get randomClose => 'Close';
+
+  @override
+  String get exploreFilterPopular => 'Popular';
+
+  @override
+  String get shelfThisWeek => 'This Week';
+
+  @override
+  String get shelfThisMonth => 'This Month';
+
+  @override
+  String get sideHide => 'Hide';
+
+  @override
+  String get sideShow => 'Show';
+
+  @override
+  String get favoritesFind => 'Search a film to add';
+
+  @override
+  String collectionByDirector(String name) {
+    return 'Films directed by $name.';
+  }
+
+  @override
+  String collectionByStudio(String name) {
+    return 'A selection of films from $name.';
+  }
+
+  @override
+  String collectionByActor(String name) {
+    return 'A selection of films with $name.';
+  }
+
+  @override
+  String get collectionSaga => 'The films of the saga, to watch with friends.';
 }

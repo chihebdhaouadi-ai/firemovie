@@ -186,17 +186,31 @@ class _ListTile extends StatelessWidget {
         children: [
           PosterRow(posters: list.posters, total: list.filmCount),
           const SizedBox(height: 10),
-          Text(
-            list.name,
-            maxLines: 2,
-            overflow: TextOverflow.ellipsis,
-            style: HomeLook.title(17),
+          // The size stands beside the name, as on the lists in Explore.
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.baseline,
+            textBaseline: TextBaseline.alphabetic,
+            children: [
+              Flexible(
+                child: Text(
+                  list.name,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: HomeLook.title(17),
+                ),
+              ),
+              const SizedBox(width: 10),
+              Text(l10n.listFilmCount(list.filmCount),
+                  style: HomeLook.text(13, color: HomeLook.muted)),
+            ],
           ),
-          const SizedBox(height: 3),
-          Text(facts,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: HomeLook.text(13, color: HomeLook.muted)),
+          if (showOwner) ...[
+            const SizedBox(height: 3),
+            Text(l10n.listBy(list.owner.username),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: HomeLook.text(13, color: HomeLook.muted)),
+          ],
         ],
       ),
     );

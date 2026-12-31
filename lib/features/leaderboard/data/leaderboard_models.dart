@@ -11,6 +11,7 @@ class LeaderboardEntry {
     required this.reactions,
     this.avatarUrl,
     this.equippedFrame = defaultFrameKey,
+    this.watched,
   });
 
   factory LeaderboardEntry.fromJson(Map<String, dynamic> json) {
@@ -22,6 +23,7 @@ class LeaderboardEntry {
       equippedFrame: json['equipped_frame'] as String? ?? defaultFrameKey,
       reviews: json['reviews'] as int? ?? 0,
       reactions: json['reactions'] as int? ?? 0,
+      watched: json['watched'] as int?,
     );
   }
 
@@ -33,6 +35,9 @@ class LeaderboardEntry {
   final String equippedFrame;
   final int reviews;
   final int reactions;
+
+  /// Films they have watched, whatever the period; null from an older server.
+  final int? watched;
 }
 
 class LeaderboardBoard {

@@ -482,21 +482,26 @@ class _Tabs extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    // One row on phones too: it scrolls rather than wraps.
-    return SingleChildScrollView(
-      scrollDirection: Axis.horizontal,
+    return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 22),
       child: Row(children: [
-        CalmTabs<_Tab>(
-          values: _Tab.values,
-          selected: selected,
-          label: (tab) => (unread[tab] ?? 0) > 0
-              ? '${_label(l10n, tab)} ${unread[tab]}'
-              : _label(l10n, tab),
-          keyOf: (tab) => 'notifications-tab-${tab.name}',
-          onSelected: onSelect,
+        Expanded(
+          // One row on phones too: it scrolls rather than wraps.
+          child: SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            child: CalmTabs<_Tab>(
+              values: _Tab.values,
+              selected: selected,
+              label: (tab) => (unread[tab] ?? 0) > 0
+                  ? '${_label(l10n, tab)} ${unread[tab]}'
+                  : _label(l10n, tab),
+              keyOf: (tab) => 'notifications-tab-${tab.name}',
+              onSelected: onSelect,
+            ),
+          ),
         ),
-        const SizedBox(width: 20),
+        const SizedBox(width: 12),
+        // Under Mark all read, at the end of the line.
         _AboutFilter(about: about, onSelected: onAbout),
       ]),
     );

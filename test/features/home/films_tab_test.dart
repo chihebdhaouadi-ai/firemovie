@@ -1,3 +1,6 @@
+import 'package:film_wise_mobile/features/find/data/suggestion.dart';
+import 'package:film_wise_mobile/features/find/data/movie.dart';
+import 'package:film_wise_mobile/features/find/data/find_repository.dart';
 import 'package:film_wise_mobile/core/theme/app_theme.dart';
 import 'package:film_wise_mobile/features/home/bloc/home_bloc.dart';
 import 'package:film_wise_mobile/features/home/bloc/home_screen_event.dart';
@@ -17,6 +20,13 @@ import 'package:flutter_test/flutter_test.dart';
 
 final _en = lookupAppLocalizations(const Locale('en'));
 
+class _Finder extends FindRepository {
+  @override
+  Future<List<Suggestion>> suggest(String query,
+          {SuggestionKind? kind}) async =>
+      const [FilmSuggestion(Movie(id: 'tt2543164', title: 'Arrival'))];
+}
+
 void main() {
   testWidgets('Collections: the top 5, then one shelf at a time',
       (tester) async {
@@ -35,6 +45,50 @@ void main() {
     await _tap(tester, const ValueKey('shelf-watchlist'));
     expect(find.byKey(const ValueKey('wall-tt2')), findsNothing);
     expect(find.text(_en.collectionsWatchlistEmpty), findsOneWidget);
+  });
+
+  testWidgets('favourites are changed in place', (tester) async {
+    final repository = FakeHomeRepository(seed: {
+      HomeList.top5: [_dune],
+    });
+    final bloc = HomeBloc(
+      repository: repository,
+      gateway: FakePointsGateway(),
+      isSignedIn: () => true,
+    )..add(const HomeStarted());
+    addTearDown(bloc.close);
+    await tester.pumpWidget(_app(
+      bloc,
+      Scaffold(
+        body: SingleChildScrollView(
+          child: BlocBuilder<HomeBloc, HomeScreenState>(
+            builder: (context, state) => state is HomeLoaded
+                ? FilmsTab(
+                    movieLists: FakeMovieListRepository(),
+                    finder: _Finder(),
+                    state: state,
+                  )
+                : const SizedBox(),
+          ),
+        ),
+      ),
+    ));
+    await tester.pumpAndSettle();
+    final cross = find.byKey(const ValueKey('top5-remove-1'));
+    expect(cross, findsNothing);
+    await _tap(tester, const ValueKey('top5-edit'));
+    expect(find.text(_en.exploreFilterDone), findsOneWidget);
+    await tester.tap(cross);
+    await tester.pumpAndSettle();
+    expect(await repository.fetch(HomeList.top5), isEmpty);
+
+    await _tap(tester, const ValueKey('top5-add-1'));
+    await tester.enterText(
+        find.byKey(const ValueKey('subject-search')), 'arrival');
+    await tester.pumpAndSettle();
+    await _tap(tester, const ValueKey('subject-tt2543164'));
+    expect(find.byKey(const ValueKey('top5-finder')), findsNothing);
+    expect((await repository.fetch(HomeList.top5)).single.title, 'Arrival');
   });
 
   testWidgets('favourites are small, and still larger than the shelves',

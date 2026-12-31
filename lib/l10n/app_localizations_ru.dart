@@ -6073,44 +6073,10 @@ class AppLocalizationsRu extends AppLocalizations {
   String get exploreFilter => 'Фильтр';
 
   @override
-  String get exploreFilterHint => 'Фильм, человек, стриминг или студия';
-
-  @override
-  String get exploreFilterService => 'Стриминг';
-
-  @override
-  String get exploreFilterAny => 'Любая';
-
-  @override
-  String get exploreFilterFindService => 'Найти сервис';
-
-  @override
-  String get exploreFilterFindCompany => 'Найти студию';
-
-  @override
-  String get exploreFilterClearAll => 'Сбросить всё';
+  String get exploreFilterHint => 'Фильм, актёр или автор';
 
   @override
   String get exploreFilterDone => 'Готово';
-
-  @override
-  String get exploreFilterCompany => 'Студия';
-
-  @override
-  String get exploreFilterNoMatch => 'По этому фильтру пока ничего нет.';
-
-  @override
-  String exploreFilterPosts(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count публикации',
-      many: '$count публикаций',
-      few: '$count публикации',
-      one: '$count публикация',
-    );
-    return '$_temp0';
-  }
 
   @override
   String get jobCinematographer => 'Оператор';
@@ -6578,4 +6544,40 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get randomClose => 'Закрыть';
+
+  @override
+  String get exploreFilterPopular => 'Популярное';
+
+  @override
+  String get shelfThisWeek => 'На этой неделе';
+
+  @override
+  String get shelfThisMonth => 'В этом месяце';
+
+  @override
+  String get sideHide => 'Скрыть';
+
+  @override
+  String get sideShow => 'Показать';
+
+  @override
+  String get favoritesFind => 'Найди фильм, чтобы добавить';
+
+  @override
+  String collectionByDirector(String name) {
+    return 'Режиссёр: $name.';
+  }
+
+  @override
+  String collectionByStudio(String name) {
+    return 'Избранные фильмы студии $name.';
+  }
+
+  @override
+  String collectionByActor(String name) {
+    return 'Избранные фильмы, в ролях: $name.';
+  }
+
+  @override
+  String get collectionSaga => 'Фильмы серии, чтобы смотреть с друзьями.';
 }

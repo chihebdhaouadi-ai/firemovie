@@ -6014,43 +6014,10 @@ class AppLocalizationsEs extends AppLocalizations {
   String get exploreFilter => 'Filtrar';
 
   @override
-  String get exploreFilterHint => 'Película, persona, plataforma o productora';
-
-  @override
-  String get exploreFilterService => 'Streaming';
-
-  @override
-  String get exploreFilterAny => 'Todos';
-
-  @override
-  String get exploreFilterFindService => 'Buscar una plataforma';
-
-  @override
-  String get exploreFilterFindCompany => 'Buscar una productora';
-
-  @override
-  String get exploreFilterClearAll => 'Borrar todo';
+  String get exploreFilterHint => 'Película, actor o equipo';
 
   @override
   String get exploreFilterDone => 'Listo';
-
-  @override
-  String get exploreFilterCompany => 'Productora';
-
-  @override
-  String get exploreFilterNoMatch =>
-      'Aún no hay publicaciones con este filtro.';
-
-  @override
-  String exploreFilterPosts(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count publicaciones',
-      one: '$count publicación',
-    );
-    return '$_temp0';
-  }
 
   @override
   String get jobCinematographer => 'Dirección de fotografía';
@@ -6511,4 +6478,40 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get randomClose => 'Cerrar';
+
+  @override
+  String get exploreFilterPopular => 'Popular';
+
+  @override
+  String get shelfThisWeek => 'Esta semana';
+
+  @override
+  String get shelfThisMonth => 'Este mes';
+
+  @override
+  String get sideHide => 'Ocultar';
+
+  @override
+  String get sideShow => 'Mostrar';
+
+  @override
+  String get favoritesFind => 'Busca una película para añadir';
+
+  @override
+  String collectionByDirector(String name) {
+    return 'Películas dirigidas por $name.';
+  }
+
+  @override
+  String collectionByStudio(String name) {
+    return 'Una selección de películas de $name.';
+  }
+
+  @override
+  String collectionByActor(String name) {
+    return 'Una selección de películas con $name.';
+  }
+
+  @override
+  String get collectionSaga => 'Las películas de la saga, para ver con amigos.';
 }

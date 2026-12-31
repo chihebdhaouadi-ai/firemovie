@@ -8,6 +8,7 @@ import 'package:image_picker/image_picker.dart';
 import '../../../../about/views/widgets/about_layout.dart';
 import '../../../../../core/l10n_context.dart';
 import '../../../../../core/motion.dart';
+import '../../../../../core/show_talking.dart';
 import '../../../../../core/theme/home_look.dart';
 import '../../../../film_reviews/data/review_repository.dart';
 import '../../../../film_reviews/domain/take.dart';
@@ -104,18 +105,25 @@ class ExploreSide extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         if (talks.isNotEmpty)
-          _SideSection(
-            title: l10n.homePeopleTalking,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                for (final item in talks)
-                  _Talking(item: item, reviews: reviews),
-              ],
+          ValueListenableBuilder<bool>(
+            valueListenable: ShowTalking.current,
+            builder: (context, open, _) => _SideSection(
+              title: l10n.homePeopleTalking,
+              open: open,
+              onToggle: () => unawaited(ShowTalking.select(!open)),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  for (final item in talks)
+                    _Talking(item: item, reviews: reviews),
+                ],
+              ),
             ),
           ),
         if (people case final people?) people,
         const SizedBox(height: 28),
+        Divider(height: 1, color: HomeLook.line),
+        const SizedBox(height: 10),
         const AboutLinks(oneLine: true),
       ],
     );
@@ -237,22 +245,55 @@ class SideBleed extends StatelessWidget {
       );
 }
 
+/// A titled part of the column that can be put away; its title stays, with
+/// the way to bring it back.
 class _SideSection extends StatelessWidget {
-  const _SideSection({required this.title, required this.child});
+  const _SideSection({
+    required this.title,
+    required this.open,
+    required this.onToggle,
+    required this.child,
+  });
 
   final String title;
+  final bool open;
+  final VoidCallback onToggle;
   final Widget child;
 
   @override
-  Widget build(BuildContext context) => Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Semantics(
-              header: true, child: Text(title, style: HomeLook.sideTitle)),
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final action = open ? l10n.sideHide : l10n.sideShow;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Row(
+          children: [
+            Expanded(
+              child: Semantics(
+                  header: true, child: Text(title, style: HomeLook.sideTitle)),
+            ),
+            CalmTap(
+              key: const ValueKey('side-talking-toggle'),
+              onTap: onToggle,
+              radius: 8,
+              label: '$action, $title',
+              builder: (context, hovered) => Padding(
+                padding: const EdgeInsetsDirectional.fromSTEB(10, 4, 0, 4),
+                child: Text(action,
+                    style: HomeLook.text(13,
+                        color: hovered ? HomeLook.ink : HomeLook.muted)),
+              ),
+            ),
+          ],
+        ),
+        if (open) ...[
           const SizedBox(height: 8),
-          child,
+          CalmReveal(child: child),
         ],
-      );
+      ],
+    );
+  }
 }
 
 /// One lively discussion in the side column: who started it, its words, then

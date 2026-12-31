@@ -13,6 +13,7 @@ import '../../../../../core/theme/home_look.dart';
 import '../../../../../core/theme/post_look.dart';
 import '../../../../film_reviews/data/review_repository.dart';
 import '../../../../film_reviews/data/take_actions_repository.dart';
+import '../../../../film_reviews/domain/film_reaction.dart';
 import '../../../../film_reviews/domain/poll_option.dart';
 import '../../../../film_reviews/domain/take.dart';
 import '../../../../film_reviews/domain/take_tag.dart';
@@ -504,7 +505,6 @@ class _CalmTakeCardState extends State<CalmTakeCard>
 
   Widget _card(BuildContext context, {required bool narrow}) {
     if (removed) return const SizedBox.shrink();
-    final l10n = context.l10n;
     final take = item.take;
     final feelings = take.authorFeelings;
     final open = widget.onOpen ??
@@ -541,31 +541,7 @@ class _CalmTakeCardState extends State<CalmTakeCard>
           ),
         if (feelings.isNotEmpty) ...[
           const SizedBox(height: 10),
-          Wrap(
-            spacing: 8,
-            runSpacing: 6,
-            children: [
-              for (final feeling in feelings)
-                Container(
-                  padding: const EdgeInsetsDirectional.fromSTEB(7, 3, 9, 3),
-                  decoration: BoxDecoration(
-                    color: reactionColors(feeling).$1.withValues(alpha: .22),
-                    borderRadius: BorderRadius.circular(16),
-                  ),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      FeelingIcon(feeling: feeling, size: 14),
-                      const SizedBox(width: 5),
-                      Flexible(
-                        child: Text(reactionLabel(l10n, feeling),
-                            style: HomeLook.text(12, color: HomeLook.ink)),
-                      ),
-                    ],
-                  ),
-                ),
-            ],
-          ),
+          FeelingChips(feelings),
         ],
         if (!narrow) ...[const SizedBox(height: 12), said],
       ],
@@ -606,6 +582,40 @@ class _CalmTakeCardState extends State<CalmTakeCard>
       ),
     );
   }
+}
+
+/// How a film felt to someone, each feeling in its colour.
+class FeelingChips extends StatelessWidget {
+  const FeelingChips(this.feelings, {super.key});
+
+  final List<FilmReaction> feelings;
+
+  @override
+  Widget build(BuildContext context) => Wrap(
+        spacing: 8,
+        runSpacing: 6,
+        children: [
+          for (final feeling in feelings)
+            Container(
+              padding: const EdgeInsetsDirectional.fromSTEB(7, 3, 9, 3),
+              decoration: BoxDecoration(
+                color: reactionColors(feeling).$1.withValues(alpha: .22),
+                borderRadius: BorderRadius.circular(16),
+              ),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  FeelingIcon(feeling: feeling, size: 14),
+                  const SizedBox(width: 5),
+                  Flexible(
+                    child: Text(reactionLabel(context.l10n, feeling),
+                        style: HomeLook.text(12, color: HomeLook.ink)),
+                  ),
+                ],
+              ),
+            ),
+        ],
+      );
 }
 
 /// The mark each kind of topic goes by.

@@ -54,12 +54,10 @@ class AboutLinks extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final size = oneLine ? 16.0 : 13.0;
     final links = [
       AboutLink(
         key: const ValueKey('calm-pro-link'),
         text: l10n.proLabel,
-        size: size,
         onTap: () => unawaited(openProPricing(context)),
       ),
       for (final page in AboutPage.values)
@@ -67,7 +65,6 @@ class AboutLinks extends StatelessWidget {
           AboutLink(
             key: ValueKey('about-${page.name}'),
             text: page.label(l10n),
-            size: size,
             onTap: () => page.open(context),
           ),
     ];
@@ -88,12 +85,10 @@ class AboutLink extends StatelessWidget {
     super.key,
     required this.text,
     required this.onTap,
-    this.size = 13,
   });
 
   final String text;
   final VoidCallback onTap;
-  final double size;
 
   @override
   Widget build(BuildContext context) => CalmTap(
@@ -107,7 +102,7 @@ class AboutLink extends StatelessWidget {
             alignment: AlignmentDirectional.centerStart,
             child: Text(
               text,
-              style: HomeLook.text(size,
+              style: HomeLook.text(13,
                   color: hovered ? HomeLook.ink : HomeLook.muted),
             ),
           ),

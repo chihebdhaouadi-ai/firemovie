@@ -3,7 +3,6 @@ import 'package:flutter/material.dart';
 import '../../../../core/l10n_context.dart';
 import '../../../film_reviews/data/api_review_repository.dart';
 import '../../../film_reviews/data/review_repository.dart';
-import '../../../find/views/widgets/film/film_facts.dart' show FilmHeading;
 import '../../../home/data/home_models.dart';
 import '../../../home/bloc/home_screen_state.dart' show SectionContent;
 import '../../../home/views/widgets/collections/top_five.dart';
@@ -120,7 +119,7 @@ class _Faves extends StatelessWidget {
   Widget build(BuildContext context) => Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          FilmHeading(context.l10n.profileTopFive, light: true),
+          const FavoritesHeading(),
           TopFive(
             state: SectionContent(films),
             onRetry: () {},

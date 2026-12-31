@@ -77,23 +77,6 @@ class PersonPhoto extends StatelessWidget {
   }
 }
 
-/// Something else the field can find, known without asking the server.
-class SubjectExtra {
-  const SubjectExtra({
-    required this.id,
-    required this.name,
-    required this.detail,
-    required this.icon,
-    required this.onPicked,
-  });
-
-  final String id;
-  final String name;
-  final String detail;
-  final IconData icon;
-  final VoidCallback onPicked;
-}
-
 /// Finds a film or a person while typing. Down and Up move through the
 /// list, Enter picks, Escape empties the field.
 class SubjectSearch extends StatefulWidget {
@@ -103,7 +86,8 @@ class SubjectSearch extends StatefulWidget {
     required this.hint,
     required this.onPicked,
     this.filmsOnly = false,
-    this.extras,
+    this.idle,
+    this.autofocus = false,
     this.bare = false,
   });
 
@@ -115,8 +99,9 @@ class SubjectSearch extends StatefulWidget {
   final ValueChanged<Suggestion> onPicked;
   final bool filmsOnly;
 
-  /// More that goes with the words typed, listed first.
-  final List<SubjectExtra> Function(String query)? extras;
+  /// Under the field while nothing is typed.
+  final Widget? idle;
+  final bool autofocus;
 
   @override
   State<SubjectSearch> createState() => _SubjectSearchState();
@@ -242,27 +227,18 @@ class _SubjectSearchState extends State<SubjectSearch> {
     super.dispose();
   }
 
-  List<SubjectExtra> get _extras => _query.length < SuggestionSearch.minLength
-      ? const []
-      : widget.extras?.call(_query) ?? const [];
-
   void _pick(Suggestion row) => widget.onPicked(row);
 
   void _pickMarked() {
-    final extras = _extras;
     final rows = _found ?? const <Suggestion>[];
-    if (_marked < extras.length) {
-      extras[_marked].onPicked();
-    } else if (_marked - extras.length < rows.length) {
-      _pick(rows[_marked - extras.length]);
-    }
+    if (_marked < rows.length) _pick(rows[_marked]);
   }
 
   KeyEventResult _onKey(FocusNode node, KeyEvent event) {
     if (event is KeyUpEvent || HardwareKeyboard.instance.isControlPressed) {
       return KeyEventResult.ignored;
     }
-    final count = _extras.length + (_found?.length ?? 0);
+    final count = _found?.length ?? 0;
     final key = event.logicalKey;
     if (count > 0 && key == LogicalKeyboardKey.arrowDown) {
       setState(() => _marked = (_marked + 1) % count);
@@ -285,7 +261,6 @@ class _SubjectSearchState extends State<SubjectSearch> {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final rows = _found;
-    final extras = _extras;
     InputBorder border(Color color, [double width = 1]) => widget.bare
         ? InputBorder.none
         : OutlineInputBorder(
@@ -304,6 +279,7 @@ class _SubjectSearchState extends State<SubjectSearch> {
             child: TextField(
               key: const ValueKey('subject-search'),
               controller: _text,
+              autofocus: widget.autofocus,
               autocorrect: false,
               enableSuggestions: false,
               cursorColor: HomeLook.accent,
@@ -343,8 +319,8 @@ class _SubjectSearchState extends State<SubjectSearch> {
             ),
           ),
         ),
-        if (_failed ||
-            (rows != null && rows.isEmpty && extras.isEmpty && !_loading))
+        if (widget.idle case final idle? when _query.isEmpty) idle,
+        if (_failed || (rows != null && rows.isEmpty && !_loading))
           Padding(
             padding: const EdgeInsets.only(top: 12),
             child: Semantics(
@@ -358,28 +334,15 @@ class _SubjectSearchState extends State<SubjectSearch> {
               ),
             ),
           ),
-        if (extras.isNotEmpty || (rows != null && rows.isNotEmpty)) ...[
+        if (rows != null && rows.isNotEmpty) ...[
           const SizedBox(height: 6),
-          for (final (i, extra) in extras.indexed)
+          for (final (i, row) in rows.indexed)
             MouseRegion(
               onEnter: (_) => setState(() => _marked = i),
-              child: _FoundRow(
-                id: extra.id,
-                name: extra.name,
-                detail: extra.detail,
-                picture: Icon(extra.icon, size: 20, color: HomeLook.muted),
-                query: _query,
-                marked: i == _marked,
-                onTap: extra.onPicked,
-              ),
-            ),
-          for (final (i, row) in (rows ?? const <Suggestion>[]).indexed)
-            MouseRegion(
-              onEnter: (_) => setState(() => _marked = extras.length + i),
               child: SuggestionRow(
                 row: row,
                 query: _query,
-                marked: extras.length + i == _marked,
+                marked: i == _marked,
                 onTap: () => _pick(row),
               ),
             ),

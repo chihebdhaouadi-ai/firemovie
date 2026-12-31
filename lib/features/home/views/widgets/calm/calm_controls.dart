@@ -263,11 +263,22 @@ class CalmReveal extends StatelessWidget {
       );
 }
 
+/// How much a row of [CalmTabs] stands out, where a page has more than one.
+enum CalmTabsTone {
+  /// The page's own: larger, with a stronger line.
+  lead,
+  normal,
+
+  /// Those of a part of the page: small, the chosen one on a quiet ground.
+  quiet,
+}
+
 /// A row of words to choose one view from; the chosen one is dark and
 /// underlined.
 class CalmTabs<T> extends StatelessWidget {
   const CalmTabs({
     super.key,
+    this.tone = CalmTabsTone.normal,
     required this.values,
     required this.selected,
     required this.label,
@@ -275,6 +286,7 @@ class CalmTabs<T> extends StatelessWidget {
     required this.onSelected,
   });
 
+  final CalmTabsTone tone;
   final List<T> values;
   final T selected;
   final String Function(T value) label;
@@ -282,53 +294,74 @@ class CalmTabs<T> extends StatelessWidget {
   final ValueChanged<T> onSelected;
 
   @override
-  Widget build(BuildContext context) => Wrap(
-        // A little closer on phones, where four have to share the row.
-        spacing: MediaQuery.sizeOf(context).width < 600 ? 16 : 20,
-        children: [
-          for (final value in values)
-            CalmTap(
-              key: ValueKey(keyOf(value)),
-              onTap: () => onSelected(value),
-              radius: 8,
-              selected: value == selected,
-              builder: (context, hovered) => ConstrainedBox(
-                // Taller when the text is set very large.
-                constraints: const BoxConstraints(minHeight: 44),
-                child: Center(
-                  widthFactor: 1,
-                  heightFactor: 1,
-                  // The line is the text's own border: measured apart, it kept
-                  // the old width when Japanese or Korean letters came in late.
-                  child: AnimatedContainer(
-                    duration: calmMotion(HomeLook.hover),
-                    padding: const EdgeInsets.only(bottom: 4),
-                    decoration: BoxDecoration(
-                      border: Border(
-                        bottom: BorderSide(
-                          width: 2,
-                          color: value == selected
-                              ? HomeLook.accent
-                              : HomeLook.accent.withValues(alpha: 0),
-                        ),
-                      ),
-                    ),
-                    child: Text(
-                      label(value),
-                      style: HomeLook.text(
-                        15,
-                        weight: FontWeight.w500,
-                        color: value == selected || hovered
-                            ? HomeLook.ink
-                            : HomeLook.muted,
-                      ),
-                    ),
+  Widget build(BuildContext context) {
+    final narrow = MediaQuery.sizeOf(context).width < 600;
+    return Wrap(
+      // A little closer on phones, where four have to share the row.
+      spacing: switch (tone) {
+        CalmTabsTone.lead => narrow ? 16 : 24,
+        CalmTabsTone.normal => narrow ? 16 : 20,
+        // Their grounds keep them apart.
+        CalmTabsTone.quiet => 0,
+      },
+      children: [
+        for (final value in values)
+          CalmTap(
+            key: ValueKey(keyOf(value)),
+            onTap: () => onSelected(value),
+            radius: tone == CalmTabsTone.quiet ? 16 : 8,
+            selected: value == selected,
+            builder: (context, hovered) => ConstrainedBox(
+              // Taller when the text is set very large.
+              constraints: const BoxConstraints(minHeight: 44),
+              child: Center(
+                widthFactor: 1,
+                heightFactor: 1,
+                // The line is the text's own border: measured apart, it kept
+                // the old width when Japanese or Korean letters came in late.
+                child: AnimatedContainer(
+                  duration: calmMotion(HomeLook.hover),
+                  padding: tone == CalmTabsTone.quiet
+                      ? const EdgeInsets.symmetric(horizontal: 12, vertical: 6)
+                      : EdgeInsets.only(
+                          bottom: tone == CalmTabsTone.lead ? 6 : 4),
+                  decoration: _ground(value == selected),
+                  child: Text(
+                    label(value),
+                    style: _style(value == selected || hovered),
                   ),
                 ),
               ),
             ),
-        ],
+          ),
+      ],
+    );
+  }
+
+  TextStyle _style(bool on) => HomeLook.text(
+        switch (tone) {
+          CalmTabsTone.lead => 17,
+          CalmTabsTone.normal => 15,
+          CalmTabsTone.quiet => 13,
+        },
+        weight: tone == CalmTabsTone.lead ? FontWeight.w600 : FontWeight.w500,
+        color: on ? HomeLook.ink : HomeLook.muted,
       );
+
+  BoxDecoration _ground(bool on) => tone == CalmTabsTone.quiet
+      ? BoxDecoration(
+          color: on ? HomeLook.soft : HomeLook.soft.withValues(alpha: 0),
+          borderRadius: BorderRadius.circular(16),
+        )
+      : BoxDecoration(
+          border: Border(
+            bottom: BorderSide(
+              width: tone == CalmTabsTone.lead ? 3 : 2,
+              color:
+                  on ? HomeLook.accent : HomeLook.accent.withValues(alpha: 0),
+            ),
+          ),
+        );
 }
 
 /// The large heading every page of the wide shell starts with.

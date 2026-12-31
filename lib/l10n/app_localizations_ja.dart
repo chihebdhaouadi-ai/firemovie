@@ -5812,41 +5812,10 @@ class AppLocalizationsJa extends AppLocalizations {
   String get exploreFilter => '絞り込み';
 
   @override
-  String get exploreFilterHint => '映画、人物、配信サービス、製作会社';
-
-  @override
-  String get exploreFilterService => '配信';
-
-  @override
-  String get exploreFilterAny => 'すべて';
-
-  @override
-  String get exploreFilterFindService => 'サービスを検索';
-
-  @override
-  String get exploreFilterFindCompany => '製作会社を検索';
-
-  @override
-  String get exploreFilterClearAll => 'すべてクリア';
+  String get exploreFilterHint => '映画、俳優、スタッフ';
 
   @override
   String get exploreFilterDone => '完了';
-
-  @override
-  String get exploreFilterCompany => '製作会社';
-
-  @override
-  String get exploreFilterNoMatch => 'この条件に合う投稿はまだありません。';
-
-  @override
-  String exploreFilterPosts(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '投稿$count件',
-    );
-    return '$_temp0';
-  }
 
   @override
   String get jobCinematographer => '撮影監督';
@@ -6267,4 +6236,40 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get randomClose => '閉じる';
+
+  @override
+  String get exploreFilterPopular => '人気';
+
+  @override
+  String get shelfThisWeek => '今週';
+
+  @override
+  String get shelfThisMonth => '今月';
+
+  @override
+  String get sideHide => '隠す';
+
+  @override
+  String get sideShow => '表示';
+
+  @override
+  String get favoritesFind => '追加する映画を検索';
+
+  @override
+  String collectionByDirector(String name) {
+    return '$name監督の映画。';
+  }
+
+  @override
+  String collectionByStudio(String name) {
+    return '$nameの映画セレクション。';
+  }
+
+  @override
+  String collectionByActor(String name) {
+    return '$name出演の映画セレクション。';
+  }
+
+  @override
+  String get collectionSaga => 'シリーズの映画を友だちと一緒に。';
 }

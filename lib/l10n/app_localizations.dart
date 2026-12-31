@@ -9902,62 +9902,14 @@ abstract class AppLocalizations {
   /// No description provided for @exploreFilterHint.
   ///
   /// In en, this message translates to:
-  /// **'Film, person, service or production'**
+  /// **'Film, actor or crew member'**
   String get exploreFilterHint;
-
-  /// Explore's filter: streaming services; also what a found service is. Short: it stands in half a phone's width.
-  ///
-  /// In en, this message translates to:
-  /// **'Streaming'**
-  String get exploreFilterService;
-
-  /// No description provided for @exploreFilterAny.
-  ///
-  /// In en, this message translates to:
-  /// **'Any'**
-  String get exploreFilterAny;
-
-  /// No description provided for @exploreFilterFindService.
-  ///
-  /// In en, this message translates to:
-  /// **'Find a service'**
-  String get exploreFilterFindService;
-
-  /// No description provided for @exploreFilterFindCompany.
-  ///
-  /// In en, this message translates to:
-  /// **'Find a production'**
-  String get exploreFilterFindCompany;
-
-  /// No description provided for @exploreFilterClearAll.
-  ///
-  /// In en, this message translates to:
-  /// **'Clear all'**
-  String get exploreFilterClearAll;
 
   /// No description provided for @exploreFilterDone.
   ///
   /// In en, this message translates to:
   /// **'Done'**
   String get exploreFilterDone;
-
-  /// Explore's filter: production companies; also what a found company is.
-  ///
-  /// In en, this message translates to:
-  /// **'Production'**
-  String get exploreFilterCompany;
-
-  /// Explore narrowed by streaming service, company and person, with nothing left.
-  ///
-  /// In en, this message translates to:
-  /// **'No posts match this filter yet.'**
-  String get exploreFilterNoMatch;
-
-  /// How many posts a service or company has.
-  ///
-  /// In en, this message translates to:
-  /// **'{count, plural, one{{count} post} other{{count} posts}}'**
-  String exploreFilterPosts(int count);
 
   /// What someone in films is known as.
   ///
@@ -10702,6 +10654,66 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Close'**
   String get randomClose;
+
+  /// No description provided for @exploreFilterPopular.
+  ///
+  /// In en, this message translates to:
+  /// **'Popular'**
+  String get exploreFilterPopular;
+
+  /// Beside the names of a row of films: what the row covers.
+  ///
+  /// In en, this message translates to:
+  /// **'This Week'**
+  String get shelfThisWeek;
+
+  /// Beside Coming soon: the films out within a month.
+  ///
+  /// In en, this message translates to:
+  /// **'This Month'**
+  String get shelfThisMonth;
+
+  /// Closes a part of the column beside the feed; Show opens it again.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide'**
+  String get sideHide;
+
+  /// No description provided for @sideShow.
+  ///
+  /// In en, this message translates to:
+  /// **'Show'**
+  String get sideShow;
+
+  /// No description provided for @favoritesFind.
+  ///
+  /// In en, this message translates to:
+  /// **'Search a film to add'**
+  String get favoritesFind;
+
+  /// Under a collection's title.
+  ///
+  /// In en, this message translates to:
+  /// **'Films directed by {name}.'**
+  String collectionByDirector(String name);
+
+  /// Under a collection's title.
+  ///
+  /// In en, this message translates to:
+  /// **'A selection of films from {name}.'**
+  String collectionByStudio(String name);
+
+  /// Under a collection's title.
+  ///
+  /// In en, this message translates to:
+  /// **'A selection of films with {name}.'**
+  String collectionByActor(String name);
+
+  /// No description provided for @collectionSaga.
+  ///
+  /// In en, this message translates to:
+  /// **'The films of the saga, to watch with friends.'**
+  String get collectionSaga;
 }
 
 class _AppLocalizationsDelegate

@@ -6012,43 +6012,10 @@ class AppLocalizationsPt extends AppLocalizations {
   String get exploreFilter => 'Filtrar';
 
   @override
-  String get exploreFilterHint => 'Filme, pessoa, streaming ou produtora';
-
-  @override
-  String get exploreFilterService => 'Streaming';
-
-  @override
-  String get exploreFilterAny => 'Todos';
-
-  @override
-  String get exploreFilterFindService => 'Buscar um serviço';
-
-  @override
-  String get exploreFilterFindCompany => 'Buscar uma produtora';
-
-  @override
-  String get exploreFilterClearAll => 'Limpar tudo';
+  String get exploreFilterHint => 'Filme, ator ou equipe';
 
   @override
   String get exploreFilterDone => 'Concluir';
-
-  @override
-  String get exploreFilterCompany => 'Produtora';
-
-  @override
-  String get exploreFilterNoMatch =>
-      'Ainda não há publicações com este filtro.';
-
-  @override
-  String exploreFilterPosts(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count publicações',
-      one: '$count publicação',
-    );
-    return '$_temp0';
-  }
 
   @override
   String get jobCinematographer => 'Direção de fotografia';
@@ -6510,4 +6477,40 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get randomClose => 'Fechar';
+
+  @override
+  String get exploreFilterPopular => 'Populares';
+
+  @override
+  String get shelfThisWeek => 'Esta semana';
+
+  @override
+  String get shelfThisMonth => 'Este mês';
+
+  @override
+  String get sideHide => 'Ocultar';
+
+  @override
+  String get sideShow => 'Mostrar';
+
+  @override
+  String get favoritesFind => 'Busque um filme para adicionar';
+
+  @override
+  String collectionByDirector(String name) {
+    return 'Filmes dirigidos por $name.';
+  }
+
+  @override
+  String collectionByStudio(String name) {
+    return 'Uma seleção de filmes de $name.';
+  }
+
+  @override
+  String collectionByActor(String name) {
+    return 'Uma seleção de filmes com $name.';
+  }
+
+  @override
+  String get collectionSaga => 'Os filmes da saga, para ver com amigos.';
 }

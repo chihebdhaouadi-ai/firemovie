@@ -8,6 +8,7 @@ import 'package:flutter/services.dart';
 
 import '../../../../../core/l10n_context.dart';
 import '../../../../../core/motion.dart';
+import '../../../../../core/theme/app_palette.dart' show themed;
 import '../../../../../core/theme/home_look.dart';
 import '../../../../../core/theme/post_look.dart';
 import '../../../../movie_lists/data/movie_list.dart';
@@ -220,7 +221,9 @@ class _CoverReelState extends State<CoverReel> {
                 width: width,
                 child: DecoratedBox(
                   decoration: BoxDecoration(
-                    color: HomeLook.background,
+                    // A shade off the page, so it reads as a free place.
+                    color: themed(
+                        const Color(0xFF141413), const Color(0xFFF3F0E9)),
                     borderRadius: BorderRadius.circular(radius),
                     border: Border.all(color: HomeLook.line),
                   ),

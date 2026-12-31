@@ -352,9 +352,18 @@ String _reactionText(BuildContext context, Take take) {
       : reactionLabel(l10n, reaction);
 }
 
+/// How long ago; past a week, the day itself, with the year when it is another.
 String relativeTakeTime(BuildContext context, DateTime createdAt) {
   final l10n = context.l10n;
-  final elapsed = DateTime.now().difference(createdAt);
+  final now = DateTime.now();
+  final elapsed = now.difference(createdAt);
+  if (elapsed.inDays > 7) {
+    final dates = MaterialLocalizations.of(context);
+    final day = createdAt.toLocal();
+    return day.year == now.year
+        ? dates.formatShortMonthDay(day)
+        : dates.formatShortDate(day);
+  }
   if (elapsed.inMinutes < 1) return l10n.reviewTimeJustNow;
   if (elapsed.inHours < 1) return l10n.reviewTimeMinutes(elapsed.inMinutes);
   if (elapsed.inDays < 1) return l10n.reviewTimeHours(elapsed.inHours);

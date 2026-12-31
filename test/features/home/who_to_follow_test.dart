@@ -35,7 +35,12 @@ class _Social extends SocialRepository {
 }
 
 LeaderboardEntry _entry(int id, String name) => LeaderboardEntry(
-    rank: id, userId: id, username: name, reviews: id, reactions: 1);
+    rank: id,
+    userId: id,
+    username: name,
+    reviews: id,
+    reactions: 1,
+    watched: id == 5 ? 35 : null);
 
 Future<void> _pump(WidgetTester tester, _Social social,
     {List<LeaderboardEntry>? entries,
@@ -115,5 +120,12 @@ void main() {
       await tester.pumpAndSettle();
       expect(tester.takeException(), isNull, reason: '$locale');
     }
+  });
+
+  testWidgets('says films and takes; an older server only takes',
+      (tester) async {
+    await _pump(tester, _Social());
+    expect(find.text('35 films, 5 takes'), findsOneWidget);
+    expect(find.text('4 takes'), findsOneWidget);
   });
 }

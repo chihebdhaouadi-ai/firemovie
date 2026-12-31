@@ -5818,41 +5818,10 @@ class AppLocalizationsKo extends AppLocalizations {
   String get exploreFilter => '필터';
 
   @override
-  String get exploreFilterHint => '영화, 인물, 스트리밍, 제작사';
-
-  @override
-  String get exploreFilterService => '스트리밍';
-
-  @override
-  String get exploreFilterAny => '전체';
-
-  @override
-  String get exploreFilterFindService => '서비스 찾기';
-
-  @override
-  String get exploreFilterFindCompany => '제작사 찾기';
-
-  @override
-  String get exploreFilterClearAll => '모두 지우기';
+  String get exploreFilterHint => '영화, 배우, 제작진';
 
   @override
   String get exploreFilterDone => '완료';
-
-  @override
-  String get exploreFilterCompany => '제작사';
-
-  @override
-  String get exploreFilterNoMatch => '이 필터에 맞는 게시물이 아직 없어요.';
-
-  @override
-  String exploreFilterPosts(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '게시물 $count개',
-    );
-    return '$_temp0';
-  }
 
   @override
   String get jobCinematographer => '촬영 감독';
@@ -6276,4 +6245,40 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get randomClose => '닫기';
+
+  @override
+  String get exploreFilterPopular => '인기';
+
+  @override
+  String get shelfThisWeek => '이번 주';
+
+  @override
+  String get shelfThisMonth => '이번 달';
+
+  @override
+  String get sideHide => '숨기기';
+
+  @override
+  String get sideShow => '보기';
+
+  @override
+  String get favoritesFind => '추가할 영화 검색';
+
+  @override
+  String collectionByDirector(String name) {
+    return '$name 감독의 영화.';
+  }
+
+  @override
+  String collectionByStudio(String name) {
+    return '$name의 영화 모음.';
+  }
+
+  @override
+  String collectionByActor(String name) {
+    return '$name 출연 영화 모음.';
+  }
+
+  @override
+  String get collectionSaga => '친구와 함께 보는 시리즈 영화.';
 }

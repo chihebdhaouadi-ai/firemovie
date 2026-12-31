@@ -28,7 +28,8 @@ import 'subject_search.dart';
 /// what it is about: a film, a person or a video. A photo is extra. Takes are
 /// written on their film's page.
 ///
-/// Nothing in it is boxed: words, small icons and one button. What is still
+/// Nothing in it is boxed: words, small icons and one button, with a thin line
+/// between the parts. What is still
 /// missing shows by the Post button, and nothing typed is lost. Escape closes, Ctrl or Cmd with Enter posts.
 class CalmComposer extends StatefulWidget {
   const CalmComposer({
@@ -343,7 +344,7 @@ class _CalmComposerState extends State<CalmComposer> {
               ],
             ),
             if (_help) const _KindHelp(),
-            const SizedBox(height: 10),
+            const _PartLine(above: 6),
             _field(
               key: const ValueKey('calm-composer-title'),
               controller: _title,
@@ -358,7 +359,7 @@ class _CalmComposerState extends State<CalmComposer> {
               // One headline: Enter does not break it.
               singleParagraph: true,
             ),
-            const SizedBox(height: 14),
+            const _PartLine(),
             _field(
               key: const ValueKey('calm-composer-body'),
               controller: _body,
@@ -370,9 +371,9 @@ class _CalmComposerState extends State<CalmComposer> {
               maxLines: 8,
             ),
             if (_isPoll) ..._pollFields(),
-            const SizedBox(height: 14),
+            const _PartLine(below: 2),
             _icons(),
-            const SizedBox(height: 6),
+            const _PartLine(above: 2, below: 2),
             if (subject == null)
               SubjectSearch(
                 bare: true,
@@ -534,7 +535,7 @@ class _CalmComposerState extends State<CalmComposer> {
             _bar(),
             const SizedBox(height: 14),
             written,
-            const SizedBox(height: 28),
+            const _PartLine(above: 12),
             _footer(),
           ],
         ),
@@ -912,6 +913,20 @@ class _CalmComposerState extends State<CalmComposer> {
       ],
     );
   }
+}
+
+/// Between two parts of the form, so each one is seen to be its own.
+class _PartLine extends StatelessWidget {
+  const _PartLine({this.above = 14, this.below = 14});
+
+  final double above;
+  final double below;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+        padding: EdgeInsets.only(top: above, bottom: below),
+        child: Divider(height: 1, thickness: 1, color: HomeLook.line),
+      );
 }
 
 /// One kind of topic, as a word that lights up when chosen.

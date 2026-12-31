@@ -6064,43 +6064,10 @@ class AppLocalizationsDe extends AppLocalizations {
   String get exploreFilter => 'Filter';
 
   @override
-  String get exploreFilterHint => 'Film, Person, Dienst oder Produktion';
-
-  @override
-  String get exploreFilterService => 'Streaming';
-
-  @override
-  String get exploreFilterAny => 'Alle';
-
-  @override
-  String get exploreFilterFindService => 'Dienst suchen';
-
-  @override
-  String get exploreFilterFindCompany => 'Produktion suchen';
-
-  @override
-  String get exploreFilterClearAll => 'Alles löschen';
+  String get exploreFilterHint => 'Film, Schauspieler oder Crew';
 
   @override
   String get exploreFilterDone => 'Fertig';
-
-  @override
-  String get exploreFilterCompany => 'Produktion';
-
-  @override
-  String get exploreFilterNoMatch =>
-      'Zu diesem Filter gibt es noch keine Beiträge.';
-
-  @override
-  String exploreFilterPosts(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count Beiträge',
-      one: '$count Beitrag',
-    );
-    return '$_temp0';
-  }
 
   @override
   String get jobCinematographer => 'Kamera';
@@ -6567,4 +6534,40 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get randomClose => 'Schließen';
+
+  @override
+  String get exploreFilterPopular => 'Beliebt';
+
+  @override
+  String get shelfThisWeek => 'Diese Woche';
+
+  @override
+  String get shelfThisMonth => 'Diesen Monat';
+
+  @override
+  String get sideHide => 'Ausblenden';
+
+  @override
+  String get sideShow => 'Einblenden';
+
+  @override
+  String get favoritesFind => 'Film zum Hinzufügen suchen';
+
+  @override
+  String collectionByDirector(String name) {
+    return 'Filme von $name.';
+  }
+
+  @override
+  String collectionByStudio(String name) {
+    return 'Ausgewählte Filme von $name.';
+  }
+
+  @override
+  String collectionByActor(String name) {
+    return 'Ausgewählte Filme mit $name.';
+  }
+
+  @override
+  String get collectionSaga => 'Die Filme der Reihe, zum Schauen mit Freunden.';
 }

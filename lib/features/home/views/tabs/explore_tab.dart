@@ -22,8 +22,8 @@ import '../../../film_reviews/data/api_review_repository.dart';
 import '../../../film_reviews/data/review_repository.dart';
 import '../../../film_reviews/data/take_actions_repository.dart';
 import '../../../film_reviews/presentation/topic_detail_screen.dart';
-import '../../../find/data/explore_choice.dart';
 import '../../../find/data/find_repository.dart';
+import '../../../find/data/suggestion.dart';
 import '../../../movie_lists/data/movie_list_repository.dart';
 import '../../../movie_lists/presentation/movie_list_screen.dart';
 import '../../data/explore_feed.dart';
@@ -113,11 +113,7 @@ class _ExploreTabState extends State<ExploreTab> {
   ExploreKind _kind = ExploreKind.all;
 
   /// Only posts and lists that go with this.
-  ExploreFilter _narrowed = const ExploreFilter();
-
-  /// For the filter; asked for when it first opens.
-  ExploreChoices? _choices;
-  String? _choicesLanguage;
+  Suggestion? _narrowed;
   late final _finder = widget.finder ?? FindRepository();
   late final ValueNotifier<bool> _filterOpen =
       widget.filterOpen ?? ValueNotifier(false);
@@ -169,9 +165,7 @@ class _ExploreTabState extends State<ExploreTab> {
   @override
   void initState() {
     super.initState();
-    _filterOpen
-      ..addListener(_loadChoices)
-      ..addListener(_showFilter);
+    _filterOpen.addListener(_showFilter);
     _scroll.addListener(_placeSide);
     _placeSideSoon();
     unawaited(_open(_feed));
@@ -189,22 +183,6 @@ class _ExploreTabState extends State<ExploreTab> {
         if (mounted) _placeSide();
       });
 
-  /// Without them the search still finds films and people.
-  Future<void> _loadChoices() async {
-    final language = Localizations.localeOf(context).languageCode;
-    if (!_filterOpen.value || _choicesLanguage == language) return;
-    _choicesLanguage = language;
-    try {
-      final choices = await _finder.fetchExploreChoices(language);
-      if (mounted && _choicesLanguage == language) {
-        setState(() => _choices = choices);
-      }
-    } catch (_) {
-      // Opening the filter again tries again.
-      _choicesLanguage = null;
-    }
-  }
-
   @override
   void didUpdateWidget(covariant ExploreTab oldWidget) {
     super.didUpdateWidget(oldWidget);
@@ -214,9 +192,9 @@ class _ExploreTabState extends State<ExploreTab> {
       _kind = ExploreKind.all;
     }
     final posted = oldWidget.postRevision != widget.postRevision;
-    if (posted && (_kind != ExploreKind.all || !_narrowed.isEmpty)) {
+    if (posted && (_kind != ExploreKind.all || _narrowed != null)) {
       _kind = ExploreKind.all;
-      _narrowed = const ExploreFilter();
+      _narrowed = null;
       _entries = null;
     }
     if (posted ||
@@ -242,9 +220,7 @@ class _ExploreTabState extends State<ExploreTab> {
 
   @override
   void dispose() {
-    _filterOpen
-      ..removeListener(_loadChoices)
-      ..removeListener(_showFilter);
+    _filterOpen.removeListener(_showFilter);
     if (widget.filterOpen == null) _filterOpen.dispose();
     _scroll.dispose();
     _sideTop.dispose();
@@ -255,7 +231,7 @@ class _ExploreTabState extends State<ExploreTab> {
         reviews: _repository,
         lists: widget.showCommunityLists ? _movieListsRepository : null,
         kind: _kind,
-        subject: _narrowed.feedSubject,
+        subject: feedSubjectOf(_narrowed),
       );
 
   /// Reads [feed] from its newest entry. What is on screen stays until the
@@ -317,10 +293,10 @@ class _ExploreTabState extends State<ExploreTab> {
     unawaited(_open(_newFeed()));
   }
 
-  void _narrow(ExploreFilter filter) {
+  void _narrow(Suggestion? subject) {
     _keepKinds();
     setState(() {
-      _narrowed = filter;
+      _narrowed = subject;
       _entries = null;
       _failed = false;
     });
@@ -468,18 +444,13 @@ class _ExploreTabState extends State<ExploreTab> {
 
   Widget _emptyState(BuildContext context) {
     final l10n = context.l10n;
-    if (!_narrowed.isEmpty) {
-      final alone = _narrowed.service == null && _narrowed.company == null
-          ? _narrowed.subject
-          : null;
+    if (_narrowed case final subject?) {
       return Align(
         alignment: Alignment.topCenter,
         child: CalmEmpty(
-          text: alone == null
-              ? l10n.exploreFilterNoMatch
-              : l10n.exploreFilterNothing(alone.name),
+          text: l10n.exploreFilterNothing(subject.name),
           action: l10n.exploreFilterShowAll,
-          onAction: () => _narrow(const ExploreFilter()),
+          onAction: () => _narrow(null),
         ),
       );
     }
@@ -681,25 +652,20 @@ class _ExploreTabState extends State<ExploreTab> {
                       child: CalmReveal(
                         child: ExploreFilterPanel(
                           finder: _finder,
-                          choices: _choices,
-                          filter: _narrowed,
-                          onChanged: _narrow,
-                          onDone: () => _filterOpen.value = false,
-                          onFound: (filter) {
+                          onFound: (subject) {
                             _filterOpen.value = false;
-                            _narrow(filter);
+                            _narrow(subject);
                           },
                         ),
                       ),
                     )
                   : const SizedBox.shrink(),
-              if (open ? _narrowed.subject != null : !_narrowed.isEmpty)
+              if (_narrowed case final subject?)
                 Padding(
                   padding: const EdgeInsets.only(bottom: 20),
-                  child: ExploreFilterChips(
-                    filter: _narrowed,
-                    onChanged: _narrow,
-                    subjectOnly: open,
+                  child: ExploreFilterChip(
+                    subject: subject,
+                    onClear: () => _narrow(null),
                   ),
                 ),
             ],
@@ -737,7 +703,7 @@ class _ExploreTabState extends State<ExploreTab> {
   }) {
     final lead = _feed.listsFailed ? 1 : 0;
     final shelf =
-        _kind == ExploreKind.all && _narrowed.isEmpty ? widget.shelf : null;
+        _kind == ExploreKind.all && _narrowed == null ? widget.shelf : null;
     // Under the first posts, or the last of fewer.
     final shelfAt = shelf == null || entries.isEmpty
         ? null
@@ -804,7 +770,7 @@ class _ExploreTabState extends State<ExploreTab> {
                       withLists: widget.showCommunityLists,
                       onSelected: _show,
                       filterOpen: _filterOpen,
-                      filters: _narrowed.count,
+                      filtered: _narrowed != null,
                     ),
                   ),
                 ),
@@ -960,7 +926,7 @@ class _Filters extends StatelessWidget {
     required this.withLists,
     required this.onSelected,
     required this.filterOpen,
-    required this.filters,
+    required this.filtered,
   });
 
   final ExploreKind selected;
@@ -968,8 +934,8 @@ class _Filters extends StatelessWidget {
   final ValueChanged<ExploreKind> onSelected;
   final ValueNotifier<bool> filterOpen;
 
-  /// How many things are chosen.
-  final int filters;
+  /// Whether it is narrowed to a film or a person.
+  final bool filtered;
 
   static String _label(AppLocalizations l10n, ExploreKind kind) =>
       switch (kind) {
@@ -994,38 +960,40 @@ class _Filters extends StatelessWidget {
           Row(
             children: [
               Expanded(
-                  child: CalmTabs<ExploreKind>(
-                key: const ValueKey('explore-filters'),
-                values: [
-                  ExploreKind.all,
-                  ExploreKind.takes,
-                  ExploreKind.topics,
-                  if (withLists) ExploreKind.lists,
-                ],
-                selected: selected.isTopic ? ExploreKind.topics : selected,
-                label: (kind) => _label(l10n, kind),
-                keyOf: (kind) => 'explore-filter-${kind.name}',
-                onSelected: onSelected,
+                  child: SingleChildScrollView(
+// One line in every language: it slides rather than wraps.
+                scrollDirection: Axis.horizontal,
+                child: CalmTabs<ExploreKind>(
+                  key: const ValueKey('explore-filters'),
+                  tone: CalmTabsTone.lead,
+                  values: [
+                    ExploreKind.all,
+                    ExploreKind.takes,
+                    ExploreKind.topics,
+                    if (withLists) ExploreKind.lists,
+                  ],
+                  selected: selected.isTopic ? ExploreKind.topics : selected,
+                  label: (kind) => _label(l10n, kind),
+                  keyOf: (kind) => 'explore-filter-${kind.name}',
+                  onSelected: onSelected,
+                ),
               )),
               const SizedBox(width: 12),
               ListenableBuilder(
                 listenable: filterOpen,
                 builder: (context, _) => CalmPill(
                   key: const ValueKey('explore-filter-button'),
-                  icon: filters > 0
+                  icon: filtered
                       ? BootstrapIcons.funnel_fill
                       : BootstrapIcons.funnel,
                   // The smallest phones keep the kinds on one line.
                   text: MediaQuery.sizeOf(context).width < 370
                       ? null
                       : l10n.exploreFilter,
-                  label: filters > 0
-                      ? '${l10n.exploreFilter}, $filters'
-                      : l10n.exploreFilter,
-                  badge: filters,
+                  label: l10n.exploreFilter,
                   tone: CalmPillTone.outline,
                   height: 40,
-                  selected: filterOpen.value || filters > 0,
+                  selected: filterOpen.value || filtered,
                   onTap: () => filterOpen.value = !filterOpen.value,
                 ),
               ),
