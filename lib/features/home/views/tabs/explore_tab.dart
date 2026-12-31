@@ -965,7 +965,6 @@ class _Filters extends StatelessWidget {
                 scrollDirection: Axis.horizontal,
                 child: CalmTabs<ExploreKind>(
                   key: const ValueKey('explore-filters'),
-                  tone: CalmTabsTone.lead,
                   values: [
                     ExploreKind.all,
                     ExploreKind.takes,

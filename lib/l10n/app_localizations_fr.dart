@@ -4499,9 +4499,6 @@ class AppLocalizationsFr extends AppLocalizations {
   String get sagaGroupDrama => 'Policier et drame';
 
   @override
-  String get sagaSearch => 'Cherche une saga ou un film';
-
-  @override
   String get challengeNoFriends => 'Aucun de tes amis ne participe encore.';
 
   @override
@@ -4661,22 +4658,6 @@ class AppLocalizationsFr extends AppLocalizations {
   String get statsPosts => 'Avis et listes';
 
   @override
-  String get challengePickSagas =>
-      'Quelles sagas ? Choisis-en une ou plusieurs.';
-
-  @override
-  String challengeSagasNext(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: 'Continuer avec $count sagas',
-      one: 'Continuer avec 1 saga',
-      zero: 'Choisis une saga',
-    );
-    return '$_temp0';
-  }
-
-  @override
   String get listReportTitle => 'Signaler cette liste';
 
   @override
@@ -4735,9 +4716,6 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get takeHistoryFailed =>
       'Impossible de charger l’historique. Réessaie.';
-
-  @override
-  String get filmWatchedAgain => 'Revu';
 
   @override
   String get gamesSoon => 'Les jeux arrivent ici';
@@ -6534,4 +6512,45 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get collectionSaga => 'Les films de la saga, à regarder entre amis.';
+
+  @override
+  String get challengePickTitle => 'Vous regardez quoi ensemble ?';
+
+  @override
+  String challengePickNext(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Continuer avec $count collections',
+      one: 'Continuer avec 1 collection',
+      zero: 'Choisis une collection',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get filmTapRewatch => 'Touche pour un revisionnage';
+
+  @override
+  String get filmLogRewatch => 'Ajouter un revisionnage';
+
+  @override
+  String get filmWatchHistory => 'Historique';
+
+  @override
+  String get filmRemoveWatched => 'Retirer des films vus';
+
+  @override
+  String get filmRewatchLogged => 'Revisionnage ajouté';
+
+  @override
+  String filmLastWatched(String date) {
+    return 'Vu la dernière fois le $date';
+  }
+
+  @override
+  String get filmFirstWatch => 'Première fois';
+
+  @override
+  String get filmRewatch => 'Revisionnage';
 }

@@ -1,6 +1,9 @@
 import '../../../../l10n/app_localizations.dart';
 import '../../data/challenge_repository.dart';
 
+/// The kinds that are not films, in the order of the tabs.
+const makerGroups = {'actors', 'directors', 'studios'};
+
 /// [sagas] by kind, in the order they come.
 Map<String, List<WatchChallenge>> sagaGroups(List<WatchChallenge> sagas) {
   final groups = <String, List<WatchChallenge>>{};

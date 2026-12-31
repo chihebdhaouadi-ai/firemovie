@@ -43,6 +43,7 @@ class Movie extends Equatable {
     this.watchProviders,
     this.inLists = const [],
     this.timesWatched = 0,
+    this.lastWatched,
     this.trailerUrl,
     this.trailerYoutubeId,
     this.cast = const [],
@@ -67,6 +68,9 @@ class Movie extends Equatable {
 
   /// How often the viewer saw it; 0 while it is not on their watched list.
   final int timesWatched;
+
+  /// When they last did; null too from a server that does not tell.
+  final DateTime? lastWatched;
 
   /// Direct trailer link (usually YouTube); null when the source has none.
   final String? trailerUrl;
@@ -126,6 +130,7 @@ class Movie extends Equatable {
         watchProviders,
         inLists,
         timesWatched,
+        lastWatched,
         trailerUrl,
         trailerYoutubeId,
         cast,

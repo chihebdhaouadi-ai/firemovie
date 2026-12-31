@@ -11,6 +11,7 @@ import 'package:film_wise_mobile/features/person/views/person_screen.dart';
 import 'package:film_wise_mobile/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../film_reviews/review_test_support.dart';
 
@@ -143,6 +144,7 @@ void main() {
     expect(snapshot.watched, contains('tt1'));
 
     await _tapText(tester, _en.homeWatchedTitle);
+    await _tapText(tester, _en.filmRemoveWatched);
     expect((await lists.fetchAll()).watched, isNot(contains('tt1')));
   });
 
@@ -283,20 +285,92 @@ void main() {
     expect(find.widgetWithText(TextField, 'My words'), findsOneWidget);
   });
 
-  testWidgets('a watched film can be seen again, and that taken back',
+  testWidgets('a watched film: log a rewatch, take it back, see when',
       (tester) async {
     await _pump(tester, reviewApi: ReviewApi());
-    final again = find.byKey(const ValueKey('film-again'));
+    final button = find.byKey(const ValueKey('film-watched'));
+    final again = find.byKey(const ValueKey('film-watched-again'));
+    Future<void> open() async {
+      await tester.tap(button);
+      await tester.pumpAndSettle();
+    }
+
+    // The first tap marks it; only then is there a menu.
+    await open();
     expect(again, findsNothing);
-    await _tapText(tester, _en.homeWatchedTitle);
+    await open();
     await tester.tap(again);
     await tester.pumpAndSettle();
-    expect(find.text('${_en.filmWatchedAgain} ×2'), findsNWidgets(2));
+    expect(find.text('${_en.homeWatchedTitle} · 2×'), findsOneWidget);
+    expect(find.text(_en.filmRewatchLogged), findsOneWidget);
     await tester.tap(find.text(_en.challengesUndo));
     await tester.pumpAndSettle();
-    expect(
-        find.descendant(of: again, matching: find.text(_en.filmWatchedAgain)),
+    expect(find.descendant(of: button, matching: find.text('Watched')),
         findsOneWidget);
+    expect(find.text(_en.filmRewatchLogged), findsNothing);
+
+    // Once it can no longer be taken back, the day stands there.
+    await open();
+    await tester.tap(again);
+    await tester.pumpAndSettle();
+    await tester.pump(const Duration(seconds: 7));
+    await tester.pumpAndSettle();
+    expect(find.text(_en.filmRewatchLogged), findsNothing);
+    expect(find.textContaining('Last watched'), findsOneWidget);
+
+    await open();
+    await tester.tap(find.byKey(const ValueKey('film-watched-history')));
+    await tester.pumpAndSettle();
+    expect(find.text(_en.filmRewatch), findsOneWidget);
+    expect(find.text(_en.filmFirstWatch), findsOneWidget);
+    expect(find.text('Jan 1, 2026'), findsOneWidget);
+    await tester.tapAt(const Offset(5, 5));
+    await tester.pumpAndSettle();
+
+    await open();
+    await tester.tap(find.byKey(const ValueKey('film-watched-remove')));
+    await tester.pumpAndSettle();
+    expect(find.descendant(of: button, matching: find.text('Watched')),
+        findsOneWidget);
+    expect(find.textContaining('Last watched'), findsNothing);
+    await open();
+    expect(again, findsNothing);
+  });
+
+  testWidgets('the rewatch hint is said once, on a film watched before',
+      (tester) async {
+    SharedPreferences.setMockInitialValues({});
+    const seen =
+        Movie(id: 'tt1', title: 'Heat', inLists: ['watched'], timesWatched: 1);
+    await _pump(tester, reviewApi: ReviewApi(), movie: seen);
+    expect(find.text(_en.filmTapRewatch), findsOneWidget);
+    await tester.pumpWidget(const SizedBox());
+    await _pump(tester, reviewApi: ReviewApi(), movie: seen);
+    expect(find.text(_en.filmTapRewatch), findsNothing);
+  });
+
+  testWidgets('the Watched menu fits a phone in every language',
+      (tester) async {
+    for (final locale in AppLocalizations.supportedLocales) {
+      final film = Movie(
+          id: 'tt1',
+          title: 'Heat',
+          inLists: const ['watched'],
+          timesWatched: 12,
+          lastWatched: DateTime(2026, 12, 30));
+      await tester.pumpWidget(const SizedBox());
+      await _pump(tester,
+          reviewApi: ReviewApi(),
+          movie: film,
+          locale: locale,
+          size: const Size(360, 1600));
+      await tester.tap(find.byKey(const ValueKey('film-watched')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('film-watched-again')));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey('film-rewatch-logged')), findsOneWidget);
+      expect(tester.takeException(), isNull, reason: '$locale');
+    }
   });
 
   testWidgets('the year and the director are one size, well under the title',

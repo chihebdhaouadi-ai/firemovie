@@ -118,9 +118,11 @@ Code: `PageBar`, `PageBack`, `PageMenu` and `SubpageAppBar` in
 - An empty part of a page says so in 15, detail colour, from the start edge. An empty whole page says it in the middle.
 - A person without a photo is their first letter in a circle; `AvatarFrame` picks a dark or light letter for the ground.
 - Tabs are words with a sage line under the open one, `CalmTabs`; no line under the whole row.
-  On a page with two rows of them the first is `CalmTabsTone.lead` (17 SemiBold, a thicker line) and the one further
-  down `CalmTabsTone.quiet` (13, the open one on a quiet fill, no line).
-- Parts of a form are kept apart by a thin line, not by boxes.
+  Rows that stand on their own, such as Explore's two, are the same size. A row that chooses inside a tab of another
+  row (Saved on a profile) is `CalmTabsTone.quiet` (13, the open one on a quiet fill, no line).
+  Tabs of another sort in one row (Joined, Completed) stand after a short line, with an icon.
+- What a row covers (This Week) is a `PostTag`, never words that look like a tab.
+- Each part of a form ends with a thin line, close under it (8) and further from the next part (14); no boxes.
 - A free place in a list's row of covers is a shade off the page (`#141413`), with a thin edge.
 - Past 7 days a post says its date, "Dec 19", with the year when it is another.
 - Icons come from Bootstrap Icons, through `AppIcons` for the common actions.

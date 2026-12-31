@@ -4435,9 +4435,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get sagaGroupDrama => 'الجريمة والدراما';
 
   @override
-  String get sagaSearch => 'ابحث عن سلسلة أو فيلم';
-
-  @override
   String get challengeNoFriends => 'لم ينضم أي من أصدقائك بعد.';
 
   @override
@@ -4606,24 +4603,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get statsPosts => 'الآراء والقوائم';
 
   @override
-  String get challengePickSagas => 'أي سلاسل؟ اختر واحدة أو أكثر.';
-
-  @override
-  String challengeSagasNext(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: 'المتابعة مع $count سلسلة',
-      many: 'المتابعة مع $count سلسلة',
-      few: 'المتابعة مع $count سلاسل',
-      two: 'المتابعة مع سلسلتين',
-      one: 'المتابعة مع سلسلة واحدة',
-      zero: 'اختر سلسلة',
-    );
-    return '$_temp0';
-  }
-
-  @override
   String get listReportTitle => 'الإبلاغ عن هذه القائمة';
 
   @override
@@ -4680,9 +4659,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get takeHistoryFailed => 'تعذر تحميل السجل. حاول مرة أخرى.';
-
-  @override
-  String get filmWatchedAgain => 'شاهدته مجدداً';
 
   @override
   String get gamesSoon => 'الألعاب قادمة إلى هنا';
@@ -6476,4 +6452,48 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get collectionSaga => 'أفلام السلسلة، لمشاهدتها مع الأصدقاء.';
+
+  @override
+  String get challengePickTitle => 'ماذا ستشاهدان معًا؟';
+
+  @override
+  String challengePickNext(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'المتابعة مع $count مجموعة',
+      many: 'المتابعة مع $count مجموعة',
+      few: 'المتابعة مع $count مجموعات',
+      two: 'المتابعة مع مجموعتين',
+      one: 'المتابعة مع مجموعة واحدة',
+      zero: 'اختر مجموعة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get filmTapRewatch => 'اضغط عند إعادة المشاهدة';
+
+  @override
+  String get filmLogRewatch => 'تسجيل إعادة مشاهدة';
+
+  @override
+  String get filmWatchHistory => 'سجل المشاهدة';
+
+  @override
+  String get filmRemoveWatched => 'إزالة من المشاهَدة';
+
+  @override
+  String get filmRewatchLogged => 'سُجّلت إعادة المشاهدة';
+
+  @override
+  String filmLastWatched(String date) {
+    return 'آخر مشاهدة $date';
+  }
+
+  @override
+  String get filmFirstWatch => 'المشاهدة الأولى';
+
+  @override
+  String get filmRewatch => 'إعادة مشاهدة';
 }

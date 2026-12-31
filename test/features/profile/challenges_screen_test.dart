@@ -368,6 +368,47 @@ void main() {
     expect(find.text(l10n.challengesNothingFound('zzz')), findsOneWidget);
   });
 
+  testWidgets('challenging a friend starts with the kinds', (tester) async {
+    when(repository.fetchAll).thenAnswer((_) async => [
+          challenge('saw', name: 'Saw', group: 'horror'),
+          challenge('tarantino', name: 'Tarantino', group: 'directors'),
+          challenge('hanks', name: 'Tom Hanks', group: 'actors'),
+          challenge('a24', name: 'A24', group: 'studios'),
+        ]);
+    await pump(tester);
+    await tester.tap(find.text(l10n.challengeFriend));
+    await tester.pumpAndSettle();
+    Finder offered(String key) => find.byKey(ValueKey('challenge-saga-$key'));
+    Finder kind(String key) => find.byKey(ValueKey('saga-kind-$key'));
+    double top(String key) => tester.getTopLeft(kind(key)).dy;
+    expect(find.text(l10n.challengePickTitle), findsOneWidget);
+    expect(offered('saw'), findsNothing);
+    expect(top('films'), lessThan(top('actors')));
+    expect(top('actors'), lessThan(top('directors')));
+    expect(top('directors'), lessThan(top('studios')));
+
+    await tester.tap(kind('actors'));
+    await tester.pumpAndSettle();
+    expect(offered('hanks'), findsOneWidget);
+    expect(offered('saw'), findsNothing);
+    await tester.tap(offered('hanks'));
+    await tester.pumpAndSettle();
+    // The pick stays while another kind is opened.
+    await tester.tap(find.byKey(const ValueKey('saga-kinds-back')));
+    await tester.pumpAndSettle();
+    await tester.tap(kind('films'));
+    await tester.pumpAndSettle();
+    await tester.tap(offered('saw'));
+    await tester.pumpAndSettle();
+    expect(find.text(l10n.challengePickNext(2)), findsOneWidget);
+    // From the start, the search covers every kind.
+    await tester.tap(find.byKey(const ValueKey('saga-kinds-back')));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byKey(const ValueKey('saga-search')), 'a24');
+    await tester.pumpAndSettle();
+    expect(offered('a24'), findsOneWidget);
+  });
+
   testWidgets('challenging a friend: a saga, then who', (tester) async {
     final social = _Social();
     when(social.connections).thenAnswer((_) async => const Connections(
@@ -439,7 +480,7 @@ void main() {
       await tester.tap(find.byKey(ValueKey('challenge-saga-$key')));
       await tester.pumpAndSettle();
     }
-    expect(find.text(l10n.challengeSagasNext(2)), findsOneWidget);
+    expect(find.text(l10n.challengePickNext(2)), findsOneWidget);
     await tester.tap(find.byKey(const ValueKey('sagas-next')));
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(ValueKey('share-list-friend-${bo.id}')));

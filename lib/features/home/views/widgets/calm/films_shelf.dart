@@ -9,6 +9,7 @@ import '../../../../../core/motion.dart';
 import '../../../../../core/session.dart';
 import '../../../../../core/theme/home_look.dart';
 import '../../../../../l10n/app_localizations.dart';
+import '../../../../film_reviews/presentation/widgets/post_tag.dart';
 import '../../../../popular/data/popular_film.dart';
 import '../../../../popular/data/popular_repository.dart';
 import '../../../../profile/views/profile_screen.dart';
@@ -215,8 +216,6 @@ class _FilmsShelfState extends State<FilmsShelf>
 // One line in every language: it slides rather than wraps.
                 scrollDirection: Axis.horizontal,
                 child: CalmTabs<FilmsShelfTab>(
-                  // The second row of tabs on the page.
-                  tone: CalmTabsTone.quiet,
                   values: tabs,
                   selected: _tab,
                   label: (tab) => switch (tab) {
@@ -231,11 +230,8 @@ class _FilmsShelfState extends State<FilmsShelf>
             ),
             if (_span(l10n, sources) case final span?) ...[
               const SizedBox(width: 12),
-              Text(
-                span,
-                key: const ValueKey('films-shelf-span'),
-                style: HomeLook.text(13, color: HomeLook.muted),
-              ),
+              // A label like those on posts, so it is not taken for a tab.
+              PostTag(span, key: const ValueKey('films-shelf-span')),
             ],
           ],
         ),

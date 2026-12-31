@@ -4351,9 +4351,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get sagaGroupDrama => '범죄와 드라마';
 
   @override
-  String get sagaSearch => '시리즈나 영화 검색';
-
-  @override
   String get challengeNoFriends => '아직 참여한 친구가 없어요.';
 
   @override
@@ -4509,20 +4506,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get statsPosts => '감상과 리스트';
 
   @override
-  String get challengePickSagas => '어떤 시리즈? 여러 개를 골라도 돼요.';
-
-  @override
-  String challengeSagasNext(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '시리즈 $count개로 계속',
-      zero: '시리즈를 고르세요',
-    );
-    return '$_temp0';
-  }
-
-  @override
   String get listReportTitle => '이 리스트 신고';
 
   @override
@@ -4579,9 +4562,6 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get takeHistoryFailed => '기록을 불러오지 못했어요. 다시 시도하세요.';
-
-  @override
-  String get filmWatchedAgain => '다시 봤어요';
 
   @override
   String get gamesSoon => '게임이 여기로 와요';
@@ -6281,4 +6261,44 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get collectionSaga => '친구와 함께 보는 시리즈 영화.';
+
+  @override
+  String get challengePickTitle => '함께 뭘 볼까요?';
+
+  @override
+  String challengePickNext(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '컬렉션 $count개로 계속',
+      zero: '컬렉션을 고르세요',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get filmTapRewatch => '다시 봤다면 탭하세요';
+
+  @override
+  String get filmLogRewatch => '재관람 기록';
+
+  @override
+  String get filmWatchHistory => '시청 기록';
+
+  @override
+  String get filmRemoveWatched => '본 영화에서 제거';
+
+  @override
+  String get filmRewatchLogged => '재관람을 기록했어요';
+
+  @override
+  String filmLastWatched(String date) {
+    return '마지막 시청: $date';
+  }
+
+  @override
+  String get filmFirstWatch => '첫 관람';
+
+  @override
+  String get filmRewatch => '재관람';
 }

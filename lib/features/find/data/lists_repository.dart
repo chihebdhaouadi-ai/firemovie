@@ -67,6 +67,28 @@ class AddOutcome extends Equatable {
   List<Object?> get props => [list, entry, movedFromWatchlist];
 }
 
+/// Each time the viewer watched a film.
+class WatchLog extends Equatable {
+  const WatchLog({required this.times, this.dates = const []});
+
+  factory WatchLog.fromJson(Map<String, dynamic> json) => WatchLog(
+        times: json['times_watched'] as int,
+        dates: [
+          if (json['dates'] case final List rows)
+            for (final row in rows)
+              if (DateTime.tryParse('$row') case final at?) at.toLocal(),
+        ],
+      );
+
+  final int times;
+
+  /// The last one first; empty from a server that does not tell.
+  final List<DateTime> dates;
+
+  @override
+  List<Object?> get props => [times, dates];
+}
+
 /// Abstract source of truth for the user's lists.
 abstract class ListsRepository {
   /// Fetch the id-only snapshot used to fill counts and membership flags.
@@ -77,11 +99,14 @@ abstract class ListsRepository {
 
   Future<void> remove(FilmListId list, String filmId);
 
-  /// A watched film seen once more; how often that makes.
-  Future<int> watchAgain(String filmId);
+  /// When a film was watched.
+  Future<WatchLog> watchLog(String filmId);
+
+  /// A watched film seen once more.
+  Future<WatchLog> watchAgain(String filmId);
 
   /// Takes the last time back.
-  Future<int> undoWatchAgain(String filmId);
+  Future<WatchLog> undoWatchAgain(String filmId);
 
   /// Merge [movie] with up-to-date membership flags for the current user.
   Future<List<String>> membershipFlags(String filmId);

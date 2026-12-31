@@ -4450,9 +4450,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get sagaGroupDrama => 'Crime and drama';
 
   @override
-  String get sagaSearch => 'Search a saga or a film';
-
-  @override
   String get challengeNoFriends => 'None of your friends have joined yet.';
 
   @override
@@ -4613,21 +4610,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get statsPosts => 'Takes and lists';
 
   @override
-  String get challengePickSagas => 'Which sagas? Choose one or more.';
-
-  @override
-  String challengeSagasNext(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: 'Continue with $count sagas',
-      one: 'Continue with 1 saga',
-      zero: 'Choose a saga',
-    );
-    return '$_temp0';
-  }
-
-  @override
   String get listReportTitle => 'Report this list';
 
   @override
@@ -4684,9 +4666,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get takeHistoryFailed => 'Couldn’t load the history. Try again.';
-
-  @override
-  String get filmWatchedAgain => 'Watched again';
 
   @override
   String get gamesSoon => 'Games are coming here';
@@ -6471,4 +6450,45 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get collectionSaga => 'The films of the saga, to watch with friends.';
+
+  @override
+  String get challengePickTitle => 'What will you watch together?';
+
+  @override
+  String challengePickNext(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Continue with $count collections',
+      one: 'Continue with 1 collection',
+      zero: 'Choose a collection',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get filmTapRewatch => 'Tap for a rewatch';
+
+  @override
+  String get filmLogRewatch => 'Log a rewatch';
+
+  @override
+  String get filmWatchHistory => 'Watch history';
+
+  @override
+  String get filmRemoveWatched => 'Remove from watched';
+
+  @override
+  String get filmRewatchLogged => 'Rewatch logged';
+
+  @override
+  String filmLastWatched(String date) {
+    return 'Last watched $date';
+  }
+
+  @override
+  String get filmFirstWatch => 'First watch';
+
+  @override
+  String get filmRewatch => 'Rewatch';
 }

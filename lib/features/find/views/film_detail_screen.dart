@@ -47,9 +47,11 @@ import '../data/find_repository.dart';
 import '../data/lists_repository.dart';
 import '../../person/views/person_screen.dart';
 import '../data/movie.dart';
+import '../data/rewatch_hint.dart';
 import 'widgets/film/film_facts.dart';
 import 'widgets/film/film_feelings.dart';
 import 'widgets/film/films_like.dart';
+import 'widgets/film/watched_button.dart';
 import 'widgets/trailer_player_dialog.dart';
 import '../../../core/theme/app_icons.dart';
 import '../../../core/widgets/under_top_bar.dart';
@@ -132,9 +134,16 @@ class _FilmDetailScreenState extends State<FilmDetailScreen> {
   Set<String>? _inLists;
   final Set<FilmListId> _listBusy = {};
 
-  /// How often the viewer saw it, once changed here.
-  int? _times;
-  bool _timesBusy = false;
+  /// When the viewer saw it, once changed here.
+  WatchLog? _log;
+  bool _logBusy = false;
+
+  /// "Tap for a rewatch" under the button, on the first page of a watched film.
+  bool _rewatchHint = false;
+
+  /// Runs while a rewatch just logged can be taken back.
+  Timer? _loggedWait;
+  static const _loggedFor = Duration(seconds: 6);
 
   @override
   void initState() {
@@ -201,6 +210,7 @@ class _FilmDetailScreenState extends State<FilmDetailScreen> {
       _feelingsWait!.cancel();
       unawaited(_reviews.setFeelings(_draftFeelings!));
     }
+    _loggedWait?.cancel();
     _title.dispose();
     _reviews.close();
     super.dispose();
@@ -209,7 +219,12 @@ class _FilmDetailScreenState extends State<FilmDetailScreen> {
   Future<void> _load() async {
     try {
       final detail = await _repository.fetchDetail(widget.movie.id);
-      if (mounted) setState(() => _detail = detail);
+      if (!mounted) return;
+      setState(() => _detail = detail);
+      if (detail.isWatched && detail.timesWatched < 2 && _inLists == null) {
+        final hint = await RewatchHint.take();
+        if (hint && mounted) setState(() => _rewatchHint = true);
+      }
     } catch (error, stackTrace) {
       debugPrint('Could not load film details: $error\n$stackTrace');
     }
@@ -243,6 +258,9 @@ class _FilmDetailScreenState extends State<FilmDetailScreen> {
         setState(() {
           _listBusy.add(list);
           _inLists = {...before}..toggle(key, adding);
+          _rewatchHint = false;
+          _loggedWait?.cancel();
+          _loggedWait = null;
         });
         try {
           if (adding) {
@@ -252,9 +270,9 @@ class _FilmDetailScreenState extends State<FilmDetailScreen> {
             }
           } else {
             await _lists.remove(list, movie.id);
-            // Off the list, it starts afresh.
-            if (list == FilmListId.watched) _times = 1;
           }
+          // Off the list and on again, it starts afresh.
+          if (list == FilmListId.watched) _log = const WatchLog(times: 1);
         } catch (_) {
           if (!mounted) return;
           setState(() => _inLists = before);
@@ -268,31 +286,30 @@ class _FilmDetailScreenState extends State<FilmDetailScreen> {
 
   /// Seen once more, or with [undo] that taken back.
   Future<void> _watchAgain(Movie movie, {bool undo = false}) async {
-    if (_timesBusy) return;
+    if (_logBusy) return;
     final l10n = context.l10n;
-    setState(() => _timesBusy = true);
+    _loggedWait?.cancel();
+    setState(() {
+      _logBusy = true;
+      _loggedWait = null;
+    });
     try {
-      final times = await (undo
+      final log = await (undo
           ? _lists.undoWatchAgain(movie.id)
           : _lists.watchAgain(movie.id));
       if (!mounted) return;
-      setState(() => _times = times);
-      if (undo) return;
-      ScaffoldMessenger.of(context)
-        ..hideCurrentSnackBar()
-        ..showSnackBar(SnackBar(
-          content: Text('${l10n.filmWatchedAgain} ×$times'),
-          action: SnackBarAction(
-            label: l10n.challengesUndo,
-            onPressed: () {
-              if (mounted) unawaited(_watchAgain(movie, undo: true));
-            },
-          ),
-        ));
+      setState(() {
+        _log = log;
+        if (!undo) {
+          _loggedWait = Timer(_loggedFor, () {
+            if (mounted) setState(() => _loggedWait = null);
+          });
+        }
+      });
     } catch (_) {
       if (mounted) _snack(l10n.filmListFailed);
     } finally {
-      if (mounted) setState(() => _timesBusy = false);
+      if (mounted) setState(() => _logBusy = false);
     }
   }
 
@@ -853,24 +870,34 @@ class _FilmDetailScreenState extends State<FilmDetailScreen> {
     VoidCallback? toggle(FilmListId list) =>
         _listBusy.contains(list) ? null : () => _toggleList(movie, list);
 
+    final times = _log?.times ?? movie.timesWatched;
+    final last = _log == null ? movie.lastWatched : _log!.dates.firstOrNull;
+    final note = !watched
+        ? null
+        : _loggedWait != null
+            ? RewatchLogged(
+                onUndo: () => unawaited(_watchAgain(movie, undo: true)))
+            : _rewatchHint
+                ? WatchedNote(l10n.filmTapRewatch, bright: true)
+                : times > 1 && last != null
+                    ? WatchedNote(l10n.filmLastWatched(
+                        MaterialLocalizations.of(context)
+                            .formatShortDate(last)))
+                    : null;
     final buttons = [
-      action(
-        'watched',
-        watched ? BootstrapIcons.eye_fill : BootstrapIcons.eye,
-        l10n.homeWatchedTitle,
-        toggle(FilmListId.watched),
-        on: watched,
+      WatchedButton(
+        watched: watched,
+        times: times,
+        expand: twoByTwo,
+        onAdd: toggle(FilmListId.watched),
+        onOpened: () {
+          if (_rewatchHint) setState(() => _rewatchHint = false);
+        },
+        onAgain: () => unawaited(_watchAgain(movie)),
+        onHistory: () => unawaited(
+            showWatchHistory(context, load: () => _lists.watchLog(movie.id))),
+        onRemove: () => unawaited(_toggleList(movie, FilmListId.watched)),
       ),
-      if (watched)
-        action(
-          'again',
-          BootstrapIcons.arrow_repeat,
-          switch (_times ?? movie.timesWatched) {
-            final times when times > 1 => '${l10n.filmWatchedAgain} ×$times',
-            _ => l10n.filmWatchedAgain,
-          },
-          _timesBusy ? null : () => unawaited(_watchAgain(movie)),
-        ),
       action(
         'watchlist',
         watchlist ? BootstrapIcons.clock_fill : BootstrapIcons.clock,
@@ -883,10 +910,26 @@ class _FilmDetailScreenState extends State<FilmDetailScreen> {
       action('trailer', BootstrapIcons.play, l10n.overviewPlayTrailer,
           () => _openTrailer(movie)),
     ];
-    if (!twoByTwo) return Wrap(spacing: 8, runSpacing: 8, children: buttons);
+    if (!twoByTwo) {
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Wrap(spacing: 8, runSpacing: 8, children: buttons),
+          // Always there: beside the poster everything is centred, and would
+          // move from under the mouse with each note.
+          ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: 54),
+            child: note,
+          ),
+        ],
+      );
+    }
     return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         for (var i = 0; i < buttons.length; i += 2) ...[
+          // Under the button it is about.
+          if (i == 2 && note != null) note,
           if (i > 0) const SizedBox(height: 8),
           Row(
             children: [

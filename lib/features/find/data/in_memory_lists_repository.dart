@@ -79,19 +79,34 @@ class InMemoryListsRepository implements ListsRepository {
     );
   }
 
-  final _again = <String, int>{};
+  /// The last one first.
+  final _watched = <String, List<DateTime>>{};
+
+  List<DateTime> _dates(String filmId) =>
+      _watched.putIfAbsent(filmId, () => [DateTime(2026, 1, 1)]);
 
   @override
-  Future<int> watchAgain(String filmId) async =>
-      1 + (_again[filmId] = (_again[filmId] ?? 0) + 1);
+  Future<WatchLog> watchLog(String filmId) async {
+    final dates = [..._dates(filmId)];
+    return WatchLog(times: dates.length, dates: dates);
+  }
 
   @override
-  Future<int> undoWatchAgain(String filmId) async =>
-      1 + (_again[filmId] = (_again[filmId] ?? 1) - 1);
+  Future<WatchLog> watchAgain(String filmId) {
+    _dates(filmId).insert(0, DateTime.now());
+    return watchLog(filmId);
+  }
+
+  @override
+  Future<WatchLog> undoWatchAgain(String filmId) {
+    if (_dates(filmId).length > 1) _dates(filmId).removeAt(0);
+    return watchLog(filmId);
+  }
 
   @override
   Future<void> remove(FilmListId list, String filmId) async {
     _lists[list]!.remove(filmId);
+    if (list == FilmListId.watched) _watched.remove(filmId);
   }
 
   @override

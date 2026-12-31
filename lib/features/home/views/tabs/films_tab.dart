@@ -147,6 +147,8 @@ class _FilmsTabState extends State<FilmsTab> {
           ),
         SizedBox(height: wide ? 40 : 32),
         CalmTabs<CollectionShelf>(
+          // Under the tabs of the profile.
+          tone: CalmTabsTone.quiet,
           values: CollectionShelf.values,
           selected: _shelf,
           label: (shelf) => _name(l10n, shelf),

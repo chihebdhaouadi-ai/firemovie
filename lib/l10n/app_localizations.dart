@@ -7589,12 +7589,6 @@ abstract class AppLocalizations {
   /// **'Crime and drama'**
   String get sagaGroupDrama;
 
-  /// No description provided for @sagaSearch.
-  ///
-  /// In en, this message translates to:
-  /// **'Search a saga or a film'**
-  String get sagaSearch;
-
   /// No description provided for @challengeNoFriends.
   ///
   /// In en, this message translates to:
@@ -7847,18 +7841,6 @@ abstract class AppLocalizations {
   /// **'Takes and lists'**
   String get statsPosts;
 
-  /// No description provided for @challengePickSagas.
-  ///
-  /// In en, this message translates to:
-  /// **'Which sagas? Choose one or more.'**
-  String get challengePickSagas;
-
-  /// The button under the sagas; disabled with none.
-  ///
-  /// In en, this message translates to:
-  /// **'{count, plural, =0{Choose a saga} =1{Continue with 1 saga} other{Continue with {count} sagas}}'**
-  String challengeSagasNext(int count);
-
   /// No description provided for @listReportTitle.
   ///
   /// In en, this message translates to:
@@ -7966,12 +7948,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Couldn’t load the history. Try again.'**
   String get takeHistoryFailed;
-
-  /// No description provided for @filmWatchedAgain.
-  ///
-  /// In en, this message translates to:
-  /// **'Watched again'**
-  String get filmWatchedAgain;
 
   /// No description provided for @gamesSoon.
   ///
@@ -10714,6 +10690,66 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The films of the saga, to watch with friends.'**
   String get collectionSaga;
+
+  /// Over the kinds of collections to challenge a friend with: films, actors, directors, studios.
+  ///
+  /// In en, this message translates to:
+  /// **'What will you watch together?'**
+  String get challengePickTitle;
+
+  /// The button under the collections; disabled with none.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{Choose a collection} =1{Continue with 1 collection} other{Continue with {count} collections}}'**
+  String challengePickNext(int count);
+
+  /// Under the Watched button, once.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap for a rewatch'**
+  String get filmTapRewatch;
+
+  /// No description provided for @filmLogRewatch.
+  ///
+  /// In en, this message translates to:
+  /// **'Log a rewatch'**
+  String get filmLogRewatch;
+
+  /// No description provided for @filmWatchHistory.
+  ///
+  /// In en, this message translates to:
+  /// **'Watch history'**
+  String get filmWatchHistory;
+
+  /// No description provided for @filmRemoveWatched.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove from watched'**
+  String get filmRemoveWatched;
+
+  /// No description provided for @filmRewatchLogged.
+  ///
+  /// In en, this message translates to:
+  /// **'Rewatch logged'**
+  String get filmRewatchLogged;
+
+  /// No description provided for @filmLastWatched.
+  ///
+  /// In en, this message translates to:
+  /// **'Last watched {date}'**
+  String filmLastWatched(String date);
+
+  /// No description provided for @filmFirstWatch.
+  ///
+  /// In en, this message translates to:
+  /// **'First watch'**
+  String get filmFirstWatch;
+
+  /// No description provided for @filmRewatch.
+  ///
+  /// In en, this message translates to:
+  /// **'Rewatch'**
+  String get filmRewatch;
 }
 
 class _AppLocalizationsDelegate

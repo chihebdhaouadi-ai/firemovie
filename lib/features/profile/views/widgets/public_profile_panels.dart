@@ -68,6 +68,8 @@ class _PublicProfileCollectionsState extends State<PublicProfileCollections> {
         if (part != null) ...[
           if (top.isNotEmpty) const SizedBox(height: 48),
           CalmTabs<_Part>(
+            // Under the tabs of the profile.
+            tone: CalmTabsTone.quiet,
             values: parts,
             selected: part,
             label: (part) => switch (part) {

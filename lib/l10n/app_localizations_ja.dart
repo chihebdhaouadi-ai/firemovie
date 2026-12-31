@@ -4350,9 +4350,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get sagaGroupDrama => '犯罪・ドラマ';
 
   @override
-  String get sagaSearch => 'シリーズか映画を検索';
-
-  @override
   String get challengeNoFriends => 'まだ友達は参加していません。';
 
   @override
@@ -4508,20 +4505,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get statsPosts => '感想とリスト';
 
   @override
-  String get challengePickSagas => 'どのシリーズ？いくつでも選べます。';
-
-  @override
-  String challengeSagasNext(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$countシリーズで次へ',
-      zero: 'シリーズを選ぶ',
-    );
-    return '$_temp0';
-  }
-
-  @override
   String get listReportTitle => 'このリストを報告';
 
   @override
@@ -4578,9 +4561,6 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get takeHistoryFailed => '履歴を読み込めませんでした。もう一度お試しください。';
-
-  @override
-  String get filmWatchedAgain => 'もう一度観た';
 
   @override
   String get gamesSoon => 'ゲームがここにやってきます';
@@ -6272,4 +6252,44 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get collectionSaga => 'シリーズの映画を友だちと一緒に。';
+
+  @override
+  String get challengePickTitle => '一緒に何を観る？';
+
+  @override
+  String challengePickNext(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count件のコレクションで次へ',
+      zero: 'コレクションを選ぶ',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get filmTapRewatch => 'もう一度観たらタップ';
+
+  @override
+  String get filmLogRewatch => '再鑑賞を記録';
+
+  @override
+  String get filmWatchHistory => '鑑賞履歴';
+
+  @override
+  String get filmRemoveWatched => '鑑賞済みから外す';
+
+  @override
+  String get filmRewatchLogged => '再鑑賞を記録しました';
+
+  @override
+  String filmLastWatched(String date) {
+    return '最後に観た日: $date';
+  }
+
+  @override
+  String get filmFirstWatch => '初めて';
+
+  @override
+  String get filmRewatch => '再鑑賞';
 }

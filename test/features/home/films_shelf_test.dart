@@ -167,7 +167,9 @@ void main() {
           description: '',
           filmId: 'tt$days',
         );
-    final span = find.byKey(const ValueKey('films-shelf-span'));
+    final span = find.descendant(
+        of: find.byKey(const ValueKey('films-shelf-span')),
+        matching: find.byType(Text));
     await _pump(tester, _Popular(week: [_heat], friends: [_alien]),
         upcoming: [due('Soon', 9), due('Later', 90)]);
     expect(tester.widget<Text>(span).data, _en.shelfThisWeek);

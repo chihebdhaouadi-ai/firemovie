@@ -308,6 +308,12 @@ class _ChallengesScreenState extends State<ChallengesScreen> {
                 ChallengeFilter.joined => l10n.challengesFilterJoined,
                 ChallengeFilter.completed => l10n.challengesFilterCompleted,
               },
+              // Not kinds, but where you stand with them.
+              iconOf: (filter) => switch (filter) {
+                ChallengeFilter.joined => BootstrapIcons.person_check,
+                ChallengeFilter.completed => BootstrapIcons.check_circle,
+                _ => null,
+              },
               onSelected: (filter) => setState(() => _filter = filter),
             ),
           ),
@@ -361,7 +367,7 @@ class _ChallengesScreenState extends State<ChallengesScreen> {
     if (_filter == ChallengeFilter.films) {
       final sagas = [
         for (final c in curated)
-          if (!_makers.contains(c.group)) c,
+          if (!makerGroups.contains(c.group)) c,
       ];
       return _grouped([
         for (final group in sagaGroups(sagas).entries)
@@ -421,17 +427,15 @@ class _ChallengesScreenState extends State<ChallengesScreen> {
     return _grouped(groups);
   }
 
-  static const _makers = {'actors', 'directors', 'studios'};
-
   /// People and studios are a few kinds among many, so they do not wait at
   /// the end of the page. In the order of the tabs.
   static Iterable<MapEntry<String, List<WatchChallenge>>> _makersFirst(
           Map<String, List<WatchChallenge>> groups) =>
       [
-        for (final maker in _makers)
+        for (final maker in makerGroups)
           if (groups[maker] case final sagas?) MapEntry(maker, sagas),
         for (final entry in groups.entries)
-          if (!_makers.contains(entry.key)) entry,
+          if (!makerGroups.contains(entry.key)) entry,
       ];
 
   Widget _grouped(List<(String?, Widget)> groups) => Column(

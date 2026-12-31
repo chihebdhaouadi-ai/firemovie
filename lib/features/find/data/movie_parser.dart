@@ -71,6 +71,8 @@ abstract final class MovieParser {
       voteAverage: vote,
       inLists: inLists,
       timesWatched: json['times_watched'] as int? ?? 0,
+      lastWatched:
+          DateTime.tryParse(_string(json['last_watched']) ?? '')?.toLocal(),
       trailerUrl: _httpsUrl(json['trailer_url']),
       trailerYoutubeId: _youtubeId(json['trailer_youtube_id']),
       cast: [
@@ -186,6 +188,7 @@ extension MovieCopy on Movie {
       watchProviders: providers,
       inLists: inLists,
       timesWatched: timesWatched,
+      lastWatched: lastWatched,
       trailerUrl: trailerUrl,
       trailerYoutubeId: trailerYoutubeId,
       cast: cast,
@@ -209,6 +212,7 @@ extension MovieCopy on Movie {
       watchProviders: watchProviders,
       inLists: value,
       timesWatched: timesWatched,
+      lastWatched: lastWatched,
       trailerUrl: trailerUrl,
       trailerYoutubeId: trailerYoutubeId,
       cast: cast,

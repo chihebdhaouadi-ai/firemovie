@@ -344,7 +344,7 @@ class _CalmComposerState extends State<CalmComposer> {
               ],
             ),
             if (_help) const _KindHelp(),
-            const _PartLine(above: 6),
+            const _PartLine(above: 0),
             _field(
               key: const ValueKey('calm-composer-title'),
               controller: _title,
@@ -373,7 +373,7 @@ class _CalmComposerState extends State<CalmComposer> {
             if (_isPoll) ..._pollFields(),
             const _PartLine(below: 2),
             _icons(),
-            const _PartLine(above: 2, below: 2),
+            const _PartLine(above: 0, below: 2),
             if (subject == null)
               SubjectSearch(
                 bare: true,
@@ -535,7 +535,7 @@ class _CalmComposerState extends State<CalmComposer> {
             _bar(),
             const SizedBox(height: 14),
             written,
-            const _PartLine(above: 12),
+            const _PartLine(above: 0, below: 12),
             _footer(),
           ],
         ),
@@ -915,9 +915,10 @@ class _CalmComposerState extends State<CalmComposer> {
   }
 }
 
-/// Between two parts of the form, so each one is seen to be its own.
+/// Ends a part of the form: close under what it belongs to, further from what
+/// comes next. Parts with a touch area of their own bring some of the space.
 class _PartLine extends StatelessWidget {
-  const _PartLine({this.above = 14, this.below = 14});
+  const _PartLine({this.above = 8, this.below = 14});
 
   final double above;
   final double below;

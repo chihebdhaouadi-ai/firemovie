@@ -265,8 +265,7 @@ class CalmReveal extends StatelessWidget {
 
 /// How much a row of [CalmTabs] stands out, where a page has more than one.
 enum CalmTabsTone {
-  /// The page's own: larger, with a stronger line.
-  lead,
+  /// The page's own, underlined.
   normal,
 
   /// Those of a part of the page: small, the chosen one on a quiet ground.
@@ -284,6 +283,7 @@ class CalmTabs<T> extends StatelessWidget {
     required this.label,
     required this.keyOf,
     required this.onSelected,
+    this.iconOf,
   });
 
   final CalmTabsTone tone;
@@ -293,19 +293,32 @@ class CalmTabs<T> extends StatelessWidget {
   final String Function(T value) keyOf;
   final ValueChanged<T> onSelected;
 
+  /// A mark before those that are of another sort than the rest; a short line
+  /// stands before the first of them.
+  final IconData? Function(T value)? iconOf;
+
   @override
   Widget build(BuildContext context) {
+    final apart =
+        values.where((value) => iconOf?.call(value) != null).firstOrNull;
     final narrow = MediaQuery.sizeOf(context).width < 600;
     return Wrap(
       // A little closer on phones, where four have to share the row.
       spacing: switch (tone) {
-        CalmTabsTone.lead => narrow ? 16 : 24,
         CalmTabsTone.normal => narrow ? 16 : 20,
         // Their grounds keep them apart.
         CalmTabsTone.quiet => 0,
       },
       children: [
-        for (final value in values)
+        for (final value in values) ...[
+          if (value == apart)
+            SizedBox(
+              height: 44,
+              child: Center(
+                widthFactor: 1,
+                child: Container(width: 1, height: 18, color: HomeLook.line),
+              ),
+            ),
           CalmTap(
             key: ValueKey(keyOf(value)),
             onTap: () => onSelected(value),
@@ -323,30 +336,36 @@ class CalmTabs<T> extends StatelessWidget {
                   duration: calmMotion(HomeLook.hover),
                   padding: tone == CalmTabsTone.quiet
                       ? const EdgeInsets.symmetric(horizontal: 12, vertical: 6)
-                      : EdgeInsets.only(
-                          bottom: tone == CalmTabsTone.lead ? 6 : 4),
+                      : const EdgeInsets.only(bottom: 4),
                   decoration: _ground(value == selected),
-                  child: Text(
-                    label(value),
-                    style: _style(value == selected || hovered),
-                  ),
+                  child: _word(value, value == selected || hovered),
                 ),
               ),
             ),
           ),
+        ],
       ],
     );
   }
 
-  TextStyle _style(bool on) => HomeLook.text(
-        switch (tone) {
-          CalmTabsTone.lead => 17,
-          CalmTabsTone.normal => 15,
-          CalmTabsTone.quiet => 13,
-        },
-        weight: tone == CalmTabsTone.lead ? FontWeight.w600 : FontWeight.w500,
-        color: on ? HomeLook.ink : HomeLook.muted,
-      );
+  Widget _word(T value, bool on) {
+    final style = HomeLook.text(
+      tone == CalmTabsTone.quiet ? 13 : 15,
+      weight: FontWeight.w500,
+      color: on ? HomeLook.ink : HomeLook.muted,
+    );
+    final text = Text(label(value), style: style);
+    final icon = iconOf?.call(value);
+    if (icon == null) return text;
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Icon(icon, size: 15, color: on ? HomeLook.accent : HomeLook.muted),
+        const SizedBox(width: 7),
+        text,
+      ],
+    );
+  }
 
   BoxDecoration _ground(bool on) => tone == CalmTabsTone.quiet
       ? BoxDecoration(
@@ -356,7 +375,7 @@ class CalmTabs<T> extends StatelessWidget {
       : BoxDecoration(
           border: Border(
             bottom: BorderSide(
-              width: tone == CalmTabsTone.lead ? 3 : 2,
+              width: 2,
               color:
                   on ? HomeLook.accent : HomeLook.accent.withValues(alpha: 0),
             ),

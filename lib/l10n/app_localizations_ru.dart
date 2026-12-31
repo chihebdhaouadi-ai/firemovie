@@ -4530,9 +4530,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String get sagaGroupDrama => 'Криминал и драма';
 
   @override
-  String get sagaSearch => 'Найти сагу или фильм';
-
-  @override
   String get challengeNoFriends => 'Никто из твоих друзей пока не участвует.';
 
   @override
@@ -4699,23 +4696,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String get statsPosts => 'Отзывы и списки';
 
   @override
-  String get challengePickSagas => 'Какие саги? Выбери одну или несколько.';
-
-  @override
-  String challengeSagasNext(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: 'Продолжить: $count саги',
-      many: 'Продолжить: $count саг',
-      few: 'Продолжить: $count саги',
-      one: 'Продолжить: $count сага',
-      zero: 'Выбери сагу',
-    );
-    return '$_temp0';
-  }
-
-  @override
   String get listReportTitle => 'Пожаловаться на список';
 
   @override
@@ -4773,9 +4753,6 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String get takeHistoryFailed =>
       'Не удалось загрузить историю. Попробуй ещё раз.';
-
-  @override
-  String get filmWatchedAgain => 'Пересмотрено';
 
   @override
   String get gamesSoon => 'Здесь скоро будут игры';
@@ -6580,4 +6557,47 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get collectionSaga => 'Фильмы серии, чтобы смотреть с друзьями.';
+
+  @override
+  String get challengePickTitle => 'Что посмотрите вместе?';
+
+  @override
+  String challengePickNext(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Продолжить: $count коллекции',
+      many: 'Продолжить: $count коллекций',
+      few: 'Продолжить: $count коллекции',
+      one: 'Продолжить: $count коллекция',
+      zero: 'Выбери коллекцию',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get filmTapRewatch => 'Нажми, если смотришь снова';
+
+  @override
+  String get filmLogRewatch => 'Отметить пересмотр';
+
+  @override
+  String get filmWatchHistory => 'История просмотров';
+
+  @override
+  String get filmRemoveWatched => 'Убрать из просмотренных';
+
+  @override
+  String get filmRewatchLogged => 'Пересмотр отмечен';
+
+  @override
+  String filmLastWatched(String date) {
+    return 'Последний просмотр: $date';
+  }
+
+  @override
+  String get filmFirstWatch => 'Первый просмотр';
+
+  @override
+  String get filmRewatch => 'Пересмотр';
 }

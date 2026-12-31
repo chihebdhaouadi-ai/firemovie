@@ -6,6 +6,10 @@ All notable changes to the FilmSage Flutter client. Format:
 
 ## [Unreleased]
 
+- Film page: one Watched button. On a watched film it opens Log a rewatch, Watch history and Remove from watched; a logged rewatch can be undone, and the button says how often (server #106).
+- Challenge your friend starts with films, actors, directors or studios; its search covers them all (server #106).
+- Explore's two rows of tabs are one size again, and This Week is a label. Joined and Completed in Collections have a mark of their own. The second row of tabs on a profile is smaller than the first (server #106).
+- New post: each line stands close under the part it ends (server #106).
 - Explore's filter is one field for films, actors and crew, with names searched lately and the most talked about under it; streaming services and production companies are gone. Spoilers stay (#110).
 - Explore's first row of tabs stands out over the film row's; that row says This Week or This Month and has a faint arrow over its last poster (#110).
 - People are talking can be hidden; Who to follow says films and takes; the links under them match the column (#110).

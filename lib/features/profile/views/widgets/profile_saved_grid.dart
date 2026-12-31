@@ -86,6 +86,8 @@ class _ProfileSavedGridState extends State<ProfileSavedGrid> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               CalmTabs<_Kind>(
+                // Under the tabs of the profile.
+                tone: CalmTabsTone.quiet,
                 values: kinds,
                 selected: kind,
                 label: (kind) => switch (kind) {
