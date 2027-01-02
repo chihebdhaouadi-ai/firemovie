@@ -4,6 +4,7 @@ import 'dart:math' as math;
 import 'package:bootstrap_icons/bootstrap_icons.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart';
+import 'package:flutter/cupertino.dart' show CupertinoIcons;
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart' show ScrollCacheExtent;
 
@@ -13,6 +14,8 @@ import '../../../../core/l10n_context.dart';
 import '../../../../core/motion.dart';
 import '../../../../core/layout/window_size.dart';
 import '../../../../core/theme/app_theme.dart';
+import '../../../../core/ios_motion.dart';
+import '../../../../core/widgets/ios_glass.dart';
 import '../../../../core/theme/home_look.dart';
 import '../../../../core/theme/post_look.dart';
 import '../../../../core/widgets/luxe_palette.dart';
@@ -27,6 +30,8 @@ import '../../../find/data/suggestion.dart';
 import '../../../movie_lists/data/movie_list_repository.dart';
 import '../../../movie_lists/presentation/movie_list_screen.dart';
 import '../../data/explore_feed.dart';
+import '../widgets/calm/ios_parts.dart';
+import '../widgets/calm/post_ground.dart';
 import '../widgets/calm/calm_controls.dart';
 import '../widgets/calm/calm_posts.dart';
 import '../widgets/calm/explore_filter.dart';
@@ -57,6 +62,10 @@ class ExploreTab extends StatefulWidget {
     this.filterOpen,
     this.shelf,
   });
+
+  /// The kind of posts asked for from another page; shown once, as soon as the
+  /// feed is there.
+  static final wanted = ValueNotifier<ExploreKind?>(null);
 
   /// Films between the first posts, while the feed shows everything.
   final Widget? shelf;
@@ -132,6 +141,23 @@ class _ExploreTabState extends State<ExploreTab> {
 
   bool get _wide => widget.columnWidth != null;
 
+  /// The posts on screen when a feed comes in rise into place; the ones
+  /// scrolled to later are simply there.
+  bool _arriving = true;
+  List<ExploreEntry>? _arrived;
+
+  void _noteArrival(List<ExploreEntry> entries) {
+    if (entries.isEmpty || identical(entries, _arrived)) return;
+    final before = _arrived;
+    _arrived = entries;
+    // More of the same feed, or a post's fresh copy.
+    _arriving = before == null ||
+        before.isEmpty ||
+        before.first.key != entries.first.key;
+    if (!_arriving) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) => _arriving = false);
+  }
+
   final _headerKey = GlobalKey();
   final _kindsKey = GlobalKey();
 
@@ -168,7 +194,19 @@ class _ExploreTabState extends State<ExploreTab> {
     _filterOpen.addListener(_showFilter);
     _scroll.addListener(_placeSide);
     _placeSideSoon();
+    if (ExploreTab.wanted.value case final kind?) {
+      ExploreTab.wanted.value = null;
+      _kind = kind;
+    }
+    ExploreTab.wanted.addListener(_showWanted);
     unawaited(_open(_feed));
+  }
+
+  void _showWanted() {
+    final kind = ExploreTab.wanted.value;
+    if (kind == null) return;
+    ExploreTab.wanted.value = null;
+    _show(kind);
   }
 
   /// Where the column beside the posts starts: under the line of the kinds,
@@ -220,6 +258,7 @@ class _ExploreTabState extends State<ExploreTab> {
 
   @override
   void dispose() {
+    ExploreTab.wanted.removeListener(_showWanted);
     _filterOpen.removeListener(_showFilter);
     if (widget.filterOpen == null) _filterOpen.dispose();
     _scroll.dispose();
@@ -331,7 +370,8 @@ class _ExploreTabState extends State<ExploreTab> {
           if (entry.key != key) entry,
       ]);
 
-  Future<void> _openThread(TakeEntry entry) async {
+  /// [atReplies] opens it where the replies start.
+  Future<void> _openThread(TakeEntry entry, {bool atReplies = false}) async {
     final item = entry.item;
     // The discussion's own page, with an address. The feed stays where it is,
     // so Back returns to the same post.
@@ -340,6 +380,7 @@ class _ExploreTabState extends State<ExploreTab> {
         builder: (_) => TopicDetailScreen(
           item: item,
           repository: _repository,
+          openAtReplies: atReplies,
           onDeleted: () => _remove(entry.key),
         ),
       ),
@@ -372,12 +413,14 @@ class _ExploreTabState extends State<ExploreTab> {
     }
   }
 
-  Future<void> _openList(ListEntry entry) async {
+  /// [atComments] opens it where the comments start.
+  Future<void> _openList(ListEntry entry, {bool atComments = false}) async {
     await Navigator.of(context).push<void>(
       MaterialPageRoute(
         builder: (_) => MovieListScreen(
           list: entry.list,
           repository: _movieListsRepository,
+          openAtComments: atComments,
         ),
       ),
     );
@@ -398,19 +441,10 @@ class _ExploreTabState extends State<ExploreTab> {
     final l10n = context.l10n;
     return Padding(
       padding: EdgeInsets.all(context.tokens.spaceLg),
-      child: Row(
-        children: [
-          Expanded(
-            child: Text(
-              l10n.listLoadFailed,
-              style: TextStyle(color: LuxeColors.muted),
-            ),
-          ),
-          TextButton(
-            onPressed: _reload,
-            child: Text(l10n.homeSectionErrorRetry),
-          ),
-        ],
+      child: RetryNote(
+        text: l10n.listLoadFailed,
+        action: l10n.homeSectionErrorRetry,
+        onRetry: _reload,
       ),
     );
   }
@@ -421,6 +455,9 @@ class _ExploreTabState extends State<ExploreTab> {
             item: item,
             reviews: _repository,
             onOpen: () => unawaited(_openThread(entry)),
+            onOpenReplies: isGlassPhone(context)
+                ? () => unawaited(_openThread(entry, atReplies: true))
+                : null,
             onRemoved: () => _remove(entry.key),
             onChanged: (take) => _keep(entry, take),
           ),
@@ -438,6 +475,11 @@ class _ExploreTabState extends State<ExploreTab> {
             list: list,
             repository: _movieListsRepository,
             onOpenList: () => _openList(entry),
+            // The iPhone has the comments on the list's own page; elsewhere
+            // they open over the feed.
+            onOpenComments: isGlassPhone(context)
+                ? () => unawaited(_openList(entry, atComments: true))
+                : null,
             onRemoved: () => _remove(entry.key),
           ),
       };
@@ -454,6 +496,10 @@ class _ExploreTabState extends State<ExploreTab> {
         ),
       );
     }
+    final text = _kind == ExploreKind.all
+        ? l10n.exploreCaughtUp
+        : l10n.exploreFilterEmpty;
+    if (isGlassLook(context)) return CalmEmpty(text: text);
     final tokens = context.tokens;
     return Center(
       child: Column(
@@ -466,9 +512,7 @@ class _ExploreTabState extends State<ExploreTab> {
           ),
           SizedBox(height: tokens.spaceMd),
           Text(
-            _kind == ExploreKind.all
-                ? l10n.exploreCaughtUp
-                : l10n.exploreFilterEmpty,
+            text,
             textAlign: TextAlign.center,
             style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                   color: AppColors.textMuted,
@@ -481,6 +525,13 @@ class _ExploreTabState extends State<ExploreTab> {
 
   Widget _error(BuildContext context) {
     final l10n = context.l10n;
+    if (isGlassLook(context)) {
+      return CalmEmpty(
+        text: l10n.onboardingLoadFailed,
+        action: l10n.homeSectionErrorRetry,
+        onAction: _reload,
+      );
+    }
     return Center(
       child: Column(
         mainAxisSize: MainAxisSize.min,
@@ -507,10 +558,18 @@ class _ExploreTabState extends State<ExploreTab> {
             Text(l10n.exploreMoreFailed,
                 textAlign: TextAlign.center,
                 style: TextStyle(color: LuxeColors.muted)),
-            TextButton(
-              onPressed: () => unawaited(_loadMore()),
-              child: Text(l10n.homeSectionErrorRetry),
-            ),
+            if (isGlassLook(context)) ...[
+              const SizedBox(height: 12),
+              CalmPill(
+                text: l10n.homeSectionErrorRetry,
+                tone: CalmPillTone.soft,
+                onTap: () => unawaited(_loadMore()),
+              ),
+            ] else
+              TextButton(
+                onPressed: () => unawaited(_loadMore()),
+                child: Text(l10n.homeSectionErrorRetry),
+              ),
           ],
         ),
       );
@@ -555,6 +614,8 @@ class _ExploreTabState extends State<ExploreTab> {
       );
     }
     return UnderTopBar(
+      // The kinds have a ground of their own, right under the bar.
+      reach: 0,
       builder: (context, inset) => _columns(context, entries, instead, inset),
     );
   }
@@ -575,7 +636,7 @@ class _ExploreTabState extends State<ExploreTab> {
       // A little further from the posts where the window has the room.
       final out = side == null
           ? 0.0
-          : math.min(_sideOut, math.max(0.0, free - 2 * _postReach));
+          : math.min(_sideOut, math.max(0.0, free - 2 * _reach));
       final beside = least + out;
       // Posts and column stand in the middle together.
       final start = (free - out) / 2;
@@ -626,7 +687,8 @@ class _ExploreTabState extends State<ExploreTab> {
                     primary: false,
                     clipBehavior: Clip.none,
                     // Its first title is level with the top of the first post.
-                    padding: const EdgeInsets.only(top: 32, bottom: 24),
+                    padding: EdgeInsets.only(
+                        top: isGlassLook(context) ? 0 : 32, bottom: 24),
                     child: side,
                   ),
                 ),
@@ -679,17 +741,41 @@ class _ExploreTabState extends State<ExploreTab> {
 
   /// Between the posts and the column beside them, and how much further out
   /// that goes on windows with room.
-  static const _sideGap = 56.0;
-  static const _sideOut = 30.0;
+  static const _sideGap = PageWidth.gap;
+  static const _sideOut = 0.0;
 
   /// How far a post's ground reaches past its words, on each side.
-  static const _postReach = 16.0;
+  static const _postReach = PostGround.reach;
+  double get _reach => PostGround.reachOf(context);
+
+  /// Under the kinds: the page's colour, which posts pass beneath. In the
+  /// glass look they fade out there; Android draws a line, only over posts.
+  BoxDecoration _kindsGround(BuildContext context, {required bool over}) {
+    final page = HomeLook.background;
+    if (isGlassLook(context)) {
+      return BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [page, page, page.withValues(alpha: 0)],
+          stops: const [0, .74, 1],
+        ),
+      );
+    }
+    return BoxDecoration(
+      color: page,
+      border: Border(
+        bottom: BorderSide(
+            color: over ? HomeLook.line : HomeLook.line.withValues(alpha: 0)),
+      ),
+    );
+  }
 
   /// What is not a post keeps the posts' margins and distances.
   Widget _inColumn(Widget child) => _wide
       ? Padding(
-          padding: const EdgeInsets.symmetric(
-              horizontal: _postReach, vertical: _PostGround.above * 2),
+          padding: EdgeInsets.symmetric(
+              horizontal: _reach, vertical: PostGround.above * 2),
           child: child,
         )
       : child;
@@ -712,7 +798,10 @@ class _ExploreTabState extends State<ExploreTab> {
     // The entry a row holds; the shelf moves the ones under it down.
     int entryAt(int row) =>
         row - lead - (shelfAt != null && row > shelfAt ? 1 : 0);
+    _noteArrival(entries);
     final header = widget.header;
+    // Clear of a bar that floats over the page.
+    final foot = widget.bottomPadding + MediaQuery.paddingOf(context).bottom;
     final feed = CustomScrollView(
       key: const ValueKey('explore-feed'),
       controller: _scroll,
@@ -751,18 +840,9 @@ class _ExploreTabState extends State<ExploreTab> {
                 key: _kindsKey,
                 child: DecoratedBox(
                   key: const ValueKey('explore-kinds'),
-                  decoration: BoxDecoration(
-                    color: HomeLook.background,
-                    border: Border(
-                      bottom: BorderSide(
-                        // Only over posts.
-                        color: constraints.overlap > 0 ||
-                                constraints.scrollOffset > 0
-                            ? HomeLook.line
-                            : HomeLook.line.withValues(alpha: 0),
-                      ),
-                    ),
-                  ),
+                  decoration: _kindsGround(context,
+                      over: constraints.overlap > 0 ||
+                          constraints.scrollOffset > 0),
                   child: Padding(
                     padding: column,
                     child: _Filters(
@@ -781,7 +861,7 @@ class _ExploreTabState extends State<ExploreTab> {
           padding: column,
           sliver: SliverToBoxAdapter(
             child: Padding(
-              padding: const EdgeInsets.only(top: 14),
+              padding: EdgeInsets.only(top: isGlassLook(context) ? 0 : 14),
               child: _filter(),
             ),
           ),
@@ -803,36 +883,45 @@ class _ExploreTabState extends State<ExploreTab> {
           SliverPadding(
             padding: _wide
                 ? EdgeInsetsDirectional.only(
-                    start: column.start - _postReach,
-                    end: column.end - _postReach,
-                    bottom: widget.bottomPadding)
-                : column.add(EdgeInsets.only(bottom: widget.bottomPadding)),
+                    start: column.start - _reach,
+                    end: column.end - _reach,
+                    bottom: foot)
+                : column.add(EdgeInsets.only(bottom: foot)),
             sliver: SliverList.separated(
               itemCount: rows + 1,
               separatorBuilder: (_, index) => index == rows - 1
                   // Nothing divides the last post from the footer.
                   ? const SizedBox.shrink()
-                  : _wide
-                      ? Divider(
-                          height: 1,
-                          thickness: 1,
-                          indent: _postReach,
-                          endIndent: _postReach,
-                          color: PostLook.divider)
-                      : const _PostGap(),
+                  : _wide && isGlassLook(context)
+                      // Every post has a ground of its own there.
+                      ? SizedBox(height: PostGround.gapOf(context))
+                      : _wide
+                          ? Divider(
+                              height: 1,
+                              thickness: 1,
+                              indent: _postReach,
+                              endIndent: _postReach,
+                              color: PostLook.divider)
+                          : const _PostGap(),
               itemBuilder: (context, index) {
                 if (index < lead) return _inColumn(_listLoadError(context));
                 if (index == rows) return _inColumn(_footer(context));
                 if (index == shelfAt) return _inColumn(shelf!);
                 final entry = entries[entryAt(index)];
                 if (!_wide) return _entry(context, entry);
-                return _PostGround(
+                final ground = PostGround(
                   key: ValueKey('explore-ground-${entry.key}'),
                   onTap: () => unawaited(switch (entry) {
                     final TakeEntry take => _openThread(take),
                     final ListEntry list => _openList(list),
                   }),
                   child: _entry(context, entry),
+                );
+                return IosAppear(
+                  key: ValueKey('explore-appear-${entry.key}'),
+                  index: index,
+                  play: _arriving,
+                  child: ground,
                 );
               },
             ),
@@ -849,60 +938,6 @@ class _ExploreTabState extends State<ExploreTab> {
       child: feed,
     );
   }
-}
-
-/// What a post lies on. It lights up under the mouse, and a click anywhere
-/// on it opens the post; its buttons keep their own.
-class _PostGround extends StatefulWidget {
-  const _PostGround({super.key, required this.onTap, required this.child});
-
-  final VoidCallback onTap;
-  final Widget child;
-
-  static const above = 8.0;
-
-  @override
-  State<_PostGround> createState() => _PostGroundState();
-}
-
-class _PostGroundState extends State<_PostGround> {
-  bool _hovered = false;
-
-  @override
-  Widget build(BuildContext context) => MouseRegion(
-        cursor: SystemMouseCursors.click,
-        onEnter: (_) => setState(() => _hovered = true),
-        onExit: (_) => setState(() => _hovered = false),
-        child: GestureDetector(
-          behavior: HitTestBehavior.opaque,
-          // Screen readers have the words and the replies for this.
-          excludeFromSemantics: true,
-          onTap: widget.onTap,
-          child: Stack(
-            children: [
-              // A little inside the lines above and below it.
-              Positioned.fill(
-                top: _PostGround.above,
-                bottom: _PostGround.above,
-                child: AnimatedContainer(
-                  duration: calmMotion(HomeLook.hover),
-                  decoration: BoxDecoration(
-                    color: _hovered
-                        ? HomeLook.hovered
-                        : HomeLook.hovered.withValues(alpha: 0),
-                    borderRadius: BorderRadius.circular(16),
-                  ),
-                ),
-              ),
-              Padding(
-                padding: const EdgeInsets.symmetric(
-                    horizontal: _ExploreTabState._postReach),
-                child: widget.child,
-              ),
-            ],
-          ),
-        ),
-      );
 }
 
 /// Keeps a side column taller than the window under the line of the kinds
@@ -949,11 +984,71 @@ class _Filters extends StatelessWidget {
         ExploreKind.lists => l10n.exploreFilterLists,
       };
 
+  /// iPhone: capsules for the kinds, those of the topics quieter under them,
+  /// and the filter as a round button at the end.
+  Widget _ios(BuildContext context, AppLocalizations l10n) => Padding(
+        padding: const EdgeInsets.symmetric(vertical: 8),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Row(
+              children: [
+                Expanded(
+                  child: IosChips<ExploreKind>(
+                    key: const ValueKey('explore-filters'),
+                    // Ends before the button beside it.
+                    bleed: false,
+                    values: [
+                      ExploreKind.all,
+                      ExploreKind.takes,
+                      ExploreKind.topics,
+                      if (withLists) ExploreKind.lists,
+                    ],
+                    selected: selected.isTopic ? ExploreKind.topics : selected,
+                    label: (kind) => _label(l10n, kind),
+                    keyOf: (kind) => 'explore-filter-${kind.name}',
+                    onSelected: onSelected,
+                  ),
+                ),
+                const SizedBox(width: 8),
+                ListenableBuilder(
+                  listenable: filterOpen,
+                  builder: (context, _) => IosRoundButton(
+                    key: const ValueKey('explore-filter-button'),
+                    icon: CupertinoIcons.slider_horizontal_3,
+                    label: l10n.exploreFilter,
+                    on: filterOpen.value || filtered,
+                    onTap: () => filterOpen.value = !filterOpen.value,
+                  ),
+                ),
+              ],
+            ),
+            if (selected.isTopic) ...[
+              const SizedBox(height: 4),
+              CalmReveal(
+                child: IosChips<ExploreKind>(
+                  key: const ValueKey('explore-topic-kinds'),
+                  quiet: true,
+                  values: [...ExploreKind.topicKinds],
+                  selected: selected,
+                  label: (kind) => kind == ExploreKind.topics
+                      ? l10n.exploreTopicsAll
+                      : _label(l10n, kind),
+                  keyOf: (kind) => 'explore-topic-${kind.name}',
+                  onSelected: onSelected,
+                ),
+              ),
+            ],
+          ],
+        ),
+      );
+
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
+    if (isGlassPhone(context)) return _ios(context, l10n);
     return Padding(
-      padding: const EdgeInsets.only(top: 10, bottom: 10),
+      padding: EdgeInsets.only(top: 6, bottom: isGlassLook(context) ? 20 : 10),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -961,7 +1056,7 @@ class _Filters extends StatelessWidget {
             children: [
               Expanded(
                   child: SingleChildScrollView(
-// One line in every language: it slides rather than wraps.
+                // One line in every language: it slides rather than wraps.
                 scrollDirection: Axis.horizontal,
                 child: CalmTabs<ExploreKind>(
                   key: const ValueKey('explore-filters'),
@@ -982,16 +1077,20 @@ class _Filters extends StatelessWidget {
                 listenable: filterOpen,
                 builder: (context, _) => CalmPill(
                   key: const ValueKey('explore-filter-button'),
-                  icon: filtered
-                      ? BootstrapIcons.funnel_fill
-                      : BootstrapIcons.funnel,
+                  icon: isGlassLook(context)
+                      ? CupertinoIcons.slider_horizontal_3
+                      : filtered
+                          ? BootstrapIcons.funnel_fill
+                          : BootstrapIcons.funnel,
                   // The smallest phones keep the kinds on one line.
                   text: MediaQuery.sizeOf(context).width < 370
                       ? null
                       : l10n.exploreFilter,
                   label: l10n.exploreFilter,
-                  tone: CalmPillTone.outline,
-                  height: 40,
+                  tone: isGlassLook(context)
+                      ? CalmPillTone.soft
+                      : CalmPillTone.outline,
+                  height: isGlassLook(context) ? 36 : 40,
                   selected: filterOpen.value || filtered,
                   onTap: () => filterOpen.value = !filterOpen.value,
                 ),
@@ -1012,8 +1111,10 @@ class _Filters extends StatelessWidget {
                       text: kind == ExploreKind.topics
                           ? l10n.exploreTopicsAll
                           : _label(l10n, kind),
-                      tone: CalmPillTone.outline,
-                      height: 38,
+                      tone: isGlassLook(context)
+                          ? CalmPillTone.soft
+                          : CalmPillTone.outline,
+                      height: isGlassLook(context) ? 34 : 38,
                       selected: kind == selected,
                       onTap: () => onSelected(kind),
                     ),

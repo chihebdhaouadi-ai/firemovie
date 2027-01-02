@@ -87,7 +87,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get createStartPoll => '투표 만들기';
 
   @override
-  String get createWriteSub => '형식을 고르고 280자로 말해 보세요.';
+  String get createWriteSub => '형식을 고르고 써 보세요.';
 
   @override
   String get createWritePollSub => '질문 하나와 선택지 2~4개를 만드세요.';
@@ -1041,29 +1041,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get profileSend => 'Send';
 
   @override
-  String get profileAchievementsTitle => '업적';
-
-  @override
-  String get profileAchievementRookie => 'CINEPHILE ROOKIE';
-
-  @override
-  String get profileAchievementMaster => 'CINEPHILE MASTER';
-
-  @override
-  String get profileAchievementLegend => 'CINEPHILE LEGEND';
-
-  @override
-  String profileAchievementFilms(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count films',
-      one: '1 film',
-    );
-    return '$_temp0';
-  }
-
-  @override
   String get profileClaim => 'Claim';
 
   @override
@@ -1282,27 +1259,19 @@ class AppLocalizationsKo extends AppLocalizations {
   String get suggestionNotFriends => '친구에게만 영화를 추천할 수 있어요. 선택을 바꾸고 다시 시도하세요.';
 
   @override
-  String notificationMovieSuggestion(String name, String title) {
-    return '$name님이 $title을(를) 추천했어요.';
-  }
-
-  @override
   String get notificationsTitle => '알림';
-
-  @override
-  String get notificationsEmpty => '아직 알림이 없어요.';
 
   @override
   String get notificationsFailed => '알림을 불러오지 못했어요.';
 
   @override
   String notificationFriendRequest(String name) {
-    return '$name님이 팔로우했어요.';
+    return '$name님이 팔로우했어요';
   }
 
   @override
   String notificationFriendAccepted(String name) {
-    return '$name님이 맞팔로우했어요.';
+    return '$name님이 맞팔로우했어요';
   }
 
   @override
@@ -1417,7 +1386,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get authPassword => '비밀번호';
 
   @override
-  String get authForgotPassword => 'Forgot password?';
+  String get authForgotPassword => '비밀번호를 잊으셨나요?';
 
   @override
   String get authNoAccountPrompt => '계정이 없나요?';
@@ -1827,143 +1796,19 @@ class AppLocalizationsKo extends AppLocalizations {
   String get howNoteTie => '동점이면 그 점수에 먼저 도달한 사람이 앞서요.';
 
   @override
-  String get howLevelsTitle => '레벨과 XP';
-
-  @override
-  String get howXpReview => '감상 쓰기';
-
-  @override
-  String get howXpComment => '댓글 쓰기';
-
-  @override
-  String get howXpReaction => '반응 받기';
-
-  @override
-  String howXpValue(int xp) {
-    return '+$xp XP';
-  }
-
-  @override
-  String get howLevelFoot => '레벨이 오를 때마다 50 XP씩 더 필요해요.';
-
-  @override
-  String get profileBadgesTitle => '배지';
-
-  @override
   String get badgeWellArguedTitle => '설득력 있어요';
-
-  @override
-  String badgeWellArguedDesc(int count) {
-    return '“설득력 있어요” 반응 $count개 받기.';
-  }
 
   @override
   String get badgeChangedMindTitle => '생각이 바뀌었어요';
 
   @override
-  String badgeChangedMindDesc(int count) {
-    return '“생각이 바뀌었어요” 반응 $count개 받기.';
-  }
-
-  @override
   String get badgeDisagreeTitle => '동의하진 않지만 타당해요';
-
-  @override
-  String badgeDisagreeDesc(int count) {
-    return '“동의하진 않지만 타당해요” 반응 $count개 받기.';
-  }
-
-  @override
-  String get badgeTopCriticTitle => '최고의 비평가';
-
-  @override
-  String get badgeTopCriticDesc => '주간 톱 3에 들기.';
-
-  @override
-  String get badgeFirstTakeTitle => '첫 감상';
-
-  @override
-  String get badgeFirstTakeDesc => '어떤 영화의 첫 감상을 남기기.';
-
-  @override
-  String get achFilmCriticTitle => '영화 비평가';
-
-  @override
-  String achFilmCriticDesc(int count) {
-    return '감상 $count개 쓰기.';
-  }
-
-  @override
-  String get achDebaterTitle => '토론가';
-
-  @override
-  String achDebaterDesc(int count) {
-    return '“설득력 있어요” 반응 $count개 받기.';
-  }
-
-  @override
-  String get achLocalCinemaTitle => '로컬 시네마';
-
-  @override
-  String achLocalCinemaDesc(int count) {
-    return '튀니지 영화 $count편의 감상 남기기.';
-  }
-
-  @override
-  String get achComingSoon => '곧 공개';
-
-  @override
-  String get frameNewcomerTitle => '새내기';
-
-  @override
-  String get frameExplorerTitle => '탐험가';
-
-  @override
-  String get frameDebaterTitle => '토론가';
-
-  @override
-  String get frameTopCriticTitle => '최고의 비평가';
-
-  @override
-  String get frameLegendTitle => '전설';
-
-  @override
-  String get frameAlwaysUnlocked => '모두 이 프레임으로 시작해요.';
-
-  @override
-  String frameLevelRequirement(int level) {
-    return 'Reach Level $level.';
-  }
-
-  @override
-  String frameDebaterRequirement(int count) {
-    return '“설득력 있어요” 반응 $count개 받기.';
-  }
-
-  @override
-  String get frameUnlocked => '잠금 해제됨';
-
-  @override
-  String get frameLocked => 'Locked';
-
-  @override
-  String profileLevelLabel(int level) {
-    return 'LEVEL $level';
-  }
 
   @override
   String get profileStatComments => '댓글';
 
   @override
   String get profileStatReactions => '반응';
-
-  @override
-  String get profileFramesTitle => '프레임';
-
-  @override
-  String profileXpProgress(int into, int span, int next) {
-    return '$into / $span XP to level $next';
-  }
 
   @override
   String get topicDetailTitle => 'Topic';
@@ -2227,6 +2072,23 @@ class AppLocalizationsKo extends AppLocalizations {
   String get filmFeelingsClear => 'Clear';
 
   @override
+  String feelingOthers(String feeling, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '다른 $count명도 느꼈어요',
+      zero: '첫 번째예요',
+    );
+    return '$feeling: $_temp0';
+  }
+
+  @override
+  String get feelingNoRoom => '최대 3개예요. 빼려면 고른 것을 탭하세요.';
+
+  @override
+  String get feelingSayWhy => '이유 쓰기';
+
+  @override
   String get filmAudiencePositive => 'enjoyed it';
 
   @override
@@ -2320,7 +2182,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get createScrollDown => '아래로 스크롤';
 
   @override
-  String get reviewAlreadyShared => '이 영화의 감상을 이미 남겼어요.';
+  String get reviewAlreadyShared => '이미 올린 감상이에요.';
 
   @override
   String get reviewNeedsFeeling => '먼저 어떤 느낌이었는지 고른 뒤 감상을 나눠 보세요.';
@@ -2455,31 +2317,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String notificationTakeShared(String name) {
     return '$name님이 감상을 보냈어요';
   }
-
-  @override
-  String notificationListMention(String name, String list) {
-    return '$name님이 $list 댓글에서 회원님을 멘션했어요';
-  }
-
-  @override
-  String notificationTakeMention(String name) {
-    return '$name님이 댓글에서 회원님을 멘션했어요';
-  }
-
-  @override
-  String get takeSpoilerTitle => '스포일러가 있나요?';
-
-  @override
-  String get takeSpoilerNo => '스포일러 없음';
-
-  @override
-  String get takeSpoilerHint => '읽는 사람이 알 수 있게 하나를 고르세요.';
-
-  @override
-  String get takeSpoilerRequired => '공유하기 전에 스포일러가 있는지 알려 주세요.';
-
-  @override
-  String get takeSpoilerBlurNote => '다른 사람에게는 누르기 전까지 흐리게 보여요.';
 
   @override
   String get reviewVoteUp => '찬성';
@@ -3660,15 +3497,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get notificationsTabTakes => '감상';
 
   @override
-  String get notificationsTabMentions => '멘션';
-
-  @override
-  String get notificationsTabRequests => '요청';
-
-  @override
-  String get notificationsGroupRequests => '새 팔로워';
-
-  @override
   String get notificationsGroupNew => '새 알림';
 
   @override
@@ -3684,9 +3512,6 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get notificationsUndo => '실행 취소';
-
-  @override
-  String get notificationsNothingHere => '아직 아무것도 없어요.';
 
   @override
   String get notificationsTimeNow => '지금';
@@ -3736,16 +3561,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get profileFollowingLower => '팔로잉';
 
   @override
-  String profileBadgesEarned(int earned, int total) {
-    return '$total개 중 $earned개 획득';
-  }
-
-  @override
   String get challengesTitle => '영화 챌린지';
-
-  @override
-  String get challengesSubtitle =>
-      'Watch every film in a set to win its profile frame.';
 
   @override
   String get challengesSearchHint => 'Search challenges or films';
@@ -3798,7 +3614,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get challengeBatmanTitle => '배트맨 시리즈';
 
   @override
-  String get challengeBatmanBlurb => '배트맨 영화를 모두 보고 고담 프레임을 받으세요.';
+  String get challengeBatmanBlurb => '배트맨 영화를 모두 보세요.';
 
   @override
   String challengeProgress(int watched, int total) {
@@ -3820,15 +3636,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get challengeCompleted => '챌린지 완료!';
 
   @override
-  String get challengeEquip => '프레임 쓰기';
-
-  @override
-  String get challengeEquipped => '프레임 사용 중';
-
-  @override
-  String get challengeReward => '보상';
-
-  @override
   String get challengeWatched => '봤어요';
 
   @override
@@ -3844,40 +3651,16 @@ class AppLocalizationsKo extends AppLocalizations {
   String get challengeJoinFailed => '챌린지를 시작하지 못했어요. 다시 시도하세요.';
 
   @override
-  String get frameGothamTitle => '고담';
-
-  @override
-  String frameGothamRequirement(int total) {
-    return '배트맨 영화 $total편 모두 보기';
-  }
-
-  @override
   String get challengeWizardingTitle => '마법 세계';
 
   @override
-  String get challengeWizardingBlurb => '해리 포터 영화 8편을 모두 보고 마법 프레임을 받으세요.';
-
-  @override
-  String get frameWizardingTitle => '마법';
-
-  @override
-  String frameWizardingRequirement(int total) {
-    return '해리 포터 영화 $total편 모두 보기';
-  }
+  String get challengeWizardingBlurb => '해리 포터 영화 8편을 모두 보세요.';
 
   @override
   String get challengeHungerGamesTitle => '헝거 게임';
 
   @override
-  String get challengeHungerGamesBlurb => '헝거 게임 영화 5편에서 살아남아 조공인 프레임을 받으세요.';
-
-  @override
-  String get frameTributeTitle => '조공인';
-
-  @override
-  String frameTributeRequirement(int total) {
-    return '헝거 게임 영화 $total편 모두 보기';
-  }
+  String get challengeHungerGamesBlurb => '헝거 게임 영화 5편에서 살아남으세요.';
 
   @override
   String get profileConnectionsSearch => '사용자 이름으로 검색';
@@ -3910,10 +3693,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get profileTopFive => '좋아하는 영화';
 
   @override
-  String get challengesIntro =>
-      'Watch every film in a set to win its profile frame. Tap a poster to mark it watched.';
-
-  @override
   String get challengesGroupContinue => '계속';
 
   @override
@@ -3925,14 +3704,6 @@ class AppLocalizationsKo extends AppLocalizations {
   }
 
   @override
-  String challengesEquipNamed(String frame) {
-    return '$frame 프레임 쓰기';
-  }
-
-  @override
-  String get challengesEquippedAsYours => '내 프레임으로 사용 중';
-
-  @override
   String challengesToGo(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -3940,14 +3711,6 @@ class AppLocalizationsKo extends AppLocalizations {
       other: '$count편 남음',
     );
     return '$_temp0';
-  }
-
-  @override
-  String get challengesFrameUnlocked => '프레임을 얻었어요';
-
-  @override
-  String challengesFrameUnlockedNamed(String frame) {
-    return '$frame 프레임을 얻었어요';
   }
 
   @override
@@ -4298,16 +4061,6 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get challengeNoReminders => '괜찮아요';
-
-  @override
-  String notificationChallenge(String name, String title) {
-    return '$name님이 $title 도전장을 보냈어요.';
-  }
-
-  @override
-  String notificationChallengeReminder(String name, String title) {
-    return '알림: $name님이 $title 완주를 기다리고 있어요.';
-  }
 
   @override
   String get viewAsList => '목록으로 보기';
@@ -4770,7 +4523,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get exploreMoreFailed => '이전 게시물을 불러오지 못했어요.';
 
   @override
-  String get searchAllHint => '영화와 사람 검색';
+  String get searchAllHint => '영화, 출연진, 제작진, 영화 팬 검색';
 
   @override
   String get searchTabFilms => '영화';
@@ -5277,9 +5030,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get challengesGroupInvites => '초대받았어요';
 
   @override
-  String get challengesGroupFrames => '프레임 받기';
-
-  @override
   String get challengesGroupPeople => '사람들이 만든 챌린지';
 
   @override
@@ -5400,11 +5150,6 @@ class AppLocalizationsKo extends AppLocalizations {
   @override
   String challengeUnmark(String title) {
     return '$title을(를) 안 본 영화로 표시';
-  }
-
-  @override
-  String challengeWins(String frame) {
-    return '$frame 프레임 획득';
   }
 
   @override
@@ -5660,7 +5405,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get privacyMembersSee =>
-      '커버, 소개, 톱 5\n본 영화와 볼 영화\n참여 중인 공개 챌린지와 진행 상황';
+      '커버, 소개, 톱 5\n본 영화와 볼 영화\n참여 중인 공개 챌린지와 진행 상황\n팝콘 통을 연속으로 채운 날수(숨길 수 있어요)';
 
   @override
   String get privacyChosen => '내가 고른 사람';
@@ -5726,17 +5471,17 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get privacyDeviceBody =>
-      '로그인 상태, 테마와 언어, 스포일러 표시 여부, 최근 검색, 본 친구 스토리를 기기에 기억해요. 다른 웹사이트에서 추적하는 데 쓰지 않아요.';
+      '로그인 상태, 테마와 언어, 스포일러 표시 여부, 저녁 알림, 최근 검색, 본 친구 스토리를 기기에 기억해요. 다른 웹사이트에서 추적하는 데 쓰지 않아요.';
 
   @override
   String get privacyDelete => '변경과 삭제';
 
   @override
   String get privacyDeleteBody =>
-      '감상, 토픽, 리스트, 챌린지, 메시지를 언제든 편집하거나 삭제하고 프로필도 바꿀 수 있어요. 삭제한 메시지는 채팅의 모든 사람에게서 사라져요.';
+      '감상, 토픽, 댓글, 리스트, 챌린지, 메시지를 언제든 편집하거나 삭제하고 프로필도 바꿀 수 있어요. 삭제한 메시지는 채팅의 모든 사람에게서 사라져요.';
 
   @override
-  String get privacyDeleteAccount => '댓글이나 계정 전체를 삭제하는 버튼은 아직 없어요.';
+  String get privacyDeleteAccount => '계정 전체를 삭제하는 버튼은 아직 없어요.';
 
   @override
   String privacyContact(String email) {
@@ -6083,10 +5828,11 @@ class AppLocalizationsKo extends AppLocalizations {
   String get tourThemeMore => '영화관 느낌은 어둡게, 일하는 척은 밝게.';
 
   @override
-  String get tourProfileSay => '그리고 이게 나예요. 감상, 통계, 배지, 커버.';
+  String get tourProfileSay => '그리고 이게 나예요. 감상, 통계, 커버.';
 
   @override
-  String get tourProfileMore => '‘생각이 바뀌었어요’ 같은 배지를 모으세요. 전 못 받았어요. 늘 옳거든요.';
+  String get tourProfileMore =>
+      '영화에 대한 생각이 바뀌었나요? 감상을 수정하세요. 전 그럴 일이 없어요. 늘 옳거든요.';
 
   @override
   String get tourAskTrip => '날아가기 전에, 여행은 어땠나요?';
@@ -6245,24 +5991,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get favoritesFind => '추가할 영화 검색';
 
   @override
-  String collectionByDirector(String name) {
-    return '$name 감독의 영화.';
-  }
-
-  @override
-  String collectionByStudio(String name) {
-    return '$name의 영화 모음.';
-  }
-
-  @override
-  String collectionByActor(String name) {
-    return '$name 출연 영화 모음.';
-  }
-
-  @override
-  String get collectionSaga => '친구와 함께 보는 시리즈 영화.';
-
-  @override
   String get challengePickTitle => '함께 뭘 볼까요?';
 
   @override
@@ -6275,9 +6003,6 @@ class AppLocalizationsKo extends AppLocalizations {
     );
     return '$_temp0';
   }
-
-  @override
-  String get filmTapRewatch => '다시 봤다면 탭하세요';
 
   @override
   String get filmLogRewatch => '재관람 기록';
@@ -6301,4 +6026,862 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get filmRewatch => '재관람';
+
+  @override
+  String get authForgotTitle => '비밀번호를 잊으셨나요?';
+
+  @override
+  String get authForgotBody => '이메일을 입력하세요. 새 비밀번호를 정할 수 있는 코드를 보내 드려요.';
+
+  @override
+  String get authForgotSend => '코드 보내기';
+
+  @override
+  String get authCodeTitle => '이메일을 확인하세요';
+
+  @override
+  String authCodeBody(String email) {
+    return '$email 계정이 BFilm에 있으면 6자리 코드가 곧 도착해요. 15분 동안 쓸 수 있어요. 스팸함도 확인하세요.';
+  }
+
+  @override
+  String get authCodeLabel => '6자리 코드';
+
+  @override
+  String get authCodeWrong => '코드가 틀렸거나 만료됐어요.';
+
+  @override
+  String get authCodeAgain => '새 코드 보내기';
+
+  @override
+  String authCodeAgainIn(int seconds) {
+    return '$seconds초 뒤에 새 코드를 보낼 수 있어요';
+  }
+
+  @override
+  String get authNewPasswordTitle => '새 비밀번호 정하기';
+
+  @override
+  String get authNewPasswordBody => '여기서는 로그인되고 다른 기기에서는 로그아웃돼요.';
+
+  @override
+  String get authNewPasswordSave => '저장하고 로그인';
+
+  @override
+  String get authNewPasswordDone => '비밀번호를 바꿨어요';
+
+  @override
+  String get authResetUnavailable => '지금은 비밀번호를 재설정할 수 없어요. 나중에 다시 시도하세요.';
+
+  @override
+  String get authResetTooMany => '너무 여러 번 시도했어요. 잠시 뒤에 다시 시도하세요.';
+
+  @override
+  String get collectionWatchAll => '모두 감상해 보세요.';
+
+  @override
+  String filmYourTakes(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '내 감상',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get filmOtherTakes => '다른 사람들의 감상';
+
+  @override
+  String get takeWriteAgain => '더 하고 싶은 말이 있나요?';
+
+  @override
+  String get takeMissingFeeling => '먼저 느낌을 골라 주세요';
+
+  @override
+  String takeEditLeftHours(int count) {
+    return '$count시간 동안 더 수정할 수 있어요';
+  }
+
+  @override
+  String takeEditLeftMinutes(int count) {
+    return '$count분 동안 더 수정할 수 있어요';
+  }
+
+  @override
+  String get takeEditClosed => '감상은 24시간 동안만 수정할 수 있어요. 보관하거나 삭제할 수는 있어요.';
+
+  @override
+  String get takeActionArchive => '보관';
+
+  @override
+  String get takeActionUnarchive => '되돌리기';
+
+  @override
+  String get takeArchived => '보관했어요. 이제 나만 볼 수 있어요.';
+
+  @override
+  String get takeBroughtBack => '다시 모두에게 보여요.';
+
+  @override
+  String get takeArchiveFailed => '처리하지 못했어요. 다시 시도해 주세요.';
+
+  @override
+  String takesArchived(int count) {
+    return '보관됨 $count개';
+  }
+
+  @override
+  String get takesArchivedNote => '나만 볼 수 있어요.';
+
+  @override
+  String get filmNoStory => '아직 줄거리가 없어요.';
+
+  @override
+  String get streakTitle => '팝콘 통';
+
+  @override
+  String streakDays(int count) {
+    return '$count일';
+  }
+
+  @override
+  String streakInARow(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '일 연속',
+      one: '일',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String streakRow(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count일 연속',
+      one: '1일',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String streakDayNumber(int count) {
+    return '$count일째';
+  }
+
+  @override
+  String get streakSpilled => '팝콘이 쏟아졌어요.';
+
+  @override
+  String streakSpilledBody(int count) {
+    return '$count일 동안 지켰어요. 오늘부터 다시 채워 보세요.';
+  }
+
+  @override
+  String get streakEmpty => '통이 비어 있어요.';
+
+  @override
+  String get streakEmptyBody => '오늘 작은 일 하나만 하면 차기 시작해요.';
+
+  @override
+  String get streakAtRisk => '팝콘이 곧 쏟아져요.';
+
+  @override
+  String streakAtRiskBody(int count) {
+    return '자정 전에 작은 일 하나만 하면 $count일을 지킬 수 있어요.';
+  }
+
+  @override
+  String get streakNotYet => '오늘 작은 일 하나로 이어 가세요.';
+
+  @override
+  String get streakFull => '통이 가득 찼어요!';
+
+  @override
+  String streakMoreShort(int count) {
+    return '$count일만 더 하면 가득 차요';
+  }
+
+  @override
+  String get streakSafe => '오늘은 채웠어요';
+
+  @override
+  String get streakReact => '반응하기';
+
+  @override
+  String get streakReactBody => '감상이나 영화에';
+
+  @override
+  String get streakComment => '댓글 달기';
+
+  @override
+  String get streakCommentBody => '토론에';
+
+  @override
+  String get streakLog => '영화 기록';
+
+  @override
+  String get streakLogBody => '(본 영화)';
+
+  @override
+  String get streakSavePicture => '이미지 저장';
+
+  @override
+  String streakShareText(int count) {
+    return 'BFilm에서 $count일째 팝콘 통을 채우고 있어요.';
+  }
+
+  @override
+  String get streakOnProfile => '이름 옆에 표시';
+
+  @override
+  String get streakRemind => '오후 8시에 알림';
+
+  @override
+  String get streakRemindWeb => '브라우저에서 BFilm이 열려 있는 동안 작동해요';
+
+  @override
+  String get streakRemindOff => 'BFilm 알림이 꺼져 있어요. 먼저 설정에서 허용해 주세요.';
+
+  @override
+  String get guideStreakTitle => '매일 들러 보세요';
+
+  @override
+  String get guideStreak => '반응, 댓글, 영화 기록. 하루에 하나면 팝콘 통이 채워져요.';
+
+  @override
+  String get guideStreakTry => '눌러서 하루 더하기';
+
+  @override
+  String get privacyKeepStreak =>
+      '팝콘 통: 반응, 댓글, 게시, 영화 기록을 한 날과 기기의 시차. 하루가 현지 자정에 끝나도록 하기 위해서예요.';
+
+  @override
+  String noticeOnePerson(String name) {
+    return '$name님';
+  }
+
+  @override
+  String noticeTwoPeople(String one, String two) {
+    return '$one님과 $two님';
+  }
+
+  @override
+  String noticeManyPeople(String name, int count) {
+    return '$name님 외 $count명';
+  }
+
+  @override
+  String noticeBothSeen(String film) {
+    return '둘 다 $film을(를) 봤어요.';
+  }
+
+  @override
+  String get noticeFriendsNow => '이제 친구예요. 영화로 말을 걸어 보세요.';
+
+  @override
+  String noticePicked(String name, String film) {
+    return '$name님이 $film을(를) 골라 줬어요';
+  }
+
+  @override
+  String noticeSentTake(String name, String film) {
+    return '$name님이 $film 감상을 보냈어요';
+  }
+
+  @override
+  String noticeWatchedYours(String name, String film) {
+    return '$name님이 회원님 덕분에 $film을(를) 봤어요';
+  }
+
+  @override
+  String noticeTheyFelt(String feeling) {
+    return '느낌: $feeling';
+  }
+
+  @override
+  String noticeSaving(String name) {
+    return '$name님이 회원님의 추천을 담아 뒀어요';
+  }
+
+  @override
+  String noticeOnTheirList(String film) {
+    return '$film이(가) 볼 영화에 들어갔어요.';
+  }
+
+  @override
+  String noticeWroteAbout(String name, String film) {
+    return '$name님이 $film에 대해 썼어요';
+  }
+
+  @override
+  String get noticeDoYouAgree => '회원님도 본 영화예요. 같은 생각인가요?';
+
+  @override
+  String noticeMadeList(String name, String list) {
+    return '$name님이 리스트를 만들었어요: $list';
+  }
+
+  @override
+  String noticeListSeen(String films, int seen) {
+    return '$films. $seen편은 이미 봤어요.';
+  }
+
+  @override
+  String noticeOpinion(String name) {
+    return '$name님이 회원님 생각을 궁금해해요';
+  }
+
+  @override
+  String noticeAnsweredTake(int count, String who, String film) {
+    return '$who이 $film 감상에 답했어요';
+  }
+
+  @override
+  String noticeAnsweredPost(int count, String who) {
+    return '$who이 회원님 글에 답했어요';
+  }
+
+  @override
+  String noticeChangedMind(String name, String film) {
+    return '$film에 대한 $name님의 생각을 바꿨어요';
+  }
+
+  @override
+  String noticeFairPoint(String name) {
+    return '$name님은 생각이 다르지만 일리 있다고 해요';
+  }
+
+  @override
+  String noticeReplied(String name) {
+    return '$name님이 답글을 남겼어요';
+  }
+
+  @override
+  String noticeMentioned(String name) {
+    return '$name님이 회원님을 멘션했어요';
+  }
+
+  @override
+  String noticeMentionedIn(String name, String list) {
+    return '$name님이 $list에서 회원님을 멘션했어요';
+  }
+
+  @override
+  String noticeLikedTake(int count, String who, String film) {
+    return '$who이 $film 감상을 좋아해요';
+  }
+
+  @override
+  String noticeLikedPost(int count, String who) {
+    return '$who이 회원님 글을 좋아해요';
+  }
+
+  @override
+  String noticeLikedComment(int count, String who) {
+    return '$who이 회원님 댓글을 좋아해요';
+  }
+
+  @override
+  String noticeLikedList(int count, String who, String list) {
+    return '$who이 $list 리스트를 좋아해요';
+  }
+
+  @override
+  String noticeListComment(int count, String who, String list) {
+    return '$who이 $list에 댓글을 남겼어요';
+  }
+
+  @override
+  String get noticeFirstAnswer => '질문에 첫 답변이 달렸어요';
+
+  @override
+  String get noticeTopicBusy => '회원님의 토픽이 뜨거워요';
+
+  @override
+  String noticeAnswersToday(int count) {
+    return '오늘 답변 $count개';
+  }
+
+  @override
+  String noticePollVotes(int count) {
+    return '$count명이 회원님 투표에 참여했어요';
+  }
+
+  @override
+  String noticeLeads(String option, int percent) {
+    return '$option이(가) $percent%로 앞서요';
+  }
+
+  @override
+  String noticeTakeSaves(int count) {
+    return '$count명이 회원님 글을 저장했어요';
+  }
+
+  @override
+  String noticeListSaves(int count, String list) {
+    return '$count명이 $list을(를) 저장했어요';
+  }
+
+  @override
+  String get noticeComeBack => '다시 보고 싶어 해요.';
+
+  @override
+  String get noticeNextFromYou => '다음 영화는 회원님 리스트에서 고를지도 몰라요.';
+
+  @override
+  String noticeTakeTop(String film) {
+    return '$film에서 회원님 감상이 1위예요';
+  }
+
+  @override
+  String get noticeMostLiked => '가장 많은 좋아요를 받았어요.';
+
+  @override
+  String noticeFeltSame(String name, String film) {
+    return '$name님도 $film에서 같은 걸 느꼈어요';
+  }
+
+  @override
+  String noticeBothSaid(String feeling) {
+    return '둘 다 같은 느낌: $feeling.';
+  }
+
+  @override
+  String noticeYouLoved(String film, String name) {
+    return '회원님은 $film을(를) 사랑했지만 $name님은 아니었어요';
+  }
+
+  @override
+  String noticeTheyLoved(String name, String film) {
+    return '$name님은 $film을(를) 사랑했지만 회원님은 아니었어요';
+  }
+
+  @override
+  String get noticeExplain => '누군가는 설명해야겠네요.';
+
+  @override
+  String noticeJustWatched(String name, String film) {
+    return '$name님이 방금 $film을(를) 봤어요';
+  }
+
+  @override
+  String get noticeAskThem => '회원님도 본 영화예요. 어땠는지 물어보세요.';
+
+  @override
+  String noticeFriendsWatched(int count, String film) {
+    return '이번 주에 친구 $count명이 $film을(를) 봤어요';
+  }
+
+  @override
+  String get noticeNotYou => '이제 회원님만 남았어요.';
+
+  @override
+  String noticeWatchedFromList(String name, String film) {
+    return '$name님이 회원님의 볼 영화 $film을(를) 봤어요';
+  }
+
+  @override
+  String noticeFilmMatch(String who, String film) {
+    return '회원님과 $who이 $film을(를) 보고 싶어 해요';
+  }
+
+  @override
+  String get noticeMovieNight => '영화의 밤 어때요?';
+
+  @override
+  String noticeFilmBusy(String film) {
+    return '지금 $film 이야기가 한창이에요';
+  }
+
+  @override
+  String noticeLastHour(int count) {
+    return '지난 한 시간 동안 답변 $count개';
+  }
+
+  @override
+  String noticeChallenge(String name, String title) {
+    return '$name님의 도전장: $title';
+  }
+
+  @override
+  String noticeWaiting(String name) {
+    return '$name님이 기다리고 있어요';
+  }
+
+  @override
+  String noticeTookChallenge(String name) {
+    return '$name님이 도전을 받아들였어요';
+  }
+
+  @override
+  String noticePassed(String name) {
+    return '$name님이 회원님을 앞질렀어요';
+  }
+
+  @override
+  String get noticeOneLeft => '한 편 남았어요';
+
+  @override
+  String noticeFinishWith(String title, String film) {
+    return '$film만 보면 $title 완주예요.';
+  }
+
+  @override
+  String noticeFinished(String name, String title) {
+    return '$name님이 $title을(를) 완주했어요';
+  }
+
+  @override
+  String noticeToGo(int count) {
+    return '회원님은 $count편 남았어요.';
+  }
+
+  @override
+  String get noticeLastOne => '회원님만 빼고 모두 끝냈어요';
+
+  @override
+  String noticeKeepSeat(String title) {
+    return '$title. 자리를 맡아 뒀어요.';
+  }
+
+  @override
+  String noticeYouFinished(String title) {
+    return '$title을(를) 완주했어요';
+  }
+
+  @override
+  String get noticeBucketFull => '팝콘 통이 가득 찼어요!';
+
+  @override
+  String noticeShowOff(int count) {
+    return '$count일 연속이에요. 자랑해 보세요.';
+  }
+
+  @override
+  String noticeWhy(String feeling) {
+    return '$feeling. 왜 그랬나요?';
+  }
+
+  @override
+  String noticeStillFresh(String film) {
+    return '$film의 여운이 남아 있을 때예요.';
+  }
+
+  @override
+  String noticeWaits(String film) {
+    return '$film이(가) 아직 기다리고 있어요';
+  }
+
+  @override
+  String noticeWeeks(int count) {
+    return '볼 영화에 담은 지 $count주 됐어요.';
+  }
+
+  @override
+  String noticeOnService(String film, String service) {
+    return '이제 $service에서 $film을(를) 볼 수 있어요';
+  }
+
+  @override
+  String get noticeItsOnYours => '볼 영화에 담아 둔 영화예요.';
+
+  @override
+  String noticeOut(String film) {
+    return '$film이(가) 개봉했어요';
+  }
+
+  @override
+  String get noticeWaitedFor => '기다리던 영화예요.';
+
+  @override
+  String noticeYearAgo(String film) {
+    return '1년 전 오늘 $film을(를) 봤어요';
+  }
+
+  @override
+  String noticeStillTrue(String feeling) {
+    return '그때는 $feeling. 지금도 그런가요?';
+  }
+
+  @override
+  String get noticeSeeAgain => '다시 볼까요?';
+
+  @override
+  String noticeFilmCount(int count) {
+    return '벌써 $count편이에요';
+  }
+
+  @override
+  String noticeNumberWas(int count, String film) {
+    return '$count번째는 $film이었어요.';
+  }
+
+  @override
+  String noticeTopThree(int rank) {
+    return '지난주 $rank위였어요';
+  }
+
+  @override
+  String get noticeAmongLiked => '회원님 감상이 큰 사랑을 받았어요.';
+
+  @override
+  String get noticeWeek => '나의 한 주 영화';
+
+  @override
+  String noticeWeekMostly(String films, String feeling) {
+    return '$films, 대부분 $feeling.';
+  }
+
+  @override
+  String noticeClosest(String name) {
+    return '취향이 가장 비슷한 사람: $name님.';
+  }
+
+  @override
+  String noticeFriendsAway(int count) {
+    return '친구들이 영화 $count편을 봤어요';
+  }
+
+  @override
+  String get noticeWhileAway => '자리를 비운 사이에요.';
+
+  @override
+  String noticeCameUp(String film, int count) {
+    return '$film이(가) $count번 나왔어요.';
+  }
+
+  @override
+  String get noticeBetterTogether => '영화는 친구와 함께할 때 더 좋아요';
+
+  @override
+  String get noticeTrust => '취향을 믿을 수 있는 사람을 찾아보세요.';
+
+  @override
+  String get noticeEditClosing => '감상을 수정할 수 있는 마지막 한 시간이에요';
+
+  @override
+  String noticeStaysAsIs(String film) {
+    return '$film 감상이에요. 이후에는 그대로 남아요.';
+  }
+
+  @override
+  String noticeMinutesLeft(int count) {
+    return '$count분 남음';
+  }
+
+  @override
+  String get noticePassword => '비밀번호가 변경됐어요';
+
+  @override
+  String get noticeSecure => '본인이 아닌가요? 계정을 보호하세요.';
+
+  @override
+  String get noticeEmail => '이메일이 변경됐어요';
+
+  @override
+  String noticeEmailNow(String email) {
+    return '지금은 $email예요. 본인이 아닌가요?';
+  }
+
+  @override
+  String get noticeAddToWatch => '볼 영화에 담기';
+
+  @override
+  String get noticeOnToWatch => '볼 영화에 담았어요';
+
+  @override
+  String noticeKeptTold(String name) {
+    return '볼 영화에 담았어요. $name님도 알아요.';
+  }
+
+  @override
+  String get noticeRead => '읽기';
+
+  @override
+  String get noticeAsk => '물어보기';
+
+  @override
+  String get noticeTalk => '이야기하기';
+
+  @override
+  String get noticeSeeList => '리스트 보기';
+
+  @override
+  String get noticeAnswer => '답하기';
+
+  @override
+  String get noticeJoinIn => '참여하기';
+
+  @override
+  String get noticeSeeResult => '결과 보기';
+
+  @override
+  String get noticePlan => '날짜 정하기';
+
+  @override
+  String get noticeWatchNext => '다음 영화 보기';
+
+  @override
+  String get noticeSeeRace => '경주 보기';
+
+  @override
+  String get noticeCatchUp => '따라잡기';
+
+  @override
+  String get noticeCongratulate => '축하하기';
+
+  @override
+  String get noticeSeeIt => '보기';
+
+  @override
+  String get noticeStartAgain => '다시 시작하기';
+
+  @override
+  String get noticeSaveBucket => '지키기';
+
+  @override
+  String get noticeSeeFilm => '영화 보기';
+
+  @override
+  String get noticeSeeStats => '통계 보기';
+
+  @override
+  String get noticeSeeBoard => '순위표 보기';
+
+  @override
+  String get noticeNotMe => '제가 아니에요';
+
+  @override
+  String get noticeYouReplied => '답했어요';
+
+  @override
+  String get noticeYouAreIn => '참여 중';
+
+  @override
+  String noticeDraftAsk(String film) {
+    return '$film 어땠어?';
+  }
+
+  @override
+  String noticeDraftNight(String film) {
+    return '$film 같이 볼래? 언제가 좋아?';
+  }
+
+  @override
+  String noticeDraftWellDone(String title) {
+    return '$title 완주 축하해!';
+  }
+
+  @override
+  String get noticeTabAnswers => '답변';
+
+  @override
+  String get noticeTabYou => '나';
+
+  @override
+  String get noticeFewer => '이런 알림 줄이기';
+
+  @override
+  String noticeQuietNow(String part) {
+    return '$part: 이제 조용히 받아요';
+  }
+
+  @override
+  String get noticeSettingsHint => '꺼도 목록에는 남아요. 숫자와 배너만 나오지 않아요.';
+
+  @override
+  String get noticeSetFriends => '친구와 추천';
+
+  @override
+  String get noticeSetAnswers => '답변과 좋아요';
+
+  @override
+  String get noticeSetCommon => '함께 아는 영화';
+
+  @override
+  String get noticeSetChats => '채팅';
+
+  @override
+  String get noticeSetMe => '팝콘, 알림, 요약';
+
+  @override
+  String get noticeSetMatch => '같은 영화를 보고 싶을 때';
+
+  @override
+  String get noticeSetMatchBody => '두 사람의 볼 영화에 같은 영화가 있으면 알려 줘요. 친구도 켠 경우에만요.';
+
+  @override
+  String get noticeSafetyNote => '계정 보안 알림은 항상 켜져 있어요.';
+
+  @override
+  String noticeNewMessages(int count) {
+    return '새 메시지 $count개';
+  }
+
+  @override
+  String noticeAddedYou(String name, String group) {
+    return '$name님이 회원님을 $group에 초대했어요';
+  }
+
+  @override
+  String get noticeSayHello => '인사하기';
+
+  @override
+  String noticeChoosing(String group) {
+    return '$group에서 고르는 중';
+  }
+
+  @override
+  String get noticeVote => '투표하기';
+
+  @override
+  String noticeReacted(String name) {
+    return '$name님이 회원님 메시지에 반응했어요';
+  }
+
+  @override
+  String noticeShouldStay(String group) {
+    return '$group, 계속할까요?';
+  }
+
+  @override
+  String get noticeOwnerLeaves => '방장이 나가려고 해요. 24시간 남았어요.';
+
+  @override
+  String noticeWhoOwns(String group) {
+    return '$group을(를) 누가 맡을까요?';
+  }
+
+  @override
+  String get noticeGroupStays => '그룹은 계속돼요. 한 명을 골라 주세요.';
+
+  @override
+  String noticeGroupYours(String group) {
+    return '이제 $group을(를) 회원님이 맡아요';
+  }
+
+  @override
+  String get noticeHourToVote => '투표 마감 1시간 전이에요';
+
+  @override
+  String get topicEditTitle => '주제 편집';
+
+  @override
+  String get commentEditTitle => '댓글 편집';
+
+  @override
+  String get editSaved => '변경 내용을 저장했어요.';
+
+  @override
+  String get commentDeleteTitle => '이 댓글을 삭제할까요?';
+
+  @override
+  String get commentDeleteBody => '답글과 함께 모두에게서 삭제돼요.';
+
+  @override
+  String get commentDeleted => '댓글을 삭제했어요.';
 }

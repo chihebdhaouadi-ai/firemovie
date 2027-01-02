@@ -87,7 +87,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get createStartPoll => 'アンケートを作る';
 
   @override
-  String get createWriteSub => '形式を選んで、280文字で書きましょう。';
+  String get createWriteSub => '形式を選んで、書きましょう。';
 
   @override
   String get createWritePollSub => '質問をひとつ、選択肢を2〜4つ用意しましょう。';
@@ -1041,29 +1041,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get profileSend => 'Send';
 
   @override
-  String get profileAchievementsTitle => '実績';
-
-  @override
-  String get profileAchievementRookie => 'CINEPHILE ROOKIE';
-
-  @override
-  String get profileAchievementMaster => 'CINEPHILE MASTER';
-
-  @override
-  String get profileAchievementLegend => 'CINEPHILE LEGEND';
-
-  @override
-  String profileAchievementFilms(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count films',
-      one: '1 film',
-    );
-    return '$_temp0';
-  }
-
-  @override
   String get profileClaim => 'Claim';
 
   @override
@@ -1282,27 +1259,19 @@ class AppLocalizationsJa extends AppLocalizations {
   String get suggestionNotFriends => 'おすすめできるのは友達だけです。選び直して、もう一度お試しください。';
 
   @override
-  String notificationMovieSuggestion(String name, String title) {
-    return '$nameさんが「$title」をすすめています。';
-  }
-
-  @override
   String get notificationsTitle => 'お知らせ';
-
-  @override
-  String get notificationsEmpty => 'まだお知らせはありません。';
 
   @override
   String get notificationsFailed => 'お知らせを読み込めませんでした。';
 
   @override
   String notificationFriendRequest(String name) {
-    return '$nameさんにフォローされました。';
+    return '$nameさんにフォローされました';
   }
 
   @override
   String notificationFriendAccepted(String name) {
-    return '$nameさんがフォローバックしました。';
+    return '$nameさんがフォローバックしました';
   }
 
   @override
@@ -1417,7 +1386,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get authPassword => 'パスワード';
 
   @override
-  String get authForgotPassword => 'Forgot password?';
+  String get authForgotPassword => 'パスワードを忘れた場合';
 
   @override
   String get authNoAccountPrompt => 'アカウントをお持ちでないですか？';
@@ -1826,143 +1795,19 @@ class AppLocalizationsJa extends AppLocalizations {
   String get howNoteTie => '同点の場合は、先にその数に達した人が上位です。';
 
   @override
-  String get howLevelsTitle => 'レベルとXP';
-
-  @override
-  String get howXpReview => '感想を書く';
-
-  @override
-  String get howXpComment => 'コメントを書く';
-
-  @override
-  String get howXpReaction => 'リアクションをもらう';
-
-  @override
-  String howXpValue(int xp) {
-    return '+$xp XP';
-  }
-
-  @override
-  String get howLevelFoot => 'レベルが上がるごとに、必要なXPが50ずつ増えます。';
-
-  @override
-  String get profileBadgesTitle => 'バッジ';
-
-  @override
   String get badgeWellArguedTitle => '説得力がある';
-
-  @override
-  String badgeWellArguedDesc(int count) {
-    return '「説得力がある」を$count回もらう。';
-  }
 
   @override
   String get badgeChangedMindTitle => '考えが変わった';
 
   @override
-  String badgeChangedMindDesc(int count) {
-    return '「考えが変わった」を$count回もらう。';
-  }
-
-  @override
   String get badgeDisagreeTitle => '反対だけど納得';
-
-  @override
-  String badgeDisagreeDesc(int count) {
-    return '「反対だけど納得」を$count回もらう。';
-  }
-
-  @override
-  String get badgeTopCriticTitle => 'トップ批評家';
-
-  @override
-  String get badgeTopCriticDesc => '週間トップ3に入る。';
-
-  @override
-  String get badgeFirstTakeTitle => '一番乗り';
-
-  @override
-  String get badgeFirstTakeDesc => 'ある映画の最初の感想を投稿する。';
-
-  @override
-  String get achFilmCriticTitle => '映画批評家';
-
-  @override
-  String achFilmCriticDesc(int count) {
-    return '感想を$count件書く。';
-  }
-
-  @override
-  String get achDebaterTitle => '論客';
-
-  @override
-  String achDebaterDesc(int count) {
-    return '「説得力がある」を$count回もらう。';
-  }
-
-  @override
-  String get achLocalCinemaTitle => 'ローカルシネマ';
-
-  @override
-  String achLocalCinemaDesc(int count) {
-    return 'チュニジア映画$count本の感想を投稿する。';
-  }
-
-  @override
-  String get achComingSoon => '近日公開';
-
-  @override
-  String get frameNewcomerTitle => '新人';
-
-  @override
-  String get frameExplorerTitle => '探検家';
-
-  @override
-  String get frameDebaterTitle => '論客';
-
-  @override
-  String get frameTopCriticTitle => 'トップ批評家';
-
-  @override
-  String get frameLegendTitle => 'レジェンド';
-
-  @override
-  String get frameAlwaysUnlocked => '全員がこのフレームから始めます。';
-
-  @override
-  String frameLevelRequirement(int level) {
-    return 'Reach Level $level.';
-  }
-
-  @override
-  String frameDebaterRequirement(int count) {
-    return '「説得力がある」を$count回もらう。';
-  }
-
-  @override
-  String get frameUnlocked => '解除済み';
-
-  @override
-  String get frameLocked => 'Locked';
-
-  @override
-  String profileLevelLabel(int level) {
-    return 'LEVEL $level';
-  }
 
   @override
   String get profileStatComments => 'コメント';
 
   @override
   String get profileStatReactions => 'リアクション';
-
-  @override
-  String get profileFramesTitle => 'フレーム';
-
-  @override
-  String profileXpProgress(int into, int span, int next) {
-    return '$into / $span XP to level $next';
-  }
 
   @override
   String get topicDetailTitle => 'Topic';
@@ -2226,6 +2071,23 @@ class AppLocalizationsJa extends AppLocalizations {
   String get filmFeelingsClear => 'Clear';
 
   @override
+  String feelingOthers(String feeling, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'ほかに$count人も同じ気持ち',
+      zero: 'あなたが最初です',
+    );
+    return '$feeling：$_temp0';
+  }
+
+  @override
+  String get feelingNoRoom => '3つまでです。外すには、選んだものをタップしてください。';
+
+  @override
+  String get feelingSayWhy => '理由を書く';
+
+  @override
   String get filmAudiencePositive => 'enjoyed it';
 
   @override
@@ -2319,7 +2181,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get createScrollDown => '下へスクロール';
 
   @override
-  String get reviewAlreadyShared => 'この映画の感想はすでに投稿済みです。';
+  String get reviewAlreadyShared => 'この感想はすでに投稿済みです。';
 
   @override
   String get reviewNeedsFeeling => '先にどう感じたかを選んでから、感想をシェアしてください。';
@@ -2454,31 +2316,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String notificationTakeShared(String name) {
     return '$nameさんから感想が届きました';
   }
-
-  @override
-  String notificationListMention(String name, String list) {
-    return '$nameさんが「$list」のコメントであなたをメンションしました';
-  }
-
-  @override
-  String notificationTakeMention(String name) {
-    return '$nameさんがコメントであなたをメンションしました';
-  }
-
-  @override
-  String get takeSpoilerTitle => 'ネタバレはありますか？';
-
-  @override
-  String get takeSpoilerNo => 'ネタバレなし';
-
-  @override
-  String get takeSpoilerHint => '読む人のために選んでください。';
-
-  @override
-  String get takeSpoilerRequired => 'シェアする前に、ネタバレの有無を選んでください。';
-
-  @override
-  String get takeSpoilerBlurNote => 'ほかの人には、タップするまでぼかして表示されます。';
 
   @override
   String get reviewVoteUp => '賛成';
@@ -3659,15 +3496,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get notificationsTabTakes => '感想';
 
   @override
-  String get notificationsTabMentions => 'メンション';
-
-  @override
-  String get notificationsTabRequests => '申請';
-
-  @override
-  String get notificationsGroupRequests => '新しいフォロワー';
-
-  @override
   String get notificationsGroupNew => '新着';
 
   @override
@@ -3683,9 +3511,6 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get notificationsUndo => '元に戻す';
-
-  @override
-  String get notificationsNothingHere => 'まだ何もありません。';
 
   @override
   String get notificationsTimeNow => '今';
@@ -3735,16 +3560,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get profileFollowingLower => 'フォロー中';
 
   @override
-  String profileBadgesEarned(int earned, int total) {
-    return '$total個中$earned個を獲得';
-  }
-
-  @override
   String get challengesTitle => '映画チャレンジ';
-
-  @override
-  String get challengesSubtitle =>
-      'Watch every film in a set to win its profile frame.';
 
   @override
   String get challengesSearchHint => 'Search challenges or films';
@@ -3797,7 +3613,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get challengeBatmanTitle => 'バットマン・サーガ';
 
   @override
-  String get challengeBatmanBlurb => 'バットマン映画をすべて見て、ゴッサムのフレームを手に入れよう。';
+  String get challengeBatmanBlurb => 'バットマン映画をすべて見よう。';
 
   @override
   String challengeProgress(int watched, int total) {
@@ -3819,15 +3635,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get challengeCompleted => 'チャレンジ達成！';
 
   @override
-  String get challengeEquip => 'フレームをつける';
-
-  @override
-  String get challengeEquipped => 'フレームをつけました';
-
-  @override
-  String get challengeReward => 'ごほうび';
-
-  @override
   String get challengeWatched => '鑑賞済み';
 
   @override
@@ -3843,41 +3650,16 @@ class AppLocalizationsJa extends AppLocalizations {
   String get challengeJoinFailed => 'チャレンジを始められませんでした。もう一度お試しください。';
 
   @override
-  String get frameGothamTitle => 'ゴッサム';
-
-  @override
-  String frameGothamRequirement(int total) {
-    return 'バットマン映画を$total本すべて見る';
-  }
-
-  @override
   String get challengeWizardingTitle => '魔法ワールド';
 
   @override
-  String get challengeWizardingBlurb => 'ハリー・ポッター全8作を見て、魔法のフレームを手に入れよう。';
-
-  @override
-  String get frameWizardingTitle => '魔法';
-
-  @override
-  String frameWizardingRequirement(int total) {
-    return 'ハリー・ポッター映画を$total本すべて見る';
-  }
+  String get challengeWizardingBlurb => 'ハリー・ポッター全8作を見よう。';
 
   @override
   String get challengeHungerGamesTitle => 'ハンガー・ゲーム';
 
   @override
-  String get challengeHungerGamesBlurb =>
-      'ハンガー・ゲーム全5作を生き抜いて、トリビュートのフレームを手に入れよう。';
-
-  @override
-  String get frameTributeTitle => 'トリビュート';
-
-  @override
-  String frameTributeRequirement(int total) {
-    return 'ハンガー・ゲーム映画を$total本すべて見る';
-  }
+  String get challengeHungerGamesBlurb => 'ハンガー・ゲーム全5作を生き抜こう。';
 
   @override
   String get profileConnectionsSearch => 'ユーザー名で検索';
@@ -3910,10 +3692,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get profileTopFive => 'お気に入りの映画';
 
   @override
-  String get challengesIntro =>
-      'Watch every film in a set to win its profile frame. Tap a poster to mark it watched.';
-
-  @override
   String get challengesGroupContinue => '続ける';
 
   @override
@@ -3925,14 +3703,6 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
-  String challengesEquipNamed(String frame) {
-    return '$frameのフレームをつける';
-  }
-
-  @override
-  String get challengesEquippedAsYours => 'あなたのフレームに設定中';
-
-  @override
   String challengesToGo(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -3940,14 +3710,6 @@ class AppLocalizationsJa extends AppLocalizations {
       other: 'あと$count本',
     );
     return '$_temp0';
-  }
-
-  @override
-  String get challengesFrameUnlocked => 'フレームを解除しました';
-
-  @override
-  String challengesFrameUnlockedNamed(String frame) {
-    return '$frameのフレームを手に入れました';
   }
 
   @override
@@ -4297,16 +4059,6 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get challengeNoReminders => 'やめておく';
-
-  @override
-  String notificationChallenge(String name, String title) {
-    return '$nameさんが「$title」の挑戦を送りました。';
-  }
-
-  @override
-  String notificationChallengeReminder(String name, String title) {
-    return 'お知らせ：$nameさんは「$title」の完走を待っています。';
-  }
 
   @override
   String get viewAsList => 'リストで表示';
@@ -4769,7 +4521,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get exploreMoreFailed => '以前の投稿を読み込めませんでした。';
 
   @override
-  String get searchAllHint => '映画や人を検索';
+  String get searchAllHint => '映画、キャスト、スタッフ、映画ファンを検索';
 
   @override
   String get searchTabFilms => '映画';
@@ -5274,9 +5026,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get challengesGroupInvites => '招待されています';
 
   @override
-  String get challengesGroupFrames => 'フレームを獲得';
-
-  @override
   String get challengesGroupPeople => 'みんなのチャレンジ';
 
   @override
@@ -5397,11 +5146,6 @@ class AppLocalizationsJa extends AppLocalizations {
   @override
   String challengeUnmark(String title) {
     return '「$title」を未鑑賞にする';
-  }
-
-  @override
-  String challengeWins(String frame) {
-    return '$frameのフレームがもらえます';
   }
 
   @override
@@ -5655,7 +5399,8 @@ class AppLocalizationsJa extends AppLocalizations {
   String get privacyMembersNote => 'BFilmにログインしている人';
 
   @override
-  String get privacyMembersSee => 'カバー、自己紹介、トップ5\n鑑賞済みと見たい映画\n参加中の公開チャレンジと進み具合';
+  String get privacyMembersSee =>
+      'カバー、自己紹介、トップ5\n鑑賞済みと見たい映画\n参加中の公開チャレンジと進み具合\nポップコーンバケットの連続日数（非表示にもできます）';
 
   @override
   String get privacyChosen => 'あなたが選んだ人';
@@ -5721,17 +5466,17 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get privacyDeviceBody =>
-      'ログイン状態、テーマと言語、ネタバレの表示設定、最近の検索、見た友達のストーリーを端末に記憶します。ほかのサイトであなたを追跡することはありません。';
+      'ログイン状態、テーマと言語、ネタバレの表示設定、夜のお知らせ、最近の検索、見た友達のストーリーを端末に記憶します。ほかのサイトであなたを追跡することはありません。';
 
   @override
   String get privacyDelete => '変更と削除';
 
   @override
   String get privacyDeleteBody =>
-      '感想、トピック、リスト、チャレンジ、メッセージはいつでも編集・削除でき、プロフィールも変更できます。削除したメッセージは、チャットの全員から消えます。';
+      '感想、トピック、コメント、リスト、チャレンジ、メッセージはいつでも編集・削除でき、プロフィールも変更できます。削除したメッセージは、チャットの全員から消えます。';
 
   @override
-  String get privacyDeleteAccount => 'コメントやアカウント全体を削除するボタンは、まだありません。';
+  String get privacyDeleteAccount => 'アカウント全体を削除するボタンは、まだありません。';
 
   @override
   String privacyContact(String email) {
@@ -6077,10 +5822,10 @@ class AppLocalizationsJa extends AppLocalizations {
   String get tourThemeMore => '映画館気分なら暗く、仕事のふりなら明るく。';
 
   @override
-  String get tourProfileSay => 'そしてこれがあなた。感想、記録、バッジ、カバー。';
+  String get tourProfileSay => 'そしてこれがあなた。感想、記録、カバー。';
 
   @override
-  String get tourProfileMore => '「考えが変わった」などのバッジを獲得。私はもらったことがありません。いつも正しいので。';
+  String get tourProfileMore => '映画への考えが変わったら、感想を編集しましょう。私には必要ありません。いつも正しいので。';
 
   @override
   String get tourAskTrip => '飛んでいく前に。旅はどうでしたか？';
@@ -6236,24 +5981,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get favoritesFind => '追加する映画を検索';
 
   @override
-  String collectionByDirector(String name) {
-    return '$name監督の映画。';
-  }
-
-  @override
-  String collectionByStudio(String name) {
-    return '$nameの映画セレクション。';
-  }
-
-  @override
-  String collectionByActor(String name) {
-    return '$name出演の映画セレクション。';
-  }
-
-  @override
-  String get collectionSaga => 'シリーズの映画を友だちと一緒に。';
-
-  @override
   String get challengePickTitle => '一緒に何を観る？';
 
   @override
@@ -6266,9 +5993,6 @@ class AppLocalizationsJa extends AppLocalizations {
     );
     return '$_temp0';
   }
-
-  @override
-  String get filmTapRewatch => 'もう一度観たらタップ';
 
   @override
   String get filmLogRewatch => '再鑑賞を記録';
@@ -6292,4 +6016,862 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get filmRewatch => '再鑑賞';
+
+  @override
+  String get authForgotTitle => 'パスワードをお忘れですか？';
+
+  @override
+  String get authForgotBody => 'メールアドレスを入力してください。新しいパスワードを決めるためのコードを送ります。';
+
+  @override
+  String get authForgotSend => 'コードを送る';
+
+  @override
+  String get authCodeTitle => 'メールを確認してください';
+
+  @override
+  String authCodeBody(String email) {
+    return '$email の BFilm アカウントがあれば、6桁のコードが届きます。有効期限は15分です。迷惑メールも確認してください。';
+  }
+
+  @override
+  String get authCodeLabel => '6桁のコード';
+
+  @override
+  String get authCodeWrong => 'コードが違うか、期限が切れています。';
+
+  @override
+  String get authCodeAgain => '新しいコードを送る';
+
+  @override
+  String authCodeAgainIn(int seconds) {
+    return '$seconds秒後に新しいコードを送れます';
+  }
+
+  @override
+  String get authNewPasswordTitle => '新しいパスワードを決める';
+
+  @override
+  String get authNewPasswordBody => 'この端末でログインし、ほかの端末からはログアウトします。';
+
+  @override
+  String get authNewPasswordSave => '保存してログイン';
+
+  @override
+  String get authNewPasswordDone => 'パスワードを変更しました';
+
+  @override
+  String get authResetUnavailable => '今はパスワードを再設定できません。あとでもう一度お試しください。';
+
+  @override
+  String get authResetTooMany => '試行回数が多すぎます。しばらくしてからお試しください。';
+
+  @override
+  String get collectionWatchAll => '全部観よう。';
+
+  @override
+  String filmYourTakes(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'あなたの感想',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get filmOtherTakes => 'ほかの人の感想';
+
+  @override
+  String get takeWriteAgain => 'ほかにも感想はありますか？';
+
+  @override
+  String get takeMissingFeeling => 'まず気持ちを選んでください';
+
+  @override
+  String takeEditLeftHours(int count) {
+    return 'あと$count時間は編集できます';
+  }
+
+  @override
+  String takeEditLeftMinutes(int count) {
+    return 'あと$count分は編集できます';
+  }
+
+  @override
+  String get takeEditClosed => '感想を編集できるのは24時間以内です。アーカイブと削除はいつでもできます。';
+
+  @override
+  String get takeActionArchive => 'アーカイブ';
+
+  @override
+  String get takeActionUnarchive => '元に戻す';
+
+  @override
+  String get takeArchived => 'アーカイブしました。見えるのは自分だけです。';
+
+  @override
+  String get takeBroughtBack => 'また全員に表示されます。';
+
+  @override
+  String get takeArchiveFailed => 'できませんでした。もう一度お試しください。';
+
+  @override
+  String takesArchived(int count) {
+    return 'アーカイブ $count件';
+  }
+
+  @override
+  String get takesArchivedNote => '自分だけに表示されます。';
+
+  @override
+  String get filmNoStory => 'あらすじはまだありません。';
+
+  @override
+  String get streakTitle => 'ポップコーンバケット';
+
+  @override
+  String streakDays(int count) {
+    return '$count日';
+  }
+
+  @override
+  String streakInARow(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '日連続',
+      one: '日',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String streakRow(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count日連続',
+      one: '1日',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String streakDayNumber(int count) {
+    return '$count日目';
+  }
+
+  @override
+  String get streakSpilled => 'ポップコーンがこぼれました。';
+
+  @override
+  String streakSpilledBody(int count) {
+    return '$count日続きました。今日からまた入れていきましょう。';
+  }
+
+  @override
+  String get streakEmpty => 'バケットは空っぽです。';
+
+  @override
+  String get streakEmptyBody => '今日なにかひとつすると、たまり始めます。';
+
+  @override
+  String get streakAtRisk => 'ポップコーンがこぼれそうです。';
+
+  @override
+  String streakAtRiskBody(int count) {
+    return '0時までになにかひとつすれば、$count日の記録を守れます。';
+  }
+
+  @override
+  String get streakNotYet => '今日なにかひとつして、続けましょう。';
+
+  @override
+  String get streakFull => 'バケットが満タンになりました！';
+
+  @override
+  String streakMoreShort(int count) {
+    return 'あと$count日で満タン';
+  }
+
+  @override
+  String get streakSafe => '今日の分は入りました';
+
+  @override
+  String get streakReact => 'リアクション';
+
+  @override
+  String get streakReactBody => '感想や映画に';
+
+  @override
+  String get streakComment => 'コメント';
+
+  @override
+  String get streakCommentBody => '議論に';
+
+  @override
+  String get streakLog => '映画を記録';
+
+  @override
+  String get streakLogBody => '（観た作品）';
+
+  @override
+  String get streakSavePicture => '画像を保存';
+
+  @override
+  String streakShareText(int count) {
+    return 'BFilmのポップコーンバケットを$count日続けて満たしています。';
+  }
+
+  @override
+  String get streakOnProfile => '名前の横に表示';
+
+  @override
+  String get streakRemind => '20時に知らせる';
+
+  @override
+  String get streakRemindWeb => 'ブラウザでBFilmを開いているあいだ届きます';
+
+  @override
+  String get streakRemindOff => 'BFilmの通知がオフです。先に設定で許可してください。';
+
+  @override
+  String get guideStreakTitle => '毎日のぞいてみよう';
+
+  @override
+  String get guideStreak => 'リアクション、コメント、映画の記録。1日ひとつで、ポップコーンバケットが満たされます。';
+
+  @override
+  String get guideStreakTry => 'タップして1日足す';
+
+  @override
+  String get privacyKeepStreak =>
+      'ポップコーンバケット：リアクション、コメント、投稿、映画の記録をした日と、端末の時差。1日があなたの0時で終わるようにするためです。';
+
+  @override
+  String noticeOnePerson(String name) {
+    return '$nameさん';
+  }
+
+  @override
+  String noticeTwoPeople(String one, String two) {
+    return '$oneさんと$twoさん';
+  }
+
+  @override
+  String noticeManyPeople(String name, int count) {
+    return '$nameさんと他$count人';
+  }
+
+  @override
+  String noticeBothSeen(String film) {
+    return '二人とも「$film」を観ています。';
+  }
+
+  @override
+  String get noticeFriendsNow => '友達になりました。まずは映画をすすめてみましょう。';
+
+  @override
+  String noticePicked(String name, String film) {
+    return '$nameさんが「$film」を選んでくれました';
+  }
+
+  @override
+  String noticeSentTake(String name, String film) {
+    return '$nameさんから「$film」の感想が届きました';
+  }
+
+  @override
+  String noticeWatchedYours(String name, String film) {
+    return '$nameさんがあなたのおすすめで「$film」を観ました';
+  }
+
+  @override
+  String noticeTheyFelt(String feeling) {
+    return '気持ち：$feeling';
+  }
+
+  @override
+  String noticeSaving(String name) {
+    return '$nameさんがあなたのおすすめを「観たい」に入れました';
+  }
+
+  @override
+  String noticeOnTheirList(String film) {
+    return '「$film」が観たいリストに入りました。';
+  }
+
+  @override
+  String noticeWroteAbout(String name, String film) {
+    return '$nameさんが「$film」について書きました';
+  }
+
+  @override
+  String get noticeDoYouAgree => 'あなたも観た作品です。同じ意見ですか？';
+
+  @override
+  String noticeMadeList(String name, String list) {
+    return '$nameさんがリスト「$list」を作りました';
+  }
+
+  @override
+  String noticeListSeen(String films, int seen) {
+    return '$films。うち$seen本は観ています。';
+  }
+
+  @override
+  String noticeOpinion(String name) {
+    return '$nameさんがあなたの意見を聞きたがっています';
+  }
+
+  @override
+  String noticeAnsweredTake(int count, String who, String film) {
+    return '$whoが「$film」の感想に返信しました';
+  }
+
+  @override
+  String noticeAnsweredPost(int count, String who) {
+    return '$whoがあなたの投稿に返信しました';
+  }
+
+  @override
+  String noticeChangedMind(String name, String film) {
+    return '$nameさんの「$film」への見方を変えました';
+  }
+
+  @override
+  String noticeFairPoint(String name) {
+    return '$nameさんは反対意見ですが、納得もしています';
+  }
+
+  @override
+  String noticeReplied(String name) {
+    return '$nameさんから返信がありました';
+  }
+
+  @override
+  String noticeMentioned(String name) {
+    return '$nameさんがあなたをメンションしました';
+  }
+
+  @override
+  String noticeMentionedIn(String name, String list) {
+    return '$nameさんが「$list」であなたをメンションしました';
+  }
+
+  @override
+  String noticeLikedTake(int count, String who, String film) {
+    return '$whoが「$film」の感想にいいねしました';
+  }
+
+  @override
+  String noticeLikedPost(int count, String who) {
+    return '$whoがあなたの投稿にいいねしました';
+  }
+
+  @override
+  String noticeLikedComment(int count, String who) {
+    return '$whoがあなたのコメントにいいねしました';
+  }
+
+  @override
+  String noticeLikedList(int count, String who, String list) {
+    return '$whoが「$list」にいいねしました';
+  }
+
+  @override
+  String noticeListComment(int count, String who, String list) {
+    return '$whoが「$list」にコメントしました';
+  }
+
+  @override
+  String get noticeFirstAnswer => '質問に最初の回答が届きました';
+
+  @override
+  String get noticeTopicBusy => 'あなたのトピックが盛り上がっています';
+
+  @override
+  String noticeAnswersToday(int count) {
+    return '今日$count件の返信';
+  }
+
+  @override
+  String noticePollVotes(int count) {
+    return 'あなたの投票に$count人が参加しました';
+  }
+
+  @override
+  String noticeLeads(String option, int percent) {
+    return '「$option」が$percent%でリード';
+  }
+
+  @override
+  String noticeTakeSaves(int count) {
+    return '$count人があなたの投稿を保存しました';
+  }
+
+  @override
+  String noticeListSaves(int count, String list) {
+    return '$count人が「$list」を保存しました';
+  }
+
+  @override
+  String get noticeComeBack => 'また読みたいと思われています。';
+
+  @override
+  String get noticeNextFromYou => '次に観る映画は、あなたのリストからかもしれません。';
+
+  @override
+  String noticeTakeTop(String film) {
+    return '「$film」であなたの感想が1位です';
+  }
+
+  @override
+  String get noticeMostLiked => 'いちばん「いいね」されています。';
+
+  @override
+  String noticeFeltSame(String name, String film) {
+    return '$nameさんも「$film」で同じ気持ちでした';
+  }
+
+  @override
+  String noticeBothSaid(String feeling) {
+    return '二人とも「$feeling」でした。';
+  }
+
+  @override
+  String noticeYouLoved(String film, String name) {
+    return 'あなたは「$film」が大好き。$nameさんは違うようです。';
+  }
+
+  @override
+  String noticeTheyLoved(String name, String film) {
+    return '$nameさんは「$film」が大好き。あなたは違うようです。';
+  }
+
+  @override
+  String get noticeExplain => 'どちらかの説明が必要です。';
+
+  @override
+  String noticeJustWatched(String name, String film) {
+    return '$nameさんがたった今「$film」を観ました';
+  }
+
+  @override
+  String get noticeAskThem => 'あなたも観た作品です。感想を聞いてみましょう。';
+
+  @override
+  String noticeFriendsWatched(int count, String film) {
+    return '今週、友達$count人が「$film」を観ました';
+  }
+
+  @override
+  String get noticeNotYou => 'まだなのはあなただけです。';
+
+  @override
+  String noticeWatchedFromList(String name, String film) {
+    return '$nameさんがあなたの観たい「$film」を観ました';
+  }
+
+  @override
+  String noticeFilmMatch(String who, String film) {
+    return 'あなたと$whoは「$film」を観たいと思っています';
+  }
+
+  @override
+  String get noticeMovieNight => '一緒に映画ナイト？';
+
+  @override
+  String noticeFilmBusy(String film) {
+    return '「$film」が話題です';
+  }
+
+  @override
+  String noticeLastHour(int count) {
+    return 'この1時間で$count件の返信';
+  }
+
+  @override
+  String noticeChallenge(String name, String title) {
+    return '$nameさんからの挑戦：$title';
+  }
+
+  @override
+  String noticeWaiting(String name) {
+    return '$nameさんが待っています';
+  }
+
+  @override
+  String noticeTookChallenge(String name) {
+    return '$nameさんが挑戦を受けました';
+  }
+
+  @override
+  String noticePassed(String name) {
+    return '$nameさんに抜かれました';
+  }
+
+  @override
+  String get noticeOneLeft => 'あと1本です';
+
+  @override
+  String noticeFinishWith(String title, String film) {
+    return '「$film」を観れば「$title」は完走です。';
+  }
+
+  @override
+  String noticeFinished(String name, String title) {
+    return '$nameさんが「$title」を完走しました';
+  }
+
+  @override
+  String noticeToGo(int count) {
+    return 'あなたはあと$count本です。';
+  }
+
+  @override
+  String get noticeLastOne => 'あなた以外は全員完走しました';
+
+  @override
+  String noticeKeepSeat(String title) {
+    return '「$title」。席を空けて待っています。';
+  }
+
+  @override
+  String noticeYouFinished(String title) {
+    return '「$title」を完走しました';
+  }
+
+  @override
+  String get noticeBucketFull => 'バケットが満杯です！';
+
+  @override
+  String noticeShowOff(int count) {
+    return '$count日連続です。みんなに見せましょう。';
+  }
+
+  @override
+  String noticeWhy(String feeling) {
+    return '「$feeling」と感じた理由は？';
+  }
+
+  @override
+  String noticeStillFresh(String film) {
+    return '「$film」の記憶が新しいうちに。';
+  }
+
+  @override
+  String noticeWaits(String film) {
+    return '「$film」がまだ待っています';
+  }
+
+  @override
+  String noticeWeeks(int count) {
+    return '観たいリストに入れて$count週間です。';
+  }
+
+  @override
+  String noticeOnService(String film, String service) {
+    return '「$film」が$serviceで観られます';
+  }
+
+  @override
+  String get noticeItsOnYours => 'あなたの観たいリストの作品です。';
+
+  @override
+  String noticeOut(String film) {
+    return '「$film」が公開されました';
+  }
+
+  @override
+  String get noticeWaitedFor => 'お待ちかねの作品です。';
+
+  @override
+  String noticeYearAgo(String film) {
+    return '1年前の今日「$film」を観ました';
+  }
+
+  @override
+  String noticeStillTrue(String feeling) {
+    return '当時は「$feeling」。今もそう思いますか？';
+  }
+
+  @override
+  String get noticeSeeAgain => 'もう一度観てみませんか？';
+
+  @override
+  String noticeFilmCount(int count) {
+    return '$count本に到達しました';
+  }
+
+  @override
+  String noticeNumberWas(int count, String film) {
+    return '$count本目は「$film」でした。';
+  }
+
+  @override
+  String noticeTopThree(int rank) {
+    return '先週は$rank位でした';
+  }
+
+  @override
+  String get noticeAmongLiked => 'あなたの感想は特に人気でした。';
+
+  @override
+  String get noticeWeek => 'あなたの1週間の映画';
+
+  @override
+  String noticeWeekMostly(String films, String feeling) {
+    return '$films、いちばん多かったのは「$feeling」。';
+  }
+
+  @override
+  String noticeClosest(String name) {
+    return 'いちばん近いのは$nameさん。';
+  }
+
+  @override
+  String noticeFriendsAway(int count) {
+    return '友達が$count本の映画を観ました';
+  }
+
+  @override
+  String get noticeWhileAway => 'あなたがいない間に。';
+
+  @override
+  String noticeCameUp(String film, int count) {
+    return '「$film」は$count回登場しました。';
+  }
+
+  @override
+  String get noticeBetterTogether => '映画は友達と一緒ならもっと楽しい';
+
+  @override
+  String get noticeTrust => '趣味の合う人を見つけましょう。';
+
+  @override
+  String get noticeEditClosing => '感想を編集できるのはあと1時間です';
+
+  @override
+  String noticeStaysAsIs(String film) {
+    return '「$film」の感想です。その後は変更できません。';
+  }
+
+  @override
+  String noticeMinutesLeft(int count) {
+    return '残り$count分';
+  }
+
+  @override
+  String get noticePassword => 'パスワードが変更されました';
+
+  @override
+  String get noticeSecure => '心当たりがない場合は、アカウントを保護してください。';
+
+  @override
+  String get noticeEmail => 'メールアドレスが変更されました';
+
+  @override
+  String noticeEmailNow(String email) {
+    return '現在は$emailです。心当たりはありますか？';
+  }
+
+  @override
+  String get noticeAddToWatch => '観たいに追加';
+
+  @override
+  String get noticeOnToWatch => '観たいに入っています';
+
+  @override
+  String noticeKeptTold(String name) {
+    return '観たいに入れました。$nameさんに伝わりました。';
+  }
+
+  @override
+  String get noticeRead => '読む';
+
+  @override
+  String get noticeAsk => '聞いてみる';
+
+  @override
+  String get noticeTalk => '話してみる';
+
+  @override
+  String get noticeSeeList => 'リストを見る';
+
+  @override
+  String get noticeAnswer => '答える';
+
+  @override
+  String get noticeJoinIn => '参加する';
+
+  @override
+  String get noticeSeeResult => '結果を見る';
+
+  @override
+  String get noticePlan => '日を決める';
+
+  @override
+  String get noticeWatchNext => '次の作品へ';
+
+  @override
+  String get noticeSeeRace => 'レースを見る';
+
+  @override
+  String get noticeCatchUp => '追いつく';
+
+  @override
+  String get noticeCongratulate => 'お祝いを伝える';
+
+  @override
+  String get noticeSeeIt => '見る';
+
+  @override
+  String get noticeStartAgain => 'もう一度始める';
+
+  @override
+  String get noticeSaveBucket => '守る';
+
+  @override
+  String get noticeSeeFilm => '作品を見る';
+
+  @override
+  String get noticeSeeStats => '統計を見る';
+
+  @override
+  String get noticeSeeBoard => 'ランキングを見る';
+
+  @override
+  String get noticeNotMe => '自分ではない';
+
+  @override
+  String get noticeYouReplied => '返信しました';
+
+  @override
+  String get noticeYouAreIn => '参加中';
+
+  @override
+  String noticeDraftAsk(String film) {
+    return '「$film」どうだった？';
+  }
+
+  @override
+  String noticeDraftNight(String film) {
+    return '「$film」を一緒に観ない？いつが空いてる？';
+  }
+
+  @override
+  String noticeDraftWellDone(String title) {
+    return '「$title」完走おめでとう！';
+  }
+
+  @override
+  String get noticeTabAnswers => '返信';
+
+  @override
+  String get noticeTabYou => 'あなた';
+
+  @override
+  String get noticeFewer => 'このようなお知らせを減らす';
+
+  @override
+  String noticeQuietNow(String part) {
+    return '「$part」は静かに届くようになりました';
+  }
+
+  @override
+  String get noticeSettingsHint => 'オフにしても一覧には届きます。数字やバナーは出ません。';
+
+  @override
+  String get noticeSetFriends => '友達とおすすめ';
+
+  @override
+  String get noticeSetAnswers => '返信といいね';
+
+  @override
+  String get noticeSetCommon => '共通の映画';
+
+  @override
+  String get noticeSetChats => 'チャット';
+
+  @override
+  String get noticeSetMe => 'ポップコーン、リマインダー、まとめ';
+
+  @override
+  String get noticeSetMatch => '同じ映画を観たいとき';
+
+  @override
+  String get noticeSetMatchBody => '同じ映画が二人の観たいリストにあると知らせます。相手もオンにしている場合だけです。';
+
+  @override
+  String get noticeSafetyNote => 'アカウントの安全に関するお知らせは常にオンです。';
+
+  @override
+  String noticeNewMessages(int count) {
+    return '新着メッセージ$count件';
+  }
+
+  @override
+  String noticeAddedYou(String name, String group) {
+    return '$nameさんがあなたを「$group」に追加しました';
+  }
+
+  @override
+  String get noticeSayHello => 'あいさつする';
+
+  @override
+  String noticeChoosing(String group) {
+    return '「$group」で投票中';
+  }
+
+  @override
+  String get noticeVote => '投票する';
+
+  @override
+  String noticeReacted(String name) {
+    return '$nameさんがあなたのメッセージにリアクションしました';
+  }
+
+  @override
+  String noticeShouldStay(String group) {
+    return '「$group」を残しますか？';
+  }
+
+  @override
+  String get noticeOwnerLeaves => 'オーナーが退出を希望しています。24時間以内に投票を。';
+
+  @override
+  String noticeWhoOwns(String group) {
+    return '「$group」を誰に任せますか？';
+  }
+
+  @override
+  String get noticeGroupStays => 'グループは続きます。誰かを選んでください。';
+
+  @override
+  String noticeGroupYours(String group) {
+    return '「$group」はあなたに任されました';
+  }
+
+  @override
+  String get noticeHourToVote => '投票は残り1時間です';
+
+  @override
+  String get topicEditTitle => 'トピックを編集';
+
+  @override
+  String get commentEditTitle => 'コメントを編集';
+
+  @override
+  String get editSaved => '変更を保存しました。';
+
+  @override
+  String get commentDeleteTitle => 'このコメントを削除しますか？';
+
+  @override
+  String get commentDeleteBody => '返信も含めて、全員の画面から削除されます。';
+
+  @override
+  String get commentDeleted => 'コメントを削除しました。';
 }

@@ -4,13 +4,19 @@ import 'package:flutter/widgets.dart';
 /// edges stay in line when going from one to another.
 abstract final class PageWidth {
   /// Collections, profiles, films and lists; Explore with its side column.
-  static const page = 1184.0;
+  static const page = 1328.0;
+
+  /// The wider of the two columns most pages have, the one beside it and the
+  /// room between them.
+  static const main = 880.0;
+  static const side = 400.0;
+  static const gap = 48.0;
 
   /// Pages that are one list, such as Notifications and Search.
-  static const column = 736.0;
+  static const column = 800.0;
 
   /// A post and its replies.
-  static const post = 897.0;
+  static const post = 960.0;
 }
 
 /// Material 3 window size classes: the one breakpoint vocabulary for the app.

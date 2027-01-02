@@ -6,6 +6,46 @@ Rules for text, colour and buttons. In code: `HomeLook` (`lib/core/theme/home_lo
 
 **The idea:** the interface is quiet, so posters and feelings bring the colour.
 
+There are two looks. The **glass look** is the iPhone app's, the web app's (every width) and the
+Mac app's: ask `isGlassLook`. The **Android** app keeps the older one. Where a rule below names both,
+the glass look comes first. Phones of the glass look ask `isGlassPhone` (under 640 wide), its larger
+pages `isGlassRoomy`.
+
+## The glass look
+
+- **A film's own colours lead.** The pages of a film, a post, a list, a collection and a person open
+  over the colours of their picture (`PageArt`, through `UnderTopBar(art:)`), which run on behind the
+  side panel and the top bar and thin out into the page. Words on them are at
+  least `HomeLook.body`, never `muted`, and the brightest posters are dimmed. A profile has its cover there, sharp
+  (`ProfileBackdrop`). Pages without a picture have a light of the accent (`AccentLight`) or nothing.
+- **The frame floats.** The side panel is a rounded, see-through panel 16 from the window's edges
+  (28 round); one ground slides under its rows to the open one. The top bar has no ground: search is a
+  glass capsule in the middle, and what scrolls up fades out behind it (`TopVeil`). On phones the tab
+  bar floats the same way.
+- **Everything lies on something.** Posts, takes, replies, facts and lists are cards; rows that belong
+  together share one ground (`IosGroup`). No lines between cards.
+- **Large names.** 52 to 60 for the film, person, list, collection or profile a wide page is about, 36
+  for the name of a page, 23 over a section, 18 on a card. On phones 28 to 30, 19 and 16.
+- **Rows go sideways** and thin out where they go on; a mouse brings up round glass buttons at their
+  ends (`RowEnds`). The first films of a list or a collection are held like cards (`PosterFan`).
+- **Things move like on the system**, and stand still for those who asked for less motion
+  (`motionEnabled`): a poster under the mouse comes closer, leans towards it and catches light
+  (`GlassLift`), pages rise into place, sheets grow a little, and a poster grows into its film's page.
+- **No underlines on hover.** What can be opened lifts, lights up or turns to the accent.
+- **Waiting and failing look like the rest.** A page on its way has the shape it will have
+  (`ShimmerLoading`, one `LoadingShape` for each kind of page), so nothing jumps when it arrives. A
+  page with nothing to show, or that could not be read, has the bee, a line and a button
+  (`CalmEmpty`); a part of a page has a line with the button beside it (`RetryNote`).
+- **Feelings are a honeycomb** (`FeelingComb`), because the bee lives here. A cell each, always in the
+  same place: 3 beside each other on phones, 4 in the film's column, 6 from 620 of room. Faces are the
+  largest thing in it, names come second, numbers last. How full a cell is says how many people had
+  the feeling; full and bright means it is the viewer's. Nothing else in the app is a hexagon.
+- **Messages are small and say what they are.** After an action, one glass capsule as wide as its
+  words (`AppToasts`): sage with a check for done, quiet for removed or good to know, soft red for
+  failed. A film's has its poster (`collectionActionSnackBar`). Undo empties while there is time left.
+  A new message takes the place of the last.
+- **No dead ends.** An empty place offers the way on: finding friends, films to tap, another try.
+
 ## Font
 
 - **IBM Plex Sans** for everything: titles, reading, buttons.
@@ -45,7 +85,8 @@ Takes, topics and lists in the feed have sizes of their own (`PostLook`), drawn 
 | Review | 16, line 1.6 | 400 | `#E4E4E4` |
 | Text of a topic | 16, line 1.6 | 400 | `#B8B8B8` |
 
-Poster 120 x 180, corners 8, 20 from the words: on the left in a take, on the right in a topic. Buttons 44 high. 24 above, 28 below,
+Poster 120 x 180, corners 12, 20 from the words: on the left in a take, on the right in a topic. Buttons 44 high (36 on phones). In the glass look
+every post is a card (`PostGround`): corners 28, 22 above and below, 16 between two; on phones 24, 16 and 12. Android keeps 24 above, 28 below and
 a `#222222` line between posts. A take shows no title of its own.
 
 ## Titles people write
@@ -86,6 +127,8 @@ No capitals-only labels, no extra letter spacing.
 - Text contrast is never under 4.5.
 - Sage means active, linked or main action. It is not decoration.
 - Yellow belongs to chosen feelings, red to the heart. Nothing else uses them.
+- Yellow is honey (`Honey`): bright for the viewer's own, darker for what other people left, never
+  flat. Words on it are `Honey.ink`.
 
 ## Buttons
 
@@ -96,7 +139,7 @@ Always fully round, 44 high, text 15 Medium, one line, sentence case for new one
 | Main | Title colour, page-coloured text | Post, Follow |
 | Accent | Sage | The step that matters on this page, or a choice that is on |
 | Quiet | Quiet fill | Like, share, save |
-| Outline | Thin line | Filter |
+| Outline | Thin line | Android's Filter; the glass look uses Quiet |
 | Text | No fill | Reply, Show replies |
 
 One main or accent button in a group. Names say what happens: "Write a reply", not "Submit".
@@ -106,18 +149,19 @@ One main or accent button in a group. Names say what happens: "Write a reply", n
 Code: `PageBar`, `PageBack`, `PageMenu` and `SubpageAppBar` in
 `lib/features/home/views/widgets/calm/page_bar.dart`. Do not build a header by hand.
 
-- **Back is always the arrow ←**, 22, title colour. The icon stands exactly over the start of the text below it.
+- **Back is always the same button**: a chevron in a round quiet button of 44, whose edge stands on the page's. On Android the arrow ←, 22, whose icon stands exactly over the start of the text below it.
 - **‹ ›** only move a row of films or open something. They never mean back.
-- **More is always ⋮**, 22, in line with the page's right edge.
+- **More is always ···** in the same round button at the other end; ⋮ on Android.
 - **×** closes what lies over a page: a form, a sheet, a photo.
 - Over a picture (profile cover, film wall) back stands in a dark circle.
 - Pages in the side bar (Explore, Notifications, Inbox, Collections, Challenges) have no back in wide windows.
-- Order: back and ⋮ in the first row, 16 from the top; the title 12 under it.
-- Title 32 for the name of a thing (a film, list, person, saga, story); 24 for the name of a page
-  (Notifications, Collections, a browse page).
+- Order: back and more in the first row, 16 from the top; the title 18 under it. A page that is a title and what it lists is a `TitledPage`.
+- Titles of the glass look are under "Large names". Android: 32 for the name of a thing (a film, list, person, saga, story), 24 for the
+  name of a page (Notifications, Collections, a browse page).
 - An empty part of a page says so in 15, detail colour, from the start edge. An empty whole page says it in the middle.
 - A person without a photo is their first letter in a circle; `AvatarFrame` picks a dark or light letter for the ground.
-- Tabs are words with a sage line under the open one, `CalmTabs`; no line under the whole row.
+- Tabs are capsules, the open one filled with ink (`CalmTabs`, `IosChips` on phones); on Android words with a sage line under the open one.
+  An order or a view of the same things is one capsule with a sliding thumb (`GlassSegments`).
   Rows that stand on their own, such as Explore's two, are the same size. A row that chooses inside a tab of another
   row (Saved on a profile) is `CalmTabsTone.quiet` (13, the open one on a quiet fill, no line).
   Tabs of another sort in one row (Joined, Completed) stand after a short line, with an icon.
@@ -129,5 +173,13 @@ Code: `PageBar`, `PageBack`, `PageMenu` and `SubpageAppBar` in
 
 ## Corners
 
-Buttons and search: fully round. Posters: 8 to 12. Cards and panels: 16. Tags: 6 to 8.
+| Part | Glass look | Android |
+|---|---|---|
+| Buttons, tabs, search | Fully round | Fully round |
+| Posters | 12 in posts, 14 in rows, 20 on a film's page | 8 to 12 |
+| Cards | 28 for posts, 24 for the rest | 16 |
+| Side panel, inbox panels | 28 | |
+| Sheets over a page, menus | 30, 20 | 24, 16 |
+| Tags | 6 to 8 | 6 to 8 |
+
 Older screens still mix other values; use these when you touch them.

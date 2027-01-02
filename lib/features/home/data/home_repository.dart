@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:http/http.dart' as http;
 
+import '../../find/data/api_client.dart';
 import '../../../core/api_config.dart';
 import '../../../core/session.dart';
 import '../../film_reviews/data/api_review_repository.dart';
@@ -66,6 +67,7 @@ class ApiHomeRepository implements HomeRepository {
       HomeList.popular => throw const HomeDataException('Popular is read-only'),
     };
     _decode(await _post(path, film));
+    ApiClient.tellWritten('/$path');
   }
 
   @override

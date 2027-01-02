@@ -9,3 +9,11 @@
 /icons/*
   ! Cache-Control
   Cache-Control: public, max-age=3600
+# The icon fonts hold only the icons the app uses, so they change with it: an
+# hour-old copy would leave new icons blank.
+/assets/packages/*
+  ! Cache-Control
+  Cache-Control: public, max-age=0, must-revalidate
+/assets/fonts/MaterialIcons-Regular.otf
+  ! Cache-Control
+  Cache-Control: public, max-age=0, must-revalidate

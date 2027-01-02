@@ -7,6 +7,7 @@ import 'package:image_picker/image_picker.dart';
 
 import '../../../../about/views/widgets/about_layout.dart';
 import '../../../../../core/l10n_context.dart';
+import '../../../../../core/layout/window_size.dart';
 import '../../../../../core/motion.dart';
 import '../../../../../core/show_talking.dart';
 import '../../../../../core/theme/home_look.dart';
@@ -19,6 +20,7 @@ import '../../../data/home_models.dart';
 import '../take_summary_card.dart' show TakeAvatar, relativeTakeTime;
 import 'calm_controls.dart';
 import 'calm_posts.dart';
+import '../../../../../core/widgets/ios_glass.dart';
 import 'holiday_card.dart';
 
 /// What the wide shell hands to Explore: the composer it opens from the top
@@ -81,7 +83,7 @@ class ExploreSide extends StatelessWidget {
   /// The newest posts in the feed beside it.
   final List<FeedItem> recent;
 
-  static const width = 300.0;
+  static const width = PageWidth.side;
 
   /// The most answered recent topics that give nothing away.
   static List<FeedItem> talking(List<FeedItem> recent) => ([
@@ -121,9 +123,11 @@ class ExploreSide extends StatelessWidget {
             ),
           ),
         if (people case final people?) people,
-        const SizedBox(height: 28),
-        Divider(height: 1, color: HomeLook.line),
-        const SizedBox(height: 10),
+        SizedBox(height: isGlassLook(context) ? 18 : 28),
+        if (!isGlassLook(context)) ...[
+          Divider(height: 1, color: HomeLook.line),
+          const SizedBox(height: 10),
+        ],
         const AboutLinks(oneLine: true),
       ],
     );
@@ -226,6 +230,40 @@ class GuestWelcome extends StatelessWidget {
   }
 }
 
+/// One part of the column: on a ground of its own in the glass look, open on
+/// the page on Android.
+class SideGroup extends StatelessWidget {
+  const SideGroup({super.key, required this.child, this.above = 0});
+
+  final Widget child;
+
+  /// Room over it where it has no ground.
+  final double above;
+
+  static const _pad = 20.0;
+
+  @override
+  Widget build(BuildContext context) {
+    if (!isGlassLook(context)) {
+      return Padding(padding: EdgeInsets.only(top: above), child: child);
+    }
+    return Padding(
+      padding: EdgeInsets.only(top: above > 0 ? 16 : 0),
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          color: HomeLook.card,
+          borderRadius: BorderRadius.circular(28),
+          border: Border.all(color: HomeLook.line),
+        ),
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(_pad, 18, _pad, 12),
+          child: child,
+        ),
+      ),
+    );
+  }
+}
+
 /// Lets [child] reach 12 past both sides of the column.
 class SideBleed extends StatelessWidget {
   const SideBleed({super.key, required this.child});
@@ -264,7 +302,8 @@ class _SideSection extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final action = open ? l10n.sideHide : l10n.sideShow;
-    return Column(
+    return SideGroup(
+        child: Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Row(
@@ -292,7 +331,7 @@ class _SideSection extends StatelessWidget {
           CalmReveal(child: child),
         ],
       ],
-    );
+    ));
   }
 }
 
@@ -321,7 +360,7 @@ class _Talking extends StatelessWidget {
           color: hovered
               ? HomeLook.hovered
               : HomeLook.hovered.withValues(alpha: 0),
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.circular(16),
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,

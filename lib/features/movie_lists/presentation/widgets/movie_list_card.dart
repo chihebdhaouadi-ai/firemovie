@@ -9,6 +9,7 @@ import '../../../../core/session.dart';
 import '../../../../core/auth/auth_gate.dart';
 import '../../../../core/l10n_context.dart';
 import '../../../../core/motion.dart';
+import '../../../../core/widgets/app_toast.dart';
 import '../../../../core/widgets/luxe_palette.dart';
 import '../../../film_reviews/presentation/widgets/take_heart.dart'
     show heartColor;
@@ -85,9 +86,8 @@ class _MovieListCardState extends State<MovieListCard> {
     } catch (_) {
       if (!mounted) return;
       setState(() => _list = before);
-      ScaffoldMessenger.maybeOf(context)?.showSnackBar(
-        SnackBar(content: Text(context.l10n.reviewVoteFailed)),
-      );
+      ScaffoldMessenger.maybeOf(context)
+          ?.toastFailed(context.l10n.reviewVoteFailed);
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -119,13 +119,12 @@ class _MovieListCardState extends State<MovieListCard> {
       if (!mounted) return;
       setState(() =>
           _list = _list.copyWith(saved: result.saved, saves: result.saves));
-      messenger?.showSnackBar(SnackBar(
-        content: Text(saved ? l10n.listSavedToast : l10n.listUnsavedToast),
-      ));
+      messenger?.toastSaved(saved ? l10n.listSavedToast : l10n.listUnsavedToast,
+          saved: saved);
     } catch (_) {
       if (!mounted) return;
       setState(() => _list = before);
-      messenger?.showSnackBar(SnackBar(content: Text(l10n.listSaveFailed)));
+      messenger?.toastFailed(l10n.listSaveFailed);
     } finally {
       if (mounted) setState(() => _busy = false);
     }

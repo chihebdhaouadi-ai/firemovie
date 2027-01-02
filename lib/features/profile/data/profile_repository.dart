@@ -111,11 +111,4 @@ class ProfileRepository {
   /// Takes the cover away; the profile shows its plain strip again.
   Future<void> removeCover() =>
       _client.patchJson('/api/account/profile', body: {'cover': null});
-
-  Future<void> setEquippedFrame(String frameKey) async {
-    await _client.patchJson(
-      '/api/account/profile',
-      body: {'equipped_frame': frameKey},
-    );
-  }
 }

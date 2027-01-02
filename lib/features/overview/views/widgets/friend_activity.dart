@@ -1,7 +1,10 @@
 import 'package:bootstrap_icons/bootstrap_icons.dart';
+import 'package:flutter/cupertino.dart' show CupertinoIcons;
 import 'package:flutter/material.dart';
-import 'package:lottie/lottie.dart';
 
+import '../../../../core/widgets/ios_glass.dart';
+import '../../../home/views/widgets/calm/calm_controls.dart';
+import '../../../../core/theme/home_look.dart';
 import '../../../../core/l10n_context.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/widgets/avatar_frame.dart';
@@ -112,7 +115,7 @@ class _FriendActivityState extends State<FriendActivity> {
           snapshot.data ?? const <FriendFilmActivity>[],
         );
         if (items.isEmpty) return const _NoFriendActivity();
-        // Like stories: a row of friends, unseen ones ringed in blue.
+        // Like stories: a row of friends, unseen ones ringed.
         return SingleChildScrollView(
           scrollDirection: Axis.horizontal,
           clipBehavior: Clip.none,
@@ -200,7 +203,6 @@ class FriendStoryGroup {
     required this.updatedAt,
     this.avatarUrl,
     this.takeId,
-    this.frame,
   });
 
   final int userId;
@@ -211,9 +213,6 @@ class FriendStoryGroup {
   final List<FilmReaction> feelings;
   final DateTime updatedAt;
   final int? takeId;
-
-  /// Their equipped avatar frame key.
-  final String? frame;
 
   /// Whether the friend wrote a take on the film (not only feelings).
   bool get hasTake => takeId != null;
@@ -241,53 +240,16 @@ class FriendStoryGroup {
           takeId: rows
               .map((row) => row.takeId)
               .firstWhere((id) => id != null, orElse: () => null),
-          frame: rows.first.frame,
         ),
     ]..sort((a, b) => b.updatedAt.compareTo(a.updatedAt));
     return groups;
   }
 }
 
-/// A friend's feelings as small gradient circles, overlapping a little.
-class _FeelingBadges extends StatelessWidget {
-  const _FeelingBadges({required this.feelings});
-
-  final List<FilmReaction> feelings;
-
-  static const _size = 22.0;
-  static const _step = 14.0;
-
-  @override
-  Widget build(BuildContext context) {
-    return SizedBox(
-      width: _size + _step * (feelings.length - 1),
-      height: _size,
-      child: Stack(
-        children: [
-          for (var i = 0; i < feelings.length; i++)
-            PositionedDirectional(
-              start: _step * i,
-              child: Container(
-                width: _size,
-                height: _size,
-                alignment: Alignment.center,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  color: LuxeColors.surface2,
-                  border: Border.all(color: LuxeColors.surface, width: 2),
-                ),
-                child: reactionIcon(feelings[i], size: 14),
-              ),
-            ),
-        ],
-      ),
-    );
-  }
-}
-
-/// One friend as a story bubble: picture, what they felt, name below.
-/// Friends who shared a take get a blue ring until it is opened and a
-/// typing bubble at the top; friends who only reacted get a quiet grey ring.
+/// One friend as a story bubble: their picture with their name under it. Who
+/// wrote a take has a small quotation mark on the picture, and a ring around it
+/// until the take is opened. What they felt is said on hovering and to screen
+/// readers.
 class FriendStory extends StatelessWidget {
   const FriendStory({
     super.key,
@@ -304,102 +266,104 @@ class FriendStory extends StatelessWidget {
   static const _box = 84.0;
   static const _photo = 64.0;
 
+  /// The mark is a third of the photo, as the system's are.
+  static const _mark = 22.0;
+
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final activity = friend;
     // Only a shared take is something new to open.
     final fresh = friend.hasTake && !seen;
-    final feeling = friend.feelings
+    final felt = friend.feelings
         .map((reaction) => reactionLabel(l10n, reaction))
         .join(', ');
-
-    return Semantics(
-      button: true,
-      label: fresh
-          ? l10n.overviewFriendStoryNew(activity.username, feeling)
-          : l10n.overviewFriendStorySeen(activity.username, feeling),
-      // The tap area is excluded below; keep its action for screen readers.
+    return CalmTap(
       onTap: onTap,
-      excludeSemantics: true,
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: const BorderRadius.all(Radius.circular(16)),
-        child: SizedBox(
-          width: _box + 4,
-          child: Column(
-            children: [
-              SizedBox.square(
-                dimension: _box,
-                child: Stack(
-                  clipBehavior: Clip.none,
-                  alignment: Alignment.center,
-                  children: [
-                    // A blue ring means a take not opened yet.
-                    AvatarFrame(
-                      size: _photo,
-                      avatarUrl: absoluteApiUrl(activity.avatarUrl),
-                      initial: activity.username,
-                      backgroundColor: LuxeColors.surface2,
-                      ringWidth: fresh ? 3 : 0,
-                      ringColor: LuxeColors.accentHi,
-                    ),
-                    // Up to three feeling badges at the photo's corner.
+      radius: 16,
+      label: fresh
+          ? l10n.overviewFriendStoryNew(friend.username, felt)
+          : l10n.overviewFriendStorySeen(friend.username, felt),
+      tooltip: felt.isEmpty ? null : felt,
+      builder: (context, hovered) => SizedBox(
+        width: _box + 4,
+        child: Column(
+          children: [
+            SizedBox.square(
+              dimension: _box,
+              child: Stack(
+                clipBehavior: Clip.none,
+                alignment: Alignment.center,
+                children: [
+                  AvatarFrame(
+                    size: _photo,
+                    avatarUrl: absoluteApiUrl(friend.avatarUrl),
+                    initial: friend.username,
+                    backgroundColor: LuxeColors.surface2,
+                    ringWidth: fresh ? 2.5 : 0,
+                    ringColor: HomeLook.accent,
+                  ),
+                  if (friend.hasTake)
                     PositionedDirectional(
-                      end: (_box - _photo) / 2 - 10,
-                      bottom: (_box - _photo) / 2 - 8,
-                      child: _FeelingBadges(feelings: friend.feelings),
-                    ),
-                    if (friend.hasTake)
-                      PositionedDirectional(
-                        end: -6,
-                        top: -2,
-                        child: _TypingBadge(animate: fresh),
+                      // On the photo's own edge, towards its lower end.
+                      end: (_box - _photo) / 2 - 4,
+                      bottom: (_box - _photo) / 2 - 2,
+                      child: _WroteMark(
+                        size: _mark,
+                        // Wide pages have the row on a card.
+                        ground: isGlassRoomy(context)
+                            ? HomeLook.card
+                            : HomeLook.background,
                       ),
-                  ],
-                ),
+                    ),
+                ],
               ),
-              const SizedBox(height: 6),
-              Text(
-                activity.username,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                textAlign: TextAlign.center,
-                style: TextStyle(
-                  color: fresh ? LuxeColors.text : LuxeColors.muted,
-                  fontSize: 13,
-                  fontWeight: fresh ? FontWeight.w500 : FontWeight.w400,
-                ),
-              ),
-            ],
-          ),
+            ),
+            const SizedBox(height: 4),
+            Text(
+              friend.username,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              textAlign: TextAlign.center,
+              style: HomeLook.text(13,
+                  weight: fresh ? FontWeight.w600 : FontWeight.w500,
+                  color: hovered ? HomeLook.ink : HomeLook.accent,
+                  height: 1.3),
+            ),
+          ],
         ),
       ),
     );
   }
 }
 
-/// "Typing" bubble for a friend who shared a take: three dots that bounce
-/// while the take is unopened and rest once it is (or with reduced motion).
-class _TypingBadge extends StatelessWidget {
-  const _TypingBadge({required this.animate});
+/// On the photo of a friend who wrote about the film: a speech bubble with
+/// words in it, cut out of the photo by a ring of the ground's own colour.
+class _WroteMark extends StatelessWidget {
+  const _WroteMark({required this.size, required this.ground});
 
-  final bool animate;
+  final double size;
+
+  /// What the photo lies on.
+  final Color ground;
 
   @override
-  Widget build(BuildContext context) {
-    final play = animate && !MediaQuery.disableAnimationsOf(context);
-    return ExcludeSemantics(
-      key: const ValueKey('friend-typing-badge'),
-      child: Lottie.asset(
-        'assets/lottie/typing.json',
-        width: 32,
-        height: 24,
-        animate: play,
-        repeat: true,
-        // Resting frame shows the three dots level.
-        frameRate: FrameRate.max,
-      ),
-    );
-  }
+  Widget build(BuildContext context) => Container(
+        key: const ValueKey('friend-wrote-mark'),
+        width: size,
+        height: size,
+        alignment: Alignment.center,
+        decoration: BoxDecoration(
+          shape: BoxShape.circle,
+          color: HomeLook.accent,
+          border: Border.all(
+              color: ground,
+              width: 2,
+              strokeAlign: BorderSide.strokeAlignOutside),
+        ),
+        child: Icon(
+          CupertinoIcons.text_bubble_fill,
+          size: size * .56,
+          color: HomeLook.onAccent,
+        ),
+      );
 }

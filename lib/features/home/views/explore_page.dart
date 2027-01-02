@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
+import '../../../core/widgets/app_toast.dart';
 import '../data/home_models.dart';
 import '../../../features/home/views/widgets/calm/calm_controls.dart';
 import '../../../core/layout/window_size.dart';
@@ -26,15 +27,12 @@ const double _wideGutter = 24;
 /// Room beside the feed on phones.
 const double _phoneGutter = 16;
 
-/// Between the posts and the column beside them, at its widest.
-const double _sideRoom = 86;
-
 /// Widest the Explore feed grows on wide windows: with its side column it is
 /// as wide as the other pages.
-const double _wideMaxWidth = PageWidth.page - _sideRoom - ExploreSide.width;
+const double _wideMaxWidth = PageWidth.main;
 
 /// Page width from which the side column fits beside the feed.
-const double _sideFromWidth = 900;
+const double _sideFromWidth = 1080;
 
 class ExplorePage extends StatefulWidget {
   const ExplorePage({
@@ -95,9 +93,7 @@ class _ExplorePageState extends State<ExplorePage> {
   void _onPosted() {
     setState(() => _feedRevision++);
     widget.shell.onCloseComposer?.call();
-    ScaffoldMessenger.maybeOf(context)?.showSnackBar(
-      SnackBar(content: Text(context.l10n.createPosted)),
-    );
+    ScaffoldMessenger.maybeOf(context)?.toast(context.l10n.createPosted);
   }
 
   /// The feed fills the page, so the wheel works over the margins, and keeps
@@ -112,7 +108,7 @@ class _ExplorePageState extends State<ExplorePage> {
       color: HomeLook.background,
       child: LayoutBuilder(builder: (context, constraints) {
         final withSide = constraints.maxWidth >= _sideFromWidth;
-        final beside = withSide ? 56 + ExploreSide.width : 0.0;
+        final beside = withSide ? PageWidth.gap + ExploreSide.width : 0.0;
         return DefaultTextStyle.merge(
           style: HomeLook.text(15),
           child: ExploreTab(
@@ -145,7 +141,7 @@ class _ExplorePageState extends State<ExplorePage> {
                 if (!phone)
                   Padding(
                     key: const ValueKey('explore-header'),
-                    padding: const EdgeInsets.only(top: 32, bottom: 14),
+                    padding: const EdgeInsets.only(top: 28, bottom: 18),
                     child: CalmPageTitle(l10n.homeTabExplore),
                   ),
                 if (shell.guest)

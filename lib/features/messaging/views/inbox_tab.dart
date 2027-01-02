@@ -1,16 +1,22 @@
 import 'package:bootstrap_icons/bootstrap_icons.dart';
 import 'dart:async';
+import 'dart:math' as math;
 
+import 'package:flutter/cupertino.dart' show CupertinoIcons;
 import 'package:flutter/material.dart';
 
 import '../../../core/theme/home_look.dart';
+import '../../../core/widgets/app_toast.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../home/views/widgets/calm/calm_controls.dart';
+import '../../home/views/widgets/calm/ios_parts.dart';
+import '../../../core/widgets/ios_glass.dart';
 import '../../../core/widgets/shimmer_loading.dart';
 import '../../../core/auth/sign_in_prompt.dart';
 import '../../../core/l10n_context.dart';
 import '../../../core/motion.dart' show scrollEffectsEnabled;
 import '../../../core/realtime/realtime.dart';
+import '../../../core/ios_motion.dart';
 import '../../../core/widgets/luxe_palette.dart';
 import '../../../core/widgets/scroll_exit_effect.dart';
 import '../../home/views/widgets/take_summary_card.dart'
@@ -358,8 +364,8 @@ class _InboxTabState extends State<InboxTab> {
     ChatToOpen.instance.removeListener(_openAsked);
     widget.actionsController?._detach(_buildActions);
     _live?.dispose();
-      ChatToOpen.instance.addListener(_openAsked);
-      _openAsked();
+    ChatToOpen.instance.addListener(_openAsked);
+    _openAsked();
     super.dispose();
   }
 
@@ -563,7 +569,7 @@ class _InboxTabState extends State<InboxTab> {
         return await widget.repository.setPhoto(created.id, photo);
       } on Exception {
         // The chat exists; only the picture is missing.
-        messenger.showSnackBar(SnackBar(content: Text(photoFailed)));
+        messenger.toastFailed(photoFailed);
         return created;
       }
     });
@@ -579,7 +585,7 @@ class _InboxTabState extends State<InboxTab> {
       unawaited(_load());
       await _open(conversation);
     } on Exception {
-      messenger.showSnackBar(SnackBar(content: Text(failed)));
+      messenger.toastFailed(failed);
     }
   }
 
@@ -606,7 +612,8 @@ class _InboxTabState extends State<InboxTab> {
           key: const Key('inbox-add-friend'),
           label: context.l10n.inboxAddFriend,
           onTap: _addFriend,
-          child: const Icon(BootstrapIcons.person_plus),
+          child: Icon(iosIcon(context, CupertinoIcons.person_badge_plus,
+              BootstrapIcons.person_plus)),
         ),
         const SizedBox(width: 8),
         _RoundButton(
@@ -614,9 +621,117 @@ class _InboxTabState extends State<InboxTab> {
           label: context.l10n.inboxCreate,
           onTap: _create,
           strong: true,
-          child: const Icon(BootstrapIcons.pencil_square),
+          child: Icon(iosIcon(context, CupertinoIcons.square_pencil,
+              BootstrapIcons.pencil_square)),
         ),
       ];
+
+  /// Beside a side panel in the glass look: the chats and the open one, each
+  /// on a floating panel. The folders are capsules over the chats, as on
+  /// iPhone.
+  Widget _panels(
+    AppLocalizations l10n, {
+    required Widget list,
+    required Widget chat,
+    required bool searching,
+    required ValueChanged<_InboxFilter> choose,
+  }) =>
+      Padding(
+        key: const Key('inbox-full-height-layout'),
+        padding: const EdgeInsetsDirectional.fromSTEB(0, 0, 16, 16),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            SizedBox(
+              width: 400,
+              child: _Pane(
+                key: const Key('inbox-list-pane'),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Padding(
+                      padding:
+                          const EdgeInsetsDirectional.fromSTEB(22, 18, 16, 14),
+                      child: Row(
+                        children: [
+                          Expanded(
+                            child: Semantics(
+                              header: true,
+                              child: Text(
+                                l10n.homeInboxTitle,
+                                key: const Key('inbox-title'),
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: HomeLook.text(26,
+                                    weight: FontWeight.w600,
+                                    color: HomeLook.ink,
+                                    tracking: -.03),
+                              ),
+                            ),
+                          ),
+                          ..._buttons(context),
+                        ],
+                      ),
+                    ),
+                    Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 16),
+                      child: SizedBox(
+                        height: inboxActionsHeight,
+                        child: _searchField(context),
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                    // Searching looks everywhere, so the folders step aside.
+                    if (!searching)
+                      Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 16),
+                        child: _FolderTabs(
+                          selected: _filter,
+                          countOf: _countIn,
+                          onSelected: choose,
+                        ),
+                      ),
+                    const SizedBox(height: 4),
+                    Expanded(
+                      child: ListView(
+                        key: const Key('inbox-chat-list'),
+                        padding: const EdgeInsets.only(bottom: 16),
+                        children: [
+                          // Scrolls away with the chats.
+                          if (widget.stories.isNotEmpty && !searching)
+                            Padding(
+                              padding:
+                                  const EdgeInsets.symmetric(horizontal: 16),
+                              child: SizedBox(
+                                height: storyStripHeight,
+                                child: StoryStrip(
+                                  stories: widget.stories,
+                                  isSeen: widget.isStorySeen ?? (_) => false,
+                                  onOpen: widget.onOpenStory ?? (_) {},
+                                  collapse: 0,
+                                ),
+                              ),
+                            ),
+                          list,
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+            const SizedBox(width: 16),
+            Expanded(
+              child: _Pane(
+                child: SizedBox.expand(
+                  key: const Key('inbox-conversation-pane'),
+                  child: chat,
+                ),
+              ),
+            ),
+          ],
+        ),
+      );
 
   @override
   Widget build(BuildContext context) {
@@ -650,12 +765,13 @@ class _InboxTabState extends State<InboxTab> {
     } else if (_failed) {
       list = _Message(
         title: l10n.inboxLoadFailed,
-        action: TextButton(
-          onPressed: () {
+        action: CalmPill(
+          text: l10n.homeSectionErrorRetry,
+          tone: CalmPillTone.accent,
+          onTap: () {
             setState(() => _loading = true);
             unawaited(_load());
           },
-          child: Text(l10n.homeSectionErrorRetry),
         ),
       );
     } else if (searching && visible.isEmpty && found.isEmpty) {
@@ -670,17 +786,29 @@ class _InboxTabState extends State<InboxTab> {
         builder: (context, _) => Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            for (final conversation in visible)
-              ConversationTile(
-                key: ValueKey('conversation-${conversation.id}'),
-                conversation: conversation,
-                meId: widget.meId,
-                selected: _wide && conversation.id == _selected?.id,
-                draft: ChatDrafts.instance.of(conversation.id),
-                flush: !_wide,
-                onTap: () => _open(conversation),
-                onOptions: () => _options(conversation),
+            for (final (index, conversation) in visible.indexed) ...[
+              if (index > 0 && isGlassPhone(context))
+                Divider(
+                    height: 1,
+                    thickness: 1,
+                    indent: ConversationTile.iosWords,
+                    color: HomeLook.line),
+              IosAppear(
+                key: ValueKey('conversation-appear-${conversation.id}'),
+                index: index,
+                rise: 12,
+                child: ConversationTile(
+                  key: ValueKey('conversation-${conversation.id}'),
+                  conversation: conversation,
+                  meId: widget.meId,
+                  selected: _wide && conversation.id == _selected?.id,
+                  draft: ChatDrafts.instance.of(conversation.id),
+                  flush: !_wide,
+                  onTap: () => _open(conversation),
+                  onOptions: () => _options(conversation),
+                ),
               ),
+            ],
             if (found.isNotEmpty) ...[
               Padding(
                 padding: const EdgeInsetsDirectional.fromSTEB(16, 16, 16, 6),
@@ -729,6 +857,12 @@ class _InboxTabState extends State<InboxTab> {
               );
         final line = BorderDirectional(end: BorderSide(color: HomeLook.line));
 
+        if (widget.fullHeight &&
+            box.maxHeight.isFinite &&
+            isGlassLook(context)) {
+          return _panels(l10n,
+              list: list, chat: chat, searching: searching, choose: choose);
+        }
         if (widget.fullHeight && box.maxHeight.isFinite) {
           return Row(
             key: const Key('inbox-full-height-layout'),
@@ -874,6 +1008,30 @@ class _InboxTabState extends State<InboxTab> {
   }
 }
 
+/// One of the inbox's two panels: rounded, a little in from the window's
+/// edges like the side panel beside it.
+class _Pane extends StatelessWidget {
+  const _Pane({super.key, required this.child});
+
+  final Widget child;
+
+  static const _radius = 28.0;
+
+  @override
+  Widget build(BuildContext context) => Container(
+        clipBehavior: Clip.antiAlias,
+        decoration: BoxDecoration(
+          color: HomeLook.card,
+          borderRadius: BorderRadius.circular(_radius),
+        ),
+        foregroundDecoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(_radius),
+          border: Border.all(color: HomeLook.line),
+        ),
+        child: child,
+      );
+}
+
 /// New messages in a folder, in a small round badge.
 class _Count extends StatelessWidget {
   const _Count(this.count);
@@ -975,6 +1133,21 @@ class _FolderTabs extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
+    if (isGlassLook(context)) {
+      return IosChips<_InboxFilter>(
+        bleed: isGlassPhone(context),
+        values: _InboxFilter.values,
+        selected: selected,
+        label: (folder) => folder.label(l10n),
+        keyOf: (folder) => 'inbox-filter-${folder.name}',
+        // All repeats what the others say.
+        count: (folder) => folder == _InboxFilter.all ? 0 : countOf(folder),
+        semantics: (folder) => countOf(folder) > 0
+            ? '${folder.label(l10n)}, ${l10n.inboxUnreadLabel(countOf(folder))}'
+            : folder.label(l10n),
+        onSelected: onSelected,
+      );
+    }
     return SingleChildScrollView(
       scrollDirection: Axis.horizontal,
       child: Row(
@@ -1070,8 +1243,10 @@ class InboxSearchField extends StatelessWidget {
         decoration: InputDecoration(
           hintText: hint,
           hintStyle: HomeLook.text(15, color: HomeLook.muted),
-          prefixIcon:
-              Icon(BootstrapIcons.search, size: 16, color: HomeLook.muted),
+          prefixIcon: Icon(
+              iosIcon(context, CupertinoIcons.search, BootstrapIcons.search),
+              size: isGlassLook(context) ? 18 : 16,
+              color: HomeLook.muted),
           suffixIcon: value.text.isEmpty
               ? null
               : IconButton(
@@ -1085,10 +1260,11 @@ class InboxSearchField extends StatelessWidget {
           isDense: true,
           contentPadding: EdgeInsets.zero,
           filled: true,
-          fillColor: HomeLook.soft,
+          fillColor: isGlassLook(context) ? HomeLook.fill : HomeLook.soft,
           border: border(Colors.transparent),
           enabledBorder: border(Colors.transparent),
-          focusedBorder: border(HomeLook.accent),
+          focusedBorder:
+              border(isGlassLook(context) ? HomeLook.line : HomeLook.accent),
         ),
       ),
     );
@@ -1190,7 +1366,11 @@ class _RoundButton extends StatelessWidget {
         button: true,
         label: label,
         child: Material(
-          color: strong ? LuxeColors.text : HomeLook.soft,
+          color: strong
+              ? LuxeColors.text
+              : isGlassLook(context)
+                  ? HomeLook.fill
+                  : HomeLook.soft,
           shape: const StadiumBorder(),
           child: InkWell(
             customBorder: const StadiumBorder(),
@@ -1198,11 +1378,13 @@ class _RoundButton extends StatelessWidget {
             child: Container(
               height: inboxActionsHeight,
               constraints: BoxConstraints(minWidth: inboxActionsHeight),
-              padding: EdgeInsets.symmetric(horizontal: 13),
+              padding: EdgeInsets.symmetric(
+                  horizontal: isGlassLook(context) ? 11 : 13),
               child: Center(
                 widthFactor: 1,
                 child: IconTheme(
-                  data: IconThemeData(color: fg, size: 18),
+                  data: IconThemeData(
+                      color: fg, size: isGlassLook(context) ? 19 : 18),
                   child: DefaultTextStyle(
                     style:
                         HomeLook.text(15, weight: FontWeight.w500, color: fg),
@@ -1246,6 +1428,10 @@ class ConversationTile extends StatelessWidget {
 
   /// Highlighted as the chat open in the side pane.
   final bool selected;
+
+  /// The picture on iPhone, and where the words start beside it.
+  static const _iosFace = 48.0;
+  static const iosWords = 2 + _iosFace + 12;
 
   @override
   Widget build(BuildContext context) {
@@ -1296,8 +1482,13 @@ class ConversationTile extends StatelessWidget {
     final seenAt = conversation.seenAt;
     final read = sentByMe && seenAt != null && !last.createdAt.isAfter(seenAt);
 
+    final ios = isGlassPhone(context);
     return SizedBox(
-      height: 68,
+      // Room for two lines at any text size.
+      height: isGlassLook(context)
+          ? math.max(
+              ios ? 70 : 68, 22 + MediaQuery.textScalerOf(context).scale(46))
+          : 68,
       child: Padding(
         padding: EdgeInsets.symmetric(horizontal: flush ? 0 : 8),
         child: Material(
@@ -1319,9 +1510,9 @@ class ConversationTile extends StatelessWidget {
                   ConversationAvatar(
                     conversation: conversation,
                     meId: meId,
-                    size: 48,
+                    size: ios ? _iosFace : 48,
                   ),
-                  const SizedBox(width: 10),
+                  SizedBox(width: ios ? 12 : 10),
                   Expanded(
                     child: Column(
                       mainAxisAlignment: MainAxisAlignment.center,
@@ -1336,9 +1527,9 @@ class ConversationTile extends StatelessWidget {
                                 overflow: TextOverflow.ellipsis,
                                 style: TextStyle(
                                   color: ink,
-                                  fontSize: 15,
-                                  fontWeight: unread
-                                      ? FontWeight.w500
+                                  fontSize: ios ? 16 : 15,
+                                  fontWeight: ios && unread
+                                      ? FontWeight.w600
                                       : FontWeight.w500,
                                 ),
                               ),

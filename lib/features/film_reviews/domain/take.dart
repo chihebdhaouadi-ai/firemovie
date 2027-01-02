@@ -32,13 +32,34 @@ class Take extends Equatable {
     this.pollOptions = const [],
     this.myPollOptionId,
     this.authorReactions = const [],
-    this.authorFrame,
     this.edited = false,
     this.title = '',
     this.isSaved = false,
     this.person,
     this.videoUrl,
-  });
+    this.archived,
+    DateTime? editableUntil,
+  }) : _editableUntil = editableUntil;
+
+  /// How long an author can change the words of a take.
+  static const editWindow = Duration(hours: 24);
+
+  final DateTime? _editableUntil;
+
+  /// Whether only its author sees it. Null from a server that cannot archive
+  /// yet, which also takes only one take on a film from each person.
+  final bool? archived;
+
+  bool get isArchived => archived ?? false;
+
+  /// The end of a take's first day; null for topics, which stay open.
+  DateTime? get editableUntil => tag != TakeTag.review
+      ? null
+      : _editableUntil ?? createdAt?.add(editWindow);
+
+  /// Whether the author can still change the words. The server has the last
+  /// word, where the clocks differ.
+  bool get isEditable => editableUntil?.isAfter(DateTime.now()) ?? true;
 
   /// The topic's video, when it has one.
   final String? videoUrl;
@@ -94,9 +115,6 @@ class Take extends Equatable {
   /// The author's current feelings for the film (up to three, pick order).
   /// Empty when the server did not send them.
   final List<FilmReaction> authorReactions;
-
-  /// The author's equipped avatar frame key (`bronze`, `gold`…), if sent.
-  final String? authorFrame;
 
   /// Whether the author changed the body after posting.
   final bool edited;
@@ -170,12 +188,13 @@ class Take extends Equatable {
             ? null
             : (myPollOptionId ?? this.myPollOptionId),
         authorReactions: authorReactions,
-        authorFrame: authorFrame,
         edited: edited,
         title: title,
         isSaved: isSaved ?? this.isSaved,
         person: person,
         videoUrl: videoUrl,
+        archived: archived,
+        editableUntil: _editableUntil,
       );
 
   @override
@@ -203,11 +222,12 @@ class Take extends Equatable {
         pollOptions,
         myPollOptionId,
         authorReactions,
-        authorFrame,
         edited,
         isSaved,
         person,
         videoUrl,
+        archived,
+        _editableUntil,
       ];
 }
 
@@ -220,14 +240,10 @@ class FriendFilmActivity extends Equatable {
     this.takeId,
     this.takeBody,
     this.avatarUrl,
-    this.frame,
   });
 
   final int userId;
   final String username;
-
-  /// The friend's equipped avatar frame key, if sent.
-  final String? frame;
 
   /// Profile picture path or URL, when the friend has one.
   final String? avatarUrl;
@@ -245,8 +261,33 @@ class FriendFilmActivity extends Equatable {
         takeId,
         takeBody,
         avatarUrl,
-        frame
       ];
+}
+
+/// The longest take, topic or comment the server accepts.
+const maxWords = 15000;
+
+/// [comments] without the one with [id] and everything under it.
+List<TakeComment> withoutComment(List<TakeComment> comments, int id) {
+  final gone = commentAndReplies(
+      [for (final comment in comments) (comment.id, comment.parentId)], id);
+  return [
+    for (final comment in comments)
+      if (!gone.contains(comment.id)) comment,
+  ];
+}
+
+/// The ids that go when the comment [id] goes: its own and those of the replies
+/// under it, however deep. Each of [comments] is an id and what it answers.
+Set<int> commentAndReplies(Iterable<(int, int?)> comments, int id) {
+  final gone = {id};
+  for (var before = 0; before != gone.length;) {
+    before = gone.length;
+    for (final (comment, parent) in comments) {
+      if (gone.contains(parent)) gone.add(comment);
+    }
+  }
+  return gone;
 }
 
 class TakeComment extends Equatable {
@@ -259,18 +300,17 @@ class TakeComment extends Equatable {
     this.parentId,
     this.createdAt,
     this.isMine = false,
+    this.edited = false,
     this.likes = 0,
     this.dislikes = 0,
     this.myVote,
     this.stance,
     this.imageUrl,
     this.authorAvatarUrl,
-    this.authorFrame,
   });
 
-  /// The commenter's photo and equipped frame key.
+  /// The commenter's photo.
   final String? authorAvatarUrl;
-  final String? authorFrame;
 
   final int id;
   final int authorId;
@@ -283,6 +323,9 @@ class TakeComment extends Equatable {
   final int? parentId;
   final DateTime? createdAt;
   final bool isMine;
+
+  /// Whether the words were changed after they were sent.
+  final bool edited;
   final int likes;
   final int dislikes;
 
@@ -310,13 +353,13 @@ class TakeComment extends Equatable {
       parentId: parentId,
       createdAt: createdAt,
       isMine: isMine,
+      edited: edited,
       likes: likeCount,
       dislikes: dislikeCount,
       myVote: vote,
       stance: stance,
       imageUrl: imageUrl,
       authorAvatarUrl: authorAvatarUrl,
-      authorFrame: authorFrame,
     );
   }
 
@@ -330,12 +373,12 @@ class TakeComment extends Equatable {
         parentId,
         createdAt,
         isMine,
+        edited,
         likes,
         dislikes,
         myVote,
         stance,
         imageUrl,
         authorAvatarUrl,
-        authorFrame,
       ];
 }

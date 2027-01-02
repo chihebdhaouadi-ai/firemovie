@@ -8,11 +8,11 @@ TakeComment listCommentAsThreadComment(ListComment comment) => TakeComment(
       authorId: comment.author.id,
       authorName: comment.author.username,
       authorAvatarUrl: comment.author.avatarUrl,
-      authorFrame: comment.author.frame,
       body: comment.body,
       imageUrl: comment.imageUrl,
       parentId: comment.parentId,
       createdAt: comment.createdAt,
       isWriter: comment.isWriter,
       isMine: comment.isMine,
+      edited: comment.edited,
     );

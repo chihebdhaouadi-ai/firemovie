@@ -1,4 +1,5 @@
 import 'package:bootstrap_icons/bootstrap_icons.dart';
+import 'package:flutter/cupertino.dart' show CupertinoIcons;
 import 'package:flutter/material.dart';
 
 import 'package:film_wise_mobile/core/layout/window_size.dart';
@@ -10,6 +11,8 @@ import '../../../../../core/widgets/shimmer_loading.dart';
 import '../../../bloc/home_screen_state.dart';
 import '../../../data/home_models.dart';
 import '../calm/calm_controls.dart';
+import '../calm/ios_parts.dart';
+import '../../../../../core/widgets/ios_glass.dart';
 import '../calm/calm_poster.dart';
 
 /// Every film of one collection as a wall of posters. Films are added and
@@ -93,13 +96,16 @@ class _FilmShelfState extends State<FilmShelf> {
     final pick = random != null && films.length > 1
         ? CalmPill(
             key: const ValueKey('shelf-random'),
-            icon: BootstrapIcons.shuffle,
+            icon: iosIcon(
+                context, CupertinoIcons.shuffle, BootstrapIcons.shuffle),
             text: l10n.homeListRandom,
             tone: CalmPillTone.soft,
             small: small,
             onTap: random,
           )
         : null;
+    InputDecoration shape(InputDecoration field) =>
+        isGlassLook(context) ? iosSearchShape(field) : field;
     final search = TextField(
       key: const ValueKey('shelf-search'),
       controller: _query,
@@ -107,10 +113,10 @@ class _FilmShelfState extends State<FilmShelf> {
       textInputAction: TextInputAction.search,
       cursorColor: HomeLook.accent,
       style: HomeLook.text(small ? 13 : 15, color: HomeLook.ink),
-      decoration: authFieldDecoration(
+      decoration: shape(authFieldDecoration(
         context,
         hint: l10n.collectionsFind(films.length),
-        icon: BootstrapIcons.search,
+        icon: iosIcon(context, CupertinoIcons.search, BootstrapIcons.search),
       ).copyWith(
         isDense: true,
         contentPadding:
@@ -121,7 +127,7 @@ class _FilmShelfState extends State<FilmShelf> {
             : null,
         prefixIconConstraints:
             small ? const BoxConstraints(minWidth: 36, minHeight: 32) : null,
-      ),
+      )),
     );
 
     return LayoutBuilder(
@@ -152,7 +158,7 @@ class _FilmShelfState extends State<FilmShelf> {
           else
             // Smaller than the favourites above them.
             PosterWall(
-              small: true,
+              small: !isGlassLook(context) || isGlassPhone(context),
               films: [
                 for (final film in shown)
                   WallFilm(
@@ -171,7 +177,9 @@ class _FilmShelfState extends State<FilmShelf> {
               child: CalmPill(
                 key: const ValueKey('shelf-all'),
                 text: l10n.filmShowAll(films.length),
-                tone: CalmPillTone.outline,
+                tone: isGlassLook(context)
+                    ? CalmPillTone.soft
+                    : CalmPillTone.outline,
                 onTap: () => setState(() => _open = true),
               ),
             ),

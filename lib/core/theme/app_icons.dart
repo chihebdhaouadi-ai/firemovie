@@ -1,5 +1,8 @@
 import 'package:bootstrap_icons/bootstrap_icons.dart';
+import 'package:flutter/cupertino.dart' show CupertinoIcons;
 import 'package:flutter/material.dart';
+
+import '../widgets/ios_glass.dart';
 
 /// The app's shared icons. Everything is drawn from Bootstrap Icons, so
 /// arrows, close marks and menus share one stroke weight and shape.
@@ -25,19 +28,33 @@ abstract final class AppIcons {
   static const search = BootstrapIcons.search;
   static const add = BootstrapIcons.plus_lg;
   static const check = BootstrapIcons.check_lg;
+
+  /// A paper plane: what is shared goes to friends, in their chat.
   static const share = BootstrapIcons.send;
   static const external = BootstrapIcons.box_arrow_up_right;
 
   static bool _rtl(BuildContext context) =>
       Directionality.of(context) == TextDirection.rtl;
 
-  /// Back arrow that points the right way for the reading direction.
-  static IconData backFor(BuildContext context) =>
-      _rtl(context) ? BootstrapIcons.arrow_right : back;
+  /// Back arrow that points the right way for the reading direction. The
+  /// glass look has the system's chevron, which mirrors by itself.
+  // Neither set of icons turns by itself.
+  static IconData backFor(BuildContext context) => isGlassLook(context)
+      ? _rtl(context)
+          ? CupertinoIcons.chevron_forward
+          : CupertinoIcons.chevron_back
+      : _rtl(context)
+          ? BootstrapIcons.arrow_right
+          : back;
 
   /// Forward arrow that points the right way for the reading direction.
-  static IconData forwardFor(BuildContext context) =>
-      _rtl(context) ? BootstrapIcons.chevron_left : forward;
+  static IconData forwardFor(BuildContext context) => isGlassLook(context)
+      ? _rtl(context)
+          ? CupertinoIcons.chevron_back
+          : CupertinoIcons.chevron_forward
+      : _rtl(context)
+          ? BootstrapIcons.chevron_left
+          : forward;
 }
 
 /// Theme hook so the back, close and drawer buttons Flutter adds on its own

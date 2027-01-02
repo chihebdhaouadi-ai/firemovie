@@ -4,7 +4,9 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 
 import '../../../core/l10n_context.dart';
+import '../../../core/theme/ios_icons.dart';
 import '../../../core/widgets/avatar_frame.dart';
+import '../../../core/widgets/ios_glass.dart';
 import '../../../core/widgets/luxe_palette.dart';
 import '../../../core/motion.dart';
 import '../../../core/theme/home_look.dart';
@@ -171,7 +173,7 @@ class MessageTile extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
             if (m.pinned && !m.deleted) ...[
-              Icon(BootstrapIcons.pin_angle_fill,
+              Icon(platformIcon(context, BootstrapIcons.pin_angle_fill),
                   size: 11, color: color, semanticLabel: l10n.chatPinned),
               const SizedBox(width: 4),
             ],
@@ -217,8 +219,10 @@ class MessageTile extends StatelessWidget {
           );
 
     Widget bubble(Widget child) {
-      const round = Radius.circular(ChatLook.bubbleRadius);
-      final corner = endsRun ? const Radius.circular(4) : round;
+      final ios = isGlassLook(context);
+      final round = Radius.circular(
+          ios ? ChatLook.iosBubbleRadius : ChatLook.bubbleRadius);
+      final corner = endsRun ? Radius.circular(ios ? 6 : 4) : round;
       return DecoratedBox(
         decoration: BoxDecoration(
           color: mine ? ChatLook.mine : ChatLook.theirs,
@@ -230,7 +234,9 @@ class MessageTile extends StatelessWidget {
           ),
         ),
         child: Padding(
-          padding: const EdgeInsets.fromLTRB(12, 7, 12, 7),
+          padding: ios
+              ? const EdgeInsets.fromLTRB(14, 8, 14, 8)
+              : const EdgeInsets.fromLTRB(12, 7, 12, 7),
           child: child,
         ),
       );
@@ -344,8 +350,6 @@ class MessageTile extends StatelessWidget {
                         avatarUrl: m.sender.avatarUrl,
                         initial: m.sender.initial,
                         backgroundColor: ChatLook.face,
-                        framed: false,
-                        animate: false,
                         ringWidth: 0,
                       )
                     : null,
@@ -624,7 +628,8 @@ class _PhotoView extends StatelessWidget {
       height: 160,
       color: LuxeColors.surface,
       alignment: Alignment.center,
-      child: Icon(BootstrapIcons.image, color: LuxeColors.muted),
+      child: Icon(platformIcon(context, BootstrapIcons.image),
+          color: LuxeColors.muted),
     );
     final url = this.url;
     return Semantics(
@@ -791,7 +796,7 @@ class TakeCard extends StatelessWidget {
                           ),
                         ),
                       ),
-                      Icon(BootstrapIcons.chevron_right,
+                      Icon(platformIcon(context, BootstrapIcons.chevron_right),
                           size: 12, color: LuxeColors.muted),
                     ],
                   ),
@@ -1015,7 +1020,7 @@ class PinnedBar extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
           child: Row(
             children: [
-              Icon(BootstrapIcons.pin_angle_fill,
+              Icon(platformIcon(context, BootstrapIcons.pin_angle_fill),
                   size: 15, color: HomeLook.accent),
               const SizedBox(width: 10),
               Expanded(
@@ -1227,8 +1232,6 @@ class _CandidateRow extends StatelessWidget {
                   size: 34,
                   avatarUrl: member.avatarUrl,
                   initial: member.initial,
-                  framed: false,
-                  animate: false,
                   ringWidth: 0,
                 ),
                 const SizedBox(width: 12),

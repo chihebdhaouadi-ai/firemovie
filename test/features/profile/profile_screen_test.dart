@@ -2,7 +2,6 @@ import 'dart:convert';
 import 'dart:typed_data';
 
 import 'package:film_wise_mobile/core/app_locale.dart';
-import 'package:film_wise_mobile/core/widgets/avatar_frame.dart';
 import 'package:film_wise_mobile/core/widgets/game_button.dart';
 import 'package:film_wise_mobile/core/theme/app_theme.dart';
 import 'package:film_wise_mobile/features/film_reviews/data/api_review_repository.dart';
@@ -34,50 +33,15 @@ const _json = {'content-type': 'application/json'};
 final _meBody = jsonEncode({'id': 7, 'username': 'cinephile'});
 
 final _progress = {
-  'level': 12,
-  'xp': 3850,
-  'xp_into_level': 0,
-  'xp_for_next_level': 650,
   'reviews': 42,
   'reactions': 1200,
   'comments': 7,
-  'achievements': [
-    {'key': 'film_critic', 'current': 7, 'target': 10, 'unlocked': false},
-    {'key': 'debater', 'current': 31, 'target': 50, 'unlocked': false},
-    {
-      'key': 'local_cinema',
-      'current': 0,
-      'target': 20,
-      'unlocked': false,
-      'available': false,
-    },
-  ],
-  'badges': [
-    {'key': 'well_argued', 'current': 31, 'target': 10, 'unlocked': true},
-    {'key': 'changed_my_mind', 'current': 3, 'target': 10, 'unlocked': false},
-    {
-      'key': 'disagree_but_fair',
-      'current': 0,
-      'target': 10,
-      'unlocked': false,
-    },
-    {'key': 'top_critic', 'current': 0, 'target': 1, 'unlocked': false},
-    {'key': 'first_take', 'current': 1, 'target': 1, 'unlocked': true},
-  ],
-  'frames': [
-    {'key': 'bronze', 'current': 0, 'target': 0, 'unlocked': true},
-    {'key': 'explorer', 'current': 12, 'target': 10, 'unlocked': true},
-    {'key': 'debater', 'current': 31, 'target': 50, 'unlocked': false},
-    {'key': 'gold', 'current': 12, 'target': 15, 'unlocked': false},
-    {'key': 'legend', 'current': 12, 'target': 30, 'unlocked': false},
-  ],
 };
 
 final _profileBody = jsonEncode({
   'id': 7,
   'username': 'cinephile',
   'stats': {'watched': 300, 'watchlist': 4, 'reviews': 42},
-  'equipped_frame': 'explorer',
   'progress': _progress,
 });
 
@@ -86,7 +50,6 @@ final _otherBody = jsonEncode({
   'username': 'otheruser',
   'friendship': 'none',
   'stats': {'watched': 10, 'watchlist': 1, 'reviews': 0},
-  'equipped_frame': 'explorer',
   'progress': _progress,
 });
 
@@ -201,16 +164,13 @@ void main() {
     expect(find.textContaining('42', findRichText: true), findsNothing);
     expect(find.byKey(const Key('profile-followers')), findsOneWidget);
 
-    // Your own collections aren't on the profile, nor are won frames.
+    // Your own collections aren't on the profile.
     expect(_tabs(tester), [
       _en.navProfile,
       _en.profileSavedTitle,
       _en.activityTab,
       _en.profileTabStats,
     ]);
-    // The photo is plain, whatever frame is equipped.
-    expect(find.byWidgetPredicate((w) => w is AvatarFrame && w.framed),
-        findsNothing);
     // Your takes are in Collections.
     expect(requests, isNot(contains('/api/takes/me/takes/')));
   });

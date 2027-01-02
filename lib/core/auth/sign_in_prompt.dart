@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
+import '../motion.dart';
 import '../l10n_context.dart';
 import '../theme/app_theme.dart';
 import 'auth_gate.dart';
@@ -56,7 +57,7 @@ class _SignInPromptState extends State<SignInPrompt>
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    _reduceMotion = MediaQuery.disableAnimationsOf(context);
+    _reduceMotion = !motionEnabled(context);
     if (_reduceMotion) {
       _animation
         ..stop()

@@ -18,7 +18,7 @@ enum ShareTakeOutcome {
   /// The viewer has not picked how the film made them feel yet.
   needsFeeling,
 
-  /// The viewer already shared a review of this film.
+  /// The same words are there already.
   alreadyShared,
 
   failed,
@@ -182,9 +182,6 @@ class MovieReviewsCubit extends Cubit<MovieReviewsState> {
     return comment;
   }
 
-  /// Shows the author's edited take in place of the old one.
-  void takeEdited(Take updated) => _replaceTake(updated);
-
   /// Reloads the list after the author deleted one of their takes.
   Future<void> takeDeleted() async {
     if (!isClosed) await _loadTakes();
@@ -199,7 +196,8 @@ class MovieReviewsCubit extends Cubit<MovieReviewsState> {
     return null;
   }
 
-  /// Keeps a take changed elsewhere on the page (a heart, say).
+  /// Keeps a take changed elsewhere on the page: a heart, other words, or put
+  /// away.
   void takeChanged(Take updated) {
     if (!isClosed) _replaceTake(updated);
   }

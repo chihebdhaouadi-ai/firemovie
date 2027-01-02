@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
+import '../widgets/page_change.dart';
 import 'app_address.dart';
 import 'browser_back.dart';
 import 'page_stack.dart';
@@ -167,6 +168,20 @@ class AppRouter extends RouterDelegate<PageTrail> with ChangeNotifier {
     return true;
   }
 
+  /// The address of the page on top; null when it has none.
+  String? get top => _live.addresses.last;
+
+  /// Whether [root] is on show, or a page over it without an address of its
+  /// own, such as a chat over the Inbox.
+  bool isAt(String root) {
+    final pages = _live.addresses;
+    return pages.first == root && pages.skip(1).every((page) => page == null);
+  }
+
+  /// Where the shell opens a page now: beside its panel on wide windows, over
+  /// the whole window on phones. Null without a shell.
+  NavigatorState? get pages => _host?.navigator;
+
   void detach(PageHost host) {
     _hosts.remove(host);
   }
@@ -316,6 +331,7 @@ class AppRouter extends RouterDelegate<PageTrail> with ChangeNotifier {
   Future<void> _follow(PageTrail target) async {
     if (_busy) return;
     _busy = true;
+    BrowserStep.running = true;
     final recorded = _recorded;
     try {
       // The history entry we are on now.
@@ -369,6 +385,7 @@ class AppRouter extends RouterDelegate<PageTrail> with ChangeNotifier {
       _save(_live, newEntry: false);
     } finally {
       _busy = false;
+      BrowserStep.running = false;
     }
   }
 

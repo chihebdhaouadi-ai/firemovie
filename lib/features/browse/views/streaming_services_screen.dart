@@ -4,12 +4,14 @@ import 'package:flutter/material.dart';
 
 import '../../../core/widgets/shimmer_loading.dart';
 import '../../../core/l10n_context.dart';
-import '../../../core/theme/app_theme.dart';
+import '../../../core/layout/window_size.dart';
+import '../../../core/theme/home_look.dart';
 import '../../find/views/widgets/empty_error_views.dart';
 import '../data/browse_repository.dart';
 import '../domain/streaming_service.dart';
 import 'browse_films_screen.dart';
-import '../../home/views/widgets/calm/page_bar.dart';
+import '../../home/views/widgets/calm/calm_controls.dart';
+import '../../home/views/widgets/calm/titled_page.dart';
 
 /// Step 1 of Browse by streaming service: pick a service. Step 2 is
 /// [BrowseFilmsScreen] with the films on that service.
@@ -34,58 +36,53 @@ class _StreamingServicesScreenState extends State<StreamingServicesScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final tokens = context.tokens;
     final l10n = context.l10n;
-
-    return Scaffold(
-      backgroundColor: AppColors.background,
-      appBar: SubpageAppBar(title: l10n.browseServicesTitle),
-      body: SafeArea(
-        top: false,
-        child: FutureBuilder<List<StreamingService>>(
-          future: _services,
-          builder: (context, snapshot) {
-            if (snapshot.hasError) return SearchError(onRetry: _retry);
-            final services = snapshot.data;
-            if (services == null) {
-              return const ShimmerLoading(LoadingShape.rows, count: 8);
-            }
-            if (services.isEmpty) {
-              return FindMessageView(
-                icon: BootstrapIcons.tv,
-                title: l10n.browseServicesEmpty,
-              );
-            }
-            return Center(
-              child: ConstrainedBox(
-                constraints: BoxConstraints(maxWidth: tokens.maxContentWidth),
-                child: GridView.builder(
-                  padding: EdgeInsets.all(tokens.spaceLg),
-                  gridDelegate: SliverGridDelegateWithMaxCrossAxisExtent(
-                    maxCrossAxisExtent: 130,
-                    mainAxisSpacing: tokens.spaceMd,
-                    crossAxisSpacing: tokens.spaceMd,
-                    childAspectRatio: 0.78,
-                  ),
-                  itemCount: services.length,
-                  itemBuilder: (context, index) => _ServiceTile(
-                    service: services[index],
-                    onTap: () => Navigator.of(context).push<void>(
-                      MaterialPageRoute<void>(
-                        builder: (_) => BrowseFilmsScreen(
-                          title: services[index].name,
-                          serviceId: services[index].id,
-                          repository: widget.repository,
-                        ),
+    final wide = WindowSizeClass.of(context).hasSideNav;
+    return FutureBuilder<List<StreamingService>>(
+      future: _services,
+      builder: (context, snapshot) {
+        final services = snapshot.data;
+        return TitledPage(
+          title: l10n.browseServicesTitle,
+          slivers: [
+            if (snapshot.hasError)
+              TitledPageNote(child: SearchError(onRetry: _retry))
+            else if (services == null)
+              const SliverToBoxAdapter(
+                  child: ShimmerLoading(LoadingShape.rows, count: 8))
+            else if (services.isEmpty)
+              TitledPageNote(
+                child: FindMessageView(
+                  icon: BootstrapIcons.tv,
+                  title: l10n.browseServicesEmpty,
+                ),
+              )
+            else
+              SliverGrid.builder(
+                gridDelegate: SliverGridDelegateWithMaxCrossAxisExtent(
+                  maxCrossAxisExtent: wide ? 190 : 130,
+                  mainAxisSpacing: wide ? 18 : 12,
+                  crossAxisSpacing: wide ? 18 : 12,
+                  mainAxisExtent: (wide ? 124 : 100) +
+                      MediaQuery.textScalerOf(context).scale(38),
+                ),
+                itemCount: services.length,
+                itemBuilder: (context, index) => _ServiceTile(
+                  service: services[index],
+                  onTap: () => Navigator.of(context).push<void>(
+                    MaterialPageRoute<void>(
+                      builder: (_) => BrowseFilmsScreen(
+                        title: services[index].name,
+                        serviceId: services[index].id,
+                        repository: widget.repository,
                       ),
                     ),
                   ),
                 ),
               ),
-            );
-          },
-        ),
-      ),
+          ],
+        );
+      },
     );
   }
 }
@@ -98,57 +95,53 @@ class _ServiceTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final tokens = context.tokens;
     final logo = service.logoUrl;
-    return Semantics(
-      button: true,
-      label: service.name,
-      // The tap area is excluded below; keep its action for screen readers.
+    final wide = WindowSizeClass.of(context).hasSideNav;
+    final blank = ColoredBox(
+      color: HomeLook.fill,
+      child: Icon(BootstrapIcons.tv_fill, color: HomeLook.muted),
+    );
+    return CalmTap(
       onTap: onTap,
-      child: ExcludeSemantics(
-        child: Material(
-          color: AppColors.surface,
-          borderRadius: BorderRadius.circular(tokens.radiusLg),
-          child: InkWell(
-            borderRadius: BorderRadius.circular(tokens.radiusLg),
-            onTap: onTap,
-            child: Padding(
-              padding: EdgeInsets.all(tokens.spaceMd),
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  ClipRRect(
-                    borderRadius: BorderRadius.circular(tokens.radiusMd),
-                    child: SizedBox.square(
-                      dimension: 64,
-                      child: logo == null
-                          ? ColoredBox(
-                              color: AppColors.surfaceRaised,
-                              child: Icon(
-                                BootstrapIcons.tv_fill,
-                                color: AppColors.textMuted,
-                              ),
-                            )
-                          : CachedNetworkImage(
-                              imageUrl: logo,
-                              fit: BoxFit.cover,
-                              memCacheWidth: 154,
-                            ),
-                    ),
-                  ),
-                  SizedBox(height: tokens.spaceSm),
-                  Text(
-                    service.name,
-                    textAlign: TextAlign.center,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                          color: AppColors.textPrimary,
+      radius: 24,
+      label: service.name,
+      builder: (context, hovered) => CalmLift(
+        lifted: hovered,
+        radius: 24,
+        child: Container(
+          padding: const EdgeInsets.all(12),
+          decoration: BoxDecoration(
+            color: hovered ? HomeLook.cardHover : HomeLook.card,
+            borderRadius: BorderRadius.circular(24),
+            border: Border.all(color: HomeLook.line),
+          ),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              ClipRRect(
+                borderRadius: BorderRadius.circular(18),
+                child: SizedBox.square(
+                  dimension: wide ? 80 : 60,
+                  child: logo == null
+                      ? blank
+                      : CachedNetworkImage(
+                          imageUrl: logo,
+                          fit: BoxFit.cover,
+                          memCacheWidth: 200,
+                          errorWidget: (_, __, ___) => blank,
                         ),
-                  ),
-                ],
+                ),
               ),
-            ),
+              const SizedBox(height: 10),
+              Text(
+                service.name,
+                textAlign: TextAlign.center,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: HomeLook.text(wide ? 15 : 13,
+                    weight: FontWeight.w500, color: HomeLook.ink, height: 1.2),
+              ),
+            ],
           ),
         ),
       ),

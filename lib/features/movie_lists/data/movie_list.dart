@@ -6,23 +6,20 @@ class ListPerson extends Equatable {
     required this.id,
     required this.username,
     this.avatarUrl,
-    this.frame,
   });
 
   factory ListPerson.fromJson(Map<String, dynamic> json) => ListPerson(
         id: json['id'] as int? ?? 0,
         username: json['username'] as String? ?? '',
         avatarUrl: json['avatar'] as String?,
-        frame: json['equipped_frame'] as String?,
       );
 
   final int id;
   final String username;
   final String? avatarUrl;
-  final String? frame;
 
   @override
-  List<Object?> get props => [id, username, avatarUrl, frame];
+  List<Object?> get props => [id, username, avatarUrl];
 }
 
 /// One film in a list.
@@ -177,6 +174,7 @@ class ListComment extends Equatable {
     this.imageUrl,
     this.isWriter = false,
     this.isMine = false,
+    this.edited = false,
   });
 
   factory ListComment.fromJson(Map<String, dynamic> json) => ListComment(
@@ -190,6 +188,7 @@ class ListComment extends Equatable {
         imageUrl: json['image_url'] as String?,
         isWriter: json['is_writer'] as bool? ?? false,
         isMine: json['is_mine'] as bool? ?? false,
+        edited: json['edited'] as bool? ?? false,
       );
 
   final int id;
@@ -209,7 +208,19 @@ class ListComment extends Equatable {
   /// Whether the viewer wrote it.
   final bool isMine;
 
+  /// Whether the words were changed after they were sent.
+  final bool edited;
+
   @override
-  List<Object?> get props =>
-      [id, author, body, createdAt, parentId, imageUrl, isWriter, isMine];
+  List<Object?> get props => [
+        id,
+        author,
+        body,
+        createdAt,
+        parentId,
+        imageUrl,
+        isWriter,
+        isMine,
+        edited,
+      ];
 }

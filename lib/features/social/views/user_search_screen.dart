@@ -9,6 +9,13 @@ import '../../../core/l10n_context.dart';
 import '../../../core/theme/app_icons.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/theme/home_look.dart';
+import '../../../core/theme/ios_icons.dart';
+import '../../../core/layout/window_size.dart';
+import '../../../core/widgets/ios_glass.dart';
+import '../../home/views/widgets/calm/calm_controls.dart';
+import '../../home/views/widgets/calm/ios_parts.dart';
+import '../../home/views/widgets/calm/titled_page.dart';
+import '../../home/views/widgets/take_summary_card.dart' show TakeAvatar;
 import '../../../core/widgets/luxe_palette.dart';
 import '../../find/views/widgets/search_field.dart';
 import '../data/social_models.dart';
@@ -103,7 +110,109 @@ class _UserSearchScreenState extends State<UserSearchScreen> {
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) =>
+      isGlassLook(context) ? _glass(context) : _page(context);
+
+  /// The glass look: the search capsule under the title, and who was found on
+  /// one ground.
+  Widget _glass(BuildContext context) {
+    final l10n = context.l10n;
+    return TitledPage(
+      title: l10n.searchPeopleTitle,
+      maxWidth: PageWidth.column,
+      slivers: [
+        SliverToBoxAdapter(
+          child: TextField(
+            controller: _controller,
+            autofocus: true,
+            onChanged: _onChanged,
+            onSubmitted: _onSubmitted,
+            textInputAction: TextInputAction.search,
+            cursorColor: HomeLook.accent,
+            style: HomeLook.text(17, color: HomeLook.ink),
+            decoration: iosSearchShape(InputDecoration(
+              hintText: l10n.searchPeopleHint,
+              hintStyle: HomeLook.text(17, color: HomeLook.muted),
+              contentPadding: const EdgeInsets.symmetric(vertical: 14),
+              prefixIcon: Icon(platformIcon(context, BootstrapIcons.search),
+                  size: 18, color: HomeLook.muted),
+              suffixIcon: ValueListenableBuilder(
+                valueListenable: _controller,
+                builder: (context, value, _) => value.text.isEmpty
+                    ? const SizedBox.shrink()
+                    : IconButton(
+                        tooltip: l10n.findSearchClear,
+                        icon: Icon(platformIcon(context, BootstrapIcons.x_lg),
+                            size: 16, color: HomeLook.muted),
+                        onPressed: () {
+                          _controller.clear();
+                          _onChanged('');
+                        },
+                      ),
+              ),
+            )),
+          ),
+        ),
+        const SliverToBoxAdapter(child: SizedBox(height: 20)),
+        if (_loading)
+          const SliverToBoxAdapter(child: ShimmerLoading(LoadingShape.rows))
+        else if (_failed || _query.isEmpty || _results.isEmpty)
+          TitledPageNote(
+            child: Center(
+              child: CalmEmpty(
+                text: _failed
+                    ? l10n.searchPeopleFailed
+                    : _query.isEmpty
+                        ? l10n.searchPeopleMinChars
+                        : l10n.searchPeopleEmpty,
+              ),
+            ),
+          )
+        else
+          SliverToBoxAdapter(
+            child: IosGroup(
+              indent: 74,
+              children: [
+                for (final user in _results)
+                  CalmTap(
+                    onTap: () => widget.onOpenUser(user),
+                    radius: 0,
+                    sinks: false,
+                    label: user.username,
+                    builder: (context, hovered) => Container(
+                      color: hovered ? HomeLook.fill : null,
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 16, vertical: 11),
+                      child: Row(
+                        children: [
+                          TakeAvatar(
+                              name: user.username,
+                              url: user.avatarUrl,
+                              size: 44),
+                          const SizedBox(width: 14),
+                          Expanded(
+                            child: Text(
+                              user.username,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: HomeLook.text(16,
+                                  weight: FontWeight.w500, color: HomeLook.ink),
+                            ),
+                          ),
+                          Icon(AppIcons.forwardFor(context),
+                              size: 14, color: HomeLook.muted),
+                        ],
+                      ),
+                    ),
+                  ),
+              ],
+            ),
+          ),
+      ],
+    );
+  }
+
+  Widget _page(BuildContext context) {
     final tokens = context.tokens;
     final l10n = context.l10n;
 

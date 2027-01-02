@@ -7,6 +7,7 @@ import 'package:intl/intl.dart';
 
 import '../../../core/auth/auth_gate.dart';
 import '../../../core/session.dart';
+import '../../../core/widgets/app_toast.dart';
 import '../../../core/widgets/brand.dart';
 import '../../../core/l10n_context.dart';
 import '../../../core/theme/app_icons.dart';
@@ -95,13 +96,8 @@ class _ProPricingScreenState extends State<ProPricingScreen> {
     } catch (_) {}
   }
 
-  void _say(String message) {
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(SnackBar(
-        content: Text(message),
-        behavior: SnackBarBehavior.floating,
-      ));
+  void _say(String message, {ToastKind kind = ToastKind.info}) {
+    ScaffoldMessenger.of(context).toast(message, kind: kind);
   }
 
   Future<void> _upgrade() async {
@@ -136,7 +132,7 @@ class _ProPricingScreenState extends State<ProPricingScreen> {
           await _checkout.open(checkout, yearly: _yearly, locale: locale);
       if (paid && mounted) await _confirm();
     } catch (_) {
-      if (mounted) _say(l10n.proCheckoutFailed);
+      if (mounted) _say(l10n.proCheckoutFailed, kind: ToastKind.failed);
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -153,7 +149,7 @@ class _ProPricingScreenState extends State<ProPricingScreen> {
         if ((await _repository.status()).isPro) {
           if (!mounted) return;
           setState(() => _isPro = true);
-          return _say(l10n.proWelcome);
+          return _say(l10n.proWelcome, kind: ToastKind.done);
         }
       } catch (_) {} // The next attempt may get through.
     }

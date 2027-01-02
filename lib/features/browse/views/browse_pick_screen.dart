@@ -4,9 +4,13 @@ import 'package:flutter/material.dart';
 
 import '../../../core/widgets/shimmer_loading.dart';
 import '../../../core/l10n_context.dart';
-import '../../../core/theme/app_theme.dart';
+import '../../../core/layout/window_size.dart';
+import '../../../core/theme/app_icons.dart';
+import '../../../core/theme/home_look.dart';
 import '../../find/views/widgets/empty_error_views.dart';
-import '../../home/views/widgets/calm/page_bar.dart';
+import '../../home/views/widgets/calm/calm_controls.dart';
+import '../../home/views/widgets/calm/ios_parts.dart';
+import '../../home/views/widgets/calm/titled_page.dart';
 
 /// One choice on a [BrowsePickScreen].
 class BrowsePickOption {
@@ -51,134 +55,155 @@ class _BrowsePickScreenState extends State<BrowsePickScreen> {
   void _retry() => setState(() => _options = widget.load());
 
   @override
-  Widget build(BuildContext context) {
-    final tokens = context.tokens;
-    final theme = Theme.of(context);
-    final subtitle = widget.subtitle;
-
-    return Scaffold(
-      backgroundColor: AppColors.background,
-      appBar: SubpageAppBar(title: widget.title),
-      body: SafeArea(
-        top: false,
-        child: FutureBuilder<List<BrowsePickOption>>(
-          future: _options,
-          builder: (context, snapshot) {
-            if (snapshot.hasError) return SearchError(onRetry: _retry);
-            final options = snapshot.data;
-            if (options == null) {
-              return const ShimmerLoading(LoadingShape.rows, count: 8);
-            }
-            if (options.isEmpty) {
-              return FindMessageView(
-                icon: BootstrapIcons.inbox,
-                title: context.l10n.browsePickEmpty,
-              );
-            }
-            return Center(
-              child: ConstrainedBox(
-                constraints: BoxConstraints(maxWidth: tokens.maxContentWidth),
-                child: ListView(
-                  padding: EdgeInsets.all(tokens.spaceLg),
-                  children: [
-                    if (subtitle != null) ...[
-                      Text(
-                        subtitle,
-                        style: theme.textTheme.bodyMedium?.copyWith(
-                          color: AppColors.textMuted,
-                        ),
-                      ),
-                      SizedBox(height: tokens.spaceMd),
+  Widget build(BuildContext context) => FutureBuilder<List<BrowsePickOption>>(
+        future: _options,
+        builder: (context, snapshot) {
+          final options = snapshot.data;
+          return TitledPage(
+            title: widget.title,
+            subtitle: widget.subtitle,
+            slivers: [
+              if (snapshot.hasError)
+                TitledPageNote(child: SearchError(onRetry: _retry))
+              else if (options == null)
+                const SliverToBoxAdapter(
+                    child: ShimmerLoading(LoadingShape.rows, count: 8))
+              else if (options.isEmpty)
+                TitledPageNote(
+                  child: FindMessageView(
+                    icon: BootstrapIcons.inbox,
+                    title: context.l10n.browsePickEmpty,
+                  ),
+                )
+              else if (WindowSizeClass.of(context).hasSideNav)
+                SliverGrid.builder(
+                  gridDelegate: SliverGridDelegateWithMaxCrossAxisExtent(
+                    maxCrossAxisExtent: 330,
+                    mainAxisSpacing: 14,
+                    crossAxisSpacing: 14,
+                    mainAxisExtent:
+                        MediaQuery.textScalerOf(context).scale(24) + 40,
+                  ),
+                  itemCount: options.length,
+                  itemBuilder: (context, index) =>
+                      _OptionTile(option: options[index]),
+                )
+              else
+                SliverToBoxAdapter(
+                  child: IosGroup(
+                    children: [
+                      for (final option in options) _OptionRow(option: option),
                     ],
-                    Material(
-                      color: AppColors.surface,
-                      clipBehavior: Clip.antiAlias,
-                      borderRadius: BorderRadius.circular(tokens.radiusLg),
-                      child: Column(
-                        children: [
-                          for (var i = 0; i < options.length; i++) ...[
-                            if (i > 0)
-                              Divider(
-                                height: 1,
-                                color: AppColors.surfaceRaised,
-                              ),
-                            _OptionRow(option: options[i]),
-                          ],
-                        ],
-                      ),
-                    ),
-                  ],
+                  ),
                 ),
-              ),
-            );
-          },
-        ),
-      ),
-    );
-  }
+            ],
+          );
+        },
+      );
 }
 
+void _open(BuildContext context, BrowsePickOption option) =>
+    Navigator.of(context).push<void>(
+      MaterialPageRoute<void>(builder: (_) => option.screen()),
+    );
+
+/// A country's flag before its name.
+class _Flag extends StatelessWidget {
+  const _Flag(this.url, {this.width = 32});
+
+  final String url;
+  final double width;
+
+  @override
+  Widget build(BuildContext context) => ClipRRect(
+        borderRadius: BorderRadius.circular(5),
+        child: CachedNetworkImage(
+          imageUrl: url,
+          width: width,
+          height: width * .69,
+          fit: BoxFit.cover,
+          errorWidget: (_, __, ___) =>
+              SizedBox(width: width, height: width * .69),
+        ),
+      );
+}
+
+/// Phones: a row of the group.
 class _OptionRow extends StatelessWidget {
   const _OptionRow({required this.option});
 
   final BrowsePickOption option;
 
   @override
-  Widget build(BuildContext context) {
-    final tokens = context.tokens;
-    final image = option.imageUrl;
-    void open() => Navigator.of(context).push<void>(
-          MaterialPageRoute<void>(builder: (_) => option.screen()),
-        );
-    return Semantics(
-      button: true,
-      label: option.label,
-      // The tap area is excluded below; keep its action for screen readers.
-      onTap: open,
-      excludeSemantics: true,
-      child: InkWell(
-        onTap: open,
-        child: ConstrainedBox(
-          constraints: BoxConstraints(minHeight: tokens.minTouchTarget + 4),
-          child: Padding(
-            padding: EdgeInsetsDirectional.symmetric(
-              horizontal: tokens.spaceMd,
-              vertical: tokens.spaceSm,
+  Widget build(BuildContext context) => CalmTap(
+        onTap: () => _open(context, option),
+        radius: 0,
+        sinks: false,
+        label: option.label,
+        builder: (context, _) => Container(
+          constraints: const BoxConstraints(minHeight: 50),
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 9),
+          child: Row(
+            children: [
+              if (option.imageUrl case final image?) ...[
+                _Flag(image),
+                const SizedBox(width: 14),
+              ],
+              Expanded(
+                child: Text(option.label,
+                    style: HomeLook.text(16, color: HomeLook.ink)),
+              ),
+              Icon(AppIcons.forwardFor(context),
+                  size: 14, color: HomeLook.muted),
+            ],
+          ),
+        ),
+      );
+}
+
+/// Wide windows: a card of its own among the others.
+class _OptionTile extends StatelessWidget {
+  const _OptionTile({required this.option});
+
+  final BrowsePickOption option;
+
+  @override
+  Widget build(BuildContext context) => CalmTap(
+        onTap: () => _open(context, option),
+        radius: 22,
+        label: option.label,
+        builder: (context, hovered) => CalmLift(
+          lifted: hovered,
+          radius: 22,
+          by: 1.03,
+          child: Container(
+            padding: const EdgeInsets.symmetric(horizontal: 20),
+            decoration: BoxDecoration(
+              color: hovered ? HomeLook.cardHover : HomeLook.card,
+              borderRadius: BorderRadius.circular(22),
+              border: Border.all(color: HomeLook.line),
             ),
             child: Row(
               children: [
-                if (image != null) ...[
-                  ClipRRect(
-                    borderRadius: BorderRadius.circular(4),
-                    child: CachedNetworkImage(
-                      imageUrl: image,
-                      width: 32,
-                      height: 22,
-                      fit: BoxFit.cover,
-                      errorWidget: (_, __, ___) =>
-                          const SizedBox(width: 32, height: 22),
-                    ),
-                  ),
-                  SizedBox(width: tokens.spaceMd),
+                if (option.imageUrl case final image?) ...[
+                  _Flag(image, width: 38),
+                  const SizedBox(width: 16),
                 ],
                 Expanded(
                   child: Text(
                     option.label,
-                    style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-                          color: AppColors.textPrimary,
-                        ),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: HomeLook.text(17,
+                        weight: FontWeight.w500, color: HomeLook.ink),
                   ),
                 ),
-                Icon(
-                  BootstrapIcons.chevron_right,
-                  size: 14,
-                  color: AppColors.textMuted,
-                ),
+                const SizedBox(width: 10),
+                Icon(AppIcons.forwardFor(context),
+                    size: 15, color: hovered ? HomeLook.ink : HomeLook.muted),
               ],
             ),
           ),
         ),
-      ),
-    );
-  }
+      );
 }

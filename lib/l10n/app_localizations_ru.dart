@@ -89,7 +89,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get createStartPoll => 'Создать опрос';
 
   @override
-  String get createWriteSub => 'Выберите формат и уложитесь в 280 символов.';
+  String get createWriteSub => 'Выберите формат и напишите.';
 
   @override
   String get createWritePollSub =>
@@ -1071,31 +1071,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String get profileSend => 'Отправить';
 
   @override
-  String get profileAchievementsTitle => 'Достижения';
-
-  @override
-  String get profileAchievementRookie => 'НОВИЧОК КИНОМАНА';
-
-  @override
-  String get profileAchievementMaster => 'МАСТЕР КИНОМАНА';
-
-  @override
-  String get profileAchievementLegend => 'ЛЕГЕНДА КИНОМАНА';
-
-  @override
-  String profileAchievementFilms(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count фильма',
-      many: '$count фильмов',
-      few: '$count фильма',
-      one: '$count фильм',
-    );
-    return '$_temp0';
-  }
-
-  @override
   String get profileClaim => 'Получить';
 
   @override
@@ -1325,27 +1300,19 @@ class AppLocalizationsRu extends AppLocalizations {
       'Фильмы можно предлагать только друзьям. Измени выбор и попробуй снова.';
 
   @override
-  String notificationMovieSuggestion(String name, String title) {
-    return '$name предлагает тебе фильм $title.';
-  }
-
-  @override
   String get notificationsTitle => 'Уведомления';
-
-  @override
-  String get notificationsEmpty => 'Уведомлений пока нет.';
 
   @override
   String get notificationsFailed => 'Не удалось загрузить уведомления.';
 
   @override
   String notificationFriendRequest(String name) {
-    return 'Новый подписчик: $name.';
+    return 'Новый подписчик: $name';
   }
 
   @override
   String notificationFriendAccepted(String name) {
-    return 'Взаимная подписка: $name.';
+    return 'Взаимная подписка: $name';
   }
 
   @override
@@ -1903,145 +1870,19 @@ class AppLocalizationsRu extends AppLocalizations {
       'Если у двух критиков равный счёт, выше тот, кто первым набрал это число.';
 
   @override
-  String get howLevelsTitle => 'Уровни и XP';
-
-  @override
-  String get howXpReview => 'Поделиться мнением';
-
-  @override
-  String get howXpComment => 'Написать комментарий';
-
-  @override
-  String get howXpReaction => 'Получить реакцию';
-
-  @override
-  String howXpValue(int xp) {
-    return '+$xp XP';
-  }
-
-  @override
-  String get howLevelFoot =>
-      'Каждому следующему уровню нужно на 50 XP больше, чем предыдущему.';
-
-  @override
-  String get profileBadgesTitle => 'Значки';
-
-  @override
   String get badgeWellArguedTitle => 'Убедительно';
-
-  @override
-  String badgeWellArguedDesc(int count) {
-    return 'Получите $count реакций «Убедительно».';
-  }
 
   @override
   String get badgeChangedMindTitle => 'Я передумал';
 
   @override
-  String badgeChangedMindDesc(int count) {
-    return 'Получите $count реакций «Я передумал».';
-  }
-
-  @override
   String get badgeDisagreeTitle => 'Не согласен, но справедливо';
-
-  @override
-  String badgeDisagreeDesc(int count) {
-    return 'Получите $count реакций «Не согласен, но справедливо».';
-  }
-
-  @override
-  String get badgeTopCriticTitle => 'Лучший критик';
-
-  @override
-  String get badgeTopCriticDesc => 'Попадите в топ-3 недели.';
-
-  @override
-  String get badgeFirstTakeTitle => 'Первый отзыв';
-
-  @override
-  String get badgeFirstTakeDesc =>
-      'Станьте первым, кто поделится мнением о фильме.';
-
-  @override
-  String get achFilmCriticTitle => 'Киновед';
-
-  @override
-  String achFilmCriticDesc(int count) {
-    return 'Поделитесь $count мнениями.';
-  }
-
-  @override
-  String get achDebaterTitle => 'Спорщик';
-
-  @override
-  String achDebaterDesc(int count) {
-    return 'Получите $count реакций «Убедительно».';
-  }
-
-  @override
-  String get achLocalCinemaTitle => 'Местное кино';
-
-  @override
-  String achLocalCinemaDesc(int count) {
-    return 'Поделитесь мнением о $count тунисских фильмах.';
-  }
-
-  @override
-  String get achComingSoon => 'Скоро';
-
-  @override
-  String get frameNewcomerTitle => 'Новичок';
-
-  @override
-  String get frameExplorerTitle => 'Исследователь';
-
-  @override
-  String get frameDebaterTitle => 'Спорщик';
-
-  @override
-  String get frameTopCriticTitle => 'Лучший критик';
-
-  @override
-  String get frameLegendTitle => 'Легенда';
-
-  @override
-  String get frameAlwaysUnlocked => 'Эту рамку получает каждый.';
-
-  @override
-  String frameLevelRequirement(int level) {
-    return 'Достигните уровня $level.';
-  }
-
-  @override
-  String frameDebaterRequirement(int count) {
-    return 'Получите $count реакций «Убедительно».';
-  }
-
-  @override
-  String get frameUnlocked => 'Открыто';
-
-  @override
-  String get frameLocked => 'Заблокировано';
-
-  @override
-  String profileLevelLabel(int level) {
-    return 'УРОВЕНЬ $level';
-  }
 
   @override
   String get profileStatComments => 'Комментарии';
 
   @override
   String get profileStatReactions => 'Реакции';
-
-  @override
-  String get profileFramesTitle => 'Рамки';
-
-  @override
-  String profileXpProgress(int into, int span, int next) {
-    return '$into / $span XP до уровня $next';
-  }
 
   @override
   String get topicDetailTitle => 'Тема';
@@ -2312,6 +2153,27 @@ class AppLocalizationsRu extends AppLocalizations {
   String get filmFeelingsClear => 'Очистить';
 
   @override
+  String feelingOthers(String feeling, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'ещё $count человека тоже',
+      many: 'ещё $count человек тоже',
+      few: 'ещё $count человека тоже',
+      one: 'ещё $count человек тоже',
+      zero: 'вы первые',
+    );
+    return '$feeling: $_temp0';
+  }
+
+  @override
+  String get feelingNoRoom =>
+      'Не больше трёх. Нажмите на одну из своих, чтобы убрать.';
+
+  @override
+  String get feelingSayWhy => 'Сказать почему';
+
+  @override
   String get filmAudiencePositive => 'понравилось';
 
   @override
@@ -2415,7 +2277,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get createScrollDown => 'Прокрутить вниз';
 
   @override
-  String get reviewAlreadyShared => 'Вы уже поделились мнением об этом фильме.';
+  String get reviewAlreadyShared => 'Это мнение уже опубликовано.';
 
   @override
   String get reviewNeedsFeeling =>
@@ -2556,34 +2418,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String notificationTakeShared(String name) {
     return '$name отправил(а) вам мнение';
   }
-
-  @override
-  String notificationListMention(String name, String list) {
-    return '$name упомянул(а) вас в комментарии к списку «$list»';
-  }
-
-  @override
-  String notificationTakeMention(String name) {
-    return '$name упомянул(а) вас в комментарии';
-  }
-
-  @override
-  String get takeSpoilerTitle => 'Есть ли спойлеры?';
-
-  @override
-  String get takeSpoilerNo => 'Без спойлеров';
-
-  @override
-  String get takeSpoilerHint =>
-      'Выберите вариант, чтобы читатели знали, чего ждать.';
-
-  @override
-  String get takeSpoilerRequired =>
-      'Перед публикацией укажите, есть ли в отзыве спойлеры.';
-
-  @override
-  String get takeSpoilerBlurNote =>
-      'Другие увидят его размытым, пока не нажмут, чтобы открыть.';
 
   @override
   String get reviewVoteUp => 'За';
@@ -3796,15 +3630,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String get notificationsTabTakes => 'Мнения';
 
   @override
-  String get notificationsTabMentions => 'Упоминания';
-
-  @override
-  String get notificationsTabRequests => 'Заявки';
-
-  @override
-  String get notificationsGroupRequests => 'Новые подписчики';
-
-  @override
   String get notificationsGroupNew => 'Новые';
 
   @override
@@ -3820,9 +3645,6 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get notificationsUndo => 'Отменить';
-
-  @override
-  String get notificationsNothingHere => 'Здесь пока ничего нет.';
 
   @override
   String get notificationsTimeNow => 'сейчас';
@@ -3872,16 +3694,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get profileFollowingLower => 'подписок';
 
   @override
-  String profileBadgesEarned(int earned, int total) {
-    return 'Получено $earned из $total';
-  }
-
-  @override
   String get challengesTitle => 'Киночелленджи';
-
-  @override
-  String get challengesSubtitle =>
-      'Посмотрите все фильмы подборки и получите рамку профиля.';
 
   @override
   String get challengesSearchHint => 'Искать челленджи или фильмы';
@@ -3940,8 +3753,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get challengeBatmanTitle => 'Сага о Бэтмене';
 
   @override
-  String get challengeBatmanBlurb =>
-      'Посмотрите все фильмы о Бэтмене и получите рамку «Готэм».';
+  String get challengeBatmanBlurb => 'Посмотрите все фильмы о Бэтмене.';
 
   @override
   String challengeProgress(int watched, int total) {
@@ -3963,15 +3775,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String get challengeCompleted => 'Челлендж пройден!';
 
   @override
-  String get challengeEquip => 'Надеть рамку';
-
-  @override
-  String get challengeEquipped => 'Рамка надета';
-
-  @override
-  String get challengeReward => 'Награда';
-
-  @override
   String get challengeWatched => 'Просмотрено';
 
   @override
@@ -3988,42 +3791,18 @@ class AppLocalizationsRu extends AppLocalizations {
       'Не удалось начать челлендж. Попробуйте ещё раз.';
 
   @override
-  String get frameGothamTitle => 'Готэм';
-
-  @override
-  String frameGothamRequirement(int total) {
-    return 'Посмотрите все $total фильмов о Бэтмене';
-  }
-
-  @override
   String get challengeWizardingTitle => 'Волшебный мир';
 
   @override
   String get challengeWizardingBlurb =>
-      'Посмотрите все 8 фильмов о Гарри Поттере и получите рамку «Волшебник».';
-
-  @override
-  String get frameWizardingTitle => 'Волшебник';
-
-  @override
-  String frameWizardingRequirement(int total) {
-    return 'Посмотрите все $total фильмов о Гарри Поттере';
-  }
+      'Посмотрите все 8 фильмов о Гарри Поттере.';
 
   @override
   String get challengeHungerGamesTitle => 'Голодные игры';
 
   @override
   String get challengeHungerGamesBlurb =>
-      'Переживите все 5 фильмов «Голодных игр» и получите рамку «Трибут».';
-
-  @override
-  String get frameTributeTitle => 'Трибут';
-
-  @override
-  String frameTributeRequirement(int total) {
-    return 'Посмотрите все $total фильмов «Голодных игр»';
-  }
+      'Переживите все 5 фильмов «Голодных игр».';
 
   @override
   String get profileConnectionsSearch => 'Поиск по имени пользователя';
@@ -4057,10 +3836,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String get profileTopFive => 'Любимые фильмы';
 
   @override
-  String get challengesIntro =>
-      'Посмотрите все фильмы серии, чтобы получить рамку профиля. Нажмите на постер, чтобы отметить фильм просмотренным.';
-
-  @override
   String get challengesGroupContinue => 'Продолжить';
 
   @override
@@ -4070,14 +3845,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String challengesContinueWith(String title) {
     return 'Дальше: $title';
   }
-
-  @override
-  String challengesEquipNamed(String frame) {
-    return 'Надеть рамку «$frame»';
-  }
-
-  @override
-  String get challengesEquippedAsYours => 'Надета как ваша рамка';
 
   @override
   String challengesToGo(int count) {
@@ -4090,14 +3857,6 @@ class AppLocalizationsRu extends AppLocalizations {
       one: 'осталось $count',
     );
     return '$_temp0';
-  }
-
-  @override
-  String get challengesFrameUnlocked => 'Рамка открыта';
-
-  @override
-  String challengesFrameUnlockedNamed(String frame) {
-    return 'Рамка «$frame» открыта';
   }
 
   @override
@@ -4477,16 +4236,6 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get challengeNoReminders => 'Нет, спасибо';
-
-  @override
-  String notificationChallenge(String name, String title) {
-    return '$name бросает тебе вызов: посмотри «$title».';
-  }
-
-  @override
-  String notificationChallengeReminder(String name, String title) {
-    return 'Напоминание: $name ждёт, когда ты закончишь «$title».';
-  }
 
   @override
   String get viewAsList => 'Показать списком';
@@ -4978,7 +4727,7 @@ class AppLocalizationsRu extends AppLocalizations {
       'Не удалось загрузить более старые публикации.';
 
   @override
-  String get searchAllHint => 'Поиск фильмов и людей';
+  String get searchAllHint => 'Поиск фильмов, актёров, авторов и киноманов';
 
   @override
   String get searchTabFilms => 'Фильмы';
@@ -5506,9 +5255,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String get challengesGroupInvites => 'Тебя пригласили';
 
   @override
-  String get challengesGroupFrames => 'Выиграй рамку';
-
-  @override
   String get challengesGroupPeople => 'От участников';
 
   @override
@@ -5635,11 +5381,6 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String challengeUnmark(String title) {
     return 'Отметить $title как непросмотренный';
-  }
-
-  @override
-  String challengeWins(String frame) {
-    return 'Награда: рамка $frame';
   }
 
   @override
@@ -5907,7 +5648,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get privacyMembersSee =>
-      'Ваша обложка, описание и топ-5\nЧто вы посмотрели и хотите посмотреть\nПубличные челленджи и ваш прогресс в них';
+      'Ваша обложка, описание и топ-5\nЧто вы посмотрели и хотите посмотреть\nПубличные челленджи и ваш прогресс в них\nСколько дней подряд наполнено ваше ведро попкорна, если вы это не скрыли';
 
   @override
   String get privacyChosen => 'Те, кого вы выбрали';
@@ -5977,18 +5718,18 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get privacyDeviceBody =>
-      'BFilm запоминает там, что вы вошли, тему и язык, показ спойлеров, недавние поиски и просмотренные истории друзей. Ничто из этого не используется, чтобы следить за вами на других сайтах.';
+      'BFilm запоминает там, что вы вошли, тему и язык, показ спойлеров, вечернее напоминание, недавние поиски и просмотренные истории друзей. Ничто из этого не используется, чтобы следить за вами на других сайтах.';
 
   @override
   String get privacyDelete => 'Изменение и удаление';
 
   @override
   String get privacyDeleteBody =>
-      'Вы можете изменить или удалить свои мнения, темы, списки, челленджи и сообщения, а также поменять профиль в любое время. Удалённое сообщение стирается у всех участников чата.';
+      'Вы можете изменить или удалить свои мнения, темы, комментарии, списки, челленджи и сообщения, а также поменять профиль в любое время. Удалённое сообщение стирается у всех участников чата.';
 
   @override
   String get privacyDeleteAccount =>
-      'Кнопки для удаления комментария или всего аккаунта пока нет.';
+      'Кнопки для удаления всего аккаунта пока нет.';
 
   @override
   String privacyContact(String email) {
@@ -6363,11 +6104,11 @@ class AppLocalizationsRu extends AppLocalizations {
       'Тёмная для кино, светлая, чтобы делать вид, что работаете.';
 
   @override
-  String get tourProfileSay => 'А это вы: тейки, статистика, значки и обложка.';
+  String get tourProfileSay => 'А это вы: тейки, статистика и обложка.';
 
   @override
   String get tourProfileMore =>
-      'Получайте значки вроде «Изменил мнение». У меня такого нет. Я всегда права.';
+      'Передумали насчёт фильма? Измените свой тейк. Мне это не нужно. Я всегда права.';
 
   @override
   String get tourAskTrip => 'Прежде чем улететь: как вам путешествие?';
@@ -6541,24 +6282,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String get favoritesFind => 'Найди фильм, чтобы добавить';
 
   @override
-  String collectionByDirector(String name) {
-    return 'Режиссёр: $name.';
-  }
-
-  @override
-  String collectionByStudio(String name) {
-    return 'Избранные фильмы студии $name.';
-  }
-
-  @override
-  String collectionByActor(String name) {
-    return 'Избранные фильмы, в ролях: $name.';
-  }
-
-  @override
-  String get collectionSaga => 'Фильмы серии, чтобы смотреть с друзьями.';
-
-  @override
   String get challengePickTitle => 'Что посмотрите вместе?';
 
   @override
@@ -6574,9 +6297,6 @@ class AppLocalizationsRu extends AppLocalizations {
     );
     return '$_temp0';
   }
-
-  @override
-  String get filmTapRewatch => 'Нажми, если смотришь снова';
 
   @override
   String get filmLogRewatch => 'Отметить пересмотр';
@@ -6600,4 +6320,1079 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get filmRewatch => 'Пересмотр';
+
+  @override
+  String get authForgotTitle => 'Забыли пароль?';
+
+  @override
+  String get authForgotBody =>
+      'Введите почту. Мы пришлём код, чтобы задать новый.';
+
+  @override
+  String get authForgotSend => 'Отправить код';
+
+  @override
+  String get authCodeTitle => 'Проверьте почту';
+
+  @override
+  String authCodeBody(String email) {
+    return 'Если у $email есть аккаунт BFilm, код из 6 цифр уже в пути. Он действует 15 минут. Загляните и в спам.';
+  }
+
+  @override
+  String get authCodeLabel => 'Код из 6 цифр';
+
+  @override
+  String get authCodeWrong => 'Код неверный или устарел.';
+
+  @override
+  String get authCodeAgain => 'Отправить новый код';
+
+  @override
+  String authCodeAgainIn(int seconds) {
+    return 'Новый код через $seconds с';
+  }
+
+  @override
+  String get authNewPasswordTitle => 'Придумайте новый пароль';
+
+  @override
+  String get authNewPasswordBody =>
+      'Вы войдёте здесь и выйдете на других устройствах.';
+
+  @override
+  String get authNewPasswordSave => 'Сохранить и войти';
+
+  @override
+  String get authNewPasswordDone => 'Пароль изменён';
+
+  @override
+  String get authResetUnavailable =>
+      'Сейчас сбросить пароль нельзя. Попробуйте позже.';
+
+  @override
+  String get authResetTooMany =>
+      'Слишком много попыток. Подождите немного и попробуйте снова.';
+
+  @override
+  String get collectionWatchAll => 'Посмотри их все.';
+
+  @override
+  String filmYourTakes(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Твои мнения',
+      one: 'Твоё мнение',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get filmOtherTakes => 'Другие мнения';
+
+  @override
+  String get takeWriteAgain => 'Хочешь добавить что-то ещё?';
+
+  @override
+  String get takeMissingFeeling => 'Сначала выбери чувство';
+
+  @override
+  String takeEditLeftHours(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count часа',
+      many: '$count часов',
+      few: '$count часа',
+      one: '$count час',
+    );
+    return 'Можно изменить ещё $_temp0';
+  }
+
+  @override
+  String takeEditLeftMinutes(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count минуты',
+      many: '$count минут',
+      few: '$count минуты',
+      one: '$count минуту',
+    );
+    return 'Можно изменить ещё $_temp0';
+  }
+
+  @override
+  String get takeEditClosed =>
+      'Мнение можно менять 24 часа. Его всё ещё можно убрать в архив или удалить.';
+
+  @override
+  String get takeActionArchive => 'В архив';
+
+  @override
+  String get takeActionUnarchive => 'Вернуть';
+
+  @override
+  String get takeArchived => 'В архиве. Теперь это видишь только ты.';
+
+  @override
+  String get takeBroughtBack => 'Теперь это снова видят все.';
+
+  @override
+  String get takeArchiveFailed => 'Не получилось. Попробуй ещё раз.';
+
+  @override
+  String takesArchived(int count) {
+    return 'В архиве: $count';
+  }
+
+  @override
+  String get takesArchivedNote => 'Это видишь только ты.';
+
+  @override
+  String get filmNoStory => 'Описания пока нет.';
+
+  @override
+  String get streakTitle => 'Ведро попкорна';
+
+  @override
+  String streakDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count дня',
+      many: '$count дней',
+      few: '$count дня',
+      one: '$count день',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String streakInARow(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'дня подряд',
+      many: 'дней подряд',
+      few: 'дня подряд',
+      one: 'день подряд',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String streakRow(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count дня подряд',
+      many: '$count дней подряд',
+      few: '$count дня подряд',
+      one: '$count день подряд',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String streakDayNumber(int count) {
+    return 'День $count';
+  }
+
+  @override
+  String get streakSpilled => 'Твой попкорн рассыпался.';
+
+  @override
+  String streakSpilledBody(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Оно продержалось $count дня.',
+      many: 'Оно продержалось $count дней.',
+      few: 'Оно продержалось $count дня.',
+      one: 'Оно продержалось $count день.',
+    );
+    return '$_temp0 Начни наполнять снова сегодня.';
+  }
+
+  @override
+  String get streakEmpty => 'Твоё ведро пустое.';
+
+  @override
+  String get streakEmptyBody =>
+      'Сделай сегодня одну мелочь, и оно начнёт наполняться.';
+
+  @override
+  String get streakAtRisk => 'Твой попкорн вот-вот рассыплется.';
+
+  @override
+  String streakAtRiskBody(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Сделай одну мелочь до полуночи, и $count дня не пропадут.',
+      many: 'Сделай одну мелочь до полуночи, и $count дней не пропадут.',
+      few: 'Сделай одну мелочь до полуночи, и $count дня не пропадут.',
+      one: 'Сделай одну мелочь до полуночи, и $count день не пропадёт.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get streakNotYet => 'Сделай сегодня одну мелочь, чтобы его сохранить.';
+
+  @override
+  String get streakFull => 'Твоё ведро полное!';
+
+  @override
+  String streakMoreShort(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'До полного ведра $count дня',
+      many: 'До полного ведра $count дней',
+      few: 'До полного ведра $count дня',
+      one: 'До полного ведра $count день',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get streakSafe => 'На сегодня готово';
+
+  @override
+  String get streakReact => 'Отреагируй';
+
+  @override
+  String get streakReactBody => 'на мнение или фильм';
+
+  @override
+  String get streakComment => 'Прокомментируй';
+
+  @override
+  String get streakCommentBody => 'обсуждение';
+
+  @override
+  String get streakLog => 'Отметь фильм';
+
+  @override
+  String get streakLogBody => 'который посмотрел';
+
+  @override
+  String get streakSavePicture => 'Сохранить картинку';
+
+  @override
+  String streakShareText(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Моё ведро попкорна в BFilm не пустеет уже $count дня.',
+      many: 'Моё ведро попкорна в BFilm не пустеет уже $count дней.',
+      few: 'Моё ведро попкорна в BFilm не пустеет уже $count дня.',
+      one: 'Моё ведро попкорна в BFilm не пустеет уже $count день.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get streakOnProfile => 'Показывать рядом с именем';
+
+  @override
+  String get streakRemind => 'Напоминать в 20:00';
+
+  @override
+  String get streakRemindWeb => 'Работает, пока BFilm открыт в браузере';
+
+  @override
+  String get streakRemindOff =>
+      'Уведомления для BFilm выключены. Сначала разреши их в настройках.';
+
+  @override
+  String get guideStreakTitle => 'Заглядывай каждый день';
+
+  @override
+  String get guideStreak =>
+      'Отреагируй, прокомментируй или отметь фильм. Одной мелочи в день хватит, чтобы ведро попкорна не пустело.';
+
+  @override
+  String get guideStreakTry => 'Нажми, чтобы добавить день';
+
+  @override
+  String get privacyKeepStreak =>
+      'Ваше ведро попкорна: дни, когда вы реагировали, комментировали, публиковали или отмечали фильм, и разница ваших часов с мировым временем, чтобы день заканчивался в вашу полночь.';
+
+  @override
+  String noticeOnePerson(String name) {
+    return '$name';
+  }
+
+  @override
+  String noticeTwoPeople(String one, String two) {
+    return '$one и $two';
+  }
+
+  @override
+  String noticeManyPeople(String name, int count) {
+    return '$name и ещё $count';
+  }
+
+  @override
+  String noticeBothSeen(String film) {
+    return 'Вас объединяет «$film».';
+  }
+
+  @override
+  String get noticeFriendsNow => 'Теперь вы друзья. Начни разговор с фильма.';
+
+  @override
+  String noticePicked(String name, String film) {
+    return '$name советует тебе «$film»';
+  }
+
+  @override
+  String noticeSentTake(String name, String film) {
+    return '$name делится с тобой мнением о фильме «$film»';
+  }
+
+  @override
+  String noticeWatchedYours(String name, String film) {
+    return '$name посмотрел(а) «$film» по твоему совету';
+  }
+
+  @override
+  String noticeTheyFelt(String feeling) {
+    return 'Впечатление: $feeling';
+  }
+
+  @override
+  String noticeSaving(String name) {
+    return '$name хранит твой совет на потом';
+  }
+
+  @override
+  String noticeOnTheirList(String film) {
+    return '«$film» теперь в списке «Буду смотреть».';
+  }
+
+  @override
+  String noticeWroteAbout(String name, String film) {
+    return '$name пишет о фильме «$film»';
+  }
+
+  @override
+  String get noticeDoYouAgree => 'Этот фильм есть и у тебя. Что думаешь ты?';
+
+  @override
+  String noticeMadeList(String name, String list) {
+    return '$name собирает список «$list»';
+  }
+
+  @override
+  String noticeListSeen(String films, int seen) {
+    return '$films. Из них знаешь $seen.';
+  }
+
+  @override
+  String noticeOpinion(String name) {
+    return '$name хочет знать твоё мнение';
+  }
+
+  @override
+  String noticeAnsweredTake(int count, String who, String film) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$who отвечают на твоё мнение о фильме «$film»',
+      one: '$who отвечает на твоё мнение о фильме «$film»',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String noticeAnsweredPost(int count, String who) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$who отвечают на твой пост',
+      one: '$who отвечает на твой пост',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String noticeChangedMind(String name, String film) {
+    return '$name теперь иначе смотрит на «$film»';
+  }
+
+  @override
+  String noticeFairPoint(String name) {
+    return '$name думает иначе, но твои доводы ценит';
+  }
+
+  @override
+  String noticeReplied(String name) {
+    return '$name отвечает тебе';
+  }
+
+  @override
+  String noticeMentioned(String name) {
+    return '$name упоминает тебя';
+  }
+
+  @override
+  String noticeMentionedIn(String name, String list) {
+    return '$name упоминает тебя в списке «$list»';
+  }
+
+  @override
+  String noticeLikedTake(int count, String who, String film) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$who ставят лайк твоему мнению о фильме «$film»',
+      one: '$who ставит лайк твоему мнению о фильме «$film»',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String noticeLikedPost(int count, String who) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$who ставят лайк твоему посту',
+      one: '$who ставит лайк твоему посту',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String noticeLikedComment(int count, String who) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$who ставят лайк твоему комментарию',
+      one: '$who ставит лайк твоему комментарию',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String noticeLikedList(int count, String who, String list) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$who ставят лайк списку «$list»',
+      one: '$who ставит лайк списку «$list»',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String noticeListComment(int count, String who, String list) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$who пишут о списке «$list»',
+      one: '$who пишет о списке «$list»',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get noticeFirstAnswer => 'Первый ответ на твой вопрос';
+
+  @override
+  String get noticeTopicBusy => 'Твою тему обсуждают';
+
+  @override
+  String noticeAnswersToday(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count ответа за день',
+      many: '$count ответов за день',
+      few: '$count ответа за день',
+      one: '$count ответ за день',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String noticePollVotes(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count голоса в твоём опросе',
+      many: '$count голосов в твоём опросе',
+      few: '$count голоса в твоём опросе',
+      one: '$count голос в твоём опросе',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String noticeLeads(String option, int percent) {
+    return 'Впереди «$option»: $percent %';
+  }
+
+  @override
+  String noticeTakeSaves(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count человека хранят твой пост',
+      many: '$count человек хранят твой пост',
+      few: '$count человека хранят твой пост',
+      one: '$count человек хранит твой пост',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String noticeListSaves(int count, String list) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count человека хранят список «$list»',
+      many: '$count человек хранят список «$list»',
+      few: '$count человека хранят список «$list»',
+      one: '$count человек хранит список «$list»',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get noticeComeBack => 'К нему хотят вернуться.';
+
+  @override
+  String get noticeNextFromYou => 'Следующий фильм они могут выбрать у тебя.';
+
+  @override
+  String noticeTakeTop(String film) {
+    return 'Твоё мнение о фильме «$film» на первом месте';
+  }
+
+  @override
+  String get noticeMostLiked => 'Его лайкают чаще всех.';
+
+  @override
+  String noticeFeltSame(String name, String film) {
+    return 'У $name то же чувство: «$film»';
+  }
+
+  @override
+  String noticeBothSaid(String feeling) {
+    return 'Вы сказали одно и то же: $feeling.';
+  }
+
+  @override
+  String noticeYouLoved(String film, String name) {
+    return 'Ты в восторге от «$film». $name — нет.';
+  }
+
+  @override
+  String noticeTheyLoved(String name, String film) {
+    return '$name в восторге от «$film». Ты — нет.';
+  }
+
+  @override
+  String get noticeExplain => 'Кому-то придётся объясниться.';
+
+  @override
+  String noticeJustWatched(String name, String film) {
+    return '$name только что посмотрел(а) «$film»';
+  }
+
+  @override
+  String get noticeAskThem => 'Этот фильм ты знаешь. Спроси о впечатлениях.';
+
+  @override
+  String noticeFriendsWatched(int count, String film) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count друга посмотрели «$film» на этой неделе',
+      many: '$count друзей посмотрели «$film» на этой неделе',
+      few: '$count друга посмотрели «$film» на этой неделе',
+      one: '$count друг посмотрел «$film» на этой неделе',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get noticeNotYou => 'Остаёшься только ты.';
+
+  @override
+  String noticeWatchedFromList(String name, String film) {
+    return '$name посмотрел(а) «$film» из твоего списка';
+  }
+
+  @override
+  String noticeFilmMatch(String who, String film) {
+    return 'Ты и $who хотите посмотреть «$film»';
+  }
+
+  @override
+  String get noticeMovieNight => 'Устроим киновечер?';
+
+  @override
+  String noticeFilmBusy(String film) {
+    return 'Сейчас обсуждают «$film»';
+  }
+
+  @override
+  String noticeLastHour(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count ответа за час',
+      many: '$count ответов за час',
+      few: '$count ответа за час',
+      one: '$count ответ за час',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String noticeChallenge(String name, String title) {
+    return '$name бросает тебе вызов: «$title»';
+  }
+
+  @override
+  String noticeWaiting(String name) {
+    return '$name ждёт тебя';
+  }
+
+  @override
+  String noticeTookChallenge(String name) {
+    return '$name принимает твой вызов';
+  }
+
+  @override
+  String noticePassed(String name) {
+    return '$name тебя обгоняет';
+  }
+
+  @override
+  String get noticeOneLeft => 'Остался один фильм';
+
+  @override
+  String noticeFinishWith(String title, String film) {
+    return 'Заверши «$title»: остался «$film».';
+  }
+
+  @override
+  String noticeFinished(String name, String title) {
+    return '$name проходит «$title» до конца';
+  }
+
+  @override
+  String noticeToGo(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Тебе осталось $count фильма.',
+      many: 'Тебе осталось $count фильмов.',
+      few: 'Тебе осталось $count фильма.',
+      one: 'Тебе остался $count фильм.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get noticeLastOne => 'Все уже закончили, кроме тебя';
+
+  @override
+  String noticeKeepSeat(String title) {
+    return '«$title». Место для тебя держат.';
+  }
+
+  @override
+  String noticeYouFinished(String title) {
+    return '«$title»: пройдено до конца';
+  }
+
+  @override
+  String get noticeBucketFull => 'Твоё ведро полное!';
+
+  @override
+  String noticeShowOff(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count дня подряд.',
+      many: '$count дней подряд.',
+      few: '$count дня подряд.',
+      one: '$count день подряд.',
+    );
+    return '$_temp0 Покажи всем.';
+  }
+
+  @override
+  String noticeWhy(String feeling) {
+    return 'Твоё чувство: $feeling. Почему?';
+  }
+
+  @override
+  String noticeStillFresh(String film) {
+    return '«$film» ещё свеж в памяти.';
+  }
+
+  @override
+  String noticeWaits(String film) {
+    return '«$film» всё ещё ждёт тебя';
+  }
+
+  @override
+  String noticeWeeks(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count недели',
+      many: '$count недель',
+      few: '$count недели',
+      one: '$count неделю',
+    );
+    return 'В списке «Буду смотреть» уже $_temp0.';
+  }
+
+  @override
+  String noticeOnService(String film, String service) {
+    return '«$film» теперь на $service';
+  }
+
+  @override
+  String get noticeItsOnYours => 'Он в твоём списке «Буду смотреть».';
+
+  @override
+  String noticeOut(String film) {
+    return '«$film» уже вышел';
+  }
+
+  @override
+  String get noticeWaitedFor => 'Ты ждёшь этот фильм.';
+
+  @override
+  String noticeYearAgo(String film) {
+    return 'Год назад был «$film»';
+  }
+
+  @override
+  String noticeStillTrue(String feeling) {
+    return 'Твоё чувство тогда: $feeling. А сейчас?';
+  }
+
+  @override
+  String get noticeSeeAgain => 'Пересмотрим?';
+
+  @override
+  String noticeFilmCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Уже $count фильма',
+      many: 'Уже $count фильмов',
+      few: 'Уже $count фильма',
+      one: 'Уже $count фильм',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String noticeNumberWas(int count, String film) {
+    return 'Номер $count — «$film».';
+  }
+
+  @override
+  String noticeTopThree(int rank) {
+    return 'На прошлой неделе ты — номер $rank';
+  }
+
+  @override
+  String get noticeAmongLiked => 'Твои мнения — среди самых любимых.';
+
+  @override
+  String get noticeWeek => 'Твоя неделя в кино';
+
+  @override
+  String noticeWeekMostly(String films, String feeling) {
+    return '$films, чаще всего — $feeling.';
+  }
+
+  @override
+  String noticeClosest(String name) {
+    return 'Ближе всех к тебе: $name.';
+  }
+
+  @override
+  String noticeFriendsAway(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Друзья посмотрели $count фильма',
+      many: 'Друзья посмотрели $count фильмов',
+      few: 'Друзья посмотрели $count фильма',
+      one: 'Друзья посмотрели $count фильм',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get noticeWhileAway => 'Пока тебя не было.';
+
+  @override
+  String noticeCameUp(String film, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count раза',
+      many: '$count раз',
+      few: '$count раза',
+      one: '$count раз',
+    );
+    return '«$film» встречается $_temp0.';
+  }
+
+  @override
+  String get noticeBetterTogether => 'С друзьями кино лучше';
+
+  @override
+  String get noticeTrust => 'Найди того, чьему вкусу доверяешь.';
+
+  @override
+  String get noticeEditClosing => 'Последний час, чтобы изменить мнение';
+
+  @override
+  String noticeStaysAsIs(String film) {
+    return 'О фильме «$film». Потом текст не изменить.';
+  }
+
+  @override
+  String noticeMinutesLeft(int count) {
+    return 'ещё $count мин';
+  }
+
+  @override
+  String get noticePassword => 'Твой пароль изменён';
+
+  @override
+  String get noticeSecure => 'Это не ты? Защити аккаунт.';
+
+  @override
+  String get noticeEmail => 'Твоя почта изменена';
+
+  @override
+  String noticeEmailNow(String email) {
+    return 'Теперь это $email. Это не ты?';
+  }
+
+  @override
+  String get noticeAddToWatch => 'Буду смотреть';
+
+  @override
+  String get noticeOnToWatch => 'В «Буду смотреть»';
+
+  @override
+  String noticeKeptTold(String name) {
+    return 'В «Буду смотреть». $name знает.';
+  }
+
+  @override
+  String get noticeRead => 'Читать';
+
+  @override
+  String get noticeAsk => 'Спросить';
+
+  @override
+  String get noticeTalk => 'Обсудить';
+
+  @override
+  String get noticeSeeList => 'Открыть список';
+
+  @override
+  String get noticeAnswer => 'Ответить';
+
+  @override
+  String get noticeJoinIn => 'Присоединиться';
+
+  @override
+  String get noticeSeeResult => 'Посмотреть итог';
+
+  @override
+  String get noticePlan => 'Выбрать вечер';
+
+  @override
+  String get noticeWatchNext => 'К следующему фильму';
+
+  @override
+  String get noticeSeeRace => 'Смотреть гонку';
+
+  @override
+  String get noticeCatchUp => 'Догнать';
+
+  @override
+  String get noticeCongratulate => 'Поздравить';
+
+  @override
+  String get noticeSeeIt => 'Посмотреть';
+
+  @override
+  String get noticeStartAgain => 'Начать заново';
+
+  @override
+  String get noticeSaveBucket => 'Спасти';
+
+  @override
+  String get noticeSeeFilm => 'Открыть фильм';
+
+  @override
+  String get noticeSeeStats => 'Смотреть статистику';
+
+  @override
+  String get noticeSeeBoard => 'Открыть рейтинг';
+
+  @override
+  String get noticeNotMe => 'Это не я';
+
+  @override
+  String get noticeYouReplied => 'Ответ отправлен';
+
+  @override
+  String get noticeYouAreIn => 'Ты участвуешь';
+
+  @override
+  String noticeDraftAsk(String film) {
+    return 'Как тебе «$film»?';
+  }
+
+  @override
+  String noticeDraftNight(String film) {
+    return 'Посмотрим «$film»? В какой вечер тебе удобно?';
+  }
+
+  @override
+  String noticeDraftWellDone(String title) {
+    return 'Поздравляю с «$title»!';
+  }
+
+  @override
+  String get noticeTabAnswers => 'Ответы';
+
+  @override
+  String get noticeTabYou => 'Ты';
+
+  @override
+  String get noticeFewer => 'Меньше такого';
+
+  @override
+  String noticeQuietNow(String part) {
+    return '$part: теперь без сигналов';
+  }
+
+  @override
+  String get noticeSettingsHint =>
+      'Выключенное остаётся в списке, но без цифр и баннеров.';
+
+  @override
+  String get noticeSetFriends => 'Друзья и советы';
+
+  @override
+  String get noticeSetAnswers => 'Ответы и лайки';
+
+  @override
+  String get noticeSetCommon => 'Общие фильмы';
+
+  @override
+  String get noticeSetChats => 'Чаты';
+
+  @override
+  String get noticeSetMe => 'Попкорн, напоминания и итоги';
+
+  @override
+  String get noticeSetMatch => 'Когда вы хотите посмотреть один фильм';
+
+  @override
+  String get noticeSetMatchBody =>
+      'Сообщит тебе и другу, когда один фильм есть в обоих списках. Только если друг тоже это включит.';
+
+  @override
+  String get noticeSafetyNote => 'Безопасность аккаунта включена всегда.';
+
+  @override
+  String noticeNewMessages(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count новых сообщения',
+      many: '$count новых сообщений',
+      few: '$count новых сообщения',
+      one: '$count новое сообщение',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String noticeAddedYou(String name, String group) {
+    return '$name добавляет тебя в «$group»';
+  }
+
+  @override
+  String get noticeSayHello => 'Поздороваться';
+
+  @override
+  String noticeChoosing(String group) {
+    return '«$group» выбирает';
+  }
+
+  @override
+  String get noticeVote => 'Голосовать';
+
+  @override
+  String noticeReacted(String name) {
+    return '$name реагирует на твоё сообщение';
+  }
+
+  @override
+  String noticeShouldStay(String group) {
+    return 'Оставить «$group»?';
+  }
+
+  @override
+  String get noticeOwnerLeaves => 'Владелец хочет уйти. У тебя 24 часа.';
+
+  @override
+  String noticeWhoOwns(String group) {
+    return 'Кому передать «$group»?';
+  }
+
+  @override
+  String get noticeGroupStays => 'Группа остаётся. Выбери, кто будет главным.';
+
+  @override
+  String noticeGroupYours(String group) {
+    return '«$group» теперь в твоих руках';
+  }
+
+  @override
+  String get noticeHourToVote => 'Остался час на голосование';
+
+  @override
+  String get topicEditTitle => 'Изменить тему';
+
+  @override
+  String get commentEditTitle => 'Изменить комментарий';
+
+  @override
+  String get editSaved => 'Изменения сохранены.';
+
+  @override
+  String get commentDeleteTitle => 'Удалить этот комментарий?';
+
+  @override
+  String get commentDeleteBody => 'Он исчезнет для всех вместе с ответами.';
+
+  @override
+  String get commentDeleted => 'Комментарий удалён.';
 }

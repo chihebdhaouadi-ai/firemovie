@@ -6,17 +6,20 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 
+import '../../../core/theme/ios_icons.dart';
 import '../../../core/widgets/app_sheet.dart';
 import '../../../core/l10n_context.dart';
 import '../../../core/layout/window_size.dart';
 import '../../../core/motion.dart';
 import '../../../core/theme/home_look.dart';
 import '../../../core/widgets/avatar_frame.dart';
+import '../../../core/widgets/ios_glass.dart';
 import '../../../core/widgets/luxe_palette.dart';
 import '../../find/data/find_repository.dart';
 import '../data/messaging_models.dart';
 import 'chat_look.dart';
 import 'chat_message_tile.dart';
+import '../../home/views/widgets/calm/ios_parts.dart';
 import 'emoji_panel.dart';
 
 /// Largest photo or video a member may send.
@@ -30,6 +33,7 @@ Future<T?> _sheet<T>(BuildContext context, WidgetBuilder builder) =>
     showAppSheet<T>(
       context: context,
       isScrollControlled: true,
+      showDragHandle: isGlassLook(context) ? true : null,
       backgroundColor: LuxeColors.bg,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
@@ -67,7 +71,7 @@ class SheetBody extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => SingleChildScrollView(
-        padding: const EdgeInsets.fromLTRB(16, 20, 16, 16),
+        padding: EdgeInsets.fromLTRB(16, isGlassLook(context) ? 0 : 20, 16, 16),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
@@ -121,10 +125,12 @@ class SheetOption extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Material(
-        color: Colors.transparent,
+        color: isGlassLook(context) ? HomeLook.soft : Colors.transparent,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(20),
-          side: BorderSide(color: LuxeColors.hair),
+          side: isGlassLook(context)
+              ? BorderSide.none
+              : BorderSide(color: LuxeColors.hair),
         ),
         child: InkWell(
           borderRadius: BorderRadius.circular(20),
@@ -171,10 +177,11 @@ class SheetButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final ios = isGlassLook(context);
     final fill = danger
         ? const Color(0xFFB3402F)
         : outlined
-            ? Colors.transparent
+            ? (ios ? HomeLook.soft : Colors.transparent)
             : LuxeColors.text;
     final ink = danger
         ? Colors.white
@@ -186,7 +193,7 @@ class SheetButton extends StatelessWidget {
       child: Material(
         color: fill,
         shape: StadiumBorder(
-          side: BorderSide(color: outlined ? LuxeColors.hair : fill),
+          side: BorderSide(color: outlined && !ios ? LuxeColors.hair : fill),
         ),
         child: InkWell(
           customBorder: const StadiumBorder(),
@@ -232,7 +239,7 @@ class MemberRow extends StatelessWidget {
             decoration: BoxDecoration(
               color: selected ? LuxeColors.surface : null,
               borderRadius: BorderRadius.circular(16),
-              border: selected
+              border: selected && !isGlassLook(context)
                   ? Border.all(color: LuxeColors.text, width: 2)
                   : null,
             ),
@@ -242,8 +249,6 @@ class MemberRow extends StatelessWidget {
                   size: 38,
                   avatarUrl: user.avatarUrl,
                   initial: user.initial,
-                  framed: false,
-                  animate: false,
                   ringWidth: 0,
                 ),
                 const SizedBox(width: 12),
@@ -252,6 +257,8 @@ class MemberRow extends StatelessWidget {
                       style: TextStyle(color: LuxeColors.text, fontSize: 15)),
                 ),
                 if (trailing != null) trailing!,
+                if (selected && trailing == null && isGlassLook(context))
+                  const IosTick(on: true),
               ],
             ),
           ),
@@ -429,8 +436,10 @@ Future<T?> showChatMenu<T>(
   required List<ChatMenuItem<T>> items,
 }) {
   final wide = WindowSizeClass.of(context).hasSideNav;
+  final ios = isGlassLook(context);
   return showAppSheet<T>(
     menu: true,
+    showDragHandle: ios ? true : null,
     context: context,
     isScrollControlled: true,
     backgroundColor: LuxeColors.bg,
@@ -439,30 +448,53 @@ Future<T?> showChatMenu<T>(
     ),
     builder: (context) => SafeArea(
       child: SingleChildScrollView(
-        padding: EdgeInsets.fromLTRB(6, wide ? 0 : 16, 6, wide ? 6 : 12),
+        padding: ios
+            ? const EdgeInsets.fromLTRB(16, 0, 16, 16)
+            : EdgeInsets.fromLTRB(6, wide ? 0 : 16, 6, wide ? 6 : 12),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             if (!wide)
               Padding(
-                padding: const EdgeInsets.fromLTRB(14, 0, 14, 8),
+                padding: ios
+                    ? const EdgeInsets.fromLTRB(4, 0, 4, 14)
+                    : const EdgeInsets.fromLTRB(14, 0, 14, 8),
                 child: Text(
                   title,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: HomeLook.heading,
+                  style: ios
+                      ? HomeLook.text(20,
+                          weight: FontWeight.w600, color: HomeLook.ink)
+                      : HomeLook.heading,
                 ),
               ),
-            for (final item in items)
-              ChatMenuRow(
-                key: item.key,
-                icon: item.icon,
-                label: item.label,
-                detail: wide ? null : item.detail,
-                danger: item.danger,
-                onTap: () => Navigator.of(context).pop(item.value),
-              ),
+            if (ios)
+              IosGroup(
+                indent: 54,
+                children: [
+                  for (final item in items)
+                    ChatMenuRow(
+                      key: item.key,
+                      icon: item.icon,
+                      label: item.label,
+                      detail: wide ? null : item.detail,
+                      danger: item.danger,
+                      onTap: () => Navigator.of(context).pop(item.value),
+                    ),
+                ],
+              )
+            else
+              for (final item in items)
+                ChatMenuRow(
+                  key: item.key,
+                  icon: item.icon,
+                  label: item.label,
+                  detail: wide ? null : item.detail,
+                  danger: item.danger,
+                  onTap: () => Navigator.of(context).pop(item.value),
+                ),
           ],
         ),
       ),
@@ -490,6 +522,7 @@ class ChatMenuRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final color = danger ? ChatLook.danger : LuxeColors.text;
+    final ios = isGlassLook(context);
     return Material(
       type: MaterialType.transparency,
       child: InkWell(
@@ -497,16 +530,20 @@ class ChatMenuRow extends StatelessWidget {
         onTap: onTap,
         child: Container(
           constraints: const BoxConstraints(minHeight: 44),
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+          padding: EdgeInsets.symmetric(horizontal: ios ? 16 : 12, vertical: 8),
           child: Row(
             children: [
-              Icon(icon, size: 18, color: color),
-              const SizedBox(width: 14),
+              Icon(platformIcon(context, icon),
+                  size: ios ? 20 : 18,
+                  color: ios && !danger ? HomeLook.accent : color),
+              SizedBox(width: ios ? 16 : 14),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(label, style: TextStyle(color: color, fontSize: 15)),
+                    Text(label,
+                        style:
+                            TextStyle(color: color, fontSize: ios ? 16 : 15)),
                     if (detail case final detail?)
                       Text(
                         detail,
@@ -1017,8 +1054,6 @@ Future<MemberAction?> showMemberSheet(
         size: 38,
         avatarUrl: member.avatarUrl,
         initial: member.initial,
-        framed: false,
-        animate: false,
         ringWidth: 0,
       ),
       children: [
@@ -1283,7 +1318,8 @@ Future<HoldResult?> showHoldMenu(
                             child: SizedBox(
                               width: 44,
                               height: 44,
-                              child: Icon(BootstrapIcons.plus_lg,
+                              child: Icon(
+                                  platformIcon(context, BootstrapIcons.plus_lg),
                                   color: LuxeColors.text),
                             ),
                           ),

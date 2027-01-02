@@ -37,7 +37,10 @@ void main() {
           size: size,
         );
         expect(tester.takeException(), isNull);
-        expect(find.byType(ShimmerBox), findsWidgets);
+        expect(
+            find.byType(
+                shape == LoadingShape.feelings ? ShimmerComb : ShimmerBox),
+            findsWidgets);
       });
     }
   }

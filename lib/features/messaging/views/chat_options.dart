@@ -3,6 +3,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
+import '../../../core/widgets/app_toast.dart';
 import '../../../core/widgets/shimmer_loading.dart';
 import '../../../core/l10n_context.dart';
 import '../../../core/widgets/luxe_palette.dart';
@@ -148,7 +149,8 @@ List<(ChatOption, String, bool)> chatOptionLabels(
 }
 
 /// Runs [option] on [conversation], asking first when it can't be undone,
-/// and says what happened in a snack bar. Null when cancelled or failed.
+/// and says what happened. Null when
+/// cancelled or failed.
 Future<ChatOptionResult?> runChatOption(
   BuildContext context, {
   required ChatOption option,
@@ -158,13 +160,8 @@ Future<ChatOptionResult?> runChatOption(
 }) async {
   final l10n = context.l10n;
   final messenger = ScaffoldMessenger.of(context);
-  void toast(String text) => messenger
-    ..hideCurrentSnackBar()
-    ..showSnackBar(SnackBar(
-      content: Text(text),
-      behavior: SnackBarBehavior.floating,
-      duration: const Duration(milliseconds: 1800),
-    ));
+  void say(String text, {ToastKind kind = ToastKind.done, IconData? icon}) =>
+      messenger.toast(text, kind: kind, icon: icon);
   final id = conversation.id;
   final friend = directFriend(conversation, meId);
 
@@ -176,7 +173,11 @@ Future<ChatOptionResult?> runChatOption(
       case ChatOption.mute:
         final muted = !conversation.muted;
         final updated = await repository.updateSettings(id, muted: muted);
-        toast(muted ? l10n.chatMutedToast : l10n.chatUnmutedToast);
+        say(
+          muted ? l10n.chatMutedToast : l10n.chatUnmutedToast,
+          kind: ToastKind.info,
+          icon: muted ? BootstrapIcons.bell_slash : BootstrapIcons.bell,
+        );
         return ChatUpdated(updated);
       case ChatOption.unread:
         return ChatUpdated(await repository.updateSettings(id,
@@ -190,7 +191,7 @@ Future<ChatOptionResult?> runChatOption(
         );
         if (!ok) return null;
         final updated = await repository.clearHistory(id);
-        toast(l10n.chatCleared);
+        say(l10n.chatCleared, kind: ToastKind.removed);
         return ChatUpdated(updated);
       case ChatOption.delete:
         final ok = await confirmAction(
@@ -201,13 +202,14 @@ Future<ChatOptionResult?> runChatOption(
         );
         if (!ok) return null;
         await repository.deleteChat(id);
-        toast(l10n.chatChatDeleted);
+        say(l10n.chatChatDeleted,
+            icon: BootstrapIcons.trash3, kind: ToastKind.removed);
         return const ChatRemoved();
       case ChatOption.block:
         if (friend == null) return null;
         if (conversation.block == ChatBlock.byMe) {
           await repository.unblock(friend.id);
-          toast(l10n.chatUnblockedToast(friend.username));
+          say(l10n.chatUnblockedToast(friend.username));
           return ChatUpdated(conversation.copyWith(block: ChatBlock.none));
         }
         final ok = await confirmAction(
@@ -218,11 +220,12 @@ Future<ChatOptionResult?> runChatOption(
         );
         if (!ok) return null;
         await repository.block(friend.id);
-        toast(l10n.chatBlockedToast(friend.username));
+        say(l10n.chatBlockedToast(friend.username),
+            icon: BootstrapIcons.slash_circle, kind: ToastKind.removed);
         return ChatUpdated(conversation.copyWith(block: ChatBlock.byMe));
     }
   } on Exception {
-    toast(l10n.chatActionFailed);
+    say(l10n.chatActionFailed, kind: ToastKind.failed);
     return null;
   }
 }
@@ -349,7 +352,7 @@ class _BlockedSheetState extends State<_BlockedSheet> {
             ]);
       }
     } on Exception {
-      messenger.showSnackBar(SnackBar(content: Text(failed)));
+      messenger.toastFailed(failed);
     }
   }
 

@@ -1,3 +1,4 @@
+import '../motion.dart';
 import '../layout/window_size.dart';
 import 'package:flutter/material.dart';
 
@@ -314,6 +315,11 @@ abstract final class AppTheme {
           letterSpacing: 0),
     );
 
+    // Menus, dialogs, tips and toasts; `HomeLook.raised`.
+    final raised = p.isDark ? const Color(0xFF232322) : const Color(0xFFFFFFFF);
+    final edge = BorderSide(
+        color: p.isDark ? const Color(0x1FFFFFFF) : const Color(0x14000000));
+
     final theme = ThemeData(
       useMaterial3: true,
       brightness: p.brightness,
@@ -337,10 +343,103 @@ abstract final class AppTheme {
         centerTitle: false,
       ),
       snackBarTheme: SnackBarThemeData(
-        backgroundColor: p.surfaceRaised,
-        contentTextStyle: TextStyle(color: p.textPrimary, fontFamily: p.font),
+        backgroundColor: raised,
+        contentTextStyle:
+            TextStyle(color: p.textPrimary, fontFamily: p.font, fontSize: 15),
         actionTextColor: p.accentGlow,
         behavior: SnackBarBehavior.floating,
+        elevation: 12,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(22),
+          side: edge,
+        ),
+      ),
+      // What opens over a page shares one surface: its corners, its shadow
+      // and a colour a step above the cards.
+      dialogTheme: DialogThemeData(
+        backgroundColor: raised,
+        surfaceTintColor: Colors.transparent,
+        elevation: 24,
+        shadowColor: const Color(0x80000000),
+        barrierColor: const Color(0x8C000000),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(28)),
+        titleTextStyle: TextStyle(
+            color: p.textPrimary,
+            fontFamily: p.font,
+            fontFamilyFallback: AppFonts.fallback,
+            fontSize: 20,
+            fontWeight: FontWeight.w600,
+            height: 1.25),
+        contentTextStyle: TextStyle(
+            color: p.textSecondary,
+            fontFamily: p.font,
+            fontFamilyFallback: AppFonts.fallback,
+            fontSize: 15,
+            height: 1.5),
+      ),
+      popupMenuTheme: PopupMenuThemeData(
+        color: raised,
+        surfaceTintColor: Colors.transparent,
+        elevation: 18,
+        shadowColor: const Color(0x80000000),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(18),
+          side: edge,
+        ),
+        menuPadding: const EdgeInsets.symmetric(vertical: 6),
+        textStyle: TextStyle(
+            color: p.textPrimary,
+            fontFamily: p.font,
+            fontFamilyFallback: AppFonts.fallback,
+            fontSize: 15,
+            fontWeight: FontWeight.w500),
+      ),
+      menuTheme: MenuThemeData(
+        style: MenuStyle(
+          backgroundColor: WidgetStatePropertyAll(raised),
+          surfaceTintColor: const WidgetStatePropertyAll(Colors.transparent),
+          elevation: const WidgetStatePropertyAll(18),
+          shadowColor: const WidgetStatePropertyAll(Color(0x80000000)),
+          padding: const WidgetStatePropertyAll(EdgeInsets.all(6)),
+          shape: WidgetStatePropertyAll(
+            RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(18),
+              side: edge,
+            ),
+          ),
+        ),
+      ),
+      tooltipTheme: TooltipThemeData(
+        waitDuration: const Duration(milliseconds: 500),
+        padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 7),
+        verticalOffset: 28,
+        textStyle: TextStyle(
+            color: p.textPrimary,
+            fontFamily: p.font,
+            fontFamilyFallback: AppFonts.fallback,
+            fontSize: 13),
+        decoration: BoxDecoration(
+          color: raised,
+          borderRadius: BorderRadius.circular(10),
+          border: Border.fromBorderSide(edge),
+          boxShadow: const [
+            BoxShadow(
+                color: Color(0x4D000000), blurRadius: 18, offset: Offset(0, 6)),
+          ],
+        ),
+      ),
+      scrollbarTheme: ScrollbarThemeData(
+        thickness: const WidgetStatePropertyAll(7),
+        radius: const Radius.circular(8),
+        crossAxisMargin: 3,
+        mainAxisMargin: 6,
+        thumbColor: WidgetStateProperty.resolveWith(
+            (states) => p.textPrimary.withValues(
+                alpha: states.contains(WidgetState.dragged)
+                    ? .5
+                    : states.contains(WidgetState.hovered)
+                        ? .38
+                        : .2)),
       ),
       extensions: [AppTokens.light, p],
     );
@@ -394,7 +493,6 @@ abstract final class AppTheme {
         style: TextButton.styleFrom(foregroundColor: p.textPrimary),
       ),
       dividerTheme: DividerThemeData(color: p.luxeHair, thickness: 1),
-      dialogTheme: DialogThemeData(backgroundColor: p.background),
       bottomSheetTheme: BottomSheetThemeData(
         backgroundColor: p.background,
         modalBackgroundColor: p.background,
@@ -422,5 +520,5 @@ extension AppThemeContext on BuildContext {
   AppTokens get tokens => Theme.of(this).extension<AppTokens>()!;
 
   Duration motion(Duration duration) =>
-      MediaQuery.disableAnimationsOf(this) ? Duration.zero : duration;
+      !motionEnabled(this) ? Duration.zero : duration;
 }

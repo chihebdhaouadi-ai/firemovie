@@ -82,6 +82,28 @@ void main() {
     expect((asked, taps), (1, 0));
   });
 
+  testWidgets('a wide post of the glass look shows as many covers as fit',
+      variant: TargetPlatformVariant.only(TargetPlatform.iOS), (tester) async {
+    final row = find.byType(CoverReel);
+    // Seven in 600 px: the last of them ends inside the post.
+    await pump(tester);
+    expect(tester.getRect(_cover(6)).right,
+        lessThanOrEqualTo(tester.getRect(row).left + 600));
+    expect(tester.getRect(_cover(6)).right,
+        greaterThan(tester.getRect(row).left + 500));
+    // All of a list of six, so there is nothing to scroll.
+    await pump(tester, total: 6);
+    expect(_cover(5), findsOneWidget);
+    await tester.drag(row, const Offset(-300, 0));
+    await tester.pumpAndSettle();
+    expect(
+        tester.getRect(_cover(0)).left, closeTo(tester.getRect(row).left, .5));
+    // A short one keeps its five places.
+    await pump(tester, total: 3);
+    expect(tester.getRect(_cover(0)).width, 120);
+    expect(_cover(3), findsNothing);
+  });
+
   testWidgets('a short list leaves its other places open', (tester) async {
     await pump(tester, total: 3);
     final first = tester.getRect(_cover(0));

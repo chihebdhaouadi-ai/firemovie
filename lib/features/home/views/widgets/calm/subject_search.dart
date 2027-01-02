@@ -13,6 +13,7 @@ import '../../../../find/data/suggestion.dart';
 import '../../../data/home_models.dart';
 import '../film_tile.dart';
 import '../take_summary_card.dart' show absoluteApiUrl;
+import '../../../../../core/widgets/ios_glass.dart';
 import 'calm_controls.dart';
 
 /// What someone is known as, in the viewer's language. The server sends
@@ -445,7 +446,8 @@ class _FoundRow extends StatelessWidget {
                     TextSpan(children: _emphasised(name, query)),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: HomeLook.text(15, color: HomeLook.ink),
+                    style: HomeLook.text(isGlassPhone(context) ? 16 : 15,
+                        color: HomeLook.ink),
                   ),
                   if (detail.isNotEmpty)
                     Text(detail,

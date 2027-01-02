@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import 'package:film_wise_mobile/core/layout/window_size.dart';
 import '../../../../../core/l10n_context.dart';
 import '../../../../../core/theme/home_look.dart';
+import '../../../../../core/widgets/ios_glass.dart';
 import '../../../../../core/widgets/shimmer_loading.dart';
 import '../../../../movie_lists/data/movie_list.dart';
 import '../../../../movie_lists/data/movie_list_repository.dart';
@@ -134,13 +135,15 @@ class ListWall extends StatelessWidget {
   @override
   Widget build(BuildContext context) => LayoutBuilder(
         builder: (context, constraints) {
-          const gap = 28.0;
+          final glass =
+              isGlassLook(context) && WindowSizeClass.of(context).hasSideNav;
+          final gap = glass ? 20.0 : 28.0;
           // Covers need the width: one list across on phones.
           final columns = (constraints.maxWidth / 300).floor().clamp(1, 3);
           final width = (constraints.maxWidth - gap * (columns - 1)) / columns;
           return Wrap(
             spacing: gap,
-            runSpacing: 36,
+            runSpacing: glass ? 20 : 36,
             children: [
               for (final list in lists)
                 SizedBox(
@@ -179,40 +182,67 @@ class _ListTile extends StatelessWidget {
     return CalmTap(
       key: ValueKey('shelf-list-${list.id}'),
       onTap: onTap,
-      radius: 14,
+      radius: 24,
       label: '${list.name}, $facts',
-      builder: (context, hovered) => Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          PosterRow(posters: list.posters, total: list.filmCount),
-          const SizedBox(height: 10),
-          // The size stands beside the name, as on the lists in Explore.
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.baseline,
-            textBaseline: TextBaseline.alphabetic,
-            children: [
-              Flexible(
-                child: Text(
-                  list.name,
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                  style: HomeLook.title(17),
+      builder: (context, hovered) => _onGround(
+        context,
+        hovered: hovered,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            PosterRow(posters: list.posters, total: list.filmCount),
+            const SizedBox(height: 10),
+            // The size stands beside the name, as on the lists in Explore.
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.baseline,
+              textBaseline: TextBaseline.alphabetic,
+              children: [
+                Flexible(
+                  child: Text(
+                    list.name,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: HomeLook.title(17),
+                  ),
                 ),
-              ),
-              const SizedBox(width: 10),
-              Text(l10n.listFilmCount(list.filmCount),
+                const SizedBox(width: 10),
+                Text(l10n.listFilmCount(list.filmCount),
+                    style: HomeLook.text(13, color: HomeLook.muted)),
+              ],
+            ),
+            if (showOwner) ...[
+              const SizedBox(height: 3),
+              Text(l10n.listBy(list.owner.username),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                   style: HomeLook.text(13, color: HomeLook.muted)),
             ],
-          ),
-          if (showOwner) ...[
-            const SizedBox(height: 3),
-            Text(l10n.listBy(list.owner.username),
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: HomeLook.text(13, color: HomeLook.muted)),
           ],
-        ],
+        ),
       ),
     );
   }
+
+  /// A card on wide windows of the glass look.
+  Widget _onGround(
+    BuildContext context, {
+    required bool hovered,
+    required Widget child,
+  }) =>
+      isGlassLook(context) && WindowSizeClass.of(context).hasSideNav
+          ? CalmLift(
+              lifted: hovered,
+              radius: 24,
+              by: 1.02,
+              child: Container(
+                padding: const EdgeInsets.all(18),
+                decoration: BoxDecoration(
+                  color: hovered ? HomeLook.cardHover : HomeLook.card,
+                  borderRadius: BorderRadius.circular(24),
+                  border: Border.all(color: HomeLook.line),
+                ),
+                child: child,
+              ),
+            )
+          : child;
 }

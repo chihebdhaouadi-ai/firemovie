@@ -5,12 +5,15 @@ import 'package:flutter/services.dart';
 
 import '../../../../core/l10n_context.dart';
 import '../../../../core/theme/app_theme.dart';
+import '../../../../core/theme/home_look.dart';
+import '../../../../core/widgets/ios_glass.dart';
 import '../../../../core/widgets/luxe_palette.dart';
 import '../../data/movie.dart';
 import 'add_button.dart';
 
 /// One search result row: poster, title/year, director, optional genre chip,
 /// and a trailing add action. The row opens details; long-press reveals a menu.
+/// Wide pages of the glass look have larger rows, for a card.
 class ResultTile extends StatelessWidget {
   const ResultTile({
     super.key,
@@ -38,6 +41,11 @@ class ResultTile extends StatelessWidget {
     final tokens = context.tokens;
     final l10n = context.l10n;
     final directedBy = movie.director;
+    final large = isGlassRoomy(context);
+    final small = Theme.of(context)
+        .textTheme
+        .bodySmall
+        ?.copyWith(fontSize: large ? 15 : null);
     final action = added ? l10n.findActionAdded : l10n.findActionAdd;
 
     final semanticsLabel = l10n.findResultSemantics(
@@ -47,10 +55,11 @@ class ResultTile extends StatelessWidget {
       action,
     );
 
-    return Semantics(
+    final row = Semantics(
       container: true,
       label: semanticsLabel,
       child: InkWell(
+        hoverColor: large ? HomeLook.soft : null,
         onTap: () {
           HapticFeedback.selectionClick();
           onOpen();
@@ -61,17 +70,18 @@ class ResultTile extends StatelessWidget {
                 HapticFeedback.mediumImpact();
                 onLongPressMenu!();
               },
-        borderRadius: BorderRadius.circular(tokens.radiusMd),
+        borderRadius: BorderRadius.circular(large ? 16 : tokens.radiusMd),
         child: Padding(
           padding: EdgeInsetsDirectional.symmetric(
-            vertical: 8,
-            horizontal: tokens.spaceLg,
+            vertical: large ? 10 : 8,
+            horizontal: large ? 14 : tokens.spaceLg,
           ),
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.center,
             children: [
-              _PosterThumb(movie: movie, heroTag: heroTag),
-              SizedBox(width: tokens.spaceMd),
+              _PosterThumb(
+                  movie: movie, heroTag: heroTag, width: large ? 68 : 52),
+              SizedBox(width: large ? 20 : tokens.spaceMd),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -83,8 +93,9 @@ class ResultTile extends StatelessWidget {
                       overflow: TextOverflow.ellipsis,
                       style: Theme.of(context).textTheme.titleSmall?.copyWith(
                             color: AppColors.textPrimary,
-                            fontSize: 15,
-                            fontWeight: FontWeight.w500,
+                            fontSize: large ? 18 : 15,
+                            fontWeight:
+                                large ? FontWeight.w600 : FontWeight.w500,
                           ),
                     ),
                     SizedBox(height: tokens.spaceXs),
@@ -95,27 +106,19 @@ class ResultTile extends StatelessWidget {
                       children: [
                         Text(
                           _yearText(movie),
-                          style:
-                              Theme.of(context).textTheme.bodySmall?.copyWith(
-                                    color: AppColors.textMuted,
-                                  ),
+                          style: small?.copyWith(color: AppColors.textMuted),
                         ),
                         if (directedBy != null) ...[
                           Text(
                             '· ${l10n.findDirectedBy}',
-                            style:
-                                Theme.of(context).textTheme.bodySmall?.copyWith(
-                                      color: AppColors.textMuted,
-                                    ),
+                            style: small?.copyWith(color: AppColors.textMuted),
                           ),
                           Text(
                             directedBy,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style:
-                                Theme.of(context).textTheme.bodySmall?.copyWith(
-                                      color: AppColors.textSecondary,
-                                    ),
+                                small?.copyWith(color: AppColors.textSecondary),
                           ),
                         ],
                       ],
@@ -139,11 +142,15 @@ class ResultTile extends StatelessWidget {
         ),
       ),
     );
+    // Its light is drawn over the card it stands on.
+    return large ? Material(type: MaterialType.transparency, child: row) : row;
   }
 }
 
 class _PosterThumb extends StatelessWidget {
-  const _PosterThumb({required this.movie, this.heroTag});
+  const _PosterThumb({required this.movie, this.heroTag, required this.width});
+
+  final double width;
 
   final Movie movie;
   final Object? heroTag;
@@ -151,7 +158,7 @@ class _PosterThumb extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final tokens = context.tokens;
-    final width = 52.0;
+
     final height = width / tokens.posterAspectRatio;
     final url = movie.posterUrl;
     final thumb = ClipRRect(

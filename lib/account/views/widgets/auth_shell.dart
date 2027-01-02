@@ -1,14 +1,18 @@
 import 'package:bootstrap_icons/bootstrap_icons.dart';
+import 'package:flutter/cupertino.dart' show CupertinoIcons;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../../../features/about/views/widgets/about_layout.dart';
 import '../../../core/app_locale.dart';
+import '../../../core/ios_motion.dart';
 import '../../../core/l10n_context.dart';
 import '../../../core/layout/window_size.dart';
 import '../../../core/theme/app_theme.dart';
+import '../../../core/theme/ios_icons.dart';
 import '../../../core/theme/home_look.dart';
 import '../../../core/widgets/bee_face.dart';
+import '../../../core/widgets/ios_glass.dart';
 import '../../../l10n/app_localizations.dart';
 import 'login_promo.dart';
 
@@ -300,6 +304,7 @@ class AuthField extends StatelessWidget {
     this.validate = AutovalidateMode.disabled,
     this.errorText,
     this.helper,
+    this.enough = 0,
     this.obscure = false,
     this.autofocus = false,
     this.suffix,
@@ -321,6 +326,9 @@ class AuthField extends StatelessWidget {
   /// What the server said about this field; the validator comes first.
   final String? errorText;
   final String? helper;
+
+  /// iPhone: [helper] is ticked off from this many characters on.
+  final int enough;
   final bool obscure;
   final bool autofocus;
   final Widget? suffix;
@@ -332,39 +340,130 @@ class AuthField extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => MergeSemantics(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Text(label,
-                style: HomeLook.text(15,
-                    weight: FontWeight.w500, color: HomeLook.ink)),
-            const SizedBox(height: 8),
-            TextFormField(
-              controller: controller,
-              focusNode: focusNode,
-              validator: validator,
-              autovalidateMode: validate,
-              obscureText: obscure,
-              autofocus: autofocus,
-              keyboardType: keyboardType,
-              textInputAction: action,
-              autofillHints: autofillHints,
-              autocorrect: false,
-              enableSuggestions: false,
-              onChanged: onChanged,
-              onFieldSubmitted: onSubmitted,
-              cursorColor: HomeLook.accent,
-              style: HomeLook.text(17, color: HomeLook.ink),
-              decoration: authFieldDecoration(
-                context,
-                hint: hint,
-                icon: icon,
-                suffix: suffix,
-                helper: helper,
-                errorText: errorText,
+        child: isGlassLook(context)
+            ? Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  // What to type is in the field; its name is only read out.
+                  Semantics(label: label, child: _field(context, ios: true)),
+                  if (helper case final helper? when errorText == null)
+                    _Rule(helper, controller: controller, enough: enough),
+                ],
+              )
+            : Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Text(label,
+                      style: HomeLook.text(15,
+                          weight: FontWeight.w500, color: HomeLook.ink)),
+                  const SizedBox(height: 8),
+                  _field(context, ios: false),
+                ],
               ),
+      );
+
+  Widget _field(BuildContext context, {required bool ios}) {
+    final decoration = authFieldDecoration(
+      context,
+      hint: hint,
+      icon: icon,
+      suffix: suffix,
+      helper: ios ? null : helper,
+      errorText: errorText,
+    );
+    return TextFormField(
+      controller: controller,
+      focusNode: focusNode,
+      validator: validator,
+      autovalidateMode: validate,
+      obscureText: obscure,
+      autofocus: autofocus,
+      keyboardType: keyboardType,
+      textInputAction: action,
+      autofillHints: autofillHints,
+      autocorrect: false,
+      enableSuggestions: false,
+      onChanged: onChanged,
+      onFieldSubmitted: onSubmitted,
+      cursorColor: HomeLook.accent,
+      style: HomeLook.text(17, color: HomeLook.ink),
+      decoration: ios ? _rounder(decoration) : decoration,
+    );
+  }
+
+  static InputDecoration _rounder(InputDecoration decoration) {
+    InputBorder? round(InputBorder? border) => border is OutlineInputBorder
+        ? border.copyWith(borderRadius: BorderRadius.circular(16))
+        : border;
+    return decoration.copyWith(
+      border: round(decoration.border),
+      enabledBorder: round(decoration.enabledBorder),
+      focusedBorder: round(decoration.focusedBorder),
+      errorBorder: round(decoration.errorBorder),
+      focusedErrorBorder: round(decoration.focusedErrorBorder),
+    );
+  }
+}
+
+/// What a password needs, ticked off while it is typed.
+class _Rule extends StatelessWidget {
+  const _Rule(this.text, {required this.controller, required this.enough});
+
+  final String text;
+  final TextEditingController controller;
+  final int enough;
+
+  @override
+  Widget build(BuildContext context) => ValueListenableBuilder(
+        valueListenable: controller,
+        builder: (context, typed, _) {
+          final met = enough > 0 && typed.text.trim().length >= enough;
+          return Padding(
+            padding: const EdgeInsetsDirectional.fromSTEB(16, 8, 16, 0),
+            child: Row(
+              children: [
+                IosPop(
+                  on: met,
+                  from: .5,
+                  child: Icon(
+                    met
+                        ? CupertinoIcons.checkmark_circle_fill
+                        : CupertinoIcons.circle,
+                    size: 15,
+                    color: met ? HomeLook.accent : HomeLook.muted,
+                  ),
+                ),
+                const SizedBox(width: 7),
+                Expanded(
+                  child: Text(text,
+                      style: HomeLook.text(13,
+                          color: met ? HomeLook.ink : HomeLook.muted)),
+                ),
+              ],
             ),
-          ],
+          );
+        },
+      );
+}
+
+/// Shows and hides what is typed in a password field.
+class PasswordEye extends StatelessWidget {
+  const PasswordEye({super.key, required this.visible, required this.onTap});
+
+  final bool visible;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) => IconButton(
+        tooltip: visible
+            ? context.l10n.authHidePassword
+            : context.l10n.authShowPassword,
+        onPressed: onTap,
+        icon: Icon(
+          platformIcon(
+              context, visible ? BootstrapIcons.eye_slash : BootstrapIcons.eye),
+          size: 19,
+          color: HomeLook.muted,
         ),
       );
 }
@@ -392,7 +491,8 @@ InputDecoration authFieldDecoration(
     errorStyle: HomeLook.text(13, color: AppColors.error),
     filled: true,
     fillColor: HomeLook.soft,
-    prefixIcon: Icon(icon, size: 19, color: HomeLook.muted),
+    prefixIcon:
+        Icon(platformIcon(context, icon), size: 19, color: HomeLook.muted),
     suffixIcon: suffix,
     contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
     border: none,
@@ -418,11 +518,16 @@ const languageNames = {
 
 /// The current language, and a menu to change it.
 class LanguageMenu extends StatelessWidget {
-  const LanguageMenu({super.key});
+  const LanguageMenu({super.key, this.onDark = false});
+
+  /// Over a dark picture, whatever the theme.
+  final bool onDark;
 
   @override
   Widget build(BuildContext context) {
     final code = Localizations.localeOf(context).languageCode;
+    final ink = onDark ? const Color(0xFFF5F4F1) : HomeLook.ink;
+    final muted = onDark ? const Color(0xFFB9B6AE) : HomeLook.muted;
     return PopupMenuButton<Locale>(
       tooltip: context.l10n.profileLanguageDialogTitle,
       onSelected: AppLocale.select,
@@ -446,13 +551,12 @@ class LanguageMenu extends StatelessWidget {
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(BootstrapIcons.globe2, size: 17, color: HomeLook.muted),
+            Icon(BootstrapIcons.globe2, size: 17, color: muted),
             const SizedBox(width: 8),
             Text(languageNames[code] ?? code,
-                style: HomeLook.text(15,
-                    weight: FontWeight.w500, color: HomeLook.ink)),
+                style: HomeLook.text(15, weight: FontWeight.w500, color: ink)),
             const SizedBox(width: 6),
-            Icon(BootstrapIcons.chevron_down, size: 12, color: HomeLook.muted),
+            Icon(BootstrapIcons.chevron_down, size: 12, color: muted),
           ],
         ),
       ),

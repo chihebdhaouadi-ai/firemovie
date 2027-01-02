@@ -5,6 +5,7 @@ import '../../../../account/views/widgets/auth_shell.dart'
     show authFieldDecoration;
 import '../../../../core/theme/home_look.dart';
 import '../../../home/views/widgets/calm/calm_controls.dart';
+import '../../../home/views/widgets/calm/ios_parts.dart';
 
 import '../../../../core/widgets/app_sheet.dart';
 import '../../../../core/l10n_context.dart';
@@ -190,7 +191,7 @@ class _Tabs extends StatelessWidget {
     final l10n = context.l10n;
     return Align(
       alignment: AlignmentDirectional.centerStart,
-      child: CalmTabs<ConnectionsTab>(
+      child: PageTabs<ConnectionsTab>(
         values: ConnectionsTab.values,
         selected: selected,
         label: (tab) => switch (tab) {
@@ -227,8 +228,6 @@ class _UserRow extends StatelessWidget {
               avatarUrl: user.avatarUrl,
               initial: user.username,
               backgroundColor: HomeLook.accent,
-              framed: false,
-              animate: false,
               ringWidth: 0,
             ),
             const SizedBox(width: 12),

@@ -1,3 +1,5 @@
+import 'package:film_wise_mobile/core/widgets/brand.dart';
+import 'package:film_wise_mobile/features/find/views/widgets/film/film_facts.dart';
 import 'package:film_wise_mobile/core/session.dart';
 import 'package:film_wise_mobile/core/theme/app_theme.dart';
 import 'package:film_wise_mobile/features/find/data/find_repository.dart';
@@ -189,6 +191,35 @@ void main() {
     await _type(tester, 'ana');
     expect(people.asked, ['ana']);
     expect(find.byKey(const ValueKey('search-tab-people')), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets(
+      'the glass look: results on cards, and the bee when nobody is '
+      'found',
+      variant: TargetPlatformVariant.only(TargetPlatform.iOS), (tester) async {
+    final people = _People(['ana', 'anais']);
+    await _pump(tester, _Films(perPage: 2), people);
+    await _type(tester, 'ana');
+    final film = find.byType(ResultTile).first;
+    expect(find.ancestor(of: film, matching: find.byType(DecoratedSliver)),
+        findsOneWidget);
+    expect(
+        find.ancestor(
+            of: find.text('anais'), matching: find.byType(CardGround)),
+        findsOneWidget);
+    // Both cards have the edges of the search above them.
+    final card = tester.getRect(find.byType(CardGround));
+    expect(tester.getRect(film).left, greaterThan(card.left));
+    expect(tester.getRect(film).right, lessThan(card.right));
+
+    final nobody = _People();
+    await _pump(tester, _Films(perPage: 2), nobody);
+    await _type(tester, 'ana');
+    await tester.tap(find.byKey(const ValueKey('search-tab-people')));
+    await tester.pumpAndSettle();
+    expect(find.byType(FindMessageView), findsOneWidget);
+    expect(find.byType(BrandLogo), findsWidgets);
     expect(tester.takeException(), isNull);
   });
 }

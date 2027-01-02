@@ -2,10 +2,15 @@ import 'package:bootstrap_icons/bootstrap_icons.dart';
 import 'dart:async';
 import 'dart:math' as math;
 
+import 'package:flutter/cupertino.dart' show CupertinoIcons;
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart' show ScrollDirection;
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../../core/ios_motion.dart';
+import '../../../core/widgets/app_toast.dart';
+import '../../../core/widgets/ios_glass.dart';
 import '../../../core/viewer.dart';
 import '../../../core/auth/auth_gate.dart';
 import '../../../core/layout/center_navigator.dart';
@@ -42,12 +47,14 @@ import '../../news/views/news_ticker_section.dart';
 import 'widgets/calm/calm_composer.dart';
 import 'widgets/calm/calm_top_bar.dart';
 import 'widgets/calm/who_to_follow.dart';
+import 'widgets/calm/ios_parts.dart';
 import 'widgets/calm/phone_bars.dart';
 import 'widgets/calm/snowfall.dart';
 import '../../film_reviews/data/api_review_repository.dart';
 import 'widgets/calm/explore_side.dart';
 import 'widgets/desktop_side_nav.dart';
 import '../../profile/views/profile_screen.dart';
+import '../../social/views/notices/notice_host.dart';
 import '../../social/views/notifications_screen.dart';
 import '../../film_reviews/presentation/open_take.dart';
 import '../../movie_lists/data/movie_list.dart';
@@ -294,6 +301,8 @@ class _HomeScreenState extends State<HomeScreen> implements PageHost {
 
   @override
   void dispose() {
+    _barSmall.dispose();
+    _centerHeroes.dispose();
     Viewer.current.removeListener(_viewerChanged);
     HardwareKeyboard.instance.removeHandler(_onKey);
     _searchFocus.dispose();
@@ -380,6 +389,7 @@ class _HomeScreenState extends State<HomeScreen> implements PageHost {
     try {
       final chats = await messaging.conversations();
       if (!mounted) return;
+      NoticeHost.chats.value = chats;
       setState(() {
         // As in the Inbox: muted chats stay quiet.
         _unreadMessages = chats
@@ -416,15 +426,16 @@ class _HomeScreenState extends State<HomeScreen> implements PageHost {
     final social = widget.social;
     if (social == null || !widget.signedIn) return;
     try {
-      final page = await social.notifications();
+      final unread = await social.unreadNotifications();
       if (!mounted) return;
-      setState(() => _unreadCount = page.unreadCount);
+      setState(() => _unreadCount = unread);
     } on Exception {
       // The friends tab keeps no unread dot.
     }
   }
 
   void _selectTab(HomeTab tab) {
+    _barSmall.value = false;
     if (tab == HomeTab.you) return _openExplore();
     _popCenterToRoot();
     setState(() {
@@ -456,6 +467,7 @@ class _HomeScreenState extends State<HomeScreen> implements PageHost {
   /// Explore, with fresh posts. Chosen while it is already in front, it goes
   /// back to the top; coming from another page keeps the place.
   void _openExplore() {
+    _barSmall.value = false;
     final there = _exploring && _centerDepth == 0;
     _popCenterToRoot();
     // Browsing reviews and takes is open to guests.
@@ -580,9 +592,7 @@ class _HomeScreenState extends State<HomeScreen> implements PageHost {
     if (!posted || !mounted) return;
     setState(() => _posted++);
     if (!_exploring) _openExplore();
-    ScaffoldMessenger.maybeOf(context)?.showSnackBar(
-      SnackBar(content: Text(context.l10n.createPosted)),
-    );
+    ScaffoldMessenger.maybeOf(context)?.toast(context.l10n.createPosted);
   }
 
   /// A new movie list, over the whole window.
@@ -681,6 +691,27 @@ class _HomeScreenState extends State<HomeScreen> implements PageHost {
           ),
       ],
     );
+  }
+
+  /// The iPhone's bar gives way while someone reads down, and is back as soon
+  /// as they move up or choose a place.
+  final _barSmall = ValueNotifier(false);
+
+  /// Lets a poster grow into its film's page inside the centre column, whose
+  /// navigator is not the app's own.
+  final _centerHeroes = MaterialApp.createMaterialHeroController();
+
+  bool _onUserScroll(UserScrollNotification note) {
+    if (note.metrics.axis != Axis.vertical) return false;
+    switch (note.direction) {
+      case ScrollDirection.reverse:
+        _barSmall.value = note.metrics.maxScrollExtent > 200;
+      case ScrollDirection.forward:
+        _barSmall.value = false;
+      case ScrollDirection.idle:
+        break;
+    }
+    return false;
   }
 
   @override
@@ -784,134 +815,160 @@ class _HomeScreenState extends State<HomeScreen> implements PageHost {
       ),
     );
     final barHeight = wide ? HomeLook.barHeight : PhoneTopBar.height;
-    Widget belowBar(Widget child) => Padding(
-          padding: EdgeInsets.only(top: barHeight),
-          child: child,
-        );
-    final scaffold = Scaffold(
-      backgroundColor: HomeLook.background,
-      body: SafeArea(
-          bottom: false,
-          child: TopBarScope(
-            height: barHeight,
-            child: CenterNavigatorScope(
-              navigatorKey: _centerNav,
-              child: Stack(
-                fit: StackFit.expand,
-                children: [
-                  Row(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
+    final sideWidth = !wide
+        ? 0.0
+        : size.hasNavLabels
+            ? DesktopSideNav.labelledWidth
+            : DesktopSideNav.railWidth;
+    final scaffold = ToastWidth(
+      side: sideWidth,
+      child: Scaffold(
+        backgroundColor: HomeLook.background,
+        // The iPhone's bar floats, so the page runs on beneath it.
+        extendBody: !wide && isGlassLook(context),
+        body: NotificationListener<UserScrollNotification>(
+          onNotification: _onUserScroll,
+          child: SafeArea(
+              bottom: false,
+              child: TopBarScope(
+                height: barHeight,
+                side: sideWidth,
+                child: CenterNavigatorScope(
+                  navigatorKey: _centerNav,
+                  child: Stack(
+                    fit: StackFit.expand,
                     children: [
-                      if (size.hasSideNav) belowBar(_sideNav(size)),
-                      Expanded(
-                        child: Padding(
-                          padding: EdgeInsets.only(top: barHeight),
-                          child: size.hasSideNav
-                              // Wide windows: the centre column has its own navigator,
-                              // so pages open here, beside the side nav.
-                              ? Navigator(
-                                  key: _centerNav,
-                                  // Pages run on under the top bar.
-                                  clipBehavior: Clip.none,
-                                  pages: [
-                                    MaterialPage<void>(
-                                      key: const ValueKey('home-center-root'),
-                                      child: center,
-                                    ),
-                                  ],
-                                  onDidRemovePage: (_) {},
-                                  observers: [pages],
-                                )
-                              : center,
-                        ),
+                      Padding(
+                        padding: EdgeInsetsDirectional.only(
+                            top: barHeight, start: sideWidth),
+                        child: size.hasSideNav
+                            // Wide windows: the centre column has its own
+                            // navigator, so pages open here, beside the side
+                            // panel.
+                            ? Navigator(
+                                key: _centerNav,
+                                // Pages run on under the top bar, and their
+                                // pictures under the panel.
+                                clipBehavior: Clip.none,
+                                pages: [
+                                  MaterialPage<void>(
+                                    key: const ValueKey('home-center-root'),
+                                    child: center,
+                                  ),
+                                ],
+                                onDidRemovePage: (_) {},
+                                observers: [pages, _centerHeroes],
+                              )
+                            : center,
                       ),
+                      if (size.hasSideNav)
+                        PositionedDirectional(
+                          top: 0,
+                          bottom: 0,
+                          start: 0,
+                          child: _sideNav(size),
+                        ),
+                      if (!wide)
+                        Align(
+                          alignment: Alignment.topCenter,
+                          child: Snowfall(
+                              child: PhoneTopBar(
+                            onHome: _openExplore,
+                            onSignIn: widget.signedIn ? null : () => _signIn(),
+                            unread: _unreadCount,
+                            name: _myName,
+                            avatarUrl: avatarUrl,
+                            onNotifications: _openNotifications,
+                            onProfile: () => openProfile(context),
+                          )),
+                        )
+                      else
+                        PositionedDirectional(
+                          top: 0,
+                          start: sideWidth,
+                          end: 0,
+                          child: Snowfall(
+                              child: CalmTopBar(
+                            showSearch: pages.entries.lastOrNull?.address !=
+                                AppAddress.search,
+                            onSignIn: widget.signedIn ? null : () => _signIn(),
+                            onJoin: widget.signedIn
+                                ? null
+                                : () => _signIn(newAccount: true),
+                            search: SearchDropdown(
+                              // Signing in or out starts it afresh.
+                              key: ValueKey('search-${widget.signedIn}'),
+                              focusNode: _searchFocus,
+                              pageContext: () => _navContext,
+                              onSeeAll: (words) => _openFromNav(
+                                _NavPage.search,
+                                (context) => openFind(
+                                  context,
+                                  args: FindFilmRouteArgs(query: words),
+                                ),
+                              ),
+                            ),
+                          )),
+                        ),
                     ],
                   ),
-                  if (!wide)
-                    Align(
-                      alignment: Alignment.topCenter,
-                      child: Snowfall(
-                          child: PhoneTopBar(
-                        onHome: _openExplore,
-                        onSignIn: widget.signedIn ? null : () => _signIn(),
-                        unread: _unreadCount,
-                        name: _myName,
-                        avatarUrl: avatarUrl,
-                        onNotifications: _openNotifications,
-                        onProfile: () => openProfile(context),
-                      )),
-                    )
-                  else
-                    Align(
-                      alignment: Alignment.topCenter,
-                      child: Snowfall(
-                          child: CalmTopBar(
-                        showSearch: pages.entries.lastOrNull?.address !=
-                            AppAddress.search,
-                        onSignIn: widget.signedIn ? null : () => _signIn(),
-                        onJoin: widget.signedIn
-                            ? null
-                            : () => _signIn(newAccount: true),
-                        onHome: () => _selectTab(HomeTab.you),
-                        search: SearchDropdown(
-                          // Signing in or out starts it afresh.
-                          key: ValueKey('search-${widget.signedIn}'),
-                          focusNode: _searchFocus,
-                          pageContext: () => _navContext,
-                          onSeeAll: (words) => _openFromNav(
-                            _NavPage.search,
-                            (context) => openFind(
-                              context,
-                              args: FindFilmRouteArgs(query: words),
-                            ),
-                          ),
-                        ),
-                      )),
-                    ),
+                ),
+              )),
+        ),
+        bottomNavigationBar: wide
+            ? null
+            : PhoneNavBar(
+                onPost: () => unawaited(_choosePost()),
+                small: _barSmall,
+                before: [
+                  PhoneNavItem(
+                    id: 'explore',
+                    icon: isGlassLook(context)
+                        ? CupertinoIcons.compass
+                        : BootstrapIcons.compass,
+                    selectedIcon: isGlassLook(context)
+                        ? CupertinoIcons.compass_fill
+                        : BootstrapIcons.compass_fill,
+                    label: l10n.homeTabExplore,
+                    selected: _exploring,
+                    onTap: _openExplore,
+                  ),
+                  PhoneNavItem(
+                    id: 'search',
+                    icon: BootstrapIcons.search,
+                    label: l10n.homeQuickActionSearch,
+                    onTap: () => openFind(context),
+                  ),
+                ],
+                after: [
+                  PhoneNavItem(
+                    id: 'collections',
+                    icon: isGlassLook(context)
+                        ? CupertinoIcons.square_stack
+                        : BootstrapIcons.collection,
+                    selectedIcon: isGlassLook(context)
+                        ? CupertinoIcons.square_stack_fill
+                        : BootstrapIcons.collection_fill,
+                    label: l10n.homeCollectionsTitle,
+                    selected: !_exploring && _tab == HomeTab.films,
+                    onTap: () => _selectTab(HomeTab.films),
+                  ),
+                  PhoneNavItem(
+                    id: 'inbox',
+                    icon: isGlassLook(context)
+                        ? CupertinoIcons.chat_bubble
+                        : BootstrapIcons.chat,
+                    selectedIcon: isGlassLook(context)
+                        ? CupertinoIcons.chat_bubble_fill
+                        : BootstrapIcons.chat_fill,
+                    label: l10n.homeInboxTitle,
+                    selected: !_exploring && _tab == HomeTab.friends,
+                    dot: _unreadMessages > 0,
+                    onTap: () => _selectTab(HomeTab.friends),
+                  ),
                 ],
               ),
-            ),
-          )),
-      bottomNavigationBar: wide
-          ? null
-          : PhoneNavBar(
-              onPost: () => unawaited(_choosePost()),
-              before: [
-                PhoneNavItem(
-                  id: 'explore',
-                  icon: BootstrapIcons.compass,
-                  selectedIcon: BootstrapIcons.compass_fill,
-                  label: l10n.homeTabExplore,
-                  selected: _exploring,
-                  onTap: _openExplore,
-                ),
-                PhoneNavItem(
-                  id: 'search',
-                  icon: BootstrapIcons.search,
-                  label: l10n.homeQuickActionSearch,
-                  onTap: () => openFind(context),
-                ),
-              ],
-              after: [
-                PhoneNavItem(
-                  id: 'collections',
-                  icon: BootstrapIcons.collection,
-                  selectedIcon: BootstrapIcons.collection_fill,
-                  label: l10n.homeCollectionsTitle,
-                  selected: !_exploring && _tab == HomeTab.films,
-                  onTap: () => _selectTab(HomeTab.films),
-                ),
-                PhoneNavItem(
-                  id: 'inbox',
-                  icon: BootstrapIcons.chat,
-                  selectedIcon: BootstrapIcons.chat_fill,
-                  label: l10n.homeInboxTitle,
-                  selected: !_exploring && _tab == HomeTab.friends,
-                  dot: _unreadMessages > 0,
-                  onTap: () => _selectTab(HomeTab.friends),
-                ),
-              ],
-            ),
+      ),
     );
     if (!widget.showTour) return scaffold;
     return TourLayer(
@@ -928,6 +985,9 @@ class _HomeScreenState extends State<HomeScreen> implements PageHost {
     );
   }
 }
+
+/// Height of the Inbox's name over its search on iPhone.
+const _iosInboxTitle = 50.0;
 
 class _HomeBody extends StatelessWidget {
   const _HomeBody({
@@ -993,6 +1053,7 @@ class _HomeBody extends StatelessWidget {
             verticalPadding: tokens.spaceSm,
             horizontalPadding: tokens.spaceLg,
             background: HomeLook.background,
+            shrinkStart: isGlassPhone(context) ? _iosInboxTitle : 0,
           );
     // On the Inbox the pinned row is the edge: chats disappear under its
     // bottom border.
@@ -1057,6 +1118,21 @@ class _HomeBody extends StatelessWidget {
                 slivers: [
                   // The inbox's search / unread / add friend / + row stays
                   // at the top while the chats scroll.
+                  if (pinInboxActions &&
+                      inboxBar != null &&
+                      isGlassPhone(context))
+                    // Scrolls away; the search under it stays.
+                    SliverToBoxAdapter(
+                      child: ConstrainedBox(
+                        constraints:
+                            const BoxConstraints(minHeight: _iosInboxTitle),
+                        child: Padding(
+                          padding: EdgeInsets.fromLTRB(
+                              tokens.spaceLg, 10, tokens.spaceLg, 2),
+                          child: IosTitle(context.l10n.homeInboxTitle),
+                        ),
+                      ),
+                    ),
                   if (pinInboxActions && inboxBar != null)
                     SliverPersistentHeader(pinned: true, delegate: inboxBar),
                   // Keep the news ticker pinned at the top.
@@ -1191,7 +1267,12 @@ class _KeptAlive extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final kept = TickerMode(enabled: visible, child: child);
+    final kept = TickerMode(
+      enabled: visible,
+      child: isGlassLook(context)
+          ? IosTabFade(visible: visible, child: child)
+          : child,
+    );
     if (inFlow) return Offstage(offstage: !visible, child: kept);
     return Visibility(
       visible: visible,
@@ -1256,22 +1337,22 @@ void _showNotice(BuildContext context, HomeNotice notice) {
   final snackbar = switch (notice) {
     FilmRemovedNotice(:final list, :final film, :final index) =>
       collectionActionSnackBar(
-        context: context,
-        statusLabel: l10n.collectionToastRemovedLabel,
+        removed: true,
         title: film.displayTitle,
-        subtitle: switch (list) {
+        said: l10n.findRemovedSnackbar(switch (list) {
           HomeList.top5 => l10n.homeTop5Title,
           HomeList.watched => l10n.homeWatchedTitle,
           HomeList.watchlist => l10n.homeWatchlistTitle,
           HomeList.popular => l10n.homePopularTitle,
-        },
+        }),
         posterUrl: film.posterUrl,
         undoLabel: l10n.homeUndo,
         onUndo: () => bloc.add(HomeFilmRestored(list, film, index)),
       ),
-    Top5FullNotice() => SnackBar(content: Text(l10n.homeTop5FullSnackbar)),
+    Top5FullNotice() =>
+      appToast(l10n.homeTop5FullSnackbar, kind: ToastKind.info),
     ActionFailedNotice() =>
-      SnackBar(content: Text(l10n.homeGenericErrorSnackbar)),
+      appToast(l10n.homeGenericErrorSnackbar, kind: ToastKind.failed),
   };
 
   ScaffoldMessenger.of(context)

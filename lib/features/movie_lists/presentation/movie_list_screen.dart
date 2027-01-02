@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:bootstrap_icons/bootstrap_icons.dart';
 import 'package:flutter/material.dart';
@@ -6,6 +7,8 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:image_picker/image_picker.dart';
 
+import '../../../core/theme/app_icons.dart';
+import '../../../core/theme/ios_icons.dart';
 import '../../../core/session.dart';
 import '../../../core/auth/auth_gate.dart';
 import '../../../core/routing/app_address.dart';
@@ -14,7 +17,9 @@ import '../../../core/layout/window_size.dart';
 import '../../../core/motion.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/theme/home_look.dart';
+import '../../../core/widgets/app_toast.dart';
 import '../../../core/widgets/avatar_frame.dart';
+import '../../../core/widgets/ios_glass.dart';
 import '../../../core/widgets/luxe_palette.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../film_reviews/domain/take.dart';
@@ -29,15 +34,17 @@ import '../../social/data/social_models.dart';
 import '../../social/data/social_repository.dart';
 import '../../home/data/home_models.dart';
 import '../../home/views/home_navigation.dart';
-import '../../find/views/widgets/film/film_facts.dart' show FilmHeading;
+import '../../find/views/widgets/film/film_facts.dart'
+    show FilmHeading, FilmPanel;
 import '../../home/views/widgets/calm/calm_controls.dart';
 import '../../home/views/widgets/calm/calm_poster.dart';
+import '../../home/views/widgets/calm/poster_fan.dart';
 import '../../home/views/widgets/take_summary_card.dart' show absoluteApiUrl;
 import '../data/movie_list.dart';
 import '../data/movie_list_repository.dart';
 import 'create_movie_list_screen.dart';
 import '../../film_reviews/presentation/widgets/take_actions.dart'
-    show showReportSheet;
+    show confirmDeleteComment, showEditCommentSheet, showReportSheet;
 import 'widgets/list_menu.dart';
 import 'widgets/share_list_sheet.dart';
 import 'list_thread_comment.dart';
@@ -60,7 +67,11 @@ class MovieListScreen extends StatefulWidget implements AddressedPage {
     required this.repository,
     this.social,
     this.profileRepository,
+    this.openAtComments = false,
   });
+
+  /// Opens at the comments rather than the films (from its comment button).
+  final bool openAtComments;
 
   final MovieList list;
   final MovieListRepository repository;
@@ -105,6 +116,17 @@ class _MovieListScreenState extends State<MovieListScreen> {
   /// Comments button that slides down to them; then it is the comment box.
   bool _commentsInView = false;
 
+  /// Holding at the comments while the page fills in: its films and its
+  /// comments load after it opens. Ends as soon as the reader moves the page.
+  late bool _landing = widget.openAtComments;
+
+  void _land() {
+    if (!_landing) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted && _landing) _scrollToComments(Duration.zero);
+    });
+  }
+
   /// Whether the name has scrolled away, so the phone's top bar shows it.
   final _named = ValueNotifier(false);
 
@@ -116,6 +138,7 @@ class _MovieListScreenState extends State<MovieListScreen> {
     _scroll.addListener(_checkCommentsInView);
     _inputFocus.addListener(_checkCommentsInView);
     WidgetsBinding.instance.addPostFrameCallback((_) => _checkCommentsInView());
+    _land();
     _loadAll();
     // A guest who signs in while reading gets their own hearts and saves.
     Session.signIns.addListener(_loadAll);
@@ -146,6 +169,7 @@ class _MovieListScreenState extends State<MovieListScreen> {
       if (!mounted) return;
       final ownerChanged = list.owner.id != _list.owner.id;
       setState(() => _list = list);
+      _land();
       if (ownerChanged) {
         _ownerProfileRequestedId = null;
         setState(() {
@@ -167,6 +191,7 @@ class _MovieListScreenState extends State<MovieListScreen> {
         _comments = comments;
         _loadingComments = false;
       });
+      _land();
       WidgetsBinding.instance
           .addPostFrameCallback((_) => _checkCommentsInView());
     } catch (_) {
@@ -223,11 +248,6 @@ class _MovieListScreenState extends State<MovieListScreen> {
     );
   }
 
-  void _showFriendSnack(String message) {
-    ScaffoldMessenger.maybeOf(context)
-        ?.showSnackBar(SnackBar(content: Text(message)));
-  }
-
   Future<void> _follow({required bool on}) async {
     final profile = _ownerProfile;
     if (profile == null || _friendBusy) return;
@@ -238,7 +258,10 @@ class _MovieListScreenState extends State<MovieListScreen> {
       final now = await (on ? _social.follow : _social.unfollow)(profile.id);
       if (mounted) show(now);
     } catch (_) {
-      if (mounted) _showFriendSnack(context.l10n.friendActionFailed);
+      if (mounted) {
+        ScaffoldMessenger.maybeOf(context)
+            ?.toastFailed(context.l10n.friendActionFailed);
+      }
     } finally {
       if (mounted) setState(() => _friendBusy = false);
     }
@@ -343,7 +366,7 @@ class _MovieListScreenState extends State<MovieListScreen> {
 
   void _jumpToComments({bool focus = true}) {
     setState(() => _commentsInView = true);
-    _scrollToComments(MediaQuery.disableAnimationsOf(context)
+    _scrollToComments(!motionEnabled(context)
         ? Duration.zero
         : const Duration(milliseconds: 350));
     if (focus) _inputFocus.requestFocus();
@@ -370,8 +393,8 @@ class _MovieListScreenState extends State<MovieListScreen> {
     } catch (_) {
       if (!mounted) return;
       setState(() => _list = before);
-      ScaffoldMessenger.maybeOf(context)?.showSnackBar(
-          SnackBar(content: Text(context.l10n.reviewVoteFailed)));
+      ScaffoldMessenger.maybeOf(context)
+          ?.toastFailed(context.l10n.reviewVoteFailed);
     }
   }
 
@@ -408,6 +431,44 @@ class _MovieListScreenState extends State<MovieListScreen> {
   }
 
   void _cancelReply() => setState(() => _replyTo = null);
+
+  Future<void> _editComment(TakeComment comment) async {
+    ListComment? saved;
+    await showEditCommentSheet(
+      context,
+      comment: comment,
+      save: (body) async {
+        saved = await widget.repository
+            .editComment(_list.id, comment.id, body: body);
+        return listCommentAsThreadComment(saved!);
+      },
+    );
+    final edited = saved;
+    if (edited == null || !mounted) return;
+    setState(() => _comments = [
+          for (final old in _comments ?? const <ListComment>[])
+            old.id == edited.id ? edited : old,
+        ]);
+  }
+
+  Future<void> _deleteComment(TakeComment comment) async {
+    final deleted = await confirmDeleteComment(
+      context,
+      delete: () => widget.repository.deleteComment(_list.id, comment.id),
+    );
+    if (!deleted || !mounted) return;
+    final comments = _comments ?? const <ListComment>[];
+    final gone = commentAndReplies(
+        [for (final one in comments) (one.id, one.parentId)], comment.id);
+    setState(() {
+      _comments = [
+        for (final one in comments)
+          if (!gone.contains(one.id)) one,
+      ];
+      _list = _list.copyWith(comments: _list.comments - gone.length);
+      if (gone.contains(_replyTo?.id)) _replyTo = null;
+    });
+  }
 
   Future<void> _send() async {
     final body = _input.text.trim();
@@ -502,12 +563,12 @@ class _MovieListScreenState extends State<MovieListScreen> {
       final result = await widget.repository.setSaved(before.id, active: saved);
       if (!mounted) return;
       setState(() => _list = _list.copyWith(saved: result.saved));
-      messenger?.showSnackBar(SnackBar(
-          content: Text(saved ? l10n.listSavedToast : l10n.listUnsavedToast)));
+      messenger?.toastSaved(saved ? l10n.listSavedToast : l10n.listUnsavedToast,
+          saved: saved);
     } catch (_) {
       if (!mounted) return;
       setState(() => _list = before);
-      messenger?.showSnackBar(SnackBar(content: Text(l10n.listSaveFailed)));
+      messenger?.toastFailed(l10n.listSaveFailed);
     }
   }
 
@@ -531,7 +592,8 @@ class _MovieListScreenState extends State<MovieListScreen> {
     navigator.pop();
   }
 
-  bool get _wide => WindowSizeClass.of(context).hasSideNav;
+  bool get _wide =>
+      WindowSizeClass.of(context).hasSideNav || isGlassRoomy(context);
 
   int get _commentCount => _comments?.length ?? _list.comments;
 
@@ -542,7 +604,7 @@ class _MovieListScreenState extends State<MovieListScreen> {
         key: const Key('list-menu'),
         tooltip: l10n.listMenuTooltip,
         onPressed: _openMenu,
-        icon: Icon(BootstrapIcons.three_dots_vertical,
+        icon: Icon(platformIcon(context, BootstrapIcons.three_dots_vertical),
             size: 22, color: HomeLook.ink),
       );
 
@@ -579,21 +641,32 @@ class _MovieListScreenState extends State<MovieListScreen> {
         ),
       ],
     );
-    final conversation = Column(
+    final glass = isGlassLook(context);
+    final talk = Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        _commentsHeading(l10n),
+        glass ? _commentsTitle(l10n) : _commentsHeading(l10n),
         _composer(l10n),
         const SizedBox(height: 20),
         _buildComments(l10n),
       ],
     );
+    final conversation = glass
+        ? Container(
+            decoration: FilmPanel.look,
+            padding: const EdgeInsets.fromLTRB(20, 18, 20, 12),
+            child: talk,
+          )
+        : talk;
     return Scaffold(
       backgroundColor: LuxeColors.bg,
       body: UnderTopBar(
+          art: glass ? _list.films.firstOrNull?.posterUrl : null,
+          artHeight: 660,
           builder: (context, inset) => SingleChildScrollView(
                 controller: _scroll,
-                padding: EdgeInsets.fromLTRB(20, 16 + inset, 20, 56),
+                padding:
+                    EdgeInsets.fromLTRB(20, 16 + topOf(context, inset), 20, 56),
                 child: Center(
                   child: ConstrainedBox(
                     constraints: const BoxConstraints(maxWidth: PageWidth.page),
@@ -603,15 +676,23 @@ class _MovieListScreenState extends State<MovieListScreen> {
                         children: [
                           back,
                           const SizedBox(height: PageBar.gap),
-                          _header(l10n, roomy: true),
-                          const SizedBox(height: 36),
+                          if (glass && constraints.maxWidth >= 860)
+                            _wideHeader(l10n)
+                          else
+                            _header(l10n, roomy: true),
+                          SizedBox(height: glass ? 44 : 36),
                           if (constraints.maxWidth >= 860)
                             Row(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 Expanded(child: _films()),
-                                const SizedBox(width: 56),
-                                SizedBox(width: 320, child: conversation),
+                                SizedBox(width: glass ? PageWidth.gap : 56),
+                                SizedBox(
+                                    width: glass
+                                        ? math.min(PageWidth.side,
+                                            constraints.maxWidth * .34)
+                                        : 320,
+                                    child: conversation),
                               ],
                             )
                           else ...[
@@ -651,32 +732,79 @@ class _MovieListScreenState extends State<MovieListScreen> {
         ),
         actions: [_menuButton(l10n), const SizedBox(width: 4)],
       ),
-      body: CustomScrollView(
-        controller: _scroll,
-        keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-        slivers: [
-          SliverPadding(
-            padding: const EdgeInsets.fromLTRB(20, 4, 20, 28),
-            sliver: SliverToBoxAdapter(child: _header(l10n, roomy: false)),
-          ),
-          SliverPadding(
-            padding: const EdgeInsets.symmetric(horizontal: 20),
-            sliver: SliverToBoxAdapter(child: _films()),
-          ),
-          SliverPadding(
-            padding: const EdgeInsets.fromLTRB(20, 32, 20, 24),
-            sliver: SliverToBoxAdapter(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [_commentsHeading(l10n), _buildComments(l10n)],
+      body: NotificationListener<ScrollStartNotification>(
+        onNotification: (note) {
+          // Only a finger on the page, not our own scrolling.
+          if (note.dragDetails != null) _landing = false;
+          return false;
+        },
+        child: CustomScrollView(
+          controller: _scroll,
+          keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+          slivers: [
+            SliverPadding(
+              padding: const EdgeInsets.fromLTRB(20, 4, 20, 28),
+              sliver: SliverToBoxAdapter(child: _header(l10n, roomy: false)),
+            ),
+            SliverPadding(
+              padding: const EdgeInsets.symmetric(horizontal: 20),
+              sliver: SliverToBoxAdapter(child: _films()),
+            ),
+            SliverPadding(
+              padding: const EdgeInsets.fromLTRB(20, 32, 20, 24),
+              sliver: SliverLayoutBuilder(
+                builder: (context, constraints) => SliverToBoxAdapter(
+                  child: ConstrainedBox(
+                    // Opened at them, a few comments still start at the top.
+                    constraints: BoxConstraints(
+                      minHeight: widget.openAtComments
+                          ? math.max(0, constraints.viewportMainAxisExtent - 24)
+                          : 0,
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [_commentsHeading(l10n), _buildComments(l10n)],
+                    ),
+                  ),
+                ),
               ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
       bottomNavigationBar: _bottomBar(l10n),
     );
   }
+
+  /// The same with its first films beside it, held like cards.
+  Widget _wideHeader(AppLocalizations l10n) => Row(
+        children: [
+          Expanded(child: _header(l10n, roomy: true)),
+          const SizedBox(width: 40),
+          Padding(
+            padding: const EdgeInsetsDirectional.only(end: 12),
+            child: PosterFan(
+              films: [
+                for (final film in _list.films.take(3))
+                  WallFilm(
+                    id: film.filmId,
+                    title: film.title,
+                    posterUrl: film.posterUrl,
+                  ),
+              ],
+            ),
+          ),
+        ],
+      );
+
+  /// Over the comments inside their card.
+  Widget _commentsTitle(AppLocalizations l10n) => Padding(
+        key: _commentsKey,
+        padding: const EdgeInsets.only(bottom: 14),
+        child: FilmPanel.heading(_commentCount == 0
+            ? l10n.listCommentsTitle
+            : l10n.topicCommentsHeading(_commentCount)),
+      );
 
   /// The list's name, who made it and what to do.
   Widget _header(AppLocalizations l10n, {required bool roomy}) {
@@ -697,9 +825,8 @@ class _MovieListScreenState extends State<MovieListScreen> {
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: HomeLook.text(15,
-                      weight: FontWeight.w500, color: HomeLook.ink)
-                  .copyWith(
-                      decoration: hovered ? TextDecoration.underline : null),
+                  weight: FontWeight.w500,
+                  color: hovered ? HomeLook.accent : HomeLook.ink),
             ),
           ),
         ],
@@ -712,12 +839,24 @@ class _MovieListScreenState extends State<MovieListScreen> {
           header: true,
           child: Text(
             list.name,
-            style: HomeLook.title(
-              roomy
-                  ? (list.name.length > 28 ? 24 : 32)
-                  : (list.name.length > 24 ? 20 : 24),
-              height: 1.12,
-            ),
+            style: roomy && isGlassLook(context)
+                ? HomeLook.text(
+                    switch (list.name.length) {
+                      <= 22 => 54,
+                      <= 44 => 42,
+                      _ => 32,
+                    },
+                    weight: FontWeight.w600,
+                    color: HomeLook.ink,
+                    height: 1.08,
+                    tracking: -.045,
+                  )
+                : HomeLook.title(
+                    roomy
+                        ? (list.name.length > 28 ? 24 : 32)
+                        : (list.name.length > 24 ? 20 : 24),
+                    height: 1.12,
+                  ),
           ),
         ),
         const SizedBox(height: 10),
@@ -733,7 +872,8 @@ class _MovieListScreenState extends State<MovieListScreen> {
           const SizedBox(height: 8),
         ],
         Text(l10n.listFilmCount(list.filmCount),
-            style: HomeLook.text(15, color: HomeLook.muted)),
+            style: HomeLook.text(15,
+                color: roomy ? HomeLook.body : HomeLook.muted)),
         if (roomy) ...[
           const SizedBox(height: 12),
           Wrap(
@@ -792,7 +932,7 @@ class _MovieListScreenState extends State<MovieListScreen> {
           ),
         CalmPill(
           key: const Key('list-share'),
-          icon: BootstrapIcons.send,
+          icon: AppIcons.share,
           // Phones have room for the icon only, in the longer languages.
           text: roomy ? l10n.listShare : null,
           label: l10n.listShare,
@@ -874,7 +1014,7 @@ class _MovieListScreenState extends State<MovieListScreen> {
                 padding: EdgeInsets.fromLTRB(
                     12, 10, 12, 10 + MediaQuery.viewInsetsOf(context).bottom),
                 child: AnimatedSwitcher(
-                  duration: MediaQuery.disableAnimationsOf(context)
+                  duration: !motionEnabled(context)
                       ? Duration.zero
                       : const Duration(milliseconds: 220),
                   transitionBuilder: (child, animation) => FadeTransition(
@@ -915,19 +1055,10 @@ class _MovieListScreenState extends State<MovieListScreen> {
     }
     final comments = _comments;
     if (comments == null) {
-      return Row(
-        children: [
-          Expanded(
-            child: Text(
-              l10n.reviewCommentsFailed,
-              style: TextStyle(color: LuxeColors.muted, fontSize: 13),
-            ),
-          ),
-          TextButton(
-            onPressed: _retryComments,
-            child: Text(l10n.homeSectionErrorRetry),
-          ),
-        ],
+      return RetryNote(
+        text: l10n.reviewCommentsFailed,
+        action: l10n.homeSectionErrorRetry,
+        onRetry: _retryComments,
       );
     }
     if (comments.isEmpty) {
@@ -942,6 +1073,8 @@ class _MovieListScreenState extends State<MovieListScreen> {
         for (final comment in comments) listCommentAsThreadComment(comment)
       ],
       onReply: _startReply,
+      onEdit: _editComment,
+      onDelete: _deleteComment,
       onOpenProfile: _openUser,
       previewFirstReply: true,
     );
@@ -966,7 +1099,6 @@ class _Avatar extends StatelessWidget {
                 : person.username[0].toUpperCase(),
             backgroundColor: LuxeColors.surface2,
             ringWidth: 0,
-            animate: false,
           ),
         ),
       );

@@ -40,7 +40,6 @@ void main() {
     );
 
     final [challenge] = await repo.fetchAll();
-    expect(challenge.frame, 'gotham');
     expect(challenge.fraction, closeTo(1 / 3, 1e-9));
     expect(challenge.toQueue, 2);
     expect(challenge.films.first.watched, isTrue);

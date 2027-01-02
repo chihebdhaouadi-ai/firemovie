@@ -4,6 +4,7 @@ import 'package:film_wise_mobile/core/theme/app_theme.dart';
 import 'package:film_wise_mobile/features/film_reviews/data/take_actions_repository.dart';
 import 'package:film_wise_mobile/features/film_reviews/domain/report_reason.dart';
 import 'package:film_wise_mobile/features/film_reviews/domain/take.dart';
+import 'package:film_wise_mobile/features/film_reviews/domain/take_tag.dart';
 import 'package:film_wise_mobile/features/film_reviews/presentation/widgets/mention_suggestions.dart';
 import 'package:film_wise_mobile/features/film_reviews/presentation/widgets/spoiler_shield.dart';
 import 'package:film_wise_mobile/features/film_reviews/presentation/widgets/take_actions.dart';
@@ -19,8 +20,19 @@ import 'package:http/testing.dart';
 
 const _json = {'content-type': 'application/json'};
 
-Take _take({bool mine = false}) => Take(
+Take _take({
+  bool mine = false,
+  bool? archived,
+  Duration? age,
+  TakeTag tag = TakeTag.review,
+  String title = '',
+}) =>
+    Take(
       id: 7,
+      tag: tag,
+      title: title,
+      archived: archived,
+      createdAt: age == null ? null : DateTime.now().subtract(age),
       authorId: 2,
       authorName: 'ana',
       isMine: mine,
@@ -43,17 +55,35 @@ class _FakeActions implements TakeActionsRepository {
   List<int>? recipients;
   String? message;
   bool? spoiler;
+  String? title;
 
   @override
   Future<void> deleteTake(int takeId) async => calls.add('delete $takeId');
 
   @override
+  Future<Take> setArchived(int takeId, {required bool archived}) async {
+    calls.add('${archived ? 'archive' : 'bring back'} $takeId');
+    return _take(mine: true, archived: archived);
+  }
+
+  @override
+  Future<List<FeedItem>> archivedTakes() async => const [];
+
+  @override
   Future<Take> editTake(int takeId,
-      {required String body, bool? spoiler}) async {
+      {required String body, bool? spoiler, String? title}) async {
     calls.add('edit $takeId $body');
     this.spoiler = spoiler;
+    this.title = title;
     return _take(mine: true);
   }
+
+  @override
+  Future<TakeComment> editComment(int commentId, {required String body}) =>
+      throw UnimplementedError();
+
+  @override
+  Future<void> deleteComment(int commentId) => throw UnimplementedError();
 
   @override
   Future<FeedItem> fetchTake(int takeId) => throw UnimplementedError();
@@ -231,6 +261,86 @@ void main() {
     });
   });
 
+  test('a comment and a title are sent where they belong', () async {
+    final seen = <http.Request>[];
+    final repository = ApiTakeActionsRepository(
+      client: ApiClient(
+        httpClient: MockClient((request) async {
+          seen.add(request);
+          return http.Response(
+            jsonEncode({
+              'id': 9,
+              'author_id': 2,
+              'author_name': 'ana',
+              'is_mine': true,
+              'body': 'Because.',
+              'edited': true,
+            }),
+            200,
+            headers: _json,
+          );
+        }),
+      ),
+    );
+
+    final comment = await repository.editComment(9, body: 'Because.');
+    await repository.editTake(7, body: 'Why?', title: 'New');
+
+    expect(comment.edited, isTrue);
+    expect('${seen[0].method} ${seen[0].url.path}',
+        'PATCH /api/takes/comments/9/');
+    expect(jsonDecode(seen[0].body), {'body': 'Because.'});
+    expect(jsonDecode(seen[1].body), {'body': 'Why?', 'title': 'New'});
+
+    await repository.deleteComment(9);
+    expect('${seen[2].method} ${seen[2].url.path}',
+        'DELETE /api/takes/comments/9/');
+  });
+
+  test('a comment goes with everything under it', () {
+    TakeComment comment(int id, [int? parent]) => TakeComment(
+        id: id,
+        authorId: 1,
+        authorName: 'ana',
+        body: '$id',
+        isWriter: false,
+        parentId: parent);
+    // An answer can stand before what it answers, as when sorted by likes.
+    final left = withoutComment(
+        [comment(4, 3), comment(1), comment(3, 2), comment(2, 1), comment(5)],
+        2);
+    expect([for (final one in left) one.id], [1, 5]);
+  });
+
+  testWidgets('a topic is edited with its title, whenever', (tester) async {
+    final actions = _FakeActions();
+    await _pumpMenu(tester,
+        take: _take(
+            mine: true,
+            tag: TakeTag.question,
+            title: 'Old',
+            age: const Duration(days: 90)),
+        actions: actions);
+    await tester.tap(find.text('Edit'));
+    await tester.pumpAndSettle();
+    expect(find.text('Edit your topic'), findsOneWidget);
+    // Only the title changes: enough to save.
+    await tester.enterText(find.byKey(const ValueKey('take-title')), 'New');
+    await tester.pump();
+    await tester.tap(find.text('Save'));
+    await tester.pumpAndSettle();
+    expect(actions.calls, ['edit 7 A slow burn.']);
+    expect(actions.title, 'New');
+  });
+
+  testWidgets('a take has no title to edit', (tester) async {
+    final actions = _FakeActions();
+    await _pumpMenu(tester, take: _take(mine: true), actions: actions);
+    await tester.tap(find.text('Edit'));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('take-title')), findsNothing);
+  });
+
   testWidgets('the author sees edit and delete, not report', (tester) async {
     await _pumpMenu(tester, take: _take(mine: true), actions: _FakeActions());
 
@@ -238,6 +348,51 @@ void main() {
     expect(find.text('Edit'), findsOneWidget);
     expect(find.text('Delete'), findsOneWidget);
     expect(find.text('Report'), findsNothing);
+  });
+
+  testWidgets('a day after it was posted a take can go, but not change',
+      (tester) async {
+    await _pumpMenu(tester,
+        take:
+            _take(mine: true, archived: false, age: const Duration(hours: 25)),
+        actions: _FakeActions());
+    expect(find.text('Edit'), findsNothing);
+    expect(find.text('Archive'), findsOneWidget);
+    expect(find.text('Delete'), findsOneWidget);
+  });
+
+  testWidgets('the author puts a take away, and can take that back',
+      (tester) async {
+    final actions = _FakeActions();
+    final states = <bool>[];
+    await _pumpMenu(
+      tester,
+      take: _take(mine: true, archived: false),
+      actions: actions,
+      onEdited: (take) => states.add(take.isArchived),
+    );
+    await tester.tap(find.text('Archive'));
+    // Long enough for the message to come, not for it to go again.
+    for (var i = 0; i < 4; i++) {
+      await tester.pump(const Duration(milliseconds: 300));
+    }
+    expect(find.text('Archived. Only you see it now.'), findsOneWidget);
+    await tester.tap(find.text('Undo'));
+    await tester.pumpAndSettle();
+    expect(actions.calls, ['archive 7', 'bring back 7']);
+    expect(states, [true, false]);
+  });
+
+  testWidgets('an archived take is brought back, and sent to nobody',
+      (tester) async {
+    final actions = _FakeActions();
+    await _pumpMenu(tester,
+        take: _take(mine: true, archived: true), actions: actions);
+    expect(find.text('Send to friends'), findsNothing);
+    await tester.tap(find.text('Bring back'));
+    await tester.pumpAndSettle();
+    expect(actions.calls, ['bring back 7']);
+    expect(find.text('Everyone can see it again.'), findsOneWidget);
   });
 
   testWidgets('others can report with a reason', (tester) async {
@@ -324,8 +479,7 @@ void main() {
 
     await tester.tap(find.text('Edit'));
     await tester.pumpAndSettle();
-    await tester.ensureVisible(find.byKey(const Key('spoiler-yes')));
-    await tester.tap(find.byKey(const Key('spoiler-yes')));
+    await tester.tap(find.byKey(const ValueKey('take-spoilers')));
     await tester.pumpAndSettle();
     await tester.ensureVisible(find.text('Save'));
     await tester.ensureVisible(find.text('Save'));

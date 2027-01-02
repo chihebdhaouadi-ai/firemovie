@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../../core/layout/window_size.dart';
 import '../../../../features/home/views/explore_link.dart';
 import '../../../../features/home/views/widgets/calm/calm_controls.dart';
+import '../../../../features/home/views/widgets/calm/ios_parts.dart';
 import '../../../../core/l10n_context.dart';
 import '../../../film_reviews/data/api_review_repository.dart';
 import '../../../film_reviews/data/review_repository.dart';
@@ -85,9 +86,8 @@ class _ProfileSavedGridState extends State<ProfileSavedGrid> {
           return Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              CalmTabs<_Kind>(
-                // Under the tabs of the profile.
-                tone: CalmTabsTone.quiet,
+              PageTabs<_Kind>(
+                quiet: true,
                 values: kinds,
                 selected: kind,
                 label: (kind) => switch (kind) {

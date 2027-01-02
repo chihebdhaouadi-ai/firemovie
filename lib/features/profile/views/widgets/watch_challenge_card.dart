@@ -6,9 +6,11 @@ import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:lottie/lottie.dart';
 
+import '../../../../core/motion.dart';
 import '../../../../core/widgets/app_sheet.dart';
 import '../../../../core/l10n_context.dart';
 import '../../../../core/theme/app_theme.dart';
+import '../../../../core/widgets/app_toast.dart';
 import '../../../../core/widgets/avatar_frame.dart';
 import '../../../../core/widgets/game_button.dart';
 import '../../../../l10n/app_localizations.dart';
@@ -29,8 +31,6 @@ class WatchChallengesSection extends StatefulWidget {
   const WatchChallengesSection({
     super.key,
     required this.initial,
-    required this.equippedFrame,
-    required this.onEquip,
     this.avatarUrl,
     this.onProgressChanged,
     this.repository,
@@ -38,11 +38,9 @@ class WatchChallengesSection extends StatefulWidget {
 
   final String initial;
   final String? avatarUrl;
-  final String equippedFrame;
-  final ValueChanged<String> onEquip;
 
   /// Called after joining or returning from a film, so the profile can
-  /// refresh its frame list.
+  /// refresh.
   final VoidCallback? onProgressChanged;
   final ChallengeRepository? repository;
 
@@ -87,8 +85,6 @@ class _WatchChallengesSectionState extends State<WatchChallengesSection> {
         repository: _repository,
         initial: widget.initial,
         avatarUrl: widget.avatarUrl,
-        equippedFrame: widget.equippedFrame,
-        onEquip: widget.onEquip,
         onChanged: _replace,
       );
 
@@ -98,11 +94,9 @@ class _WatchChallengesSectionState extends State<WatchChallengesSection> {
     try {
       final updated = await _repository.join(challenge.key);
       _replace(updated);
-      messenger.showSnackBar(
-        SnackBar(content: Text(l10n.challengeJoined(challenge.toQueue))),
-      );
+      messenger.toast(l10n.challengeJoined(challenge.toQueue));
     } catch (_) {
-      messenger.showSnackBar(SnackBar(content: Text(l10n.challengeJoinFailed)));
+      messenger.toastFailed(l10n.challengeJoinFailed);
     }
   }
 
@@ -136,10 +130,8 @@ class _WatchChallengesSectionState extends State<WatchChallengesSection> {
               challenge: challenge,
               initial: widget.initial,
               avatarUrl: widget.avatarUrl,
-              equipped: widget.equippedFrame == challenge.frame,
               onOpen: () => _open(challenge),
               onJoin: () => _join(challenge),
-              onEquip: () => widget.onEquip(challenge.frame),
             ),
           ),
       ],
@@ -147,14 +139,12 @@ class _WatchChallengesSectionState extends State<WatchChallengesSection> {
   }
 }
 
-/// Opens a challenge's detail sheet: its films, progress and the frame.
+/// Opens a challenge's detail sheet: its films and progress.
 Future<void> showWatchChallengeSheet(
   BuildContext context, {
   required WatchChallenge challenge,
   required ChallengeRepository repository,
   required String initial,
-  required String equippedFrame,
-  required ValueChanged<String> onEquip,
   required ValueChanged<WatchChallenge> onChanged,
   String? avatarUrl,
 }) {
@@ -167,22 +157,20 @@ Future<void> showWatchChallengeSheet(
       repository: repository,
       initial: initial,
       avatarUrl: avatarUrl,
-      equippedFrame: equippedFrame,
-      onEquip: onEquip,
       onChanged: onChanged,
     ),
   );
 }
 
-/// Localised title, blurb and reward name for a challenge key.
-({String title, String blurb, String reward}) challengeCopy(
+/// Localised title and blurb for a challenge key.
+({String title, String blurb}) challengeCopy(
   AppLocalizations l10n,
   String key,
 ) =>
     _copy(l10n, key);
 
 /// Copy for a challenge key; the server stays language-neutral.
-({String title, String blurb, String reward}) _copy(
+({String title, String blurb}) _copy(
   AppLocalizations l10n,
   String key,
 ) {
@@ -190,23 +178,20 @@ Future<void> showWatchChallengeSheet(
     'batman' => (
         title: l10n.challengeBatmanTitle,
         blurb: l10n.challengeBatmanBlurb,
-        reward: l10n.frameGothamTitle,
       ),
     'wizarding' => (
         title: l10n.challengeWizardingTitle,
         blurb: l10n.challengeWizardingBlurb,
-        reward: l10n.frameWizardingTitle,
       ),
     'hunger_games' => (
         title: l10n.challengeHungerGamesTitle,
         blurb: l10n.challengeHungerGamesBlurb,
-        reward: l10n.frameTributeTitle,
       ),
-    _ => (title: key, blurb: '', reward: key),
+    _ => (title: key, blurb: ''),
   };
 }
 
-/// The animated night card: looping Gotham frame around your avatar, a
+/// The animated night card: your avatar, a
 /// drifting moon glow, a progress bar that fills in, and a poster strip.
 class WatchChallengeCard extends StatefulWidget {
   const WatchChallengeCard({
@@ -215,18 +200,14 @@ class WatchChallengeCard extends StatefulWidget {
     required this.initial,
     required this.onOpen,
     required this.onJoin,
-    required this.onEquip,
     this.avatarUrl,
-    this.equipped = false,
   });
 
   final WatchChallenge challenge;
   final String initial;
   final String? avatarUrl;
-  final bool equipped;
   final VoidCallback onOpen;
   final VoidCallback onJoin;
-  final VoidCallback onEquip;
 
   @override
   State<WatchChallengeCard> createState() => _WatchChallengeCardState();
@@ -243,7 +224,7 @@ class _WatchChallengeCardState extends State<WatchChallengeCard>
   void didChangeDependencies() {
     super.didChangeDependencies();
     // Honour reduce-motion: keep the glow still.
-    if (MediaQuery.disableAnimationsOf(context)) {
+    if (!motionEnabled(context)) {
       _glow.stop();
     } else if (!_glow.isAnimating) {
       _glow.repeat();
@@ -294,8 +275,6 @@ class _WatchChallengeCardState extends State<WatchChallengeCard>
                             child: Center(
                               child: AvatarFrame(
                                 size: 62,
-                                frame: c.frame,
-                                framed: true,
                                 avatarUrl: widget.avatarUrl,
                                 initial: widget.initial,
                                 backgroundColor: look.surface,
@@ -308,12 +287,6 @@ class _WatchChallengeCardState extends State<WatchChallengeCard>
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                _RewardTag(
-                                  label:
-                                      '${l10n.challengeReward} · ${copy.reward}',
-                                  unlocked: c.completed,
-                                ),
-                                const SizedBox(height: 6),
                                 Text(
                                   copy.title,
                                   style: theme.textTheme.titleMedium?.copyWith(
@@ -345,10 +318,8 @@ class _WatchChallengeCardState extends State<WatchChallengeCard>
                       const SizedBox(height: 14),
                       _ChallengeAction(
                         challenge: c,
-                        equipped: widget.equipped,
                         onJoin: widget.onJoin,
                         onOpen: widget.onOpen,
-                        onEquip: widget.onEquip,
                       ),
                     ],
                   ),
@@ -376,7 +347,7 @@ class _ChallengeBackdrop extends StatelessWidget {
     final look = ChallengeThemeScope.of(context);
     final art = look.backgroundAsset;
     final lottie = look.ambientLottie;
-    final reduce = MediaQuery.disableAnimationsOf(context);
+    final reduce = !motionEnabled(context);
     double shade(double alpha) => (alpha * look.scrim).clamp(0.0, 0.95);
 
     return Stack(
@@ -476,47 +447,6 @@ class _ChallengeBackdrop extends StatelessWidget {
   }
 }
 
-class _RewardTag extends StatelessWidget {
-  const _RewardTag({required this.label, required this.unlocked});
-
-  final String label;
-  final bool unlocked;
-
-  @override
-  Widget build(BuildContext context) {
-    final look = ChallengeThemeScope.of(context);
-    final accent = look.accent;
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-      decoration: BoxDecoration(
-        color: unlocked ? accent : look.base.withValues(alpha: 0.7),
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: accent.withValues(alpha: 0.55)),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(
-            unlocked ? BootstrapIcons.unlock_fill : BootstrapIcons.lock_fill,
-            size: 10,
-            color: unlocked ? look.base : accent,
-          ),
-          const SizedBox(width: 4),
-          Text(
-            label.toUpperCase(),
-            style: TextStyle(
-              fontSize: 12,
-              letterSpacing: 1.1,
-              fontWeight: FontWeight.w500,
-              color: unlocked ? look.base : accent,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
 /// "3 of 8 watched" plus a bar that fills from empty when it appears.
 class _ProgressLine extends StatelessWidget {
   const _ProgressLine({required this.challenge});
@@ -526,7 +456,7 @@ class _ProgressLine extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final reduce = MediaQuery.disableAnimationsOf(context);
+    final reduce = !motionEnabled(context);
     final look = ChallengeThemeScope.of(context);
 
     return Column(
@@ -688,35 +618,26 @@ class _Poster extends StatelessWidget {
   }
 }
 
-/// Start → Keep watching → Equip → Equipped.
+/// Start → Keep watching → done.
 class _ChallengeAction extends StatelessWidget {
   const _ChallengeAction({
     required this.challenge,
-    required this.equipped,
     required this.onJoin,
     required this.onOpen,
-    required this.onEquip,
   });
 
   final WatchChallenge challenge;
-  final bool equipped;
   final VoidCallback onJoin;
   final VoidCallback onOpen;
-  final VoidCallback onEquip;
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final (label, icon, onPressed) = switch (challenge) {
-      WatchChallenge(completed: true) when equipped => (
-          l10n.challengeEquipped,
+      WatchChallenge(completed: true) => (
+          l10n.challengeCompleted,
           BootstrapIcons.check2_circle,
           null,
-        ),
-      WatchChallenge(completed: true) => (
-          l10n.challengeEquip,
-          BootstrapIcons.stars,
-          onEquip,
         ),
       WatchChallenge(joined: true) => (
           l10n.challengeKeepGoing,
@@ -738,14 +659,12 @@ class _ChallengeAction extends StatelessWidget {
   }
 }
 
-/// Full challenge: big animated frame, progress, action, and every film.
+/// Full challenge: progress, action, and every film.
 class _ChallengeSheet extends StatefulWidget {
   const _ChallengeSheet({
     required this.challenge,
     required this.repository,
     required this.initial,
-    required this.equippedFrame,
-    required this.onEquip,
     required this.onChanged,
     this.avatarUrl,
   });
@@ -754,8 +673,6 @@ class _ChallengeSheet extends StatefulWidget {
   final ChallengeRepository repository;
   final String initial;
   final String? avatarUrl;
-  final String equippedFrame;
-  final ValueChanged<String> onEquip;
   final ValueChanged<WatchChallenge> onChanged;
 
   @override
@@ -769,13 +686,12 @@ class _ChallengeSheetState extends State<_ChallengeSheet>
     duration: const Duration(seconds: 6),
   );
   late WatchChallenge _challenge = widget.challenge;
-  late String _equipped = widget.equippedFrame;
   bool _busy = false;
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    if (MediaQuery.disableAnimationsOf(context)) {
+    if (!motionEnabled(context)) {
       _glow.stop();
     } else if (!_glow.isAnimating) {
       _glow.repeat();
@@ -810,19 +726,12 @@ class _ChallengeSheetState extends State<_ChallengeSheet>
     setState(() => _busy = true);
     try {
       _update(await widget.repository.join(_challenge.key));
-      messenger.showSnackBar(
-        SnackBar(content: Text(l10n.challengeJoined(queued))),
-      );
+      messenger.toast(l10n.challengeJoined(queued));
     } catch (_) {
-      messenger.showSnackBar(SnackBar(content: Text(l10n.challengeJoinFailed)));
+      messenger.toastFailed(l10n.challengeJoinFailed);
     } finally {
       if (mounted) setState(() => _busy = false);
     }
-  }
-
-  void _equip() {
-    widget.onEquip(_challenge.frame);
-    setState(() => _equipped = _challenge.frame);
   }
 
   Future<void> _openFilm(ChallengeFilm film) async {
@@ -864,7 +773,7 @@ class _ChallengeSheetState extends State<_ChallengeSheet>
               controller: scroll,
               padding: EdgeInsets.zero,
               children: [
-                // Themed header with the large looping frame.
+                // Themed header.
                 Stack(
                   children: [
                     Positioned.fill(
@@ -891,8 +800,6 @@ class _ChallengeSheetState extends State<_ChallengeSheet>
                             child: Center(
                               child: AvatarFrame(
                                 size: 112,
-                                frame: c.frame,
-                                framed: true,
                                 avatarUrl: widget.avatarUrl,
                                 initial: widget.initial,
                                 backgroundColor: look.surface,
@@ -901,11 +808,6 @@ class _ChallengeSheetState extends State<_ChallengeSheet>
                             ),
                           ),
                           const SizedBox(height: 8),
-                          _RewardTag(
-                            label: '${l10n.challengeReward} · ${copy.reward}',
-                            unlocked: c.completed,
-                          ),
-                          const SizedBox(height: 10),
                           Text(
                             copy.title,
                             textAlign: TextAlign.center,
@@ -931,7 +833,6 @@ class _ChallengeSheetState extends State<_ChallengeSheet>
                             absorbing: _busy,
                             child: _ChallengeAction(
                               challenge: c,
-                              equipped: _equipped == c.frame,
                               onJoin: _join,
                               // Jump to the next film still to watch.
                               onOpen: () {
@@ -942,7 +843,6 @@ class _ChallengeSheetState extends State<_ChallengeSheet>
                                   }
                                 }
                               },
-                              onEquip: _equip,
                             ),
                           ),
                         ],

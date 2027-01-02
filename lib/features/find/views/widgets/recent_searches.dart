@@ -1,8 +1,11 @@
 import 'package:bootstrap_icons/bootstrap_icons.dart';
+import 'package:flutter/cupertino.dart' show CupertinoIcons;
 import 'package:flutter/material.dart';
 
 import '../../../../core/l10n_context.dart';
 import '../../../../core/theme/app_theme.dart';
+import '../../../../core/theme/home_look.dart';
+import '../../../../core/widgets/ios_glass.dart';
 
 /// Horizontal list of recent searches, tappable to reuse and swipeable/clearable.
 class RecentSearches extends StatelessWidget {
@@ -34,9 +37,12 @@ class RecentSearches extends StatelessWidget {
             Expanded(
               child: Text(
                 l10n.findRecentTitle,
-                style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                      color: AppColors.textSecondary,
-                    ),
+                style: isGlassLook(context)
+                    ? HomeLook.text(19,
+                        weight: FontWeight.w600, color: HomeLook.ink)
+                    : Theme.of(context).textTheme.titleSmall?.copyWith(
+                          color: AppColors.textSecondary,
+                        ),
               ),
             ),
             TextButton(
@@ -55,7 +61,8 @@ class RecentSearches extends StatelessWidget {
               final term = terms[index];
               return InputChip(
                 avatar: Icon(
-                  BootstrapIcons.clock_history,
+                  iosIcon(context, CupertinoIcons.clock,
+                      BootstrapIcons.clock_history),
                   size: 16,
                   color: AppColors.textMuted,
                 ),
@@ -63,8 +70,13 @@ class RecentSearches extends StatelessWidget {
                 onPressed: () => onSelected(term),
                 onDeleted: null,
                 deleteButtonTooltipMessage: l10n.findRecentSwipeDelete,
-                backgroundColor: AppColors.surfaceRaised,
-                side: BorderSide(color: AppColors.outline, width: 0.5),
+                backgroundColor: isGlassLook(context)
+                    ? HomeLook.soft
+                    : AppColors.surfaceRaised,
+                shape: isGlassLook(context) ? const StadiumBorder() : null,
+                side: isGlassLook(context)
+                    ? BorderSide.none
+                    : BorderSide(color: AppColors.outline, width: 0.5),
                 labelStyle: Theme.of(context).textTheme.bodySmall?.copyWith(
                       color: AppColors.textSecondary,
                     ),

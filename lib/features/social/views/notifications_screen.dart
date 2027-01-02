@@ -1,46 +1,46 @@
 import 'dart:async';
 
 import 'package:bootstrap_icons/bootstrap_icons.dart';
-import 'package:cached_network_image/cached_network_image.dart';
+import 'package:flutter/cupertino.dart' show CupertinoIcons;
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart' show HapticFeedback;
+import 'package:flutter_bloc/flutter_bloc.dart';
 
-import '../../../core/show_spoilers.dart';
-import '../../../core/widgets/shimmer_loading.dart';
-import '../../../features/home/views/explore_link.dart';
-import '../../../features/home/views/widgets/calm/calm_controls.dart';
-import '../../../core/layout/window_size.dart';
-import '../../../core/routing/app_address.dart';
 import '../../../core/l10n_context.dart';
+import '../../../core/layout/window_size.dart';
 import '../../../core/realtime/realtime.dart';
+import '../../../core/routing/app_address.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/theme/home_look.dart';
+import '../../../core/theme/ios_icons.dart';
 import '../../../core/widgets/app_sheet.dart';
-import '../../../core/widgets/game_button.dart';
-import '../../../core/widgets/luxe_palette.dart';
+import '../../../core/widgets/app_toast.dart';
+import '../../../core/widgets/ios_glass.dart';
+import '../../../core/widgets/under_top_bar.dart';
 import '../../../l10n/app_localizations.dart';
-import '../../film_reviews/presentation/open_take.dart';
-import '../../find/data/movie.dart';
+import '../../film_reviews/data/review_repository.dart';
+import '../../film_reviews/data/take_actions_repository.dart';
+import '../../home/views/explore_link.dart';
+import '../../home/views/widgets/calm/calm_controls.dart';
+import '../../home/views/widgets/calm/ios_parts.dart';
+import '../../home/views/widgets/calm/page_bar.dart';
+import '../../movie_lists/data/movie_list_repository.dart';
+import '../../profile/data/challenge_repository.dart';
+import '../../streak/bloc/streak_cubit.dart';
+import '../bloc/notifications_cubit.dart';
 import '../data/social_models.dart';
 import '../data/social_repository.dart';
-import '../../movie_lists/data/movie_list.dart';
-import '../../movie_lists/data/movie_list_repository.dart';
-import '../../movie_lists/presentation/movie_list_screen.dart';
-import '../../profile/views/challenge_screen.dart';
-import '../../profile/views/widgets/watch_challenge_card.dart'
-    show challengeCopy;
-import '../../home/views/widgets/calm/page_bar.dart';
+import 'notices/notice_card.dart';
+import 'notices/notice_coming.dart';
+import 'notices/notice_copy.dart';
+import 'notices/notice_leads.dart';
+import 'notices/notice_reply.dart';
+import 'notices/notification_settings.dart';
 
-/// Which notifications a tab shows.
-enum _Tab { all, mentions, requests }
-
-/// What they are about, chosen beside the tabs.
-enum _About { all, takes, topics, lists }
-
-/// Your notifications by tab (All, Mentions, Requests) and by what they are
-/// about (takes, topics, lists), grouped: pending friend requests first, then what is new, then what came
-/// earlier. Unread rows carry a dot; opening one marks it read, and Mark all
-/// read clears them all. Friend requests are answered in place: Accept turns
-/// the row into "You're now friends", Decline removes it with an Undo.
+/// Your notifications as cards: what is new first, then by day. Each says what
+/// happened with a picture, and is answered on the spot where that is possible.
+/// New ones come in on top while the page is open; one with a clock on it goes
+/// when its time is up.
 class NotificationsScreen extends StatefulWidget implements AddressedPage {
   @override
   String? get address => AppAddress.notifications;
@@ -50,500 +50,204 @@ class NotificationsScreen extends StatefulWidget implements AddressedPage {
     required this.repository,
     required this.onOpenUser,
     this.onOpenTake,
+    this.challenges,
+    this.reviews,
+    this.lists,
+    this.takes,
   });
 
   final SocialRepository repository;
   final ValueChanged<SocialUser> onOpenUser;
 
-  /// Opens the take a share or mention points to. Defaults to its page.
+  /// Opens the post a card points to. Defaults to its page.
   final void Function(TakeRef take, int? commentId)? onOpenTake;
+
+  // The API when left out.
+  final ChallengeRepository? challenges;
+  final ReviewRepository? reviews;
+  final MovieListRepository? lists;
+  final TakeActionsRepository? takes;
 
   @override
   State<NotificationsScreen> createState() => _NotificationsScreenState();
 }
 
 class _NotificationsScreenState extends State<NotificationsScreen> {
-  List<NotificationItem> _items = const [];
+  late final _cubit = NotificationsCubit(
+    social: widget.repository,
+    challenges: widget.challenges,
+    reviews: widget.reviews,
+    lists: widget.lists,
+  );
+  late final _leads = NoticeLeads(
+    social: widget.repository,
+    actions: widget.takes,
+    onOpenUser: widget.onOpenUser,
+    onOpenTake: widget.onOpenTake,
+  );
 
-  /// Rows that were unread when the list loaded. They stay under "New" once
-  /// opened, so nothing jumps between sections while you read.
-  Set<int> _newAtLoad = const {};
-
-  /// Friend requests accepted here; their row says "You're now friends".
-  final Set<int> _accepted = {};
-  final Set<int> _busy = {};
-  _Tab _tab = _Tab.all;
-  _About _about = _About.all;
-  bool _loading = true;
-  bool _failed = false;
-
-  /// New notifications and cancelled requests arrive while the page is open.
+  /// New cards and cancelled requests arrive while the page is open.
   late final RealtimeRefresher _live;
+
+  /// Times and clocks go on while the page is looked at.
+  late final Timer _minute;
+
+  /// While the first cards take the place of the shapes that stood for them.
+  bool _landing = false;
+
+  /// Cards that came in already. Scrolled back to, they are simply there.
+  final Set<int> _landed = {};
 
   @override
   void initState() {
     super.initState();
-    _load();
+    unawaited(_cubit.load());
     _live = RealtimeRefresher(
       matches: (event) =>
           event.name == 'notification.created' ||
           event.name == 'friend_request.removed',
-      onRefresh: () => unawaited(_refreshQuietly()),
+      onRefresh: () => unawaited(_cubit.refresh()),
     )..start();
+    _minute = Timer.periodic(const Duration(minutes: 1), (_) => _tick());
   }
 
   @override
   void dispose() {
+    _minute.cancel();
     _live.dispose();
+    unawaited(_cubit.close());
     super.dispose();
   }
 
-  /// Reloads without the spinner; rows that arrive now count as new too.
-  Future<void> _refreshQuietly() async {
-    if (_loading) return;
-    try {
-      final page = await widget.repository.notifications();
-      if (!mounted) return;
-      final known = {for (final item in _items) item.id};
-      setState(() {
-        _items = page.items;
-        _newAtLoad = {
-          ..._newAtLoad,
-          for (final item in page.items)
-            if (!item.read && !known.contains(item.id)) item.id,
-        };
-      });
-    } on Exception {
-      // Keep what is shown.
+  void _tick() {
+    if (!mounted) return;
+    final now = DateTime.now();
+    for (final item in _cubit.state.items) {
+      if (item.isOver(now)) _cubit.hide(item);
     }
+    setState(() {});
   }
 
-  Future<void> _load() async {
-    setState(() {
-      _loading = true;
-      _failed = false;
-    });
-    try {
-      final page = await widget.repository.notifications();
-      if (!mounted) return;
-      setState(() {
-        _items = page.items;
-        _newAtLoad = {
-          for (final item in page.items)
-            if (!item.read) item.id,
-        };
-        _loading = false;
-      });
-    } catch (_) {
-      if (!mounted) return;
-      setState(() {
-        _loading = false;
-        _failed = true;
-      });
-    }
+  ScaffoldMessengerState get _toasts => ScaffoldMessenger.of(context);
+
+  /// The list was pulled down.
+  Future<void> _pulled() async {
+    final l10n = context.l10n;
+    final toasts = _toasts;
+    if (!await _cubit.refresh()) toasts.toastFailed(l10n.notificationsFailed);
   }
 
-  bool _isRequest(NotificationItem item) =>
-      item.kind == NotificationKind.friendRequest &&
-      item.friendRequestId != null;
-
-  bool _matches(NotificationItem item, _Tab tab) => switch (tab) {
-        _Tab.all => true,
-        _Tab.mentions => item.kind == NotificationKind.takeMention ||
-            item.kind == NotificationKind.listMention,
-        _Tab.requests => item.kind == NotificationKind.friendRequest,
-      };
-
-  bool _isAbout(NotificationItem item) => switch (_about) {
-        _About.all => true,
-        _About.takes => item.take?.isReview ?? false,
-        _About.topics => item.take != null && !item.take!.isReview,
-        _About.lists => item.list != null,
-      };
-
-  int _unread(_Tab tab) =>
-      _items.where((item) => !item.read && _matches(item, tab)).length;
-
-  void _setRead(int id) => setState(() => _items = [
-        for (final item in _items)
-          item.id == id ? item.copyWith(read: true) : item,
-      ]);
-
-  /// Read state is cosmetic; a failed save just shows the dot again next time.
-  Future<void> _markRead(NotificationItem item) async {
-    if (item.read) return;
-    _setRead(item.id);
-    try {
-      await widget.repository.markNotificationRead(item.id);
-    } catch (_) {}
+  void _show(NotificationGroup? part) {
+    // A part comes in as the whole list did.
+    _landed.clear();
+    _cubit.show(part);
   }
 
-  Future<void> _markAllRead() async {
-    setState(
-        () => _items = [for (final item in _items) item.copyWith(read: true)]);
-    try {
-      await widget.repository.markNotificationsRead();
-    } catch (_) {}
-  }
-
-  void _showSnack(String message) {
-    ScaffoldMessenger.of(context)
-        .showSnackBar(SnackBar(content: Text(message)));
+  void _loaded() {
+    _landing = true;
+    // The cards of this frame have read it by then.
+    WidgetsBinding.instance.addPostFrameCallback((_) => _landing = false);
   }
 
   void _open(NotificationItem item) {
-    _markRead(item);
-    if (item.challengeKey.isNotEmpty) {
-      Navigator.of(context).push<void>(MaterialPageRoute<void>(
-        builder: (_) => ChallengeScreen(challengeKey: item.challengeKey),
-      ));
-      return;
-    }
-    if (item.list case final list?) {
-      _openList(list.id);
-      return;
-    }
-    final take = item.take;
-    if (take == null) {
-      widget.onOpenUser(item.actor);
-      return;
-    }
-    final open = widget.onOpenTake;
-    if (open != null) {
-      open(take, item.commentId);
-      return;
-    }
-    openTakeById(context, take.id, replyToCommentId: item.commentId);
+    unawaited(_cubit.read(item));
+    unawaited(_leads.open(context, item));
   }
 
-  Future<void> _openList(int id) async {
-    final navigator = Navigator.of(context);
+  Future<void> _act(NotificationItem item, NoticeAct act) async {
     final l10n = context.l10n;
-    final lists = ApiMovieListRepository();
-    final MovieList list;
-    try {
-      list = await lists.fetchList(id);
-    } on ServerFailure {
-      if (mounted) _showSnack(l10n.linkGone);
-      return;
-    } catch (_) {
-      if (mounted) _showSnack(l10n.listLoadFailed);
-      return;
-    }
-    await navigator.push<void>(MaterialPageRoute<void>(
-      builder: (_) => MovieListScreen(list: list, repository: lists),
-    ));
-  }
-
-  Future<void> _accept(NotificationItem item) async {
-    final requestId = item.friendRequestId;
-    if (requestId == null || _busy.contains(item.id)) return;
-    final l10n = context.l10n;
-    setState(() => _busy.add(item.id));
-    try {
-      await widget.repository.acceptFriendRequest(requestId);
-      if (!mounted) return;
-      setState(() => _accepted.add(item.id));
-      await _markRead(item);
-    } catch (error) {
-      if (!mounted) return;
-      if (error is ServerFailure && error.code == 'not_found') {
-        setState(() => _items = _items.where((i) => i.id != item.id).toList());
-        _showSnack(l10n.friendRequestGone);
-      } else {
-        _showSnack(l10n.friendActionFailed);
-      }
-    } finally {
-      if (mounted) setState(() => _busy.remove(item.id));
-    }
-  }
-
-  /// Takes the request off the list at once, with Undo on the toast. The
-  /// server only hears about it once the toast closes without Undo.
-  void _decline(NotificationItem item) {
-    final requestId = item.friendRequestId;
-    if (requestId == null || _busy.contains(item.id)) return;
-    final l10n = context.l10n;
-    final index = _items.indexWhere((i) => i.id == item.id);
-    if (index < 0) return;
-    final repository = widget.repository;
-    final messenger = ScaffoldMessenger.of(context);
-    setState(() => _items = [..._items]..removeAt(index));
-    messenger.hideCurrentSnackBar();
-    final toast = messenger.showSnackBar(SnackBar(
-      content: Text(l10n.notificationsRequestDeclined(item.actor.username)),
-      duration: const Duration(seconds: 4),
-      // Close on its own even with Undo on it; the decline is sent then.
-      persist: false,
-      action: SnackBarAction(
-        label: l10n.notificationsUndo,
-        onPressed: () {
-          if (!mounted) return;
-          final at = index.clamp(0, _items.length);
-          setState(() => _items = [..._items]..insert(at, item));
-        },
-      ),
-    ));
-    toast.closed.then((reason) async {
-      if (reason == SnackBarClosedReason.action) return;
-      try {
-        await repository.declineFriendRequest(requestId);
-      } catch (error) {
-        final gone = error is ServerFailure && error.code == 'not_found';
-        if (gone) return;
-        if (mounted) {
-          final at = index.clamp(0, _items.length);
-          setState(() => _items = [..._items]..insert(at, item));
-          messenger
-              .showSnackBar(SnackBar(content: Text(l10n.friendActionFailed)));
+    final toasts = _toasts;
+    final NoticeOutcome outcome;
+    switch (act) {
+      case NoticeAct.followBack:
+        unawaited(HapticFeedback.lightImpact());
+        outcome = await _cubit.followBack(item);
+        if (outcome == NoticeOutcome.gone) {
+          toasts.toastFailed(l10n.friendRequestGone);
         }
+      case NoticeAct.keep:
+        unawaited(HapticFeedback.lightImpact());
+        outcome = await _cubit.keep(item);
+      case NoticeAct.join:
+        unawaited(HapticFeedback.lightImpact());
+        outcome = await _cubit.join(item);
+      case NoticeAct.reply:
+        await showNoticeReply(context, item,
+            onSend: (text) => _cubit.reply(item, text));
+        return;
+      default:
+        unawaited(_cubit.read(item));
+        await _leads.act(context, item, act);
+        return;
+    }
+    if (outcome == NoticeOutcome.failed) {
+      toasts.toastFailed(l10n.friendActionFailed);
+    }
+  }
+
+  Future<void> _vote(NotificationItem item, int option) async {
+    final l10n = context.l10n;
+    final toasts = _toasts;
+    final outcome = await _cubit.vote(item, option);
+    if (outcome != NoticeOutcome.done) {
+      toasts.toastFailed(outcome == NoticeOutcome.gone
+          ? l10n.notificationTakeGone
+          : l10n.friendActionFailed);
+    }
+  }
+
+  /// Takes a card off at once, with Undo on the toast. The server only hears
+  /// about it once the toast closes without Undo.
+  void _remove(NotificationItem item) {
+    final l10n = context.l10n;
+    final toasts = _toasts;
+    final request = item.friendRequestId != null && !item.isFriend;
+    _cubit.hide(item);
+    final toast = toasts.toast(
+      request
+          ? l10n.notificationsRequestDeclined(item.actor?.username ?? '')
+          : l10n.collectionToastRemovedLabel,
+      kind: ToastKind.removed,
+      action: ToastAction(
+        label: l10n.notificationsUndo,
+        onPressed: () => _cubit.bringBack(item),
+      ),
+    );
+    unawaited(toast.closed.then((reason) async {
+      if (reason == SnackBarClosedReason.action) return;
+      if (await _cubit.forget(item) == NoticeOutcome.failed && mounted) {
+        toasts.toastFailed(l10n.friendActionFailed);
       }
-    });
+    }));
   }
 
-  @override
-  Widget build(BuildContext context) {
-    final tokens = context.tokens;
+  Future<void> _menu(NotificationItem item) async {
     final l10n = context.l10n;
-    final anyUnread = _unread(_Tab.all) > 0;
-
-    return Scaffold(
-      backgroundColor: LuxeColors.bg,
-      // Over the list, not at the edges of a wide window.
-      appBar: SubpageAppBar(
-        title: l10n.notificationsTitle,
-        maxWidth: tokens.maxContentWidth,
-        gutter: 22,
-        destination: true,
-        actions: [
-          TextButton(
-            key: const Key('notifications-mark-all'),
-            onPressed: anyUnread && !_loading ? _markAllRead : null,
-            style: TextButton.styleFrom(
-              foregroundColor: LuxeColors.accent,
-              disabledForegroundColor: LuxeColors.muted,
-              padding: const EdgeInsets.symmetric(horizontal: 8),
-              textStyle: const TextStyle(
-                  fontFamily: HomeLook.font,
-                  fontSize: 15,
-                  fontWeight: FontWeight.w500),
-            ),
-            child: Text(l10n.notificationsMarkAllRead),
-          )
-        ],
-      ),
-      body: SafeArea(
-        top: false,
-        child: Center(
-          child: ConstrainedBox(
-            constraints: BoxConstraints(maxWidth: tokens.maxContentWidth),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                _Tabs(
-                  selected: _tab,
-                  unread: {for (final tab in _Tab.values) tab: _unread(tab)},
-                  onSelect: (tab) => setState(() {
-                    _tab = tab;
-                    // Requests are about nobody's post.
-                    if (tab == _Tab.requests) _about = _About.all;
-                  }),
-                  about: _about,
-                  onAbout: (about) => setState(() {
-                    _about = about;
-                    if (_tab == _Tab.requests) _tab = _Tab.all;
-                  }),
-                ),
-                Expanded(child: _buildBody(context)),
-              ],
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-
-  Widget _buildBody(BuildContext context) {
-    final tokens = context.tokens;
-    final l10n = context.l10n;
-
-    if (_loading) {
-      return const ShimmerLoading(LoadingShape.rows, count: 7);
-    }
-
-    if (_failed) {
-      return Padding(
-        padding: EdgeInsets.all(tokens.spaceLg),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              l10n.notificationsFailed,
-              style: TextStyle(color: LuxeColors.muted, fontSize: 15),
-            ),
-            SizedBox(height: tokens.spaceSm),
-            GameButton(
-              label: l10n.profileRetry,
-              style: GameButtonStyle.blue,
-              onPressed: _load,
-            ),
-          ],
-        ),
-      );
-    }
-
-    if (_items.isEmpty) {
-      if (!WindowSizeClass.of(context).hasSideNav) {
-        return _Empty(text: l10n.notificationsEmpty);
-      }
-      return CalmEmpty(
-        text: l10n.notificationsEmptyHint,
-        action: l10n.homeSeeDiscussions,
-        onAction: () => openExplore(context),
-      );
-    }
-
-    final shown =
-        _items.where((item) => _matches(item, _tab) && _isAbout(item)).toList();
-    final requests = shown.where(_isRequest).toList();
-    final rest = shown.where((item) => !_isRequest(item));
-    final fresh = rest.where((item) => _newAtLoad.contains(item.id)).toList();
-    final earlier =
-        rest.where((item) => !_newAtLoad.contains(item.id)).toList();
-    if (shown.isEmpty) return _Empty(text: l10n.notificationsNothingHere);
-
-    Widget rowOf(NotificationItem item) {
-      final busy = _busy.contains(item.id);
-      final pending = _isRequest(item) && !_accepted.contains(item.id);
-      return _NotificationRow(
-        key: ValueKey('notification-${item.id}'),
-        item: item,
-        // Accepted here, or already answered (the server no longer sends the
-        // request to answer).
-        accepted: _accepted.contains(item.id) ||
-            (item.kind == NotificationKind.friendRequest &&
-                item.friendRequestId == null),
-        onOpen: () => _open(item),
-        onAccept: pending && !busy ? () => _accept(item) : null,
-        onDecline: pending && !busy ? () => _decline(item) : null,
-      );
-    }
-
-    return RefreshIndicator(
-      color: LuxeColors.accent,
-      onRefresh: _load,
-      child: ListView(
-        physics: const AlwaysScrollableScrollPhysics(),
-        padding: const EdgeInsets.fromLTRB(22, 0, 22, 40),
-        children: [
-          for (final (title, group) in [
-            (l10n.notificationsGroupRequests, requests),
-            (l10n.notificationsGroupNew, fresh),
-            (l10n.notificationsGroupEarlier, earlier),
-          ])
-            if (group.isNotEmpty) ...[
-              _GroupHeading(title),
-              for (var i = 0; i < group.length; i++) ...[
-                rowOf(group[i]),
-                if (i < group.length - 1)
-                  Divider(height: 1, thickness: 1, color: LuxeColors.hair),
-              ],
-            ],
-        ],
-      ),
-    );
-  }
-}
-
-/// The tabs under the title, each with its unread count, then the filter. It
-/// follows them, so that nothing stands under Mark all read.
-class _Tabs extends StatelessWidget {
-  const _Tabs({
-    required this.selected,
-    required this.unread,
-    required this.onSelect,
-    required this.about,
-    required this.onAbout,
-  });
-
-  final _Tab selected;
-  final Map<_Tab, int> unread;
-  final ValueChanged<_Tab> onSelect;
-  final _About about;
-  final ValueChanged<_About> onAbout;
-
-  String _label(AppLocalizations l10n, _Tab tab) => switch (tab) {
-        _Tab.all => l10n.notificationsTabAll,
-        _Tab.mentions => l10n.notificationsTabMentions,
-        _Tab.requests => l10n.notificationsTabRequests,
-      };
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = context.l10n;
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 22),
-      child: Row(children: [
-        Expanded(
-          // One row on phones too: it scrolls rather than wraps.
-          child: SingleChildScrollView(
-            scrollDirection: Axis.horizontal,
-            child: CalmTabs<_Tab>(
-              values: _Tab.values,
-              selected: selected,
-              label: (tab) => (unread[tab] ?? 0) > 0
-                  ? '${_label(l10n, tab)} ${unread[tab]}'
-                  : _label(l10n, tab),
-              keyOf: (tab) => 'notifications-tab-${tab.name}',
-              onSelected: onSelect,
-            ),
-          ),
-        ),
-        const SizedBox(width: 12),
-        // Under Mark all read, at the end of the line.
-        _AboutFilter(about: about, onSelected: onAbout),
-      ]),
-    );
-  }
-}
-
-/// What the notifications are about, chosen from a short menu.
-class _AboutFilter extends StatelessWidget {
-  const _AboutFilter({required this.about, required this.onSelected});
-
-  final _About about;
-  final ValueChanged<_About> onSelected;
-
-  static String _label(AppLocalizations l10n, _About about) => switch (about) {
-        _About.all => l10n.notificationsTabAll,
-        _About.takes => l10n.exploreFilterReviews,
-        _About.topics => l10n.exploreFilterTopics,
-        _About.lists => l10n.exploreFilterLists,
-      };
-
-  Future<void> _choose(BuildContext context) async {
-    final l10n = context.l10n;
-    final chosen = await showAppSheet<_About>(
-      menu: true,
+    unawaited(HapticFeedback.mediumImpact());
+    final group = item.kind.group;
+    final choice = await showAppSheet<_Choice>(
       context: context,
-      backgroundColor: HomeLook.card,
+      menu: true,
       showDragHandle: true,
+      backgroundColor: HomeLook.card,
       builder: (context) => SafeArea(
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            for (final choice in _About.values)
-              ListTile(
-                key: Key('notifications-about-${choice.name}'),
-                selected: choice == about,
-                title: Text(_label(l10n, choice),
-                    style: HomeLook.text(15,
-                        weight: FontWeight.w500, color: HomeLook.ink)),
-                trailing: choice == about
-                    ? Icon(BootstrapIcons.check_lg,
-                        size: 16, color: HomeLook.accent)
-                    : null,
+            for (final (choice, icon, label) in [
+              if (!item.read)
+                (_Choice.read, BootstrapIcons.envelope_open, l10n.chatMarkRead),
+              if (group != null)
+                (_Choice.fewer, BootstrapIcons.bell_slash, l10n.noticeFewer),
+              // Made by the app, it goes by itself.
+              if (item.id > 0)
+                (_Choice.remove, BootstrapIcons.trash, l10n.friendDecline),
+            ])
+              IosRow(
+                key: ValueKey('notice-menu-${choice.name}'),
+                icon: platformIcon(context, icon),
+                label: label,
+                end: const SizedBox.shrink(),
                 onTap: () => Navigator.of(context).pop(choice),
               ),
             const SizedBox(height: 8),
@@ -551,352 +255,411 @@ class _AboutFilter extends StatelessWidget {
         ),
       ),
     );
-    if (chosen != null) onSelected(chosen);
+    if (!mounted) return;
+    switch (choice) {
+      case _Choice.read:
+        unawaited(_cubit.read(item));
+      case _Choice.remove:
+        _remove(item);
+      case _Choice.fewer:
+        final toasts = _toasts;
+        if (await _cubit.quiet(group!)) {
+          toasts.toastInfo(
+              l10n.noticeQuietNow(notificationGroupName(l10n, group)));
+        } else {
+          toasts.toastFailed(l10n.profileSaveFailed);
+        }
+      case null:
+        break;
+    }
   }
 
+  void _settings() =>
+      unawaited(showNotificationSettings(context, social: widget.repository));
+
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => BlocProvider.value(
+        value: _cubit,
+        child: BlocConsumer<NotificationsCubit, NotificationsState>(
+          listenWhen: (before, now) => before.loading && !now.loading,
+          listener: (_, __) => _loaded(),
+          builder: (context, state) => _glassWide
+              ? _widePage(context, state)
+              : _phonePage(context, state),
+        ),
+      );
+
+  bool get _glassWide =>
+      isGlassLook(context) && WindowSizeClass.of(context).hasSideNav;
+
+  Widget _phonePage(BuildContext context, NotificationsState state) {
+    final tokens = context.tokens;
     final l10n = context.l10n;
-    final on = about != _About.all;
-    return CalmPill(
-      key: const Key('notifications-filter'),
-      icon: on ? BootstrapIcons.funnel_fill : BootstrapIcons.funnel,
-      text: on ? _label(l10n, about) : l10n.exploreFilter,
-      tooltip: l10n.exploreFilter,
-      tone: CalmPillTone.outline,
-      small: WindowSizeClass.of(context).hasSideNav,
-      height: 40,
-      selected: on,
-      onTap: () => _choose(context),
+    final glass = isGlassPhone(context);
+    return Scaffold(
+      backgroundColor: HomeLook.background,
+      // Over the list, not at the edges of a wide window.
+      appBar: SubpageAppBar(
+        // Large over the list in the glass look.
+        title: glass ? null : l10n.notificationsTitle,
+        maxWidth: tokens.maxContentWidth,
+        gutter: 16,
+        destination: true,
+        actions: [
+          Flexible(child: _MarkAll(state: state, onTap: _cubit.readAll)),
+          IosRoundButton(
+            key: const Key('notifications-settings'),
+            icon: iosIcon(context, CupertinoIcons.slider_horizontal_3,
+                BootstrapIcons.sliders),
+            label: l10n.profileSettingsTooltip,
+            onTap: _settings,
+          ),
+        ],
+      ),
+      body: SafeArea(
+        top: false,
+        // Runs on under the home indicator there.
+        bottom: !glass,
+        child: Center(
+          child: ConstrainedBox(
+            constraints: BoxConstraints(maxWidth: tokens.maxContentWidth),
+            child: RefreshIndicator(
+              color: HomeLook.accent,
+              onRefresh: _pulled,
+              child: _list(
+                context,
+                state,
+                padding: EdgeInsets.fromLTRB(
+                    16,
+                    0,
+                    16,
+                    40 +
+                        (glass ? MediaQuery.viewPaddingOf(context).bottom : 0)),
+                top: [
+                  if (glass)
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: 10),
+                      child: IosTitle(l10n.notificationsTitle),
+                    ),
+                  _Parts(state: state, onSelect: _show),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  /// Windows with a side panel: all of it scrolls as one, on under the shell's
+  /// bar.
+  Widget _widePage(BuildContext context, NotificationsState state) {
+    final l10n = context.l10n;
+    return Scaffold(
+      backgroundColor: HomeLook.background,
+      body: UnderTopBar(
+        builder: (context, inset) => LayoutBuilder(
+          builder: (context, room) {
+            final side = ((room.maxWidth - PageWidth.column) / 2)
+                .clamp(24.0, double.infinity);
+            return _list(
+              context,
+              state,
+              padding: EdgeInsets.fromLTRB(side, inset + 24, side, 56),
+              top: [
+                Row(
+                  children: [
+                    Expanded(child: CalmPageTitle(l10n.notificationsTitle)),
+                    _MarkAll(state: state, onTap: _cubit.readAll),
+                    const SizedBox(width: 8),
+                    CalmPill(
+                      key: const Key('notifications-settings'),
+                      icon: CupertinoIcons.slider_horizontal_3,
+                      label: l10n.profileSettingsTooltip,
+                      tooltip: l10n.profileSettingsTooltip,
+                      tone: CalmPillTone.soft,
+                      height: 40,
+                      onTap: _settings,
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 20),
+                _Parts(state: state, onSelect: _show),
+              ],
+            );
+          },
+        ),
+      ),
+    );
+  }
+
+  Widget _list(
+    BuildContext context,
+    NotificationsState state, {
+    required EdgeInsets padding,
+    required List<Widget> top,
+  }) {
+    final l10n = context.l10n;
+    final shaky = state.group == null || state.group == NotificationGroup.me
+        ? _shakyBucket(context)
+        : null;
+    final rows = <Widget>[
+      ...top,
+      if (state.loading)
+        NoticesComing(parts: [
+          for (final part in const [
+            null,
+            NotificationGroup.friends,
+            NotificationGroup.answers,
+          ])
+            _Parts.label(l10n, part),
+        ])
+      else if (state.failed && state.items.isEmpty)
+        Padding(
+          padding: const EdgeInsets.only(top: 40),
+          child: CalmEmpty(
+            text: l10n.notificationsFailed,
+            action: l10n.profileRetry,
+            onAction: _cubit.load,
+          ),
+        )
+      else ...[
+        if (shaky != null) ...[
+          const SizedBox(height: 16),
+          _card(state, shaky, 0),
+        ],
+        ..._sections(context, state, afterFirst: shaky != null),
+        if (shaky == null && !state.shown.any((item) => !_left(state, item)))
+          Padding(
+            padding: const EdgeInsets.only(top: 40),
+            child: CalmEmpty(
+              text: l10n.notificationsEmptyHint,
+              action: l10n.homeSeeDiscussions,
+              onAction: () => openExplore(context),
+            ),
+          ),
+      ],
+    ];
+    // Not by number: a card that moves down for a new one stays the same card.
+    return ListView(
+      key: const ValueKey('notifications-list'),
+      physics: const AlwaysScrollableScrollPhysics(),
+      padding: padding,
+      children: rows,
+    );
+  }
+
+  static bool _left(NotificationsState state, NotificationItem item) =>
+      state.leaving.contains(item.id);
+
+  /// The evening of a day without popcorn: the only card the app makes itself,
+  /// there only while it is true.
+  NotificationItem? _shakyBucket(BuildContext context) {
+    final state = StreakCubit.watch(context);
+    final days = state?.streak?.days ?? 0;
+    if (state == null || !state.shaky || days == 0) return null;
+    return NotificationItem(
+      id: 0,
+      kind: NotificationKind.bucketShaky,
+      read: false,
+      facts: {'count': days},
+    );
+  }
+
+  /// What is there under the open part, by when it came.
+  List<Widget> _sections(BuildContext context, NotificationsState state,
+      {required bool afterFirst}) {
+    final l10n = context.l10n;
+    final now = DateTime.now();
+    final today = DateTime(now.year, now.month, now.day);
+    final week = today.subtract(const Duration(days: 6));
+    final sections = <(String, List<NotificationItem>)>[
+      (l10n.notificationsGroupNew, []),
+      (l10n.activityToday, []),
+      (l10n.leaderboardPeriodWeek, []),
+      (l10n.notificationsGroupEarlier, []),
+    ];
+    for (final item in state.shown) {
+      final at = item.createdAt;
+      final section = state.fresh.contains(item.id)
+          ? 0
+          : at == null || at.isBefore(week)
+              ? 3
+              : at.isBefore(today)
+                  ? 2
+                  : 1;
+      sections[section].$2.add(item);
+    }
+    var index = afterFirst ? 1 : 0;
+    return [
+      for (final (title, items) in sections)
+        if (items.isNotEmpty) ...[
+          // The heading goes with the last of its cards.
+          NoticeMotion(
+            key: ValueKey('section-${state.group?.name}-$title'),
+            arrives: false,
+            leaving: items.every((item) => _left(state, item)),
+            child: _Heading(title),
+          ),
+          for (final item in items) _card(state, item, index++),
+        ],
+    ];
+  }
+
+  Widget _card(NotificationsState state, NotificationItem item, int index) {
+    final phone = MediaQuery.sizeOf(context).width < 640;
+    Widget card = NoticeCard(
+      key: ValueKey('notification-${item.id}'),
+      item: item,
+      busy: state.busy.contains(item.id),
+      kept: state.kept.contains(item.id),
+      reply: state.replies[item.id],
+      arrived: state.arrived.contains(item.id),
+      onOpen: () => _open(item),
+      onAct: (act) => unawaited(_act(item, act)),
+      onDecline: () => _remove(item),
+      onVote: (option) => unawaited(_vote(item, option)),
+      onMenu: () => unawaited(_menu(item)),
+    );
+    if (phone && item.id > 0) {
+      card = Dismissible(
+        key: ValueKey('swipe-${item.id}'),
+        direction: DismissDirection.endToStart,
+        dismissThresholds: const {DismissDirection.endToStart: .34},
+        background: const _Bin(),
+        // The list folds it away itself, so that Undo can unfold it.
+        confirmDismiss: (_) async {
+          unawaited(HapticFeedback.mediumImpact());
+          _remove(item);
+          return false;
+        },
+        child: card,
+      );
+    }
+    return NoticeMotion(
+      key: ValueKey('notice-${state.group?.name}-${item.id}'),
+      arrives: state.arrived.contains(item.id),
+      leaving: _left(state, item),
+      child: Padding(
+        padding: const EdgeInsets.only(bottom: 10),
+        child: NoticeLanding(
+          index: index,
+          // Past the fold they are simply there.
+          play: index < 9 && !state.arrived.contains(item.id),
+          first: () => _landed.add(item.id),
+          lands: _landing,
+          child: card,
+        ),
+      ),
     );
   }
 }
 
-class _GroupHeading extends StatelessWidget {
-  const _GroupHeading(this.title);
+enum _Choice { read, fewer, remove }
 
-  final String title;
+/// Clears the number on the bell; gone when there is none.
+class _MarkAll extends StatelessWidget {
+  const _MarkAll({required this.state, required this.onTap});
 
-  @override
-  Widget build(BuildContext context) => Padding(
-        padding: const EdgeInsets.only(top: 24, bottom: 4),
-        child: Semantics(
-          header: true,
-          child: Text(
-            title,
-            style: TextStyle(
-              color: LuxeColors.muted,
-              fontSize: 13,
-              fontWeight: FontWeight.w500,
-            ),
-          ),
-        ),
-      );
-}
-
-class _Empty extends StatelessWidget {
-  const _Empty({required this.text});
-
-  final String text;
+  final NotificationsState state;
+  final VoidCallback onTap;
 
   @override
-  Widget build(BuildContext context) => Padding(
-        padding: const EdgeInsets.symmetric(vertical: 70, horizontal: 22),
-        child: Text(
-          text,
-          textAlign: TextAlign.center,
-          style: TextStyle(color: LuxeColors.muted, fontSize: 15),
+  Widget build(BuildContext context) {
+    final any = !state.loading && state.unread(null) > 0;
+    return IgnorePointer(
+      ignoring: !any,
+      child: AnimatedOpacity(
+        duration: const Duration(milliseconds: 260),
+        opacity: any ? 1 : 0,
+        child: CalmPill(
+          key: const Key('notifications-mark-all'),
+          text: context.l10n.notificationsMarkAllRead,
+          tone: isGlassPhone(context) ? CalmPillTone.plain : CalmPillTone.soft,
+          height: 40,
+          onTap: any ? onTap : null,
         ),
-      );
-}
-
-/// One notification: the friend's photo with a small badge for the kind,
-/// "**name** did something", the take or note it is about, and on the right
-/// how long ago with an unread dot.
-class _NotificationRow extends StatelessWidget {
-  const _NotificationRow({
-    super.key,
-    required this.item,
-    required this.accepted,
-    required this.onOpen,
-    this.onAccept,
-    this.onDecline,
-  });
-
-  final NotificationItem item;
-  final bool accepted;
-  final VoidCallback onOpen;
-  final VoidCallback? onAccept;
-  final VoidCallback? onDecline;
-
-  /// The app has its own names for the sagas, in the viewer's language.
-  String _saga(AppLocalizations l10n) {
-    final known = challengeCopy(l10n, item.challengeKey).title;
-    return known == item.challengeKey ? item.message : known;
+      ),
+    );
   }
+}
 
-  IconData get _badge => switch (item.kind) {
-        NotificationKind.friendRequest => BootstrapIcons.person_plus,
-        NotificationKind.friendAccepted => BootstrapIcons.person_check,
-        NotificationKind.movieSuggestion => BootstrapIcons.film,
-        NotificationKind.takeShared => BootstrapIcons.card_text,
-        NotificationKind.takeMention ||
-        NotificationKind.listMention =>
-          BootstrapIcons.at,
-        NotificationKind.challenge ||
-        NotificationKind.challengeReminder =>
-          BootstrapIcons.trophy,
+/// The parts of the list, those with something in them, each with what is new
+/// there.
+class _Parts extends StatelessWidget {
+  const _Parts({required this.state, required this.onSelect});
+
+  final NotificationsState state;
+  final ValueChanged<NotificationGroup?> onSelect;
+
+  static String label(AppLocalizations l10n, NotificationGroup? group) =>
+      switch (group) {
+        null => l10n.notificationsTabAll,
+        NotificationGroup.friends => l10n.homeTabFriends,
+        NotificationGroup.answers => l10n.noticeTabAnswers,
+        NotificationGroup.common => l10n.listStepFilms,
+        NotificationGroup.challenges => l10n.navChallenges,
+        NotificationGroup.me => l10n.noticeTabYou,
       };
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final name = item.actor.username;
-    final suggestion = item.suggestion;
-    final sentence = switch (item.kind) {
-      NotificationKind.friendRequest => l10n.notificationFriendRequest(name),
-      NotificationKind.friendAccepted => l10n.notificationFriendAccepted(name),
-      NotificationKind.movieSuggestion =>
-        l10n.notificationMovieSuggestion(name, suggestion?.title ?? ''),
-      NotificationKind.takeShared => l10n.notificationTakeShared(name),
-      NotificationKind.takeMention => l10n.notificationTakeMention(name),
-      NotificationKind.listMention =>
-        l10n.notificationListMention(name, item.list?.name ?? ''),
-      NotificationKind.challenge =>
-        l10n.notificationChallenge(name, _saga(l10n)),
-      NotificationKind.challengeReminder =>
-        l10n.notificationChallengeReminder(name, _saga(l10n)),
-    };
-    final note = item.challengeKey.isNotEmpty
-        ? ''
-        : item.message.isNotEmpty
-            ? item.message
-            : (suggestion?.comment ?? '');
-    final take = item.take;
-    final takeBody = take?.body ?? '';
-    final spoiler = (take?.spoiler ?? false) && !ShowSpoilers.current.value;
-    final read = item.read;
-    final createdAt = item.createdAt;
+    // One part alone is the whole list.
+    if (state.groups.length < 2 && state.group == null) {
+      return const SizedBox.shrink();
+    }
+    String spoken(NotificationGroup? group) {
+      final unread = state.unread(group);
+      return unread > 0
+          ? '${label(l10n, group)}, ${l10n.notificationsUnreadCount(unread)}'
+          : label(l10n, group);
+    }
 
-    final body = Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text.rich(
-          _boldName(sentence, name),
-          style: TextStyle(
-            color: read ? LuxeColors.muted : LuxeColors.text,
-            fontSize: 15,
-            height: 1.4,
-          ),
-        ),
-        if (takeBody.isNotEmpty || spoiler) ...[
-          const SizedBox(height: 6),
-          Row(
-            children: [
-              if (spoiler) ...[
-                Icon(BootstrapIcons.eye_slash_fill,
-                    size: 15, color: LuxeColors.muted),
-                const SizedBox(width: 6),
-              ],
-              Expanded(
-                child: Text(
-                  // Spoilers stay hidden until the take is opened.
-                  spoiler ? l10n.spoilerAlert : l10n.reviewQuote(takeBody),
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                    color: LuxeColors.text,
-                    fontSize: 17,
-                    height: 1.4,
-                    fontStyle: spoiler ? FontStyle.italic : null,
-                  ),
-                ),
-              ),
-            ],
-          ),
-        ],
-        if (note.isNotEmpty) ...[
-          const SizedBox(height: 6),
-          Text(
-            l10n.reviewQuote(note),
-            maxLines: 3,
-            overflow: TextOverflow.ellipsis,
-            style: TextStyle(color: LuxeColors.muted, fontSize: 13),
-          ),
-        ],
-        if (accepted)
-          Padding(
-            padding: const EdgeInsets.only(top: 8),
-            child: Text(
-              l10n.notificationsNowFriends,
-              style: TextStyle(color: LuxeColors.muted, fontSize: 13),
-            ),
-          )
-        else if (onAccept != null || onDecline != null)
-          Padding(
-            padding: const EdgeInsets.only(top: 12),
-            child: Wrap(
-              spacing: 8,
-              runSpacing: 8,
-              children: [
-                FilledButton(
-                  onPressed: onAccept,
-                  style: FilledButton.styleFrom(
-                    backgroundColor: LuxeColors.text,
-                    foregroundColor: LuxeColors.bg,
-                    minimumSize: const Size(0, 40),
-                    padding: const EdgeInsets.symmetric(horizontal: 20),
-                    shape: const StadiumBorder(),
-                    textStyle: const TextStyle(
-                        fontSize: 15, fontWeight: FontWeight.w500),
-                  ),
-                  child: Text(l10n.friendAccept),
-                ),
-                OutlinedButton(
-                  onPressed: onDecline,
-                  style: OutlinedButton.styleFrom(
-                    foregroundColor: LuxeColors.text,
-                    side: BorderSide(color: LuxeColors.hair),
-                    minimumSize: const Size(0, 40),
-                    padding: const EdgeInsets.symmetric(horizontal: 20),
-                    shape: const StadiumBorder(),
-                    textStyle: const TextStyle(
-                        fontSize: 15, fontWeight: FontWeight.w500),
-                  ),
-                  child: Text(l10n.friendDecline),
-                ),
-              ],
-            ),
-          ),
-      ],
-    );
-
-    return InkWell(
-      onTap: onOpen,
-      child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 16),
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            _BadgedAvatar(user: item.actor, badge: _badge),
-            const SizedBox(width: 14),
-            Expanded(child: body),
-            const SizedBox(width: 10),
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.end,
-              children: [
-                if (createdAt != null)
-                  Text(
-                    _shortTime(l10n, createdAt),
-                    style: TextStyle(color: LuxeColors.muted, fontSize: 12),
-                  ),
-                const SizedBox(height: 8),
-                // The unread dot; its space stays so rows line up.
-                Semantics(
-                  label: read ? null : l10n.notificationsUnreadCount(1),
-                  child: Container(
-                    key: read ? null : Key('notification-unread-${item.id}'),
-                    width: 8,
-                    height: 8,
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      color: read ? Colors.transparent : LuxeColors.accent,
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ],
-        ),
-      ),
+    return IosChips<NotificationGroup?>(
+      values: [null, ...state.groups],
+      selected: state.group,
+      label: (group) => label(l10n, group),
+      count: state.unread,
+      semantics: spoken,
+      keyOf: (group) => 'notifications-part-${group?.name ?? 'all'}',
+      onSelected: onSelect,
     );
   }
 }
 
-/// The sentence with the friend's name in bold; it works in any language
-/// because it looks for the name inside the translated sentence.
-TextSpan _boldName(String sentence, String name) {
-  final at = name.isEmpty ? -1 : sentence.indexOf(name);
-  if (at < 0) return TextSpan(text: sentence);
-  return TextSpan(children: [
-    TextSpan(text: sentence.substring(0, at)),
-    TextSpan(
-      text: name,
-      style: TextStyle(
-        fontWeight: FontWeight.w600,
-        color: LuxeColors.text,
-      ),
-    ),
-    TextSpan(text: sentence.substring(at + name.length)),
-  ]);
-}
+class _Heading extends StatelessWidget {
+  const _Heading(this.title);
 
-String _shortTime(AppLocalizations l10n, DateTime createdAt) {
-  final now = DateTime.now();
-  final elapsed = now.difference(createdAt);
-  if (elapsed.inMinutes < 1) return l10n.notificationsTimeNow;
-  if (elapsed.inHours < 1) {
-    return l10n.notificationsTimeMinutes(elapsed.inMinutes);
-  }
-  final today = DateTime(now.year, now.month, now.day);
-  final day = DateTime(createdAt.year, createdAt.month, createdAt.day);
-  final daysAgo = today.difference(day).inDays;
-  if (daysAgo == 0) return l10n.notificationsTimeHours(elapsed.inHours);
-  if (daysAgo == 1) return l10n.notificationsTimeYesterday;
-  return l10n.notificationsTimeDays(daysAgo);
-}
-
-/// The friend's photo (or initial on a colour picked from their name) with a
-/// small round badge for the kind of notification.
-class _BadgedAvatar extends StatelessWidget {
-  const _BadgedAvatar({required this.user, required this.badge});
-
-  final SocialUser user;
-  final IconData badge;
+  final String title;
 
   @override
-  Widget build(BuildContext context) {
-    final name = user.username;
-    final avatar = user.avatarUrl;
-    return SizedBox.square(
-      dimension: 46,
-      child: Stack(
-        clipBehavior: Clip.none,
-        children: [
-          CircleAvatar(
-            radius: 22,
-            backgroundColor: HomeLook.soft,
-            backgroundImage:
-                avatar == null ? null : CachedNetworkImageProvider(avatar),
-            child: avatar == null
-                ? Text(
-                    name.isEmpty ? '?' : name[0].toUpperCase(),
-                    style: TextStyle(
-                      color: HomeLook.ink,
-                      fontSize: 15,
-                      fontWeight: FontWeight.w500,
-                    ),
-                  )
-                : null,
+  Widget build(BuildContext context) => Padding(
+        padding: const EdgeInsets.fromLTRB(4, 24, 4, 10),
+        child: Semantics(
+          header: true,
+          child: Text(
+            title,
+            style: HomeLook.text(isGlassPhone(context) ? 19 : 21,
+                weight: FontWeight.w600, color: HomeLook.ink),
           ),
-          PositionedDirectional(
-            end: -4,
-            bottom: -4,
-            child: ExcludeSemantics(
-              child: Container(
-                width: 22,
-                height: 22,
-                decoration: BoxDecoration(
-                  color: LuxeColors.bg,
-                  shape: BoxShape.circle,
-                ),
-                alignment: Alignment.center,
-                child: Icon(badge, size: 12, color: LuxeColors.text),
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
+        ),
+      );
+}
+
+/// What shows behind a card that is pushed aside.
+class _Bin extends StatelessWidget {
+  const _Bin();
+
+  @override
+  Widget build(BuildContext context) => Container(
+        alignment: AlignmentDirectional.centerEnd,
+        padding: const EdgeInsetsDirectional.only(end: 24),
+        decoration: BoxDecoration(
+          color: AppColors.error.withValues(alpha: .16),
+          borderRadius: BorderRadius.circular(22),
+        ),
+        child: Icon(platformIcon(context, BootstrapIcons.trash),
+            size: 22, color: AppColors.error),
+      );
 }

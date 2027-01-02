@@ -17,7 +17,6 @@ void main() {
           initial: 'C',
           backgroundColor: ground,
           ringWidth: 0,
-          animate: false,
         ),
       ));
       final letter = tester.widget<Text>(find.text('C')).style!.color!;

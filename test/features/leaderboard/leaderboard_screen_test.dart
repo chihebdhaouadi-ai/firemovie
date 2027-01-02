@@ -20,7 +20,6 @@ Map<String, dynamic> _entry(int rank, int userId, String name, int reactions) {
     'user_id': userId,
     'username': name,
     'avatar': null,
-    'equipped_frame': 'bronze',
     'reviews': 3,
     'reactions': reactions,
   };
@@ -39,7 +38,6 @@ final _weekBody = jsonEncode({
     'user_id': 7,
     'username': 'cinephile',
     'avatar': null,
-    'equipped_frame': 'bronze',
     'reviews': 2,
     'reactions': 80,
   },
@@ -136,4 +134,42 @@ void main() {
     expect(find.text(_en.leaderboardLoadFailed), findsNothing);
     expect(find.text('damino'), findsNWidgets(2));
   });
+
+  for (final size in const [Size(390, 844), Size(1500, 1000)]) {
+    testWidgets('the glass look at ${size.width}: a podium, then everyone',
+        variant: TargetPlatformVariant.only(TargetPlatform.iOS),
+        (tester) async {
+      tester.view.physicalSize = size;
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      final asked = <String?>[];
+      await _pump(
+        tester,
+        MockClient((request) async {
+          final period = request.url.queryParameters['period'];
+          asked.add(period);
+          return http.Response(period == 'month' ? _monthBody : _weekBody, 200,
+              headers: _json);
+        }),
+      );
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+      expect(find.text(_en.leaderboardTitle), findsOneWidget);
+      // On the podium and in the list; you are under it.
+      expect(find.text('damino'), findsNWidgets(2));
+      expect(find.text('Lina_T'), findsOneWidget);
+      expect(
+          find.text('cinephile ${_en.leaderboardYouSuffix}'), findsOneWidget);
+      // The first stands highest.
+      double top(String name) => tester.getTopLeft(find.text(name).first).dy;
+      expect(top('damino'), lessThan(top('Ala2929')));
+      expect(top('Ala2929'), lessThan(top('Nour_K')));
+
+      await tester.tap(find.text(_en.leaderboardPeriodMonth));
+      await tester.pumpAndSettle();
+      expect(asked.last, 'month');
+      expect(find.text('damino'), findsNothing);
+      expect(find.text('Ala2929'), findsNWidgets(2));
+    });
+  }
 }

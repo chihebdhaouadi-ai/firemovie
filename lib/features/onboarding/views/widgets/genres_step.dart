@@ -1,7 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
+import '../../../../core/ios_motion.dart';
 import '../../../../core/l10n_context.dart';
+import '../../../../core/motion.dart';
 import '../../../../core/theme/home_look.dart';
+import '../../../../core/widgets/ios_glass.dart';
 import '../../../browse/domain/browse_option.dart';
 import '../../../home/views/widgets/calm/calm_controls.dart';
 import 'step_loader.dart';
@@ -26,20 +30,39 @@ class GenresStep extends StatelessWidget {
         future: genres,
         onRetry: onRetry,
         builder: (context, genres) => Wrap(
+          alignment: isGlassPhone(context) || !isGlassLook(context)
+              ? WrapAlignment.start
+              : WrapAlignment.center,
           spacing: 10,
           runSpacing: 10,
-          children: [for (final genre in genres) _chip(context, genre)],
+          children: [
+            for (final (index, genre) in genres.indexed)
+              IosAppear(
+                index: index,
+                rise: 12,
+                child: _chip(context, genre),
+              ),
+          ],
         ),
       );
 
   Widget _chip(BuildContext context, BrowseGenre genre) {
     final selected = picked.contains(genre.id);
     return CalmTap(
-      onTap: () => onToggle(genre.id),
+      onTap: () {
+        if (isGlassLook(context)) HapticFeedback.selectionClick();
+        onToggle(genre.id);
+      },
       radius: 24,
       selected: selected,
-      builder: (context, hovered) => Container(
-        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 13),
+      builder: (context, hovered) => AnimatedContainer(
+        duration: isGlassLook(context)
+            ? motionDuration(context, const Duration(milliseconds: 260))
+            : Duration.zero,
+        curve: Curves.easeOutCubic,
+        padding: isGlassLook(context)
+            ? const EdgeInsets.symmetric(horizontal: 18, vertical: 12)
+            : const EdgeInsets.symmetric(horizontal: 20, vertical: 13),
         decoration: BoxDecoration(
           color: selected
               ? HomeLook.accent

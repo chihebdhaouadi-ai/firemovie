@@ -2,6 +2,7 @@ import 'package:film_wise_mobile/core/show_talking.dart';
 import 'package:bootstrap_icons/bootstrap_icons.dart';
 import 'package:film_wise_mobile/core/show_spoilers.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:film_wise_mobile/features/film_reviews/presentation/widgets/take_photo.dart';
 import 'package:film_wise_mobile/features/film_reviews/domain/feed_subject.dart';
 import 'package:film_wise_mobile/core/api_config.dart';
 import 'package:film_wise_mobile/core/session.dart';
@@ -57,6 +58,7 @@ FeedItem _item(
   FilmReaction? reaction,
   TopicPerson? person,
   String? video,
+  String? photo,
 }) =>
     FeedItem(
       film: Film(imdbId: film.isEmpty ? '' : 'tt$film', title: film),
@@ -68,6 +70,7 @@ FeedItem _item(
         reaction: reaction,
         person: person,
         videoUrl: video,
+        imageUrl: photo,
         body: body,
         votes: const {},
         myVotes: const {},
@@ -952,6 +955,26 @@ void main() {
     expect(find.byType(TopicVideo), findsNothing);
     await _tap(tester, 'calm-spoiler');
     expect(find.byType(TopicVideo), findsOneWidget);
+  });
+
+  testWidgets('a photo has the whole card, under words and a small poster',
+      (tester) async {
+    await _pump(
+      tester,
+      _Reviews(explore: [
+        _item(1, 'Heat', 'The last shot.', photo: '/media/takes/last.png'),
+      ]),
+    );
+    Rect rect(Type type) => tester.getRect(
+        find.descendant(of: _key('calm-topic-1'), matching: find.byType(type)));
+    final card = tester.getRect(_key('calm-topic-1'));
+    final (photo, poster) = (rect(TakePhoto), rect(CalmPoster));
+    expect(photo.width, card.width);
+    expect(poster.right, card.right);
+    expect(poster.size, const Size(56, 84));
+    // Right under both: no hole beside the photo, or over it.
+    expect(photo.top - poster.bottom, lessThanOrEqualTo(24));
+    expect(photo.top, greaterThan(poster.bottom));
   });
 
   testWidgets('a photo kept on our own server gets its address',

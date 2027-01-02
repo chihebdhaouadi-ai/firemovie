@@ -10,10 +10,14 @@ import 'package:url_launcher/url_launcher.dart';
 import '../../../core/layout/window_size.dart';
 import '../../../core/theme/app_icons.dart';
 import '../../../core/theme/home_look.dart';
+import '../../../core/theme/ios_icons.dart';
 import '../../../core/widgets/app_sheet.dart' show LastClick;
+import '../../../core/widgets/app_toast.dart';
 import '../../../core/widgets/shimmer_loading.dart';
 import '../../../core/l10n_context.dart';
 import '../../../core/realtime/realtime.dart';
+import '../../../core/widgets/ios_glass.dart';
+import '../../../core/ios_motion.dart';
 import '../../../core/widgets/luxe_palette.dart';
 import '../data/messaging_models.dart';
 import '../data/messaging_repository.dart';
@@ -101,6 +105,9 @@ class _ChatScreenState extends State<ChatScreen> {
   late final _focus = FocusNode(onKeyEvent: _onKey);
   final _scroll = ScrollController();
   final List<ChatMessage> _messages = [];
+
+  /// The newest message there was when the chat opened: later ones rise in.
+  int? _newestAtOpen;
   final Map<int, GlobalKey> _keys = {};
   late Conversation _convo = widget.conversation;
 
@@ -296,15 +303,11 @@ class _ChatScreenState extends State<ChatScreen> {
     }
   }
 
-  void _toast(String text) {
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(SnackBar(
-        content: Text(text),
-        behavior: SnackBarBehavior.floating,
-        duration: const Duration(milliseconds: 1800),
-      ));
+  void _toast(String text, {ToastKind kind = ToastKind.done, IconData? icon}) {
+    ScaffoldMessenger.of(context).toast(text, kind: kind, icon: icon);
   }
+
+  void _toastFailed(String text) => _toast(text, kind: ToastKind.failed);
 
   void _put(ChatMessage message) {
     setState(() {
@@ -338,9 +341,12 @@ class _ChatScreenState extends State<ChatScreen> {
       });
       _scrollToEnd();
       final tagged = mentionedNames(text, _convo.others(_me));
-      if (tagged.isNotEmpty) _toast(notified(tagged.join(', ')));
+      if (tagged.isNotEmpty) {
+        _toast(notified(tagged.join(', ')),
+            kind: ToastKind.info, icon: BootstrapIcons.at);
+      }
     } on Exception {
-      _toast(failed);
+      _toastFailed(failed);
     } finally {
       if (mounted) setState(() => _sending = false);
     }
@@ -356,7 +362,7 @@ class _ChatScreenState extends State<ChatScreen> {
       _put(updated);
       _endEdit();
     } on Exception {
-      _toast(failed);
+      _toastFailed(failed);
     } finally {
       if (mounted) setState(() => _sending = false);
     }
@@ -394,7 +400,7 @@ class _ChatScreenState extends State<ChatScreen> {
       _put(await widget.repository.deleteMessage(message.id));
       if (_editing?.id == message.id) _cancelEdit();
     } on Exception {
-      _toast(l10n.chatActionFailed);
+      _toastFailed(l10n.chatActionFailed);
     }
   }
 
@@ -410,7 +416,7 @@ class _ChatScreenState extends State<ChatScreen> {
           .report(_convo.id, reason: reason, messageId: message?.id);
       _toast(l10n.chatReportSent);
     } on Exception {
-      _toast(l10n.chatActionFailed);
+      _toastFailed(l10n.chatActionFailed);
     }
   }
 
@@ -426,7 +432,7 @@ class _ChatScreenState extends State<ChatScreen> {
       });
       _scrollToEnd();
     } on Exception {
-      _toast(failed);
+      _toastFailed(failed);
     }
   }
 
@@ -434,7 +440,7 @@ class _ChatScreenState extends State<ChatScreen> {
     try {
       _put(await widget.repository.react(message.id, emoji));
     } on Exception {
-      if (mounted) _toast(context.l10n.chatActionFailed);
+      if (mounted) _toastFailed(context.l10n.chatActionFailed);
     }
   }
 
@@ -444,10 +450,13 @@ class _ChatScreenState extends State<ChatScreen> {
       final updated = await widget.repository.togglePin(message.id);
       _put(updated);
       _toast(
-          updated.pinned ? l10n.chatMessagePinned : l10n.chatMessageUnpinned);
+        updated.pinned ? l10n.chatMessagePinned : l10n.chatMessageUnpinned,
+        kind: updated.pinned ? ToastKind.done : ToastKind.removed,
+        icon: BootstrapIcons.pin_angle_fill,
+      );
       unawaited(_refresh());
     } on Exception {
-      _toast(l10n.chatActionFailed);
+      _toastFailed(l10n.chatActionFailed);
     }
   }
 
@@ -455,7 +464,7 @@ class _ChatScreenState extends State<ChatScreen> {
     try {
       _put(await widget.repository.votePoll(message.id, option));
     } on Exception {
-      if (mounted) _toast(context.l10n.chatActionFailed);
+      if (mounted) _toastFailed(context.l10n.chatActionFailed);
     }
   }
 
@@ -507,7 +516,7 @@ class _ChatScreenState extends State<ChatScreen> {
         openMemberProfile(context, message.sender);
       case HoldCopy():
         await Clipboard.setData(ClipboardData(text: message.body));
-        if (mounted) _toast(context.l10n.chatCopied);
+        if (mounted) _toast(context.l10n.chatCopied, icon: BootstrapIcons.copy);
       case HoldEdit():
         _startEdit(message);
       case HoldDelete():
@@ -578,7 +587,7 @@ class _ChatScreenState extends State<ChatScreen> {
         final file = await widget.pickMedia(kind);
         if (!mounted || file == null) return;
         if (await file.length() > maxChatFileBytes) {
-          if (mounted) _toast(l10n.chatFileTooBig);
+          if (mounted) _toastFailed(l10n.chatFileTooBig);
           return;
         }
         final bytes =
@@ -735,7 +744,7 @@ class _ChatScreenState extends State<ChatScreen> {
     try {
       friends = await load();
     } on Exception {
-      if (mounted) _toast(l10n.chatActionFailed);
+      if (mounted) _toastFailed(l10n.chatActionFailed);
       return;
     }
     if (!mounted) return;
@@ -753,7 +762,7 @@ class _ChatScreenState extends State<ChatScreen> {
       _toast(l10n.chatMembersAdded);
       unawaited(_refresh());
     } on Exception {
-      _toast(l10n.chatActionFailed);
+      _toastFailed(l10n.chatActionFailed);
     }
   }
 
@@ -762,7 +771,7 @@ class _ChatScreenState extends State<ChatScreen> {
     final name = _convo.title;
     final others = _convo.others(_me);
     if (_isOwner && _convo.vote != null) {
-      _toast(l10n.voteRunning);
+      _toast(l10n.voteRunning, kind: ToastKind.info);
       return;
     }
     if (!_isOwner || others.isEmpty) {
@@ -821,7 +830,7 @@ class _ChatScreenState extends State<ChatScreen> {
       widget.onLeft?.call();
       if (!widget.embedded && navigator.canPop()) navigator.pop();
     } on Exception {
-      if (mounted) _toast(l10n.chatActionFailed);
+      if (mounted) _toastFailed(l10n.chatActionFailed);
     }
   }
 
@@ -986,7 +995,10 @@ class _ChatScreenState extends State<ChatScreen> {
 
     final row = Row(
       children: [
-        ConversationAvatar(conversation: convo, meId: _me, size: 36),
+        ConversationAvatar(
+            conversation: convo,
+            meId: _me,
+            size: isGlassPhone(context) ? 32 : 36),
         const SizedBox(width: 10),
         Expanded(
           child: Column(
@@ -1000,7 +1012,9 @@ class _ChatScreenState extends State<ChatScreen> {
                 overflow: TextOverflow.ellipsis,
                 style: TextStyle(
                   color: LuxeColors.text,
-                  fontSize: 17,
+                  fontSize: isGlassPhone(context) ? 16 : 17,
+                  // Two lines fit the lower header, in large text too.
+                  height: isGlassPhone(context) ? 1.2 : null,
                   fontWeight: FontWeight.w600,
                 ),
               ),
@@ -1009,7 +1023,11 @@ class _ChatScreenState extends State<ChatScreen> {
                   subtitle,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: TextStyle(color: LuxeColors.muted, fontSize: 12),
+                  style: TextStyle(
+                    color: LuxeColors.muted,
+                    fontSize: 12,
+                    height: isGlassPhone(context) ? 1.2 : null,
+                  ),
                 ),
             ],
           ),
@@ -1033,11 +1051,11 @@ class _ChatScreenState extends State<ChatScreen> {
     final Widget menu = PopupMenuButton<String>(
       key: const Key('chat-menu'),
       tooltip: l10n.chatMenu,
-      icon: Icon(BootstrapIcons.three_dots_vertical,
+      icon: Icon(platformIcon(context, BootstrapIcons.three_dots_vertical),
           size: 22, color: LuxeColors.text),
-      color: LuxeColors.bg,
+      color: isGlassLook(context) ? HomeLook.raised : LuxeColors.bg,
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(20),
+        borderRadius: BorderRadius.circular(isGlassLook(context) ? 22 : 20),
         side: BorderSide(color: LuxeColors.hair),
       ),
       onSelected: _menu,
@@ -1076,6 +1094,9 @@ class _ChatScreenState extends State<ChatScreen> {
       ],
     );
 
+    if (!_loading) {
+      _newestAtOpen ??= _messages.isEmpty ? 0 : _messages.last.id;
+    }
     final pinned = _messages.where((m) => m.pinned && !m.deleted).toList();
     final voteCard = _voteCard();
     // The bars at the top float over the messages.
@@ -1105,14 +1126,18 @@ class _ChatScreenState extends State<ChatScreen> {
                           ),
                         KeyedSubtree(
                           key: _keyFor(_messages[i].id),
-                          child: _messages[i].isSystem
-                              ? SystemLine(message: _messages[i], meId: _me)
-                              : _tile(
-                                  _messages[i],
-                                  grouped: _grouped(i),
-                                  endsRun: i == _messages.length - 1 ||
-                                      !_grouped(i + 1),
-                                ),
+                          child: IosAppear(
+                            play: _messages[i].id > (_newestAtOpen ?? 0),
+                            rise: 24,
+                            child: _messages[i].isSystem
+                                ? SystemLine(message: _messages[i], meId: _me)
+                                : _tile(
+                                    _messages[i],
+                                    grouped: _grouped(i),
+                                    endsRun: i == _messages.length - 1 ||
+                                        !_grouped(i + 1),
+                                  ),
+                          ),
                         ),
                       ],
                       if (voteCard != null) voteCard,
@@ -1194,32 +1219,40 @@ class _ChatScreenState extends State<ChatScreen> {
               ],
             ),
           ),
-          if (convo.block != ChatBlock.none)
-            _BlockedBanner(
-              text: convo.block == ChatBlock.byMe
-                  ? l10n.chatYouBlocked(friend?.username ?? '')
-                  : l10n.chatBlockedYou,
-              actionLabel:
-                  convo.block == ChatBlock.byMe ? l10n.chatUnblockShort : null,
-              onAction: () => _option(ChatOption.block),
-            )
-          else
-            _Composer(
-              controller: _composer,
-              focus: _focus,
-              sending: _sending,
-              editing: _editing,
-              onCancelEdit: _cancelEdit,
-              replyTo: _replyTo,
-              mentionQuery: _mentionQuery,
-              members: convo.others(_me),
-              onCancelReply: () => setState(() => _replyTo = null),
-              onMention: _insertMention,
-              onSend: _send,
-              onAttach: _attach,
-              onEmoji: _togglePanel,
+          ToastFloor(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                if (convo.block != ChatBlock.none)
+                  _BlockedBanner(
+                    text: convo.block == ChatBlock.byMe
+                        ? l10n.chatYouBlocked(friend?.username ?? '')
+                        : l10n.chatBlockedYou,
+                    actionLabel: convo.block == ChatBlock.byMe
+                        ? l10n.chatUnblockShort
+                        : null,
+                    onAction: () => _option(ChatOption.block),
+                  )
+                else
+                  _Composer(
+                    controller: _composer,
+                    focus: _focus,
+                    sending: _sending,
+                    editing: _editing,
+                    onCancelEdit: _cancelEdit,
+                    replyTo: _replyTo,
+                    mentionQuery: _mentionQuery,
+                    members: convo.others(_me),
+                    onCancelReply: () => setState(() => _replyTo = null),
+                    onMention: _insertMention,
+                    onSend: _send,
+                    onAttach: _attach,
+                    onEmoji: _togglePanel,
+                  ),
+                if (!wide && panel != null) panel,
+              ],
             ),
-          if (!wide && panel != null) panel,
+          ),
         ],
       ),
     );
@@ -1245,12 +1278,13 @@ class _ChatScreenState extends State<ChatScreen> {
         IconButton(
           key: Key(key),
           tooltip: label,
-          iconSize: 18,
+          iconSize: isGlassPhone(context) ? 19 : 18,
           onPressed: tap,
-          icon: Icon(icon),
+          icon: Icon(platformIcon(context, icon)),
           color: LuxeColors.text,
         );
     final hits = _find == null ? const <ChatMessage>[] : _hits;
+    final bar = isGlassPhone(context) ? 46.0 : 52.0;
     return SizedBox(
       key: const Key('chat-pane-header'),
       height: _headerHeight,
@@ -1261,11 +1295,12 @@ class _ChatScreenState extends State<ChatScreen> {
             if (!widget.embedded) ...[
               ChatBar(
                 child: SizedBox.square(
-                  dimension: 52,
+                  dimension: bar,
                   child: IconButton(
                     key: const Key('chat-back'),
                     tooltip: l10n.overviewBack,
-                    icon: Icon(AppIcons.backFor(context), size: 22),
+                    icon: Icon(AppIcons.backFor(context),
+                        size: isGlassPhone(context) ? 19 : 22),
                     color: LuxeColors.text,
                     onPressed: () => Navigator.maybePop(context),
                   ),
@@ -1277,10 +1312,15 @@ class _ChatScreenState extends State<ChatScreen> {
               Expanded(
                 child: ChatBar(
                   child: SizedBox(
-                    height: 52,
+                    height: bar,
                     child: Padding(
-                      padding: const EdgeInsetsDirectional.only(start: 8),
-                      child: titleRow,
+                      padding: EdgeInsetsDirectional.only(
+                          start: 8, end: isGlassPhone(context) ? 14 : 0),
+                      // Two lines have to fit the bar's height.
+                      child: MediaQuery.withClampedTextScaling(
+                        maxScaleFactor: 1.15,
+                        child: titleRow,
+                      ),
                     ),
                   ),
                 ),
@@ -1288,7 +1328,7 @@ class _ChatScreenState extends State<ChatScreen> {
               const SizedBox(width: 8),
               ChatBar(
                 child: SizedBox(
-                  height: 52,
+                  height: bar,
                   child: Row(
                     children: [
                       button('chat-find', l10n.chatSearchHere,
@@ -1372,11 +1412,13 @@ class _ChatScreenState extends State<ChatScreen> {
         value: value,
         child: Row(
           children: [
-            Icon(icon,
-                size: 16, color: danger ? ChatLook.danger : LuxeColors.text),
+            Icon(platformIcon(context, icon),
+                size: isGlassLook(context) ? 18 : 16,
+                color: danger ? ChatLook.danger : LuxeColors.text),
             const SizedBox(width: 12),
             Text(label,
                 style: TextStyle(
+                    fontSize: isGlassLook(context) ? 16 : null,
                     color: danger ? ChatLook.danger : LuxeColors.text)),
           ],
         ),
@@ -1428,6 +1470,7 @@ class _Composer extends StatelessWidget {
             .toList();
     final reply = replyTo;
     final editing = this.editing;
+    final ios = isGlassLook(context);
     return SafeArea(
       top: false,
       child: Column(
@@ -1475,7 +1518,7 @@ class _Composer extends StatelessWidget {
               ),
               child: Row(
                 children: [
-                  Icon(BootstrapIcons.pencil,
+                  Icon(platformIcon(context, BootstrapIcons.pencil),
                       size: 13, color: LuxeColors.muted),
                   const SizedBox(width: 8),
                   Expanded(
@@ -1489,7 +1532,8 @@ class _Composer extends StatelessWidget {
                     tooltip: l10n.chatCancelEdit,
                     iconSize: 14,
                     onPressed: onCancelEdit,
-                    icon: Icon(BootstrapIcons.x_lg, color: LuxeColors.text),
+                    icon: Icon(platformIcon(context, BootstrapIcons.x_lg),
+                        color: LuxeColors.text),
                   ),
                 ],
               ),
@@ -1526,7 +1570,8 @@ class _Composer extends StatelessWidget {
                     tooltip: l10n.chatCancelReply,
                     iconSize: 14,
                     onPressed: onCancelReply,
-                    icon: Icon(BootstrapIcons.x_lg, color: LuxeColors.text),
+                    icon: Icon(platformIcon(context, BootstrapIcons.x_lg),
+                        color: LuxeColors.text),
                   ),
                 ],
               ),
@@ -1543,8 +1588,9 @@ class _Composer extends StatelessWidget {
                       key: const Key('chat-attach'),
                       tooltip: l10n.chatAdd,
                       onPressed: editing == null ? onAttach : null,
-                      iconSize: 19,
-                      icon: Icon(BootstrapIcons.paperclip,
+                      iconSize: ios ? 21 : 19,
+                      icon: Icon(
+                          platformIcon(context, BootstrapIcons.paperclip),
                           color: LuxeColors.text),
                     ),
                   ),
@@ -1588,8 +1634,10 @@ class _Composer extends StatelessWidget {
                             key: const Key('chat-emoji'),
                             tooltip: l10n.chatEmojiButton,
                             onPressed: onEmoji,
-                            iconSize: 20,
-                            icon: Icon(BootstrapIcons.emoji_smile,
+                            iconSize: ios ? 21 : 20,
+                            icon: Icon(
+                                platformIcon(
+                                    context, BootstrapIcons.emoji_smile),
                                 color: LuxeColors.muted),
                           ),
                         ),
@@ -1617,11 +1665,13 @@ class _Composer extends StatelessWidget {
                           key: const Key('chat-send'),
                           tooltip: l10n.chatSend,
                           onPressed: sending ? null : onSend,
-                          iconSize: 19,
+                          iconSize: ios ? 20 : 19,
                           icon: Icon(
-                            editing == null
-                                ? BootstrapIcons.send_fill
-                                : BootstrapIcons.check_lg,
+                            platformIcon(
+                                context,
+                                editing == null
+                                    ? BootstrapIcons.send_fill
+                                    : BootstrapIcons.check_lg),
                             color: ready ? HomeLook.onAccent : LuxeColors.muted,
                           ),
                         ),
@@ -1665,7 +1715,7 @@ class _BlockedBanner extends StatelessWidget {
           ),
           child: Row(
             children: [
-              Icon(BootstrapIcons.slash_circle,
+              Icon(platformIcon(context, BootstrapIcons.slash_circle),
                   size: 16, color: LuxeColors.muted),
               const SizedBox(width: 10),
               Expanded(
@@ -1704,7 +1754,8 @@ class _DownButton extends StatelessWidget {
               tooltip: context.l10n.chatToNewest,
               iconSize: 18,
               onPressed: onTap,
-              icon: Icon(BootstrapIcons.chevron_down, color: LuxeColors.text),
+              icon: Icon(platformIcon(context, BootstrapIcons.chevron_down),
+                  color: LuxeColors.text),
             ),
           ),
         ),

@@ -6,11 +6,13 @@ import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:image_picker/image_picker.dart';
 
+import '../../../core/motion.dart';
 import '../../../core/session.dart';
 import '../../../core/auth/auth_gate.dart';
 import '../../../core/routing/app_address.dart';
 import '../../../core/theme/home_look.dart';
 import '../../../core/l10n_context.dart';
+import '../../../core/widgets/app_toast.dart';
 import '../../../core/widgets/luxe_palette.dart';
 import '../../home/data/home_models.dart';
 import '../../home/views/widgets/calm/subject_search.dart' show PersonPhoto;
@@ -27,6 +29,7 @@ import '../../social/data/social_models.dart';
 import 'widgets/wide_discussion.dart';
 import '../domain/topic_person.dart';
 import '../domain/topic_vote.dart';
+import 'widgets/take_actions.dart';
 
 /// A question or discussion on its own page: the question leads, the movie
 /// (if any) sits under it, and the comments follow with a heart each.
@@ -41,6 +44,7 @@ class TopicDetailScreen extends StatefulWidget implements AddressedPage {
     this.onTakeChanged,
     this.onDeleted,
     this.replyToCommentId,
+    this.openAtReplies = false,
     this.actions,
     this.social,
     this.translations,
@@ -54,6 +58,9 @@ class TopicDetailScreen extends StatefulWidget implements AddressedPage {
 
   /// Opens with the composer replying to this comment (from a mention).
   final int? replyToCommentId;
+
+  /// Opens at the replies rather than the post (from its replies button).
+  final bool openAtReplies;
   final TakeActionsRepository? actions;
   final SocialRepository? social;
 
@@ -121,7 +128,7 @@ class _TopicDetailScreenState extends State<TopicDetailScreen> {
       Scrollable.ensureVisible(
         target,
         alignment: .6,
-        duration: MediaQuery.disableAnimationsOf(context)
+        duration: !motionEnabled(context)
             ? Duration.zero
             : const Duration(milliseconds: 500),
         curve: Curves.easeOutCubic,
@@ -221,6 +228,29 @@ class _TopicDetailScreenState extends State<TopicDetailScreen> {
     });
   }
 
+  Future<void> _editComment(TakeComment comment) async {
+    final saved = await showEditCommentSheet(
+      context,
+      comment: comment,
+      save: (body) => (widget.actions ?? ApiTakeActionsRepository())
+          .editComment(comment.id, body: body),
+    );
+    if (saved != null && mounted) _replaceComment(saved);
+  }
+
+  Future<void> _deleteComment(TakeComment comment) async {
+    final deleted = await confirmDeleteComment(
+      context,
+      delete: () => (widget.actions ?? ApiTakeActionsRepository())
+          .deleteComment(comment.id),
+    );
+    if (!deleted || !mounted) return;
+    setState(() {
+      _comments = withoutComment(_comments ?? const [], comment.id);
+      if (_comments!.every((left) => left.id != _replyTo?.id)) _replyTo = null;
+    });
+  }
+
   /// Moves the viewer's vote on a reply at once, and back if it is refused.
   Future<void> _voteComment(TakeComment comment, TopicVote kind) async {
     if (Session.isGuest &&
@@ -241,9 +271,8 @@ class _TopicDetailScreenState extends State<TopicDetailScreen> {
     } catch (_) {
       if (!mounted) return;
       _replaceComment(before);
-      ScaffoldMessenger.maybeOf(context)?.showSnackBar(
-        SnackBar(content: Text(context.l10n.reviewVoteFailed)),
-      );
+      ScaffoldMessenger.maybeOf(context)
+          ?.toastFailed(context.l10n.reviewVoteFailed);
     }
   }
 
@@ -295,6 +324,7 @@ class _TopicDetailScreenState extends State<TopicDetailScreen> {
             comments: _comments,
             loading: _loading,
             focusCommentId: widget.replyToCommentId,
+            openAtReplies: widget.openAtReplies,
             composerFocus: _inputFocus,
             replyingTo: _replyTo,
             onReply: (comment) {
@@ -302,6 +332,8 @@ class _TopicDetailScreenState extends State<TopicDetailScreen> {
               _inputFocus.requestFocus();
             },
             onCancelReply: _cancelReply,
+            onEdit: _editComment,
+            onDelete: _deleteComment,
             onVote: _voteComment,
             onRetry: _retryComments,
             onTakeChanged: _takeVoted,

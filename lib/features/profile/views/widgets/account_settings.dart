@@ -1,4 +1,5 @@
 import 'package:bootstrap_icons/bootstrap_icons.dart';
+import 'package:flutter/cupertino.dart' show CupertinoIcons;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -9,6 +10,8 @@ import '../../../../core/widgets/avatar_frame.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../find/data/movie.dart' show ServerFailure;
 import '../../../home/views/widgets/calm/calm_controls.dart';
+import '../../../home/views/widgets/calm/ios_parts.dart';
+import '../../../../core/widgets/ios_glass.dart';
 import '../../data/profile_models.dart';
 import '../../data/profile_repository.dart';
 import 'profile_edit_sheet.dart' show ChangePicture, ProfileEditSheet;
@@ -205,38 +208,39 @@ class _AccountSettingsState extends State<AccountSettings> {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final account = _account;
+    final rows = [
+      _row(
+        _Row.photo,
+        l10n.settingsPhoto,
+        onTap: () => _picture(_Row.photo, widget.onPhoto),
+        end: AvatarFrame(
+          size: 32,
+          avatarUrl: _profile.avatarUrl,
+          initial: _profile.username,
+          backgroundColor: HomeLook.accent,
+          ringWidth: 0,
+        ),
+      ),
+      _row(_Row.cover, l10n.profileCoverLabel,
+          onTap: () => _picture(_Row.cover, widget.onCover)),
+      _row(_Row.name, l10n.settingsName, value: _profile.username),
+      _row(_Row.bio, l10n.profileBioLabel, value: _profile.bio),
+      _row(_Row.email, l10n.authEmail, value: account?.email ?? ''),
+      _row(
+        _Row.password,
+        l10n.authPassword,
+        value: account == null
+            ? ''
+            : account.hasPassword
+                ? '••••••••'
+                : l10n.settingsSetPassword,
+      ),
+    ];
     return Column(
       key: const Key('account-settings'),
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        _row(
-          _Row.photo,
-          l10n.settingsPhoto,
-          onTap: () => _picture(_Row.photo, widget.onPhoto),
-          end: AvatarFrame(
-            size: 32,
-            avatarUrl: _profile.avatarUrl,
-            initial: _profile.username,
-            backgroundColor: HomeLook.accent,
-            framed: false,
-            animate: false,
-            ringWidth: 0,
-          ),
-        ),
-        _row(_Row.cover, l10n.profileCoverLabel,
-            onTap: () => _picture(_Row.cover, widget.onCover)),
-        _row(_Row.name, l10n.settingsName, value: _profile.username),
-        _row(_Row.bio, l10n.profileBioLabel, value: _profile.bio),
-        _row(_Row.email, l10n.authEmail, value: account?.email ?? ''),
-        _row(
-          _Row.password,
-          l10n.authPassword,
-          value: account == null
-              ? ''
-              : account.hasPassword
-                  ? '••••••••'
-                  : l10n.settingsSetPassword,
-        ),
+        if (isGlassLook(context)) IosGroup(children: rows) else ...rows,
         if (_open == null)
           if (_error case final error?) _problemText(error),
       ],
@@ -251,6 +255,7 @@ class _AccountSettingsState extends State<AccountSettings> {
     VoidCallback? onTap,
   }) {
     final open = _open == row;
+    final ios = isGlassLook(context);
     // Without the account there is nothing to change about these yet.
     final waits =
         _account == null && (row == _Row.email || row == _Row.password);
@@ -260,12 +265,15 @@ class _AccountSettingsState extends State<AccountSettings> {
         CalmTap(
           key: Key('account-${row.name}'),
           onTap: waits ? null : onTap ?? () => _toggle(row),
+          sinks: !isGlassLook(context),
           builder: (context, hovered) => Container(
-            constraints: const BoxConstraints(minHeight: 50),
-            padding: const EdgeInsets.symmetric(horizontal: 12),
+            constraints: BoxConstraints(minHeight: ios ? 48 : 50),
+            padding: EdgeInsets.symmetric(horizontal: ios ? 16 : 12),
             decoration: BoxDecoration(
-              color: hovered || open ? HomeLook.soft : null,
-              borderRadius: BorderRadius.circular(12),
+              color: hovered || open
+                  ? (ios ? HomeLook.fill : HomeLook.soft)
+                  : null,
+              borderRadius: BorderRadius.circular(ios ? 0 : 12),
             ),
             child: Row(
               children: [
@@ -275,8 +283,10 @@ class _AccountSettingsState extends State<AccountSettings> {
                   child: Text(name,
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
-                      style: HomeLook.text(15,
-                          weight: FontWeight.w500, color: HomeLook.ink)),
+                      style: ios
+                          ? HomeLook.text(16, color: HomeLook.ink)
+                          : HomeLook.text(15,
+                              weight: FontWeight.w500, color: HomeLook.ink)),
                 ),
                 const SizedBox(width: 20),
                 Expanded(
@@ -299,11 +309,14 @@ class _AccountSettingsState extends State<AccountSettings> {
                 const SizedBox(width: 12),
                 Icon(
                   onTap != null
-                      ? BootstrapIcons.camera
+                      ? iosIcon(
+                          context, CupertinoIcons.camera, BootstrapIcons.camera)
                       : open
-                          ? BootstrapIcons.chevron_up
-                          : BootstrapIcons.chevron_down,
-                  size: 14,
+                          ? iosIcon(context, CupertinoIcons.chevron_up,
+                              BootstrapIcons.chevron_up)
+                          : iosIcon(context, CupertinoIcons.chevron_down,
+                              BootstrapIcons.chevron_down),
+                  size: ios ? 16 : 14,
                   color: HomeLook.muted,
                 ),
               ],

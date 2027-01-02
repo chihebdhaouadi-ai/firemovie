@@ -5,6 +5,7 @@ import 'package:bootstrap_icons/bootstrap_icons.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 
+import '../../../../core/motion.dart';
 import '../../../../core/widgets/shimmer_loading.dart';
 import '../../../../core/l10n_context.dart';
 import '../../../../core/widgets/luxe_palette.dart';
@@ -47,7 +48,7 @@ Future<void> showListFilmPopup(
     barrierDismissible: true,
     barrierLabel: MaterialLocalizations.of(context).modalBarrierDismissLabel,
     barrierColor: Colors.transparent,
-    transitionDuration: MediaQuery.disableAnimationsOf(context)
+    transitionDuration: !motionEnabled(context)
         ? Duration.zero
         : const Duration(milliseconds: 240),
     pageBuilder: (dialogContext, animation, _) => ListFilmPopup(

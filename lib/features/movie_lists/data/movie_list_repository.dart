@@ -5,6 +5,7 @@ import '../../film_reviews/domain/report_reason.dart';
 import '../../film_reviews/data/api_review_repository.dart' show topicImageType;
 import '../../find/data/api_client.dart';
 import 'movie_list.dart';
+import '../../film_reviews/domain/take.dart' show commentAndReplies;
 
 /// Lists people make and post, with hearts and comments.
 abstract class MovieListRepository {
@@ -46,6 +47,13 @@ abstract class MovieListRepository {
     int? parentId,
     XFile? image,
   });
+
+  /// Rewrites the viewer's own comment on the list [id].
+  Future<ListComment> editComment(int id, int commentId,
+      {required String body});
+
+  /// Removes the viewer's own comment on the list [id], with its replies.
+  Future<void> deleteComment(int id, int commentId);
 }
 
 class ApiMovieListRepository implements MovieListRepository {
@@ -173,6 +181,18 @@ class ApiMovieListRepository implements MovieListRepository {
       body: {'body': body, if (parentId != null) 'parent_id': parentId},
     ));
   }
+
+  @override
+  Future<ListComment> editComment(int id, int commentId,
+          {required String body}) async =>
+      ListComment.fromJson(await _client.patchJson(
+        '$_base$id/comments/$commentId/',
+        body: {'body': body},
+      ));
+
+  @override
+  Future<void> deleteComment(int id, int commentId) =>
+      _client.delete('$_base$id/comments/$commentId/');
 }
 
 // FAKE: in-memory lists for widget tests and offline previews. Not wired to
@@ -323,5 +343,35 @@ class FakeMovieListRepository implements MovieListRepository {
     final current = _find(id);
     _replace(current.copyWith(comments: current.comments + 1));
     return comment;
+  }
+
+  @override
+  Future<ListComment> editComment(int id, int commentId,
+      {required String body}) async {
+    final comments = _comments[id] ?? [];
+    final i = comments.indexWhere((comment) => comment.id == commentId);
+    final old = comments[i];
+    return comments[i] = ListComment(
+      id: old.id,
+      author: old.author,
+      body: body,
+      createdAt: old.createdAt,
+      parentId: old.parentId,
+      imageUrl: old.imageUrl,
+      isWriter: old.isWriter,
+      isMine: old.isMine,
+      edited: true,
+    );
+  }
+
+  @override
+  Future<void> deleteComment(int id, int commentId) async {
+    final comments = _comments[id] ?? [];
+    final gone = commentAndReplies(
+        [for (final comment in comments) (comment.id, comment.parentId)],
+        commentId);
+    comments.removeWhere((comment) => gone.contains(comment.id));
+    final current = _find(id);
+    _replace(current.copyWith(comments: current.comments - gone.length));
   }
 }

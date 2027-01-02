@@ -57,18 +57,52 @@ class SocialRepository {
         .postNoContent('/api/social/friend-requests/$requestId/cancel');
   }
 
-  Future<NotificationsPage> notifications() async {
-    final json = await _client.getJson('/api/social/notifications');
-    return NotificationsPage.fromJson(json);
-  }
+  static const _notifications = '/api/social/notifications';
+
+  /// What is under the bell, the newest first.
+  Future<NotificationsPage> notifications() async => NotificationsPage.fromJson(
+      await _client.getJson(_notifications, query: const {'rich': '1'}));
+
+  /// The number on the bell.
+  Future<int> unreadNotifications() async =>
+      NotificationsPage.fromJson(await _client.getJson(_notifications,
+              query: const {'rich': '1', 'count': '1'}))
+          .unreadCount;
+
+  /// One card, as when it just came in; null when it is gone again.
+  Future<NotificationItem?> notification(int id) async =>
+      NotificationsPage.fromJson(await _client
+              .getJson(_notifications, query: {'rich': '1', 'only': '$id'}))
+          .items
+          .where((item) => item.id == id)
+          .firstOrNull;
+
+  /// Takes a card off the list for good.
+  Future<void> removeNotification(int id) =>
+      _client.delete('$_notifications/$id');
+
+  /// Puts the film on a card on To Watch. A friend who recommended it hears
+  /// that it was a good idea.
+  Future<void> keepFilm(int notificationId) =>
+      _client.postNoContent('$_notifications/$notificationId/keep');
+
+  Future<NotificationSwitches> notificationSwitches() async =>
+      NotificationSwitches.fromJson(
+          await _client.getJson('$_notifications/settings'));
+
+  /// Saves one or more switches by the names the server has for them.
+  Future<NotificationSwitches> setNotificationSwitches(
+          Map<String, bool> changes) async =>
+      NotificationSwitches.fromJson(
+          await _client.patchJson('$_notifications/settings', body: changes));
 
   Future<void> markNotificationsRead() {
-    return _client.postNoContent('/api/social/notifications/read');
+    return _client.postNoContent('$_notifications/read');
   }
 
   /// Marks one notification read, when it is opened from the list.
   Future<void> markNotificationRead(int id) {
-    return _client.postNoContent('/api/social/notifications/$id/read');
+    return _client.postNoContent('$_notifications/$id/read');
   }
 
   Future<int> sendMovieSuggestion({

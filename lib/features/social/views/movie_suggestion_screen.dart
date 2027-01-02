@@ -5,13 +5,30 @@ import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 
 import '../../../core/l10n_context.dart';
+import '../../../core/layout/window_size.dart';
+import '../../../core/motion.dart';
+import '../../../core/theme/app_icons.dart';
 import '../../../core/theme/app_theme.dart';
+import '../../../core/theme/home_look.dart';
+import '../../../core/theme/ios_icons.dart';
+import '../../../core/widgets/app_toast.dart';
+import '../../../core/widgets/ios_glass.dart';
+import '../../../core/widgets/shimmer_loading.dart';
 import '../../find/data/find_repository.dart';
 import '../../find/data/movie.dart';
+import '../../profile/views/profile_screen.dart';
 import '../data/social_models.dart';
 import '../data/social_repository.dart';
 import '../../../core/widgets/game_button.dart';
+import '../../find/views/widgets/film/film_facts.dart'
+    show CardGround, FilmHeading;
+import '../../home/views/widgets/calm/calm_controls.dart';
+import '../../home/views/widgets/calm/calm_poster.dart';
+import '../../home/views/widgets/calm/ios_parts.dart';
 import '../../home/views/widgets/calm/page_bar.dart';
+import '../../home/views/widgets/calm/titled_page.dart';
+import '../../home/views/widgets/take_summary_card.dart' show TakeAvatar;
+import 'user_search_screen.dart';
 
 const _debounce = Duration(milliseconds: 350);
 const _minQueryLength = 2;
@@ -192,14 +209,189 @@ class _MovieSuggestionScreenState extends State<MovieSuggestionScreen> {
       final message = error is ServerFailure && error.code == 'not_friends'
           ? l10n.suggestionNotFriends
           : l10n.suggestionFailed;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(message)),
-      );
+      ScaffoldMessenger.of(context).toastFailed(message);
     }
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) =>
+      isGlassLook(context) ? _glass(context) : _page(context);
+
+  /// The glass look: the film, then friends on one ground to tick, a line to
+  /// go with it and the button that sends it.
+  Widget _glass(BuildContext context) {
+    final l10n = context.l10n;
+    final movie = _movie;
+    InputDecoration field(String hint, {IconData? icon}) =>
+        iosSearchShape(InputDecoration(
+          hintText: hint,
+          hintStyle: HomeLook.text(16, color: HomeLook.muted),
+          contentPadding:
+              const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
+          counterText: '',
+          prefixIcon: icon == null
+              ? null
+              : Icon(platformIcon(context, icon),
+                  size: 18, color: HomeLook.muted),
+        ));
+    final words = _friendController.text.trim().toLowerCase();
+    final shown = [
+      for (final friend in _friends)
+        if (friend.username.toLowerCase().contains(words)) friend,
+    ];
+    final style = HomeLook.text(16, color: HomeLook.ink);
+    Widget note(String text) => Padding(
+          padding: const EdgeInsets.symmetric(vertical: 12),
+          child: Text(text, style: HomeLook.text(15, color: HomeLook.muted)),
+        );
+    return TitledPage(
+      title: movie == null
+          ? l10n.suggestionTitle
+          : l10n.suggestionTitleFor(movie.displayTitle),
+      maxWidth: PageWidth.column,
+      art: movie?.posterUrl,
+      slivers: [
+        SliverList.list(
+          children: [
+            if (movie != null)
+              IosGroup(children: [
+                _GlassFilm(
+                  movie: movie,
+                  end: CalmPill(
+                    text: l10n.suggestionChange,
+                    tone: CalmPillTone.soft,
+                    height: 38,
+                    onTap: _clearMovie,
+                  ),
+                ),
+              ])
+            else ...[
+              TextField(
+                controller: _searchController,
+                autofocus: true,
+                textInputAction: TextInputAction.search,
+                cursorColor: HomeLook.accent,
+                style: style,
+                onChanged: _onQueryChanged,
+                decoration: field(l10n.suggestionSearchHint,
+                    icon: BootstrapIcons.search),
+              ),
+              const SizedBox(height: 12),
+              if (_results.isNotEmpty && !_searching && !_searchFailed)
+                IosGroup(
+                  indent: 78,
+                  children: [
+                    for (final movie in _results)
+                      _GlassFilm(movie: movie, onTap: () => _pickMovie(movie)),
+                  ],
+                )
+              else
+                _searchBody(context),
+            ],
+            const SizedBox(height: 32),
+            FilmHeading(l10n.suggestionRecipientsSection),
+            if (_friendsLoading)
+              const ShimmerLoading(LoadingShape.rows, count: 3)
+            else if (_friendsFailed)
+              note(l10n.suggestionFriendsFailed)
+            else if (_friends.isEmpty)
+              CardGround(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(l10n.suggestionNoFriends,
+                        style: HomeLook.text(16,
+                            color: HomeLook.muted, height: 1.45)),
+                    const SizedBox(height: 16),
+                    CalmPill(
+                      key: const ValueKey('suggestion-find-friends'),
+                      text: l10n.shelfFindFriends,
+                      icon: BootstrapIcons.person_plus,
+                      tone: CalmPillTone.ink,
+                      onTap: _findFriends,
+                    ),
+                  ],
+                ),
+              )
+            else ...[
+              TextField(
+                key: const ValueKey('suggestion-find-friend'),
+                controller: _friendController,
+                cursorColor: HomeLook.accent,
+                style: style,
+                onChanged: (_) => setState(() {}),
+                decoration: field(l10n.suggestionFindFriend,
+                    icon: BootstrapIcons.search),
+              ),
+              const SizedBox(height: 12),
+              if (shown.isEmpty)
+                note(l10n.suggestionNoFriendFound)
+              else
+                IosGroup(
+                  indent: 74,
+                  children: [
+                    // Everyone, so not beside a few found by name.
+                    if (words.isEmpty)
+                      _GlassFriend(
+                        name: l10n.suggestionSelectAll,
+                        on: _allSelected,
+                        onTap: () => _toggleAll(!_allSelected),
+                      ),
+                    for (final friend in shown)
+                      _GlassFriend(
+                        name: friend.username,
+                        url: friend.avatarUrl,
+                        face: true,
+                        on: _selected.contains(friend.id),
+                        onTap: () => _toggleFriend(
+                            friend.id, !_selected.contains(friend.id)),
+                      ),
+                  ],
+                ),
+            ],
+            if (_friendsLoading || _friendsFailed || _friends.isNotEmpty) ...[
+              const SizedBox(height: 24),
+              TextField(
+                controller: _commentController,
+                maxLength: _commentMaxLength,
+                minLines: 2,
+                maxLines: 4,
+                cursorColor: HomeLook.accent,
+                style: style,
+                decoration: field(l10n.suggestionCommentHint),
+              ),
+              const SizedBox(height: 24),
+              CalmPill(
+                text: l10n.suggestionSend,
+                tone: CalmPillTone.ink,
+                height: 50,
+                expand: true,
+                onTap: _canSend ? _send : null,
+              ),
+            ],
+          ],
+        ),
+      ],
+    );
+  }
+
+  /// To someone's profile, where they are asked. Whoever said yes since is
+  /// here on the way back.
+  Future<void> _findFriends() async {
+    final navigator = Navigator.of(context);
+    await navigator.push<void>(MaterialPageRoute<void>(
+      builder: (_) => UserSearchScreen(
+        repository: widget.socialRepository,
+        onOpenUser: (user) => navigator.push<void>(MaterialPageRoute<void>(
+          builder: (_) => ProfileScreen(
+              userId: user.id, socialRepository: widget.socialRepository),
+        )),
+      ),
+    ));
+    if (mounted) unawaited(_loadFriends());
+  }
+
+  Widget _page(BuildContext context) {
     final tokens = context.tokens;
     final l10n = context.l10n;
 
@@ -519,4 +711,124 @@ class _FriendAvatar extends StatelessWidget {
           : null,
     );
   }
+}
+
+/// A film to send, or one that was found.
+class _GlassFilm extends StatelessWidget {
+  const _GlassFilm({required this.movie, this.onTap, this.end});
+
+  final Movie movie;
+  final VoidCallback? onTap;
+  final Widget? end;
+
+  @override
+  Widget build(BuildContext context) => CalmTap(
+        onTap: onTap,
+        radius: 0,
+        sinks: false,
+        label: movie.displayTitle,
+        builder: (context, hovered) => Container(
+          color: hovered && onTap != null ? HomeLook.fill : null,
+          padding: const EdgeInsets.all(14),
+          child: Row(
+            children: [
+              SizedBox(
+                width: 48,
+                height: 72,
+                child: CalmPoster(
+                    title: movie.title, url: movie.posterUrl, radius: 8),
+              ),
+              const SizedBox(width: 16),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      movie.displayTitle,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: HomeLook.text(17,
+                          weight: FontWeight.w500, color: HomeLook.ink),
+                    ),
+                    if (movie.year case final year?)
+                      Text('$year',
+                          style: HomeLook.text(14, color: HomeLook.muted)),
+                  ],
+                ),
+              ),
+              const SizedBox(width: 12),
+              end ??
+                  Icon(AppIcons.forwardFor(context),
+                      size: 14, color: HomeLook.muted),
+            ],
+          ),
+        ),
+      );
+}
+
+/// Someone to send it to, with a tick once they are chosen.
+class _GlassFriend extends StatelessWidget {
+  const _GlassFriend({
+    required this.name,
+    required this.on,
+    required this.onTap,
+    this.url,
+    this.face = false,
+  });
+
+  final String name;
+  final String? url;
+  final bool face;
+  final bool on;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) => CalmTap(
+        onTap: onTap,
+        radius: 0,
+        sinks: false,
+        selected: on,
+        label: name,
+        builder: (context, hovered) => Container(
+          color: hovered ? HomeLook.fill : null,
+          constraints: const BoxConstraints(minHeight: 58),
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+          child: Row(
+            children: [
+              if (face)
+                TakeAvatar(name: name, url: url, size: 42)
+              else
+                SizedBox(
+                  width: 42,
+                  child: Icon(platformIcon(context, BootstrapIcons.people),
+                      size: 22, color: HomeLook.accent),
+                ),
+              const SizedBox(width: 16),
+              Expanded(
+                child: Text(name,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: HomeLook.text(16,
+                        weight: FontWeight.w500, color: HomeLook.ink)),
+              ),
+              const SizedBox(width: 12),
+              AnimatedContainer(
+                duration: calmMotion(HomeLook.hover),
+                width: 26,
+                height: 26,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  color: on ? HomeLook.accent : null,
+                  border: Border.all(
+                      width: 1.5, color: on ? HomeLook.accent : HomeLook.muted),
+                ),
+                child: on
+                    ? Icon(platformIcon(context, BootstrapIcons.check_lg),
+                        size: 14, color: HomeLook.onAccent)
+                    : null,
+              ),
+            ],
+          ),
+        ),
+      );
 }

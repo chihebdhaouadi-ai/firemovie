@@ -32,8 +32,6 @@ class ConversationAvatar extends StatelessWidget {
         avatarUrl: friend?.avatarUrl,
         initial: friend?.initial ?? '?',
         backgroundColor: ChatLook.face,
-        framed: false,
-        animate: false,
         ringWidth: 0,
       );
     }

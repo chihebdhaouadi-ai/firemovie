@@ -20,6 +20,7 @@ import '../../data/home_models.dart';
 import '../random_pick_screen.dart';
 import '../home_navigation.dart';
 import '../widgets/calm/calm_controls.dart';
+import '../widgets/calm/ios_parts.dart';
 import '../widgets/calm/subject_search.dart';
 import '../widgets/collections/film_shelf.dart';
 import '../widgets/collections/list_shelf.dart';
@@ -146,9 +147,8 @@ class _FilmsTabState extends State<FilmsTab> {
             onClose: () => setState(() => _finding = false),
           ),
         SizedBox(height: wide ? 40 : 32),
-        CalmTabs<CollectionShelf>(
-          // Under the tabs of the profile.
-          tone: CalmTabsTone.quiet,
+        PageTabs<CollectionShelf>(
+          quiet: true,
           values: CollectionShelf.values,
           selected: _shelf,
           label: (shelf) => _name(l10n, shelf),

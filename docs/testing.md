@@ -17,8 +17,8 @@ Do not make these numbers worse. When you fix tests, update this table in the sa
 
 | Check | Result |
 |---|---|
-| `flutter analyze` | 511 issues: **0 errors** (2026-12-24) |
-| `flutter test` | **1110 passed, 22 failed** on 2026-12-27 (one more, the grouping test in `social_screens_test.dart`, fails when run between 00:00 and 03:00: it expects "3h" ago to be today) without `zz_probe_home_gated_test.dart`, which hangs at "loading shows poster-shaped skeletons" (it did before #18 too). The same 22 fail without the #18 to #42 changes. A full disk leaves empty fonts in `build/unit_test_assets` ("Unable to load asset"): free space and delete that folder. Run one `flutter test` at a time per checkout: parallel runs corrupt `build/unit_test_assets` (per-file table below not yet refreshed) |
+| `flutter analyze` | 511 issues: **0 errors** (2027-01-01) |
+| `flutter test` | **1624 passed, 20 failed** on 2027-01-02 without `zz_probe_home_gated_test.dart`, which hangs at "loading shows poster-shaped skeletons" (it did before #18 too). The same 20 fail without the #18 to #42 changes. A full disk leaves empty fonts in `build/unit_test_assets` ("Unable to load asset"): free space and delete that folder. Run one `flutter test` at a time per checkout: parallel runs corrupt `build/unit_test_assets` (two halves of the files work when the second starts a few seconds after the first) (per-file table below not yet refreshed) |
 
 ### Failing tests by file
 

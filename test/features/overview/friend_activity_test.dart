@@ -1,5 +1,4 @@
 import 'package:film_wise_mobile/core/theme/app_theme.dart';
-import 'package:film_wise_mobile/core/widgets/avatar_frame.dart';
 import 'package:film_wise_mobile/features/overview/data/friend_story_seen_store.dart';
 import 'package:film_wise_mobile/features/overview/views/widgets/friend_activity.dart';
 import 'package:film_wise_mobile/l10n/app_localizations.dart';
@@ -21,7 +20,6 @@ Map<String, Object?> _friend(
         'id': id,
         'username': name,
         'avatar': null,
-        'equipped_frame': 'gold',
       },
       'reaction': reaction,
       'take': take ? {'id': id, 'body': 'Great'} : null,
@@ -69,13 +67,6 @@ void main() {
     await _pump(tester, store);
 
     expect(find.byType(FriendStory), findsNWidgets(2));
-    // Plain photos.
-    expect(
-      tester
-          .widgetList<AvatarFrame>(find.byType(AvatarFrame))
-          .map((a) => a.framed),
-      [false, false],
-    );
     expect(find.text('ana'), findsOneWidget);
     expect(
       find.bySemanticsLabel(
@@ -128,7 +119,7 @@ void main() {
     );
   });
 
-  testWidgets('only friends who shared a take are new, with a typing bubble',
+  testWidgets('only friends who shared a take are new, with a mark',
       (tester) async {
     await _pump(
       tester,
@@ -141,11 +132,18 @@ void main() {
       find.bySemanticsLabel(_en.overviewFriendStoryNew('ana', loved)),
       findsOneWidget,
     );
-    // Feelings only: no blue ring to open, no typing bubble.
+    // Feelings only: no ring to open, no mark.
     expect(
       find.bySemanticsLabel(_en.overviewFriendStorySeen('leo', loved)),
       findsOneWidget,
     );
-    expect(find.byKey(const ValueKey('friend-typing-badge')), findsOneWidget);
+    final mark = find.byKey(const ValueKey('friend-wrote-mark'));
+    expect(mark, findsOneWidget);
+    // Small beside the photo, and no feeling is drawn on it.
+    expect(tester.getSize(mark).width, lessThanOrEqualTo(64 / 2.8));
+    expect(
+        find.descendant(
+            of: find.byType(FriendStory), matching: find.byType(Image)),
+        findsNothing);
   });
 }

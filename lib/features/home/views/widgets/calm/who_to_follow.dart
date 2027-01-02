@@ -5,13 +5,14 @@ import 'package:flutter/material.dart';
 import '../../../../../core/l10n_context.dart';
 import '../../../../../core/motion.dart';
 import '../../../../../core/theme/home_look.dart';
+import '../../../../../core/widgets/app_toast.dart';
 import '../../../../leaderboard/data/leaderboard_models.dart';
 import '../../../../leaderboard/data/leaderboard_repository.dart';
 import '../../../../profile/views/profile_screen.dart';
 import '../../../../social/data/social_repository.dart';
 import '../take_summary_card.dart' show TakeAvatar;
 import 'calm_controls.dart';
-import 'explore_side.dart' show SideBleed;
+import 'explore_side.dart' show SideBleed, SideGroup;
 
 /// The people whose takes are liked most and whom the viewer does not follow
 /// yet, each with Follow. Nothing at all when there is nobody to suggest.
@@ -74,15 +75,15 @@ class _WhoToFollowState extends State<WhoToFollow> {
       await (follow ? widget.social.follow(id) : widget.social.unfollow(id));
     } catch (_) {
       if (mounted) show(!follow);
-      messenger?.showSnackBar(SnackBar(content: Text(failed)));
+      messenger?.toastFailed(failed);
     }
   }
 
   @override
   Widget build(BuildContext context) {
     if (_people.isEmpty) return const SizedBox.shrink();
-    return Padding(
-      padding: const EdgeInsets.only(top: 32),
+    return SideGroup(
+      above: 32,
       child: Column(
         key: const ValueKey('who-to-follow'),
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -117,7 +118,7 @@ class _WhoToFollowState extends State<WhoToFollow> {
             color: hovered
                 ? HomeLook.hovered
                 : HomeLook.hovered.withValues(alpha: 0),
-            borderRadius: BorderRadius.circular(12),
+            borderRadius: BorderRadius.circular(16),
           ),
           child: Row(
             children: [
@@ -177,9 +178,9 @@ class _FollowButton extends StatelessWidget {
       selected: on,
       builder: (context, hovered) => AnimatedContainer(
         duration: calmMotion(HomeLook.hover),
-        height: 36,
+        height: 34,
         constraints: const BoxConstraints(maxWidth: 132),
-        padding: const EdgeInsets.symmetric(horizontal: 16),
+        padding: const EdgeInsets.symmetric(horizontal: 15),
         decoration: BoxDecoration(
           color: on
               ? HomeLook.ink.withValues(alpha: 0)
@@ -194,7 +195,7 @@ class _FollowButton extends StatelessWidget {
             on ? l10n.followOn : l10n.profileFollow,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: HomeLook.text(15,
+            style: HomeLook.text(14,
                 weight: FontWeight.w500,
                 color: on ? HomeLook.ink : HomeLook.background),
           ),

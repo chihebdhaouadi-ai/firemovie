@@ -1,5 +1,6 @@
 import 'package:flutter/widgets.dart';
 
+import '../widgets/ios_glass.dart';
 import 'app_palette.dart';
 import 'home_look.dart';
 import 'text_size.dart';
@@ -9,9 +10,22 @@ import 'text_size.dart';
 abstract final class PostLook {
   static const padding = EdgeInsets.only(top: 24, bottom: 28);
 
+  /// The air over and under a post: less inside a card, which has a ground of
+  /// its own.
+  static EdgeInsets paddingOf(BuildContext context) => isGlassPhone(context)
+      ? const EdgeInsets.symmetric(vertical: 16)
+      : isGlassLook(context)
+          ? const EdgeInsets.symmetric(vertical: 22)
+          : padding;
+
   static const posterWidth = 120.0;
   static const posterHeight = 180.0;
-  static const posterRadius = 8.0;
+  static const posterRadius = 12.0;
+
+  /// Beside the words of a post that has a picture of its own: about as high
+  /// as a title and a line, so the picture starts right under both.
+  static const smallPosterWidth = 56.0;
+  static const smallPosterHeight = 84.0;
 
   /// Between a poster and the words beside it.
   static const posterGap = 20.0;

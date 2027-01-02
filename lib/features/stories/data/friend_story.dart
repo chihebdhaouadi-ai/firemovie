@@ -63,13 +63,11 @@ class FriendStory extends Equatable {
     required this.username,
     required this.items,
     this.avatarUrl,
-    this.frame,
   });
 
   final int userId;
   final String username;
   final String? avatarUrl;
-  final String? frame;
   final List<StoryItem> items;
 
   /// When the friend last made something; marks the story as new again.
@@ -81,7 +79,6 @@ class FriendStory extends Equatable {
       userId: user['id'] as int,
       username: user['username'] as String? ?? '',
       avatarUrl: user['avatar'] as String?,
-      frame: user['equipped_frame'] as String?,
       items: [
         for (final item in json['items'] as List<dynamic>)
           StoryItem.fromJson(item as Map<String, dynamic>),

@@ -38,6 +38,34 @@ class WideTextScaler extends TextScaler {
   int get hashCode => Object.hash(WideTextScaler, own);
 }
 
+/// Sets the iPhone app's text a little smaller: IBM Plex Sans is drawn wider
+/// and taller than the system's font, so the same size reads larger beside
+/// iOS's own words. Small text stays as it is, and the person's own text size
+/// still applies on top.
+class IosTextScaler extends TextScaler {
+  const IosTextScaler(this.own);
+
+  final TextScaler own;
+
+  static const factor = .94;
+  static const least = 12.0;
+
+  @override
+  double scale(double fontSize) =>
+      own.scale(math.max(fontSize * factor, math.min(fontSize, least)));
+
+  @override
+  // The interface still asks for it.
+  // ignore: deprecated_member_use
+  double get textScaleFactor => own.textScaleFactor * factor;
+
+  @override
+  bool operator ==(Object other) => other is IosTextScaler && other.own == own;
+
+  @override
+  int get hashCode => Object.hash(IosTextScaler, own);
+}
+
 /// The person's own scaler, without what the page adds to it.
 TextScaler asWritten(TextScaler scaler) => switch (scaler) {
       LargerTextScaler(:final page) => asWritten(page),

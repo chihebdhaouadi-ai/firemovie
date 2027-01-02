@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:bootstrap_icons/bootstrap_icons.dart';
+import 'package:flutter/cupertino.dart' show CupertinoIcons;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:intl/intl.dart' as intl;
@@ -11,6 +12,8 @@ import '../../../../core/l10n_context.dart';
 import '../../../../core/theme/home_look.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../find/data/recent_searches_store.dart';
+import '../../../../core/widgets/ios_glass.dart';
+import '../../../home/views/widgets/calm/ios_parts.dart';
 import '../../../home/views/widgets/calm/calm_controls.dart';
 import '../../../home/views/widgets/calm/calm_poster.dart';
 import '../../../social/data/social_models.dart';
@@ -20,7 +23,7 @@ import 'challenge_track.dart';
 import 'watch_challenge_card.dart' show challengeCopy;
 
 /// Those of [challenges] that [query] finds: every word must be in the name,
-/// text, reward, maker or a film. Says which film when only that matched.
+/// text, maker or a film. Says which film when only that matched.
 /// The server does the same for the challenges of others.
 List<WatchChallenge> searchChallenges(
   List<WatchChallenge> challenges, {
@@ -34,7 +37,6 @@ List<WatchChallenge> searchChallenges(
     final shown = [
       challengeName(l10n, c),
       copy?.blurb,
-      copy?.reward,
       c.description,
       c.owner?.username,
     ].nonNulls.join(' ').toLowerCase();
@@ -464,10 +466,11 @@ class _ChallengeSearchState extends State<ChallengeSearch> {
           onSubmitted: (_) => _submit(),
           textInputAction: TextInputAction.search,
           style: style,
-          decoration: authFieldDecoration(
+          decoration: _shape(authFieldDecoration(
             context,
             hint: l10n.challengesFind,
-            icon: BootstrapIcons.search,
+            icon:
+                iosIcon(context, CupertinoIcons.search, BootstrapIcons.search),
             suffix: _text.isEmpty
                 ? null
                 : IconButton(
@@ -481,7 +484,7 @@ class _ChallengeSearchState extends State<ChallengeSearch> {
             // The same room on every device, so the completion can line up.
             prefixIconConstraints:
                 const BoxConstraints.tightFor(width: 48, height: 48),
-          ),
+          )),
         ),
         // Follows the cursor as it moves without the text changing.
         ListenableBuilder(
@@ -518,6 +521,12 @@ class _ChallengeSearchState extends State<ChallengeSearch> {
     );
   }
 
+  InputDecoration _shape(InputDecoration field) => isGlassLook(context)
+      ? iosSearchShape(field).copyWith(
+          contentPadding:
+              const EdgeInsets.symmetric(horizontal: 16, vertical: 12))
+      : field;
+
   Widget _panel(double width) {
     final window = MediaQuery.sizeOf(context);
     final box = context.findRenderObject();
@@ -544,11 +553,12 @@ class _ChallengeSearchState extends State<ChallengeSearch> {
             child: CalmReveal(
               child: Material(
                 key: const Key('challenge-suggestions'),
-                color: HomeLook.card,
+                color: isGlassLook(context) ? HomeLook.raised : HomeLook.card,
                 elevation: 12,
                 shadowColor: Colors.black26,
                 shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(16),
+                  borderRadius:
+                      BorderRadius.circular(isGlassLook(context) ? 24 : 16),
                   side: BorderSide(color: HomeLook.line),
                 ),
                 clipBehavior: Clip.antiAlias,

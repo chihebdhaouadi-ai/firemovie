@@ -429,7 +429,7 @@ void main() {
       await tester.pump(const Duration(milliseconds: 300));
 
       expect(_filmLabel(_dune, _en.homeTop5Title), findsNothing);
-      expect(find.text(_en.collectionToastRemovedLabel), findsOneWidget);
+      expect(find.text(_en.findRemovedSnackbar(_en.homeTop5Title)), findsOneWidget);
       expect(find.text('Dune'), findsOneWidget);
       expect(find.text(_en.homeTop5Title), findsOneWidget);
 

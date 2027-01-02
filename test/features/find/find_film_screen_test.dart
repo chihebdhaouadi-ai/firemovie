@@ -190,7 +190,7 @@ void main() {
     await tester.tap(find.text(_en.findAddToWatchlist));
     await tester.pumpAndSettle();
 
-    final toast = find.byKey(const ValueKey('collection-action-toast'));
+    final toast = find.byKey(const ValueKey('app-toast'));
     expect(
       find.descendant(
         of: toast,

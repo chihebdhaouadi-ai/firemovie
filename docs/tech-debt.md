@@ -62,4 +62,4 @@ See "Visual issues seen in the run" in `docs/screens.md`.
   `ExploreTakeCard` outside the replies sheet.
 - Unused since the profile redesign (#31), kept until the owner agrees to delete them: `OwnProfileHeader`, `ProfileIdentityRow`,
   `ProfileMetricsRow`, `ProfileTabBar`, `ProfileFilterChips`, `showProfileSettingsSheet`, `PublicProfileHeader`, `FriendActionRow`,
-  `ProfileFramesSection`, `ProfileTakeGrid`, `SavedTakesSection`, `ProfileListTile`.
+  `ProfileTakeGrid`, `SavedTakesSection`, `ProfileListTile`.

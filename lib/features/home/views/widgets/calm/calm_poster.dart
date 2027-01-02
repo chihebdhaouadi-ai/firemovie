@@ -1,12 +1,17 @@
 import 'dart:math' as math;
 
+import 'package:bootstrap_icons/bootstrap_icons.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 
+import '../../../../../core/layout/window_size.dart';
 import '../../../../../core/theme/home_look.dart';
+import '../../../../../core/widgets/ios_glass.dart';
 import 'calm_controls.dart';
 
-/// A film's poster filling the space it gets, or its title without one.
+/// A film's poster filling the space it gets, or its title without one. Where
+/// the title stands under it anyway, leave [title] empty: a strip of film
+/// shows instead.
 class CalmPoster extends StatelessWidget {
   const CalmPoster({
     super.key,
@@ -26,14 +31,16 @@ class CalmPoster extends StatelessWidget {
       color: HomeLook.soft,
       alignment: Alignment.center,
       padding: const EdgeInsets.all(8),
-      child: Text(
-        title,
-        maxLines: 4,
-        overflow: TextOverflow.ellipsis,
-        textAlign: TextAlign.center,
-        style:
-            HomeLook.text(13, weight: FontWeight.w500, color: HomeLook.muted),
-      ),
+      child: title.isEmpty
+          ? Icon(BootstrapIcons.film, size: 26, color: HomeLook.muted)
+          : Text(
+              title,
+              maxLines: 4,
+              overflow: TextOverflow.ellipsis,
+              textAlign: TextAlign.center,
+              style: HomeLook.text(13,
+                  weight: FontWeight.w500, color: HomeLook.muted),
+            ),
     );
     return Container(
       clipBehavior: Clip.antiAlias,
@@ -93,24 +100,39 @@ class PosterWall extends StatelessWidget {
   /// Smaller covers with more air round them, below larger ones.
   final bool small;
 
-  static const _caption = 44.0;
+  static const _caption = 46.0;
 
   /// At least three beside each other, on phones too.
-  static int columnsFor(double width, {bool small = false}) => small
-      ? ((width + 20) / (width < 520 ? 90 : 118)).floor().clamp(3, 10)
-      : (width / (width < 520 ? 124 : 158)).ceil().clamp(3, 8);
+  ///
+  /// [large] on wide windows of the glass look, where the pictures lead.
+  static int columnsFor(double width,
+          {bool small = false, bool large = false}) =>
+      large && !small
+          ? (width / 200).ceil().clamp(4, 8)
+          : small
+              ? ((width + 20) / (width < 520 ? 90 : 118)).floor().clamp(3, 10)
+              : (width / (width < 520 ? 124 : 158)).ceil().clamp(3, 8);
 
   @override
   Widget build(BuildContext context) => LayoutBuilder(
         builder: (context, constraints) {
-          final columns = columnsFor(constraints.maxWidth, small: small);
-          final gap = small && constraints.maxWidth >= 520 ? 20.0 : 14.0;
+          final glass = isGlassLook(context);
+          final large = glass && WindowSizeClass.of(context).hasSideNav;
+          final columns =
+              columnsFor(constraints.maxWidth, small: small, large: large);
+          final gap = large
+              ? 20.0
+              : small && constraints.maxWidth >= 520
+                  ? 20.0
+                  : 14.0;
           final width = (constraints.maxWidth - gap * (columns - 1)) / columns;
           return GridView.builder(
             shrinkWrap: true,
             primary: false,
             physics: const NeverScrollableScrollPhysics(),
             padding: EdgeInsets.zero,
+            // A lifted poster comes over its neighbours, never cut off.
+            clipBehavior: glass ? Clip.none : Clip.hardEdge,
             gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
               crossAxisCount: columns,
               crossAxisSpacing: gap,
@@ -149,6 +171,7 @@ class PosterWall extends StatelessWidget {
               aspectRatio: 2 / 3,
               child: CalmLift(
                 lifted: hovered,
+                by: 1.045,
                 child: film.position == null
                     ? CalmPoster(title: film.title, url: film.posterUrl)
                     : Stack(
@@ -165,7 +188,7 @@ class PosterWall extends StatelessWidget {
                       ),
               ),
             ),
-            const SizedBox(height: 7),
+            const SizedBox(height: 9),
             Text(
               film.title,
               maxLines: 2,

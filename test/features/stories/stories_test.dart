@@ -43,7 +43,7 @@ Widget _app(Widget child) => MaterialApp(
 void main() {
   test('parses a story group from the API', () {
     final story = FriendStory.fromJson({
-      'user': {'id': 7, 'username': 'zoe', 'avatar': null, 'equipped_frame': null},
+      'user': {'id': 7, 'username': 'zoe', 'avatar': null},
       'latest_at': '2026-11-17T12:05:00Z',
       'items': [
         {

@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 
 import '../../../../core/l10n_context.dart';
 import '../../../../core/layout/center_navigator.dart';
+import '../../../../core/widgets/app_toast.dart';
 import '../../data/home_models.dart';
 import '../home_navigation.dart';
 import '../../../../core/theme/app_theme.dart';
@@ -60,9 +61,8 @@ class _UpcomingFilmsSectionState extends State<UpcomingFilmsSection> {
     final date = MaterialLocalizations.of(context).formatMediumDate(
       film.releaseDate,
     );
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(l10n.upcomingNotOutYet(film.title, date))),
-    );
+    ScaffoldMessenger.of(context)
+        .toastInfo(l10n.upcomingNotOutYet(film.title, date));
   }
 
   @override

@@ -2,6 +2,7 @@ import 'package:bootstrap_icons/bootstrap_icons.dart';
 import 'package:film_wise_mobile/core/theme/app_theme.dart';
 import 'package:film_wise_mobile/core/theme/home_look.dart';
 import 'package:film_wise_mobile/features/film_reviews/data/review_repository.dart';
+import 'package:film_wise_mobile/features/film_reviews/data/take_actions_repository.dart';
 import 'package:film_wise_mobile/features/film_reviews/domain/review_stance.dart';
 import 'package:film_wise_mobile/features/film_reviews/domain/take.dart';
 import 'package:film_wise_mobile/features/film_reviews/domain/take_tag.dart';
@@ -89,6 +90,36 @@ class _Reviews implements ReviewRepository {
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
 
+class _Actions implements TakeActionsRepository {
+  final edits = <String>[];
+  final deleted = <int>[];
+  bool fail = false;
+
+  @override
+  Future<void> deleteComment(int commentId) async {
+    if (fail) throw Exception('offline');
+    deleted.add(commentId);
+  }
+
+  @override
+  Future<TakeComment> editComment(int commentId, {required String body}) async {
+    if (fail) throw Exception('offline');
+    edits.add('$commentId: $body');
+    return TakeComment(
+      id: commentId,
+      authorId: 1,
+      authorName: 'me',
+      body: body,
+      isWriter: false,
+      isMine: true,
+      edited: true,
+    );
+  }
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
 Take _take({
   bool spoiler = false,
   String title = '',
@@ -116,6 +147,7 @@ Future<_Reviews> _pump(
   Take? take,
   Size size = const Size(1280, 900),
   int? replyTo,
+  TakeActionsRepository? actions,
 }) async {
   tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1;
@@ -132,6 +164,7 @@ Future<_Reviews> _pump(
       ),
       repository: reviews,
       replyToCommentId: replyTo,
+      actions: actions,
     ),
   ));
   await tester.pumpAndSettle();
@@ -191,6 +224,71 @@ void main() {
       final rows = replyRows([_reply(8, 'Orphan', to: 77)], byTop: true);
       expect(rows.single.depth, 0);
     });
+  });
+
+  testWidgets('your own reply can be edited, and says that it was',
+      (tester) async {
+    final actions = _Actions()..fail = true;
+    await _pump(tester,
+        comments: [_reply(1, 'Theirs'), _reply(2, 'Mien', mine: true)],
+        actions: actions);
+    expect(_key('discussion-edit-1'), findsNothing);
+    expect(find.textContaining(_en.takeEditedMark), findsNothing);
+
+    await tester.tap(_key('discussion-edit-2'));
+    await tester.pumpAndSettle();
+    expect(find.text(_en.commentEditTitle), findsOneWidget);
+    // Comments hide nothing.
+    expect(_key('take-spoilers'), findsNothing);
+    await tester.enterText(_key('take-field'), 'Mine');
+    await tester.pump();
+    await tester.tap(_key('take-send'));
+    await tester.pumpAndSettle();
+    // Refused: the words stay in the window.
+    expect(find.text(_en.takeEditFailed), findsOneWidget);
+
+    actions.fail = false;
+    await tester.tap(_key('take-send'));
+    await tester.pumpAndSettle();
+    expect(actions.edits, ['2: Mine']);
+    expect(find.text(_en.commentEditTitle), findsNothing);
+    expect(find.text('Mine'), findsOneWidget);
+    expect(find.text('Mien'), findsNothing);
+    expect(find.textContaining(_en.takeEditedMark), findsOneWidget);
+  });
+
+  testWidgets('your own reply can be deleted, once you are sure',
+      (tester) async {
+    final actions = _Actions()..fail = true;
+    await _pump(tester,
+        comments: [
+          _reply(1, 'Theirs'),
+          _reply(2, 'Mine', mine: true),
+          _reply(3, 'An answer', to: 2),
+        ],
+        actions: actions);
+    expect(_key('discussion-delete-1'), findsNothing);
+
+    Future<void> delete() async {
+      await tester.tap(_key('discussion-delete-2'));
+      await tester.pumpAndSettle();
+      expect(find.text(_en.commentDeleteTitle), findsOneWidget);
+      await tester.tap(find.descendant(
+          of: find.byType(AlertDialog),
+          matching: find.text(_en.takeActionDelete)));
+      await tester.pumpAndSettle();
+    }
+
+    await delete();
+    // Refused: it stays.
+    expect(find.text('Mine'), findsOneWidget);
+
+    actions.fail = false;
+    await delete();
+    expect(actions.deleted, [2]);
+    expect(find.text('Mine'), findsNothing);
+    expect(_key('discussion-reply-3'), findsNothing);
+    expect(find.text('Theirs'), findsOneWidget);
   });
 
   testWidgets('shows the post large, then every reply set in under its parent',

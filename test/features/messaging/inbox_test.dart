@@ -451,8 +451,9 @@ void main() {
     await pumpLong(tester, unread: 20);
     expect(
         find.byKey(const Key('chat-new-line')).hitTestable(), findsOneWidget);
-    expect(find.text('November 16'), findsOneWidget);
-    expect(find.text('November 17'), findsOneWidget);
+    // With its year once that is over.
+    expect(find.textContaining('November 16'), findsOneWidget);
+    expect(find.textContaining('November 17'), findsOneWidget);
     await tester.pumpWidget(const SizedBox());
   });
 

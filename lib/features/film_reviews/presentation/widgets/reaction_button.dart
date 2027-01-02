@@ -4,6 +4,7 @@ import 'package:bootstrap_icons/bootstrap_icons.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../../../../core/motion.dart';
 import '../../../../core/l10n_context.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../domain/film_reaction.dart';
@@ -40,7 +41,7 @@ class ReactionButton extends StatelessWidget {
     } else {
       final box = context.findRenderObject()! as RenderBox;
       final anchor = box.localToGlobal(box.size.center(Offset.zero));
-      final reduceMotion = MediaQuery.disableAnimationsOf(context);
+      final reduceMotion = !motionEnabled(context);
       picked = await showGeneralDialog<FilmReaction>(
         context: context,
         barrierDismissible: true,

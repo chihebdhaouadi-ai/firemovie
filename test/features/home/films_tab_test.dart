@@ -47,6 +47,16 @@ void main() {
     expect(find.text(_en.collectionsWatchlistEmpty), findsOneWidget);
   });
 
+  testWidgets('Edit stands right beside the words, on their line',
+      (tester) async {
+    final bloc = _bloc();
+    await _pumpTab(tester, bloc, top5: [_dune]);
+    final words = tester.getRect(find.text(_en.homeTop5Title));
+    final edit = tester.getRect(find.byKey(const ValueKey('top5-edit')));
+    expect(edit.left - words.right, inInclusiveRange(8, 24));
+    expect(words.center.dy, inInclusiveRange(edit.top, edit.bottom));
+  });
+
   testWidgets('favourites are changed in place', (tester) async {
     final repository = FakeHomeRepository(seed: {
       HomeList.top5: [_dune],

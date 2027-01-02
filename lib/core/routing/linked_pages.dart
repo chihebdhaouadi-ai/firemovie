@@ -24,7 +24,9 @@ import '../layout/window_size.dart';
 import '../theme/app_theme.dart';
 import '../theme/home_look.dart';
 import 'app_address.dart';
+import '../../features/home/views/widgets/calm/calm_controls.dart';
 import '../../features/home/views/widgets/calm/page_bar.dart';
+import '../widgets/ios_glass.dart';
 
 /// The page at [address], for links, reloads and the browser's Forward.
 /// Null when nothing lives there; the visitor then stays on Home.
@@ -71,6 +73,7 @@ Widget? pageForAddress(Uri address) {
     'user' when number != null => ProfileScreen(userId: number),
     'take' when number != null => LinkedPage<FeedItem>(
         address: path,
+        width: PageWidth.post - 64,
         load: () => ApiTakeActionsRepository().fetchTake(number),
         builder: (item) => TopicDetailScreen(item: item),
       ),
@@ -107,7 +110,11 @@ class LinkedPage<T> extends StatefulWidget implements AddressedPage {
     required this.address,
     required this.load,
     required this.builder,
+    this.width = PageWidth.page,
   });
+
+  /// Of the page that is coming, so its place is held on the same edges.
+  final double width;
 
   @override
   final String address;
@@ -143,32 +150,40 @@ class _LinkedPageState<T> extends State<LinkedPage<T>> {
               : AppColors.background;
           return Scaffold(
             backgroundColor: background,
-            appBar: const SubpageAppBar(maxWidth: PageWidth.page, gutter: 20),
-            body: Center(
-              child: error == null
-                  ? const ShimmerLoading(LoadingShape.page)
-                  : Column(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Text(
-                          _isGone(error)
-                              ? l10n.linkGone
-                              : l10n.homeSectionErrorTitle,
-                          textAlign: TextAlign.center,
-                          style: TextStyle(
-                              color: AppColors.textPrimary, fontSize: 17),
-                        ),
-                        if (!_isGone(error))
-                          TextButton(
-                            onPressed: () => setState(() {
-                              _content = widget.load();
-                            }),
-                            child: Text(l10n.homeSectionErrorRetry),
-                          ),
-                      ],
+            appBar: SubpageAppBar(maxWidth: widget.width + 48, gutter: 24),
+            body: error == null
+                ? _coming(context)
+                : Center(
+                    child: CalmEmpty(
+                      text: _isGone(error)
+                          ? l10n.linkGone
+                          : l10n.homeSectionErrorTitle,
+                      action:
+                          _isGone(error) ? null : l10n.homeSectionErrorRetry,
+                      onAction: () => setState(() {
+                        _content = widget.load();
+                      }),
                     ),
-            ),
+                  ),
           );
         },
       );
+
+  /// Holds the place of what is coming: beside a side bar, a page that opens
+  /// with a picture.
+  Widget _coming(BuildContext context) {
+    if (!isGlassLook(context) || !WindowSizeClass.of(context).hasSideNav) {
+      return const Center(child: ShimmerLoading(LoadingShape.page));
+    }
+    return Align(
+      alignment: Alignment.topCenter,
+      child: ConstrainedBox(
+        constraints: BoxConstraints(maxWidth: widget.width + 48),
+        child: const Padding(
+          padding: EdgeInsets.fromLTRB(24, 4, 24, 0),
+          child: ShimmerLoading(LoadingShape.hero),
+        ),
+      ),
+    );
+  }
 }

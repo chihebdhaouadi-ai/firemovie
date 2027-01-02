@@ -9,6 +9,8 @@ import '../../../account/views/widgets/auth_shell.dart'
 import '../../../core/l10n_context.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/theme/home_look.dart';
+import '../../../core/theme/ios_icons.dart';
+import '../../../core/widgets/ios_glass.dart';
 import '../../../core/widgets/shimmer_loading.dart';
 import '../../../core/widgets/composer_sheet.dart';
 import '../../../l10n/app_localizations.dart';
@@ -16,6 +18,7 @@ import '../../find/data/find_repository.dart';
 import '../../find/data/movie.dart';
 import '../../find/data/suggestion.dart';
 import '../../home/views/widgets/calm/calm_controls.dart';
+import '../../home/views/widgets/calm/ios_parts.dart';
 import '../../home/views/widgets/calm/calm_poster.dart';
 import '../data/challenge_repository.dart';
 import 'widgets/challenge_card.dart';
@@ -290,7 +293,7 @@ class _ChallengeEditorScreenState extends State<ChallengeEditorScreen> {
                     header: true,
                     child: Text(
                       editing ? l10n.challengeEdit : l10n.challengeNew,
-                      style: HomeLook.text(20,
+                      style: HomeLook.text(isGlassLook(context) ? 22 : 20,
                           weight: FontWeight.w600,
                           color: HomeLook.ink,
                           tracking: -.02),
@@ -302,6 +305,9 @@ class _ChallengeEditorScreenState extends State<ChallengeEditorScreen> {
                   icon: BootstrapIcons.x_lg,
                   label: MaterialLocalizations.of(context).closeButtonTooltip,
                   tooltip: MaterialLocalizations.of(context).closeButtonTooltip,
+                  tone: isGlassLook(context)
+                      ? CalmPillTone.soft
+                      : CalmPillTone.plain,
                   onTap: _close,
                 ),
               ],
@@ -347,9 +353,19 @@ class _ChallengeEditorScreenState extends State<ChallengeEditorScreen> {
                   ),
                   const SizedBox(height: 20),
                   _label(l10n.challengeFormWho),
-                  _who(l10n, private: false),
-                  const SizedBox(height: 8),
-                  _who(l10n, private: true),
+                  if (isGlassLook(context))
+                    IosGroup(
+                      indent: IosRow.afterIcon,
+                      children: [
+                        _who(l10n, private: false),
+                        _who(l10n, private: true),
+                      ],
+                    )
+                  else ...[
+                    _who(l10n, private: false),
+                    const SizedBox(height: 8),
+                    _who(l10n, private: true),
+                  ],
                   const SizedBox(height: 20),
                   _label(l10n.challengeFilms),
                   ..._searchParts(l10n),
@@ -384,7 +400,9 @@ class _ChallengeEditorScreenState extends State<ChallengeEditorScreen> {
                     text: editing
                         ? l10n.listSaveChanges
                         : l10n.challengeFormCreate,
-                    tone: CalmPillTone.accent,
+                    tone: isGlassLook(context)
+                        ? CalmPillTone.ink
+                        : CalmPillTone.accent,
                     onTap: missing != null || _saving ? null : _save,
                   ),
                 ),
@@ -405,29 +423,34 @@ class _ChallengeEditorScreenState extends State<ChallengeEditorScreen> {
 
   Widget _who(AppLocalizations l10n, {required bool private}) {
     final chosen = _private == private;
+    final ios = isGlassLook(context);
     return CalmTap(
       key: Key(private ? 'challenge-private' : 'challenge-public'),
       onTap: () => setState(() => _private = private),
       radius: 12,
       selected: chosen,
       builder: (context, hovered) => Container(
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-        decoration: BoxDecoration(
-          color: chosen || hovered ? HomeLook.soft : null,
-          borderRadius: BorderRadius.circular(12),
-          border: Border.all(
-            color: chosen ? HomeLook.accent : HomeLook.line,
-            width: 1.5,
-          ),
-        ),
+        padding: EdgeInsets.symmetric(horizontal: ios ? 16 : 14, vertical: 12),
+        // In a group on iPhone, where a tick says which.
+        decoration: ios
+            ? null
+            : BoxDecoration(
+                color: chosen || hovered ? HomeLook.soft : null,
+                borderRadius: BorderRadius.circular(12),
+                border: Border.all(
+                  color: chosen ? HomeLook.accent : HomeLook.line,
+                  width: 1.5,
+                ),
+              ),
         child: Row(
           children: [
             Icon(
-              private ? BootstrapIcons.lock_fill : BootstrapIcons.globe2,
-              size: 18,
-              color: chosen ? HomeLook.accent : HomeLook.muted,
+              platformIcon(context,
+                  private ? BootstrapIcons.lock_fill : BootstrapIcons.globe2),
+              size: ios ? 20 : 18,
+              color: chosen || ios ? HomeLook.accent : HomeLook.muted,
             ),
-            const SizedBox(width: 12),
+            SizedBox(width: ios ? 14 : 12),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -447,8 +470,10 @@ class _ChallengeEditorScreenState extends State<ChallengeEditorScreen> {
                 ],
               ),
             ),
-            if (chosen)
-              Icon(BootstrapIcons.check_circle_fill,
+            if (ios)
+              IosTick(on: chosen)
+            else if (chosen)
+              Icon(platformIcon(context, BootstrapIcons.check_circle_fill),
                   size: 18, color: HomeLook.accent),
           ],
         ),
@@ -459,6 +484,8 @@ class _ChallengeEditorScreenState extends State<ChallengeEditorScreen> {
   List<Widget> _searchParts(AppLocalizations l10n) {
     final results = _results;
     final typed = _query.text.trim().length >= 2;
+    InputDecoration shape(InputDecoration field) =>
+        isGlassLook(context) ? iosSearchShape(field) : field;
     Widget note(String text) => Padding(
           padding: const EdgeInsets.only(top: 12),
           child: Text(text, style: HomeLook.text(15, color: HomeLook.muted)),
@@ -472,13 +499,13 @@ class _ChallengeEditorScreenState extends State<ChallengeEditorScreen> {
         onChanged: _onQuery,
         textInputAction: TextInputAction.search,
         style: HomeLook.text(17, color: HomeLook.ink),
-        decoration: authFieldDecoration(
+        decoration: shape(authFieldDecoration(
           context,
           hint: _films.length < _maxFilms
               ? l10n.challengeFormSearch
               : l10n.challengeFormFull,
           icon: BootstrapIcons.search,
-        ),
+        )),
       ),
       if (results == null)
         const Padding(
@@ -527,9 +554,11 @@ class _ChallengeEditorScreenState extends State<ChallengeEditorScreen> {
             ),
             const SizedBox(width: 12),
             Icon(
-              picked
-                  ? BootstrapIcons.check_circle_fill
-                  : BootstrapIcons.plus_lg,
+              platformIcon(
+                  context,
+                  picked
+                      ? BootstrapIcons.check_circle_fill
+                      : BootstrapIcons.plus_lg),
               size: 18,
               color: picked ? HomeLook.accent : HomeLook.muted,
             ),
@@ -570,7 +599,7 @@ class _ChallengeEditorScreenState extends State<ChallengeEditorScreen> {
                               ? AppColors.error
                               : const Color(0xB3000000),
                         ),
-                        child: const Icon(BootstrapIcons.x,
+                        child: Icon(platformIcon(context, BootstrapIcons.x),
                             size: 16, color: Colors.white),
                       ),
                     ),

@@ -7,6 +7,7 @@ import '../../../../core/auth/auth_gate.dart';
 import '../../../../core/l10n_context.dart';
 import '../../../../core/motion.dart';
 import '../../../../core/theme/app_palette.dart';
+import '../../../../core/widgets/app_toast.dart';
 import '../../../../core/widgets/luxe_palette.dart';
 import '../../data/api_review_repository.dart';
 import '../../data/review_repository.dart';
@@ -118,9 +119,8 @@ class _TakeHeartState extends State<TakeHeart> {
         _liked = before.$1;
         _count = before.$2;
       });
-      ScaffoldMessenger.maybeOf(context)?.showSnackBar(
-        SnackBar(content: Text(context.l10n.reviewVoteFailed)),
-      );
+      ScaffoldMessenger.maybeOf(context)
+          ?.toastFailed(context.l10n.reviewVoteFailed);
     }
   }
 

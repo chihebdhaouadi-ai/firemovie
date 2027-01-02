@@ -1,5 +1,3 @@
-import '../../../core/avatar_frames.dart';
-
 enum LeaderboardPeriod { week, month, all }
 
 class LeaderboardEntry {
@@ -10,7 +8,6 @@ class LeaderboardEntry {
     required this.reviews,
     required this.reactions,
     this.avatarUrl,
-    this.equippedFrame = defaultFrameKey,
     this.watched,
   });
 
@@ -20,7 +17,6 @@ class LeaderboardEntry {
       userId: json['user_id'] as int,
       username: json['username'] as String,
       avatarUrl: json['avatar'] as String?,
-      equippedFrame: json['equipped_frame'] as String? ?? defaultFrameKey,
       reviews: json['reviews'] as int? ?? 0,
       reactions: json['reactions'] as int? ?? 0,
       watched: json['watched'] as int?,
@@ -32,7 +28,6 @@ class LeaderboardEntry {
   final int userId;
   final String username;
   final String? avatarUrl;
-  final String equippedFrame;
   final int reviews;
   final int reactions;
 

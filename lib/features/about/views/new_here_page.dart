@@ -3,6 +3,8 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
+import '../../streak/views/popcorn/popcorn_bucket.dart';
+import '../../streak/data/streak.dart';
 import '../../../core/auth/auth_gate.dart';
 import '../../../core/l10n_context.dart';
 import '../../../core/routing/app_address.dart';
@@ -12,9 +14,9 @@ import '../../../core/theme/home_look.dart';
 import '../../../core/widgets/bee_portrait.dart';
 import '../../../core/motion.dart';
 import '../../film_reviews/domain/film_reaction.dart';
-import '../../film_reviews/domain/movie_review_summary.dart';
 import '../../film_reviews/domain/take_tag.dart';
 import '../../film_reviews/presentation/reaction_labels.dart';
+import '../../film_reviews/presentation/widgets/feeling_comb.dart';
 import '../../film_reviews/presentation/widgets/feeling_motion.dart';
 import '../../home/data/home_models.dart';
 import '../../home/views/explore_link.dart';
@@ -98,6 +100,7 @@ class _NewHerePageState extends State<NewHerePage> {
       ),
       (l10n.guideRaceTitle, l10n.guideRace, _ARace(films: _films)),
       (l10n.guideChatTitle, l10n.guideChat, const _AChat()),
+      (l10n.guideStreakTitle, l10n.guideStreak, const _ABucket()),
     ];
     return AboutLayout(
       page: AboutPage.newHere,
@@ -337,7 +340,7 @@ const _bees = [
       backdrop: BeeBackdrop.night),
 ];
 
-/// Feelings to try: up to three, like the real ones.
+/// Feelings to try, on the film page's own comb.
 class _Feel extends StatefulWidget {
   const _Feel();
 
@@ -346,64 +349,108 @@ class _Feel extends StatefulWidget {
 }
 
 class _FeelState extends State<_Feel> {
-  final _chosen = <FilmReaction>{FilmReaction.blewMind};
+  final _chosen = [FilmReaction.blewMind];
 
-  void _toggle(FilmReaction feeling) => setState(() {
-        if (_chosen.remove(feeling)) return;
-        // A fourth takes the place of the first.
-        if (_chosen.length == MovieReviewSummary.maxFeelings) {
-          _chosen.remove(_chosen.first);
+  void _toggle(FilmReaction feeling) => setState(() => _chosen.contains(feeling)
+      ? _chosen.remove(feeling)
+      : _chosen.add(feeling));
+
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(
+        builder: (context, constraints) {
+          // Phones have a narrow frame: there the names stand under the comb.
+          final named = constraints.maxWidth >= 300;
+          final names = [
+            for (final feeling in _chosen) reactionLabel(context.l10n, feeling),
+          ].join(', ');
+          return SingleChildScrollView(
+            // The glow of a chosen one goes past the comb.
+            clipBehavior: Clip.none,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                FeelingComb(
+                  mine: List.of(_chosen),
+                  named: named,
+                  onToggle: _toggle,
+                ),
+                if (!named) ...[
+                  const SizedBox(height: 8),
+                  Text(
+                    names,
+                    textAlign: TextAlign.center,
+                    style: HomeLook.text(13,
+                        weight: FontWeight.w500, color: HomeLook.ink),
+                  ),
+                ],
+              ],
+            ),
+          );
+        },
+      );
+}
+
+/// The popcorn bucket, a day with every tap: it fills up, and after the last
+/// one it shows what a missed day does.
+class _ABucket extends StatefulWidget {
+  const _ABucket();
+
+  @override
+  State<_ABucket> createState() => _ABucketState();
+}
+
+class _ABucketState extends State<_ABucket> {
+  int _days = 3;
+  bool _spilled = false;
+
+  void _next() => setState(() {
+        if (_spilled) {
+          _spilled = false;
+          _days = 1;
+        } else if (_days == Streak.full) {
+          _spilled = true;
+        } else {
+          _days++;
         }
-        _chosen.add(feeling);
       });
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    return SingleChildScrollView(
-      child: Wrap(
-        spacing: 7,
-        runSpacing: 7,
-        alignment: WrapAlignment.center,
-        children: [
-          for (final feeling in FilmReaction.values)
-            CalmTap(
-              key: ValueKey('try-${feeling.name}'),
-              onTap: () => _toggle(feeling),
-              radius: 22,
-              selected: _chosen.contains(feeling),
-              builder: (context, hovered) {
-                final on = _chosen.contains(feeling);
-                return Container(
-                  constraints: const BoxConstraints(minHeight: 44),
-                  padding: const EdgeInsets.symmetric(horizontal: 13),
-                  decoration: BoxDecoration(
-                    color: on || hovered ? HomeLook.soft : null,
-                    borderRadius: BorderRadius.circular(22),
-                    border: Border.all(
-                      width: 1.5,
-                      color: on ? HomeLook.accent : HomeLook.line,
-                    ),
-                  ),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      FeelingIcon(feeling: feeling, size: 20),
-                      const SizedBox(width: 7),
-                      Flexible(
-                        child: Text(
-                          reactionLabel(l10n, feeling),
-                          style: HomeLook.text(15,
-                              weight: FontWeight.w500,
-                              color: on ? HomeLook.ink : HomeLook.muted),
-                        ),
-                      ),
-                    ],
-                  ),
-                );
-              },
-            ),
-        ],
+    return LayoutBuilder(
+      builder: (context, constraints) => SingleChildScrollView(
+        // Popcorn falls in from above the frame.
+        clipBehavior: Clip.none,
+        child: CalmTap(
+          key: const ValueKey('guide-bucket'),
+          onTap: _next,
+          radius: 20,
+          label: l10n.guideStreakTry,
+          builder: (context, _) => Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              PopcornBucket(
+                level: _days,
+                mood: _spilled ? BucketMood.spilled : BucketMood.calm,
+                height: 118,
+                size: Size(constraints.maxWidth, 178),
+                margin: 14,
+              ),
+              Text(
+                _spilled ? l10n.streakSpilled : l10n.streakDayNumber(_days),
+                textAlign: TextAlign.center,
+                style: HomeLook.text(20,
+                    weight: FontWeight.w600, color: HomeLook.ink, height: 1.3),
+              ),
+              const SizedBox(height: 2),
+              Text(
+                l10n.guideStreakTry,
+                textAlign: TextAlign.center,
+                style: HomeLook.text(15, color: HomeLook.muted),
+              ),
+            ],
+          ),
+        ),
       ),
     );
   }

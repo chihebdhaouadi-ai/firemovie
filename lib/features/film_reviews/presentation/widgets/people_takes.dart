@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:bootstrap_icons/bootstrap_icons.dart';
@@ -6,7 +7,9 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import 'package:film_wise_mobile/core/theme/home_look.dart';
 import '../../../../core/l10n_context.dart';
+import '../../../../core/layout/window_size.dart';
 import '../../../../core/theme/app_palette.dart';
+import '../../../../core/widgets/ios_glass.dart';
 import '../../../../core/widgets/luxe_palette.dart';
 import '../../../angel_bird/angel_bird_host.dart';
 import '../../../angel_bird/hold_gesture.dart';
@@ -22,7 +25,7 @@ import '../../domain/take.dart';
 import '../../domain/take_tag.dart';
 import '../reaction_labels.dart';
 import '../../../home/data/home_models.dart';
-import '../topic_detail_screen.dart';
+import '../open_take.dart';
 import '../state/movie_reviews_cubit.dart';
 import 'take_photo.dart';
 import 'take_heart.dart';
@@ -32,8 +35,8 @@ import 'take_actions.dart';
 import 'take_history.dart';
 import 'translatable_text.dart';
 
-/// "What people said" on the film page: the best liked takes, and more on
-/// request, grouped per person.
+/// What people wrote about a film, on its page: the best liked takes, and
+/// more on request, grouped per person.
 class PeopleTakes extends StatefulWidget {
   const PeopleTakes({
     super.key,
@@ -94,24 +97,44 @@ class _PeopleTakesState extends State<PeopleTakes> {
     final people =
         PeopleTakes.groupByPerson(widget.takes.take(_shown).toList());
     final hidden = widget.takes.length - _shown;
+    // On wide windows each person has a card, as posts have on Explore.
+    final cards =
+        isGlassLook(context) && WindowSizeClass.of(context).hasSideNav;
+    Widget person(List<Take> takes) => _PersonTakes(
+          cover: widget.cover,
+          key: ValueKey(takes.first.authorId),
+          takes: takes,
+          movieId: widget.movieId,
+          repository: widget.repository,
+        );
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        for (var i = 0; i < people.length; i++) ...[
-          if (i > 0)
+        for (var i = 0; i < people.length; i++)
+          if (cards)
             Padding(
-              padding: EdgeInsets.symmetric(vertical: 16),
-              child: Divider(height: 1, thickness: 1, color: LuxeColors.hair),
-            ),
-          _PersonTakes(
-            cover: widget.cover,
-            key: ValueKey(people[i].first.authorId),
-            takes: people[i],
-            movieId: widget.movieId,
-            repository: widget.repository,
-          ),
-        ],
+              padding: EdgeInsets.only(top: i > 0 ? 14 : 0),
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  color: HomeLook.card,
+                  borderRadius: BorderRadius.circular(24),
+                  border: Border.all(color: HomeLook.line),
+                ),
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(20, 18, 20, 12),
+                  child: person(people[i]),
+                ),
+              ),
+            )
+          else ...[
+            if (i > 0)
+              Padding(
+                padding: EdgeInsets.symmetric(vertical: 16),
+                child: Divider(height: 1, thickness: 1, color: LuxeColors.hair),
+              ),
+            person(people[i]),
+          ],
         if (hidden > 0)
           Padding(
             padding: const EdgeInsets.only(top: 20),
@@ -165,7 +188,6 @@ class _PersonTakes extends StatelessWidget {
                   initial: first.authorName,
                   backgroundColor: LuxeColors.accentLo,
                   ringWidth: 0,
-                  animate: false,
                 ),
               ),
             ),
@@ -186,7 +208,7 @@ class _PersonTakes extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(height: 2),
-                  _TakeMeta(take: first),
+                  TakeMeta(take: first),
                 ],
               ),
             ),
@@ -256,20 +278,13 @@ class _ThreadTake extends StatelessWidget {
   /// person header).
   final bool showMeta;
 
-  // Takes open on the same page as topics.
-  void _openDetail(BuildContext context) {
-    Navigator.of(context).push<void>(
-      MaterialPageRoute<void>(
-        builder: (_) => TopicDetailScreen(
-          item: FeedItem(
-            film: cover?.film ?? Film(imdbId: movieId),
-            take: take,
-          ),
-          repository: repository,
-        ),
-      ),
-    );
-  }
+  void _openDetail(BuildContext context, {bool atReplies = false}) =>
+      unawaited(openTakePage(
+        context,
+        FeedItem(film: cover?.film ?? Film(imdbId: movieId), take: take),
+        reviews: repository,
+        atReplies: atReplies,
+      ));
 
   void _summonBird(BuildContext context) {
     final l10n = context.l10n;
@@ -333,7 +348,7 @@ class _ThreadTake extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     if (showMeta) ...[
-                      _TakeMeta(take: take),
+                      TakeMeta(take: take),
                       const SizedBox(height: 6),
                     ],
                     SpoilerShield(
@@ -370,7 +385,7 @@ class _ThreadTake extends StatelessWidget {
                                 fontSize: 15,
                                 height: 1.5,
                               ),
-                              // Long takes (up to 1500 characters) fold to 8
+                              // Long takes (up to 15,000 characters) fold to 8
                               // lines.
                               collapsedMaxLines: 8,
                               linkStyle: TextStyle(
@@ -397,9 +412,10 @@ class _ThreadTake extends StatelessWidget {
                           );
                         }),
                         const SizedBox(width: 6),
-                        _Replies(
+                        TakeReplies(
                           take: take,
-                          onTap: () => _openDetail(context),
+                          onTap: () => _openDetail(context,
+                              atReplies: isGlassPhone(context)),
                         ),
                       ],
                     ),
@@ -420,7 +436,7 @@ class _ThreadTake extends StatelessWidget {
                       vertical: true,
                       reviews: repository ?? cubit?.repository,
                       onSaved: (updated) => cubit?.takeChanged(updated),
-                      onEdited: (updated) => cubit?.takeEdited(updated),
+                      onEdited: (updated) => cubit?.takeChanged(updated),
                       onDeleted: () => cubit?.takeDeleted(),
                     ),
                   );
@@ -438,8 +454,8 @@ class _ThreadTake extends StatelessWidget {
 Color get _flame => themed(const Color(0xFFFF9A4D), const Color(0xFFB4490A));
 
 /// How many replies a take has, beside its heart; opens them.
-class _Replies extends StatelessWidget {
-  const _Replies({required this.take, required this.onTap});
+class TakeReplies extends StatelessWidget {
+  const TakeReplies({super.key, required this.take, required this.onTap});
 
   final Take take;
   final VoidCallback onTap;
@@ -490,8 +506,8 @@ class _Replies extends StatelessWidget {
 
 /// A take's quiet details on one line: when it was posted, and whether it is
 /// the hot one.
-class _TakeMeta extends StatelessWidget {
-  const _TakeMeta({required this.take});
+class TakeMeta extends StatelessWidget {
+  const TakeMeta({super.key, required this.take});
 
   final Take take;
 

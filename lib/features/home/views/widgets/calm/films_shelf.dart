@@ -8,6 +8,8 @@ import '../../../../../core/layout/window_size.dart';
 import '../../../../../core/motion.dart';
 import '../../../../../core/session.dart';
 import '../../../../../core/theme/home_look.dart';
+import '../../../../../core/widgets/ios_glass.dart';
+import '../../../../../core/widgets/row_ends.dart';
 import '../../../../../l10n/app_localizations.dart';
 import '../../../../film_reviews/presentation/widgets/post_tag.dart';
 import '../../../../popular/data/popular_film.dart';
@@ -19,6 +21,7 @@ import '../../../../upcoming/data/upcoming_film.dart';
 import '../../../../upcoming/data/upcoming_repository.dart';
 import '../../../data/home_models.dart';
 import 'calm_controls.dart';
+import 'ios_parts.dart';
 import 'shelf_poster.dart';
 
 /// What [FilmsShelf] can show.
@@ -198,6 +201,12 @@ class _FilmsShelfState extends State<FilmsShelf>
     if (tabs.isEmpty) return const SizedBox.shrink();
     if (!tabs.contains(_tab)) _tab = tabs.first;
     final wide = WindowSizeClass.of(context).hasSideNav;
+    final ios = isGlassPhone(context);
+    String label(FilmsShelfTab tab) => switch (tab) {
+          FilmsShelfTab.popular => l10n.shelfPopular,
+          FilmsShelfTab.friends => l10n.shelfFriends,
+          FilmsShelfTab.soon => l10n.shelfSoon,
+        };
     final sources = _films[_tab];
     final films = sources == null
         ? null
@@ -212,21 +221,26 @@ class _FilmsShelfState extends State<FilmsShelf>
         Row(
           children: [
             Expanded(
-              child: SingleChildScrollView(
+              child: ios
+                  ? IosChips<FilmsShelfTab>(
+                      quiet: true,
+                      values: tabs,
+                      selected: _tab,
+                      label: label,
+                      keyOf: (tab) => 'films-shelf-${tab.name}',
+                      onSelected: _show,
+                    )
+                  : SingleChildScrollView(
 // One line in every language: it slides rather than wraps.
-                scrollDirection: Axis.horizontal,
-                child: CalmTabs<FilmsShelfTab>(
-                  values: tabs,
-                  selected: _tab,
-                  label: (tab) => switch (tab) {
-                    FilmsShelfTab.popular => l10n.shelfPopular,
-                    FilmsShelfTab.friends => l10n.shelfFriends,
-                    FilmsShelfTab.soon => l10n.shelfSoon,
-                  },
-                  keyOf: (tab) => 'films-shelf-${tab.name}',
-                  onSelected: _show,
-                ),
-              ),
+                      scrollDirection: Axis.horizontal,
+                      child: CalmTabs<FilmsShelfTab>(
+                        values: tabs,
+                        selected: _tab,
+                        label: label,
+                        keyOf: (tab) => 'films-shelf-${tab.name}',
+                        onSelected: _show,
+                      ),
+                    ),
             ),
             if (_span(l10n, sources) case final span?) ...[
               const SizedBox(width: 12),
@@ -235,7 +249,7 @@ class _FilmsShelfState extends State<FilmsShelf>
             ],
           ],
         ),
-        const SizedBox(height: 10),
+        SizedBox(height: wide && isGlassLook(context) ? 18 : 10),
         if (films != null && films.isEmpty)
           Padding(
             padding: const EdgeInsets.only(bottom: 8),
@@ -257,16 +271,16 @@ class _FilmsShelfState extends State<FilmsShelf>
             ),
           )
         else
-          _SwipeHints(
-            key: ValueKey('films-shelf-hints-${_tab.name}'),
-            both: wide,
-            onPage: _page,
+          _ends(
+            context,
+            wide: wide,
             child: SingleChildScrollView(
               key: const ValueKey('films-shelf-row'),
               controller: _scroll,
               scrollDirection: Axis.horizontal,
               // On phones the posters run on to the edge of the screen.
-              clipBehavior: wide ? Clip.hardEdge : Clip.none,
+              clipBehavior:
+                  wide && !isGlassLook(context) ? Clip.hardEdge : Clip.none,
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -289,9 +303,28 @@ class _FilmsShelfState extends State<FilmsShelf>
     );
   }
 
+  /// What tells that the row goes on, and moves it with a mouse.
+  Widget _ends(BuildContext context,
+          {required bool wide, required Widget child}) =>
+      isGlassLook(context)
+          ? RowEnds(
+              key: ValueKey('films-shelf-hints-${_tab.name}'),
+              name: 'films-shelf',
+              controller: _scroll,
+              artHeight: shelfPosterWidth(context) * 1.5,
+              child: child,
+            )
+          : _SwipeHints(
+              key: ValueKey('films-shelf-hints-${_tab.name}'),
+              both: wide,
+              onPage: _page,
+              child: child,
+            );
+
   Widget _slot(int index, Widget child) => Padding(
-        padding: EdgeInsetsDirectional.only(start: index == 0 ? 0 : shelfGap),
-        child: SizedBox(width: shelfPosterWidth, child: child),
+        padding: EdgeInsetsDirectional.only(
+            start: index == 0 ? 0 : shelfGap(context)),
+        child: SizedBox(width: shelfPosterWidth(context), child: child),
       );
 }
 
@@ -332,7 +365,9 @@ class _SwipeHintsState extends State<_SwipeHints>
   @override
   void initState() {
     super.initState();
-    if (calmMotion(HomeLook.open) > Duration.zero) unawaited(_blink());
+    if (calmMotion(HomeLook.open) > Duration.zero) {
+      unawaited(_blink());
+    }
   }
 
   Future<void> _blink() async {
@@ -389,7 +424,7 @@ class _SwipeHintsState extends State<_SwipeHints>
       start: back ? 6 : null,
       end: back ? null : 6,
       top: 0,
-      height: shelfPosterWidth * 1.5,
+      height: shelfPosterWidth(context) * 1.5,
       child: Center(
         child: CalmTap(
           key: ValueKey(back ? 'films-shelf-back' : 'films-shelf-next'),

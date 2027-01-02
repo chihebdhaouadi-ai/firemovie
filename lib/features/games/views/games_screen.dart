@@ -8,8 +8,12 @@ import '../../../core/l10n_context.dart';
 import '../../../core/layout/window_size.dart';
 import '../../../core/motion.dart';
 import '../../../core/routing/app_address.dart';
+import '../../../core/theme/app_icons.dart';
 import '../../../core/theme/home_look.dart';
+import '../../../core/widgets/ios_glass.dart';
+import '../../../core/widgets/under_top_bar.dart';
 import '../../home/views/widgets/calm/calm_controls.dart';
+import '../../home/views/widgets/calm/ios_parts.dart';
 import '../../home/views/widgets/calm/page_bar.dart';
 
 /// Challenges: the place for games with friends. There are none yet, so it is
@@ -22,66 +26,124 @@ class GamesScreen extends StatelessWidget implements AddressedPage {
 
   @override
   Widget build(BuildContext context) {
-    final l10n = context.l10n;
     final wide = WindowSizeClass.of(context).hasSideNav;
     // Beside the side bar there is nothing to go back to.
     final canPop = Navigator.of(context).canPop() && !wide;
+    final ios = isGlassPhone(context);
+    if (wide && isGlassLook(context)) {
+      return Scaffold(
+        backgroundColor: HomeLook.background,
+        body: UnderTopBar(
+          builder: (context, inset) {
+            // The board goes on under the panel and the bar.
+            final side = TopBarScope.sideOf(context);
+            return Stack(
+              clipBehavior: Clip.none,
+              children: [
+                PositionedDirectional(
+                  start: -side,
+                  end: 0,
+                  top: 0,
+                  bottom: 0,
+                  child: GameBoard(
+                    child: Padding(
+                      padding:
+                          EdgeInsetsDirectional.only(start: side, top: inset),
+                      child: _content(context,
+                          wide: wide, ios: ios, canPop: canPop),
+                    ),
+                  ),
+                ),
+              ],
+            );
+          },
+        ),
+      );
+    }
     return Scaffold(
       backgroundColor: HomeLook.background,
       body: SafeArea(
         bottom: false,
         child: GameBoard(
-          // Very large text on a small phone scrolls.
-          child: LayoutBuilder(
-            builder: (context, constraints) => SingleChildScrollView(
-              child: ConstrainedBox(
-                constraints: BoxConstraints(minHeight: constraints.maxHeight),
-                child: Center(
-                  child: Container(
-                    constraints: BoxConstraints(
-                        maxWidth: PageWidth.page + 40,
-                        minHeight: constraints.maxHeight),
-                    padding: EdgeInsets.fromLTRB(20, wide ? 24 : 8, 20, 32),
+          child: _content(context, wide: wide, ios: ios, canPop: canPop),
+        ),
+      ),
+    );
+  }
+
+  /// Very large text on a small phone scrolls.
+  Widget _content(
+    BuildContext context, {
+    required bool wide,
+    required bool ios,
+    required bool canPop,
+  }) {
+    final l10n = context.l10n;
+    return LayoutBuilder(
+      builder: (context, constraints) => SingleChildScrollView(
+        child: ConstrainedBox(
+          constraints: BoxConstraints(minHeight: constraints.maxHeight),
+          child: Center(
+            child: Container(
+              constraints: BoxConstraints(
+                  maxWidth: PageWidth.page + 40,
+                  minHeight: constraints.maxHeight),
+              padding: EdgeInsets.fromLTRB(
+                  ios ? 12 : 20, wide ? 24 : (ios ? 6 : 8), 20, 32),
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Row(
+                    children: [
+                      if (canPop) ...[
+                        if (ios)
+                          GlassButton(
+                            key: const ValueKey('games-back'),
+                            icon: AppIcons.backFor(context),
+                            label: l10n.overviewBack,
+                            onTap: () => Navigator.maybePop(context),
+                          )
+                        else
+                          const PageBack(key: ValueKey('games-back')),
+                        SizedBox(width: ios ? 14 : 6),
+                      ],
+                      Expanded(
+                        child: ios
+                            ? IosTitle(l10n.navChallenges)
+                            : CalmPageTitle(l10n.navChallenges),
+                      ),
+                    ],
+                  ),
+                  Padding(
+                    padding: const EdgeInsets.only(top: 40),
                     child: Column(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
-                        Row(
-                          children: [
-                            if (canPop) ...[
-                              const PageBack(key: ValueKey('games-back')),
-                              const SizedBox(width: 6),
-                            ],
-                            Expanded(child: CalmPageTitle(l10n.navChallenges)),
-                          ],
+                        Text(
+                          l10n.gamesSoon,
+                          textAlign: TextAlign.center,
+                          style: HomeLook.text(
+                              wide
+                                  ? 52
+                                  : ios
+                                      ? 32
+                                      : 24,
+                              weight: FontWeight.w600,
+                              color: HomeLook.ink,
+                              height: 1.2,
+                              tracking: -.03),
                         ),
-                        Padding(
-                          padding: const EdgeInsets.only(top: 40),
-                          child: Column(
-                            children: [
-                              Text(
-                                l10n.gamesSoon,
-                                textAlign: TextAlign.center,
-                                style: HomeLook.text(wide ? 32 : 24,
-                                    weight: FontWeight.w600,
-                                    color: HomeLook.ink,
-                                    height: 1.2,
-                                    tracking: -.03),
-                              ),
-                              const SizedBox(height: 8),
-                              Text(
-                                l10n.gamesSoonBody,
-                                textAlign: TextAlign.center,
-                                style: HomeLook.text(17,
-                                    color: HomeLook.body, height: 1.45),
-                              ),
-                            ],
-                          ),
+                        const SizedBox(height: 8),
+                        Text(
+                          l10n.gamesSoonBody,
+                          textAlign: TextAlign.center,
+                          style: HomeLook.text(17,
+                              color: HomeLook.body, height: 1.45),
                         ),
                       ],
                     ),
                   ),
-                ),
+                ],
               ),
             ),
           ),

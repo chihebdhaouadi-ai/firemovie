@@ -9,13 +9,20 @@ import '../../../core/layout/window_size.dart';
 import '../../../core/routing/app_address.dart';
 import '../../../core/l10n_context.dart';
 import '../../../core/theme/app_theme.dart';
+import '../../../core/widgets/glass_lift.dart';
+import '../../../core/widgets/ios_glass.dart';
 import '../../../core/widgets/luxe_palette.dart';
+import '../../../core/widgets/shimmer_loading.dart';
+import '../../../core/widgets/under_top_bar.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../find/data/movie.dart';
 import '../../find/views/film_detail_screen.dart';
 import '../bloc/person_cubit.dart';
 import '../data/person_repository.dart';
 import '../domain/person.dart';
+import '../../find/views/widgets/empty_error_views.dart';
+import '../../find/views/widgets/film/film_facts.dart' show FilmHeading;
+import '../../home/views/widgets/calm/calm_controls.dart';
 import '../../home/views/widgets/calm/page_bar.dart';
 
 const _bioPreviewLines = 5;
@@ -51,27 +58,252 @@ class PersonScreen extends StatelessWidget implements AddressedPage {
         personId: personId,
         repository: repository ?? ApiPersonRepository(),
       )..load(),
-      child: Scaffold(
-        backgroundColor: LuxeColors.bg,
-        appBar: const SubpageAppBar(gutter: 20),
-        body: BlocBuilder<PersonCubit, PersonState>(
-          builder: (context, state) => switch (state) {
-            PersonLoading() => _PersonBody(
-                name: name,
+      child: isGlassRoomy(context)
+          ? BlocBuilder<PersonCubit, PersonState>(
+              builder: (context, state) => _WidePerson(
+                name: switch (state) {
+                  PersonLoaded(:final person) when person.name.isNotEmpty =>
+                    person.name,
+                  _ => name,
+                },
                 subtitle: subtitle,
-                loading: true,
+                person: switch (state) {
+                  PersonLoaded(:final person) => person,
+                  _ => null,
+                },
+                failed: state is PersonFailed,
               ),
-            PersonFailed() => _PersonError(name: name),
-            PersonLoaded(:final person) => _PersonBody(
-                name: person.name.isEmpty ? name : person.name,
-                subtitle: subtitle,
-                person: person,
+            )
+          : Scaffold(
+              backgroundColor: LuxeColors.bg,
+              appBar: const SubpageAppBar(gutter: 20),
+              body: BlocBuilder<PersonCubit, PersonState>(
+                builder: (context, state) => switch (state) {
+                  PersonLoading() => _PersonBody(
+                      name: name,
+                      subtitle: subtitle,
+                      loading: true,
+                    ),
+                  PersonFailed() => _PersonError(name: name),
+                  PersonLoaded(:final person) => _PersonBody(
+                      name: person.name.isEmpty ? name : person.name,
+                      subtitle: subtitle,
+                      person: person,
+                    ),
+                },
               ),
-          },
+            ),
+    );
+  }
+}
+
+/// A person on a wide window: their portrait and name over the portrait's own
+/// colours, then their films as large as on every other page.
+class _WidePerson extends StatelessWidget {
+  const _WidePerson({
+    required this.name,
+    required this.failed,
+    this.subtitle,
+    this.person,
+  });
+
+  final String name;
+  final String? subtitle;
+
+  /// Null while they are on their way, or could not be read.
+  final PersonDetail? person;
+  final bool failed;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final person = this.person;
+    final films = person?.knownFor ?? const <PersonCredit>[];
+    return Scaffold(
+      backgroundColor: HomeLook.background,
+      body: UnderTopBar(
+        art: person?.photoUrl ?? films.firstOrNull?.posterUrl,
+        artHeight: 700,
+        builder: (context, inset) => SingleChildScrollView(
+          padding: EdgeInsets.fromLTRB(
+              24, topOf(context, inset) + PageBar.top, 24, 56),
+          child: Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: PageWidth.page),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  const PageBar(back: PageBack()),
+                  const SizedBox(height: 28),
+                  if (failed)
+                    FindMessageView(
+                      icon: BootstrapIcons.person,
+                      title: l10n.personLoadFailed,
+                      actionLabel: l10n.reviewRetry,
+                      onAction: () => context.read<PersonCubit>().load(),
+                    )
+                  else ...[
+                    _hero(context, l10n),
+                    const SizedBox(height: 64),
+                    if (person == null)
+                      const ShimmerLoading(LoadingShape.posters, count: 1)
+                    else ...[
+                      FilmHeading(l10n.personFilmography),
+                      if (films.isEmpty)
+                        Text(l10n.personNoFilms,
+                            style: HomeLook.text(17, color: HomeLook.muted))
+                      else
+                        _Filmography(credits: films),
+                    ],
+                  ],
+                ],
+              ),
+            ),
+          ),
         ),
       ),
     );
   }
+
+  Widget _hero(BuildContext context, AppLocalizations l10n) {
+    final person = this.person;
+    final biography = person?.biography;
+    final subtitle = this.subtitle ?? '';
+    return Row(
+      children: [
+        HoverLift(
+          radius: 24,
+          child: _Photo(
+            url: person?.photoUrl,
+            name: name,
+            size: MediaQuery.sizeOf(context).width < 1100
+                ? const Size(230, 322)
+                : const Size(300, 420),
+            corner: 24,
+          ),
+        ),
+        SizedBox(width: MediaQuery.sizeOf(context).width < 1100 ? 36 : 60),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              if (subtitle.isNotEmpty) ...[
+                Text(subtitle,
+                    style: HomeLook.text(17,
+                        weight: FontWeight.w500, color: HomeLook.accent)),
+                const SizedBox(height: 8),
+              ],
+              Semantics(
+                header: true,
+                child: Text(
+                  name,
+                  style: HomeLook.text(
+                    MediaQuery.sizeOf(context).width < 1100
+                        ? 40
+                        : name.length <= 24
+                            ? 60
+                            : 44,
+                    weight: FontWeight.w600,
+                    color: HomeLook.ink,
+                    height: 1.06,
+                    tracking: -.05,
+                  ),
+                ),
+              ),
+              if (person != null) ...[
+                const SizedBox(height: 20),
+                Wrap(
+                  spacing: 10,
+                  runSpacing: 10,
+                  children: [
+                    for (final fact in _personFacts(context, l10n, person))
+                      _FactPill(fact),
+                  ],
+                ),
+              ],
+              if (biography != null) ...[
+                const SizedBox(height: 22),
+                ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 760),
+                  child: _Biography(text: biography),
+                ),
+              ],
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+/// One thing about a person, as a quiet capsule.
+class _FactPill extends StatelessWidget {
+  const _FactPill(this.fact);
+
+  final _Fact fact;
+
+  @override
+  Widget build(BuildContext context) => Container(
+        padding: const EdgeInsetsDirectional.fromSTEB(13, 8, 16, 8),
+        decoration: BoxDecoration(
+          color: HomeLook.fill,
+          borderRadius: BorderRadius.circular(20),
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(fact.icon, size: 15, color: HomeLook.accent),
+            const SizedBox(width: 9),
+            Flexible(
+              child: Text.rich(
+                TextSpan(
+                  text: fact.label == null ? null : '${fact.label}  ',
+                  style: HomeLook.text(15, color: HomeLook.muted),
+                  children: [
+                    TextSpan(
+                      text: fact.value,
+                      style: HomeLook.text(15,
+                          weight: FontWeight.w500, color: HomeLook.ink),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ],
+        ),
+      );
+}
+
+List<_Fact> _personFacts(
+  BuildContext context,
+  AppLocalizations l10n,
+  PersonDetail person,
+) {
+  final locale = Localizations.localeOf(context).toLanguageTag();
+  final dates = DateFormat.yMMMd(locale);
+  final born = person.birthDate;
+  final died = person.deathDate;
+  return [
+    if (person.heightDisplay case final height?)
+      _Fact(
+          icon: BootstrapIcons.arrows_vertical,
+          label: l10n.personHeight,
+          value: height),
+    if (born != null)
+      _Fact(
+        icon: BootstrapIcons.cake,
+        label: l10n.personBorn,
+        value: dates.format(born),
+      ),
+    if (person.birthPlace case final place?)
+      _Fact(icon: BootstrapIcons.geo_alt, label: null, value: place),
+    if (died != null)
+      _Fact(
+        icon: BootstrapIcons.flower1,
+        label: l10n.personDied,
+        value: dates.format(died),
+      ),
+  ];
 }
 
 class _PersonBody extends StatelessWidget {
@@ -194,40 +426,22 @@ class _Header extends StatelessWidget {
     BuildContext context,
     AppLocalizations l10n,
     PersonDetail person,
-  ) {
-    final locale = Localizations.localeOf(context).toLanguageTag();
-    final dates = DateFormat.yMMMd(locale);
-    final born = person.birthDate;
-    final died = person.deathDate;
-    return [
-      if (person.heightDisplay case final height?)
-        _Fact(
-            icon: BootstrapIcons.arrows_vertical,
-            label: l10n.personHeight,
-            value: height),
-      if (born != null)
-        _Fact(
-          icon: BootstrapIcons.cake,
-          label: l10n.personBorn,
-          value: dates.format(born),
-        ),
-      if (person.birthPlace case final place?)
-        _Fact(icon: BootstrapIcons.geo_alt, label: null, value: place),
-      if (died != null)
-        _Fact(
-          icon: BootstrapIcons.flower1,
-          label: l10n.personDied,
-          value: dates.format(died),
-        ),
-    ];
-  }
+  ) =>
+      _personFacts(context, l10n, person);
 }
 
 class _Photo extends StatelessWidget {
-  const _Photo({required this.url, required this.name});
+  const _Photo({
+    required this.url,
+    required this.name,
+    this.size = const Size(_photoWidth, _photoHeight),
+    this.corner = 16,
+  });
 
   final String? url;
   final String name;
+  final Size size;
+  final double corner;
 
   @override
   Widget build(BuildContext context) {
@@ -245,16 +459,16 @@ class _Photo extends StatelessWidget {
       ),
     );
     return ClipRRect(
-      borderRadius: BorderRadius.circular(16),
+      borderRadius: BorderRadius.circular(corner),
       child: SizedBox(
-        width: _photoWidth,
-        height: _photoHeight,
+        width: size.width,
+        height: size.height,
         child: url == null
             ? fallback
             : CachedNetworkImage(
                 imageUrl: url,
                 fit: BoxFit.cover,
-                memCacheWidth: (_photoWidth * 3).round(),
+                memCacheWidth: (size.width * 3).round(),
                 placeholder: (_, __) => fallback,
                 errorWidget: (_, __, ___) => fallback,
               ),
@@ -319,7 +533,7 @@ class _BiographyState extends State<_Biography> {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final style = TextStyle(color: LuxeColors.text, fontSize: 15, height: 1.5);
+    final style = HomeLook.text(17, color: HomeLook.body, height: 1.55);
 
     return LayoutBuilder(
       builder: (context, constraints) {
@@ -346,14 +560,17 @@ class _BiographyState extends State<_Biography> {
               ),
             ),
             if (overflows || _expanded)
-              TextButton(
-                style: TextButton.styleFrom(
-                  padding: EdgeInsets.zero,
-                  foregroundColor: LuxeColors.accent,
-                ),
-                onPressed: () => setState(() => _expanded = !_expanded),
-                child: Text(
-                  _expanded ? l10n.overviewShowLess : l10n.overviewShowMore,
+              CalmTap(
+                onTap: () => setState(() => _expanded = !_expanded),
+                radius: 6,
+                builder: (context, hovered) => Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 8),
+                  child: Text(
+                    _expanded ? l10n.overviewShowLess : l10n.overviewShowMore,
+                    style: HomeLook.text(15,
+                        weight: FontWeight.w500,
+                        color: hovered ? HomeLook.ink : HomeLook.accent),
+                  ),
                 ),
               ),
           ],
@@ -372,13 +589,19 @@ class _Filmography extends StatelessWidget {
   Widget build(BuildContext context) {
     return LayoutBuilder(
       builder: (context, constraints) {
-        const spacing = 12.0;
-        final columns = constraints.maxWidth >= 600 ? 5 : 3;
+        final wide =
+            isGlassLook(context) && WindowSizeClass.of(context).hasSideNav;
+        final spacing = wide ? 22.0 : 12.0;
+        final columns = wide
+            ? (constraints.maxWidth / 200).ceil().clamp(3, 8)
+            : constraints.maxWidth >= 600
+                ? 5
+                : 3;
         final width =
             (constraints.maxWidth - spacing * (columns - 1)) / columns;
         return Wrap(
           spacing: spacing,
-          runSpacing: 16,
+          runSpacing: wide ? 28 : 16,
           children: [
             for (final credit in credits)
               SizedBox(width: width, child: _CreditTile(credit: credit)),
@@ -424,17 +647,22 @@ class _CreditTile extends StatelessWidget {
       child: Icon(BootstrapIcons.film, color: LuxeColors.muted),
     );
 
-    return Semantics(
-      button: true,
-      label: credit.title,
-      child: InkWell(
-        onTap: () => _open(context),
-        borderRadius: BorderRadius.circular(12),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            AspectRatio(
-              aspectRatio: _posterAspect,
+    return CalmTap(
+      onTap: () => _open(context),
+      radius: 12,
+      label: [
+        credit.title,
+        if (credit.year case final year?) '$year',
+        if (part != null) part,
+      ].join(', '),
+      builder: (context, hovered) => Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          AspectRatio(
+            aspectRatio: _posterAspect,
+            child: CalmLift(
+              lifted: hovered,
+              radius: 12,
               child: ClipRRect(
                 borderRadius: BorderRadius.circular(12),
                 child: poster == null
@@ -442,35 +670,32 @@ class _CreditTile extends StatelessWidget {
                     : CachedNetworkImage(
                         imageUrl: poster,
                         fit: BoxFit.cover,
-                        memCacheWidth: 300,
+                        memCacheWidth: 380,
                         placeholder: (_, __) => fallback,
                         errorWidget: (_, __, ___) => fallback,
                       ),
               ),
             ),
-            const SizedBox(height: 6),
+          ),
+          const SizedBox(height: 9),
+          Text(
+            credit.title,
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+            style: HomeLook.text(14,
+                weight: FontWeight.w500, color: HomeLook.ink, height: 1.25),
+          ),
+          if (credit.year case final year?)
+            Text('$year',
+                style: HomeLook.text(13, color: HomeLook.muted, height: 1.4)),
+          if (part != null)
             Text(
-              credit.title,
+              part,
               maxLines: 2,
-              style: TextStyle(
-                color: LuxeColors.text,
-                fontSize: 13,
-                fontWeight: FontWeight.w500,
-              ),
+              overflow: TextOverflow.ellipsis,
+              style: HomeLook.text(13, color: HomeLook.accent, height: 1.3),
             ),
-            if (credit.year case final year?)
-              Text(
-                '$year',
-                style: TextStyle(color: LuxeColors.muted, fontSize: 12),
-              ),
-            if (part != null)
-              Text(
-                part,
-                maxLines: 2,
-                style: TextStyle(color: LuxeColors.accent, fontSize: 12),
-              ),
-          ],
-        ),
+        ],
       ),
     );
   }

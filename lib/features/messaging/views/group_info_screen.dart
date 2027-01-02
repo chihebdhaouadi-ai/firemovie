@@ -5,13 +5,19 @@ import 'package:flutter/material.dart';
 
 import '../../../core/layout/window_size.dart';
 import '../../../core/l10n_context.dart';
+import '../../../core/theme/home_look.dart';
+import '../../../core/theme/ios_icons.dart';
+import '../../../core/widgets/app_toast.dart';
 import '../../../core/widgets/avatar_frame.dart';
+import '../../../core/widgets/ios_glass.dart';
 import '../../../core/widgets/luxe_palette.dart';
 import '../../profile/views/profile_screen.dart';
 import '../data/messaging_models.dart';
 import '../data/messaging_repository.dart';
 import 'chat_sheets.dart';
+import 'chat_look.dart';
 import 'conversation_avatar.dart';
+import '../../home/views/widgets/calm/ios_parts.dart';
 import '../../home/views/widgets/calm/page_bar.dart';
 
 /// Opens [member]'s profile page.
@@ -83,7 +89,7 @@ Future<Conversation?> _attempt(
   try {
     return await action();
   } on Exception {
-    messenger.showSnackBar(SnackBar(content: Text(failed)));
+    messenger.toastFailed(failed);
     return null;
   }
 }
@@ -158,14 +164,52 @@ class _GroupInfoScreenState extends State<GroupInfoScreen> {
       final name = m.id == meId ? l10n.groupInfoYou : m.username;
       return name.toLowerCase().contains(q);
     }).toList();
+    final ios = isGlassLook(context);
+    InputDecoration shape(InputDecoration field) =>
+        ios ? iosSearchShape(field) : field;
     final ownerTag =
         convo.heritage ? l10n.groupInfoHeritage : l10n.groupInfoCreator;
+
+    // The group's ground would cover a tile's own ink.
+    Widget row(ChatUser member) => Material(
+        type: MaterialType.transparency,
+        child: ListTile(
+          key: Key('group-member-${member.id}'),
+          contentPadding: ios
+              ? const EdgeInsets.symmetric(horizontal: 14)
+              : EdgeInsets.zero,
+          onTap: member.id == meId ? null : () => _tap(member),
+          leading: AvatarFrame(
+            size: 40,
+            avatarUrl: member.avatarUrl,
+            initial: member.initial,
+            // As in the inbox; the group's ground would swallow a grey one.
+            backgroundColor: ios ? ChatLook.face : null,
+            ringWidth: 0,
+          ),
+          title: Text(
+            member.id == meId ? l10n.groupInfoYou : member.username,
+            style: TextStyle(color: LuxeColors.text, fontSize: ios ? 16 : 15),
+          ),
+          trailing: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              if (member.id == convo.createdById) MemberTag(text: ownerTag),
+              if (member.id != meId) ...[
+                const SizedBox(width: 6),
+                Icon(platformIcon(context, BootstrapIcons.chevron_right),
+                    size: 16, color: LuxeColors.muted),
+              ],
+            ],
+          ),
+        ));
 
     return Scaffold(
       backgroundColor: LuxeColors.bg,
       appBar: SubpageAppBar(title: l10n.groupInfoTitle, gutter: 0),
       body: LayoutBuilder(builder: (context, box) {
-        final side = math.max(20.0, (box.maxWidth - PageWidth.column) / 2);
+        final side =
+            math.max(ios ? 16.0 : 20.0, (box.maxWidth - PageWidth.column) / 2);
         return ListView(
           // A readable width on wide windows.
           padding: EdgeInsets.fromLTRB(side, 12, side, 32),
@@ -185,7 +229,7 @@ class _GroupInfoScreenState extends State<GroupInfoScreen> {
               textAlign: TextAlign.center,
               style: TextStyle(
                 color: LuxeColors.text,
-                fontSize: 20,
+                fontSize: ios ? 22 : 20,
                 fontWeight: FontWeight.w600,
               ),
             ),
@@ -200,11 +244,11 @@ class _GroupInfoScreenState extends State<GroupInfoScreen> {
             const SizedBox(height: 8),
             Container(
               key: const Key('group-info-description'),
-              padding: const EdgeInsets.all(14),
+              padding: EdgeInsets.all(ios ? 16 : 14),
               decoration: BoxDecoration(
-                color: LuxeColors.surface,
-                borderRadius: BorderRadius.circular(16),
-                border: Border.all(color: LuxeColors.hair),
+                color: ios ? HomeLook.soft : LuxeColors.surface,
+                borderRadius: BorderRadius.circular(ios ? 24 : 16),
+                border: ios ? null : Border.all(color: LuxeColors.hair),
               ),
               child: Text(
                 convo.description.isEmpty
@@ -226,10 +270,10 @@ class _GroupInfoScreenState extends State<GroupInfoScreen> {
               key: const Key('group-member-search'),
               onChanged: (value) => setState(() => _query = value),
               style: TextStyle(color: LuxeColors.text),
-              decoration: InputDecoration(
+              decoration: shape(InputDecoration(
                 hintText: l10n.groupInfoSearch,
                 hintStyle: TextStyle(color: LuxeColors.muted),
-                prefixIcon: Icon(BootstrapIcons.search,
+                prefixIcon: Icon(platformIcon(context, BootstrapIcons.search),
                     size: 15, color: LuxeColors.muted),
                 filled: true,
                 fillColor: LuxeColors.surface,
@@ -243,9 +287,9 @@ class _GroupInfoScreenState extends State<GroupInfoScreen> {
                   borderRadius: BorderRadius.circular(999),
                   borderSide: BorderSide(color: LuxeColors.hair),
                 ),
-              ),
+              )),
             ),
-            const SizedBox(height: 4),
+            SizedBox(height: ios ? 12 : 4),
             if (shown.isEmpty)
               Padding(
                 padding: const EdgeInsets.symmetric(vertical: 20),
@@ -255,36 +299,13 @@ class _GroupInfoScreenState extends State<GroupInfoScreen> {
                   style: TextStyle(color: LuxeColors.muted),
                 ),
               ),
-            for (final member in shown)
-              ListTile(
-                key: Key('group-member-${member.id}'),
-                contentPadding: EdgeInsets.zero,
-                onTap: member.id == meId ? null : () => _tap(member),
-                leading: AvatarFrame(
-                  size: 40,
-                  avatarUrl: member.avatarUrl,
-                  initial: member.initial,
-                  framed: false,
-                  animate: false,
-                  ringWidth: 0,
-                ),
-                title: Text(
-                  member.id == meId ? l10n.groupInfoYou : member.username,
-                  style: TextStyle(color: LuxeColors.text, fontSize: 15),
-                ),
-                trailing: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    if (member.id == convo.createdById)
-                      MemberTag(text: ownerTag),
-                    if (member.id != meId) ...[
-                      const SizedBox(width: 6),
-                      Icon(BootstrapIcons.chevron_right,
-                          size: 16, color: LuxeColors.muted),
-                    ],
-                  ],
-                ),
-              ),
+            if (ios && shown.isNotEmpty)
+              IosGroup(
+                indent: 70,
+                children: [for (final member in shown) row(member)],
+              )
+            else
+              for (final member in shown) row(member),
           ],
         );
       }),

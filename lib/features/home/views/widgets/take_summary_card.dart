@@ -7,6 +7,7 @@ import 'package:film_wise_mobile/core/theme/home_look.dart';
 import '../../../../core/api_config.dart';
 import '../../../../core/l10n_context.dart';
 import '../../../../core/theme/app_theme.dart';
+import '../../../../core/widgets/ios_glass.dart';
 import '../../../../core/widgets/luxe_palette.dart';
 import '../../../film_reviews/data/review_repository.dart';
 import '../../../film_reviews/domain/take.dart';
@@ -396,7 +397,11 @@ class TakeAvatar extends StatelessWidget {
     final initial = name.isEmpty ? '?' : name[0].toUpperCase();
     final imageUrl = absoluteApiUrl(url);
     final fallback = ColoredBox(
-      color: AppColors.surfaceRaised,
+      // A step lighter than any card or group it can lie on, and not
+      // see-through: faces overlap.
+      color: isGlassLook(context)
+          ? Color.alphaBlend(HomeLook.fill, HomeLook.card)
+          : AppColors.surfaceRaised,
       child: Center(
         child: Text(
           initial,

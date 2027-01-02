@@ -142,8 +142,6 @@ class _ProfileEditSheetState extends State<ProfileEditSheet> {
                 avatarUrl: _profile.avatarUrl,
                 initial: _profile.username,
                 backgroundColor: HomeLook.accent,
-                framed: false,
-                animate: false,
                 ringWidth: 0,
               ),
               const SizedBox(width: 18),

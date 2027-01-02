@@ -1,34 +1,44 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:bootstrap_icons/bootstrap_icons.dart';
 import 'package:flutter/material.dart';
 
+import 'widgets/collection_quotes.dart';
+import '../../../core/ios_motion.dart';
 import '../../../core/l10n_context.dart';
 import '../../../core/layout/window_size.dart';
 import '../../../core/routing/app_address.dart';
+import '../../../core/theme/app_icons.dart';
 import '../../../core/theme/home_look.dart';
+import '../../../core/theme/ios_icons.dart';
 import '../../../core/widgets/app_sheet.dart';
+import '../../../core/widgets/app_toast.dart';
+import '../../../core/widgets/glass_segments.dart';
+import '../../../core/widgets/ios_glass.dart';
 import '../../../core/widgets/shimmer_loading.dart';
+import '../../../core/widgets/under_top_bar.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../find/data/movie.dart' show ServerFailure;
-import '../../find/views/widgets/film/film_facts.dart' show FilmHeading;
+import '../../find/views/widgets/film/film_facts.dart'
+    show FilmHeading, FilmPanel;
 import '../../home/data/home_models.dart';
 import '../../home/data/home_repository.dart';
 import '../../home/views/home_navigation.dart' show filmPage;
 import '../../home/views/widgets/calm/calm_controls.dart';
+import '../../home/views/widgets/calm/ios_parts.dart';
+import '../../find/views/widgets/film_ios_hero.dart';
 import '../../home/views/widgets/calm/calm_poster.dart';
+import '../../home/views/widgets/calm/poster_fan.dart';
 import '../../home/views/widgets/take_summary_card.dart' show TakeAvatar;
 import '../../movie_lists/presentation/widgets/share_list_sheet.dart';
 import '../../social/data/social_models.dart';
 import '../../social/data/social_repository.dart';
 import '../data/challenge_repository.dart';
-import '../data/profile_models.dart';
-import '../data/profile_repository.dart';
 import 'challenge_editor_screen.dart';
 import 'profile_screen.dart';
 import 'widgets/challenge_card.dart';
 import 'widgets/challenge_track.dart';
-import 'widgets/watch_challenge_card.dart' show challengeCopy;
 import '../../home/views/widgets/calm/page_bar.dart';
 
 /// One watch challenge: what it is, the race with everyone standing at the
@@ -42,7 +52,6 @@ class ChallengeScreen extends StatefulWidget implements AddressedPage {
     required this.challengeKey,
     this.initial,
     this.repository,
-    this.profiles,
     this.home,
     this.social,
   });
@@ -54,7 +63,6 @@ class ChallengeScreen extends StatefulWidget implements AddressedPage {
 
   /// The real API when left out.
   final ChallengeRepository? repository;
-  final ProfileRepository? profiles;
   final HomeRepository? home;
   final SocialRepository? social;
 
@@ -65,16 +73,16 @@ class ChallengeScreen extends StatefulWidget implements AddressedPage {
 enum _Action { edit, delete, leave }
 
 class _ChallengeScreenState extends State<ChallengeScreen> {
+  /// The name has scrolled away, so the iPhone's bar shows it.
+  final _named = ValueNotifier(false);
+
   late final ChallengeRepository _repository =
       widget.repository ?? ChallengeRepository();
-  late final ProfileRepository _profiles =
-      widget.profiles ?? ProfileRepository();
   late final HomeRepository _home = widget.home ?? ApiHomeRepository();
 
   late WatchChallenge? _challenge = widget.initial;
   List<ChallengeMember> _members = const [];
   List<ChallengeEvent> _activity = const [];
-  UserProfile? _me;
   bool _gone = false;
   bool _failed = false;
   bool _busy = false;
@@ -91,6 +99,12 @@ class _ChallengeScreenState extends State<ChallengeScreen> {
   final Set<String> _saving = {};
 
   @override
+  void dispose() {
+    _named.dispose();
+    super.dispose();
+  }
+
+  @override
   void initState() {
     super.initState();
     unawaited(_load());
@@ -103,11 +117,6 @@ class _ChallengeScreenState extends State<ChallengeScreen> {
       if (!mounted) return;
       // A film still being saved is ahead of this answer.
       if (_saving.isEmpty) setState(() => _challenge = challenge);
-      if (challenge.completed && challenge.frame.isNotEmpty && _me == null) {
-        unawaited(_profiles.fetchMe().then((me) {
-          if (mounted) setState(() => _me = me);
-        }).catchError((Object _) {}));
-      }
     } catch (error) {
       if (!mounted) return;
       setState(() {
@@ -135,14 +144,14 @@ class _ChallengeScreenState extends State<ChallengeScreen> {
     }
   }
 
-  void _say(String message, {SnackBarAction? action}) {
+  void _say(
+    String message, {
+    ToastKind kind = ToastKind.done,
+    IconData? icon,
+    ToastAction? action,
+  }) {
     ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(SnackBar(
-        content: Text(message),
-        action: action,
-        behavior: SnackBarBehavior.floating,
-      ));
+        .toast(message, kind: kind, icon: icon, action: action);
   }
 
   /// Runs [work] once at a time and says so when it fails.
@@ -153,7 +162,9 @@ class _ChallengeScreenState extends State<ChallengeScreen> {
       await work();
       return true;
     } catch (_) {
-      if (mounted) _say(context.l10n.challengeFailed);
+      if (mounted) {
+        _say(context.l10n.challengeFailed, kind: ToastKind.failed);
+      }
       return false;
     } finally {
       if (mounted) setState(() => _busy = false);
@@ -296,7 +307,7 @@ class _ChallengeScreenState extends State<ChallengeScreen> {
       if (!mounted) return;
       // Only this film: another may have been marked meanwhile.
       setState(() => _challenge = _challenge?.withFilmWatched(filmId, !watch));
-      _say(l10n.challengesMarkFailed);
+      _say(l10n.challengesMarkFailed, kind: ToastKind.failed);
       return;
     }
     _saving.remove(filmId);
@@ -304,16 +315,15 @@ class _ChallengeScreenState extends State<ChallengeScreen> {
     final finished = watch && (_challenge?.completed ?? false);
     _say(
       finished
-          ? before.frame.isEmpty
-              ? l10n.challengeCompleted
-              : l10n.challengesFrameUnlockedNamed(
-                  challengeCopy(l10n, before.key).reward)
+          ? l10n.challengeCompleted
           : watch
               ? l10n.challengesMarkedWatched(film.title)
               : l10n.challengesUnmarkedWatched(film.title),
+      kind: watch ? ToastKind.done : ToastKind.removed,
+      icon: finished ? BootstrapIcons.trophy : null,
       action: finished
           ? null
-          : SnackBarAction(
+          : ToastAction(
               label: l10n.challengesUndo,
               onPressed: () => _toggle(filmId),
             ),
@@ -347,17 +357,23 @@ class _ChallengeScreenState extends State<ChallengeScreen> {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final wide = WindowSizeClass.of(context).hasSideNav;
+    final wide = WindowSizeClass.of(context).hasSideNav || _glassWide;
     final challenge = _gone ? null : _challenge;
     final menu = challenge != null && (challenge.isMine || challenge.joined)
         ? IconButton(
             key: const Key('challenge-menu'),
             tooltip: l10n.challengeMenu,
             onPressed: () => _openMenu(challenge),
-            icon: Icon(BootstrapIcons.three_dots_vertical,
-                size: 22, color: HomeLook.ink),
+            icon: Icon(
+                platformIcon(context, BootstrapIcons.three_dots_vertical),
+                size: 22,
+                color: HomeLook.ink),
           )
         : const SizedBox.square(dimension: 44);
+    if (challenge != null && !_failed && isGlassPhone(context)) {
+      return _iosPage(l10n, challenge);
+    }
+    final glass = _glassWide;
     return Scaffold(
       backgroundColor: HomeLook.background,
       appBar: wide
@@ -367,48 +383,244 @@ class _ChallengeScreenState extends State<ChallengeScreen> {
               surfaceTintColor: Colors.transparent,
               actions: [menu, const SizedBox(width: 4)],
             ),
-      body: SingleChildScrollView(
-        padding: EdgeInsets.fromLTRB(20, wide ? 16 : 4, 20, 56),
-        child: Center(
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: PageWidth.page),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                if (wide) ...[
-                  PageBar(
-                    back: const PageBack(key: ValueKey('challenge-back')),
-                    actions: [
-                      if (challenge != null &&
-                          (challenge.isMine || challenge.joined))
-                        PageMenu(
-                          key: const Key('challenge-menu'),
-                          label: l10n.challengeMenu,
-                          onTap: () => _openMenu(challenge),
-                        ),
-                    ],
-                  ),
-                  const SizedBox(height: 12),
+      body: _under(
+        art: challenge?.films.firstOrNull?.posterUrl,
+        builder: (context, inset) => SingleChildScrollView(
+          padding: EdgeInsets.fromLTRB(
+              20,
+              (glass ? topOf(context, inset) : inset) + (wide ? 16 : 4),
+              20,
+              56),
+          child: Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: PageWidth.page),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  if (wide) ...[
+                    PageBar(
+                      back: const PageBack(key: ValueKey('challenge-back')),
+                      actions: [
+                        if (challenge != null &&
+                            (challenge.isMine || challenge.joined))
+                          PageMenu(
+                            key: const Key('challenge-menu'),
+                            label: l10n.challengeMenu,
+                            onTap: () => _openMenu(challenge),
+                          ),
+                      ],
+                    ),
+                    SizedBox(height: glass ? PageBar.gap : 12),
+                  ],
+                  if (_gone)
+                    CalmEmpty(text: l10n.linkGone)
+                  else if (_failed)
+                    CalmEmpty(
+                      text: l10n.challengeLoadFailed,
+                      action: l10n.homeSectionErrorRetry,
+                      onAction: _load,
+                    )
+                  else if (challenge == null)
+                    Padding(
+                      padding: const EdgeInsets.only(top: 8),
+                      child: ShimmerLoading(isGlassRoomy(context)
+                          ? LoadingShape.hero
+                          : LoadingShape.page),
+                    )
+                  else
+                    _content(l10n, challenge, wide: wide),
                 ],
-                if (_gone)
-                  CalmEmpty(text: l10n.linkGone)
-                else if (_failed)
-                  CalmEmpty(
-                    text: l10n.challengeLoadFailed,
-                    action: l10n.homeSectionErrorRetry,
-                    onAction: _load,
-                  )
-                else if (challenge == null)
-                  const Padding(
-                    padding: EdgeInsets.only(top: 8),
-                    child: ShimmerLoading(LoadingShape.page),
-                  )
-                else
-                  _content(l10n, challenge, wide: wide),
-              ],
+              ),
             ),
           ),
         ),
+      ),
+    );
+  }
+
+  /// Windows with a side panel in the glass look: it stands over the colours
+  /// of its first film, with the first few held like cards.
+  bool get _glassWide => isGlassRoomy(context);
+
+  Widget _under({
+    required String? art,
+    required Widget Function(BuildContext context, double inset) builder,
+  }) =>
+      _glassWide
+          ? UnderTopBar(art: art, artHeight: 680, builder: builder)
+          : builder(context, 0);
+
+  /// iPhone: its films across the top, fading into the race.
+  Widget _iosPage(AppLocalizations l10n, WatchChallenge challenge) {
+    final name = challengeName(l10n, challenge);
+    return Scaffold(
+      backgroundColor: HomeLook.background,
+      body: NotificationListener<ScrollNotification>(
+        onNotification: (note) {
+          if (note.metrics.axis == Axis.vertical) {
+            _named.value = note.metrics.pixels > _iosArt * .8;
+          }
+          return false;
+        },
+        child: Stack(
+          children: [
+            SingleChildScrollView(
+              padding: EdgeInsets.only(
+                  bottom: 48 + MediaQuery.viewPaddingOf(context).bottom),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  _iosHero(l10n, challenge, name),
+                  Padding(
+                    // On the hero's own edges.
+                    padding: const EdgeInsets.fromLTRB(20, 28, 20, 0),
+                    child: _content(l10n, challenge, wide: false),
+                  ),
+                ],
+              ),
+            ),
+            IosPageBar(
+              title: name,
+              shown: _named,
+              leading: GlassButton(
+                key: const ValueKey('challenge-back'),
+                icon: AppIcons.backFor(context),
+                label: l10n.overviewBack,
+                onTap: () => Navigator.maybePop(context),
+              ),
+              trailing: [
+                if (challenge.isMine || challenge.joined)
+                  GlassButton(
+                    key: const Key('challenge-menu'),
+                    icon: platformIcon(context, AppIcons.more),
+                    label: l10n.challengeMenu,
+                    onTap: () => _openMenu(challenge),
+                  ),
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  static const _iosArt = 340.0;
+
+  Widget _iosHero(
+      AppLocalizations l10n, WatchChallenge challenge, String name) {
+    final owner = challenge.owner;
+    // Whole posters: two rows of three when there are enough films.
+    final films = challenge.films;
+    final rows = films.length >= 6 ? 2 : 1;
+    final across = rows == 2 ? 3 : films.length.clamp(1, 2);
+    return FilmIosHero(
+      height: _iosArt,
+      poster: ExcludeSemantics(
+        child: Column(
+          children: [
+            for (var row = 0; row < rows; row++)
+              Expanded(
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    for (final film in films.skip(row * across).take(across))
+                      Expanded(
+                        child: CalmPoster(
+                            title: film.title, url: film.posterUrl, radius: 0),
+                      ),
+                  ],
+                ),
+              ),
+          ],
+        ),
+      ),
+      // Join beside the title, or under a long one.
+      title: Wrap(
+        spacing: 14,
+        runSpacing: 10,
+        alignment: WrapAlignment.center,
+        crossAxisAlignment: WrapCrossAlignment.center,
+        children: [
+          Semantics(
+            header: true,
+            child: Text(
+              name,
+              textAlign: TextAlign.center,
+              style: HomeLook.text(
+                name.length > 24 ? 22 : 28,
+                weight: FontWeight.w600,
+                color: HomeLook.ink,
+                height: 1.1,
+                tracking: -.035,
+              ),
+            ),
+          ),
+          if (!challenge.joined) _joinButton(l10n, height: 40),
+        ],
+      ),
+      details: [
+        if (CollectionLine.has(challenge))
+          CollectionLine(challenge, size: 16, centered: true),
+        if (owner != null)
+          CalmTap(
+            key: const Key('challenge-owner'),
+            onTap: () => _openUser(owner),
+            radius: 10,
+            builder: (context, _) => ConstrainedBox(
+              constraints: const BoxConstraints(minHeight: 44),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  ChallengeFace(user: owner, size: 28),
+                  const SizedBox(width: 8),
+                  Flexible(
+                    child: Text(
+                      l10n.listBy(owner.username),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: HomeLook.text(15,
+                          weight: FontWeight.w500, color: HomeLook.ink),
+                    ),
+                  ),
+                  const SizedBox(width: 10),
+                  Icon(
+                    platformIcon(
+                        context,
+                        challenge.isPrivate
+                            ? BootstrapIcons.lock_fill
+                            : BootstrapIcons.globe2),
+                    size: 16,
+                    color: HomeLook.muted,
+                    semanticLabel: challenge.isPrivate
+                        ? l10n.challengePrivate
+                        : l10n.challengePublic,
+                  ),
+                ],
+              ),
+            ),
+          ),
+      ],
+      primary: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          if (!challenge.joined)
+            Text(l10n.challengeJoinNote,
+                textAlign: TextAlign.center,
+                style: HomeLook.text(13, color: HomeLook.muted, height: 1.4)),
+          // Its maker fills it with friends.
+          if (challenge.isMine) ...[
+            if (!challenge.joined) const SizedBox(height: 14),
+            CalmPill(
+              key: const Key('challenge-share'),
+              icon: BootstrapIcons.person_plus,
+              text: l10n.challengeInvite,
+              tone: challenge.joined ? CalmPillTone.ink : CalmPillTone.soft,
+              height: 46,
+              expand: true,
+              onTap: () => _share(challenge),
+            ),
+          ],
+        ],
       ),
     );
   }
@@ -446,50 +658,52 @@ class _ChallengeScreenState extends State<ChallengeScreen> {
             _dared(l10n, friend),
             const SizedBox(height: 24),
           ],
-          // The title and a line about it stand right over the race.
-          _header(l10n, challenge, wide: wide),
-          const SizedBox(height: 24),
-          if (_canNarrow) ...[
-            CalmTabs<bool>(
-              values: const [true, false],
-              selected: _friendsOnly,
-              label: (friends) =>
-                  friends ? l10n.challengeFriends : l10n.privacyEveryone,
-              keyOf: (friends) => friends ? 'race-friends' : 'race-everyone',
-              onSelected: (friends) => setState(() => _friendsOnly = friends),
+          // The title and a line about it stand right over the race; the
+          // iPhone has them on the films above.
+          if (_glassWide && constraints.maxWidth >= 860) ...[
+            Row(
+              children: [
+                Expanded(child: _header(l10n, challenge, wide: wide)),
+                const SizedBox(width: 40),
+                Padding(
+                  padding: const EdgeInsetsDirectional.only(end: 12),
+                  child: PosterFan(
+                    films: [
+                      for (final film in challenge.films.take(3))
+                        WallFilm(
+                          id: film.filmId,
+                          title: film.title,
+                          posterUrl: film.posterUrl,
+                        ),
+                    ],
+                  ),
+                ),
+              ],
             ),
-            const SizedBox(height: 14),
+            const SizedBox(height: 44),
+          ] else if (!isGlassPhone(context)) ...[
+            _header(l10n, challenge, wide: wide),
+            const SizedBox(height: 24),
           ],
-          KeyedSubtree(
-            key: const ValueKey('tour-track'),
-            child: ChallengeTrack(
-              total: challenge.total,
-              watched: challenge.watched,
-              members: _canNarrow && _friendsOnly
-                  ? [
-                      for (final member in _members)
-                        if (member.isFriend || member.isMe) member,
-                    ]
-                  : _members,
-            ),
-          ),
-          const SizedBox(height: 10),
-          Text(
-            [
-              l10n.challengeProgress(challenge.watched, challenge.total),
-              if (challenge.participants > 0)
-                l10n.challengesJoinedCount(challenge.participants),
-            ].join(', '),
-            style: HomeLook.text(15, color: HomeLook.muted),
-          ),
-          const SizedBox(height: 40),
+          _glassWide
+              ? Container(
+                  decoration: FilmPanel.look,
+                  padding: const EdgeInsets.fromLTRB(24, 22, 24, 22),
+                  child: _race(l10n, challenge),
+                )
+              : _race(l10n, challenge),
+          SizedBox(height: _glassWide ? 52 : 40),
           if (constraints.maxWidth >= 860)
             Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Expanded(child: films),
-                const SizedBox(width: 56),
-                SizedBox(width: 300, child: _people(l10n, challenge)),
+                SizedBox(width: _glassWide ? PageWidth.gap : 56),
+                SizedBox(
+                    width: _glassWide
+                        ? math.min(PageWidth.side, constraints.maxWidth * .34)
+                        : 300,
+                    child: _people(l10n, challenge)),
               ],
             )
           else ...[
@@ -499,6 +713,68 @@ class _ChallengeScreenState extends State<ChallengeScreen> {
           ],
         ],
       ),
+    );
+  }
+
+  /// How far everyone is, and between whom to look.
+  Widget _race(AppLocalizations l10n, WatchChallenge challenge) {
+    final said = Text(
+      [
+        l10n.challengeProgress(challenge.watched, challenge.total),
+        if (challenge.participants > 0)
+          l10n.challengesJoinedCount(challenge.participants),
+      ].join(', '),
+      style: _glassWide
+          ? HomeLook.text(18, weight: FontWeight.w600, color: HomeLook.ink)
+          : HomeLook.text(15, color: HomeLook.muted),
+    );
+    String label(bool friends) =>
+        friends ? l10n.challengeFriends : l10n.privacyEveryone;
+    String keyOf(bool friends) => friends ? 'race-friends' : 'race-everyone';
+    void choose(bool friends) => setState(() => _friendsOnly = friends);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        if (_glassWide) ...[
+          Row(
+            children: [
+              Expanded(child: said),
+              if (_canNarrow)
+                GlassSegments<bool>(
+                  values: const [true, false],
+                  selected: _friendsOnly,
+                  label: label,
+                  keyOf: keyOf,
+                  onSelected: choose,
+                ),
+            ],
+          ),
+          const SizedBox(height: 16),
+        ] else if (_canNarrow) ...[
+          PageTabs<bool>(
+            values: const [true, false],
+            selected: _friendsOnly,
+            label: label,
+            keyOf: keyOf,
+            onSelected: choose,
+          ),
+          const SizedBox(height: 14),
+        ],
+        KeyedSubtree(
+          key: const ValueKey('tour-track'),
+          child: ChallengeTrack(
+            total: challenge.total,
+            watched: challenge.watched,
+            members: _canNarrow && _friendsOnly
+                ? [
+                    for (final member in _members)
+                      if (member.isFriend || member.isMe) member,
+                  ]
+                : _members,
+          ),
+        ),
+        if (!_glassWide) ...[const SizedBox(height: 10), said],
+      ],
     );
   }
 
@@ -534,20 +810,15 @@ class _ChallengeScreenState extends State<ChallengeScreen> {
         ),
       );
 
-  /// What its maker wrote, or a line about what the app's own holds.
-  static String _about(AppLocalizations l10n, WatchChallenge challenge) {
-    if (challenge.description.isNotEmpty || challenge.owner != null) {
-      return challenge.description;
-    }
-    final name = challengeName(l10n, challenge);
-    return switch (challenge.group) {
-      '' => '',
-      'directors' => l10n.collectionByDirector(name),
-      'studios' => l10n.collectionByStudio(name),
-      'actors' => l10n.collectionByActor(name),
-      _ => l10n.collectionSaga,
-    };
-  }
+  /// Joins; beside the title in every collection.
+  Widget _joinButton(AppLocalizations l10n, {required double height}) =>
+      CalmPill(
+        key: const Key('challenge-join'),
+        text: l10n.challengeJoin,
+        tone: isGlassLook(context) ? CalmPillTone.ink : CalmPillTone.accent,
+        height: height,
+        onTap: _busy ? null : _join,
+      );
 
   Widget _header(
     AppLocalizations l10n,
@@ -556,12 +827,11 @@ class _ChallengeScreenState extends State<ChallengeScreen> {
   }) {
     final name = challengeName(l10n, challenge);
     final owner = challenge.owner;
-    final about = _about(l10n, challenge);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Wrap(
-          spacing: 18,
+          spacing: _glassWide ? 24 : 18,
           runSpacing: 12,
           crossAxisAlignment: WrapCrossAlignment.center,
           children: [
@@ -570,9 +840,15 @@ class _ChallengeScreenState extends State<ChallengeScreen> {
               child: Text(
                 name,
                 style: HomeLook.text(
-                  wide
-                      ? (name.length > 28 ? 24 : 32)
-                      : (name.length > 24 ? 20 : 24),
+                  _glassWide
+                      ? (name.length > 34
+                          ? 38
+                          : name.length > 18
+                              ? 48
+                              : 58)
+                      : wide
+                          ? (name.length > 28 ? 24 : 32)
+                          : (name.length > 24 ? 20 : 24),
                   weight: FontWeight.w600,
                   color: HomeLook.ink,
                   height: 1.08,
@@ -580,23 +856,21 @@ class _ChallengeScreenState extends State<ChallengeScreen> {
                 ),
               ),
             ),
-            // As high as the title's own line.
+            // No higher than the title's own line.
             if (!challenge.joined)
-              CalmPill(
-                key: const Key('challenge-join'),
-                text: l10n.challengeJoin,
-                tone: CalmPillTone.accent,
-                height: wide ? 38 : 36,
-                onTap: _busy ? null : _join,
-              ),
+              _joinButton(l10n,
+                  height: _glassWide
+                      ? 48
+                      : wide
+                          ? 38
+                          : 36),
           ],
         ),
-        if (about.isNotEmpty) ...[
-          const SizedBox(height: 8),
+        if (CollectionLine.has(challenge)) ...[
+          SizedBox(height: _glassWide ? 14 : 8),
           ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 620),
-            child: Text(about,
-                style: HomeLook.text(15, color: HomeLook.muted, height: 1.45)),
+            child: CollectionLine(challenge, size: _glassWide ? 20 : 16),
           ),
         ],
         if (owner != null) const SizedBox(height: 12),
@@ -621,10 +895,8 @@ class _ChallengeScreenState extends State<ChallengeScreen> {
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: HomeLook.text(15,
-                                weight: FontWeight.w500, color: HomeLook.ink)
-                            .copyWith(
-                                decoration:
-                                    hovered ? TextDecoration.underline : null),
+                            weight: FontWeight.w500,
+                            color: hovered ? HomeLook.accent : HomeLook.ink),
                       ),
                     ),
                   ],
@@ -635,9 +907,11 @@ class _ChallengeScreenState extends State<ChallengeScreen> {
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   Icon(
-                    challenge.isPrivate
-                        ? BootstrapIcons.lock_fill
-                        : BootstrapIcons.globe2,
+                    platformIcon(
+                        context,
+                        challenge.isPrivate
+                            ? BootstrapIcons.lock_fill
+                            : BootstrapIcons.globe2),
                     size: 14,
                     color: HomeLook.muted,
                   ),
@@ -659,7 +933,10 @@ class _ChallengeScreenState extends State<ChallengeScreen> {
             key: const Key('challenge-share'),
             icon: BootstrapIcons.person_plus,
             text: l10n.challengeInvite,
-            tone: CalmPillTone.soft,
+            tone: _glassWide && challenge.joined
+                ? CalmPillTone.ink
+                : CalmPillTone.soft,
+            height: _glassWide ? 48 : 44,
             onTap: () => _share(challenge),
           ),
         ],
@@ -689,25 +966,30 @@ class _ChallengeScreenState extends State<ChallengeScreen> {
       builder: (context, hovered) => SizedBox.square(
         dimension: 44,
         child: Center(
-          child: Container(
-            width: 32,
-            height: 32,
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              color: watched
-                  ? HomeLook.accent
-                  : Color(hovered ? 0xE6000000 : 0x99000000),
-              border: Border.all(
-                color: watched ? HomeLook.onAccent : Colors.white,
-                width: 1.5,
+          child: IosBurst(
+            on: watched,
+            color: HomeLook.accent,
+            size: 84,
+            child: Container(
+              width: 32,
+              height: 32,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                color: watched
+                    ? HomeLook.accent
+                    : Color(hovered ? 0xE6000000 : 0x99000000),
+                border: Border.all(
+                  color: watched ? HomeLook.onAccent : Colors.white,
+                  width: 1.5,
+                ),
               ),
-            ),
-            child: Icon(
-              BootstrapIcons.check_lg,
-              size: 15,
-              color: watched
-                  ? HomeLook.onAccent
-                  : Colors.white.withValues(alpha: hovered ? 1 : .55),
+              child: Icon(
+                platformIcon(context, BootstrapIcons.check_lg),
+                size: 15,
+                color: watched
+                    ? HomeLook.onAccent
+                    : Colors.white.withValues(alpha: hovered ? 1 : .55),
+              ),
             ),
           ),
         ),
@@ -730,46 +1012,80 @@ class _ChallengeScreenState extends State<ChallengeScreen> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        FilmHeading(l10n.challengeFriends),
-        if (friends.isEmpty) ...[
-          Text(l10n.challengeNoFriends,
-              style: HomeLook.text(15, color: HomeLook.muted, height: 1.45)),
-          // A private one is its maker's to pass on.
-          if (challenge.isMine || !challenge.isPrivate) ...[
-            const SizedBox(height: 12),
-            Align(
-              alignment: AlignmentDirectional.centerStart,
-              child: CalmPill(
-                key: const Key('challenge-ask-friends'),
-                icon: BootstrapIcons.trophy,
-                text: l10n.challengeFriend,
-                tone: CalmPillTone.soft,
-                onTap: () => _share(challenge),
+        _part(l10n.challengeFriends, [
+          if (friends.isEmpty) ...[
+            Text(l10n.challengeNoFriends,
+                style: HomeLook.text(15, color: HomeLook.muted, height: 1.45)),
+            // A private one is its maker's to pass on.
+            if (challenge.isMine || !challenge.isPrivate) ...[
+              const SizedBox(height: 12),
+              Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: CalmPill(
+                  key: const Key('challenge-ask-friends'),
+                  icon: BootstrapIcons.trophy,
+                  text: l10n.challengeFriend,
+                  tone: CalmPillTone.soft,
+                  onTap: () => _share(challenge),
+                ),
               ),
-            ),
-          ],
-        ] else
-          for (final member in friends)
-            _member(l10n, member, of(member), challenge.total),
-        const SizedBox(height: 32),
+            ],
+          ] else
+            ..._together([
+              for (final member in friends)
+                _member(l10n, member, of(member), challenge.total),
+            ]),
+        ]),
+        SizedBox(height: _glassWide ? 16 : 32),
         if (others.isNotEmpty) ...[
-          FilmHeading(l10n.challengePeople),
-          for (final member in others.take(10))
-            _member(l10n, member, of(member), challenge.total),
-          const SizedBox(height: 32),
-        ],
-        FilmHeading(l10n.challengeActivity),
-        if (_activity.isEmpty)
-          Text(l10n.challengeActivityEmpty,
-              style: HomeLook.text(15, color: HomeLook.muted, height: 1.45))
-        else
-          ChallengeActivity(
-            events: _activity.take(20).toList(),
-            onOpen: (event) => _openUser(event.user),
+          _part(
+            l10n.challengePeople,
+            _together([
+              for (final member in others.take(10))
+                _member(l10n, member, of(member), challenge.total),
+            ]),
           ),
+          SizedBox(height: _glassWide ? 16 : 32),
+        ],
+        _part(l10n.challengeActivity, [
+          if (_activity.isEmpty)
+            Text(l10n.challengeActivityEmpty,
+                style: HomeLook.text(15, color: HomeLook.muted, height: 1.45))
+          else
+            ChallengeActivity(
+              events: _activity.take(20).toList(),
+              onOpen: (event) => _openUser(event.user),
+            ),
+        ]),
       ],
     );
   }
+
+  /// A titled part of the column beside the films: a card on wide windows.
+  Widget _part(String title, List<Widget> children) {
+    final column = Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        if (_glassWide) ...[
+          FilmPanel.heading(title),
+          const SizedBox(height: 10),
+        ] else
+          FilmHeading(title),
+        ...children,
+      ],
+    );
+    return _glassWide
+        ? Container(
+            decoration: FilmPanel.look,
+            padding: const EdgeInsets.fromLTRB(22, 20, 22, 16),
+            child: column,
+          )
+        : column;
+  }
+
+  /// People as they stand on the page, or on one ground on iPhone.
+  List<Widget> _together(List<Widget> people) =>
+      isGlassPhone(context) ? [IosGroup(indent: 62, children: people)] : people;
 
   /// Someone in it, and how far they are.
   Widget _member(AppLocalizations l10n, ChallengeMember member, int watched,
@@ -779,7 +1095,9 @@ class _ChallengeScreenState extends State<ChallengeScreen> {
         onTap: () => _openUser(member.user),
         radius: 10,
         builder: (context, hovered) => Padding(
-          padding: const EdgeInsets.symmetric(vertical: 6),
+          padding: isGlassPhone(context)
+              ? const EdgeInsets.symmetric(horizontal: 16, vertical: 10)
+              : const EdgeInsets.symmetric(vertical: 6),
           child: Row(
             children: [
               ChallengeFace(user: member.user, size: 36),

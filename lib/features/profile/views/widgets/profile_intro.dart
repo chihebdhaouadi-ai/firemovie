@@ -1,11 +1,15 @@
 import 'package:bootstrap_icons/bootstrap_icons.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart' show RenderProxyBox;
 
+import '../../../streak/views/streak_parts.dart';
 import '../../../../core/l10n_context.dart';
+import '../../../../core/ios_motion.dart';
 import '../../../../core/theme/home_look.dart';
 import '../../../../core/widgets/avatar_frame.dart';
 import '../../../home/views/widgets/calm/calm_controls.dart';
+import '../../../../core/widgets/ios_glass.dart';
 
 /// Who a profile is about: the cover across the top, the photo over its
 /// edge with the actions beside it, then name, numbers and bio.
@@ -33,6 +37,8 @@ class ProfileIntro extends StatelessWidget {
     this.actionsBelow = false,
     this.coverStart,
     this.coverEnd,
+    this.streak = 0,
+    this.onStreak,
   });
 
   final String username, bio;
@@ -50,12 +56,246 @@ class ProfileIntro extends StatelessWidget {
   final List<Widget> actions;
   final bool actionsBelow;
 
+  /// Days in a row in their popcorn bucket, next to the name; none at 0.
+  final int streak;
+  final VoidCallback? onStreak;
+
   /// Controls on the cover's top corners.
   final Widget? coverStart, coverEnd;
+
+  /// iPhone: the cover fills the top of the screen and fades into the page,
+  /// with everything about the person in the middle of it. What is on its
+  /// corners belongs to the page's bar.
+  Widget _ios(BuildContext context) {
+    final page = HomeLook.background;
+    final top = MediaQuery.viewPaddingOf(context).top;
+    final url = coverUrl;
+    final has = url != null && url.startsWith('http');
+    // Without a cover, their page has a light of its own.
+    final glow = Color.alphaBlend(HomeLook.accent.withValues(alpha: .42), page);
+    return ClipRect(
+        clipper: const OpenTopClip(),
+        child: Stack(
+          clipBehavior: Clip.none,
+          children: [
+            // Down to the tabs, however much the bio and the buttons take. The
+            // fade starts halfway down the photo, and the last of the picture
+            // goes out behind the bio.
+            Positioned.fill(child: LayoutBuilder(builder: (context, box) {
+              final height = box.maxHeight;
+              double at(double under) =>
+                  ((top + under) / height).clamp(0.0, 1.0);
+              return IosStretch(
+                  height: height,
+                  child: Stack(
+                    fit: StackFit.expand,
+                    children: [
+                      if (has)
+                        CachedNetworkImage(
+                          key: const ValueKey('profile-cover'),
+                          imageUrl: url,
+                          fit: BoxFit.cover,
+                          placeholder: (_, __) =>
+                              ColoredBox(color: HomeLook.soft),
+                          errorWidget: (_, __, ___) => ColoredBox(color: glow),
+                        )
+                      else
+                        ColoredBox(color: glow),
+                      DecoratedBox(
+                        decoration: BoxDecoration(
+                          gradient: LinearGradient(
+                            begin: Alignment.topCenter,
+                            end: Alignment.bottomCenter,
+                            colors: [
+                              // The clock stays readable on any picture.
+                              page.withValues(alpha: has ? .45 : 0),
+                              page.withValues(alpha: has ? .08 : 0),
+                              page.withValues(alpha: has ? .1 : .2),
+                              page.withValues(alpha: .42),
+                              page.withValues(alpha: .74),
+                              page.withValues(alpha: .92),
+                              page,
+                            ],
+                            stops: [
+                              0,
+                              at(60),
+                              at(134),
+                              at(214),
+                              at(262),
+                              (at(262) + 1) / 2,
+                              1,
+                            ],
+                          ),
+                        ),
+                      ),
+                    ],
+                  ));
+            })),
+            Padding(
+              padding: EdgeInsets.fromLTRB(gutter, top + 84, gutter, 0),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Center(child: _photo(context, 100)),
+                  const SizedBox(height: 14),
+                  _named(
+                    context,
+                    middle: true,
+                    bucket: 25,
+                    Text(
+                      username,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      textAlign: TextAlign.center,
+                      style: HomeLook.text(
+                        username.length > 16 ? 22 : 28,
+                        weight: FontWeight.w600,
+                        color: HomeLook.ink,
+                        height: 1.12,
+                        tracking: -.03,
+                      ).copyWith(shadows: _clear(has)),
+                    ),
+                  ),
+                  _numbers(context),
+                  if (bio.isNotEmpty || onBio != null)
+                    Center(child: _bio(context)),
+                  if (actions.isNotEmpty) ...[
+                    const SizedBox(height: 14),
+                    Wrap(
+                      spacing: 8,
+                      runSpacing: 8,
+                      alignment: WrapAlignment.center,
+                      children: actions,
+                    ),
+                  ],
+                ],
+              ),
+            ),
+          ],
+        ));
+  }
+
+  /// Whether the cover is the page's own backdrop, with this over its foot.
+  static bool overBackdrop(BuildContext context) =>
+      isGlassRoomy(context) && MediaQuery.sizeOf(context).width >= 700;
+
+  /// Around the name, where the cover has only begun to fade behind it.
+  static List<Shadow> _clear(bool hasCover) => [
+        if (hasCover)
+          Shadow(
+              color: HomeLook.background.withValues(alpha: .5), blurRadius: 22),
+      ];
+
+  /// How far down the photo and the name start there.
+  static double photoTop({required bool hasCover}) =>
+      60 + (hasCover ? 128 : 72);
+
+  /// How high all of it is there with a short bio, before it is measured.
+  static double usualHeight({required bool hasCover}) =>
+      photoTop(hasCover: hasCover) + 168;
+
+  /// On wide pages in the glass look: over the foot of the cover, which
+  /// is the page's own backdrop ([ProfileBackdrop]).
+  Widget _glass(BuildContext context) {
+    final has = coverUrl?.startsWith('http') ?? false;
+    final add = onAddCover;
+    return Padding(
+      padding: EdgeInsets.fromLTRB(gutter, 16, gutter, 0),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          SizedBox(
+            height: 44,
+            child: Row(
+              children: [
+                if (coverStart case final control?) control,
+                const Spacer(),
+                if (coverEnd case final control?)
+                  control
+                else if (!has && add != null)
+                  CalmPill(
+                    key: const Key('profile-add-cover'),
+                    icon: BootstrapIcons.camera,
+                    text: context.l10n.profileAddCover,
+                    tone: CalmPillTone.soft,
+                    onTap: add,
+                  ),
+              ],
+            ),
+          ),
+          // Under the 60 of the buttons over it.
+          SizedBox(height: photoTop(hasCover: has) - 60),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.end,
+            children: [
+              DecoratedBox(
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  boxShadow: const [
+                    BoxShadow(
+                      color: Color(0x66000000),
+                      blurRadius: 40,
+                      offset: Offset(0, 14),
+                    ),
+                  ],
+                  border: Border.all(
+                      color: HomeLook.ink.withValues(alpha: .9), width: 3),
+                ),
+                child: Padding(
+                  padding: const EdgeInsets.all(3),
+                  child: _photo(context, 156),
+                ),
+              ),
+              const SizedBox(width: 32),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    _named(
+                      context,
+                      bucket: 42,
+                      Text(
+                        username,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: HomeLook.text(
+                          username.length > 18 ? 40 : 52,
+                          weight: FontWeight.w600,
+                          color: HomeLook.ink,
+                          height: 1.08,
+                          tracking: -.045,
+                        ).copyWith(shadows: _clear(has)),
+                      ),
+                    ),
+                    if (bio.isNotEmpty || onBio != null) ...[
+                      const SizedBox(height: 4),
+                      _bio(context),
+                    ],
+                    _numbers(context),
+                  ],
+                ),
+              ),
+              if (actions.isNotEmpty) ...[
+                const SizedBox(width: 24),
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 8),
+                  child: Wrap(spacing: 8, runSpacing: 8, children: actions),
+                ),
+              ],
+            ],
+          ),
+        ],
+      ),
+    );
+  }
 
   @override
   Widget build(BuildContext context) => LayoutBuilder(
         builder: (context, constraints) {
+          if (isGlassPhone(context)) return _ios(context);
+          if (overBackdrop(context)) {
+            return _glass(context);
+          }
           final wide = constraints.maxWidth >= 600;
           final photo = wide ? 136.0 : 96.0;
           final cover = wide ? 220.0 : 132.0;
@@ -122,9 +362,10 @@ class ProfileIntro extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Semantics(
-                      header: true,
-                      child: Text(
+                    _named(
+                      context,
+                      bucket: 22,
+                      Text(
                         username,
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
@@ -154,10 +395,43 @@ class ProfileIntro extends StatelessWidget {
         },
       );
 
+  /// The [name] with their popcorn bucket next to it, [bucket] high.
+  Widget _named(BuildContext context, Widget name,
+      {required double bucket, bool middle = false}) {
+    final named = Semantics(header: true, child: name);
+    if (streak <= 0) return named;
+    final l10n = context.l10n;
+    return Row(
+      mainAxisAlignment:
+          middle ? MainAxisAlignment.center : MainAxisAlignment.start,
+      children: [
+        Flexible(child: named),
+        SizedBox(width: bucket * .3),
+        CalmTap(
+          key: const ValueKey('profile-streak'),
+          onTap: onStreak,
+          radius: 16,
+          label: '${l10n.streakTitle}, ${l10n.streakRow(streak)}',
+          tooltip: l10n.streakRow(streak),
+          builder: (context, _) => Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+            child: StreakBadge(
+              days: streak,
+              height: bucket,
+              fontSize: bucket * .68,
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
   Widget _numbers(BuildContext context) {
     final l10n = context.l10n;
     return Wrap(
       spacing: 20,
+      alignment:
+          isGlassPhone(context) ? WrapAlignment.center : WrapAlignment.start,
       children: [
         _Number(
           key: const Key('profile-followers'),
@@ -187,8 +461,6 @@ class ProfileIntro extends StatelessWidget {
                 avatarUrl: avatarUrl,
                 initial: username,
                 backgroundColor: HomeLook.accent,
-                framed: false,
-                animate: false,
                 ringWidth: 0,
               ),
               if (photoBusy || hovered)
@@ -228,6 +500,7 @@ class ProfileIntro extends StatelessWidget {
       constraints: const BoxConstraints(maxWidth: 560),
       child: Text(
         bio.isEmpty ? context.l10n.profileAddBio : bio,
+        textAlign: isGlassPhone(context) ? TextAlign.center : null,
         style: bio.isEmpty
             ? HomeLook.text(17,
                 weight: FontWeight.w600, color: HomeLook.accent, height: 1.5)
@@ -236,7 +509,10 @@ class ProfileIntro extends StatelessWidget {
     );
     if (edit == null) return words;
     return Align(
-      alignment: AlignmentDirectional.centerStart,
+      alignment: isGlassPhone(context)
+          ? Alignment.center
+          : AlignmentDirectional.centerStart,
+      heightFactor: 1,
       child: CalmTap(
         key: const Key('profile-bio'),
         onTap: edit,
@@ -248,6 +524,122 @@ class ProfileIntro extends StatelessWidget {
         ),
       ),
     );
+  }
+}
+
+/// Someone's cover behind the top of their page on a wide window, or without
+/// one a light of its own. It fades out into the page.
+class ProfileBackdrop extends StatelessWidget {
+  const ProfileBackdrop({super.key, required this.url, required this.fadeFrom});
+
+  final String? url;
+
+  /// How far down the cover starts to fade: right over the photo and the
+  /// name. At its foot, by the tabs, nothing of it is left.
+  final double fadeFrom;
+
+  /// How much of the page's colour lies over the cover, from [fadeFrom] down.
+  static const _fade = [
+    (0.0, .04),
+    (.15, .13),
+    (.3, .3),
+    (.5, .58),
+    (.7, .84),
+    (.85, .96),
+    (1.0, 1.0),
+  ];
+
+  @override
+  Widget build(BuildContext context) {
+    final page = HomeLook.background;
+    final url = this.url;
+    final has = url != null && url.startsWith('http');
+    final light = DecoratedBox(
+      decoration: BoxDecoration(
+        gradient: RadialGradient(
+          center: const Alignment(-.3, -1),
+          radius: 1.2,
+          colors: [
+            Color.alphaBlend(HomeLook.accent.withValues(alpha: .5), page),
+            Color.alphaBlend(HomeLook.accent.withValues(alpha: .12), page),
+            page,
+          ],
+          stops: const [0, .5, 1],
+        ),
+      ),
+    );
+    return Stack(
+      fit: StackFit.expand,
+      children: [
+        if (has)
+          CachedNetworkImage(
+            key: const ValueKey('profile-cover'),
+            imageUrl: url,
+            fit: BoxFit.cover,
+            placeholder: (_, __) => const SizedBox.expand(),
+            errorWidget: (_, __, ___) => light,
+          )
+        else
+          light,
+        LayoutBuilder(builder: (context, constraints) {
+          final height = constraints.maxHeight;
+          final from = (fadeFrom / height).clamp(.1, .9);
+          return DecoratedBox(
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+                colors: [
+                  // The search field stays readable on any picture.
+                  page.withValues(alpha: has ? .34 : 0),
+                  page.withValues(alpha: has ? .04 : 0),
+                  for (final (_, alpha) in _fade) page.withValues(alpha: alpha),
+                ],
+                stops: [
+                  0,
+                  from * .6,
+                  for (final (at, _) in _fade) from + (1 - from) * at,
+                ],
+              ),
+            ),
+          );
+        }),
+      ],
+    );
+  }
+}
+
+/// Tells how high its child turned out, and again when that changes.
+class MeasuredHeight extends SingleChildRenderObjectWidget {
+  const MeasuredHeight({super.key, required this.onHeight, super.child});
+
+  final ValueChanged<double> onHeight;
+
+  @override
+  RenderObject createRenderObject(BuildContext context) =>
+      _RenderMeasuredHeight(onHeight);
+
+  @override
+  void updateRenderObject(
+          BuildContext context, covariant RenderObject renderObject) =>
+      (renderObject as _RenderMeasuredHeight).onHeight = onHeight;
+}
+
+class _RenderMeasuredHeight extends RenderProxyBox {
+  _RenderMeasuredHeight(this.onHeight);
+
+  ValueChanged<double> onHeight;
+  double? _told;
+
+  @override
+  void performLayout() {
+    super.performLayout();
+    if (size.height == _told) return;
+    final height = _told = size.height;
+    // Whoever listens may build again, which a layout cannot wait for.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (attached) onHeight(height);
+    });
   }
 }
 
@@ -280,8 +672,8 @@ class _Number extends StatelessWidget {
                 ),
                 TextSpan(text: ' $label'),
               ]),
-              style: HomeLook.text(15, color: HomeLook.muted).copyWith(
-                  decoration: hovered ? TextDecoration.underline : null),
+              style: HomeLook.text(15,
+                  color: hovered ? HomeLook.ink : HomeLook.body),
             ),
           ),
         );

@@ -104,19 +104,19 @@ void main() {
     await _pump(tester, const NewHerePage(popular: _Popular()));
     bool on(String name) =>
         tester
-            .getSemantics(find.byKey(ValueKey('try-$name')))
+            .getSemantics(find.byKey(ValueKey('feeling-$name')))
             .flagsCollection
             .isSelected
             .toBoolOrNull() ??
         false;
     final handle = tester.ensureSemantics();
     for (final name in ['loved', 'madeCry', 'disturbing']) {
-      await tester.tap(find.byKey(ValueKey('try-$name')));
+      await tester.tap(find.byKey(ValueKey('feeling-$name')));
       await tester.pump();
     }
-    // Three at most: the first one made room.
-    expect(on('blewMind'), isFalse);
-    expect(on('loved') && on('madeCry') && on('disturbing'), isTrue);
+    // Three at most, as on a film's page: the last one is refused.
+    expect(on('blewMind') && on('loved') && on('madeCry'), isTrue);
+    expect(on('disturbing'), isFalse);
     handle.dispose();
 
     final race = find.byKey(const ValueKey('guide-race'));

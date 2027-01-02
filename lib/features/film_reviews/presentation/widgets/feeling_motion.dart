@@ -4,6 +4,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:lottie/lottie.dart';
 
+import '../../../../core/motion.dart';
 import '../../../../core/widgets/luxe_palette.dart';
 import '../../domain/film_reaction.dart';
 import '../../domain/movie_review_summary.dart';
@@ -42,6 +43,8 @@ class _FeelingIconState extends State<FeelingIcon>
     duration: _loopFor(widget.feeling),
   );
 
+  bool _looping = false;
+
   static Duration _loopFor(FilmReaction feeling) => switch (feeling) {
         FilmReaction.loved => _paced(1200),
         FilmReaction.feelGood => _paced(3000),
@@ -73,14 +76,18 @@ class _FeelingIconState extends State<FeelingIcon>
   }
 
   void _sync() {
-    final run = widget.animate && !MediaQuery.disableAnimationsOf(context);
-    if (run && !_controller.isAnimating) {
-      _controller.repeat();
-    } else if (!run && (_controller.isAnimating || _controller.value != 0)) {
+    final moves = motionEnabled(context);
+    if (!moves) {
       _controller
         ..stop()
         ..value = 0;
+    } else if (widget.animate) {
+      if (!_looping) _controller.repeat();
+    } else if (_looping) {
+      // It ends as it began, so it only has to come to its end.
+      _controller.forward();
     }
+    _looping = moves && widget.animate;
   }
 
   @override
@@ -200,9 +207,7 @@ class _FeelingTileState extends State<FeelingTile>
   @override
   void didUpdateWidget(FeelingTile oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (widget.selected &&
-        !oldWidget.selected &&
-        !MediaQuery.disableAnimationsOf(context)) {
+    if (widget.selected && !oldWidget.selected && motionEnabled(context)) {
       _burst.forward(from: 0);
     }
   }
@@ -385,7 +390,7 @@ class FeelingsEmptyInvite extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final play = !MediaQuery.disableAnimationsOf(context);
+    final play = motionEnabled(context);
 
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 2),

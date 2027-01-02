@@ -4,6 +4,7 @@ import 'package:youtube_player_iframe/youtube_player_iframe.dart';
 
 import '../../../../core/l10n_context.dart';
 import '../../../../core/theme/app_theme.dart';
+import '../../../../core/widgets/ios_glass.dart';
 
 /// Plays a film's YouTube trailer in a pop-up over the film page, inside the
 /// app. Starts playing at once; the full-screen button is available.
@@ -61,19 +62,21 @@ class _TrailerPlayerDialogState extends State<TrailerPlayerDialog> {
       insetPadding: EdgeInsets.symmetric(horizontal: tokens.spaceMd),
       clipBehavior: Clip.antiAlias,
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(tokens.radiusLg),
+        borderRadius:
+            BorderRadius.circular(isGlassLook(context) ? 28 : tokens.radiusLg),
       ),
       child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 900),
+        constraints:
+            BoxConstraints(maxWidth: isGlassRoomy(context) ? 1200 : 900),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Padding(
               padding: EdgeInsetsDirectional.fromSTEB(
-                tokens.spaceMd,
+                isGlassLook(context) ? 22 : tokens.spaceMd,
                 tokens.spaceXs,
-                0,
+                isGlassLook(context) ? 10 : 0,
                 tokens.spaceXs,
               ),
               child: Row(

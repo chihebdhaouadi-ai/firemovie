@@ -5,11 +5,14 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
 import '../../../../core/l10n_context.dart';
+import '../../../../core/layout/window_size.dart';
+import '../../../../core/widgets/ios_glass.dart';
 import '../../../../core/theme/home_look.dart';
 import '../../../film_reviews/data/api_review_repository.dart';
 import '../../../film_reviews/data/review_repository.dart';
 import '../../../film_reviews/presentation/reaction_labels.dart';
-import '../../../find/views/widgets/film/film_facts.dart' show FilmHeading;
+import '../../../find/views/widgets/film/film_facts.dart'
+    show CardGround, FilmHeading;
 import '../../../home/data/home_models.dart';
 import '../../../home/views/home_navigation.dart' show filmPage;
 import '../../../home/views/widgets/calm/calm_controls.dart';
@@ -157,9 +160,11 @@ class _ProfileStatsPanelState extends State<ProfileStatsPanel> {
 
     return LayoutBuilder(builder: (context, constraints) {
       final wide = constraints.maxWidth >= 720;
+      final cards = isGlassLook(context) && wide;
+      Widget ground(Widget child) => cards ? CardGround(child: child) : child;
       // Two beside each other where there is room.
       List<Widget> paired(List<Widget?> all) {
-        final there = all.nonNulls.toList();
+        final there = [for (final one in all.nonNulls) ground(one)];
         if (!wide) return there;
         return [
           for (var i = 0; i < there.length; i += 2)
@@ -167,7 +172,7 @@ class _ProfileStatsPanelState extends State<ProfileStatsPanel> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Expanded(child: there[i]),
-                const SizedBox(width: 72),
+                SizedBox(width: cards ? 20 : 72),
                 Expanded(
                   child: i + 1 < there.length
                       ? there[i + 1]
@@ -180,7 +185,7 @@ class _ProfileStatsPanelState extends State<ProfileStatsPanel> {
 
       final sections = <Widget>[
         _Lead(watching: watching),
-        if (watching.watched > 0) _Habits(watching: watching),
+        if (watching.watched > 0) ground(_Habits(watching: watching)),
         ...paired([
           genres,
           subgenres,
@@ -189,20 +194,26 @@ class _ProfileStatsPanelState extends State<ProfileStatsPanel> {
           countries,
           feelings,
         ]),
-        if (decades != null) decades,
-        if (edges.isNotEmpty) _Edges(films: edges),
-        if (posts != null) posts,
+        if (decades != null) ground(decades),
+        if (edges.isNotEmpty) ground(_Edges(films: edges)),
+        if (posts != null) ground(posts),
       ];
       return Align(
         alignment: AlignmentDirectional.topStart,
         child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 1052),
+          constraints: BoxConstraints(maxWidth: cards ? PageWidth.page : 1052),
           child: Column(
             key: const ValueKey('profile-stats'),
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               for (final (i, section) in sections.indexed) ...[
-                if (i > 0) SizedBox(height: wide ? 56 : 44),
+                if (i > 0)
+                  SizedBox(
+                      height: cards
+                          ? (i == 1 ? 32 : 20)
+                          : wide
+                              ? 56
+                              : 44),
                 section,
               ],
             ],
@@ -719,14 +730,13 @@ class _Edges extends StatelessWidget {
                                   edge.film.displayTitle,
                                   maxLines: 2,
                                   overflow: TextOverflow.ellipsis,
-                                  style: HomeLook.text(15,
+                                  style: hoverStyle(
+                                      context,
+                                      HomeLook.text(15,
                                           weight: FontWeight.w500,
                                           color: HomeLook.ink,
-                                          height: 1.3)
-                                      .copyWith(
-                                          decoration: hovered
-                                              ? TextDecoration.underline
-                                              : null),
+                                          height: 1.3),
+                                      hovered: hovered),
                                 ),
                                 const SizedBox(height: 2),
                                 Text(value,

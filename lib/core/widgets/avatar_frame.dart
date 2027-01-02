@@ -1,97 +1,43 @@
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
-import 'package:lottie/lottie.dart';
 
-import '../avatar_frames.dart';
 import '../theme/app_theme.dart';
 import '../stable_image_key.dart';
 
-/// A round avatar. People's photos are plain; only where a frame is shown as a
-/// prize is it drawn around the circle ([framed]). Its artwork is sized and
-/// shifted from its measured opening ([frameOpening]) so it always wraps the
-/// circle, whatever the size.
+/// A round avatar: the photo, or an initial without one.
 class AvatarFrame extends StatelessWidget {
   const AvatarFrame({
     super.key,
     required this.size,
-    this.frame,
     this.avatarUrl,
     this.initial = '',
     this.backgroundColor,
-    this.animate = true,
-    this.ringWidth,
-    this.framed = false,
+    this.ringWidth = 0,
     this.ringColor,
   });
 
-  /// Diameter of the avatar itself (the frame overlays a bigger area).
   final double size;
-
-  /// Frame key such as `explorer` or `gold`. Null falls back to the default.
-  final String? frame;
   final String? avatarUrl;
   final String initial;
 
   /// Fill behind the avatar; defaults to [AppColors.surfaceRaised].
   final Color? backgroundColor;
-  final bool animate;
 
-  /// Width of the thin ring around the photo: none, or 2 inside a frame.
-  final double? ringWidth;
+  /// Width of a thin ring around the photo.
+  final double ringWidth;
 
-  /// Draws [frame] around the circle, to show it as a prize.
-  final bool framed;
-
-  /// Colour of the thin ring around the photo, inside the frame.
   /// Ring colour; defaults to [AppColors.accentGlow].
   final Color? ringColor;
 
   @override
-  Widget build(BuildContext context) {
-    final frameKey = frameKeyOrDefault(frame);
-    final overlay = frameArtSize(frameKey, size);
-
-    final face = _Face(
-      size: size,
-      avatarUrl: avatarUrl,
-      initial: initial,
-      backgroundColor: backgroundColor ?? AppColors.surfaceRaised,
-      ringWidth: framed && framePaintsEdge(frameKey)
-          ? 0
-          : ringWidth ?? (framed ? 2 : 0),
-      ringColor: ringColor ?? AppColors.accentGlow,
-    );
-    if (!framed) return face;
-
-    return SizedBox(
-      width: size,
-      height: size,
-      child: Stack(
-        alignment: Alignment.center,
-        clipBehavior: Clip.none,
-        children: [
-          face,
-          IgnorePointer(
-            child: Transform.translate(
-              offset: frameArtShift(frameKey, size),
-              child: OverflowBox(
-                maxWidth: overlay,
-                maxHeight: overlay,
-                child: Lottie.asset(
-                  'assets/lottie/frame_$frameKey.json',
-                  width: overlay,
-                  height: overlay,
-                  fit: BoxFit.contain,
-                  repeat: animate,
-                  animate: animate,
-                ),
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
+  Widget build(BuildContext context) => _Face(
+        size: size,
+        avatarUrl: avatarUrl,
+        initial: initial,
+        backgroundColor: backgroundColor ?? AppColors.surfaceRaised,
+        ringWidth: ringWidth,
+        ringColor: ringColor ?? AppColors.accentGlow,
+      );
 }
 
 /// The plain round avatar: photo when available, otherwise the initial.

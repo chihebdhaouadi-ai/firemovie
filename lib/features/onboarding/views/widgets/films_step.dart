@@ -3,14 +3,20 @@ import 'dart:async';
 import 'package:bootstrap_icons/bootstrap_icons.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import '../../../../account/views/widgets/auth_shell.dart';
+import '../../../../core/ios_motion.dart';
 import '../../../../core/l10n_context.dart';
 import '../../../../core/theme/home_look.dart';
+import '../../../../core/theme/ios_icons.dart';
+import '../../../../core/widgets/ios_glass.dart';
 import '../../../../core/widgets/shimmer_loading.dart';
 import '../../../find/data/movie.dart';
 import '../../../home/views/widgets/calm/calm_controls.dart';
+import '../../../home/views/widgets/calm/ios_parts.dart';
 import 'step_loader.dart';
+import 'top_five_tray.dart';
 
 /// Posters to tap, numbered in the order they were chosen, and a search for
 /// a film that is not there.
@@ -67,6 +73,7 @@ class _FilmsStepState extends State<FilmsStep> {
 
   /// Back to the posters, with the new choice first in line.
   void _choose(Movie film) {
+    if (isGlassLook(context)) HapticFeedback.selectionClick();
     widget.onToggle?.call(film);
     if (_found == null) return;
     _wait?.cancel();
@@ -81,17 +88,25 @@ class _FilmsStepState extends State<FilmsStep> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
+        if (isGlassLook(context)) ...[
+          TopFiveTray(
+            films: widget.favourites,
+            places: widget.limit,
+            onRemove: widget.onToggle,
+          ),
+          const SizedBox(height: 16),
+        ],
         TextField(
           controller: _query,
           onChanged: _typed,
           textInputAction: TextInputAction.search,
           cursorColor: HomeLook.accent,
           style: HomeLook.text(17, color: HomeLook.ink),
-          decoration: authFieldDecoration(
+          decoration: _shape(authFieldDecoration(
             context,
             hint: l10n.onboardingFindFilm,
-            icon: BootstrapIcons.search,
-          ),
+            icon: platformIcon(context, BootstrapIcons.search),
+          )),
         ),
         const SizedBox(height: 14),
         Semantics(
@@ -144,14 +159,21 @@ class _FilmsStepState extends State<FilmsStep> {
     );
   }
 
+  InputDecoration _shape(InputDecoration field) =>
+      isGlassLook(context) ? iosSearchShape(field) : field;
+
+  /// A wide window in the glass look.
+  bool get _roomy => isGlassLook(context) && !isGlassPhone(context);
+
   Widget _grid(List<Movie> films) => GridView.builder(
+        clipBehavior: _roomy ? Clip.none : Clip.hardEdge,
         shrinkWrap: true,
         physics: const NeverScrollableScrollPhysics(),
         padding: EdgeInsets.zero,
-        gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
-          maxCrossAxisExtent: 128,
-          mainAxisSpacing: 12,
-          crossAxisSpacing: 12,
+        gridDelegate: SliverGridDelegateWithMaxCrossAxisExtent(
+          maxCrossAxisExtent: _roomy ? 170 : 128,
+          mainAxisSpacing: _roomy ? 18 : 12,
+          crossAxisSpacing: _roomy ? 18 : 12,
           childAspectRatio: 2 / 3,
         ),
         itemCount: films.length,
@@ -159,15 +181,19 @@ class _FilmsStepState extends State<FilmsStep> {
           final film = films[index];
           final place =
               widget.favourites.indexWhere((other) => other.id == film.id);
-          return _Poster(
-            key: ValueKey('film-${film.id}'),
-            film: film,
-            place: place < 0 ? null : place + 1,
-            // Five are chosen: only those can be tapped, to free a place.
-            onTap: widget.onToggle == null ||
-                    (place < 0 && widget.favourites.length >= widget.limit)
-                ? null
-                : () => _choose(film),
+          return IosAppear(
+            key: ValueKey('film-in-${film.id}'),
+            index: index,
+            child: _Poster(
+              key: ValueKey('film-${film.id}'),
+              film: film,
+              place: place < 0 ? null : place + 1,
+              // Five are chosen: only those can be tapped, to free a place.
+              onTap: widget.onToggle == null ||
+                      (place < 0 && widget.favourites.length >= widget.limit)
+                  ? null
+                  : () => _choose(film),
+            ),
           );
         },
       );

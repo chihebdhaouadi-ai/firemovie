@@ -3,6 +3,8 @@ import 'dart:typed_data';
 import 'package:bootstrap_icons/bootstrap_icons.dart';
 import 'package:flutter/material.dart';
 
+import '../../../../core/theme/ios_icons.dart';
+import '../../../../core/motion.dart';
 import '../../../../core/auth/auth_gate.dart';
 import '../../../../core/session.dart';
 import '../../../../core/l10n_context.dart';
@@ -35,6 +37,8 @@ class CommentThread extends StatelessWidget {
     super.key,
     required this.comments,
     required this.onReply,
+    this.onEdit,
+    this.onDelete,
     this.onVote,
     this.onOpenProfile,
     this.previewFirstReply = false,
@@ -51,6 +55,12 @@ class CommentThread extends StatelessWidget {
   final int? highlightId;
   final GlobalKey? highlightKey;
   final ValueChanged<TakeComment> onReply;
+
+  /// Offers Edit on the viewer's own comments when set.
+  final ValueChanged<TakeComment>? onEdit;
+
+  /// Offers Delete on them when set.
+  final ValueChanged<TakeComment>? onDelete;
   final ValueChanged<int>? onOpenProfile;
   final bool previewFirstReply;
   final bool animateReplies;
@@ -62,7 +72,7 @@ class CommentThread extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final tree = _CommentTree(comments);
-    final animate = animateReplies && !MediaQuery.disableAnimationsOf(context);
+    final animate = animateReplies && motionEnabled(context);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -76,6 +86,8 @@ class CommentThread extends StatelessWidget {
               tree: tree,
               depth: 0,
               onReply: onReply,
+              onEdit: onEdit,
+              onDelete: onDelete,
               onOpenProfile: onOpenProfile,
               previewFirstReply: previewFirstReply,
               onVote: onVote,
@@ -205,6 +217,8 @@ class _CommentNode extends StatefulWidget {
     required this.tree,
     required this.depth,
     required this.onReply,
+    this.onEdit,
+    this.onDelete,
     this.onOpenProfile,
     this.previewFirstReply = false,
     this.onVote,
@@ -226,6 +240,8 @@ class _CommentNode extends StatefulWidget {
   final _CommentTree tree;
   final int depth;
   final ValueChanged<TakeComment> onReply;
+  final ValueChanged<TakeComment>? onEdit;
+  final ValueChanged<TakeComment>? onDelete;
   final ValueChanged<int>? onOpenProfile;
   final bool previewFirstReply;
   final void Function(TakeComment comment, TopicVote kind)? onVote;
@@ -293,7 +309,6 @@ class _CommentNodeState extends State<_CommentNode> {
                 initial: initial,
                 backgroundColor: LuxeColors.surface2,
                 ringWidth: 0,
-                animate: false,
               ),
             ),
           ),
@@ -332,7 +347,10 @@ class _CommentNodeState extends State<_CommentNode> {
           const SizedBox(width: 8),
           Flexible(
             child: Text(
-              _relativeTime(l10n, createdAt),
+              [
+                _relativeTime(l10n, createdAt),
+                if (comment.edited) l10n.takeEditedMark,
+              ].join(' · '),
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: TextStyle(color: LuxeColors.muted, fontSize: 12),
@@ -355,6 +373,20 @@ class _CommentNodeState extends State<_CommentNode> {
           label: l10n.reviewReply,
           onTap: () => widget.onReply(comment),
         ),
+        if (comment.isMine && widget.onEdit != null)
+          _GhostAction(
+            key: Key('comment-edit-${comment.id}'),
+            icon: BootstrapIcons.pencil,
+            label: l10n.takeActionEdit,
+            onTap: () => widget.onEdit!(comment),
+          ),
+        if (comment.isMine && widget.onDelete != null)
+          _GhostAction(
+            key: Key('comment-delete-${comment.id}'),
+            icon: BootstrapIcons.trash,
+            label: l10n.takeActionDelete,
+            onTap: () => widget.onDelete!(comment),
+          ),
       ],
     );
 
@@ -367,6 +399,7 @@ class _CommentNodeState extends State<_CommentNode> {
         if (comment.body.isNotEmpty)
           TranslatableText(
             text: comment.body,
+            collapsedMaxLines: 12,
             style: TextStyle(
               color: LuxeColors.text,
               fontSize: 15,
@@ -444,6 +477,8 @@ class _CommentNodeState extends State<_CommentNode> {
                 tree: widget.tree,
                 depth: widget.depth + 1,
                 onReply: widget.onReply,
+                onEdit: widget.onEdit,
+                onDelete: widget.onDelete,
                 onOpenProfile: widget.onOpenProfile,
                 onVote: widget.onVote,
                 showReviewStance: widget.showReviewStance,
@@ -917,7 +952,11 @@ class CommentComposer extends StatelessWidget {
                 child: TextField(
                   controller: controller,
                   focusNode: focusNode,
-                  maxLength: 300,
+                  maxLength: maxWords,
+                  // Grows with a long comment; Enter still sends it.
+                  minLines: 1,
+                  maxLines: 6,
+                  keyboardType: TextInputType.text,
                   textInputAction: TextInputAction.send,
                   onSubmitted: (_) => onSend(),
                   style: TextStyle(color: LuxeColors.text, fontSize: 15),
@@ -984,7 +1023,9 @@ class CommentComposer extends StatelessWidget {
                       tooltip: l10n.reviewSend,
                       onPressed: enabled ? onSend : null,
                       icon: Icon(
-                        BootstrapIcons.send_fill,
+                        // An arrow in the glass look, as in a chat: the plane
+                        // beside it sends the post to friends.
+                        platformIcon(context, BootstrapIcons.send_fill),
                         size: 20,
                         color: color == null || enabled
                             ? (color == null

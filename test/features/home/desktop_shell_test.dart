@@ -55,6 +55,9 @@ class _Friends extends Fake implements SocialRepository {
   @override
   Future<NotificationsPage> notifications() async =>
       NotificationsPage.fromJson(const {});
+
+  @override
+  Future<int> unreadNotifications() async => 0;
 }
 
 class _OneStory implements StoryRepository {
@@ -272,13 +275,13 @@ void main() {
     // Challenges, like Inbox, is for signed-in people only.
     expect(find.descendant(of: nav, matching: find.text(_en.navChallenges)),
         findsNothing);
-    // The brand shows once, in the top bar.
+    // The brand shows once, on top of the side panel.
     expect(_logo, findsOneWidget);
   });
 
   testWidgets('wide windows open on Explore, with its own side column',
       (tester) async {
-    await _pumpHome(tester, const Size(1600, 900));
+    await _pumpHome(tester, const Size(1800, 900));
 
     // No You / Inbox / Collections bar: the side nav has those.
     expect(find.text(_en.homeTabYou), findsNothing);
@@ -289,7 +292,7 @@ void main() {
     final posts =
         tester.getRect(find.byKey(const ValueKey('explore-feed-column')));
     final side = tester.getRect(find.byKey(const ValueKey('explore-side')));
-    expect(posts.width, 798);
+    expect(posts.width, PageWidth.main);
     // Its edges are those of the other pages.
     expect(side.right - posts.left, PageWidth.page);
     // It starts under the filter bar, not beside it.
@@ -297,7 +300,7 @@ void main() {
     expect(side.top, greaterThan(kinds.bottom));
     expect(
       (posts.left + side.right) / 2,
-      moreOrLessEquals((DesktopSideNav.labelledWidth + 1600) / 2, epsilon: 1),
+      moreOrLessEquals((DesktopSideNav.labelledWidth + 1800) / 2, epsilon: 1),
     );
   });
 

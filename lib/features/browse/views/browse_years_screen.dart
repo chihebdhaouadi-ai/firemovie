@@ -1,10 +1,11 @@
 import 'package:flutter/material.dart';
 
 import '../../../core/l10n_context.dart';
-import '../../../core/theme/app_theme.dart';
+import '../../find/views/widgets/film/film_facts.dart' show FilmHeading;
 import '../data/browse_repository.dart';
 import 'browse_films_screen.dart';
-import '../../home/views/widgets/calm/page_bar.dart';
+import '../../home/views/widgets/calm/calm_controls.dart';
+import '../../home/views/widgets/calm/titled_page.dart';
 
 /// Step 1 of Browse by year: pick a year, grouped by decade, newest first.
 /// Step 2 is [BrowseFilmsScreen] for that year.
@@ -20,76 +21,56 @@ class BrowseYearsScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final tokens = context.tokens;
     final l10n = context.l10n;
-    final theme = Theme.of(context);
     // Next year too: release dates for many of its films are already known.
     final lastYear = (now ?? DateTime.now()).year + 1;
     final decades = [
       for (var d = lastYear - lastYear % 10; d >= firstYear; d -= 10) d,
     ];
 
-    return Scaffold(
-      backgroundColor: AppColors.background,
-      appBar: SubpageAppBar(title: l10n.browseYearsTitle),
-      body: SafeArea(
-        top: false,
-        child: Center(
-          child: ConstrainedBox(
-            constraints: BoxConstraints(maxWidth: tokens.maxContentWidth),
-            child: ListView.builder(
-              padding: EdgeInsets.all(tokens.spaceLg),
-              itemCount: decades.length,
-              itemBuilder: (context, index) {
-                final decade = decades[index];
-                final years = [
-                  for (var y = decade + 9; y >= decade; y--)
-                    if (y <= lastYear && y >= firstYear) y,
-                ];
-                return Padding(
-                  padding: EdgeInsets.only(bottom: tokens.spaceLg),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
+    return TitledPage(
+      title: l10n.browseYearsTitle,
+      slivers: [
+        SliverList.builder(
+          itemCount: decades.length,
+          itemBuilder: (context, index) {
+            final decade = decades[index];
+            final years = [
+              for (var y = decade + 9; y >= decade; y--)
+                if (y <= lastYear && y >= firstYear) y,
+            ];
+            return Padding(
+              padding: const EdgeInsets.only(bottom: 36),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  FilmHeading(l10n.browseDecade('$decade')),
+                  Wrap(
+                    spacing: 10,
+                    runSpacing: 10,
                     children: [
-                      Text(
-                        l10n.browseDecade('$decade'),
-                        style: theme.textTheme.titleSmall?.copyWith(
-                          color: AppColors.textSecondary,
-                        ),
-                      ),
-                      SizedBox(height: tokens.spaceSm),
-                      Wrap(
-                        spacing: tokens.spaceSm,
-                        runSpacing: tokens.spaceSm,
-                        children: [
-                          for (final year in years)
-                            ActionChip(
-                              label: Text('$year'),
-                              backgroundColor: AppColors.surface,
-                              side: BorderSide(color: AppColors.outline),
-                              labelStyle: theme.textTheme.bodyMedium?.copyWith(
-                                color: AppColors.textPrimary,
-                              ),
-                              onPressed: () => Navigator.of(context).push<void>(
-                                MaterialPageRoute<void>(
-                                  builder: (_) => BrowseFilmsScreen(
-                                    title: '$year',
-                                    year: year,
-                                    repository: repository,
-                                  ),
-                                ),
+                      for (final year in years)
+                        CalmPill(
+                          text: '$year',
+                          tone: CalmPillTone.soft,
+                          onTap: () => Navigator.of(context).push<void>(
+                            MaterialPageRoute<void>(
+                              builder: (_) => BrowseFilmsScreen(
+                                title: '$year',
+                                year: year,
+                                repository: repository,
                               ),
                             ),
-                        ],
-                      ),
+                          ),
+                        ),
                     ],
                   ),
-                );
-              },
-            ),
-          ),
+                ],
+              ),
+            );
+          },
         ),
-      ),
+      ],
     );
   }
 }

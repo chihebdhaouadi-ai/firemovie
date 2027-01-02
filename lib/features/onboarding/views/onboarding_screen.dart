@@ -1,19 +1,27 @@
 import 'dart:typed_data';
 
 import 'package:bootstrap_icons/bootstrap_icons.dart';
+import 'package:flutter/cupertino.dart' show CupertinoActivityIndicator;
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 
+import '../../../account/views/widgets/auth_parts.dart';
 import '../../../account/views/widgets/auth_shell.dart';
+import '../../../account/views/widgets/ios_auth_shell.dart';
+import '../../../core/ios_motion.dart';
 import '../../../core/l10n_context.dart';
 import '../../../core/layout/window_size.dart';
+import '../../../core/theme/app_icons.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/theme/home_look.dart';
 import '../../../core/widgets/bee_portrait.dart';
+import '../../../core/widgets/ios_glass.dart';
+import '../../../core/widgets/ios_scene.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../browse/domain/browse_option.dart';
 import '../../find/data/movie.dart';
 import '../../home/views/widgets/calm/calm_controls.dart';
+import '../../home/views/widgets/calm/ios_parts.dart';
 import '../../leaderboard/data/leaderboard_models.dart';
 import '../data/onboarding_repository.dart';
 import 'widgets/done_step.dart';
@@ -96,7 +104,8 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
       _index = index;
       _failed = false;
     });
-    if (_scroll.hasClients) _scroll.jumpTo(0);
+    // On iPhone once the old step has left.
+    if (_scroll.hasClients && !isGlassLook(context)) _scroll.jumpTo(0);
     if (index == OnboardingStep.films.index) _loadFilms();
   }
 
@@ -215,52 +224,223 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
       onPopInvokedWithResult: (popped, _) {
         if (!popped && !_busy) _go(_index - 1);
       },
-      child: Scaffold(
-        backgroundColor: HomeLook.background,
-        body: SafeArea(
-          child: Column(
-            children: [
-              Expanded(
-                child: LayoutBuilder(
-                  builder: (context, constraints) => SingleChildScrollView(
+      child: isGlassLook(context)
+          ? _iosPage(l10n, done: done)
+          : Scaffold(
+              backgroundColor: HomeLook.background,
+              body: SafeArea(
+                child: Column(
+                  children: [
+                    Expanded(
+                      child: LayoutBuilder(
+                        builder: (context, constraints) =>
+                            SingleChildScrollView(
+                          controller: _scroll,
+                          keyboardDismissBehavior:
+                              ScrollViewKeyboardDismissBehavior.onDrag,
+                          padding:
+                              EdgeInsets.fromLTRB(24, wide ? 56 : 28, 24, 32),
+                          child: ConstrainedBox(
+                            constraints: BoxConstraints(
+                              minHeight:
+                                  (constraints.maxHeight - (wide ? 88 : 60))
+                                      .clamp(0, double.infinity),
+                            ),
+                            child: Align(
+                              alignment:
+                                  wide ? Alignment.center : Alignment.topCenter,
+                              child: ConstrainedBox(
+                                constraints:
+                                    const BoxConstraints(maxWidth: 560),
+                                child: SizedBox(
+                                  width: double.infinity,
+                                  child: done
+                                      ? DoneStep(
+                                          film: _favourites.firstOrNull,
+                                        )
+                                      : _question(l10n, _steps[_index]),
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                    Divider(height: 1, color: HomeLook.line),
+                    _footer(l10n, done: done),
+                  ],
+                ),
+              ),
+            ),
+    );
+  }
+
+  /// iPhone: a bar that fills on top, one question that slides in under it,
+  /// and one large button in reach of the thumb.
+  Widget _iosPage(AppLocalizations l10n, {required bool done}) {
+    final typing = MediaQuery.viewInsetsOf(context).bottom > 0;
+    final wide = !isGlassPhone(context);
+    return Scaffold(
+      backgroundColor: HomeLook.background,
+      body: Stack(
+        children: [
+          if (wide) const Positioned.fill(child: AuthLight()),
+          SafeArea(
+            bottom: false,
+            child: Column(
+              children: [
+                Padding(
+                  padding: EdgeInsets.fromLTRB(
+                      wide ? 24 : 12, wide ? 24 : 8, wide ? 24 : 12, 4),
+                  child: Center(
+                    child: SizedBox(
+                      height: 44,
+                      width: wide ? 720 : null,
+                      child: Row(
+                        children: [
+                          if (_index > 0 && !done)
+                            GlassButton(
+                              icon: AppIcons.backFor(context),
+                              label: l10n.createBack,
+                              onTap: () => _busy ? null : _go(_index - 1),
+                            )
+                          else
+                            const SizedBox(width: 44),
+                          const SizedBox(width: 20),
+                          Expanded(
+                            child: IosSteps(at: _index + 1, of: _steps.length),
+                          ),
+                          const SizedBox(width: 64),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+                Expanded(
+                  child: SingleChildScrollView(
                     controller: _scroll,
                     keyboardDismissBehavior:
                         ScrollViewKeyboardDismissBehavior.onDrag,
-                    padding: EdgeInsets.fromLTRB(24, wide ? 56 : 28, 24, 32),
-                    child: ConstrainedBox(
-                      constraints: BoxConstraints(
-                        minHeight: (constraints.maxHeight - (wide ? 88 : 60))
-                            .clamp(0, double.infinity),
-                      ),
-                      child: Align(
-                        alignment:
-                            wide ? Alignment.center : Alignment.topCenter,
-                        child: ConstrainedBox(
-                          constraints: const BoxConstraints(maxWidth: 560),
-                          child: SizedBox(
-                            width: double.infinity,
-                            child: done
-                                ? DoneStep(
-                                    film: _favourites.firstOrNull,
-                                  )
-                                : _question(l10n, _steps[_index]),
-                          ),
+                    padding: EdgeInsets.fromLTRB(20, wide ? 56 : 16, 20, 170),
+                    child: Center(
+                      child: ConstrainedBox(
+                        constraints: const BoxConstraints(maxWidth: 720),
+                        child: IosStepTurn(
+                          step: _index,
+                          onTurn: () {
+                            if (_scroll.hasClients) _scroll.jumpTo(0);
+                          },
+                          child: done
+                              ? DoneStep(film: _favourites.firstOrNull)
+                              : _question(l10n, _steps[_index]),
                         ),
                       ),
                     ),
                   ),
                 ),
+              ],
+            ),
+          ),
+          Positioned(
+            left: 0,
+            right: 0,
+            bottom: 0,
+            child: _iosFooter(l10n, done: done, typing: typing),
+          ),
+          if (done && IosMotion.on(context))
+            const Positioned.fill(
+              child: IgnorePointer(
+                child: IosScene('ios_confetti', fit: BoxFit.cover),
               ),
-              Divider(height: 1, color: HomeLook.line),
-              _footer(l10n, done: done),
-            ],
+            ),
+        ],
+      ),
+    );
+  }
+
+  Widget _iosFooter(AppLocalizations l10n,
+      {required bool done, required bool typing}) {
+    final page = HomeLook.background;
+    final maySkip = !done && _steps[_index] != OnboardingStep.people;
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [page.withValues(alpha: 0), page, page],
+          stops: const [0, .3, 1],
+        ),
+      ),
+      child: SafeArea(
+        top: false,
+        child: Padding(
+          padding:
+              EdgeInsets.fromLTRB(20, 28, 20, isGlassPhone(context) ? 4 : 24),
+          child: Center(
+            heightFactor: 1,
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 440),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Stack(
+                    alignment: Alignment.center,
+                    children: [
+                      CalmPill(
+                        key: const ValueKey('onboarding-continue'),
+                        text: _busy
+                            ? ''
+                            : done
+                                ? l10n.onboardingStart
+                                : l10n.onboardingContinue,
+                        label: _busy ? l10n.onboardingContinue : null,
+                        tone: CalmPillTone.ink,
+                        height: 50,
+                        expand: true,
+                        onTap: _busy || !_ready(done: done)
+                            ? null
+                            : done
+                                ? _finish
+                                : _continue,
+                      ),
+                      if (_busy)
+                        const IgnorePointer(
+                            child: CupertinoActivityIndicator()),
+                    ],
+                  ),
+                  // Keeps its room, so the button stays where it is.
+                  if (!typing)
+                    Visibility.maintain(
+                      visible: maySkip,
+                      child: Center(
+                        child: AuthLink(
+                          text: l10n.onboardingSkip,
+                          onTap:
+                              _busy || !maySkip ? null : () => _go(_index + 1),
+                        ),
+                      ),
+                    ),
+                ],
+              ),
+            ),
           ),
         ),
       ),
     );
   }
 
+  /// Whether there is something to go on with.
+  bool _ready({required bool done}) =>
+      done ||
+      switch (_steps[_index]) {
+        OnboardingStep.face || OnboardingStep.people => true,
+        OnboardingStep.genres => _picked.isNotEmpty,
+        OnboardingStep.films => _favourites.isNotEmpty,
+      };
+
   Widget _question(AppLocalizations l10n, OnboardingStep step) {
+    final ios = isGlassLook(context);
     final (title, body) = switch (step) {
       OnboardingStep.face => (
           l10n.onboardingFaceTitle,
@@ -283,13 +463,23 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,
       children: [
-        StepTitle(
-          step: _index + 1,
-          total: _steps.length,
-          title: title,
-          body: body,
-        ),
-        const SizedBox(height: 28),
+        if (ios) ...[
+          IosTitle(title, centered: !isGlassPhone(context)),
+          const SizedBox(height: 8),
+          Text(body,
+              textAlign: isGlassPhone(context) ? null : TextAlign.center,
+              style: HomeLook.text(isGlassPhone(context) ? 16 : 17,
+                  color: HomeLook.muted, height: 1.45)),
+          SizedBox(height: isGlassPhone(context) ? 24 : 36),
+        ] else ...[
+          StepTitle(
+            step: _index + 1,
+            total: _steps.length,
+            title: title,
+            body: body,
+          ),
+          const SizedBox(height: 28),
+        ],
         switch (step) {
           OnboardingStep.face => FaceStep(
               bee: _bee,
@@ -307,8 +497,9 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
               onToggle: (id) => setState(() {
                 if (!_picked.remove(id)) _picked.add(id);
               }),
-              onRetry: () =>
-                  setState(() => _genres = _repository.genres()..ignore()),
+              onRetry: () => setState(() {
+                _genres = _repository.genres()..ignore();
+              }),
             ),
           OnboardingStep.films => FilmsStep(
               films: _films!,
@@ -322,8 +513,9 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
               people: _people,
               followed: _followed,
               onFollow: _follow,
-              onRetry: () =>
-                  setState(() => _people = _repository.people()..ignore()),
+              onRetry: () => setState(() {
+                _people = _repository.people()..ignore();
+              }),
             ),
         },
         if (_failed) ...[
@@ -341,12 +533,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
   }
 
   Widget _footer(AppLocalizations l10n, {required bool done}) {
-    final ready = done ||
-        switch (_steps[_index]) {
-          OnboardingStep.face || OnboardingStep.people => true,
-          OnboardingStep.genres => _picked.isNotEmpty,
-          OnboardingStep.films => _favourites.isNotEmpty,
-        };
+    final ready = _ready(done: done);
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 14),
       child: Center(

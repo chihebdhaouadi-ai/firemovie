@@ -1,10 +1,14 @@
 import 'dart:async';
 
 import 'package:bootstrap_icons/bootstrap_icons.dart';
+import 'package:flutter/cupertino.dart' show CupertinoIcons;
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:image_picker/image_picker.dart';
 
+import '../../streak/views/streak_parts.dart';
+import '../../streak/views/streak_page.dart';
+import '../../streak/bloc/streak_cubit.dart';
 import '../../../core/auth/auth_cubit.dart';
 import '../../../core/auth/sign_in_prompt.dart';
 import '../../../core/l10n_context.dart';
@@ -16,16 +20,20 @@ import '../../../core/theme/app_icons.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/theme/home_look.dart';
 import '../../../core/viewer.dart';
+import '../../../core/widgets/app_toast.dart';
 import '../../../core/widgets/shimmer_loading.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../about/views/widgets/about_layout.dart';
 import '../../film_reviews/data/review_repository.dart';
 import '../../find/data/find_repository.dart';
 import '../../home/views/widgets/calm/calm_controls.dart';
+import '../../home/views/widgets/calm/ios_parts.dart';
+import '../../../core/widgets/ios_glass.dart';
 import '../../leaderboard/views/leaderboard_how_it_works_screen.dart';
 import '../../leaderboard/views/leaderboard_screen.dart';
 import '../../messaging/data/messaging_repository.dart';
 import '../../messaging/views/chat_options.dart' show friendLoader;
+import '../../social/views/notices/notification_settings.dart';
 import '../../messaging/views/chat_screen.dart';
 import '../../messaging/views/chat_to_open.dart';
 import '../../movie_lists/data/movie_list_repository.dart';
@@ -52,6 +60,10 @@ import 'widgets/own_films.dart';
 import 'widgets/public_profile_panels.dart';
 import '../../../core/widgets/under_top_bar.dart';
 
+/// Where one's own profile opens: at its first tab, at the stats, or with the
+/// settings over it.
+enum ProfileStart { top, stats, settings }
+
 enum _ProfileTab { own, activity, collections, takes, saved, stats }
 
 class ProfileScreen extends StatefulWidget implements AddressedPage {
@@ -72,7 +84,10 @@ class ProfileScreen extends StatefulWidget implements AddressedPage {
     this.challenges,
     this.messaging,
     this.ownFilms,
+    this.start = ProfileStart.top,
   });
+
+  final ProfileStart start;
 
   /// Stands in for the first tab of one's own profile, for tests.
   final Widget? ownFilms;
@@ -112,8 +127,25 @@ class _ProfileScreenState extends State<ProfileScreen> {
   bool _failed = false;
   bool _friendBusy = false;
 
+  /// The name has scrolled away, so the iPhone's bar shows it.
+  final _named = ValueNotifier(false);
+
+  /// How high everything over the tabs is, once it has been laid out: the
+  /// cover behind it is gone by the tabs.
+  double? _introHeight;
+
+  /// Between that and the tabs, where there is room.
+  static const _overTabs = 36.0;
+
+  @override
+  void dispose() {
+    _named.dispose();
+    super.dispose();
+  }
+
   /// The chosen tab; null for the first one.
-  _ProfileTab? _chosenTab;
+  late _ProfileTab? _chosenTab =
+      widget.start == ProfileStart.stats ? _ProfileTab.stats : null;
 
   /// Tabs that load something of their own wait until they are first opened.
   final Set<_ProfileTab> _opened = {};
@@ -169,6 +201,12 @@ class _ProfileScreenState extends State<ProfileScreen> {
         _loading = false;
       });
       unawaited(_isOwn ? _loadSocial() : _loadContent());
+      if (widget.start == ProfileStart.settings && !_settingsShown) {
+        _settingsShown = true;
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (mounted) _openSettings();
+        });
+      }
     } catch (_) {
       if (!mounted) return;
       setState(() {
@@ -210,8 +248,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
   }
 
   void _showSnack(String message) {
-    ScaffoldMessenger.of(context)
-        .showSnackBar(SnackBar(content: Text(message)));
+    ScaffoldMessenger.of(context).toastFailed(message);
   }
 
   void _openUser(int userId) {
@@ -229,21 +266,24 @@ class _ProfileScreenState extends State<ProfileScreen> {
   void _openLeaderboard() {
     Navigator.of(context).push<void>(
       MaterialPageRoute<void>(
-        builder: (context) => Scaffold(
-          backgroundColor: AppColors.background,
-          appBar: AppBar(
-            backgroundColor: AppColors.background,
-            elevation: 0,
-            scrolledUnderElevation: 0,
-            leading: IconButton(
-              tooltip: context.l10n.profileBack,
-              onPressed: () => Navigator.of(context).pop(),
-              icon: Icon(AppIcons.backFor(context),
-                  size: 22, color: AppColors.textPrimary),
-            ),
-          ),
-          body: const SafeArea(top: false, child: LeaderboardScreen()),
-        ),
+        builder: (context) => isGlassLook(context)
+            // It has a bar of its own there.
+            ? const LeaderboardScreen()
+            : Scaffold(
+                backgroundColor: AppColors.background,
+                appBar: AppBar(
+                  backgroundColor: AppColors.background,
+                  elevation: 0,
+                  scrolledUnderElevation: 0,
+                  leading: IconButton(
+                    tooltip: context.l10n.profileBack,
+                    onPressed: () => Navigator.of(context).pop(),
+                    icon: Icon(AppIcons.backFor(context),
+                        size: 22, color: AppColors.textPrimary),
+                  ),
+                ),
+                body: const SafeArea(top: false, child: LeaderboardScreen()),
+              ),
       ),
     );
   }
@@ -259,8 +299,13 @@ class _ProfileScreenState extends State<ProfileScreen> {
         ),
       ),
     );
-    if (sent == true && mounted) _showSnack(l10n.suggestionSent);
+    if (sent == true && mounted) {
+      ScaffoldMessenger.of(context).toast(l10n.suggestionSent);
+    }
   }
+
+  /// Asked for with [ProfileStart.settings], and only once.
+  bool _settingsShown = false;
 
   void _openSettings() {
     final l10n = context.l10n;
@@ -269,24 +314,42 @@ class _ProfileScreenState extends State<ProfileScreen> {
         context,
         [
           ProfileSettingsAction(
-              icon: BootstrapIcons.trophy,
+              icon: iosIcon(
+                  context, CupertinoIcons.rosette, BootstrapIcons.trophy),
               label: l10n.leaderboardTabLabel,
               onTap: _openLeaderboard),
           ProfileSettingsAction(
-              icon: BootstrapIcons.question_circle,
+              icon: iosIcon(context, CupertinoIcons.bell, BootstrapIcons.bell),
+              label: l10n.notificationsTitle,
+              onTap: () => unawaited(
+                  showNotificationSettings(context, social: _social))),
+          ProfileSettingsAction(
+              icon: iosIcon(context, CupertinoIcons.question_circle,
+                  BootstrapIcons.question_circle),
               label: l10n.leaderboardHowItWorks,
               onTap: _openHowItWorks),
-          for (final (page, icon) in const [
-            (AboutPage.newHere, BootstrapIcons.compass),
-            (AboutPage.story, BootstrapIcons.film),
-            (AboutPage.privacy, BootstrapIcons.shield_lock),
+          for (final (page, icon) in [
+            (
+              AboutPage.newHere,
+              iosIcon(context, CupertinoIcons.compass, BootstrapIcons.compass)
+            ),
+            (
+              AboutPage.story,
+              iosIcon(context, CupertinoIcons.film, BootstrapIcons.film)
+            ),
+            (
+              AboutPage.privacy,
+              iosIcon(context, CupertinoIcons.lock_shield,
+                  BootstrapIcons.shield_lock)
+            ),
           ])
             ProfileSettingsAction(
                 icon: icon,
                 label: page.label(l10n),
                 onTap: () => page.open(context)),
           ProfileSettingsAction(
-              icon: BootstrapIcons.box_arrow_right,
+              icon: iosIcon(context, CupertinoIcons.square_arrow_right,
+                  BootstrapIcons.box_arrow_right),
               label: l10n.profileLogout,
               onTap: _logout,
               destructive: true),
@@ -526,33 +589,64 @@ class _ProfileScreenState extends State<ProfileScreen> {
         ),
       );
     }
-    final gutter = wide ? 24.0 : 20.0;
+    final gutter = wide
+        ? 24.0
+        : isGlassPhone(context)
+            ? 16.0
+            : 20.0;
+    final bottomInset = MediaQuery.viewPaddingOf(context).bottom;
     // Wide windows reach your own profile from the bar; it needs no way back.
     final canGoBack = Navigator.of(context).canPop() && !(wide && _isOwn);
     final profile = _loading || _failed ? null : _profile;
-    return Scaffold(
+    final ios = isGlassPhone(context) && profile != null;
+    final bar = TopBarScope.of(context);
+    final covered = profile?.coverUrl?.startsWith('http') ?? false;
+    final page = Scaffold(
       backgroundColor: HomeLook.background,
       body: SafeArea(
+        // The iPhone's cover goes up behind the clock.
+        top: !ios,
+        bottom: !ios,
         child: UnderTopBar(
+            backdrop: ProfileIntro.overBackdrop(context) && profile != null
+                ? ProfileBackdrop(
+                    url: profile.coverUrl,
+                    fadeFrom: bar + ProfileIntro.photoTop(hasCover: covered),
+                  )
+                : null,
+            // The page's own colour by the tabs.
+            artHeight: bar +
+                (_introHeight ?? ProfileIntro.usualHeight(hasCover: covered)) +
+                _overTabs +
+                24,
             builder: (context, inset) => SingleChildScrollView(
-                  padding: EdgeInsets.fromLTRB(
-                      wide ? 12 : 0, inset, wide ? 12 : 0, 56),
+                  padding: EdgeInsets.fromLTRB(wide ? 12 : 0, inset,
+                      wide ? 12 : 0, ios ? 48 + bottomInset : 56),
                   child: Center(
                     child: ConstrainedBox(
                       constraints:
                           BoxConstraints(maxWidth: PageWidth.page + gutter * 2),
                       child: profile == null
-                          ? _waiting(l10n, canGoBack: canGoBack)
+                          ? _waiting(l10n,
+                              canGoBack: canGoBack,
+                              gutter: isGlassRoomy(context) ? gutter : 16)
                           : Column(
                               crossAxisAlignment: CrossAxisAlignment.stretch,
                               children: [
-                                _intro(l10n, profile,
-                                    wide: wide,
-                                    gutter: gutter,
-                                    canGoBack: canGoBack),
+                                MeasuredHeight(
+                                  onHeight: (height) {
+                                    if (height != _introHeight) {
+                                      setState(() => _introHeight = height);
+                                    }
+                                  },
+                                  child: _intro(l10n, profile,
+                                      wide: wide,
+                                      gutter: gutter,
+                                      canGoBack: canGoBack),
+                                ),
                                 Padding(
                                   padding: EdgeInsets.fromLTRB(
-                                      gutter, wide ? 32 : 24, gutter, 0),
+                                      gutter, wide ? _overTabs : 24, gutter, 0),
                                   child: Column(
                                     crossAxisAlignment:
                                         CrossAxisAlignment.stretch,
@@ -566,11 +660,59 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 )),
       ),
     );
+    if (!ios) return page;
+    return NotificationListener<ScrollNotification>(
+      onNotification: (note) {
+        if (note.metrics.axis == Axis.vertical) {
+          _named.value = note.metrics.pixels > 190;
+        }
+        return false;
+      },
+      child: Stack(children: [page, _iosBar(l10n, profile, canGoBack)]),
+    );
   }
 
+  Widget _iosBar(AppLocalizations l10n, UserProfile profile, bool canGoBack) {
+    final (key, icon, label, open) = _corner(l10n);
+    return IosPageBar(
+      title: profile.username,
+      shown: _named,
+      leading: canGoBack ? _back(l10n) : null,
+      trailing: [
+        if (_isOwn && !(profile.coverUrl?.startsWith('http') ?? false))
+          GlassButton(
+            key: const Key('profile-add-cover'),
+            icon: CupertinoIcons.camera,
+            label: l10n.profileAddCover,
+            onTap: _changeCover,
+          ),
+        GlassButton(key: key, icon: icon, label: label, onTap: open),
+      ],
+    );
+  }
+
+  /// What can be done at the end of the cover: your settings, or what there
+  /// is to do about someone.
+  (Key, IconData, String, VoidCallback) _corner(AppLocalizations l10n) => _isOwn
+      ? (
+          const ValueKey('profile-settings-button'),
+          iosIcon(context, CupertinoIcons.gear_alt, BootstrapIcons.gear),
+          l10n.profileSettingsTooltip,
+          _openSettings,
+        )
+      : (
+          const ValueKey('profile-more-button'),
+          iosIcon(context, CupertinoIcons.ellipsis,
+              BootstrapIcons.three_dots_vertical),
+          l10n.profileMoreTooltip,
+          () => unawaited(showProfileBlockDialog(context)),
+        );
+
   /// Before the profile is there, or instead of it.
-  Widget _waiting(AppLocalizations l10n, {required bool canGoBack}) => Padding(
-        padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
+  Widget _waiting(AppLocalizations l10n,
+          {required bool canGoBack, required double gutter}) =>
+      Padding(
+        padding: EdgeInsets.fromLTRB(gutter, 12, gutter, 0),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
@@ -598,12 +740,43 @@ class _ProfileScreenState extends State<ProfileScreen> {
         ),
       );
 
-  Widget _back(AppLocalizations l10n) => CoverButton(
-        key: const ValueKey('profile-back'),
-        icon: AppIcons.backFor(context),
-        label: l10n.profileBack,
-        onTap: () => Navigator.maybePop(context),
-      );
+  Widget _back(AppLocalizations l10n) {
+    const key = ValueKey('profile-back');
+    final icon = AppIcons.backFor(context);
+    void back() => Navigator.maybePop(context);
+    return isGlassPhone(context)
+        ? GlassButton(
+            key: key, icon: icon, label: l10n.profileBack, onTap: back)
+        : CoverButton(
+            key: key, icon: icon, label: l10n.profileBack, onTap: back);
+  }
+
+  /// The number next to the name. Your own is the one in the bar, as long as
+  /// others see it too.
+  int _streakOf(UserProfile profile) {
+    if (!_isOwn) return profile.streak;
+    final own = StreakCubit.watch(context)?.streak;
+    return own == null
+        ? profile.streak
+        : own.onProfile
+            ? own.days
+            : 0;
+  }
+
+  /// What the number means, where no mouse can point at it.
+  void _tellStreak(UserProfile profile) {
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(toastBar(
+        length: const Duration(seconds: 3),
+        mark: StreakBadge(days: profile.streak, height: 26, fontSize: 17),
+        child: Text(
+          context.l10n.streakInARow(profile.streak),
+          style: HomeLook.text(15,
+              weight: FontWeight.w500, color: HomeLook.ink, height: 1.3),
+        ),
+      ));
+  }
 
   Widget _intro(
     AppLocalizations l10n,
@@ -612,24 +785,16 @@ class _ProfileScreenState extends State<ProfileScreen> {
     required double gutter,
     required bool canGoBack,
   }) {
-    final (key, icon, label, open) = _isOwn
-        ? (
-            const ValueKey('profile-settings-button'),
-            BootstrapIcons.gear,
-            l10n.profileSettingsTooltip,
-            _openSettings,
-          )
-        : (
-            const ValueKey('profile-more-button'),
-            BootstrapIcons.three_dots_vertical,
-            l10n.profileMoreTooltip,
-            () => unawaited(showProfileBlockDialog(context)),
-          );
+    final (key, icon, label, open) = _corner(l10n);
+    final ios = isGlassPhone(context);
     return ProfileIntro(
       username: profile.username,
       avatarUrl: profile.avatarUrl,
       coverUrl: profile.coverUrl,
       bio: profile.bio,
+      streak: _streakOf(profile),
+      onStreak: () =>
+          _isOwn ? unawaited(showStreak(context)) : _tellStreak(profile),
       followers: profile.followers,
       following: profile.following,
       gutter: gutter,
@@ -659,7 +824,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
           CalmPill(
             key: const Key('profile-edit-button'),
             text: l10n.profileEditAction,
-            tone: CalmPillTone.soft,
+            tone: ios ? CalmPillTone.ink : CalmPillTone.soft,
             onTap: _openEdit,
           )
         else
@@ -691,29 +856,34 @@ class _ProfileScreenState extends State<ProfileScreen> {
             icon: icon,
             tone: tone,
             onTap: _friendBusy ? null : onTap);
-    // One place and one look for it, whatever it says.
+    // One place and one look for it, whatever it says. On iPhone the first
+    // step stands out.
+    final ask = isGlassPhone(context) ? CalmPillTone.ink : CalmPillTone.soft;
+    final plus = iosIcon(
+        context, CupertinoIcons.person_badge_plus, BootstrapIcons.person_plus);
     final follow = switch (profile.friendship) {
       Friendship.self => null,
-      Friendship.none => pill(l10n.friendAdd, CalmPillTone.soft,
-          () => _follow(on: true), BootstrapIcons.person_plus),
-      Friendship.incoming => pill(l10n.friendAccept, CalmPillTone.soft,
-          () => _follow(on: true), BootstrapIcons.person_plus),
+      Friendship.none =>
+        pill(l10n.friendAdd, ask, () => _follow(on: true), plus),
+      Friendship.incoming =>
+        pill(l10n.friendAccept, ask, () => _follow(on: true), plus),
       Friendship.outgoing || Friendship.friends => pill(
           l10n.friendCancelRequest,
           CalmPillTone.soft,
           () => _follow(on: false),
-          BootstrapIcons.person_dash),
+          iosIcon(context, CupertinoIcons.person_badge_minus,
+              BootstrapIcons.person_dash)),
     };
     return [
       if (follow != null) follow,
       if (profile.friendship == Friendship.friends) ...[
         pill(l10n.profileChat, CalmPillTone.soft, _chatBusy ? null : _chat,
-            BootstrapIcons.chat),
+            iosIcon(context, CupertinoIcons.chat_bubble, BootstrapIcons.chat)),
         pill(
             l10n.filmSuggest,
             CalmPillTone.soft,
             () => _openSuggest(preselectedUserId: profile.id),
-            BootstrapIcons.person_heart),
+            iosIcon(context, CupertinoIcons.film, BootstrapIcons.person_heart)),
       ],
     ];
   }
@@ -730,22 +900,26 @@ class _ProfileScreenState extends State<ProfileScreen> {
           maintainState: true,
           child: child,
         );
-    final content = _content;
-    return [
-      CalmTabs<_ProfileTab>(
-        values: tabs,
-        selected: tab,
-        label: (tab) => switch (tab) {
+    String label(_ProfileTab tab) => switch (tab) {
           _ProfileTab.activity => l10n.activityTab,
           _ProfileTab.own || _ProfileTab.collections => l10n.navProfile,
           _ProfileTab.takes => l10n.profileStatReviews,
           _ProfileTab.saved => l10n.profileSavedTitle,
           _ProfileTab.stats => l10n.profileTabStats,
-        },
-        keyOf: (tab) => 'page-tab-${tabs.indexOf(tab)}',
-        onSelected: (tab) => setState(() => _chosenTab = tab),
+        };
+    String keyOf(_ProfileTab tab) => 'page-tab-${tabs.indexOf(tab)}';
+    void choose(_ProfileTab tab) => setState(() => _chosenTab = tab);
+    final content = _content;
+    return [
+      PageTabs<_ProfileTab>(
+        values: tabs,
+        selected: tab,
+        label: label,
+        keyOf: keyOf,
+        onSelected: choose,
       ),
-      const SizedBox(height: 18),
+      SizedBox(
+          height: isGlassLook(context) && !isGlassPhone(context) ? 30 : 18),
       if (tabs.contains(_ProfileTab.activity) &&
           _opened.contains(_ProfileTab.activity))
         kept(

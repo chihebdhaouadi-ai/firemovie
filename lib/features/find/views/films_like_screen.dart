@@ -1,13 +1,12 @@
 import 'package:flutter/material.dart';
 
-import '../../../core/layout/window_size.dart';
-import '../../../core/theme/home_look.dart';
+import '../../../core/widgets/ios_glass.dart';
 import '../../home/data/home_models.dart' show Film;
 import '../../home/views/home_navigation.dart' show openOverview;
-import '../../home/views/widgets/calm/calm_controls.dart';
+
 import '../../home/views/widgets/calm/calm_poster.dart';
 import '../data/movie.dart';
-import '../../home/views/widgets/calm/page_bar.dart';
+import '../../home/views/widgets/calm/titled_page.dart';
 
 /// All films of one row of the film page, such as Similar Films.
 class FilmsLikeScreen extends StatelessWidget {
@@ -17,52 +16,33 @@ class FilmsLikeScreen extends StatelessWidget {
   final List<Movie> films;
 
   @override
-  Widget build(BuildContext context) {
-    final wide = WindowSizeClass.of(context).hasSideNav;
-    return Scaffold(
-      backgroundColor: HomeLook.background,
-      body: SafeArea(
-        child: SingleChildScrollView(
-          padding: EdgeInsets.fromLTRB(20, wide ? 16 : 4, 20, 56),
-          child: Center(
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: PageWidth.page),
-              child: Column(
-                key: const ValueKey('films-like-all'),
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  Align(
-                    alignment: AlignmentDirectional.centerStart,
-                    child: const PageBack(key: ValueKey('films-like-back')),
+  Widget build(BuildContext context) => TitledPage(
+        title: title,
+        backKey: const ValueKey('films-like-back'),
+        art: isGlassLook(context) ? films.firstOrNull?.posterUrl : null,
+        slivers: [
+          SliverToBoxAdapter(
+            child: PosterWall(
+              key: const ValueKey('films-like-all'),
+              small: !isGlassLook(context),
+              films: [
+                for (final film in films)
+                  WallFilm(
+                    id: film.id,
+                    title: film.title,
+                    posterUrl: film.posterUrl,
                   ),
-                  const SizedBox(height: 12),
-                  CalmPageTitle(title),
-                  const SizedBox(height: 24),
-                  PosterWall(
-                    small: true,
-                    films: [
-                      for (final film in films)
-                        WallFilm(
-                          id: film.id,
-                          title: film.title,
-                          posterUrl: film.posterUrl,
-                        ),
-                    ],
-                    onOpen: (film) => openOverview(
-                      context,
-                      Film(
-                        imdbId: film.id,
-                        title: film.title,
-                        posterUrl: film.posterUrl,
-                      ),
-                    ),
-                  ),
-                ],
+              ],
+              onOpen: (film) => openOverview(
+                context,
+                Film(
+                  imdbId: film.id,
+                  title: film.title,
+                  posterUrl: film.posterUrl,
+                ),
               ),
             ),
           ),
-        ),
-      ),
-    );
-  }
+        ],
+      );
 }

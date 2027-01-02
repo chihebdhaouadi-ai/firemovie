@@ -38,8 +38,12 @@ MovieReviewSummary _summary(
       ],
     );
 
-String _intro(WidgetTester tester) =>
-    tester.widget<Text>(find.byKey(const ValueKey('film-felt'))).data!;
+String _intro(WidgetTester tester) => tester
+    .widgetList<Text>(find.descendant(
+        of: find.byKey(const ValueKey('film-felt')),
+        matching: find.byType(Text)))
+    .last
+    .data!;
 
 void main() {
   testWidgets('feelings say how many people had them, without quotes',
@@ -56,7 +60,7 @@ void main() {
         onToggle: (_) {},
       ),
     );
-    expect(_intro(tester), _en.filmFeelingsHint);
+    expect(_intro(tester), _en.reviewReactionTitle);
     expect(find.text(_en.filmFeltBy(6)), findsOneWidget);
     expect(find.textContaining('“'), findsNothing);
   });
@@ -66,7 +70,7 @@ void main() {
       tester,
       FilmFeelings(summary: _summary({}), mine: const [], onToggle: (_) {}),
     );
-    expect(_intro(tester), _en.filmFeelingsHint);
+    expect(_intro(tester), _en.reviewReactionTitle);
   });
 
   testWidgets('a tap counts at once and nothing jumps', (tester) async {
@@ -82,8 +86,9 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.descendant(of: cry, matching: find.text('3')), findsOneWidget);
-    expect(tester.getTopLeft(cry), before);
-    expect(find.textContaining(_en.filmFeltBy(3)), findsOneWidget);
+    // It is a little larger now, in the same place.
+    expect((tester.getTopLeft(cry) - before).distance, lessThan(.1));
+    expect(_intro(tester), _en.feelingOthers(_en.reviewReactionMadeCry, 2));
   });
 
   testWidgets('a saved feeling is not counted twice', (tester) async {
@@ -97,7 +102,7 @@ void main() {
       ),
     );
     expect(find.text('1'), findsOneWidget);
-    expect(find.textContaining(_en.filmFeltBy(1)), findsOneWidget);
+    expect(_intro(tester), _en.feelingOthers(_en.reviewReactionLoved, 0));
   });
 
   testWidgets('a service that rents and sells is one row', (tester) async {

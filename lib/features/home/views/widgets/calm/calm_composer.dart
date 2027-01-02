@@ -9,6 +9,7 @@ import '../../../../../core/l10n_context.dart';
 import '../../../../../core/motion.dart';
 import '../../../../../core/theme/app_palette.dart';
 import '../../../../../core/theme/home_look.dart';
+import '../../../../../core/widgets/ios_glass.dart';
 import '../../../../../l10n/app_localizations.dart';
 import '../../../../film_reviews/data/review_repository.dart';
 import '../../../../film_reviews/domain/take_tag.dart';
@@ -22,7 +23,9 @@ import '../film_tile.dart';
 import 'calm_controls.dart';
 import 'calm_posts.dart' show topicIcon;
 import 'compose_line.dart' show WriterFace;
+import 'composer_parts.dart';
 import 'subject_search.dart';
+import '../../../../film_reviews/domain/take.dart' show maxWords;
 
 /// Starting a topic in the page, in one step: its kind, a title, details, and
 /// what it is about: a film, a person or a video. A photo is extra. Takes are
@@ -73,7 +76,7 @@ class CalmComposer extends StatefulWidget {
 class _CalmComposerState extends State<CalmComposer> {
   /// The server's limits.
   static const _titleLimit = 120;
-  static const _bodyLimit = 280;
+  static const _bodyLimit = maxWords;
   static const _optionLimit = 80;
   static const _sceneLimit = 120;
   static const _timecodeLimit = 20;
@@ -331,20 +334,36 @@ class _CalmComposerState extends State<CalmComposer> {
         Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Wrap(
-              spacing: 20,
-              children: [
-                for (final kind in _kinds)
-                  _KindWord(
-                    key: ValueKey('calm-composer-kind-${kind.apiValue}'),
-                    text: topicTagLabel(l10n, kind),
-                    selected: kind == _kind,
-                    onTap: () => _chooseKind(kind),
+            if (isGlassLook(context))
+              Padding(
+                padding: const EdgeInsets.only(top: 6, bottom: 12),
+                child: SingleChildScrollView(
+                  scrollDirection: Axis.horizontal,
+                  child: CalmTabs<TakeTag>(
+                    tone: CalmTabsTone.quiet,
+                    values: [..._kinds],
+                    selected: _kind,
+                    label: (kind) => topicTagLabel(l10n, kind),
+                    keyOf: (kind) => 'calm-composer-kind-${kind.apiValue}',
+                    onSelected: _chooseKind,
                   ),
-              ],
-            ),
+                ),
+              )
+            else
+              Wrap(
+                spacing: 20,
+                children: [
+                  for (final kind in _kinds)
+                    _KindWord(
+                      key: ValueKey('calm-composer-kind-${kind.apiValue}'),
+                      text: topicTagLabel(l10n, kind),
+                      selected: kind == _kind,
+                      onTap: () => _chooseKind(kind),
+                    ),
+                ],
+              ),
             if (_help) const _KindHelp(),
-            const _PartLine(above: 0),
+            const ComposerLine(above: 0),
             _field(
               key: const ValueKey('calm-composer-title'),
               controller: _title,
@@ -359,7 +378,7 @@ class _CalmComposerState extends State<CalmComposer> {
               // One headline: Enter does not break it.
               singleParagraph: true,
             ),
-            const _PartLine(),
+            const ComposerLine(),
             _field(
               key: const ValueKey('calm-composer-body'),
               controller: _body,
@@ -371,9 +390,9 @@ class _CalmComposerState extends State<CalmComposer> {
               maxLines: 8,
             ),
             if (_isPoll) ..._pollFields(),
-            const _PartLine(below: 2),
+            const ComposerLine(below: 2),
             _icons(),
-            const _PartLine(above: 0, below: 2),
+            const ComposerLine(above: 0, below: 2),
             if (subject == null)
               SubjectSearch(
                 bare: true,
@@ -524,10 +543,13 @@ class _CalmComposerState extends State<CalmComposer> {
         padding: const EdgeInsets.fromLTRB(24, 14, 24, 20),
         decoration: BoxDecoration(
           color: HomeLook.card,
-          borderRadius: BorderRadius.circular(26),
-          // White on paper needs its edge; the dark card does not.
-          border:
-              Border.all(color: themed(const Color(0x00000000), HomeLook.line)),
+          borderRadius: BorderRadius.circular(28),
+          // White on paper needs its edge; the dark card has one like the
+          // posts under it.
+          border: Border.all(
+              color: isGlassLook(context)
+                  ? HomeLook.line
+                  : themed(const Color(0x00000000), HomeLook.line)),
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -535,7 +557,7 @@ class _CalmComposerState extends State<CalmComposer> {
             _bar(),
             const SizedBox(height: 14),
             written,
-            const _PartLine(above: 0, below: 12),
+            const ComposerLine(above: 0, below: 12),
             _footer(),
           ],
         ),
@@ -605,8 +627,8 @@ class _CalmComposerState extends State<CalmComposer> {
                     l10n.homeComposerCancel,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: HomeLook.text(17, color: HomeLook.ink).copyWith(
-                        decoration: hovered ? TextDecoration.underline : null),
+                    style: HomeLook.text(17,
+                        color: hovered ? HomeLook.accent : HomeLook.ink),
                   ),
                 ),
               ),
@@ -661,10 +683,31 @@ class _CalmComposerState extends State<CalmComposer> {
         CalmPill(
           key: ValueKey('calm-composer-$key'),
           icon: icon,
+          text: isGlassLook(context) ? label : null,
+          tone: isGlassLook(context) ? CalmPillTone.soft : CalmPillTone.plain,
+          height: isGlassLook(context) ? 36 : 44,
           label: label,
-          tooltip: label,
+          tooltip: isGlassLook(context) ? null : label,
           onTap: _posting ? null : onTap,
         );
+    if (isGlassLook(context)) {
+      return Padding(
+        padding: const EdgeInsets.symmetric(vertical: 8),
+        child: Wrap(
+          spacing: 8,
+          runSpacing: 8,
+          children: [
+            icon(
+                'photo',
+                BootstrapIcons.card_image,
+                l10n.createSubjectPhotoShort,
+                _isPoll ? null : () => unawaited(_pickPhoto())),
+            icon('video', BootstrapIcons.camera_video, l10n.chatVideo,
+                _isPoll ? null : () => unawaited(_pickVideo())),
+          ],
+        ),
+      );
+    }
     return Transform.translate(
       // The first icon stands under the words, not its touch area.
       offset:
@@ -715,7 +758,7 @@ class _CalmComposerState extends State<CalmComposer> {
                 ),
               ),
             Flexible(
-              child: _SpoilerSwitch(
+              child: SpoilersSwitch(
                 key: const ValueKey('calm-composer-spoiler'),
                 on: _spoiler,
                 onChanged: _posting
@@ -915,21 +958,6 @@ class _CalmComposerState extends State<CalmComposer> {
   }
 }
 
-/// Ends a part of the form: close under what it belongs to, further from what
-/// comes next. Parts with a touch area of their own bring some of the space.
-class _PartLine extends StatelessWidget {
-  const _PartLine({this.above = 8, this.below = 14});
-
-  final double above;
-  final double below;
-
-  @override
-  Widget build(BuildContext context) => Padding(
-        padding: EdgeInsets.only(top: above, bottom: below),
-        child: Divider(height: 1, thickness: 1, color: HomeLook.line),
-      );
-}
-
 /// One kind of topic, as a word that lights up when chosen.
 class _KindWord extends StatelessWidget {
   const _KindWord({
@@ -963,64 +991,6 @@ class _KindWord extends StatelessWidget {
                           ? HomeLook.ink
                           : HomeLook.muted),
               child: Text(text),
-            ),
-          ),
-        ),
-      );
-}
-
-/// Whether the post gives something away.
-class _SpoilerSwitch extends StatelessWidget {
-  const _SpoilerSwitch({super.key, required this.on, required this.onChanged});
-
-  final bool on;
-  final ValueChanged<bool>? onChanged;
-
-  @override
-  Widget build(BuildContext context) => MergeSemantics(
-        child: Semantics(
-          toggled: on,
-          child: CalmTap(
-            onTap: onChanged == null ? null : () => onChanged!(!on),
-            radius: 22,
-            builder: (context, hovered) => ConstrainedBox(
-              constraints: const BoxConstraints(minHeight: 44),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Flexible(
-                    child: Text(
-                      context.l10n.composerSpoilers,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: HomeLook.text(15,
-                          color: on || hovered ? HomeLook.ink : HomeLook.muted),
-                    ),
-                  ),
-                  const SizedBox(width: 12),
-                  AnimatedContainer(
-                    duration: calmMotion(HomeLook.hover),
-                    width: 46,
-                    height: 27,
-                    padding: const EdgeInsets.all(3),
-                    alignment: on
-                        ? AlignmentDirectional.centerEnd
-                        : AlignmentDirectional.centerStart,
-                    decoration: BoxDecoration(
-                      color: on
-                          ? HomeLook.accent
-                          : HomeLook.muted.withValues(alpha: .4),
-                      borderRadius: BorderRadius.circular(14),
-                    ),
-                    child: Container(
-                      width: 21,
-                      height: 21,
-                      decoration: const BoxDecoration(
-                          color: Colors.white, shape: BoxShape.circle),
-                    ),
-                  ),
-                ],
-              ),
             ),
           ),
         ),

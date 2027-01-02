@@ -104,6 +104,9 @@ class PageTranslation extends ChangeNotifier {
             : PageTranslationResult.nothing;
   }
 
+  /// Drops what was kept for [key], whose words changed. Does not redraw.
+  void forget(String key) => _parts.remove(key);
+
   /// Back to what they wrote.
   void hide() {
     _run++;

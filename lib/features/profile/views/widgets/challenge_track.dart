@@ -7,6 +7,7 @@ import '../../../../core/l10n_context.dart';
 import '../../../../core/motion.dart';
 import '../../../../core/theme/app_palette.dart';
 import '../../../../core/theme/home_look.dart';
+import '../../../../core/widgets/ios_glass.dart';
 import '../../../home/views/widgets/take_summary_card.dart' show absoluteApiUrl;
 import '../../../profile/data/challenge_repository.dart';
 import '../../../social/data/social_models.dart';
@@ -30,7 +31,10 @@ class ChallengeFace extends StatelessWidget {
   Widget build(BuildContext context) {
     final url = absoluteApiUrl(user.avatarUrl);
     final initial = ColoredBox(
-      color: HomeLook.soft,
+      // Seen on the iPhone's rounded groups too.
+      color: isGlassLook(context)
+          ? Color.alphaBlend(HomeLook.line, HomeLook.soft)
+          : HomeLook.soft,
       child: Center(
         child: Text(
           user.username.isEmpty

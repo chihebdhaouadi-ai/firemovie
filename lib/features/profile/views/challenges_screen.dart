@@ -1,25 +1,34 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:bootstrap_icons/bootstrap_icons.dart';
+import 'package:flutter/cupertino.dart' show CupertinoIcons;
 import 'package:flutter/material.dart';
 
 import '../../../core/l10n_context.dart';
 import '../../../core/layout/window_size.dart';
 import '../../../core/routing/app_address.dart';
 import '../../../core/theme/home_look.dart';
+import '../../../core/ios_motion.dart';
+import '../../../core/widgets/app_toast.dart';
+import '../../../core/widgets/ios_glass.dart';
+import '../../../core/widgets/row_ends.dart';
 import '../../../core/widgets/shimmer_loading.dart';
+import '../../../core/widgets/under_top_bar.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../find/data/recent_searches_store.dart';
-import '../../find/views/widgets/film/film_facts.dart' show FilmHeading;
+import '../../find/views/widgets/film/film_facts.dart'
+    show FilmHeading, FilmPanel;
 import '../../home/data/home_repository.dart';
 import '../../home/views/home_navigation.dart' show openChallenges;
 import '../../home/views/widgets/calm/calm_controls.dart';
+import '../../home/views/widgets/calm/ios_parts.dart';
 import '../../social/data/social_repository.dart';
 import '../data/challenge_repository.dart';
-import '../data/profile_repository.dart';
 import 'challenge_screen.dart';
 import 'widgets/challenge_card.dart';
 import 'widgets/challenge_friend.dart';
+import 'widgets/challenge_ios_card.dart';
 import 'widgets/challenge_search.dart';
 import 'widgets/saga_groups.dart';
 
@@ -45,7 +54,6 @@ class ChallengesScreen extends StatefulWidget implements AddressedPage {
   const ChallengesScreen({
     super.key,
     this.repository,
-    this.profiles,
     this.home,
     this.recent,
     this.social,
@@ -58,7 +66,6 @@ class ChallengesScreen extends StatefulWidget implements AddressedPage {
   final ChallengeRepository? repository;
 
   /// Passed on to a challenge's page.
-  final ProfileRepository? profiles;
   final HomeRepository? home;
 
   /// What was searched for here before; kept on the device.
@@ -137,7 +144,6 @@ class _ChallengesScreenState extends State<ChallengesScreen> {
           challengeKey: key,
           initial: challenge,
           repository: _repository,
-          profiles: widget.profiles,
           home: widget.home,
         ),
       ),
@@ -161,13 +167,14 @@ class _ChallengesScreenState extends State<ChallengesScreen> {
         if (mounted) await _load();
       }
     } catch (_) {
-      messenger.showSnackBar(SnackBar(content: Text(l10n.challengeFailed)));
+      messenger.toastFailed(l10n.challengeFailed);
     }
   }
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
+    final ios = isGlassPhone(context);
     // Beside the side bar there is nothing to go back to.
     final canPop = Navigator.of(context).canPop() &&
         !WindowSizeClass.of(context).hasSideNav;
@@ -180,15 +187,29 @@ class _ChallengesScreenState extends State<ChallengesScreen> {
               surfaceTintColor: Colors.transparent,
             )
           : null,
-      body: SafeArea(
-        top: !canPop,
-        child: SingleChildScrollView(
-          padding: EdgeInsets.fromLTRB(20, canPop ? 8 : 24, 20, 56),
+      body: _under(
+        canPop: canPop,
+        ios: ios,
+        builder: (context, inset) => SingleChildScrollView(
+          keyboardDismissBehavior: ios
+              ? ScrollViewKeyboardDismissBehavior.onDrag
+              : ScrollViewKeyboardDismissBehavior.manual,
+          padding: EdgeInsets.fromLTRB(
+              ios ? 16 : 20,
+              canPop
+                  ? 8
+                  : ios
+                      ? 16
+                      : 24 + inset,
+              ios ? 16 : 20,
+              ios ? 24 + MediaQuery.paddingOf(context).bottom : 56),
           child: Center(
             child: ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: PageWidth.page),
               child: LayoutBuilder(builder: (context, constraints) {
-                final beside = constraints.maxWidth >= 860;
+                // Rows of cards take the whole width; what friends do is one of
+                // them.
+                final beside = constraints.maxWidth >= 860 && !_glassWide;
                 final side =
                     _query.isEmpty && _activity.isNotEmpty && _curated != null;
                 final list = _list(l10n, showActivity: side && !beside);
@@ -218,9 +239,31 @@ class _ChallengesScreenState extends State<ChallengesScreen> {
     );
   }
 
+  /// Windows with a side panel in the glass look: collections stand in rows
+  /// across the page, as on a television.
+  bool get _glassWide =>
+      isGlassLook(context) && WindowSizeClass.of(context).hasSideNav;
+
+  Widget _under({
+    required bool canPop,
+    required bool ios,
+    required Widget Function(BuildContext context, double inset) builder,
+  }) =>
+      _glassWide
+          ? UnderTopBar(builder: builder)
+          : SafeArea(
+              top: !canPop,
+              // The iPhone's floating bar has the page running on beneath it.
+              bottom: !ios,
+              child: Builder(builder: (context) => builder(context, 0)),
+            );
+
   Widget _top(AppLocalizations l10n, {required bool roomy}) {
+    final ios = isGlassPhone(context);
     final heading = Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
+      // The iPhone has the games at the end of the title's line.
+      crossAxisAlignment:
+          ios ? CrossAxisAlignment.stretch : CrossAxisAlignment.start,
       children: [
         // Large text puts the button under the title.
         Wrap(
@@ -229,12 +272,17 @@ class _ChallengesScreenState extends State<ChallengesScreen> {
           spacing: 14,
           runSpacing: 8,
           children: [
-            CalmPageTitle(l10n.homeCollectionsTitle),
+            if (ios)
+              IosTitle(l10n.homeCollectionsTitle)
+            else
+              CalmPageTitle(l10n.homeCollectionsTitle),
             // Wide windows have the games in the side bar.
             if (!WindowSizeClass.of(context).hasSideNav)
               CalmPill(
                 key: const ValueKey('collections-challenges'),
-                icon: BootstrapIcons.controller,
+                icon: iosIcon(context, CupertinoIcons.game_controller_solid,
+                    BootstrapIcons.controller),
+                iconColor: ios ? HomeLook.accent : null,
                 text: l10n.navChallenges,
                 tone: CalmPillTone.soft,
                 height: 40,
@@ -245,15 +293,22 @@ class _ChallengesScreenState extends State<ChallengesScreen> {
         const SizedBox(height: 8),
         Text(
           l10n.challengesLead,
-          style: HomeLook.text(17, color: HomeLook.muted, height: 1.4),
+          style:
+              HomeLook.text(ios ? 15 : 17, color: HomeLook.muted, height: 1.4),
         ),
       ],
     );
     final create = CalmPill(
       key: const Key('challenge-new'),
-      icon: BootstrapIcons.trophy,
+      icon:
+          iosIcon(context, CupertinoIcons.person_2_fill, BootstrapIcons.trophy),
       text: l10n.challengeFriend,
-      tone: CalmPillTone.accent,
+      tone: isGlassLook(context) ? CalmPillTone.ink : CalmPillTone.accent,
+      height: ios
+          ? 46
+          : _glassWide
+              ? 48
+              : 44,
       expand: !roomy,
       onTap: _challenge,
     );
@@ -273,66 +328,129 @@ class _ChallengesScreenState extends State<ChallengesScreen> {
           const SizedBox(height: 16),
           create,
         ],
-        const SizedBox(height: 20),
-        ChallengeSearch(
-          controller: _search,
-          known: [..._mine, ...?_curated],
-          found: const [],
-          searching: false,
-          recent: widget.recent,
-          onTyped: _onTyped,
-          onSearch: _onSearch,
-          onOpen: (challenge) => _open(challenge.key, challenge: challenge),
-        ),
-        if (_query.isEmpty) ...[
-          const SizedBox(height: 10),
-          // On one line; phones move it.
-          SingleChildScrollView(
-            scrollDirection: Axis.horizontal,
-            child: CalmTabs<ChallengeFilter>(
-              values: [
-                for (final filter in ChallengeFilter.values)
-                  // A server that has none yet.
-                  if (filter != ChallengeFilter.actors ||
-                      (_curated ?? const []).any((c) => c.group == 'actors'))
-                    filter,
-              ],
-              selected: _filter,
-              keyOf: (filter) => 'challenges-filter-${filter.name}',
-              label: (filter) => switch (filter) {
-                ChallengeFilter.all => l10n.challengesFilterAll,
-                ChallengeFilter.films => l10n.challengeFilms,
-                ChallengeFilter.actors => l10n.collectionsActors,
-                ChallengeFilter.directors => l10n.statsDirectors,
-                ChallengeFilter.studios => l10n.collectionsStudios,
-                ChallengeFilter.joined => l10n.challengesFilterJoined,
-                ChallengeFilter.completed => l10n.challengesFilterCompleted,
-              },
-              // Not kinds, but where you stand with them.
-              iconOf: (filter) => switch (filter) {
-                ChallengeFilter.joined => BootstrapIcons.person_check,
-                ChallengeFilter.completed => BootstrapIcons.check_circle,
-                _ => null,
-              },
-              onSelected: (filter) => setState(() => _filter = filter),
-            ),
-          ),
+        SizedBox(height: _glassWide ? 28 : 20),
+        if (_glassWide && roomy)
+          // One line: what to show, and the way to a certain one.
+          Row(
+            children: [
+              Expanded(
+                child: _query.isEmpty
+                    ? _filters(l10n, ios: ios)
+                    : const SizedBox.shrink(),
+              ),
+              const SizedBox(width: 24),
+              SizedBox(width: 380, child: _finder()),
+            ],
+          )
+        else ...[
+          _finder(),
+          if (_query.isEmpty) ...[
+            const SizedBox(height: 10),
+            _filters(l10n, ios: ios),
+          ],
         ],
       ],
     );
   }
 
-  Widget _activityList(AppLocalizations l10n, int most) => Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          FilmHeading(l10n.challengesActivityTitle),
-          ChallengeActivity(
-            events: _activity.take(most).toList(),
-            named: true,
-            onOpen: (event) => _open(event.challenge),
-          ),
-        ],
+  Widget _finder() => ChallengeSearch(
+        controller: _search,
+        known: [..._mine, ...?_curated],
+        found: const [],
+        searching: false,
+        recent: widget.recent,
+        onTyped: _onTyped,
+        onSearch: _onSearch,
+        onOpen: (challenge) => _open(challenge.key, challenge: challenge),
       );
+
+  Widget _filters(AppLocalizations l10n, {required bool ios}) {
+    final values = [
+      for (final filter in ChallengeFilter.values)
+        // A server that has none yet.
+        if (filter != ChallengeFilter.actors ||
+            (_curated ?? const []).any((c) => c.group == 'actors'))
+          filter,
+    ];
+    String keyOf(ChallengeFilter filter) => 'challenges-filter-${filter.name}';
+    String label(ChallengeFilter filter) => switch (filter) {
+          ChallengeFilter.all => l10n.challengesFilterAll,
+          ChallengeFilter.films => l10n.challengeFilms,
+          ChallengeFilter.actors => l10n.collectionsActors,
+          ChallengeFilter.directors => l10n.statsDirectors,
+          ChallengeFilter.studios => l10n.collectionsStudios,
+          ChallengeFilter.joined => l10n.challengesFilterJoined,
+          ChallengeFilter.completed => l10n.challengesFilterCompleted,
+        };
+    void choose(ChallengeFilter filter) => setState(() => _filter = filter);
+    if (ios) {
+      return IosChips<ChallengeFilter>(
+        values: values,
+        selected: _filter,
+        keyOf: keyOf,
+        label: label,
+        onSelected: choose,
+      );
+    }
+    // On one line; phones move it.
+    return SingleChildScrollView(
+      scrollDirection: Axis.horizontal,
+      child: CalmTabs<ChallengeFilter>(
+        values: values,
+        selected: _filter,
+        keyOf: keyOf,
+        label: label,
+        // Not kinds, but where you stand with them.
+        iconOf: (filter) => switch (filter) {
+          ChallengeFilter.joined => BootstrapIcons.person_check,
+          ChallengeFilter.completed => BootstrapIcons.check_circle,
+          _ => null,
+        },
+        onSelected: choose,
+      ),
+    );
+  }
+
+  Widget _activityList(AppLocalizations l10n, int most) {
+    Widget events(List<ChallengeEvent> events) => ChallengeActivity(
+          events: events,
+          named: true,
+          onOpen: (event) => _open(event.challenge),
+        );
+    final shown = _activity.take(_glassWide ? 6 : most).toList();
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        FilmHeading(l10n.challengesActivityTitle),
+        if (_glassWide)
+          Container(
+            decoration: FilmPanel.look,
+            padding: const EdgeInsets.fromLTRB(24, 16, 24, 16),
+            // Side by side when there are enough for it.
+            child: shown.length < 4
+                ? events(shown)
+                : Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Expanded(
+                          child: events([
+                        for (final (index, event) in shown.indexed)
+                          if (index.isEven) event,
+                      ])),
+                      const SizedBox(width: 48),
+                      Expanded(
+                          child: events([
+                        for (final (index, event) in shown.indexed)
+                          if (index.isOdd) event,
+                      ])),
+                    ],
+                  ),
+          )
+        else
+          events(shown),
+      ],
+    );
+  }
 
   Widget _list(AppLocalizations l10n, {required bool showActivity}) {
     final curated = _curated;
@@ -344,9 +462,10 @@ class _ChallengesScreenState extends State<ChallengesScreen> {
       );
     }
     if (curated == null) {
-      return const Padding(
-        padding: EdgeInsets.only(top: 8),
-        child: ShimmerLoading(LoadingShape.posters),
+      return Padding(
+        padding: const EdgeInsets.only(top: 8),
+        child: ShimmerLoading(
+            isGlassLook(context) ? LoadingShape.shelves : LoadingShape.posters),
       );
     }
     if (_query.isNotEmpty) return _results(l10n, curated);
@@ -414,7 +533,11 @@ class _ChallengesScreenState extends State<ChallengesScreen> {
     final groups = [
       if (invited.isNotEmpty)
         (l10n.challengesGroupInvites, _cards(invited, invited: true)),
-      if (going.isNotEmpty) (l10n.challengesGroupContinue, _cards(going)),
+      if (going.isNotEmpty)
+        (
+          l10n.challengesGroupContinue,
+          isGlassLook(context) ? _shelf(going) : _cards(going),
+        ),
       if (showActivity) (null, _activityList(l10n, 3)),
       for (final group in _makersFirst(sagaGroups(rest)))
         (
@@ -443,9 +566,23 @@ class _ChallengesScreenState extends State<ChallengesScreen> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           for (final (index, (title, content)) in groups.indexed) ...[
-            if (index > 0) const SizedBox(height: 44),
-            if (title != null) FilmHeading(title),
-            content,
+            if (index > 0)
+              SizedBox(
+                  height: isGlassPhone(context)
+                      ? 34
+                      : _glassWide
+                          ? 52
+                          : 44),
+            IosAppear(
+              index: index,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  if (title != null) FilmHeading(title),
+                  content,
+                ],
+              ),
+            ),
           ],
         ],
       );
@@ -455,6 +592,22 @@ class _ChallengesScreenState extends State<ChallengesScreen> {
       LayoutBuilder(builder: (context, constraints) {
         final l10n = context.l10n;
         final whole = _whole.contains(group);
+        void toggle() =>
+            setState(() => whole ? _whole.remove(group) : _whole.add(group));
+        // A row to go through; its name opens it as a list.
+        if (isGlassLook(context) && !whole && name.isNotEmpty) {
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              FilmHeading(
+                name,
+                key: ValueKey('sagas-more-$group'),
+                onTap: sagas.length > 1 ? toggle : null,
+              ),
+              _shelf(sagas),
+            ],
+          );
+        }
         // Whole rows, however many columns [_cards] makes of the width.
         final few = _columns(constraints.maxWidth) == 2 ? 4 : 3;
         return Column(
@@ -470,8 +623,7 @@ class _ChallengesScreenState extends State<ChallengesScreen> {
                         text: whole
                             ? l10n.filmShowLessTakes
                             : '${l10n.overviewSeeAll} ${sagas.length}',
-                        onTap: () => setState(() =>
-                            whole ? _whole.remove(group) : _whole.add(group)),
+                        onTap: toggle,
                       ),
               ),
             _cards(whole || name.isEmpty ? sagas : sagas.take(few).toList()),
@@ -489,24 +641,53 @@ class _ChallengesScreenState extends State<ChallengesScreen> {
     );
   }
 
-  static int _columns(double width) => (width / 340).floor().clamp(1, 3);
+  /// Cards side by side, built as they come into view.
+  Widget _shelf(List<WatchChallenge> challenges) {
+    final large = !isGlassPhone(context);
+    // One alone has the width to itself.
+    if (challenges.length == 1) return _cards(challenges);
+    return _Shelf(
+      // Another row when what it holds changes.
+      key: ValueKey('shelf-${challenges.first.key}-${challenges.length}'),
+      height: ChallengeIosCard.shelfHeight(context, challenges, large: large),
+      artHeight: large ? 206 : null,
+      gap: large ? 20 : 12,
+      width: large
+          ? ChallengeIosCard.largeWidth
+          : math.min(ChallengeIosCard.shelfWidth,
+              MediaQuery.sizeOf(context).width - 72),
+      count: challenges.length,
+      card: (index) => _card(challenges[index], invited: false),
+    );
+  }
+
+  int _columns(double width) => _glassWide
+      ? (width / 400).floor().clamp(2, 4)
+      : (width / 340).floor().clamp(1, 3);
 
   Widget _cards(List<WatchChallenge> challenges, {bool invited = false}) =>
       LayoutBuilder(builder: (context, constraints) {
         final columns = _columns(constraints.maxWidth);
-        if (challenges.length == 1 && columns > 1) {
+        if (challenges.length == 1 && columns > 1 && !_glassWide) {
           return _card(challenges.single, invited: invited, beside: true);
         }
+        final gap = _glassWide ? 20.0 : 32.0;
         return Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             for (var row = 0; row < challenges.length; row += columns) ...[
-              if (row > 0) const SizedBox(height: 32),
+              if (row > 0)
+                SizedBox(
+                    height: isGlassPhone(context)
+                        ? 16
+                        : _glassWide
+                            ? 20
+                            : 32),
               Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   for (var i = row; i < row + columns; i++) ...[
-                    if (i > row) const SizedBox(width: 32),
+                    if (i > row) SizedBox(width: gap),
                     Expanded(
                       child: i < challenges.length
                           ? _card(challenges[i], invited: invited)
@@ -526,12 +707,21 @@ class _ChallengesScreenState extends State<ChallengesScreen> {
     bool beside = false,
   }) {
     final l10n = context.l10n;
-    final card = ChallengeCard(
-      key: ValueKey('challenge-${challenge.key}'),
-      challenge: challenge,
-      beside: beside,
-      onTap: () => _open(challenge.key, challenge: challenge),
-    );
+    final key = ValueKey('challenge-${challenge.key}');
+    void open() => _open(challenge.key, challenge: challenge);
+    final Widget card = isGlassLook(context)
+        ? ChallengeIosCard(
+            key: key,
+            challenge: challenge,
+            large: !isGlassPhone(context),
+            onTap: open,
+          )
+        : ChallengeCard(
+            key: key,
+            challenge: challenge,
+            beside: beside,
+            onTap: open,
+          );
     if (!invited) return card;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -557,4 +747,60 @@ class _ChallengesScreenState extends State<ChallengesScreen> {
       ],
     );
   }
+}
+
+/// A row of cards of one size that goes on sideways.
+class _Shelf extends StatefulWidget {
+  const _Shelf({
+    super.key,
+    required this.height,
+    required this.width,
+    required this.gap,
+    required this.count,
+    required this.card,
+    this.artHeight,
+  });
+
+  final double height;
+
+  /// Of the pictures on top of the cards.
+  final double? artHeight;
+
+  /// Of one card.
+  final double width;
+  final double gap;
+  final int count;
+  final Widget Function(int index) card;
+
+  @override
+  State<_Shelf> createState() => _ShelfState();
+}
+
+class _ShelfState extends State<_Shelf> {
+  final _scroll = ScrollController();
+
+  @override
+  void dispose() {
+    _scroll.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => SizedBox(
+        height: widget.height,
+        child: RowEnds(
+          controller: _scroll,
+          artHeight: widget.artHeight,
+          child: ListView.separated(
+            controller: _scroll,
+            scrollDirection: Axis.horizontal,
+            // Runs on to the edges of the screen.
+            clipBehavior: Clip.none,
+            itemCount: widget.count,
+            separatorBuilder: (_, __) => SizedBox(width: widget.gap),
+            itemBuilder: (context, index) =>
+                SizedBox(width: widget.width, child: widget.card(index)),
+          ),
+        ),
+      );
 }

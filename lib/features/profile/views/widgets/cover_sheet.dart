@@ -285,8 +285,6 @@ class _CoverSheetState extends State<CoverSheet> {
                   avatarUrl: widget.profile.avatarUrl,
                   initial: widget.profile.username,
                   backgroundColor: HomeLook.accent,
-                  framed: false,
-                  animate: false,
                   ringWidth: 0,
                 ),
               ),

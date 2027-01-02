@@ -53,7 +53,6 @@ class ReviewParser {
       reaction: _reactionOrNull(json['reaction'] as String?),
       authorReactions: FilmReaction.listFromApi(
           json['author_reactions'] as List<dynamic>? ?? const []),
-      authorFrame: json['author_frame'] as String?,
       body: json['body'] as String,
       tag: TakeTag.fromApi(json['tag'] as String?),
       imageUrl: json['image_url'] as String?,
@@ -91,6 +90,8 @@ class ReviewParser {
           _pollOption(option as Map<String, dynamic>),
       ],
       myPollOptionId: (json['my_poll_option_id'] as num?)?.toInt(),
+      archived: json['archived'] as bool?,
+      editableUntil: DateTime.tryParse(json['editable_until'] as String? ?? ''),
     );
   }
 
@@ -128,13 +129,13 @@ class ReviewParser {
       parentId: (json['parent_id'] as num?)?.toInt(),
       createdAt: DateTime.tryParse(json['created_at'] as String? ?? ''),
       isMine: json['is_mine'] as bool? ?? false,
+      edited: json['edited'] as bool? ?? false,
       likes: (json['likes'] as num?)?.toInt() ?? 0,
       dislikes: (json['dislikes'] as num?)?.toInt() ?? 0,
       myVote: _topicVoteOrNull(json['my_vote']),
       stance: ReviewStance.fromApi(json['stance']),
       imageUrl: json['image_url'] as String?,
       authorAvatarUrl: json['author_avatar'] as String?,
-      authorFrame: json['author_frame'] as String?,
     );
   }
 
@@ -150,7 +151,6 @@ class ReviewParser {
       userId: (user['id'] as num).toInt(),
       username: user['username'] as String,
       avatarUrl: user['avatar'] as String?,
-      frame: user['equipped_frame'] as String?,
       reaction: _reaction(json['reaction'] as String),
       updatedAt: DateTime.parse(json['updated_at'] as String),
       takeId: (take?['id'] as num?)?.toInt(),

@@ -18,6 +18,7 @@ import '../../data/friend_activity.dart';
 import '../../data/profile_repository.dart';
 import 'day_calendar.dart';
 import 'profile_loading.dart';
+import '../../../../core/widgets/ios_glass.dart';
 
 /// A friend's days with films on a calendar: what they watched, wrote and
 /// liked. On your own profile, what your friends see.
@@ -409,7 +410,10 @@ class _Words extends StatelessWidget {
                   if (said.isNotEmpty) _line(said, lines: 4),
                   if (name.isNotEmpty)
                     _line(name,
-                        muted: said.isNotEmpty, underline: hovered, lines: 2),
+                        muted: said.isNotEmpty,
+                        // In the glass look the card lights up instead.
+                        underline: hovered && !isGlassLook(context),
+                        lines: 2),
                 ],
                 if (about.isNotEmpty)
                   Padding(

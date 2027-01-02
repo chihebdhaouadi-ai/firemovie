@@ -2,6 +2,7 @@ import 'package:bootstrap_icons/bootstrap_icons.dart';
 import 'package:flutter/material.dart';
 
 import '../../../../core/l10n_context.dart';
+import '../../../../core/widgets/app_toast.dart';
 import '../../../../core/widgets/game_parts.dart';
 import '../../../../core/widgets/luxe_chip.dart';
 import '../../data/api_review_repository.dart';
@@ -56,9 +57,8 @@ class _TopicVoteRowState extends State<TopicVoteRow> {
         _counts = previousCounts;
         _mine = previousMine;
       });
-      ScaffoldMessenger.maybeOf(context)?.showSnackBar(
-        SnackBar(content: Text(context.l10n.reviewVoteFailed)),
-      );
+      ScaffoldMessenger.maybeOf(context)
+          ?.toastFailed(context.l10n.reviewVoteFailed);
     }
   }
 

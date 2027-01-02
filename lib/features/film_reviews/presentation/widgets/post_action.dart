@@ -1,7 +1,10 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/ios_motion.dart';
 import '../../../../core/motion.dart';
+import '../../../../core/theme/ios_icons.dart';
 import '../../../../core/theme/home_look.dart';
+import '../../../../core/widgets/ios_glass.dart';
 import '../../../home/views/widgets/calm/calm_controls.dart';
 
 /// One thing to do with a post, under it: a heart, a reply, sending it on.
@@ -38,6 +41,8 @@ class PostAction extends StatelessWidget {
   Widget build(BuildContext context) {
     final on = color ?? HomeLook.accent;
     final text = this.text;
+    final icon = platformIcon(context, this.icon);
+    final ios = isGlassPhone(context);
     return CalmTap(
       onTap: onTap,
       radius: 22,
@@ -50,9 +55,10 @@ class PostAction extends StatelessWidget {
           widthFactor: 1,
           child: AnimatedContainer(
             duration: calmMotion(HomeLook.hover),
-            height: 44,
-            constraints: const BoxConstraints(minWidth: 48),
-            padding: const EdgeInsets.symmetric(horizontal: 15),
+            // Lower than the finger's room around it on iPhone.
+            height: ios ? 36 : 44,
+            constraints: BoxConstraints(minWidth: ios ? 42 : 48),
+            padding: EdgeInsets.symmetric(horizontal: ios ? 12 : 15),
             decoration: BoxDecoration(
               color: selected
                   ? on.withValues(alpha: hovered ? .24 : .16)
@@ -65,35 +71,72 @@ class PostAction extends StatelessWidget {
               mainAxisSize: MainAxisSize.min,
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                AnimatedSwitcher(
-                  duration: calmMotion(const Duration(milliseconds: 220)),
-                  switchInCurve: Curves.easeOutBack,
-                  transitionBuilder: (child, animation) =>
-                      ScaleTransition(scale: animation, child: child),
-                  child: Icon(
-                    icon,
-                    key: ValueKey(icon),
-                    size: 17,
-                    color: selected ? on : HomeLook.body,
+                IosBurst(
+                  on: selected,
+                  color: on,
+                  size: 66,
+                  child: AnimatedSwitcher(
+                    duration: calmMotion(const Duration(milliseconds: 220)),
+                    switchInCurve: Curves.easeOutBack,
+                    transitionBuilder: (child, animation) =>
+                        ScaleTransition(scale: animation, child: child),
+                    child: Icon(
+                      icon,
+                      key: ValueKey(icon),
+                      size: isGlassLook(context) ? 18 : 17,
+                      color: selected ? on : HomeLook.body,
+                    ),
                   ),
                 ),
                 if (text != null) ...[
                   const SizedBox(width: 7),
-                  Text(
-                    text,
-                    maxLines: 1,
-                    style: HomeLook.text(15,
-                            weight: FontWeight.w500,
-                            color: selected ? on : HomeLook.ink)
-                        .copyWith(fontFeatures: const [
-                      FontFeature.tabularFigures(),
-                    ]),
+                  _Rolling(
+                    text: text,
+                    child: Text(
+                      text,
+                      maxLines: 1,
+                      style: HomeLook.text(15,
+                              weight: FontWeight.w500,
+                              color: selected ? on : HomeLook.ink)
+                          .copyWith(fontFeatures: const [
+                        FontFeature.tabularFigures(),
+                      ]),
+                    ),
                   ),
                 ],
               ],
             ),
           ),
         ),
+      ),
+    );
+  }
+}
+
+/// A number that rolls to its next one on iPhone.
+class _Rolling extends StatelessWidget {
+  const _Rolling({required this.text, required this.child});
+
+  final String text;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    if (!IosMotion.on(context)) return child;
+    return ClipRect(
+      child: AnimatedSwitcher(
+        duration: const Duration(milliseconds: 320),
+        switchInCurve: IosMotion.smooth,
+        switchOutCurve: Curves.easeIn,
+        transitionBuilder: (child, shown) => SlideTransition(
+          position: Tween(
+            // The new one comes from below, the old one leaves over the top.
+            begin: Offset(0, child.key == ValueKey(text) ? .8 : -.8),
+            end: Offset.zero,
+          ).animate(shown),
+          child: FadeTransition(opacity: shown, child: child),
+        ),
+        child: KeyedSubtree(key: ValueKey(text), child: child),
       ),
     );
   }

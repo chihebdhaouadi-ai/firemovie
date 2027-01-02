@@ -1,6 +1,7 @@
 import 'package:bootstrap_icons/bootstrap_icons.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
+import '../../../core/motion.dart';
 
 /// One headline shown in the ticker: the movie card thumbnail + the news text.
 @immutable
@@ -156,7 +157,7 @@ class _TickerScrollerState extends State<_TickerScroller>
   void didChangeDependencies() {
     super.didChangeDependencies();
     // Respect "reduce motion": the headlines stay readable but don't move.
-    _reduceMotion = MediaQuery.disableAnimationsOf(context);
+    _reduceMotion = !motionEnabled(context);
     _updatePaused();
   }
 

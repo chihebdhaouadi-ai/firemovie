@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
+import '../../../../core/motion.dart';
 import '../../../film_reviews/domain/take.dart';
 import '../../../film_reviews/domain/vote_kind.dart';
 
@@ -72,7 +73,7 @@ class _ReactiveFireBorderState extends State<ReactiveFireBorder>
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    if (MediaQuery.disableAnimationsOf(context)) {
+    if (!motionEnabled(context)) {
       _flicker.stop();
     } else if (!_flicker.isAnimating) {
       _flicker.repeat();

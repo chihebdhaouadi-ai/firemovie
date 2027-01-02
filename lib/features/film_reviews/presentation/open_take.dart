@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../core/l10n_context.dart';
+import '../../../core/widgets/app_toast.dart';
 import '../../find/data/movie.dart' show ServerFailure;
 import '../../home/data/home_models.dart';
 import '../data/api_review_repository.dart';
@@ -8,6 +9,24 @@ import '../data/review_repository.dart';
 import '../domain/take.dart';
 import '../data/take_actions_repository.dart';
 import 'topic_detail_screen.dart';
+
+/// Opens [item] on its own page: takes and topics share one. Done when the
+/// reader is back.
+Future<void> openTakePage(
+  BuildContext context,
+  FeedItem item, {
+  ReviewRepository? reviews,
+  bool atReplies = false,
+}) =>
+    Navigator.of(context).push<void>(
+      MaterialPageRoute<void>(
+        builder: (_) => TopicDetailScreen(
+          item: item,
+          repository: reviews,
+          openAtReplies: atReplies,
+        ),
+      ),
+    );
 
 /// Opens take [takeId] on its own page (takes and topics share the topic
 /// page), as when tapping a share or mention notification.
@@ -26,10 +45,10 @@ Future<void> openTakeById(
   try {
     item = await (actions ?? ApiTakeActionsRepository()).fetchTake(takeId);
   } on ServerFailure {
-    messenger?.showSnackBar(SnackBar(content: Text(l10n.notificationTakeGone)));
+    messenger?.toastFailed(l10n.notificationTakeGone);
     return;
   } catch (_) {
-    messenger?.showSnackBar(SnackBar(content: Text(l10n.reviewTakesFailed)));
+    messenger?.toastFailed(l10n.reviewTakesFailed);
     return;
   }
   // Takes and topics share one page: the post, then its comments.
@@ -63,13 +82,12 @@ Future<void> openFilmTake(
     final takes = await repository.fetchTakes(filmId);
     final found = takes.where((t) => t.id == takeId);
     if (found.isEmpty) {
-      messenger
-          ?.showSnackBar(SnackBar(content: Text(l10n.notificationTakeGone)));
+      messenger?.toastFailed(l10n.notificationTakeGone);
       return;
     }
     take = found.first;
   } catch (_) {
-    messenger?.showSnackBar(SnackBar(content: Text(l10n.reviewTakesFailed)));
+    messenger?.toastFailed(l10n.reviewTakesFailed);
     return;
   }
   await navigator.push<void>(

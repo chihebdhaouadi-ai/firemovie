@@ -1,9 +1,11 @@
 import 'package:bootstrap_icons/bootstrap_icons.dart';
 import 'package:flutter/material.dart';
 
+import '../../../../core/theme/app_icons.dart';
 import '../../../../core/session.dart';
 import '../../../../core/auth/auth_gate.dart';
 import '../../../../core/l10n_context.dart';
+import '../../../../core/widgets/app_toast.dart';
 import '../../../../core/widgets/luxe_palette.dart';
 import '../../../film_reviews/data/api_review_repository.dart';
 import '../../../film_reviews/data/review_repository.dart';
@@ -101,18 +103,15 @@ class _ExploreActionRowState extends State<ExploreActionRow> {
         _saved = updated.isSaved;
       });
       widget.onChanged?.call(updated);
-      messenger
-        ?..hideCurrentSnackBar()
-        ..showSnackBar(SnackBar(
-          content: Text(saved ? l10n.takeSavedToast : l10n.takeUnsavedToast),
-        ));
+      messenger?.toastSaved(saved ? l10n.takeSavedToast : l10n.takeUnsavedToast,
+          saved: saved);
     } catch (_) {
       if (!mounted) return;
       setState(() {
         _saving = false;
         _saved = !saved;
       });
-      messenger?.showSnackBar(SnackBar(content: Text(l10n.takeSaveFailed)));
+      messenger?.toastFailed(l10n.takeSaveFailed);
     }
   }
 
@@ -150,7 +149,7 @@ class _ExploreActionRowState extends State<ExploreActionRow> {
         if (widget.foregroundColor == null) const SizedBox(width: 8),
         _ActionButton(
           key: Key('explore-send-${take.id}'),
-          icon: BootstrapIcons.send,
+          icon: AppIcons.share,
           label: l10n.takeActionShare,
           foregroundColor: widget.foregroundColor,
           onTap: _share,

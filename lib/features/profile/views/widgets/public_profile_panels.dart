@@ -8,6 +8,7 @@ import '../../../home/bloc/home_screen_state.dart' show SectionContent;
 import '../../../home/views/widgets/collections/top_five.dart';
 import '../../../home/views/home_navigation.dart' show openOverview;
 import '../../../home/views/widgets/calm/calm_controls.dart';
+import '../../../home/views/widgets/calm/ios_parts.dart';
 import '../../../home/views/widgets/calm/calm_poster.dart';
 import '../../../home/views/widgets/collections/list_shelf.dart' show ListWall;
 import '../../../movie_lists/data/movie_list_repository.dart';
@@ -67,9 +68,8 @@ class _PublicProfileCollectionsState extends State<PublicProfileCollections> {
           ),
         if (part != null) ...[
           if (top.isNotEmpty) const SizedBox(height: 48),
-          CalmTabs<_Part>(
-            // Under the tabs of the profile.
-            tone: CalmTabsTone.quiet,
+          PageTabs<_Part>(
+            quiet: true,
             values: parts,
             selected: part,
             label: (part) => switch (part) {

@@ -49,11 +49,32 @@ Follow the pattern already used inside the feature you touch.
 - `ApiClient` (`lib/features/find/data/api_client.dart`) wraps `package:http`, adds the
   `Authorization: Token <key>` header, and reports HTTP 401 to `Session.reportUnauthorized`
   so `AuthCubit` drops back to guest.
+- `ApiClient.written` tells the address of everything that was sent and saved. The popcorn bucket
+  listens: one place hears every like, comment and film, whatever screen it came from.
 - The app uses two generations of backend endpoints:
   - Legacy `/api/film/get_*` and `add_*` (home lists).
   - New REST `/api/lists/`, `/api/films/`, `/api/takes/`, `/api/social/`, `/api/articles/`,
     `/api/upcoming/`, `/api/account/`.
   The full endpoint list is in the backend repo: `docs/api.md`.
+
+## Notifications
+
+A card is a `NotificationItem` (`features/social/data/notification_models.dart`); `NotificationKind`
+has one value for each kind the server sends. A new kind needs four things: its value there, its words
+in `noticeCopy`, its picture in `NoticePicture` (both are exhaustive switches, so the compiler asks for
+them), and a sample in `test/features/social/notice_samples.dart`, which the tests then show in every
+language and size. Kinds this app does not know, and cards whose subject is gone, are left out.
+
+- `NotificationsCubit` holds the list and everything that is answered on it. The page and the banners
+  share it, `NoticeLeads` (where a card leads) and `showNoticeReply`.
+- `NoticeHost` (in `MaterialApp.builder`, under `StreakHost`) turns live events into banners. Events
+  carry ids only: it reads the card or the chat first. `NotificationSwitches.current` is what may
+  interrupt, as last read on this device.
+- The bell asks for its number alone (`unreadNotifications`), not for the list.
+- The list must not blink: `NoticesComing` stands exactly where the cards will (a test measures it),
+  the first cards fade in on its grounds (`NoticeLanding`), and the list has keys and no builder, so
+  that a card that moves down for a new one stays the same card.
+- On a sheet, say what went wrong on the sheet (`NoticeProblem`): the page's small messages lie under it.
 
 ## Realtime
 
@@ -126,11 +147,23 @@ there, between the side nav and the rail. Code outside the column reaches it thr
 `CenterNavigatorScope.of(context)` (`lib/core/layout/center_navigator.dart`); code inside
 uses `Navigator.of(context)` as usual. Named routes (`/`, login) need the root navigator
 (`rootNavigator: true`). A `NavigatorObserver` tells the side nav which page is open so it
-highlights the right item. Explore fills its column, so the mouse wheel works over the margins, and keeps its posts 798 pt wide (1184 with its side column, like the other pages: `PageWidth`), centred; other content keeps its readable width
+highlights the right item. Explore fills its column, so the mouse wheel works over the margins, and keeps its posts 880 pt wide (1328 with its side column, like the other pages: `PageWidth`), centred; other content keeps its readable width
 (`tokens.maxContentWidth`, the inbox panes). The web build fills the browser window
 (`web/index.html`); the old iPhone frame is gone. That page also gives phone browsers the app's
 colour for their bars (from the `theme-color` Flutter writes), keeps `#app` inside the safe area,
 which Flutter cannot see on the web, and stops iOS zooming in on text fields.
+
+## Popcorn Bucket
+
+`StreakHost` (`lib/features/streak/views/streak_host.dart`) stands over the navigator in `main.dart`.
+It provides the `StreakCubit`, follows `AuthCubit`, shows what happens to the bucket over any page
+and keeps the evening notice planned. Widgets read it with `StreakCubit.watch(context)`, which is
+null where there is no host (tests of single screens) or no bucket: then they draw nothing.
+
+The server counts the days; the app never adds one itself. `PopcornPile` moves the popcorn in steps of
+1/120 s (position based: pieces are pushed apart, kept inside the glass and drawn to the middle
+over the rim) and stops its ticker when everything lies still. Lengths are in heights of the bucket, so the same
+pile fits a bar, a page and a picture.
 
 ## Persistence on device
 
@@ -145,6 +178,16 @@ for devices in any other language. Japanese and Korean letters are not in the bu
 from the device, or from Noto on the web. All user-facing strings go through `context.l10n`.
 
 ## Theme and design system
+
+The glass look is behind `isGlassLook` (`core/widgets/ios_glass.dart`): the iPhone app, the web app on every device and the Mac app. It has glass surfaces, Cupertino icons, cards and artwork-led pages; the Android app keeps the older look (rules for both in [brand.md](brand.md)). Widget tests run as Android unless they ask for `TargetPlatformVariant.only(TargetPlatform.iOS)`.
+
+Wide pages are built from: `UnderTopBar` (`core/widgets/under_top_bar.dart`), which lets a page run on under the shell's bar and puts `art` or a `backdrop` behind its top; `PageArt`, a picture read 24 points wide and stretched, which blurs it for nothing; `TitledPage`, a title and what it lists; `RowEnds` round sideways rows; `PostGround`, `CardGround` and `IosGroup` as grounds; `GlassLift` under the mouse; `PosterFan`, `GlassSegments` and `showAppSheet`. `TopBarScope` tells pages how tall the bar and how wide the side panel is. The centre navigator has its own `HeroController`, so posters fly there too.
+
+A film's feelings are asked for with `FeelingPicker` (`film_reviews/presentation/widgets/feeling_comb.dart`): the line that answers and the `FeelingComb` under it. The film page and the window for writing a take both use it, and the guide uses the comb alone. `CombLayout` and `hexagon` (`core/widgets/honeycomb.dart`) hold the geometry, also for the loading shape. Cells take taps in their own outline (`HexClipper`), since their corners overlap the next row's. What the viewer changes counts at once through `MovieReviewSummary.felt`.
+
+Messages go through `ScaffoldMessengerState.toast`, `toastRemoved`, `toastInfo`, `toastSaved` and `toastFailed` (`core/widgets/app_toast.dart`), never through a `SnackBar` of one's own. A message keeps its own time, shared by all the pages that show it. `ToastWidth` puts it in the middle of a wide page; what a page has at its bottom to write in goes in a `ToastFloor`, and messages stay above it. In tests, one with a button moves until it leaves: use `pump` with a time, not `pumpAndSettle`.
+
+One-column phone pages ask `isGlassPhone` (under 640 wide) and are built from `home/views/widgets/calm/ios_parts.dart`: `IosTitle`, `IosChips`, `IosGroup` and `IosRow`, `GlassButton` and `IosPageBar`. `PageTabs` picks chips on phones of this look and `CalmTabs` elsewhere; `iosIcon` picks between a Cupertino and a Bootstrap icon, and `platformIcon` (`core/theme/ios_icons.dart`) looks the match up, which `CalmPill`, `PostAction` and the menus do by themselves: name the Bootstrap icon and add its match to the map. `FilmIosHero` also leads a challenge's page. The open search on iPhone (`_panel` in `find_film_screen.dart`) asks only for its open tab: `/api/films/suggest` for All and Cast and crew, members for All and Members, and the full film search for Films alone. Tests: `test/features/home/ios_look_test.dart` and `ios_pages_test.dart`.
 
 The wide signed-in Home and its shell use `HomeLook` (`lib/core/theme/home_look.dart`): warm
 white or true black, soft greys, one sage accent, IBM Plex Sans. It is separate from `AppPalette`
@@ -168,9 +211,36 @@ files in `assets/fonts/` are not declared, so they do not ship.
 ## Animations
 
 `lottie` for the angel bird (`assets/angel_bird.json`), loading (`film_loading.json`),
-`flamefire.json`, header sparkles/XP star/arrow, profile frames (`assets/lottie/frame_*.json`)
-and badges (`assets/lottie/badge_*.json`). `header_bell.json`, `header_pulse.json` and
+`flamefire.json`, header sparkles/arrow. `header_bell.json`, `header_pulse.json` and
 `assets/arrow.json` are bundled but not referenced from current code.
+
+The glass look has its own set in `lib/core/ios_motion.dart`; everything in it is off on Android and
+with Reduce Motion (`IosMotion.on`). Ask `motionEnabled(context)`, never
+`MediaQuery.disableAnimationsOf`: on the web that is always on (`stillPictures` in `core/motion.dart`),
+because a moving `Image` reads its picture again when its page comes back, and in a browser it is gone
+by then and stays black.
+
+- `IosMotion.spring` for what a finger did, `IosMotion.smooth` for what comes by itself. Use these
+  instead of new curves and lengths.
+- `CalmTap` sinks when pressed (`sinks: false` for rows of a group, which light up instead).
+- `IosAppear` brings something in once; `play: false` for what was only scrolled to, `afterPage`
+  for what a flying poster would cover.
+- `IosStretch` moves a page's top picture at paint time. Do not rebuild on scroll inside a
+  `SingleChildScrollView`: a page laid out while it is pulled down jumps back to its top.
+- `IosBurst` plays `assets/lottie/ios_burst.json`, drawn for the app, in the colour it is given.
+- `iosPosterTag` + `openOverview(heroTag:)` tie a poster to the film page it opens.
+- `IosStepTurn` asks one question after another on a page. The old and the new one are never there
+  together, so they can share a `Form` and its fields.
+- `IosShake` for a refusal, `IosPop` for something that changed.
+- `IosScene` (`lib/core/widgets/ios_scene.dart`) plays the drawings of
+  `tool/lottie/make_ios_scenes.py`: once up to the marker `loop`, then that part round and round.
+  Change the script and run it, not the JSON files.
+
+`WebPageTransitionsBuilder` (`lib/core/widgets/page_change.dart`) changes pages on the web: a rise and a
+fade on wide windows, from the end side on phones, and nothing after a browser's own swipe back.
+
+`IosTextScaler` (`lib/core/theme/text_size.dart`) sets text on phones of the glass look at 94 %, never making
+small text smaller; the person's own text size applies on top.
 
 ## Google sign-in
 
@@ -251,8 +321,9 @@ the motion off in `test/flutter_test_config.dart`, because a loop never settles.
 ## Choices kept on the device
 
 Device-only choices are `ValueNotifier`s over SharedPreferences, loaded in `main.dart`:
-`AppLocale`, `AppThemeMode` and `ShowSpoilers`. A widget that covers spoilers mixes in
-`FollowsShowSpoilers`.
+`AppLocale`, `AppThemeMode`, `ShowSpoilers` and `EveningReminder.wanted`. A widget that covers
+spoilers mixes in `FollowsShowSpoilers`. The streak also keeps the day of the last warning and of
+the last spill it showed (`streak_warned`, `streak_spilled`).
 
 ## Colours on wide windows
 

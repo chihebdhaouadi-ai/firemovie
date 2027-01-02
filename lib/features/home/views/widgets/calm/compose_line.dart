@@ -1,8 +1,12 @@
 import 'package:bootstrap_icons/bootstrap_icons.dart';
+import 'package:flutter/cupertino.dart' show CupertinoIcons;
 import 'package:flutter/material.dart';
 
 import '../../../../../core/l10n_context.dart';
+import '../../../../../core/layout/window_size.dart';
+import '../../../../../core/motion.dart';
 import '../../../../../core/theme/home_look.dart';
+import '../../../../../core/widgets/ios_glass.dart';
 import '../take_summary_card.dart' show TakeAvatar;
 import 'calm_controls.dart';
 
@@ -24,9 +28,50 @@ class ComposeLine extends StatelessWidget {
   final String? name;
   final String? avatarUrl;
 
+  /// The glass look: one capsule, as its search fields are, with a pencil for
+  /// Post.
+  Widget _capsule({required bool wide}) => CalmTap(
+        key: const ValueKey('compose-line'),
+        onTap: onTap,
+        radius: 28,
+        label: text,
+        builder: (context, hovered) => ExcludeSemantics(
+          child: AnimatedContainer(
+            duration: calmMotion(HomeLook.hover),
+            constraints: BoxConstraints(minHeight: wide ? 58 : 50),
+            padding: EdgeInsetsDirectional.fromSTEB(
+                wide ? 9 : 7, 5, wide ? 22 : 16, 5),
+            decoration: BoxDecoration(
+              color: hovered ? HomeLook.fillHover : HomeLook.fill,
+              borderRadius: BorderRadius.circular(28),
+            ),
+            child: Row(
+              children: [
+                WriterFace(name: name, url: avatarUrl, size: wide ? 40 : 34),
+                SizedBox(width: wide ? 14 : 12),
+                Expanded(
+                  child: Text(
+                    text,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: HomeLook.text(16, color: HomeLook.muted),
+                  ),
+                ),
+                const SizedBox(width: 12),
+                Icon(CupertinoIcons.square_pencil,
+                    size: 21, color: HomeLook.accent),
+              ],
+            ),
+          ),
+        ),
+      );
+
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
+    if (isGlassLook(context)) {
+      return _capsule(wide: WindowSizeClass.of(context).hasSideNav);
+    }
     return DecoratedBox(
       decoration: BoxDecoration(
         border: Border(bottom: BorderSide(color: HomeLook.line)),

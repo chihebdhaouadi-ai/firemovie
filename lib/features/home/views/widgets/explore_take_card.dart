@@ -11,6 +11,7 @@ import '../../../../core/auth/auth_gate.dart';
 import '../../../../core/l10n_context.dart';
 import '../../../../core/motion.dart';
 import '../../../../core/theme/app_theme.dart';
+import '../../../../core/widgets/app_toast.dart';
 import '../../../../core/widgets/luxe_palette.dart';
 import '../../../film_reviews/data/review_repository.dart';
 import '../../../film_reviews/data/take_actions_repository.dart';
@@ -145,9 +146,8 @@ class _ExploreTakeCardState extends State<ExploreTakeCard>
       if (identical(_take, optimistic)) {
         setState(() => _take = current);
       }
-      ScaffoldMessenger.maybeOf(context)?.showSnackBar(
-        SnackBar(content: Text(context.l10n.reviewVoteFailed)),
-      );
+      ScaffoldMessenger.maybeOf(context)
+          ?.toastFailed(context.l10n.reviewVoteFailed);
     }
   }
 

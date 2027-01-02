@@ -11,6 +11,7 @@ import '../../../../../core/motion.dart';
 import '../../../../../core/theme/app_palette.dart' show themed;
 import '../../../../../core/theme/home_look.dart';
 import '../../../../../core/theme/post_look.dart';
+import '../../../../../core/widgets/ios_glass.dart';
 import '../../../../movie_lists/data/movie_list.dart';
 import 'calm_controls.dart';
 import 'calm_poster.dart';
@@ -43,8 +44,8 @@ class CoverReel extends StatefulWidget {
 class _CoverReelState extends State<CoverReel> {
   /// Five places, the first cover in front and each next one a step behind
   /// it. A shorter list leaves the last ones open; a longer one goes on when
-  /// it is moved.
-  static const _slots = 5;
+  /// it is moved. The wide posts of the glass look have as many as fit.
+  static const _places = 5;
 
   /// How much of a cover shows beside the one in front of it.
   static const _shown = .64;
@@ -160,12 +161,17 @@ class _CoverReelState extends State<CoverReel> {
         builder: (context, constraints) {
           final films = _films.value;
           final count = math.max(1, films.length);
-          const across = 1 + (_slots - 1) * _shown;
+          final fits =
+              1 + ((constraints.maxWidth / _widest - 1) / _shown).floor();
+          final slots = isGlassLook(context)
+              ? math.max(_places, math.min(fits, count))
+              : _places;
+          final across = 1 + (slots - 1) * _shown;
           final width = math.min(constraints.maxWidth / across, _widest);
           final wide = width * across;
           final step = width * _shown;
-          final scrolls = count > _slots;
-          final length = width + (math.max(count, _slots) - 1) * step;
+          final scrolls = count > slots;
+          final length = width + (math.max(count, slots) - 1) * step;
           final radius = (width * .07).clamp(5.0, PostLook.posterRadius);
           final rtl = Directionality.of(context) == TextDirection.rtl;
 
@@ -246,7 +252,7 @@ class _CoverReelState extends State<CoverReel> {
                   return Stack(
                     clipBehavior: Clip.none,
                     children: [
-                      for (var i = _slots - 1; i >= count; i--) open(i),
+                      for (var i = slots - 1; i >= count; i--) open(i),
                       for (var i = math.min(last, count - 1);
                           i >= math.max(first, 0);
                           i--)

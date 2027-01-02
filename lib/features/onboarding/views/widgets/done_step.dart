@@ -3,6 +3,8 @@ import 'package:flutter/material.dart';
 
 import '../../../../core/l10n_context.dart';
 import '../../../../core/theme/home_look.dart';
+import '../../../../core/widgets/ios_glass.dart';
+import '../../../../core/widgets/ios_scene.dart';
 import '../../../find/data/movie.dart';
 import 'films_step.dart';
 
@@ -17,14 +19,20 @@ class DoneStep extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final film = this.film;
+    final ios = isGlassLook(context);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,
       children: [
+        if (ios) ...[
+          const IosScene('ios_done', height: 124),
+          const SizedBox(height: 10),
+        ],
         Semantics(
           header: true,
           child: Text(
             l10n.onboardingDoneTitle,
+            textAlign: ios ? TextAlign.center : null,
             style: HomeLook.text(32,
                 weight: FontWeight.w600,
                 color: HomeLook.ink,
@@ -33,7 +41,10 @@ class DoneStep extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 8),
-        Text(l10n.onboardingDoneBody, style: HomeLook.text(17, height: 1.45)),
+        Text(l10n.onboardingDoneBody,
+            textAlign: ios ? TextAlign.center : null,
+            style: HomeLook.text(ios ? 16 : 17,
+                height: 1.45, color: ios ? HomeLook.muted : null)),
         const SizedBox(height: 32),
         _Kind(name: l10n.onboardingTakeName, body: l10n.onboardingTakeBody),
         Container(

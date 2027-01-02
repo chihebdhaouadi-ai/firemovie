@@ -12,11 +12,11 @@ void main() {
 
   test('leaves other sizes and native platforms alone', () {
     const browser = MediaQueryData(size: Size(1280, 800));
-    expect(withWebPhoneFrameInsets(browser, isWeb: true).padding,
-        EdgeInsets.zero);
+    expect(
+        withWebPhoneFrameInsets(browser, isWeb: true).padding, EdgeInsets.zero);
 
     const native = MediaQueryData(size: Size(393, 852));
-    expect(withWebPhoneFrameInsets(native, isWeb: false).padding,
-        EdgeInsets.zero);
+    expect(
+        withWebPhoneFrameInsets(native, isWeb: false).padding, EdgeInsets.zero);
   });
 }

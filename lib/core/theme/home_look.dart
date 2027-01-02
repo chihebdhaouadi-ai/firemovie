@@ -15,6 +15,10 @@ abstract final class HomeLook {
   static Color get card =>
       themed(const Color(0xFF121211), const Color(0xFFFFFFFF));
 
+  /// A [card] under the mouse that opens something.
+  static Color get cardHover =>
+      themed(const Color(0xFF191918), const Color(0xFFFAF9F6));
+
   /// Quiet fills: the search field, the selected nav row, hovered controls.
   /// A shade deeper on the phones' paper, where it would not show.
   static Color get soft => themed(
@@ -23,6 +27,23 @@ abstract final class HomeLook {
             ? const Color(0xFFF1EFEA)
             : const Color(0xFFE6E1D6),
       );
+
+  /// A quiet fill for buttons and capsules, see-through: it shows on the page,
+  /// on a card and over a picture alike.
+  static Color get fill =>
+      themed(const Color(0x1FE8E6E1), const Color(0x121F1E1B));
+
+  /// [fill] under the mouse.
+  static Color get fillHover =>
+      themed(const Color(0x33E8E6E1), const Color(0x1F1F1E1B));
+
+  /// A panel over a page that is one itself, such as the settings.
+  static Color get sheet =>
+      themed(const Color(0xFF191918), const Color(0xFFF7F5F0));
+
+  /// What opens over a page: menus, small panels, the toast.
+  static Color get raised =>
+      themed(const Color(0xFF232322), const Color(0xFFFFFFFF));
 
   /// Under the mouse: a whole post or a person in a list. Quieter than
   /// [soft], which the buttons on it are filled with.
@@ -51,7 +72,7 @@ abstract final class HomeLook {
   static const open = Duration(milliseconds: 240);
 
   /// Height of the top bar.
-  static const barHeight = 68.0;
+  static const barHeight = 80.0;
 
   static const font = AppFonts.body;
 
@@ -93,7 +114,24 @@ abstract final class HomeLook {
 
   /// The lead discussion's headline: smaller as the words get longer, so it
   /// stays a few lines tall.
-  static TextStyle headline(int length, {bool narrow = false}) {
+  ///
+  /// [large] where it leads a page of its own on a wide window.
+  static TextStyle headline(int length,
+      {bool narrow = false, bool large = false}) {
+    if (large) {
+      return text(
+        switch (length) {
+          <= 60 => 38,
+          <= 110 => 30,
+          <= 160 => 24,
+          _ => 19,
+        },
+        weight: length <= 160 ? FontWeight.w600 : FontWeight.w400,
+        color: ink,
+        height: length <= 110 ? 1.16 : 1.35,
+        tracking: -.035,
+      );
+    }
     final size = switch (length) {
       <= 90 => 24.0,
       <= 160 => 20.0,

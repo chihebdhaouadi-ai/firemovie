@@ -11,6 +11,7 @@ import 'package:film_wise_mobile/core/auth/auth_state.dart';
 import 'package:film_wise_mobile/core/auth/auth_token_store.dart';
 import 'package:film_wise_mobile/core/l10n_context.dart';
 import 'package:film_wise_mobile/core/motion.dart';
+import 'package:film_wise_mobile/core/widgets/page_change.dart';
 import 'package:film_wise_mobile/core/routing/app_address.dart';
 import 'package:film_wise_mobile/core/routing/app_router.dart';
 import 'package:film_wise_mobile/core/routing/linked_pages.dart';
@@ -18,10 +19,12 @@ import 'package:film_wise_mobile/core/realtime/realtime.dart';
 import 'package:film_wise_mobile/core/session.dart';
 import 'package:film_wise_mobile/core/page_scale/page_scale.dart';
 import 'package:film_wise_mobile/core/theme/app_theme.dart';
+import 'package:film_wise_mobile/core/widgets/ios_glass.dart';
 import 'package:film_wise_mobile/core/theme/text_size.dart';
 import 'package:film_wise_mobile/core/web_phone_frame.dart';
 import 'package:film_wise_mobile/core/widgets/app_sheet.dart';
 import 'package:film_wise_mobile/core/widgets/paper_grain.dart';
+import 'package:film_wise_mobile/core/widgets/app_toast.dart';
 import 'package:film_wise_mobile/features/angel_bird/angel_bird_host.dart';
 import 'package:film_wise_mobile/features/home/bloc/home_bloc.dart';
 import 'package:film_wise_mobile/features/home/bloc/home_screen_event.dart';
@@ -30,8 +33,11 @@ import 'package:film_wise_mobile/features/home/views/home_screen.dart';
 import 'package:film_wise_mobile/features/onboarding/views/onboarding_screen.dart';
 import 'package:film_wise_mobile/features/profile/data/profile_repository.dart';
 import 'package:film_wise_mobile/features/social/data/social_repository.dart';
+import 'package:film_wise_mobile/features/social/views/notices/notice_host.dart';
 import 'package:film_wise_mobile/features/messaging/data/messaging_repository.dart';
 import 'package:film_wise_mobile/features/stories/data/story_repository.dart';
+import 'package:film_wise_mobile/features/streak/data/evening_reminder.dart';
+import 'package:film_wise_mobile/features/streak/views/streak_host.dart';
 import 'package:film_wise_mobile/l10n/app_localizations.dart';
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
@@ -57,6 +63,7 @@ void main() async {
   await AppThemeMode.load();
   await ShowSpoilers.load();
   await ShowTalking.load();
+  await EveningReminder.load();
 
   // Restore the session before the first frame so the app opens already
   // knowing whether the person is a guest or signed in.
@@ -181,12 +188,13 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
           debugShowCheckedModeBanner: false,
           // Phone browsers paint their own bars in it.
           color: palette.background,
-          // Web shows pages without a slide; see core/motion.dart.
+          // Pages of the web app change in their own way; see
+          // core/widgets/page_change.dart.
           theme: kIsWeb
               ? AppTheme.forPalette(palette).copyWith(
                   pageTransitionsTheme: PageTransitionsTheme(builders: {
                     for (final platform in TargetPlatform.values)
-                      platform: const NoMotionPageTransitionsBuilder(),
+                      platform: const WebPageTransitionsBuilder(),
                   }),
                 )
               : AppTheme.forPalette(palette),
@@ -194,16 +202,14 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
           localizationsDelegates: AppLocalizations.localizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
           builder: (context, child) => MediaQuery(
-            // Web runs with reduced motion, so widgets that already honour
-            // the OS setting also go still there.
-            // Inside the web iPhone frame it also gets the phone's safe area.
+            // Inside the web iPhone frame it gets the phone's safe area.
             data: withWebPhoneFrameInsets(MediaQuery.of(context), isWeb: kIsWeb)
                 .copyWith(
-              disableAnimations:
-                  kIsWeb || MediaQuery.of(context).disableAnimations,
-              textScaler: WideTextScaler.forWidth(
-                  MediaQuery.sizeOf(context).width,
-                  MediaQuery.textScalerOf(context)),
+              disableAnimations: stillPictures(context),
+              textScaler: isGlassPhone(context)
+                  ? IosTextScaler(MediaQuery.textScalerOf(context))
+                  : WideTextScaler.forWidth(MediaQuery.sizeOf(context).width,
+                      MediaQuery.textScalerOf(context)),
             ),
             // Default status-bar style for the theme. Screens that draw under
             // the status bar (the profile cover) set their own; this one
@@ -216,7 +222,13 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
                 color: palette.grain,
                 child: AngelBirdHost(
                   navigatorKey: navigatorKey,
-                  child: child!,
+                  child: StreakHost(
+                    navigatorKey: navigatorKey,
+                    child: NoticeHost(
+                      navigatorKey: navigatorKey,
+                      child: ToastWidth(child: child!),
+                    ),
+                  ),
                 ),
               ),
             ),

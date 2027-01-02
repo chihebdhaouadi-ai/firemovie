@@ -5,6 +5,10 @@ import 'package:bootstrap_icons/bootstrap_icons.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../../../../core/widgets/ios_glass.dart';
+import '../../../../core/theme/ios_icons.dart';
+import '../../../../core/motion.dart';
+import '../../../../core/ios_motion.dart';
 import '../../../../core/widgets/shimmer_loading.dart';
 import '../../../../core/auth/auth_gate.dart';
 import '../../../../core/l10n_context.dart';
@@ -74,7 +78,10 @@ class SearchDropdown extends StatefulWidget {
 }
 
 class _SearchDropdownState extends State<SearchDropdown> {
-  static const _panelWidth = 640.0;
+  static const _panelWidth = 680.0;
+
+  /// Of the field while nobody searches; it opens to the panel's width.
+  static const _restWidth = 460.0;
   static const _membersInAll = 3;
 
   final _text = TextEditingController();
@@ -326,44 +333,54 @@ class _SearchDropdownState extends State<SearchDropdown> {
   Widget _field() {
     final l10n = context.l10n;
     final active = _portal.isShowing;
-    OutlineInputBorder border(Color color, double width) => OutlineInputBorder(
-          borderRadius: BorderRadius.circular(22),
-          borderSide: BorderSide(color: color, width: width),
-        );
-    final style = HomeLook.text(15, color: HomeLook.ink);
-    return SizedBox(
-      height: 44,
-      child: Semantics(
-        label: l10n.searchAllHint,
-        child: TextField(
-          key: const ValueKey('calm-search'),
-          groupId: this,
-          controller: _text,
-          focusNode: widget.focusNode,
-          autocorrect: false,
-          enableSuggestions: false,
-          textInputAction: TextInputAction.search,
-          cursorColor: HomeLook.accent,
-          style: style,
-          onTap: () {
-            if (!_portal.isShowing) unawaited(_open());
-          },
-          onChanged: (_) => _onText(),
-          onSubmitted: (_) => _submit(),
-          decoration: InputDecoration(
-            hintText: l10n.searchAllHint,
-            hintStyle: style.copyWith(color: HomeLook.muted),
-            isDense: true,
-            filled: true,
-            hoverColor: Colors.transparent,
-            fillColor: active ? HomeLook.card : HomeLook.soft,
-            contentPadding: const EdgeInsets.symmetric(vertical: 12),
-            border: border(HomeLook.soft, 1),
-            enabledBorder: border(HomeLook.soft, 1),
-            focusedBorder: border(HomeLook.accent, 2),
-            prefixIcon:
-                Icon(BootstrapIcons.search, size: 16, color: HomeLook.muted),
-            suffixIcon: _suffix(active),
+    final style = HomeLook.text(16, color: HomeLook.ink);
+    const clear = OutlineInputBorder(borderSide: BorderSide.none);
+    return AnimatedContainer(
+      duration: motionDuration(context, IosMotion.move),
+      curve: IosMotion.smooth,
+      width: active ? _panelWidth : _restWidth,
+      height: 48,
+      foregroundDecoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(24),
+        border: active
+            ? Border.all(
+                color: HomeLook.accent.withValues(alpha: .7), width: 1.5)
+            : null,
+      ),
+      child: GlassSurface(
+        radius: 24,
+        child: Semantics(
+          label: l10n.searchAllHint,
+          child: TextField(
+            key: const ValueKey('calm-search'),
+            groupId: this,
+            controller: _text,
+            focusNode: widget.focusNode,
+            autocorrect: false,
+            enableSuggestions: false,
+            textInputAction: TextInputAction.search,
+            textAlignVertical: TextAlignVertical.center,
+            cursorColor: HomeLook.accent,
+            style: style,
+            onTap: () {
+              if (!_portal.isShowing) unawaited(_open());
+            },
+            onChanged: (_) => _onText(),
+            onSubmitted: (_) => _submit(),
+            decoration: InputDecoration(
+              hintText: l10n.searchAllHint,
+              hintStyle: style.copyWith(color: HomeLook.muted),
+              isDense: true,
+              filled: false,
+              hoverColor: Colors.transparent,
+              contentPadding: const EdgeInsets.symmetric(vertical: 13),
+              border: clear,
+              enabledBorder: clear,
+              focusedBorder: clear,
+              prefixIcon: Icon(platformIcon(context, BootstrapIcons.search),
+                  size: 18, color: active ? HomeLook.ink : HomeLook.muted),
+              suffixIcon: _suffix(active),
+            ),
           ),
         ),
       ),
@@ -386,21 +403,21 @@ class _SearchDropdownState extends State<SearchDropdown> {
         key: const ValueKey('search-clear'),
         tooltip: context.l10n.findSearchClear,
         onPressed: () => _setText(''),
-        icon: Icon(BootstrapIcons.x_lg, size: 14, color: HomeLook.muted),
+        icon: Icon(platformIcon(context, BootstrapIcons.x_lg),
+            size: 15, color: HomeLook.muted),
       );
     }
     if (active) return null;
     // The key that opens search from anywhere on the page.
     return Padding(
-      padding: const EdgeInsetsDirectional.only(end: 12),
+      padding: const EdgeInsetsDirectional.only(end: 14),
       child: Align(
         widthFactor: 1,
         child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+          padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 2),
           decoration: BoxDecoration(
-            color: HomeLook.card,
-            borderRadius: BorderRadius.circular(6),
-            border: Border.all(color: HomeLook.line),
+            color: HomeLook.fill,
+            borderRadius: BorderRadius.circular(7),
           ),
           child: Text('/',
               style: HomeLook.text(12,
@@ -427,56 +444,52 @@ class _SearchDropdownState extends State<SearchDropdown> {
             focusNode: _panelFocus,
             onKeyEvent: _onKey,
             child: CalmReveal(
-              child: Material(
+              child: GlassSurface(
                 key: const ValueKey('search-panel'),
-                color: HomeLook.card,
-                elevation: 12,
-                shadowColor: Colors.black26,
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(20),
-                  side: BorderSide(color: HomeLook.line),
-                ),
-                clipBehavior: Clip.antiAlias,
-                child: ConstrainedBox(
-                  constraints: BoxConstraints(
-                    maxHeight: math.max(
-                      220,
-                      window.height - HomeLook.barHeight - 32,
+                radius: 26,
+                dense: true,
+                child: Material(
+                  type: MaterialType.transparency,
+                  child: ConstrainedBox(
+                    constraints: BoxConstraints(
+                      maxHeight: math.max(
+                        220,
+                        window.height - HomeLook.barHeight - 40,
+                      ),
                     ),
-                  ),
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      Padding(
-                        padding: const EdgeInsets.fromLTRB(20, 8, 20, 0),
-                        child: Align(
-                          alignment: AlignmentDirectional.centerStart,
-                          child: _scopes(),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        Padding(
+                          padding: const EdgeInsets.fromLTRB(18, 14, 18, 6),
+                          child: Align(
+                            alignment: AlignmentDirectional.centerStart,
+                            child: _scopes(),
+                          ),
                         ),
-                      ),
-                      Divider(height: 1, thickness: 1, color: HomeLook.line),
-                      Flexible(
-                        child: SingleChildScrollView(
-                          controller: _scroll,
-                          padding: const EdgeInsets.fromLTRB(10, 12, 10, 14),
-                          child: _typed
-                              ? _results()
-                              : _category == null
-                                  ? _start()
-                                  : _CategoryView(
-                                      key: ValueKey(_category),
-                                      category: _category!,
-                                      onBack: () => _show(null),
-                                      onPick: (choice) => _openList(
-                                        context.l10n.authReasonSearch,
-                                        choice.page(),
+                        Flexible(
+                          child: SingleChildScrollView(
+                            controller: _scroll,
+                            padding: const EdgeInsets.fromLTRB(10, 4, 10, 14),
+                            child: _typed
+                                ? _results()
+                                : _category == null
+                                    ? _start()
+                                    : _CategoryView(
+                                        key: ValueKey(_category),
+                                        category: _category!,
+                                        onBack: () => _show(null),
+                                        onPick: (choice) => _openList(
+                                          context.l10n.authReasonSearch,
+                                          choice.page(),
+                                        ),
                                       ),
-                                    ),
+                          ),
                         ),
-                      ),
-                      if (_typed && _scope != _Scope.members) _footer(),
-                    ],
+                        if (_typed && _scope != _Scope.members) _footer(),
+                      ],
+                    ),
                   ),
                 ),
               ),
@@ -531,13 +544,13 @@ class _SearchDropdownState extends State<SearchDropdown> {
                 height: 46,
                 padding: const EdgeInsets.symmetric(horizontal: 12),
                 decoration: BoxDecoration(
-                  color: on ? HomeLook.soft : null,
-                  borderRadius: BorderRadius.circular(12),
+                  color: on ? HomeLook.fill : null,
+                  borderRadius: BorderRadius.circular(16),
                 ),
                 child: Row(
                   children: [
-                    Icon(BootstrapIcons.search,
-                        size: 16, color: HomeLook.accent),
+                    Icon(platformIcon(context, BootstrapIcons.search),
+                        size: 17, color: HomeLook.accent),
                     const SizedBox(width: 14),
                     Expanded(
                       child: Text(
@@ -581,7 +594,7 @@ class _SearchDropdownState extends State<SearchDropdown> {
                 key: ValueKey('search-recent-$words'),
                 icon: BootstrapIcons.clock_history,
                 text: words,
-                tone: CalmPillTone.outline,
+                tone: CalmPillTone.soft,
                 height: 38,
                 onTap: () => _setText(words),
               ),
@@ -612,7 +625,7 @@ class _SearchDropdownState extends State<SearchDropdown> {
               key: ValueKey('search-topic-${tag?.name ?? 'top'}'),
               icon: tag == null ? BootstrapIcons.trophy : topicIcon(tag),
               text: label,
-              tone: CalmPillTone.outline,
+              tone: CalmPillTone.soft,
               height: 38,
               onTap: () => _openList(
                 l10n.authReasonExplore,
@@ -889,12 +902,13 @@ class _BrowseRow extends StatelessWidget {
           height: 48,
           padding: const EdgeInsets.symmetric(horizontal: 12),
           decoration: BoxDecoration(
-            color: hovered ? HomeLook.soft : null,
+            color: hovered ? HomeLook.fill : null,
             borderRadius: BorderRadius.circular(12),
           ),
           child: Row(
             children: [
-              Icon(icon, size: 18, color: HomeLook.accent),
+              Icon(platformIcon(context, icon),
+                  size: 19, color: HomeLook.accent),
               const SizedBox(width: 14),
               Expanded(
                 child: Text(label,
@@ -1031,7 +1045,7 @@ class _ChoicePill extends StatelessWidget {
           height: 38,
           padding: const EdgeInsets.symmetric(horizontal: 14),
           decoration: BoxDecoration(
-            color: hovered ? HomeLook.soft : null,
+            color: hovered ? HomeLook.fill : null,
             borderRadius: BorderRadius.circular(19),
             border: Border.all(color: HomeLook.line),
           ),

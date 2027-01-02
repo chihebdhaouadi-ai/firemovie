@@ -1,9 +1,16 @@
+import 'dart:async';
+
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
+import '../../../../core/ios_motion.dart';
 import '../../../../core/l10n_context.dart';
 import '../../../../core/theme/home_look.dart';
+import '../../../../core/widgets/app_toast.dart';
+import '../../../../core/widgets/ios_glass.dart';
 import '../../../home/views/widgets/calm/calm_controls.dart';
+import '../../../home/views/widgets/calm/ios_parts.dart';
 import '../../../leaderboard/data/leaderboard_models.dart';
 import 'step_loader.dart';
 
@@ -30,18 +37,34 @@ class PeopleStep extends StatelessWidget {
         onRetry: onRetry,
         builder: (context, people) => people.isEmpty
             ? CalmEmpty(text: context.l10n.onboardingPeopleEmpty)
-            : Column(
-                children: [
-                  for (final (index, person) in people.indexed) ...[
-                    if (index > 0) Divider(height: 1, color: HomeLook.line),
-                    _PersonRow(
-                      person: person,
-                      followed: followed.contains(person.userId),
-                      onFollow: () => onFollow(person.userId),
+            : isGlassLook(context)
+                ? IosAppear(
+                    child: IosGroup(
+                      // Under the names, past the face.
+                      indent: 78,
+                      children: [
+                        for (final person in people)
+                          Padding(
+                            padding: const EdgeInsets.symmetric(horizontal: 16),
+                            child: _row(person),
+                          ),
+                      ],
                     ),
-                  ],
-                ],
-              ),
+                  )
+                : Column(
+                    children: [
+                      for (final (index, person) in people.indexed) ...[
+                        if (index > 0) Divider(height: 1, color: HomeLook.line),
+                        _row(person),
+                      ],
+                    ],
+                  ),
+      );
+
+  Widget _row(LeaderboardEntry person) => _PersonRow(
+        person: person,
+        followed: followed.contains(person.userId),
+        onFollow: () => onFollow(person.userId),
       );
 }
 
@@ -64,6 +87,7 @@ class _PersonRowState extends State<_PersonRow> {
   bool _busy = false;
 
   Future<void> _follow() async {
+    if (isGlassLook(context)) unawaited(HapticFeedback.selectionClick());
     setState(() => _busy = true);
     final messenger = ScaffoldMessenger.of(context);
     final failed = context.l10n.onboardingSaveFailed;
@@ -71,9 +95,7 @@ class _PersonRowState extends State<_PersonRow> {
     if (!mounted) return;
     setState(() => _busy = false);
     if (!worked) {
-      messenger
-        ..hideCurrentSnackBar()
-        ..showSnackBar(SnackBar(content: Text(failed)));
+      messenger.toastFailed(failed);
     }
   }
 
@@ -82,7 +104,7 @@ class _PersonRowState extends State<_PersonRow> {
     final l10n = context.l10n;
     final person = widget.person;
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 14),
+      padding: EdgeInsets.symmetric(vertical: isGlassLook(context) ? 11 : 14),
       child: Row(
         children: [
           _avatar(person),
@@ -105,28 +127,52 @@ class _PersonRowState extends State<_PersonRow> {
             ),
           ),
           const SizedBox(width: 10),
-          if (widget.followed)
-            Text(
-              l10n.onboardingRequested,
-              style: HomeLook.text(15,
-                  weight: FontWeight.w500, color: HomeLook.muted),
-            )
-          else
-            CalmPill(
-              key: ValueKey('follow-${person.userId}'),
-              text: l10n.profileFollow,
-              tone: CalmPillTone.soft,
-              height: 40,
-              onTap: _busy ? null : _follow,
+          _fitted(AnimatedSwitcher(
+            duration: IosMotion.on(context) ? IosMotion.release : Duration.zero,
+            switchInCurve: IosMotion.smooth,
+            transitionBuilder: (child, shown) => FadeTransition(
+              opacity: shown,
+              child: ScaleTransition(
+                scale: Tween<double>(begin: .8, end: 1).animate(shown),
+                child: child,
+              ),
             ),
+            child: widget.followed
+                ? Text(
+                    l10n.onboardingRequested,
+                    style: HomeLook.text(15,
+                        weight: FontWeight.w500, color: HomeLook.muted),
+                  )
+                : CalmPill(
+                    key: ValueKey('follow-${person.userId}'),
+                    text: l10n.profileFollow,
+                    // The group itself is soft.
+                    tone: isGlassLook(context)
+                        ? CalmPillTone.ink
+                        : CalmPillTone.soft,
+                    height: isGlassLook(context) ? 36 : 40,
+                    onTap: _busy ? null : _follow,
+                  ),
+          )),
         ],
       ),
     );
   }
 
+  /// iPhone: very large text leaves the name half of the row.
+  Widget _fitted(Widget child) => isGlassLook(context)
+      ? ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 170),
+          child: FittedBox(fit: BoxFit.scaleDown, child: child),
+        )
+      : child;
+
   Widget _avatar(LeaderboardEntry person) {
     final initial = Container(
-      color: HomeLook.soft,
+      // The iPhone's group is as soft itself.
+      color: isGlassLook(context)
+          ? HomeLook.ink.withValues(alpha: .12)
+          : HomeLook.soft,
       alignment: Alignment.center,
       child: Text(
         person.username.isEmpty

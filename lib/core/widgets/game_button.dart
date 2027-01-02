@@ -1,8 +1,10 @@
 import 'package:bootstrap_icons/bootstrap_icons.dart';
 import 'package:flutter/material.dart';
 
+import '../../features/home/views/widgets/calm/calm_controls.dart';
 import '../motion.dart';
 import '../theme/app_palette.dart';
+import 'ios_glass.dart';
 import 'luxe_palette.dart';
 
 /// SAGE pill button, styled like the selected Home tab. Usage:
@@ -28,6 +30,9 @@ class GameButton extends StatefulWidget {
   final double radius;
   final EdgeInsets padding;
 
+  /// As wide as it is given; the older look is that by itself.
+  final bool expand;
+
   const GameButton({
     super.key,
     this.label,
@@ -38,6 +43,7 @@ class GameButton extends StatefulWidget {
     this.pressed = false,
     this.radius = 16,
     this.padding = const EdgeInsets.symmetric(horizontal: 18, vertical: 11),
+    this.expand = false,
   });
 
   @override
@@ -49,6 +55,18 @@ class _GameButtonState extends State<GameButton> {
 
   @override
   Widget build(BuildContext context) {
+    // The glass look has one kind of button. Its own content stays as it is.
+    if (isGlassLook(context) && widget.child == null) {
+      final strong =
+          widget.pressed || !identical(widget.style, GameButtonStyle.dark);
+      return CalmPill(
+        text: widget.label,
+        icon: widget.icon,
+        tone: strong ? CalmPillTone.ink : CalmPillTone.soft,
+        expand: widget.expand,
+        onTap: widget.onPressed,
+      );
+    }
     final s = widget.pressed ? GameButtonStyle.blue : widget.style;
     // One button look for the whole app, matching the selected "You" tab:
     // a rounded pill with the blue accent gradient and a soft glow. The dark

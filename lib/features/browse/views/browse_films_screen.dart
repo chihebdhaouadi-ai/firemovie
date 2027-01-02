@@ -1,15 +1,19 @@
 import 'package:bootstrap_icons/bootstrap_icons.dart';
-import 'package:cached_network_image/cached_network_image.dart';
+
 import 'package:flutter/material.dart';
 
 import '../../../core/widgets/shimmer_loading.dart';
 import '../../../core/l10n_context.dart';
-import '../../../core/theme/app_theme.dart';
+import '../../../core/layout/window_size.dart';
+import '../../../core/theme/home_look.dart';
 import '../../find/data/movie.dart';
 import '../../find/views/film_detail_screen.dart';
 import '../../find/views/widgets/empty_error_views.dart';
 import '../data/browse_repository.dart';
-import '../../home/views/widgets/calm/page_bar.dart';
+import '../../home/views/widgets/calm/calm_controls.dart';
+import '../../home/views/widgets/calm/calm_poster.dart';
+import '../../home/views/widgets/calm/titled_page.dart';
+import '../../home/views/widgets/ios_poster_flight.dart';
 
 /// A poster grid of films, most popular first, optionally for one release
 /// [year] or one streaming service. Loads the next page near the end.
@@ -99,77 +103,75 @@ class _BrowseFilmsScreenState extends State<BrowseFilmsScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final tokens = context.tokens;
     final l10n = context.l10n;
-
-    final Widget body;
-    if (_films.isEmpty && _failed) {
-      body = SearchError(onRetry: _loadMore);
-    } else if (_films.isEmpty && _loading) {
-      body = const ShimmerLoading(LoadingShape.posters);
-    } else if (_films.isEmpty) {
-      body = FindMessageView(
-        icon: BootstrapIcons.camera_reels,
-        title: l10n.browseFilmsEmpty,
-      );
-    } else {
-      body = Center(
-        child: ConstrainedBox(
-          constraints: BoxConstraints(maxWidth: tokens.maxContentWidth),
-          child: CustomScrollView(
-            controller: _scroll,
-            slivers: [
-              SliverPadding(
-                padding: EdgeInsets.all(tokens.spaceLg),
-                sliver: SliverGrid.builder(
-                  gridDelegate: SliverGridDelegateWithMaxCrossAxisExtent(
-                    maxCrossAxisExtent: 160,
-                    mainAxisSpacing: tokens.spaceMd,
-                    crossAxisSpacing: tokens.spaceMd,
-                    childAspectRatio: 0.52,
-                  ),
-                  itemCount: _films.length,
-                  itemBuilder: (context, index) => _PosterTile(
-                    film: _films[index],
-                    heroTag: 'browse-${widget.title}-${_films[index].id}',
-                  ),
-                ),
+    final wide = WindowSizeClass.of(context).hasSideNav;
+    return TitledPage(
+      title: widget.title,
+      controller: _scroll,
+      art: _films.firstOrNull?.posterUrl,
+      slivers: [
+        if (_films.isEmpty && _failed)
+          TitledPageNote(child: SearchError(onRetry: _loadMore))
+        else if (_films.isEmpty && _loading)
+          const SliverToBoxAdapter(child: ShimmerLoading(LoadingShape.posters))
+        else if (_films.isEmpty)
+          TitledPageNote(
+            child: FindMessageView(
+              icon: BootstrapIcons.camera_reels,
+              title: l10n.browseFilmsEmpty,
+            ),
+          )
+        else ...[
+          SliverLayoutBuilder(builder: (context, constraints) {
+            final width = constraints.crossAxisExtent;
+            final gap = wide ? 22.0 : 14.0;
+            final columns = wide
+                ? (width / 200).ceil().clamp(3, 8)
+                : (width / 150).ceil().clamp(3, 6);
+            final poster = (width - gap * (columns - 1)) / columns;
+            return SliverGrid.builder(
+              gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                crossAxisCount: columns,
+                mainAxisSpacing: wide ? 26 : 16,
+                crossAxisSpacing: gap,
+                mainAxisExtent: poster * 1.5 +
+                    MediaQuery.textScalerOf(context).scale(66) +
+                    4,
               ),
-              SliverToBoxAdapter(child: _footer(context)),
-            ],
-          ),
-        ),
-      );
-    }
-
-    return Scaffold(
-      backgroundColor: AppColors.background,
-      appBar: SubpageAppBar(title: widget.title),
-      body: SafeArea(top: false, child: body),
+              itemCount: _films.length,
+              itemBuilder: (context, index) => _PosterTile(
+                film: _films[index],
+                heroTag: 'browse-${widget.title}-${_films[index].id}',
+              ),
+            );
+          }),
+          SliverToBoxAdapter(child: _footer(context)),
+        ],
+      ],
     );
   }
 
   Widget _footer(BuildContext context) {
-    final tokens = context.tokens;
     if (_failed) {
       return Padding(
-        padding: EdgeInsets.only(bottom: tokens.spaceLg),
+        padding: const EdgeInsets.only(top: 24),
         child: Center(
-          child: TextButton.icon(
-            onPressed: _loadMore,
-            icon: const Icon(BootstrapIcons.arrow_clockwise),
-            label: Text(context.l10n.findLoadMore),
+          child: CalmPill(
+            icon: BootstrapIcons.arrow_clockwise,
+            text: context.l10n.findLoadMore,
+            tone: CalmPillTone.soft,
+            onTap: _loadMore,
           ),
         ),
       );
     }
     if (_loading) {
-      return Padding(
-        padding: EdgeInsets.only(bottom: tokens.spaceLg),
-        child: const ShimmerLoading(LoadingShape.posters, count: 1),
+      return const Padding(
+        padding: EdgeInsets.only(top: 24),
+        child: ShimmerLoading(LoadingShape.posters, count: 1),
       );
     }
-    return SizedBox(height: tokens.spaceLg);
+    return const SizedBox.shrink();
   }
 }
 
@@ -181,82 +183,44 @@ class _PosterTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final tokens = context.tokens;
-    final theme = Theme.of(context);
-    final poster = film.posterUrl;
     final year = film.year;
-
     void open() => Navigator.of(context).push<void>(
           MaterialPageRoute<void>(
             builder: (_) => FilmDetailScreen(movie: film, heroTag: heroTag),
           ),
         );
-    return Semantics(
-      button: true,
-      label: year == null ? film.title : '${film.title}, $year',
-      // The tap area is excluded below; keep its action for screen readers.
+    return CalmTap(
       onTap: open,
-      child: ExcludeSemantics(
-        child: InkWell(
-          borderRadius: BorderRadius.circular(tokens.radiusMd),
-          onTap: open,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              // The poster takes what the title and year leave, so a
-              // two-line title never overflows the tile.
-              Expanded(
-                child: Hero(
-                  tag: heroTag,
-                  child: ClipRRect(
-                    borderRadius: BorderRadius.circular(tokens.radiusMd),
-                    child: poster == null
-                        ? const _PosterFallback()
-                        : CachedNetworkImage(
-                            imageUrl: poster,
-                            fit: BoxFit.cover,
-                            memCacheWidth: 342,
-                            placeholder: (_, __) =>
-                                ColoredBox(color: AppColors.surface),
-                            errorWidget: (_, __, ___) =>
-                                const _PosterFallback(),
-                          ),
-                  ),
-                ),
+      radius: 14,
+      label: year == null ? film.title : '${film.title}, $year',
+      builder: (context, hovered) => Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          AspectRatio(
+            aspectRatio: 2 / 3,
+            child: CalmLift(
+              lifted: hovered,
+              radius: 14,
+              child: IosPosterHero(
+                tag: heroTag,
+                url: film.posterUrl,
+                // Its title is right under it.
+                child: CalmPoster(title: '', url: film.posterUrl, radius: 14),
               ),
-              SizedBox(height: tokens.spaceXs),
-              Text(
-                film.title,
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-                style: theme.textTheme.bodySmall?.copyWith(
-                  color: AppColors.textPrimary,
-                ),
-              ),
-              if (year != null)
-                Text(
-                  '$year',
-                  style: theme.textTheme.labelSmall?.copyWith(
-                    color: AppColors.textMuted,
-                  ),
-                ),
-            ],
+            ),
           ),
-        ),
-      ),
-    );
-  }
-}
-
-class _PosterFallback extends StatelessWidget {
-  const _PosterFallback();
-
-  @override
-  Widget build(BuildContext context) {
-    return ColoredBox(
-      color: AppColors.surfaceRaised,
-      child: Center(
-        child: Icon(BootstrapIcons.film, color: AppColors.textMuted),
+          const SizedBox(height: 10),
+          Text(
+            film.title,
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+            style: HomeLook.text(15,
+                weight: FontWeight.w500, color: HomeLook.ink, height: 1.25),
+          ),
+          if (year != null)
+            Text('$year',
+                style: HomeLook.text(13, color: HomeLook.muted, height: 1.4)),
+        ],
       ),
     );
   }

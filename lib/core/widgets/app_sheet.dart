@@ -3,9 +3,11 @@ import 'dart:math' as math;
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 
+import '../ios_motion.dart';
 import '../layout/window_size.dart';
 import '../motion.dart';
 import '../theme/home_look.dart';
+import 'ios_glass.dart';
 import 'luxe_palette.dart';
 
 /// Choices and small tasks over a page. Phones get a bottom sheet, as with
@@ -33,43 +35,53 @@ Future<T?> showAppSheet<T>({
       isScrollControlled: isScrollControlled,
       showDragHandle: showDragHandle,
       useSafeArea: useSafeArea,
+      sheetAnimationStyle: iosSheetMotion(context),
     );
   }
   final at = menu ? LastClick.position : null;
   // A sheet that draws its own card stays bare.
   final bare = backgroundColor?.a == 0;
+  final glass = isGlassLook(context);
+  final corner = glass ? (menu ? 20.0 : 30.0) : (menu ? 16.0 : 24.0);
   return showGeneralDialog<T>(
     context: context,
     barrierDismissible: true,
     barrierLabel: MaterialLocalizations.of(context).modalBarrierDismissLabel,
-    barrierColor:
-        at == null ? const Color(0x73000000) : const Color(0x00000000),
-    transitionDuration: calmMotion(HomeLook.hover),
+    barrierColor: at == null
+        ? Color(glass ? 0x8C000000 : 0x73000000)
+        : const Color(0x00000000),
+    transitionDuration:
+        calmMotion(glass ? const Duration(milliseconds: 340) : HomeLook.hover),
     pageBuilder: (context, _, __) {
       final window = MediaQuery.sizeOf(context);
       final panel = ConstrainedBox(
         key: const ValueKey('app-panel'),
         constraints: BoxConstraints(
           maxWidth: menu
-              ? 280
+              ? (glass ? 300 : 280)
               : math.min(constraints?.maxWidth ?? 480, window.width - 48),
           maxHeight: window.height * .86,
         ),
         child: Material(
           color: bare
               ? const Color(0x00000000)
-              : backgroundColor ?? LuxeColors.surface,
+              // One ground for all of them, a step over the page.
+              : glass
+                  ? (menu ? HomeLook.raised : HomeLook.sheet)
+                  : backgroundColor ?? LuxeColors.surface,
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(menu ? 16 : 24),
-            side: bare ? BorderSide.none : BorderSide(color: LuxeColors.hair),
+            borderRadius: BorderRadius.circular(corner),
+            side: bare
+                ? BorderSide.none
+                : BorderSide(color: glass ? HomeLook.line : LuxeColors.hair),
           ),
-          elevation: bare ? 0 : 12,
-          shadowColor: const Color(0x40000000),
+          elevation: bare ? 0 : (glass ? 24 : 12),
+          shadowColor: Color(glass ? 0x80000000 : 0x40000000),
           surfaceTintColor: const Color(0x00000000),
           clipBehavior: Clip.antiAlias,
           child: Padding(
             padding: EdgeInsets.only(top: bare ? 0 : (menu ? 6 : 12)),
-            child: builder(context),
+            child: OnSheet(child: Builder(builder: builder)),
           ),
         ),
       );
@@ -77,11 +89,47 @@ Future<T?> showAppSheet<T>({
           ? Center(child: panel)
           : CustomSingleChildLayout(delegate: _AtClick(at), child: panel);
     },
-    transitionBuilder: (context, animation, _, child) => FadeTransition(
-      opacity: CurvedAnimation(parent: animation, curve: Curves.easeOut),
-      child: child,
-    ),
+    transitionBuilder: (context, animation, _, child) {
+      final shown = FadeTransition(
+        opacity: CurvedAnimation(
+          parent: animation,
+          curve: glass
+              ? const Interval(0, .6, curve: Curves.easeOut)
+              : Curves.easeOut,
+        ),
+        child: child,
+      );
+      if (!glass) return shown;
+      // It grows a little into place: a menu out of the click it answers.
+      final window = MediaQuery.sizeOf(context);
+      return ScaleTransition(
+        alignment: at == null
+            ? Alignment.center
+            : Alignment(
+                at.dx / window.width * 2 - 1, at.dy / window.height * 2 - 1),
+        scale: Tween<double>(begin: at == null ? .95 : .86, end: 1).animate(
+          CurvedAnimation(
+            parent: animation,
+            curve: IosMotion.spring,
+            reverseCurve: Curves.easeInCubic,
+          ),
+        ),
+        child: shown,
+      );
+    },
   );
+}
+
+/// Marks what is on a sheet or a panel over a page, whose ground is lighter
+/// than the page's: groups in it are drawn on their own fill.
+class OnSheet extends InheritedWidget {
+  const OnSheet({super.key, required super.child});
+
+  static bool of(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<OnSheet>() != null;
+
+  @override
+  bool updateShouldNotify(OnSheet old) => false;
 }
 
 /// Puts a menu by the click, kept inside the window.

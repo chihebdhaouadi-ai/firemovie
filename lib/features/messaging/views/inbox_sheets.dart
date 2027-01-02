@@ -365,8 +365,6 @@ class _FriendAvatar extends StatelessWidget {
         avatarUrl: friend.avatarUrl,
         initial:
             friend.username.isEmpty ? '?' : friend.username[0].toUpperCase(),
-        framed: false,
-        animate: false,
         ringWidth: 0,
       );
 }

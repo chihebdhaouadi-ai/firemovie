@@ -11,6 +11,7 @@ import '../../../core/l10n_context.dart';
 import '../../../core/motion.dart';
 import '../../../core/theme/app_icons.dart';
 import '../../../core/theme/home_look.dart';
+import '../../../core/widgets/ios_glass.dart';
 import '../../find/data/find_repository.dart';
 import '../../find/data/movie.dart';
 import '../bloc/home_bloc.dart';
@@ -210,16 +211,19 @@ class _RandomPickScreenState extends State<RandomPickScreen> {
       if (detail?.runtime case final minutes?) l10n.findDetailsRuntime(minutes),
       ...?detail?.genres.take(2),
     ].join(', ');
+    final roomy = isGlassRoomy(context);
     return ColoredBox(
       color: const Color(0xC7000000),
       child: SafeArea(
         child: LayoutBuilder(builder: (context, box) {
-          final poster = (box.maxHeight * .42).clamp(180.0, 380.0).toDouble();
+          final poster = (box.maxHeight * .42)
+              .clamp(180.0, roomy ? 500.0 : 380.0)
+              .toDouble();
           return Center(
             child: SingleChildScrollView(
               padding: const EdgeInsets.all(20),
               child: ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 600),
+                constraints: BoxConstraints(maxWidth: roomy ? 680 : 600),
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
@@ -229,7 +233,7 @@ class _RandomPickScreenState extends State<RandomPickScreen> {
                       height: poster,
                       onTap: () => _open(film),
                     ),
-                    const SizedBox(height: 18),
+                    SizedBox(height: roomy ? 28 : 18),
                     Semantics(
                       liveRegion: true,
                       child: Column(
@@ -240,7 +244,7 @@ class _RandomPickScreenState extends State<RandomPickScreen> {
                             maxLines: 2,
                             overflow: TextOverflow.ellipsis,
                             textAlign: TextAlign.center,
-                            style: HomeLook.text(24,
+                            style: HomeLook.text(roomy ? 36 : 24,
                                 weight: FontWeight.w600,
                                 color: _ink,
                                 height: 1.15,
@@ -265,7 +269,7 @@ class _RandomPickScreenState extends State<RandomPickScreen> {
                         ],
                       ),
                     ),
-                    const SizedBox(height: 18),
+                    SizedBox(height: roomy ? 26 : 18),
                     Wrap(
                       spacing: 8,
                       runSpacing: 8,

@@ -24,10 +24,8 @@ final _mine = challenge('c2',
       'Gilda',
     ]);
 final _invited = challenge('c3', name: 'Sunday films', invited: true);
-final _done = challenge('batman',
-    watched: 1, frame: 'gotham', films: const ['The Dark Knight']);
-final _frame =
-    challenge('hunger_games', frame: 'tribute', films: const ['Mockingjay']);
+final _done = challenge('batman', watched: 1, films: const ['The Dark Knight']);
+final _hunger = challenge('hunger_games', films: const ['Mockingjay']);
 final _public = challenge('c4', name: 'Minds that bend');
 
 class _Social extends Mock implements SocialRepository {}
@@ -39,7 +37,7 @@ void main() {
   setUp(() {
     SharedPreferences.setMockInitialValues({});
     repository = MockChallenges();
-    when(repository.fetchAll).thenAnswer((_) async => [_done, _frame]);
+    when(repository.fetchAll).thenAnswer((_) async => [_done, _hunger]);
     when(repository.fetchMine)
         .thenAnswer((_) async => [_going, _mine, _invited]);
     when(() => repository.browse(any())).thenAnswer((_) async => [_public]);
@@ -101,10 +99,9 @@ void main() {
     expect(top('c3'), lessThan(top('c1')));
     expect(top('c1'), lessThan(top('hunger_games')));
     expect(top('hunger_games'), lessThan(top('batman')));
-    // Other people's stay out, and no card names a frame.
+    // Other people's stay out.
     expect(card('c4'), findsNothing);
     verifyNever(() => repository.browse(any()));
-    expect(find.text(l10n.challengeWins(l10n.frameTributeTitle)), findsNothing);
     // The next film of one you are in.
     expect(find.text(l10n.challengeNext('Ronin')), findsOneWidget);
     // What others did.
@@ -320,7 +317,7 @@ void main() {
   test('every word must be found somewhere', () {
     List<String> find(String query) => [
           for (final c
-              in searchChallenges([_going, _frame], l10n: l10n, query: query))
+              in searchChallenges([_going, _hunger], l10n: l10n, query: query))
             c.key,
         ];
     expect(find('HEIST'), ['c1']);

@@ -5,12 +5,16 @@ import 'package:flutter/material.dart';
 
 import '../../../../core/widgets/shimmer_loading.dart';
 import '../../../../core/l10n_context.dart';
+import '../../../../core/theme/app_icons.dart';
 import '../../../../core/theme/home_look.dart';
+import '../../../../core/widgets/ios_glass.dart';
 import '../../../home/views/widgets/calm/calm_controls.dart';
 import '../../../home/views/widgets/take_summary_card.dart' show TakeAvatar;
 import '../../../profile/views/profile_screen.dart';
 import '../../../social/data/social_models.dart';
 import '../../../social/data/social_repository.dart';
+import 'empty_error_views.dart';
+import 'film/film_facts.dart' show CardGround;
 
 /// Finds people while someone types, asking the server once they pause.
 class PeopleSearch extends ChangeNotifier {
@@ -73,9 +77,20 @@ class PeopleSearch extends ChangeNotifier {
 
 /// People in the search results: a photo and a name that open the profile.
 class PeopleResults extends StatelessWidget {
-  const PeopleResults({super.key, required this.people});
+  const PeopleResults({
+    super.key,
+    required this.people,
+    this.onOpened,
+    this.chevrons = false,
+  });
+
+  /// On a card, where a row says that it opens something.
+  final bool chevrons;
 
   final List<SocialUser> people;
+
+  /// Told whose profile was opened, such as to remember the search.
+  final ValueChanged<SocialUser>? onOpened;
 
   @override
   Widget build(BuildContext context) => Column(
@@ -85,11 +100,14 @@ class PeopleResults extends StatelessWidget {
             CalmTap(
               key: ValueKey('search-person-${person.id}'),
               radius: 14,
-              onTap: () => Navigator.of(context).push<void>(
-                MaterialPageRoute<void>(
-                  builder: (_) => ProfileScreen(userId: person.id),
-                ),
-              ),
+              onTap: () {
+                onOpened?.call(person);
+                Navigator.of(context).push<void>(
+                  MaterialPageRoute<void>(
+                    builder: (_) => ProfileScreen(userId: person.id),
+                  ),
+                );
+              },
               builder: (context, hovered) => Container(
                 padding:
                     const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
@@ -110,10 +128,13 @@ class PeopleResults extends StatelessWidget {
                         person.username,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: HomeLook.text(15,
+                        style: HomeLook.text(chevrons ? 17 : 15,
                             weight: FontWeight.w500, color: HomeLook.ink),
                       ),
                     ),
+                    if (chevrons)
+                      Icon(AppIcons.forwardFor(context),
+                          size: 14, color: HomeLook.muted),
                   ],
                 ),
               ),
@@ -125,10 +146,22 @@ class PeopleResults extends StatelessWidget {
 /// The state of a people search as one block: loading, failed, nobody, or
 /// the first [limit] people.
 class PeopleBlock extends StatelessWidget {
-  const PeopleBlock({super.key, required this.search, this.limit});
+  const PeopleBlock(
+      {super.key,
+      required this.search,
+      this.limit,
+      this.onOpened,
+      this.page = false});
+
+  /// It has the page to itself: that nobody was found is said in the middle
+  /// of it, by the bee.
+  final bool page;
 
   final PeopleSearch search;
   final int? limit;
+
+  /// See [PeopleResults.onOpened].
+  final ValueChanged<SocialUser>? onOpened;
 
   @override
   Widget build(BuildContext context) {
@@ -142,6 +175,20 @@ class PeopleBlock extends StatelessWidget {
             child: Text(text, style: HomeLook.text(15, color: HomeLook.muted)),
           ),
         );
+    if (page &&
+        isGlassLook(context) &&
+        (search.failed || (people?.isEmpty ?? false))) {
+      return Padding(
+        padding: const EdgeInsets.symmetric(vertical: 40),
+        child: FindMessageView(
+          icon: BootstrapIcons.people,
+          title:
+              search.failed ? l10n.searchPeopleFailed : l10n.searchPeopleEmpty,
+          actionLabel: l10n.findErrorRetry,
+          onAction: search.failed ? search.retry : null,
+        ),
+      );
+    }
     if (search.failed) {
       return Row(
         children: [
@@ -169,8 +216,14 @@ class PeopleBlock extends StatelessWidget {
       return note(l10n.searchPeopleEmpty);
     }
     final limit = this.limit;
-    return PeopleResults(
+    final card = isGlassRoomy(context);
+    final results = PeopleResults(
+      chevrons: card,
       people: limit == null ? people : people.take(limit).toList(),
+      onOpened: onOpened,
     );
+    return card
+        ? CardGround(padding: const EdgeInsets.all(10), child: results)
+        : results;
   }
 }

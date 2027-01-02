@@ -2,7 +2,6 @@ import 'package:film_wise_mobile/core/theme/app_theme.dart';
 import 'package:film_wise_mobile/core/widgets/avatar_frame.dart';
 import 'package:film_wise_mobile/features/find/data/movie.dart';
 import 'package:film_wise_mobile/features/profile/data/challenge_repository.dart';
-import 'package:film_wise_mobile/features/profile/data/profile_repository.dart';
 import 'package:film_wise_mobile/features/profile/views/challenge_screen.dart';
 import 'package:film_wise_mobile/features/social/data/social_models.dart';
 import 'package:film_wise_mobile/features/social/data/social_repository.dart';
@@ -14,8 +13,6 @@ import 'package:mocktail/mocktail.dart';
 import 'challenge_fakes.dart';
 
 class _Social extends Mock implements SocialRepository {}
-
-class _Profiles extends Mock implements ProfileRepository {}
 
 void main() {
   final l10n = lookupAppLocalizations(const Locale('en'));
@@ -62,7 +59,6 @@ void main() {
         repository: repository,
         home: fake,
         social: social,
-        profiles: _Profiles(),
       ),
     ));
     await tester.pumpAndSettle();
@@ -85,7 +81,9 @@ void main() {
     // The server knows it once it is saved.
     shown = challenge('c1', name: 'Heist month', watched: 2, joined: true);
     await tester.tap(find.byKey(const ValueKey('challenge-check-c1-1')));
-    await tester.pumpAndSettle();
+    for (var i = 0; i < 20; i++) {
+      await tester.pump(const Duration(milliseconds: 100));
+    }
     expect(home.calls, ['add watched c1-1']);
     expect(at(tester, meUser), greaterThan(before));
     expect(at(tester, meUser), at(tester, bo));
@@ -149,24 +147,51 @@ void main() {
     expect(find.byKey(const Key('challenge-continue')), findsNothing);
   });
 
-  testWidgets('a line under the name says what it holds', (tester) async {
+  testWidgets('a line from one of its films stands under the name',
+      (tester) async {
     shown = const WatchChallenge(
-      key: 'a24',
-      name: 'A24',
-      group: 'studios',
+      key: 'de_niro',
+      name: 'Robert De Niro',
+      group: 'actors',
+      total: 1,
+      watched: 0,
+      joined: true,
+      completed: false,
+      films: [ChallengeFilm(filmId: 'tt0075314', title: 'Taxi Driver')],
+    );
+    await pump(tester);
+    final line = find.byKey(const ValueKey('collection-quote'));
+    expect(tester.widget<Text>(line).textSpan!.toPlainText(),
+        allOf(contains('talkin'), contains('Taxi Driver')));
+    expect(tester.getTopLeft(line).dy,
+        greaterThan(tester.getBottomLeft(find.text('Robert De Niro')).dy - 1));
+    expect(
+        tester.getBottomLeft(line).dy,
+        lessThan(
+            tester.getTopLeft(find.byKey(const ValueKey('tour-track'))).dy));
+  });
+
+  testWidgets('without a line it says to watch them all', (tester) async {
+    shown = const WatchChallenge(
+      key: 'the_raid',
+      name: 'The Raid',
+      group: 'action',
       total: 1,
       watched: 0,
       joined: true,
       completed: false,
     );
     await pump(tester);
-    final about = find.text(l10n.collectionByStudio('A24'));
-    expect(tester.getTopLeft(about).dy,
-        greaterThan(tester.getBottomLeft(find.text('A24')).dy - 1));
-    expect(
-        tester.getBottomLeft(about).dy,
-        lessThan(
-            tester.getTopLeft(find.byKey(const ValueKey('tour-track'))).dy));
+    expect(find.text(l10n.collectionWatchAll), findsOneWidget);
+  });
+
+  testWidgets('Join stands beside the name', (tester) async {
+    shown = challenge('c1', name: 'Noir');
+    await pump(tester);
+    final name = tester.getRect(find.text('Noir'));
+    final join = tester.getRect(find.byKey(const Key('challenge-join')));
+    expect(join.left, greaterThan(name.right));
+    expect(join.center.dy, closeTo(name.center.dy, 6));
   });
 
   testWidgets('leaving asks first', (tester) async {
@@ -250,7 +275,7 @@ void main() {
 
   testWidgets('no prize, line or Share on one of the app\'s own',
       (tester) async {
-    shown = challenge('batman', joined: true, frame: 'gotham');
+    shown = challenge('batman', joined: true);
     await pump(tester);
     expect(find.text(l10n.challengeBatmanBlurb), findsNothing);
     expect(find.byKey(const Key('challenge-share')), findsNothing);

@@ -273,8 +273,6 @@ class _FriendStoryPageState extends State<_FriendStoryPage>
                       initial: story.username.isEmpty
                           ? ''
                           : story.username[0].toUpperCase(),
-                      framed: false,
-                      animate: false,
                     ),
                     const SizedBox(width: 10),
                     Expanded(

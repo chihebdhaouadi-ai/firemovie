@@ -14,12 +14,11 @@ import 'challenge_theme.dart';
 import 'watch_challenge_card.dart';
 
 /// What a challenge's main button does, in the order a player meets them.
-enum ChallengeStep { start, keepGoing, equip, equipped }
+enum ChallengeStep { start, keepGoing, done }
 
-ChallengeStep challengeStep(WatchChallenge c, {required bool equipped}) {
+ChallengeStep challengeStep(WatchChallenge c) {
   return switch (c) {
-    WatchChallenge(completed: true) =>
-      equipped ? ChallengeStep.equipped : ChallengeStep.equip,
+    WatchChallenge(completed: true) => ChallengeStep.done,
     WatchChallenge(inProgress: true) => ChallengeStep.keepGoing,
     _ => ChallengeStep.start,
   };
@@ -31,7 +30,6 @@ class ChallengeActions {
     required this.onOpen,
     required this.onStart,
     required this.onContinue,
-    required this.onEquip,
     required this.onToggleFilm,
   });
 
@@ -41,14 +39,13 @@ class ChallengeActions {
 
   /// Opens the next film to watch.
   final ValueChanged<ChallengeFilm> onContinue;
-  final VoidCallback onEquip;
 
   /// Marks a film watched, or not watched when it already is.
   final ValueChanged<ChallengeFilm> onToggleFilm;
 }
 
 /// Your photo inside a ring that fills as you watch the set. A lock sits on
-/// the ring until the frame is won, then turns into an open lock and the
+/// the ring until they are all watched, then turns into an open lock and the
 /// ring glows.
 class ChallengeProgressRing extends StatelessWidget {
   const ChallengeProgressRing({
@@ -113,7 +110,6 @@ class ChallengeProgressRing extends StatelessWidget {
                 size: size * .8,
                 avatarUrl: avatarUrl,
                 initial: initial,
-                framed: false,
                 ringWidth: 0,
                 backgroundColor: look.surface,
               ),
@@ -321,7 +317,7 @@ class _ToggleablePoster extends StatelessWidget {
   }
 }
 
-/// "3 of 8 watched · 5 to go", or "Frame unlocked" once it's done.
+/// "3 of 8 watched · 5 to go", or "Challenge complete!" once it's done.
 class ChallengeCountLine extends StatelessWidget {
   const ChallengeCountLine({super.key, required this.challenge});
 
@@ -341,7 +337,7 @@ class ChallengeCountLine extends StatelessWidget {
         ),
         TextSpan(
           text:
-              '  ·  ${challenge.completed ? l10n.challengesFrameUnlocked : l10n.challengesToGo(left)}',
+              '  ·  ${challenge.completed ? l10n.challengeCompleted : l10n.challengesToGo(left)}',
           style: TextStyle(color: AppColors.textSecondary),
         ),
       ]),
@@ -381,26 +377,22 @@ class ChallengeJoinedLine extends StatelessWidget {
   }
 }
 
-/// The main button: Start / Continue with the next film / Equip / Equipped.
+/// The main button: Start / Continue with the next film / done.
 class ChallengeCta extends StatelessWidget {
   const ChallengeCta({
     super.key,
     required this.challenge,
-    required this.equipped,
     required this.actions,
   });
 
   final WatchChallenge challenge;
-  final bool equipped;
   final ChallengeActions actions;
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final copy = challengeCopy(l10n, challenge.key);
     final next = challenge.nextFilm;
-    final (label, icon, onPressed, quiet) =
-        switch (challengeStep(challenge, equipped: equipped)) {
+    final (label, icon, onPressed, quiet) = switch (challengeStep(challenge)) {
       ChallengeStep.start => (
           l10n.challengeStart,
           BootstrapIcons.play_fill,
@@ -415,14 +407,8 @@ class ChallengeCta extends StatelessWidget {
           next == null ? actions.onOpen : () => actions.onContinue(next),
           false,
         ),
-      ChallengeStep.equip => (
-          l10n.challengesEquipNamed(copy.reward),
-          BootstrapIcons.stars,
-          actions.onEquip,
-          true,
-        ),
-      ChallengeStep.equipped => (
-          l10n.challengesEquippedAsYours,
+      ChallengeStep.done => (
+          l10n.challengeCompleted,
           BootstrapIcons.check2_circle,
           null,
           true,
@@ -526,14 +512,12 @@ class ChallengeHero extends StatelessWidget {
   const ChallengeHero({
     super.key,
     required this.challenge,
-    required this.equipped,
     required this.actions,
     this.avatarUrl,
     this.initial = '',
   });
 
   final WatchChallenge challenge;
-  final bool equipped;
   final ChallengeActions actions;
   final String? avatarUrl;
   final String initial;
@@ -561,8 +545,7 @@ class ChallengeHero extends StatelessWidget {
             onToggle: actions.onToggleFilm,
           ),
           const SizedBox(height: 14),
-          ChallengeCta(
-              challenge: challenge, equipped: equipped, actions: actions),
+          ChallengeCta(challenge: challenge, actions: actions),
           const SizedBox(height: 10),
           ChallengeJoinedLine(challenge: challenge),
         ],
@@ -611,7 +594,6 @@ class ChallengeRow extends StatelessWidget {
   const ChallengeRow({
     super.key,
     required this.challenge,
-    required this.equipped,
     required this.actions,
     this.avatarUrl,
     this.initial = '',
@@ -619,7 +601,6 @@ class ChallengeRow extends StatelessWidget {
   });
 
   final WatchChallenge challenge;
-  final bool equipped;
   final ChallengeActions actions;
   final String? avatarUrl;
   final String initial;
@@ -631,8 +612,7 @@ class ChallengeRow extends StatelessWidget {
   Widget build(BuildContext context) {
     return LayoutBuilder(builder: (context, box) {
       final narrow = box.maxWidth < 560;
-      final cta = ChallengeCta(
-          challenge: challenge, equipped: equipped, actions: actions);
+      final cta = ChallengeCta(challenge: challenge, actions: actions);
       final details = Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [

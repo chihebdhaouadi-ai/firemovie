@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import '../../../../core/auth/auth_gate.dart';
 import '../../../../core/l10n_context.dart';
 import '../../../../core/session.dart';
+import '../../../../core/widgets/app_toast.dart';
 import '../../data/review_repository.dart';
 import '../../domain/take.dart';
 import 'post_action.dart';
@@ -48,19 +49,21 @@ class _TakeSaveButtonState extends State<TakeSaveButton> {
     final messenger = ScaffoldMessenger.maybeOf(context);
     final saved = !_saved;
     setState(() => _asked = saved);
-    String said;
+    var failed = false;
     try {
       final updated =
           await widget.reviews.setSaved(widget.take.id, active: saved);
-      said = saved ? l10n.takeSavedToast : l10n.takeUnsavedToast;
       if (mounted) widget.onChanged(updated);
     } catch (_) {
-      said = l10n.takeSaveFailed;
+      failed = true;
     }
     if (mounted) setState(() => _asked = null);
-    messenger
-      ?..hideCurrentSnackBar()
-      ..showSnackBar(SnackBar(content: Text(said)));
+    if (failed) {
+      messenger?.toastFailed(l10n.takeSaveFailed);
+    } else {
+      messenger?.toastSaved(saved ? l10n.takeSavedToast : l10n.takeUnsavedToast,
+          saved: saved);
+    }
   }
 
   @override

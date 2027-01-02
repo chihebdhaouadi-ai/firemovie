@@ -1,8 +1,12 @@
 import 'package:flutter/material.dart';
 
+import '../layout/window_size.dart';
+import '../theme/home_look.dart';
 import '../theme/post_look.dart';
+import 'ios_glass.dart';
 import '../l10n_context.dart';
 import '../theme/app_palette.dart';
+import 'honeycomb.dart';
 import 'brand.dart' show BrandMotion;
 
 /// What is on its way, which the shimmer takes the shape of.
@@ -16,8 +20,15 @@ enum LoadingShape {
   /// People, chats or results: a picture and two lines each.
   rows,
 
+  /// Wide cards side by side, each row under its heading.
+  shelves,
+
   /// A page of its own: a heading, a line and covers.
   page,
+
+  /// A page that opens with a picture: its name and words beside it, and what
+  /// follows on cards.
+  hero,
 
   /// Someone's page: the cover, the photo and the name.
   profile,
@@ -45,6 +56,12 @@ class ShimmerLoading extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final wide = MediaQuery.sizeOf(context).width >= 600;
+    if (shape == LoadingShape.posts &&
+        count != 1 &&
+        isGlassLook(context) &&
+        WindowSizeClass.of(context).hasSideNav) {
+      return _cards(count ?? 3);
+    }
     return Semantics(
       label: context.l10n.overviewLoading,
       child: ExcludeSemantics(
@@ -59,10 +76,18 @@ class ShimmerLoading extends StatelessWidget {
                 LoadingShape.posts => _posts(count ?? 3),
                 LoadingShape.posters => _posters(count ?? 2, wide),
                 LoadingShape.rows => _rows(count ?? 5),
+                LoadingShape.shelves =>
+                  _shelves(count ?? 2, large: !isGlassPhone(context)),
                 LoadingShape.page => _page(wide),
+                // Beside each other only where there is room for both.
+                LoadingShape.hero => wide ? _hero() : _page(wide),
+                LoadingShape.profile when isGlassPhone(context) =>
+                  _phoneProfile(),
+                LoadingShape.profile when isGlassLook(context) =>
+                  _largeProfile(),
                 LoadingShape.profile => _profile(wide),
                 LoadingShape.chat => _chat(),
-                LoadingShape.feelings => _feelings(wide),
+                LoadingShape.feelings => _feelings(),
                 LoadingShape.lines => _lines(count ?? 3),
               },
             ),
@@ -71,6 +96,58 @@ class ShimmerLoading extends StatelessWidget {
       ),
     );
   }
+
+  /// Posts beside a side bar lie on cards, which are there before them.
+  static Widget _cards(int count) => SingleChildScrollView(
+        physics: const NeverScrollableScrollPhysics(),
+        primary: false,
+        child: _stack(gap: 16, [
+          for (var i = 0; i < count; i++)
+            DecoratedBox(
+              decoration: BoxDecoration(
+                color: HomeLook.card,
+                borderRadius: BorderRadius.circular(28),
+                border: Border.all(color: HomeLook.line),
+              ),
+              child: const Padding(
+                padding: EdgeInsets.symmetric(horizontal: 26, vertical: 22),
+                child: ShimmerLoading(LoadingShape.posts, count: 1),
+              ),
+            ),
+        ]),
+      );
+
+  static Widget _hero() => _stack(gap: 16, [
+        Row(
+          children: [
+            Expanded(
+              child: _stack(gap: 18, [
+                _line(.24, height: 16),
+                _line(.7, height: 44),
+                const SizedBox(height: 2),
+                _line(.92),
+                _line(.84),
+                _line(.5),
+                const SizedBox(height: 6),
+                const Row(
+                  children: [
+                    ShimmerBox(width: 116, height: 44, radius: 22),
+                    SizedBox(width: 8),
+                    ShimmerBox(width: 64, height: 44, radius: 22),
+                    SizedBox(width: 8),
+                    ShimmerBox(width: 64, height: 44, radius: 22),
+                  ],
+                ),
+              ]),
+            ),
+            const SizedBox(width: 60),
+            const ShimmerBox(width: 212, height: 318, radius: 20),
+          ],
+        ),
+        const SizedBox(height: 28),
+        const ShimmerBox(height: 128, radius: 24),
+        const ShimmerBox(height: 128, radius: 24),
+      ]);
 
   static Widget _stack(List<Widget> children, {double gap = 0}) => Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -175,6 +252,35 @@ class ShimmerLoading extends StatelessWidget {
         ]),
       );
 
+  static Widget _shelves(int count, {required bool large}) =>
+      _stack(gap: large ? 40 : 28, [
+        for (var i = 0; i < count; i++)
+          _stack(gap: 16, [
+            Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: ShimmerBox(
+                  width: i.isEven ? 118 : 156, height: 22, radius: 11),
+            ),
+            // The last one is cut off by the edge, as it will be.
+            SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              physics: const NeverScrollableScrollPhysics(),
+              primary: false,
+              child: Row(
+                children: [
+                  for (var k = 0; k < 5; k++) ...[
+                    if (k > 0) SizedBox(width: large ? 20 : 12),
+                    ShimmerBox(
+                        width: large ? 372 : 272,
+                        height: large ? 326 : 250,
+                        radius: large ? 28 : 24),
+                  ],
+                ],
+              ),
+            ),
+          ]),
+      ]);
+
   static Widget _page(bool wide) => Padding(
         padding: const EdgeInsets.all(20),
         child: _stack(gap: 18, [
@@ -186,6 +292,61 @@ class ShimmerLoading extends StatelessWidget {
           _line(.8),
         ]),
       );
+
+  /// The glass look on phones: the photo in the middle, the words under it.
+  static Widget _phoneProfile() {
+    Widget middle(double width, double height) => Center(
+        child: ShimmerBox(width: width, height: height, radius: height / 2));
+    return _stack([
+      const SizedBox(height: 20),
+      middle(100, 100),
+      const SizedBox(height: 18),
+      middle(150, 26),
+      const SizedBox(height: 12),
+      middle(190, 14),
+      const SizedBox(height: 10),
+      middle(230, 14),
+      const SizedBox(height: 22),
+      middle(120, 40),
+      const SizedBox(height: 32),
+      _posters(2, false),
+    ]);
+  }
+
+  /// And on larger windows: the photo beside a large name, over the foot of
+  /// the cover.
+  static Widget _largeProfile() => _stack([
+        const SizedBox(height: 124),
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.end,
+          children: [
+            const ShimmerBox(width: 168, height: 168, radius: 84),
+            const SizedBox(width: 32),
+            Expanded(
+              child: _stack(gap: 14, [
+                _line(.36, height: 44),
+                _line(.3),
+                _line(.22),
+                const SizedBox(height: 4),
+              ]),
+            ),
+          ],
+        ),
+        const SizedBox(height: 28),
+        const Row(
+          children: [
+            ShimmerBox(width: 82, height: 40, radius: 20),
+            SizedBox(width: 8),
+            ShimmerBox(width: 78, height: 40, radius: 20),
+            SizedBox(width: 8),
+            ShimmerBox(width: 86, height: 40, radius: 20),
+          ],
+        ),
+        const SizedBox(height: 40),
+        _line(.18, height: 22),
+        const SizedBox(height: 20),
+        _posters(1, true),
+      ]);
 
   static Widget _profile(bool wide) => _stack([
         ShimmerBox(height: wide ? 220 : 130, radius: wide ? 18 : 0),
@@ -224,20 +385,13 @@ class ShimmerLoading extends StatelessWidget {
         ]),
       );
 
-  static Widget _feelings(bool wide) {
-    final across = wide ? 3 : 2;
-    return _stack(gap: 10, [
-      for (var i = 0; i < 12 ~/ across; i++)
-        Row(
-          children: [
-            for (var k = 0; k < across; k++) ...[
-              if (k > 0) const SizedBox(width: 10),
-              const Expanded(child: ShimmerBox(height: 52, radius: 14)),
-            ],
-          ],
+  /// The comb of a film's feelings, cell for cell.
+  static Widget _feelings() => Builder(
+        builder: (context) => ShimmerComb(
+          text: MediaQuery.textScalerOf(context).scale(20) / 20,
+          direction: Directionality.of(context),
         ),
-    ]);
-  }
+      );
 
   static Widget _lines(int count) => Padding(
         padding: const EdgeInsets.symmetric(vertical: 8),
@@ -261,6 +415,60 @@ class ShimmerVeil extends StatelessWidget {
           child: SizedBox.expand(child: ColoredBox(color: Colors.white)),
         ),
       );
+}
+
+/// The cells of a [CombLayout] as wide as its place.
+class ShimmerComb extends LeafRenderObjectWidget {
+  const ShimmerComb({super.key, required this.text, required this.direction});
+
+  final double text;
+  final TextDirection direction;
+
+  @override
+  RenderObject createRenderObject(BuildContext context) =>
+      RenderShimmerComb(text, direction);
+
+  @override
+  void updateRenderObject(
+          BuildContext context, RenderShimmerComb renderObject) =>
+      renderObject
+        ..text = text
+        ..direction = direction
+        ..markNeedsLayout();
+}
+
+class RenderShimmerComb extends RenderBox {
+  RenderShimmerComb(this.text, this.direction);
+
+  double text;
+  TextDirection direction;
+
+  CombLayout _in(double width) => CombLayout.fit(width, text: text);
+
+  @override
+  double computeMinIntrinsicHeight(double width) => _in(width).height;
+
+  @override
+  double computeMaxIntrinsicHeight(double width) => _in(width).height;
+
+  @override
+  Size computeDryLayout(BoxConstraints constraints) => constraints
+      .constrain(Size(constraints.maxWidth, _in(constraints.maxWidth).height));
+
+  @override
+  void performLayout() => size = computeDryLayout(constraints);
+
+  @override
+  void paint(PaintingContext context, Offset offset) {
+    final layout = _in(size.width);
+    final cell = hexagon(layout.cell);
+    // The light gives them their colour.
+    final paint = Paint()..color = Colors.white;
+    for (var i = 0; i < layout.count; i++) {
+      context.canvas
+          .drawPath(cell.shift(offset + layout.topLeft(i, direction)), paint);
+    }
+  }
 }
 
 /// One grey shape. Without a size it fills its place.

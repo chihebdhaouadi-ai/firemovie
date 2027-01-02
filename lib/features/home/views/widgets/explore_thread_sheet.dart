@@ -5,6 +5,8 @@ import 'package:bootstrap_icons/bootstrap_icons.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../../../../core/motion.dart';
+import '../../../../core/widgets/app_toast.dart';
 import '../../../../core/widgets/shimmer_loading.dart';
 import '../../../../core/session.dart';
 import '../../../../core/auth/auth_gate.dart';
@@ -20,6 +22,10 @@ import '../../../film_reviews/presentation/widgets/mention_suggestions.dart';
 import '../../../social/data/social_models.dart';
 import '../../data/home_models.dart';
 import 'explore_take_card.dart';
+import 'calm/calm_controls.dart';
+import '../../../../core/widgets/ios_glass.dart';
+import '../../../film_reviews/data/take_actions_repository.dart';
+import '../../../film_reviews/presentation/widgets/take_actions.dart';
 
 /// Where a thread's post and comments come from: a take, or a collection.
 /// The sheet looks the same for both; only the data calls differ.
@@ -39,6 +45,12 @@ abstract class ExploreThreadSource {
 
   Future<TakeComment> post(String body, {int? parentId});
 
+  /// Gives the viewer's own [comment] other words.
+  Future<TakeComment> edit(TakeComment comment, String body);
+
+  /// Removes the viewer's own [comment], with its replies.
+  Future<void> delete(TakeComment comment);
+
   Future<TakeComment> vote(
     TakeComment comment,
     TopicVote kind, {
@@ -53,10 +65,17 @@ abstract class ExploreThreadSource {
 
 /// A take's thread, with comment votes.
 class TakeThreadSource extends ExploreThreadSource {
-  const TakeThreadSource({required this.item, required this.repository});
+  const TakeThreadSource({
+    required this.item,
+    required this.repository,
+    this.actions,
+  });
 
   final FeedItem item;
   final ReviewRepository repository;
+
+  /// Where edits go; the real API when left out.
+  final TakeActionsRepository? actions;
 
   @override
   int get initialCount => item.take.commentCount;
@@ -73,6 +92,15 @@ class TakeThreadSource extends ExploreThreadSource {
   @override
   Future<TakeComment> post(String body, {int? parentId}) =>
       repository.postComment(item.take.id, body: body, parentId: parentId);
+
+  @override
+  Future<TakeComment> edit(TakeComment comment, String body) =>
+      (actions ?? ApiTakeActionsRepository())
+          .editComment(comment.id, body: body);
+
+  @override
+  Future<void> delete(TakeComment comment) =>
+      (actions ?? ApiTakeActionsRepository()).deleteComment(comment.id);
 
   @override
   Future<TakeComment> vote(
@@ -115,7 +143,7 @@ Future<void> showExploreThread(
     barrierDismissible: true,
     barrierLabel: MaterialLocalizations.of(context).modalBarrierDismissLabel,
     barrierColor: Colors.transparent,
-    transitionDuration: MediaQuery.disableAnimationsOf(context)
+    transitionDuration: !motionEnabled(context)
         ? Duration.zero
         : const Duration(milliseconds: 450),
     pageBuilder: (context, animation, secondaryAnimation) =>
@@ -167,7 +195,7 @@ class _ExploreThreadSheetState extends State<_ExploreThreadSheet> {
     if (_focusHandled || Session.isGuest) return;
     _focusHandled = true;
     final animation = ModalRoute.of(context)?.animation;
-    if (MediaQuery.disableAnimationsOf(context) ||
+    if (!motionEnabled(context) ||
         animation == null ||
         animation.value >= .78) {
       _focus.requestFocus();
@@ -247,10 +275,30 @@ class _ExploreThreadSheetState extends State<_ExploreThreadSheet> {
     } catch (_) {
       if (!mounted) return;
       _replaceComment(current);
-      ScaffoldMessenger.maybeOf(context)?.showSnackBar(
-        SnackBar(content: Text(context.l10n.reviewVoteFailed)),
-      );
+      ScaffoldMessenger.maybeOf(context)
+          ?.toastFailed(context.l10n.reviewVoteFailed);
     }
+  }
+
+  Future<void> _editComment(TakeComment comment) async {
+    final saved = await showEditCommentSheet(
+      context,
+      comment: comment,
+      save: (body) => widget.source.edit(comment, body),
+    );
+    if (saved != null && mounted) _replaceComment(saved);
+  }
+
+  Future<void> _deleteComment(TakeComment comment) async {
+    final deleted = await confirmDeleteComment(
+      context,
+      delete: () => widget.source.delete(comment),
+    );
+    if (!deleted || !mounted) return;
+    setState(() {
+      _comments = withoutComment(_comments ?? const [], comment.id);
+      if (_comments!.every((left) => left.id != _replyTo?.id)) _replyTo = null;
+    });
   }
 
   void _startReply(TakeComment comment) {
@@ -306,7 +354,7 @@ class _ExploreThreadSheetState extends State<_ExploreThreadSheet> {
   @override
   Widget build(BuildContext context) {
     final routeAnimation = ModalRoute.of(context)?.animation;
-    final reduceMotion = MediaQuery.disableAnimationsOf(context);
+    final reduceMotion = !motionEnabled(context);
 
     return CallbackShortcuts(
       bindings: {
@@ -395,7 +443,7 @@ class _ExploreThreadSheetState extends State<_ExploreThreadSheet> {
 
   Widget _buildBackdrop(Animation<double>? routeAnimation) {
     final animation = routeAnimation;
-    if (animation == null || MediaQuery.disableAnimationsOf(context)) {
+    if (animation == null || !motionEnabled(context)) {
       return BackdropFilter(
         filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
         child: ColoredBox(color: Colors.black.withValues(alpha: .62)),
@@ -435,7 +483,7 @@ class _ExploreThreadSheetState extends State<_ExploreThreadSheet> {
         child: widget.source.buildPost(context, () => _focus.requestFocus()),
       ),
     );
-    if (progress == null || MediaQuery.disableAnimationsOf(context)) {
+    if (progress == null || !motionEnabled(context)) {
       return post;
     }
     return FadeTransition(
@@ -589,7 +637,7 @@ class _ExploreThreadSheetState extends State<_ExploreThreadSheet> {
       onTap: onTap,
       borderRadius: BorderRadius.circular(18),
       child: AnimatedContainer(
-        duration: MediaQuery.disableAnimationsOf(context)
+        duration: !motionEnabled(context)
             ? Duration.zero
             : const Duration(milliseconds: 150),
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
@@ -621,6 +669,13 @@ class _ExploreThreadSheetState extends State<_ExploreThreadSheet> {
     }
     final comments = _comments;
     if (comments == null) {
+      if (isGlassLook(context)) {
+        return CalmEmpty(
+          text: l10n.reviewCommentsFailed,
+          action: l10n.homeSectionErrorRetry,
+          onAction: _loadComments,
+        );
+      }
       return Center(
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -671,6 +726,8 @@ class _ExploreThreadSheetState extends State<_ExploreThreadSheet> {
       child: CommentThread(
         comments: ordered,
         onReply: _startReply,
+        onEdit: _editComment,
+        onDelete: _deleteComment,
         onVote: widget.source.canVote ? _voteComment : null,
         showReviewStance: widget.source.showReviewStance,
         animateReplies: true,

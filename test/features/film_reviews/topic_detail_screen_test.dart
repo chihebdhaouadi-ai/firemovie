@@ -350,7 +350,8 @@ void main() {
     // Reopened, the options now offer to unsave.
     await tester.tap(find.byKey(const Key('take-top-menu')));
     await tester.pumpAndSettle();
-    expect(find.byIcon(BootstrapIcons.bookmark_fill), findsNWidgets(2));
+    // And in the message, which is still there.
+    expect(find.byIcon(BootstrapIcons.bookmark_fill), findsNWidgets(3));
     await tester.tapAt(const Offset(5, 5));
     await tester.pumpAndSettle();
 

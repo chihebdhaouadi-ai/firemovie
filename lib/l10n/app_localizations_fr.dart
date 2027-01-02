@@ -91,8 +91,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get createStartPoll => 'Créer un sondage à la place';
 
   @override
-  String get createWriteSub =>
-      'Choisissez un format, puis dites-le en 280 caractères.';
+  String get createWriteSub => 'Choisissez un format, puis écrivez.';
 
   @override
   String get createWritePollSub =>
@@ -1071,29 +1070,6 @@ class AppLocalizationsFr extends AppLocalizations {
   String get profileSend => 'Envoyer';
 
   @override
-  String get profileAchievementsTitle => 'Succès';
-
-  @override
-  String get profileAchievementRookie => 'NOVICE CINÉPHILE';
-
-  @override
-  String get profileAchievementMaster => 'MAÎTRE CINÉPHILE';
-
-  @override
-  String get profileAchievementLegend => 'LÉGENDE CINÉPHILE';
-
-  @override
-  String profileAchievementFilms(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count films',
-      one: '1 film',
-    );
-    return '$_temp0';
-  }
-
-  @override
   String get profileClaim => 'Réclamer';
 
   @override
@@ -1321,27 +1297,19 @@ class AppLocalizationsFr extends AppLocalizations {
       'Tu ne peux suggérer des films qu’à tes amis. Modifie ta sélection et réessaie.';
 
   @override
-  String notificationMovieSuggestion(String name, String title) {
-    return '$name t’a recommandé $title.';
-  }
-
-  @override
   String get notificationsTitle => 'Notifications';
-
-  @override
-  String get notificationsEmpty => 'Aucune notification pour l’instant.';
 
   @override
   String get notificationsFailed => 'Impossible de charger les notifications.';
 
   @override
   String notificationFriendRequest(String name) {
-    return '$name te suit.';
+    return '$name te suit';
   }
 
   @override
   String notificationFriendAccepted(String name) {
-    return '$name te suit en retour.';
+    return '$name te suit en retour';
   }
 
   @override
@@ -1896,145 +1864,19 @@ class AppLocalizationsFr extends AppLocalizations {
       'En cas d\'égalité, le critique qui a atteint le total en premier est mieux classé.';
 
   @override
-  String get howLevelsTitle => 'Niveaux et XP';
-
-  @override
-  String get howXpReview => 'Écrire un avis';
-
-  @override
-  String get howXpComment => 'Écrire un commentaire';
-
-  @override
-  String get howXpReaction => 'Recevoir une réaction';
-
-  @override
-  String howXpValue(int xp) {
-    return '+$xp XP';
-  }
-
-  @override
-  String get howLevelFoot =>
-      'Chaque niveau demande 50 XP de plus que le précédent.';
-
-  @override
-  String get profileBadgesTitle => 'Badges';
-
-  @override
   String get badgeWellArguedTitle => 'Bien argumenté';
-
-  @override
-  String badgeWellArguedDesc(int count) {
-    return 'Recevez $count réactions « Bien argumenté ».';
-  }
 
   @override
   String get badgeChangedMindTitle => 'J\'ai changé d\'avis';
 
   @override
-  String badgeChangedMindDesc(int count) {
-    return 'Recevez $count réactions « J\'ai changé d\'avis ».';
-  }
-
-  @override
   String get badgeDisagreeTitle => 'En désaccord mais juste';
-
-  @override
-  String badgeDisagreeDesc(int count) {
-    return 'Recevez $count réactions « En désaccord mais juste ».';
-  }
-
-  @override
-  String get badgeTopCriticTitle => 'Meilleur critique';
-
-  @override
-  String get badgeTopCriticDesc => 'Terminez dans le top 3 hebdomadaire.';
-
-  @override
-  String get badgeFirstTakeTitle => 'Premier avis';
-
-  @override
-  String get badgeFirstTakeDesc =>
-      'Sois le premier à donner ton avis sur un film.';
-
-  @override
-  String get achFilmCriticTitle => 'Critique de films';
-
-  @override
-  String achFilmCriticDesc(int count) {
-    return 'Écris $count avis.';
-  }
-
-  @override
-  String get achDebaterTitle => 'Débatteur';
-
-  @override
-  String achDebaterDesc(int count) {
-    return 'Obtenez $count réactions « Bien argumenté ».';
-  }
-
-  @override
-  String get achLocalCinemaTitle => 'Cinéma local';
-
-  @override
-  String achLocalCinemaDesc(int count) {
-    return 'Donne ton avis sur $count films tunisiens.';
-  }
-
-  @override
-  String get achComingSoon => 'Bientôt';
-
-  @override
-  String get frameNewcomerTitle => 'Nouveau';
-
-  @override
-  String get frameExplorerTitle => 'Explorateur';
-
-  @override
-  String get frameDebaterTitle => 'Débatteur';
-
-  @override
-  String get frameTopCriticTitle => 'Meilleur critique';
-
-  @override
-  String get frameLegendTitle => 'Légende';
-
-  @override
-  String get frameAlwaysUnlocked => 'Tout le monde commence avec ce cadre.';
-
-  @override
-  String frameLevelRequirement(int level) {
-    return 'Atteignez le niveau $level.';
-  }
-
-  @override
-  String frameDebaterRequirement(int count) {
-    return 'Recevez $count réactions « Bien argumenté ».';
-  }
-
-  @override
-  String get frameUnlocked => 'Débloqué';
-
-  @override
-  String get frameLocked => 'Verrouillé';
-
-  @override
-  String profileLevelLabel(int level) {
-    return 'NIVEAU $level';
-  }
 
   @override
   String get profileStatComments => 'Commentaires';
 
   @override
   String get profileStatReactions => 'Réactions';
-
-  @override
-  String get profileFramesTitle => 'Cadres';
-
-  @override
-  String profileXpProgress(int into, int span, int next) {
-    return '$into / $span XP pour le niveau $next';
-  }
 
   @override
   String get topicDetailTitle => 'Sujet';
@@ -2305,6 +2147,25 @@ class AppLocalizationsFr extends AppLocalizations {
   String get filmFeelingsClear => 'Effacer';
 
   @override
+  String feelingOthers(String feeling, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count autres personnes aussi',
+      one: '1 autre personne aussi',
+      zero: 'personne d’autre pour l’instant',
+    );
+    return '$feeling : $_temp0';
+  }
+
+  @override
+  String get feelingNoRoom =>
+      'Trois au maximum. Touche l’un des tiens pour l’enlever.';
+
+  @override
+  String get feelingSayWhy => 'Dis pourquoi';
+
+  @override
   String get filmAudiencePositive => 'ont aimé';
 
   @override
@@ -2402,7 +2263,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get createScrollDown => 'Faire défiler vers le bas';
 
   @override
-  String get reviewAlreadyShared => 'Tu as déjà partagé un avis sur ce film.';
+  String get reviewAlreadyShared => 'Tu as déjà partagé cet avis.';
 
   @override
   String get reviewNeedsFeeling =>
@@ -2544,34 +2405,6 @@ class AppLocalizationsFr extends AppLocalizations {
   String notificationTakeShared(String name) {
     return '$name t’a envoyé un avis';
   }
-
-  @override
-  String notificationListMention(String name, String list) {
-    return '$name t’a mentionné dans un commentaire sur $list';
-  }
-
-  @override
-  String notificationTakeMention(String name) {
-    return '$name t’a mentionné dans un commentaire';
-  }
-
-  @override
-  String get takeSpoilerTitle => 'Contient-il des spoilers ?';
-
-  @override
-  String get takeSpoilerNo => 'Pas de spoilers';
-
-  @override
-  String get takeSpoilerHint =>
-      'Choisis une option pour prévenir les lecteurs.';
-
-  @override
-  String get takeSpoilerRequired =>
-      'Indique si ton avis contient des spoilers avant de le partager.';
-
-  @override
-  String get takeSpoilerBlurNote =>
-      'Les autres le verront flouté jusqu\'à ce qu\'ils touchent pour le révéler.';
 
   @override
   String get reviewVoteUp => 'Pour';
@@ -3776,15 +3609,6 @@ class AppLocalizationsFr extends AppLocalizations {
   String get notificationsTabTakes => 'Avis';
 
   @override
-  String get notificationsTabMentions => 'Mentions';
-
-  @override
-  String get notificationsTabRequests => 'Demandes';
-
-  @override
-  String get notificationsGroupRequests => 'Nouveaux abonnés';
-
-  @override
   String get notificationsGroupNew => 'Nouveau';
 
   @override
@@ -3800,9 +3624,6 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get notificationsUndo => 'Annuler';
-
-  @override
-  String get notificationsNothingHere => 'Rien ici pour l\'instant.';
 
   @override
   String get notificationsTimeNow => 'à l\'instant';
@@ -3852,16 +3673,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get profileFollowingLower => 'abonnements';
 
   @override
-  String profileBadgesEarned(int earned, int total) {
-    return '$earned sur $total obtenus';
-  }
-
-  @override
   String get challengesTitle => 'Défis de visionnage';
-
-  @override
-  String get challengesSubtitle =>
-      'Regarde tous les films d\'une série pour gagner son cadre de profil.';
 
   @override
   String get challengesSearchHint => 'Rechercher un défi ou un film';
@@ -3916,8 +3728,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get challengeBatmanTitle => 'La saga Batman';
 
   @override
-  String get challengeBatmanBlurb =>
-      'Regardez tous les films Batman pour gagner le cadre Gotham.';
+  String get challengeBatmanBlurb => 'Regardez tous les films Batman.';
 
   @override
   String challengeProgress(int watched, int total) {
@@ -3939,15 +3750,6 @@ class AppLocalizationsFr extends AppLocalizations {
   String get challengeCompleted => 'Défi terminé !';
 
   @override
-  String get challengeEquip => 'Équiper le cadre';
-
-  @override
-  String get challengeEquipped => 'Cadre équipé';
-
-  @override
-  String get challengeReward => 'Récompense';
-
-  @override
   String get challengeWatched => 'Vu';
 
   @override
@@ -3964,42 +3766,16 @@ class AppLocalizationsFr extends AppLocalizations {
       'Impossible de commencer le défi. Réessayez.';
 
   @override
-  String get frameGothamTitle => 'Gotham';
-
-  @override
-  String frameGothamRequirement(int total) {
-    return 'Regardez les $total films Batman';
-  }
-
-  @override
   String get challengeWizardingTitle => 'Le monde des sorciers';
 
   @override
-  String get challengeWizardingBlurb =>
-      'Regardez les 8 films Harry Potter pour gagner le cadre Sorcier.';
-
-  @override
-  String get frameWizardingTitle => 'Sorcier';
-
-  @override
-  String frameWizardingRequirement(int total) {
-    return 'Regardez les $total films Harry Potter';
-  }
+  String get challengeWizardingBlurb => 'Regardez les 8 films Harry Potter.';
 
   @override
   String get challengeHungerGamesTitle => 'Hunger Games';
 
   @override
-  String get challengeHungerGamesBlurb =>
-      'Survivez aux 5 films Hunger Games pour gagner le cadre Tribut.';
-
-  @override
-  String get frameTributeTitle => 'Tribut';
-
-  @override
-  String frameTributeRequirement(int total) {
-    return 'Regardez les $total films Hunger Games';
-  }
+  String get challengeHungerGamesBlurb => 'Survivez aux 5 films Hunger Games.';
 
   @override
   String get profileConnectionsSearch => 'Rechercher un nom d’utilisateur';
@@ -4033,10 +3809,6 @@ class AppLocalizationsFr extends AppLocalizations {
   String get profileTopFive => 'Films préférés';
 
   @override
-  String get challengesIntro =>
-      'Regarde tous les films d\'une série pour gagner son cadre de profil. Touche une affiche pour la marquer comme vue.';
-
-  @override
   String get challengesGroupContinue => 'Continuer';
 
   @override
@@ -4048,14 +3820,6 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String challengesEquipNamed(String frame) {
-    return 'Équiper le cadre $frame';
-  }
-
-  @override
-  String get challengesEquippedAsYours => 'Équipé comme ton cadre';
-
-  @override
   String challengesToGo(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -4064,14 +3828,6 @@ class AppLocalizationsFr extends AppLocalizations {
       one: 'encore 1',
     );
     return '$_temp0';
-  }
-
-  @override
-  String get challengesFrameUnlocked => 'Cadre débloqué';
-
-  @override
-  String challengesFrameUnlockedNamed(String frame) {
-    return 'Cadre $frame débloqué';
   }
 
   @override
@@ -4443,16 +4199,6 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get challengeNoReminders => 'Non merci';
-
-  @override
-  String notificationChallenge(String name, String title) {
-    return '$name te défie de regarder $title.';
-  }
-
-  @override
-  String notificationChallengeReminder(String name, String title) {
-    return 'Rappel : $name attend que tu finisses $title.';
-  }
 
   @override
   String get viewAsList => 'Afficher en liste';
@@ -4934,7 +4680,8 @@ class AppLocalizationsFr extends AppLocalizations {
       'Impossible de charger les publications plus anciennes.';
 
   @override
-  String get searchAllHint => 'Rechercher des films et des personnes';
+  String get searchAllHint =>
+      'Rechercher films, acteurs, équipes et cinéphiles';
 
   @override
   String get searchTabFilms => 'Films';
@@ -5462,9 +5209,6 @@ class AppLocalizationsFr extends AppLocalizations {
   String get challengesGroupInvites => 'Tu es invité·e';
 
   @override
-  String get challengesGroupFrames => 'Gagne un cadre';
-
-  @override
   String get challengesGroupPeople => 'Créés par les membres';
 
   @override
@@ -5593,11 +5337,6 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String challengeUnmark(String title) {
     return 'Marquer $title comme non vu';
-  }
-
-  @override
-  String challengeWins(String frame) {
-    return 'Fait gagner le cadre $frame';
   }
 
   @override
@@ -5862,7 +5601,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get privacyMembersSee =>
-      'Votre couverture, votre bio et votre top 5\nVos films déjà vus et à voir\nVos défis publics et où vous en êtes';
+      'Votre couverture, votre bio et votre top 5\nVos films déjà vus et à voir\nVos défis publics et où vous en êtes\nDepuis combien de jours votre seau de popcorn est rempli, sauf si vous le masquez';
 
   @override
   String get privacyChosen => 'Les personnes choisies';
@@ -5933,18 +5672,18 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get privacyDeviceBody =>
-      'BFilm y retient que vous êtes connecté, votre thème et votre langue, l’affichage des spoilers, vos recherches récentes et les stories d’amis déjà vues. Rien de cela ne sert à vous suivre sur d’autres sites.';
+      'BFilm y retient que vous êtes connecté, votre thème et votre langue, l’affichage des spoilers, le rappel du soir, vos recherches récentes et les stories d’amis déjà vues. Rien de cela ne sert à vous suivre sur d’autres sites.';
 
   @override
   String get privacyDelete => 'Modifier et supprimer';
 
   @override
   String get privacyDeleteBody =>
-      'Vous pouvez modifier ou supprimer vos avis, sujets, listes, défis et messages, et changer votre profil, quand vous voulez. Un message supprimé est effacé pour tous les participants.';
+      'Vous pouvez modifier ou supprimer vos avis, sujets, commentaires, listes, défis et messages, et changer votre profil, quand vous voulez. Un message supprimé est effacé pour tous les participants.';
 
   @override
   String get privacyDeleteAccount =>
-      'Il n’y a pas encore de bouton pour supprimer un commentaire ou votre compte entier.';
+      'Il n’y a pas encore de bouton pour supprimer votre compte entier.';
 
   @override
   String privacyContact(String email) {
@@ -6316,11 +6055,11 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get tourProfileSay =>
-      'Et voici vous : avis, statistiques, badges et couverture.';
+      'Et voici vous : avis, statistiques et couverture.';
 
   @override
   String get tourProfileMore =>
-      'Gagnez des badges comme « J\'ai changé d\'avis ». Je ne l\'ai jamais eu. J\'ai toujours raison.';
+      'Vous avez changé d\'avis sur un film ? Modifiez-le. Moi, jamais. J\'ai toujours raison.';
 
   @override
   String get tourAskTrip => 'Avant de m\'envoler : comment était le voyage ?';
@@ -6496,24 +6235,6 @@ class AppLocalizationsFr extends AppLocalizations {
   String get favoritesFind => 'Cherche un film à ajouter';
 
   @override
-  String collectionByDirector(String name) {
-    return 'Films réalisés par $name.';
-  }
-
-  @override
-  String collectionByStudio(String name) {
-    return 'Une sélection de films de $name.';
-  }
-
-  @override
-  String collectionByActor(String name) {
-    return 'Une sélection de films avec $name.';
-  }
-
-  @override
-  String get collectionSaga => 'Les films de la saga, à regarder entre amis.';
-
-  @override
   String get challengePickTitle => 'Vous regardez quoi ensemble ?';
 
   @override
@@ -6527,9 +6248,6 @@ class AppLocalizationsFr extends AppLocalizations {
     );
     return '$_temp0';
   }
-
-  @override
-  String get filmTapRewatch => 'Touche pour un revisionnage';
 
   @override
   String get filmLogRewatch => 'Ajouter un revisionnage';
@@ -6553,4 +6271,1016 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get filmRewatch => 'Revisionnage';
+
+  @override
+  String get authForgotTitle => 'Mot de passe oublié ?';
+
+  @override
+  String get authForgotBody =>
+      'Saisissez votre e-mail. Nous vous enverrons un code pour en choisir un nouveau.';
+
+  @override
+  String get authForgotSend => 'Envoyer le code';
+
+  @override
+  String get authCodeTitle => 'Consultez vos e-mails';
+
+  @override
+  String authCodeBody(String email) {
+    return 'Si $email a un compte BFilm, un code à 6 chiffres est en route. Il est valable 15 minutes. Regardez aussi dans les spams.';
+  }
+
+  @override
+  String get authCodeLabel => 'Code à 6 chiffres';
+
+  @override
+  String get authCodeWrong => 'Ce code est incorrect ou a expiré.';
+
+  @override
+  String get authCodeAgain => 'Envoyer un nouveau code';
+
+  @override
+  String authCodeAgainIn(int seconds) {
+    return 'Nouveau code dans $seconds s';
+  }
+
+  @override
+  String get authNewPasswordTitle => 'Choisissez un nouveau mot de passe';
+
+  @override
+  String get authNewPasswordBody =>
+      'Vous serez connecté ici et déconnecté de vos autres appareils.';
+
+  @override
+  String get authNewPasswordSave => 'Enregistrer et se connecter';
+
+  @override
+  String get authNewPasswordDone => 'Mot de passe modifié';
+
+  @override
+  String get authResetUnavailable =>
+      'La réinitialisation n’est pas disponible pour le moment. Réessayez plus tard.';
+
+  @override
+  String get authResetTooMany =>
+      'Trop d’essais. Patientez un peu, puis réessayez.';
+
+  @override
+  String get collectionWatchAll => 'Regarde-les tous.';
+
+  @override
+  String filmYourTakes(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Tes avis',
+      one: 'Ton avis',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get filmOtherTakes => 'Les autres avis';
+
+  @override
+  String get takeWriteAgain => 'Autre chose à dire ?';
+
+  @override
+  String get takeMissingFeeling => 'Choisis d’abord un ressenti';
+
+  @override
+  String takeEditLeftHours(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count heures',
+      one: '1 heure',
+    );
+    return 'Modifiable encore $_temp0';
+  }
+
+  @override
+  String takeEditLeftMinutes(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count minutes',
+      one: '1 minute',
+    );
+    return 'Modifiable encore $_temp0';
+  }
+
+  @override
+  String get takeEditClosed =>
+      'Un avis se modifie pendant 24 heures. Tu peux encore l’archiver ou le supprimer.';
+
+  @override
+  String get takeActionArchive => 'Archiver';
+
+  @override
+  String get takeActionUnarchive => 'Remettre';
+
+  @override
+  String get takeArchived => 'Archivé. Il n’est visible que pour toi.';
+
+  @override
+  String get takeBroughtBack => 'Tout le monde le voit à nouveau.';
+
+  @override
+  String get takeArchiveFailed => 'Ça n’a pas marché. Réessaie.';
+
+  @override
+  String takesArchived(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count archivés',
+      one: '1 archivé',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get takesArchivedNote => 'Visibles seulement par toi.';
+
+  @override
+  String get filmNoStory => 'Pas encore de description.';
+
+  @override
+  String get streakTitle => 'Seau de popcorn';
+
+  @override
+  String streakDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count jours',
+      one: '1 jour',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String streakInARow(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'jours de suite',
+      one: 'jour',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String streakRow(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count jours de suite',
+      one: '1 jour',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String streakDayNumber(int count) {
+    return 'Jour $count';
+  }
+
+  @override
+  String get streakSpilled => 'Ton popcorn s’est renversé.';
+
+  @override
+  String streakSpilledBody(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Tu l’as gardé $count jours.',
+      one: 'Tu l’as gardé 1 jour.',
+    );
+    return '$_temp0 Recommence à le remplir aujourd’hui.';
+  }
+
+  @override
+  String get streakEmpty => 'Ton seau est vide.';
+
+  @override
+  String get streakEmptyBody =>
+      'Fais une petite chose aujourd’hui et il commence à se remplir.';
+
+  @override
+  String get streakAtRisk => 'Ton popcorn va se renverser.';
+
+  @override
+  String streakAtRiskBody(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Une petite chose avant minuit sauve tes $count jours.',
+      one: 'Une petite chose avant minuit sauve ton premier jour.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get streakNotYet =>
+      'Fais une petite chose aujourd’hui pour le garder.';
+
+  @override
+  String get streakFull => 'Ton seau est plein !';
+
+  @override
+  String streakMoreShort(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Encore $count jours et il est plein',
+      one: 'Encore 1 jour et il est plein',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get streakSafe => 'Rempli pour aujourd’hui';
+
+  @override
+  String get streakReact => 'Réagis';
+
+  @override
+  String get streakReactBody => 'à un avis ou à un film';
+
+  @override
+  String get streakComment => 'Commente';
+
+  @override
+  String get streakCommentBody => 'une discussion';
+
+  @override
+  String get streakLog => 'Ajoute un film';
+
+  @override
+  String get streakLogBody => 'que tu as vu';
+
+  @override
+  String get streakSavePicture => 'Enregistrer l’image';
+
+  @override
+  String streakShareText(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Mon seau de popcorn est rempli depuis $count jours sur BFilm.',
+      one: 'Mon seau de popcorn est rempli depuis 1 jour sur BFilm.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get streakOnProfile => 'L’afficher à côté de ton nom';
+
+  @override
+  String get streakRemind => 'Me le rappeler à 20 h';
+
+  @override
+  String get streakRemindWeb =>
+      'Fonctionne tant que BFilm est ouvert dans ton navigateur';
+
+  @override
+  String get streakRemindOff =>
+      'Les notifications sont désactivées pour BFilm. Autorise-les d’abord dans tes réglages.';
+
+  @override
+  String get guideStreakTitle => 'Reviens chaque jour';
+
+  @override
+  String get guideStreak =>
+      'Réagis, commente ou ajoute un film. Une petite chose par jour garde ton seau de popcorn rempli.';
+
+  @override
+  String get guideStreakTry => 'Touche-le pour ajouter un jour';
+
+  @override
+  String get privacyKeepStreak =>
+      'Votre seau de popcorn : les jours où vous avez réagi, commenté, publié ou ajouté un film, et le décalage de votre horloge, pour qu’un jour se termine à votre minuit.';
+
+  @override
+  String noticeOnePerson(String name) {
+    return '$name';
+  }
+
+  @override
+  String noticeTwoPeople(String one, String two) {
+    return '$one et $two';
+  }
+
+  @override
+  String noticeManyPeople(String name, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count autres',
+      one: '1 autre personne',
+    );
+    return '$name et $_temp0';
+  }
+
+  @override
+  String noticeBothSeen(String film) {
+    return 'Vous avez $film en commun.';
+  }
+
+  @override
+  String get noticeFriendsNow => 'Vous êtes amis. Brise la glace avec un film.';
+
+  @override
+  String noticePicked(String name, String film) {
+    return '$name a choisi $film pour toi';
+  }
+
+  @override
+  String noticeSentTake(String name, String film) {
+    return '$name t’a envoyé un avis sur $film';
+  }
+
+  @override
+  String noticeWatchedYours(String name, String film) {
+    return '$name a regardé $film grâce à toi';
+  }
+
+  @override
+  String noticeTheyFelt(String feeling) {
+    return 'Son ressenti : $feeling';
+  }
+
+  @override
+  String noticeSaving(String name) {
+    return '$name garde ton conseil pour plus tard';
+  }
+
+  @override
+  String noticeOnTheirList(String film) {
+    return '$film est dans ses films à voir.';
+  }
+
+  @override
+  String noticeWroteAbout(String name, String film) {
+    return '$name a écrit sur $film';
+  }
+
+  @override
+  String get noticeDoYouAgree => 'Tu l’as vu aussi. Tu partages cet avis ?';
+
+  @override
+  String noticeMadeList(String name, String list) {
+    return '$name a créé une liste : $list';
+  }
+
+  @override
+  String noticeListSeen(String films, int seen) {
+    return '$films. Tu en as vu $seen.';
+  }
+
+  @override
+  String noticeOpinion(String name) {
+    return '$name veut ton avis';
+  }
+
+  @override
+  String noticeAnsweredTake(int count, String who, String film) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$who ont répondu à ton avis sur $film',
+      one: '$who a répondu à ton avis sur $film',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String noticeAnsweredPost(int count, String who) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$who ont répondu à ta publication',
+      one: '$who a répondu à ta publication',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String noticeChangedMind(String name, String film) {
+    return 'Tu as fait changer $name d’avis sur $film';
+  }
+
+  @override
+  String noticeFairPoint(String name) {
+    return '$name n’est pas d’accord, mais trouve ça juste';
+  }
+
+  @override
+  String noticeReplied(String name) {
+    return '$name t’a répondu';
+  }
+
+  @override
+  String noticeMentioned(String name) {
+    return '$name t’a mentionné';
+  }
+
+  @override
+  String noticeMentionedIn(String name, String list) {
+    return '$name t’a mentionné dans $list';
+  }
+
+  @override
+  String noticeLikedTake(int count, String who, String film) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$who ont aimé ton avis sur $film',
+      one: '$who a aimé ton avis sur $film',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String noticeLikedPost(int count, String who) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$who ont aimé ta publication',
+      one: '$who a aimé ta publication',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String noticeLikedComment(int count, String who) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$who ont aimé ton commentaire',
+      one: '$who a aimé ton commentaire',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String noticeLikedList(int count, String who, String list) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$who ont aimé $list',
+      one: '$who a aimé $list',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String noticeListComment(int count, String who, String list) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$who ont commenté $list',
+      one: '$who a commenté $list',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get noticeFirstAnswer => 'Première réponse à ta question';
+
+  @override
+  String get noticeTopicBusy => 'Ton sujet fait parler';
+
+  @override
+  String noticeAnswersToday(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count réponses aujourd’hui',
+      one: '1 réponse aujourd’hui',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String noticePollVotes(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count personnes ont voté dans ton sondage',
+      one: '1 personne a voté dans ton sondage',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String noticeLeads(String option, int percent) {
+    return '$option mène avec $percent %';
+  }
+
+  @override
+  String noticeTakeSaves(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count personnes ont enregistré ta publication',
+      one: '1 personne a enregistré ta publication',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String noticeListSaves(int count, String list) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count personnes ont enregistré $list',
+      one: '1 personne a enregistré $list',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get noticeComeBack => 'Pour y revenir plus tard.';
+
+  @override
+  String get noticeNextFromYou =>
+      'Leur prochain film viendra peut-être de toi.';
+
+  @override
+  String noticeTakeTop(String film) {
+    return 'Ton avis est numéro un sur $film';
+  }
+
+  @override
+  String get noticeMostLiked => 'C’est l’avis le plus aimé.';
+
+  @override
+  String noticeFeltSame(String name, String film) {
+    return '$name a ressenti la même chose devant $film';
+  }
+
+  @override
+  String noticeBothSaid(String feeling) {
+    return 'Vous dites la même chose : $feeling.';
+  }
+
+  @override
+  String noticeYouLoved(String film, String name) {
+    return 'Tu as adoré $film. Pas $name.';
+  }
+
+  @override
+  String noticeTheyLoved(String name, String film) {
+    return '$name a adoré $film. Pas toi.';
+  }
+
+  @override
+  String get noticeExplain => 'L’un de vous doit s’expliquer.';
+
+  @override
+  String noticeJustWatched(String name, String film) {
+    return '$name vient de regarder $film';
+  }
+
+  @override
+  String get noticeAskThem => 'Tu l’as vu. Demande-lui son avis.';
+
+  @override
+  String noticeFriendsWatched(int count, String film) {
+    return '$count amis ont vu $film cette semaine';
+  }
+
+  @override
+  String get noticeNotYou => 'Il ne manque plus que toi.';
+
+  @override
+  String noticeWatchedFromList(String name, String film) {
+    return '$name a vu $film, de ta liste À voir';
+  }
+
+  @override
+  String noticeFilmMatch(String who, String film) {
+    return '$who et toi voulez voir $film';
+  }
+
+  @override
+  String get noticeMovieNight => 'Soirée ciné ?';
+
+  @override
+  String noticeFilmBusy(String film) {
+    return 'On parle de $film';
+  }
+
+  @override
+  String noticeLastHour(int count) {
+    return '$count réponses en une heure';
+  }
+
+  @override
+  String noticeChallenge(String name, String title) {
+    return '$name te défie : $title';
+  }
+
+  @override
+  String noticeWaiting(String name) {
+    return '$name t’attend';
+  }
+
+  @override
+  String noticeTookChallenge(String name) {
+    return '$name relève ton défi';
+  }
+
+  @override
+  String noticePassed(String name) {
+    return '$name vient de te dépasser';
+  }
+
+  @override
+  String get noticeOneLeft => 'Plus qu’un film';
+
+  @override
+  String noticeFinishWith(String title, String film) {
+    return 'Termine $title avec $film.';
+  }
+
+  @override
+  String noticeFinished(String name, String title) {
+    return '$name a terminé $title';
+  }
+
+  @override
+  String noticeToGo(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Il te reste $count films.',
+      one: 'Il te reste 1 film.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get noticeLastOne => 'Tout le monde a fini, sauf toi';
+
+  @override
+  String noticeKeepSeat(String title) {
+    return '$title. On te garde une place.';
+  }
+
+  @override
+  String noticeYouFinished(String title) {
+    return 'Tu as terminé $title';
+  }
+
+  @override
+  String get noticeBucketFull => 'Ton seau est plein !';
+
+  @override
+  String noticeShowOff(int count) {
+    return '$count jours de suite. Montre-le.';
+  }
+
+  @override
+  String noticeWhy(String feeling) {
+    return 'Tu as dit $feeling. Pourquoi ?';
+  }
+
+  @override
+  String noticeStillFresh(String film) {
+    return '$film est encore tout frais.';
+  }
+
+  @override
+  String noticeWaits(String film) {
+    return '$film t’attend toujours';
+  }
+
+  @override
+  String noticeWeeks(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count semaines',
+      one: 'une semaine',
+    );
+    return 'Dans À voir depuis $_temp0.';
+  }
+
+  @override
+  String noticeOnService(String film, String service) {
+    return '$film est maintenant sur $service';
+  }
+
+  @override
+  String get noticeItsOnYours => 'Il est dans tes films à voir.';
+
+  @override
+  String noticeOut(String film) {
+    return '$film est sorti';
+  }
+
+  @override
+  String get noticeWaitedFor => 'Tu l’attendais.';
+
+  @override
+  String noticeYearAgo(String film) {
+    return 'Il y a un an, tu regardais $film';
+  }
+
+  @override
+  String noticeStillTrue(String feeling) {
+    return 'Tu avais dit $feeling. Toujours vrai ?';
+  }
+
+  @override
+  String get noticeSeeAgain => 'Envie de le revoir ?';
+
+  @override
+  String noticeFilmCount(int count) {
+    return 'Et de $count films !';
+  }
+
+  @override
+  String noticeNumberWas(int count, String film) {
+    return 'Le numéro $count : $film.';
+  }
+
+  @override
+  String noticeTopThree(int rank) {
+    return 'Tu étais numéro $rank la semaine dernière';
+  }
+
+  @override
+  String get noticeAmongLiked => 'Tes avis ont été parmi les plus aimés.';
+
+  @override
+  String get noticeWeek => 'Ta semaine en films';
+
+  @override
+  String noticeWeekMostly(String films, String feeling) {
+    return '$films, surtout $feeling.';
+  }
+
+  @override
+  String noticeClosest(String name) {
+    return 'Même goût que toi : $name.';
+  }
+
+  @override
+  String noticeFriendsAway(int count) {
+    return 'Tes amis ont vu $count films';
+  }
+
+  @override
+  String get noticeWhileAway => 'Pendant ton absence.';
+
+  @override
+  String noticeCameUp(String film, int count) {
+    return '$film est revenu $count fois.';
+  }
+
+  @override
+  String get noticeBetterTogether => 'Le cinéma, c’est mieux entre amis';
+
+  @override
+  String get noticeTrust => 'Trouve quelqu’un dont tu partages les goûts.';
+
+  @override
+  String get noticeEditClosing => 'Dernière heure pour modifier ton avis';
+
+  @override
+  String noticeStaysAsIs(String film) {
+    return 'Sur $film. Après, il reste tel quel.';
+  }
+
+  @override
+  String noticeMinutesLeft(int count) {
+    return 'encore $count min';
+  }
+
+  @override
+  String get noticePassword => 'Ton mot de passe a été modifié';
+
+  @override
+  String get noticeSecure => 'Ce n’était pas toi ? Sécurise ton compte.';
+
+  @override
+  String get noticeEmail => 'Ton e-mail a été modifié';
+
+  @override
+  String noticeEmailNow(String email) {
+    return 'C’est maintenant $email. Ce n’était pas toi ?';
+  }
+
+  @override
+  String get noticeAddToWatch => 'Ajouter à À voir';
+
+  @override
+  String get noticeOnToWatch => 'Dans À voir';
+
+  @override
+  String noticeKeptTold(String name) {
+    return 'Dans À voir. $name le sait.';
+  }
+
+  @override
+  String get noticeRead => 'Lire';
+
+  @override
+  String get noticeAsk => 'Lui demander';
+
+  @override
+  String get noticeTalk => 'En parler';
+
+  @override
+  String get noticeSeeList => 'Voir la liste';
+
+  @override
+  String get noticeAnswer => 'Répondre';
+
+  @override
+  String get noticeJoinIn => 'Participer';
+
+  @override
+  String get noticeSeeResult => 'Voir le résultat';
+
+  @override
+  String get noticePlan => 'Choisir un soir';
+
+  @override
+  String get noticeWatchNext => 'Voir le suivant';
+
+  @override
+  String get noticeSeeRace => 'Voir la course';
+
+  @override
+  String get noticeCatchUp => 'Rattraper';
+
+  @override
+  String get noticeCongratulate => 'Féliciter';
+
+  @override
+  String get noticeSeeIt => 'Voir';
+
+  @override
+  String get noticeStartAgain => 'Recommencer';
+
+  @override
+  String get noticeSaveBucket => 'Le sauver';
+
+  @override
+  String get noticeSeeFilm => 'Voir le film';
+
+  @override
+  String get noticeSeeStats => 'Voir tes stats';
+
+  @override
+  String get noticeSeeBoard => 'Voir le classement';
+
+  @override
+  String get noticeNotMe => 'Ce n’était pas moi';
+
+  @override
+  String get noticeYouReplied => 'Tu as répondu';
+
+  @override
+  String get noticeYouAreIn => 'Tu participes';
+
+  @override
+  String noticeDraftAsk(String film) {
+    return 'Tu as pensé quoi de $film ?';
+  }
+
+  @override
+  String noticeDraftNight(String film) {
+    return 'Soirée ciné pour $film ? Quel soir te va ?';
+  }
+
+  @override
+  String noticeDraftWellDone(String title) {
+    return 'Bravo pour $title !';
+  }
+
+  @override
+  String get noticeTabAnswers => 'Réponses';
+
+  @override
+  String get noticeTabYou => 'Toi';
+
+  @override
+  String get noticeFewer => 'En voir moins';
+
+  @override
+  String noticeQuietNow(String part) {
+    return '$part : en silence désormais';
+  }
+
+  @override
+  String get noticeSettingsHint =>
+      'Ce qui est désactivé attend dans la liste, sans chiffre ni bannière.';
+
+  @override
+  String get noticeSetFriends => 'Amis et conseils de films';
+
+  @override
+  String get noticeSetAnswers => 'Réponses et j’aime';
+
+  @override
+  String get noticeSetCommon => 'Films en commun';
+
+  @override
+  String get noticeSetChats => 'Messages';
+
+  @override
+  String get noticeSetMe => 'Popcorn, rappels et bilans';
+
+  @override
+  String get noticeSetMatch => 'Quand vous voulez voir le même film';
+
+  @override
+  String get noticeSetMatchBody =>
+      'Te prévient, toi et un ami, quand le même film est dans vos deux listes À voir. Seulement avec les amis qui l’activent aussi.';
+
+  @override
+  String get noticeSafetyNote => 'La sécurité du compte reste toujours active.';
+
+  @override
+  String noticeNewMessages(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count nouveaux messages',
+      one: '1 nouveau message',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String noticeAddedYou(String name, String group) {
+    return '$name t’a ajouté à $group';
+  }
+
+  @override
+  String get noticeSayHello => 'Dire bonjour';
+
+  @override
+  String noticeChoosing(String group) {
+    return '$group choisit';
+  }
+
+  @override
+  String get noticeVote => 'Voter';
+
+  @override
+  String noticeReacted(String name) {
+    return '$name a réagi à ton message';
+  }
+
+  @override
+  String noticeShouldStay(String group) {
+    return '$group : on continue ?';
+  }
+
+  @override
+  String get noticeOwnerLeaves =>
+      'Le responsable veut partir. Tu as 24 heures.';
+
+  @override
+  String noticeWhoOwns(String group) {
+    return 'Qui s’occupe de $group ?';
+  }
+
+  @override
+  String get noticeGroupStays => 'Le groupe reste. Choisis quelqu’un.';
+
+  @override
+  String noticeGroupYours(String group) {
+    return '$group est à toi maintenant';
+  }
+
+  @override
+  String get noticeHourToVote => 'Plus qu’une heure pour voter';
+
+  @override
+  String get topicEditTitle => 'Modifier ton sujet';
+
+  @override
+  String get commentEditTitle => 'Modifier ton commentaire';
+
+  @override
+  String get editSaved => 'Modifications enregistrées.';
+
+  @override
+  String get commentDeleteTitle => 'Supprimer ce commentaire ?';
+
+  @override
+  String get commentDeleteBody =>
+      'Il sera supprimé pour tout le monde, avec ses réponses.';
+
+  @override
+  String get commentDeleted => 'Commentaire supprimé.';
 }

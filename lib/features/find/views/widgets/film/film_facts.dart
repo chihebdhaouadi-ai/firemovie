@@ -5,11 +5,44 @@ import 'package:intl/intl.dart' show NumberFormat;
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../../../../core/l10n_context.dart';
+import '../../../../../core/layout/window_size.dart';
 import '../../../../../core/motion.dart';
+import '../../../../../core/theme/app_icons.dart';
 import '../../../../../core/theme/home_look.dart';
+import '../../../../../core/widgets/ios_glass.dart';
 import '../../../../../l10n/app_localizations.dart';
 import '../../../../home/views/widgets/calm/calm_controls.dart';
 import '../../../data/movie.dart';
+
+/// A ground for one part of a page. Headings in it are a step smaller than
+/// those of the page.
+class CardGround extends StatelessWidget {
+  const CardGround({super.key, required this.child, this.padding});
+
+  final Widget child;
+
+  /// [FilmPanel.inset] all round when left out.
+  final EdgeInsetsGeometry? padding;
+
+  @override
+  Widget build(BuildContext context) => DecoratedBox(
+        decoration: FilmPanel.look,
+        child: Padding(
+          padding: padding ?? EdgeInsets.all(FilmPanel.inset(context)),
+          child: _InCard(child: child),
+        ),
+      );
+}
+
+class _InCard extends InheritedWidget {
+  const _InCard({required super.child});
+
+  static bool of(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<_InCard>() != null;
+
+  @override
+  bool updateShouldNotify(_InCard old) => false;
+}
 
 /// A heading of the film page.
 class FilmHeading extends StatelessWidget {
@@ -25,26 +58,39 @@ class FilmHeading extends StatelessWidget {
   /// Opens all of what it stands over; a chevron says so.
   final VoidCallback? onTap;
 
-  Widget _words(bool hovered) => Text(
+  Widget _words(BuildContext context, bool hovered) => Text(
         text,
-        style: HomeLook.text(17,
-                weight: light ? FontWeight.w400 : FontWeight.w600,
-                color: light ? HomeLook.body : HomeLook.ink,
-                height: 1.25,
-                tracking: -.015)
-            .copyWith(decoration: hovered ? TextDecoration.underline : null),
+        // Larger over rows of cards, which it has to hold together.
+        style: HomeLook.text(
+            light
+                ? 17
+                : _InCard.of(context)
+                    ? 18
+                    : isGlassPhone(context)
+                        ? 19
+                        : WindowSizeClass.of(context).hasSideNav
+                            ? 23
+                            : 19,
+            weight: light ? FontWeight.w400 : FontWeight.w600,
+            color: light ? HomeLook.body : HomeLook.ink,
+            height: 1.25,
+            tracking: -.02),
       );
 
   @override
   Widget build(BuildContext context) => Padding(
-        padding: const EdgeInsets.only(bottom: 12),
+        padding: EdgeInsets.only(
+            bottom:
+                WindowSizeClass.of(context).hasSideNav && !_InCard.of(context)
+                    ? 16
+                    : 12),
         child: Row(
           children: [
             Expanded(
               child: Semantics(
                 header: true,
                 child: switch (onTap) {
-                  null => _words(false),
+                  null => _words(context, false),
                   final onTap => Align(
                       alignment: AlignmentDirectional.centerStart,
                       child: CalmTap(
@@ -55,14 +101,25 @@ class FilmHeading extends StatelessWidget {
                           child: Row(
                             mainAxisSize: MainAxisSize.min,
                             children: [
-                              Flexible(child: _words(hovered)),
+                              Flexible(child: _words(context, hovered)),
                               const SizedBox(width: 8),
-                              Icon(
-                                Directionality.of(context) == TextDirection.rtl
-                                    ? BootstrapIcons.chevron_left
-                                    : BootstrapIcons.chevron_right,
-                                size: 14,
-                                color: hovered ? HomeLook.ink : HomeLook.muted,
+                              // Leaves for where it leads.
+                              AnimatedSlide(
+                                duration: calmMotion(HomeLook.hover),
+                                offset: Offset(
+                                    hovered
+                                        ? (Directionality.of(context) ==
+                                                TextDirection.ltr
+                                            ? .25
+                                            : -.25)
+                                        : 0,
+                                    0),
+                                child: Icon(
+                                  AppIcons.forwardFor(context),
+                                  size: 16,
+                                  color:
+                                      hovered ? HomeLook.ink : HomeLook.muted,
+                                ),
                               ),
                             ],
                           ),
@@ -84,16 +141,24 @@ class FilmHeading extends StatelessWidget {
 /// A box of the film page. They stand beside and under each other, so they
 /// share one look: your experience, the cast, the crew, where to watch.
 class FilmPanel extends StatelessWidget {
-  const FilmPanel({super.key, required this.title, required this.children});
+  const FilmPanel({
+    super.key,
+    required this.title,
+    required this.children,
+    this.trailing,
+  });
 
   final String title;
   final List<Widget> children;
 
-  static const radius = 16.0;
+  /// At the end of the title's line.
+  final Widget? trailing;
+
+  static const radius = 24.0;
 
   /// Space inside, less of it on phones.
   static double inset(BuildContext context) =>
-      MediaQuery.sizeOf(context).width < 600 ? 14 : 20;
+      MediaQuery.sizeOf(context).width < 600 ? 16 : 24;
 
   static BoxDecoration get look => BoxDecoration(
         color: HomeLook.card,
@@ -105,7 +170,7 @@ class FilmPanel extends StatelessWidget {
         header: true,
         child: Text(
           title,
-          style: HomeLook.text(17,
+          style: HomeLook.text(18,
               weight: FontWeight.w600,
               color: HomeLook.ink,
               height: 1.25,
@@ -120,7 +185,16 @@ class FilmPanel extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            heading(title),
+            if (trailing case final trailing?)
+              Row(
+                children: [
+                  Expanded(child: heading(title)),
+                  const SizedBox(width: 12),
+                  trailing,
+                ],
+              )
+            else
+              heading(title),
             const SizedBox(height: 6),
             ...children,
           ],
@@ -368,13 +442,13 @@ class _FilmCreditsState extends State<FilmCredits> {
               Expanded(
                 child: Text(
                   person.name,
-                  style: HomeLook.text(15,
+                  style: hoverStyle(
+                      context,
+                      HomeLook.text(15,
                           weight: FontWeight.w500,
                           color: HomeLook.ink,
-                          height: 1.3)
-                      .copyWith(
-                          decoration:
-                              hovered ? TextDecoration.underline : null),
+                          height: 1.3),
+                      hovered: hovered),
                 ),
               ),
             ],

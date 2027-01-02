@@ -1,31 +1,50 @@
 import 'package:film_wise_mobile/core/theme/app_theme.dart';
+import 'package:film_wise_mobile/core/widgets/app_toast.dart';
 import 'package:film_wise_mobile/core/widgets/collection_action_snackbar.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
-  testWidgets('shows film details, undo, dismiss and progress', (tester) async {
+  testWidgets('shows the film, what happened and Undo', (tester) async {
     await _pumpToastHost(tester);
 
     await tester.tap(find.text('Show toast'));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 300));
 
-    final toast = find.byKey(const ValueKey('collection-action-toast'));
+    final toast = find.byKey(const ValueKey('app-toast'));
+    for (final words in ['Arrival', '2016', 'Added to To Watch', 'Undo']) {
+      expect(find.descendant(of: toast, matching: find.text(words)),
+          findsOneWidget);
+    }
     expect(
-        find.descendant(of: toast, matching: find.text('Added to Watchlist')),
-        findsOneWidget);
-    expect(find.descendant(of: toast, matching: find.text('Arrival')),
-        findsOneWidget);
-    expect(find.descendant(of: toast, matching: find.text('2016 · Watchlist')),
-        findsOneWidget);
-    expect(find.descendant(of: toast, matching: find.text('Undo')),
-        findsOneWidget);
-    expect(find.byTooltip('Close'), findsOneWidget);
-    expect(find.byType(LinearProgressIndicator), findsOneWidget);
-    expect(find.byIcon(Icons.check_rounded), findsOneWidget);
+        tester
+            .widget<ToastMark>(
+                find.descendant(of: toast, matching: find.byType(ToastMark)))
+            .kind,
+        ToastKind.done);
     expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('the button empties while the time runs out', (tester) async {
+    await _pumpToastHost(tester);
+    double left() => tester
+        .widget<FractionallySizedBox>(
+            find.byKey(const ValueKey('app-toast-time')))
+        .widthFactor!;
+
+    await tester.tap(find.text('Show toast'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 300));
+    await tester.pump();
+    final full = left();
+    await tester.pump(const Duration(seconds: 2));
+    expect(full, greaterThan(.9));
+    expect(left(), closeTo(.6, .1));
+    await tester.pump(const Duration(seconds: 4));
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(find.text('Arrival'), findsNothing);
   });
 
   testWidgets('Undo invokes its callback and closes the toast', (tester) async {
@@ -52,7 +71,7 @@ void main() {
     final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
     await mouse.addPointer(location: Offset.zero);
     await mouse.moveTo(
-      tester.getCenter(find.byKey(const ValueKey('collection-action-toast'))),
+      tester.getCenter(find.byKey(const ValueKey('app-toast'))),
     );
     await tester.pump();
     await tester.pump(const Duration(seconds: 6));
@@ -107,10 +126,9 @@ Future<void> _pumpToastHost(
               onPressed: () {
                 ScaffoldMessenger.of(context).showSnackBar(
                   collectionActionSnackBar(
-                    context: context,
-                    statusLabel: 'Added to Watchlist',
+                    said: 'Added to To Watch',
                     title: 'Arrival',
-                    subtitle: '2016 · Watchlist',
+                    year: '2016',
                     undoLabel: 'Undo',
                     onUndo: onUndo ?? () {},
                   ),

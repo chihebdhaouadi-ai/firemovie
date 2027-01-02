@@ -4,13 +4,16 @@ import 'package:bootstrap_icons/bootstrap_icons.dart';
 import 'package:flutter/material.dart';
 
 import '../../../../../core/l10n_context.dart';
+import '../../../../../core/layout/window_size.dart';
 import '../../../../../core/theme/home_look.dart';
+import '../../../../../core/widgets/ios_glass.dart';
 import '../../../bloc/home_screen_state.dart';
 import '../../../data/home_models.dart';
 import '../calm/calm_controls.dart';
 import '../calm/calm_poster.dart';
 
-/// Over the five favourites, close to them, with what can be done at the end.
+/// Over the five favourites, close to them, with what can be done right beside
+/// the words.
 class FavoritesHeading extends StatelessWidget {
   const FavoritesHeading({super.key, this.trailing});
 
@@ -18,21 +21,37 @@ class FavoritesHeading extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Padding(
-        padding: const EdgeInsets.only(bottom: 8),
+        padding: EdgeInsets.only(
+            bottom: isGlassPhone(context)
+                ? 12
+                : isGlassLook(context)
+                    ? 16
+                    : 8),
         child: Row(
           // The words stand on the films, however high the button is.
-          crossAxisAlignment: CrossAxisAlignment.end,
+          crossAxisAlignment: isGlassLook(context)
+              ? CrossAxisAlignment.center
+              : CrossAxisAlignment.end,
           children: [
-            Expanded(
+            Flexible(
               child: Semantics(
                 header: true,
                 child: Text(
                   context.l10n.homeTop5Title,
-                  style: HomeLook.text(17, height: 1.25, tracking: -.015),
+                  style: isGlassLook(context)
+                      ? HomeLook.text(isGlassPhone(context) ? 19 : 23,
+                          weight: FontWeight.w600,
+                          color: HomeLook.ink,
+                          height: 1.25,
+                          tracking: -.02)
+                      : HomeLook.text(17, height: 1.25, tracking: -.015),
                 ),
               ),
             ),
-            if (trailing case final trailing?) trailing,
+            if (trailing case final trailing?) ...[
+              const SizedBox(width: 14),
+              trailing,
+            ],
           ],
         ),
       );
@@ -67,6 +86,9 @@ class TopFive extends StatelessWidget {
   /// Width of one with room for all five.
   static const _wide = 132.0;
 
+  /// The same beside a side panel in the glass look.
+  static const _large = 196.0;
+
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
@@ -95,14 +117,33 @@ class TopFive extends StatelessWidget {
             onOpen: onOpen,
             onRemove: onRemove,
           );
+    if (isGlassPhone(context)) {
+      // One row to swipe, with a third film looking in from the edge.
+      return SingleChildScrollView(
+        scrollDirection: Axis.horizontal,
+        clipBehavior: Clip.none,
+        child: Row(
+          children: [
+            for (var i = 0; i < 5; i++) ...[
+              if (i > 0) const SizedBox(width: 12),
+              SizedBox(width: _wide, height: _wide * 1.5, child: place(i)),
+            ],
+          ],
+        ),
+      );
+    }
     return LayoutBuilder(
       builder: (context, constraints) {
         final width = constraints.maxWidth;
-        final across = width >= 5 * 100 + 4 * _gap ? 5 : 3;
-        final each = math.min(_wide, (width - _gap * (across - 1)) / across);
+        final large =
+            isGlassLook(context) && WindowSizeClass.of(context).hasSideNav;
+        final gap = large ? 20.0 : _gap;
+        final across = width >= 5 * 100 + 4 * gap ? 5 : 3;
+        final each = math.min(
+            large ? _large : _wide, (width - gap * (across - 1)) / across);
         return Wrap(
-          spacing: _gap,
-          runSpacing: _gap,
+          spacing: gap,
+          runSpacing: gap,
           children: [
             for (var i = 0; i < 5; i++)
               // Rounding must not push the last one to a new row.
@@ -133,7 +174,7 @@ class _Place extends StatelessWidget {
   final ValueChanged<Film> onOpen;
   final ValueChanged<Film>? onRemove;
 
-  static const _radius = 12.0;
+  static const _radius = 14.0;
 
   @override
   Widget build(BuildContext context) {
@@ -159,6 +200,7 @@ class _Place extends StatelessWidget {
       tooltip: title,
       builder: (context, hovered) => CalmLift(
         lifted: hovered,
+        radius: _radius,
         child: CalmPoster(title: title, url: film.posterUrl, radius: _radius),
       ),
     );

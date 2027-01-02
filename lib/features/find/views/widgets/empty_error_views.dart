@@ -3,7 +3,11 @@ import 'package:flutter/material.dart';
 
 import '../../../../core/l10n_context.dart';
 import '../../../../core/theme/app_theme.dart';
+import '../../../../core/theme/home_look.dart';
+import '../../../../core/widgets/brand.dart';
 import '../../../../core/widgets/game_button.dart';
+import '../../../../core/widgets/ios_glass.dart';
+import '../../../home/views/widgets/calm/calm_controls.dart';
 
 /// A centered message with an optional icon and optional action.
 class FindMessageView extends StatelessWidget {
@@ -26,6 +30,7 @@ class FindMessageView extends StatelessWidget {
   Widget build(BuildContext context) {
     final tokens = context.tokens;
     final action = onAction;
+    if (isGlassLook(context)) return _calm(context);
     return Center(
       child: Padding(
         padding: EdgeInsetsDirectional.symmetric(horizontal: tokens.spaceXl),
@@ -71,6 +76,49 @@ class FindMessageView extends StatelessWidget {
       ),
     );
   }
+
+  /// With the bee, as every other empty place in the glass look.
+  Widget _calm(BuildContext context) => Center(
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 24),
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 420),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                BrandLogo(nameless: true, height: 52),
+                const SizedBox(height: 20),
+                Text(
+                  title,
+                  textAlign: TextAlign.center,
+                  style: HomeLook.text(20,
+                      weight: FontWeight.w600,
+                      color: HomeLook.ink,
+                      height: 1.3,
+                      tracking: -.02),
+                ),
+                if (body case final body?) ...[
+                  const SizedBox(height: 8),
+                  Text(
+                    body,
+                    textAlign: TextAlign.center,
+                    style:
+                        HomeLook.text(15, color: HomeLook.muted, height: 1.5),
+                  ),
+                ],
+                if (onAction case final action?) ...[
+                  const SizedBox(height: 22),
+                  CalmPill(
+                    text: actionLabel ?? '',
+                    tone: CalmPillTone.ink,
+                    onTap: action,
+                  ),
+                ],
+              ],
+            ),
+          ),
+        ),
+      );
 }
 
 /// "Keep typing" prompt for queries shorter than 2 chars.

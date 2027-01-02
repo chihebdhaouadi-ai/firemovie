@@ -1,5 +1,4 @@
 import 'package:film_wise_mobile/core/theme/app_theme.dart';
-import 'package:film_wise_mobile/core/widgets/avatar_frame.dart';
 import 'package:film_wise_mobile/features/home/views/widgets/take_summary_card.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -20,17 +19,5 @@ void main() {
     expect(find.byType(Lottie), findsNothing);
     expect(find.text('A'), findsOneWidget);
     expect(tester.getSize(find.byType(TakeAvatar)), const Size(40, 40));
-  });
-
-  testWidgets('a frame is drawn only where it is shown as a prize',
-      (tester) async {
-    await _pump(tester, const AvatarFrame(size: 40, frame: 'gold'));
-    expect(find.byType(LottieBuilder), findsNothing);
-
-    await _pump(
-      tester,
-      const AvatarFrame(size: 40, frame: 'gold', framed: true, animate: false),
-    );
-    expect(find.byType(LottieBuilder), findsOneWidget);
   });
 }

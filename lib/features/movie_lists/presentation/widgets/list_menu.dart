@@ -1,6 +1,8 @@
 import 'package:bootstrap_icons/bootstrap_icons.dart';
 import 'package:flutter/material.dart';
 
+import '../../../../core/theme/ios_icons.dart';
+import '../../../../core/theme/app_icons.dart';
 import '../../../../core/l10n_context.dart';
 import '../../../../core/theme/app_palette.dart';
 import '../../../../core/widgets/app_sheet.dart';
@@ -26,7 +28,7 @@ Future<ListMenuAction?> showListMenu(
     return Builder(
       builder: (context) => ListTile(
         key: Key('list-menu-${action.name}'),
-        leading: Icon(icon, color: color),
+        leading: Icon(platformIcon(context, icon), color: color),
         title: Text(label, style: TextStyle(color: color, fontSize: 17)),
         onTap: () => Navigator.of(context).pop(action),
       ),
@@ -42,7 +44,7 @@ Future<ListMenuAction?> showListMenu(
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          tile(ListMenuAction.share, BootstrapIcons.send, l10n.listShare),
+          tile(ListMenuAction.share, AppIcons.share, l10n.listShare),
           if (list.isMine) ...[
             tile(ListMenuAction.edit, BootstrapIcons.pencil, l10n.listEdit),
             tile(ListMenuAction.delete, BootstrapIcons.trash3, l10n.listDelete,

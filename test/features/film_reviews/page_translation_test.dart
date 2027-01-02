@@ -213,7 +213,7 @@ void main() {
     expect(find.text('Salut'), findsOneWidget);
     expect(find.text(_en.translatePartly), findsOneWidget);
     translations.broken.clear();
-    await tester.pumpAndSettle();
+    await tester.pump(const Duration(milliseconds: 600));
     await tester.tap(find.text(_en.homeSectionErrorRetry));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 50));

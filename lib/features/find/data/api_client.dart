@@ -25,6 +25,15 @@ class ApiClient {
 
   static const _timeout = Duration(seconds: 12);
 
+  static final _written = StreamController<String>.broadcast();
+
+  /// The address of everything that was sent and saved: a like, a comment, a
+  /// film. The popcorn bucket listens, since any of them can fill it.
+  static Stream<String> get written => _written.stream;
+
+  /// Tells about something saved without this client.
+  static void tellWritten(String path) => _written.add(path);
+
   Map<String, String> get _headers => {
         'Content-Type': 'application/json; charset=UTF-8',
         if (ApiConfig.authorization case final auth?) 'Authorization': auth,
@@ -56,6 +65,7 @@ class ApiClient {
 
   Future<void> postNoContent(String path) async {
     await _send(() => _inner.post(_uri(path), headers: _headers));
+    tellWritten(path);
   }
 
   /// Posts a JSON body to an endpoint that answers with no content.
@@ -65,6 +75,7 @@ class ApiClient {
   }) async {
     await _send(() => _inner.post(_uri(path),
         headers: _headers, body: jsonEncode(body ?? const {})));
+    tellWritten(path);
   }
 
   Future<Map<String, dynamic>> postJson(
@@ -77,6 +88,7 @@ class ApiClient {
           headers: _headers, body: jsonEncode(body ?? const {})),
       timeout: timeout,
     );
+    tellWritten(path);
     return _decodeObject(response);
   }
 
@@ -95,6 +107,7 @@ class ApiClient {
   }) async {
     final response = await _send(() =>
         _inner.put(_uri(path), headers: _headers, body: jsonEncode(body)));
+    tellWritten(path);
     return _decodeObject(response);
   }
 
@@ -152,6 +165,7 @@ class ApiClient {
       final streamed = await _inner.send(request);
       return http.Response.fromStream(streamed);
     }, timeout: timeout);
+    tellWritten(path);
     return _decodeObject(response);
   }
 

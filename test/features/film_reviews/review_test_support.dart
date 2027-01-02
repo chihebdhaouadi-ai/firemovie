@@ -49,6 +49,8 @@ Map<String, Object?> takeJson({
   int wellArgued = 3,
   List<String> myVotes = const [],
   int commentCount = 2,
+  String? createdAt,
+  bool? archived,
 }) {
   return {
     'id': id,
@@ -59,7 +61,9 @@ Map<String, Object?> takeJson({
     'edited': edited,
     'reaction': 'loved',
     'body': body,
-    'created_at': '2026-01-01T12:00:00Z',
+    'created_at': createdAt ?? '2026-01-01T12:00:00Z',
+    // Left out, as by a server that has no archive yet.
+    if (archived != null) 'archived': archived,
     'votes': {
       'up': 0,
       'draw': wellArgued,
@@ -97,9 +101,13 @@ class ReviewApi {
     Map<String, Object?>? summary,
     List<Map<String, Object?>>? takes,
     List<Map<String, Object?>>? friends,
+    this.archives = true,
   })  : summary = summary ?? summaryJson(),
         takes = takes ?? [],
         friends = friends ?? [];
+
+  /// Whether it has an archive, and with it several takes on one film.
+  final bool archives;
 
   Map<String, Object?> summary;
   List<Map<String, Object?>> takes;
@@ -109,6 +117,13 @@ class ReviewApi {
   final List<http.Request> requests = [];
 
   late final http.Client client = MockClient(handle);
+
+  /// The words of every take that was sent.
+  List<String> get posted => [
+        for (final request in requests)
+          if (request.method == 'POST' && request.url.path.endsWith('/takes/'))
+            (jsonDecode(request.body) as Map)['body'] as String,
+      ];
 
   Future<http.Response> handle(http.Request request) async {
     requests.add(request);
@@ -133,6 +148,15 @@ class ReviewApi {
         vote.group(2)!,
         body['active'] as bool,
       );
+    }
+    final archive =
+        RegExp(r'/api/takes/takes/(\d+)/archive/$').firstMatch(path);
+    if (archive != null) {
+      if (failing.contains('archive')) return _down();
+      final index = takes
+          .indexWhere((take) => take['id'] == int.parse(archive.group(1)!));
+      takes[index] = {...takes[index], 'archived': body['active'] as bool};
+      return jsonResponse(takes[index]);
     }
     final comment = RegExp(r'/api/takes/takes/\d+/comments/$').hasMatch(path);
     if (comment) {
@@ -203,6 +227,8 @@ class ReviewApi {
       authorName: 'Me',
       isMine: true,
       body: body,
+      createdAt: DateTime.now().toUtc().toIso8601String(),
+      archived: archives ? false : null,
     );
     takes.insert(0, take);
     return jsonResponse(take, 201);

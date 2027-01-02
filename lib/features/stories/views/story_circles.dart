@@ -61,8 +61,6 @@ class StoryRing extends StatelessWidget {
           backgroundColor: const Color(0xFF41604B),
           initial:
               story.username.isEmpty ? '' : story.username[0].toUpperCase(),
-          framed: false,
-          animate: false,
           ringWidth: 0,
         ),
       ),

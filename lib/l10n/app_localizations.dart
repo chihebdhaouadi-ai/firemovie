@@ -271,7 +271,7 @@ abstract class AppLocalizations {
   /// No description provided for @createWriteSub.
   ///
   /// In en, this message translates to:
-  /// **'Choose a format, then say it in 280 characters.'**
+  /// **'Choose a format, then write it.'**
   String get createWriteSub;
 
   /// No description provided for @createWritePollSub.
@@ -1919,36 +1919,6 @@ abstract class AppLocalizations {
   /// **'Send'**
   String get profileSend;
 
-  /// No description provided for @profileAchievementsTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Achievements'**
-  String get profileAchievementsTitle;
-
-  /// No description provided for @profileAchievementRookie.
-  ///
-  /// In en, this message translates to:
-  /// **'CINEPHILE ROOKIE'**
-  String get profileAchievementRookie;
-
-  /// No description provided for @profileAchievementMaster.
-  ///
-  /// In en, this message translates to:
-  /// **'CINEPHILE MASTER'**
-  String get profileAchievementMaster;
-
-  /// No description provided for @profileAchievementLegend.
-  ///
-  /// In en, this message translates to:
-  /// **'CINEPHILE LEGEND'**
-  String get profileAchievementLegend;
-
-  /// No description provided for @profileAchievementFilms.
-  ///
-  /// In en, this message translates to:
-  /// **'{count, plural, =1{1 film} other{{count} films}}'**
-  String profileAchievementFilms(int count);
-
   /// No description provided for @profileClaim.
   ///
   /// In en, this message translates to:
@@ -2363,23 +2333,11 @@ abstract class AppLocalizations {
   /// **'You can only recommend movies to friends. Update your selection and try again.'**
   String get suggestionNotFriends;
 
-  /// No description provided for @notificationMovieSuggestion.
-  ///
-  /// In en, this message translates to:
-  /// **'{name} recommended {title} to you.'**
-  String notificationMovieSuggestion(String name, String title);
-
   /// No description provided for @notificationsTitle.
   ///
   /// In en, this message translates to:
   /// **'Notifications'**
   String get notificationsTitle;
-
-  /// No description provided for @notificationsEmpty.
-  ///
-  /// In en, this message translates to:
-  /// **'No notifications yet.'**
-  String get notificationsEmpty;
 
   /// No description provided for @notificationsFailed.
   ///
@@ -2390,13 +2348,13 @@ abstract class AppLocalizations {
   /// No description provided for @notificationFriendRequest.
   ///
   /// In en, this message translates to:
-  /// **'{name} followed you.'**
+  /// **'{name} followed you'**
   String notificationFriendRequest(String name);
 
   /// No description provided for @notificationFriendAccepted.
   ///
   /// In en, this message translates to:
-  /// **'{name} followed you back.'**
+  /// **'{name} followed you back'**
   String notificationFriendAccepted(String name);
 
   /// No description provided for @angelBirdQuestion.
@@ -3335,59 +3293,11 @@ abstract class AppLocalizations {
   /// **'If two critics tie, the one who reached the total first ranks higher.'**
   String get howNoteTie;
 
-  /// No description provided for @howLevelsTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Levels and XP'**
-  String get howLevelsTitle;
-
-  /// No description provided for @howXpReview.
-  ///
-  /// In en, this message translates to:
-  /// **'Write a take'**
-  String get howXpReview;
-
-  /// No description provided for @howXpComment.
-  ///
-  /// In en, this message translates to:
-  /// **'Write a comment'**
-  String get howXpComment;
-
-  /// No description provided for @howXpReaction.
-  ///
-  /// In en, this message translates to:
-  /// **'Receive a reaction'**
-  String get howXpReaction;
-
-  /// No description provided for @howXpValue.
-  ///
-  /// In en, this message translates to:
-  /// **'+{xp} XP'**
-  String howXpValue(int xp);
-
-  /// No description provided for @howLevelFoot.
-  ///
-  /// In en, this message translates to:
-  /// **'Each level needs 50 XP more than the one before.'**
-  String get howLevelFoot;
-
-  /// No description provided for @profileBadgesTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Badges'**
-  String get profileBadgesTitle;
-
   /// No description provided for @badgeWellArguedTitle.
   ///
   /// In en, this message translates to:
   /// **'Well argued'**
   String get badgeWellArguedTitle;
-
-  /// No description provided for @badgeWellArguedDesc.
-  ///
-  /// In en, this message translates to:
-  /// **'Receive {count} “Well argued” reactions.'**
-  String badgeWellArguedDesc(int count);
 
   /// No description provided for @badgeChangedMindTitle.
   ///
@@ -3395,155 +3305,11 @@ abstract class AppLocalizations {
   /// **'Changed my mind'**
   String get badgeChangedMindTitle;
 
-  /// No description provided for @badgeChangedMindDesc.
-  ///
-  /// In en, this message translates to:
-  /// **'Receive {count} “Changed my mind” reactions.'**
-  String badgeChangedMindDesc(int count);
-
   /// No description provided for @badgeDisagreeTitle.
   ///
   /// In en, this message translates to:
   /// **'Disagree but fair'**
   String get badgeDisagreeTitle;
-
-  /// No description provided for @badgeDisagreeDesc.
-  ///
-  /// In en, this message translates to:
-  /// **'Receive {count} “Disagree but fair” reactions.'**
-  String badgeDisagreeDesc(int count);
-
-  /// No description provided for @badgeTopCriticTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Top critic'**
-  String get badgeTopCriticTitle;
-
-  /// No description provided for @badgeTopCriticDesc.
-  ///
-  /// In en, this message translates to:
-  /// **'Finish in the weekly top 3.'**
-  String get badgeTopCriticDesc;
-
-  /// No description provided for @badgeFirstTakeTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'First take'**
-  String get badgeFirstTakeTitle;
-
-  /// No description provided for @badgeFirstTakeDesc.
-  ///
-  /// In en, this message translates to:
-  /// **'Be the first person to share a take on a film.'**
-  String get badgeFirstTakeDesc;
-
-  /// No description provided for @achFilmCriticTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Film critic'**
-  String get achFilmCriticTitle;
-
-  /// No description provided for @achFilmCriticDesc.
-  ///
-  /// In en, this message translates to:
-  /// **'Write {count} takes.'**
-  String achFilmCriticDesc(int count);
-
-  /// No description provided for @achDebaterTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Debater'**
-  String get achDebaterTitle;
-
-  /// No description provided for @achDebaterDesc.
-  ///
-  /// In en, this message translates to:
-  /// **'Get {count} “Well argued” reactions.'**
-  String achDebaterDesc(int count);
-
-  /// No description provided for @achLocalCinemaTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Local cinema'**
-  String get achLocalCinemaTitle;
-
-  /// No description provided for @achLocalCinemaDesc.
-  ///
-  /// In en, this message translates to:
-  /// **'Share takes on {count} Tunisian films.'**
-  String achLocalCinemaDesc(int count);
-
-  /// No description provided for @achComingSoon.
-  ///
-  /// In en, this message translates to:
-  /// **'Coming soon'**
-  String get achComingSoon;
-
-  /// No description provided for @frameNewcomerTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Newcomer'**
-  String get frameNewcomerTitle;
-
-  /// No description provided for @frameExplorerTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Explorer'**
-  String get frameExplorerTitle;
-
-  /// No description provided for @frameDebaterTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Debater'**
-  String get frameDebaterTitle;
-
-  /// No description provided for @frameTopCriticTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Top critic'**
-  String get frameTopCriticTitle;
-
-  /// No description provided for @frameLegendTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Legend'**
-  String get frameLegendTitle;
-
-  /// No description provided for @frameAlwaysUnlocked.
-  ///
-  /// In en, this message translates to:
-  /// **'Everyone starts with this frame.'**
-  String get frameAlwaysUnlocked;
-
-  /// No description provided for @frameLevelRequirement.
-  ///
-  /// In en, this message translates to:
-  /// **'Reach Level {level}.'**
-  String frameLevelRequirement(int level);
-
-  /// No description provided for @frameDebaterRequirement.
-  ///
-  /// In en, this message translates to:
-  /// **'Receive {count} “Well argued” reactions.'**
-  String frameDebaterRequirement(int count);
-
-  /// No description provided for @frameUnlocked.
-  ///
-  /// In en, this message translates to:
-  /// **'Unlocked'**
-  String get frameUnlocked;
-
-  /// No description provided for @frameLocked.
-  ///
-  /// In en, this message translates to:
-  /// **'Locked'**
-  String get frameLocked;
-
-  /// No description provided for @profileLevelLabel.
-  ///
-  /// In en, this message translates to:
-  /// **'LEVEL {level}'**
-  String profileLevelLabel(int level);
 
   /// No description provided for @profileStatComments.
   ///
@@ -3556,18 +3322,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Reactions'**
   String get profileStatReactions;
-
-  /// No description provided for @profileFramesTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Frames'**
-  String get profileFramesTitle;
-
-  /// No description provided for @profileXpProgress.
-  ///
-  /// In en, this message translates to:
-  /// **'{into} / {span} XP to level {next}'**
-  String profileXpProgress(int into, int span, int next);
 
   /// No description provided for @topicDetailTitle.
   ///
@@ -4061,6 +3815,24 @@ abstract class AppLocalizations {
   /// **'Clear'**
   String get filmFeelingsClear;
 
+  /// No description provided for @feelingOthers.
+  ///
+  /// In en, this message translates to:
+  /// **'{feeling}: {count, plural, =0{you\'re the first} =1{1 other felt it too} other{{count} others felt it too}}'**
+  String feelingOthers(String feeling, int count);
+
+  /// No description provided for @feelingNoRoom.
+  ///
+  /// In en, this message translates to:
+  /// **'Three is the most. Tap one of yours to take it off.'**
+  String get feelingNoRoom;
+
+  /// No description provided for @feelingSayWhy.
+  ///
+  /// In en, this message translates to:
+  /// **'Say why'**
+  String get feelingSayWhy;
+
   /// No description provided for @filmAudiencePositive.
   ///
   /// In en, this message translates to:
@@ -4190,7 +3962,7 @@ abstract class AppLocalizations {
   /// No description provided for @reviewAlreadyShared.
   ///
   /// In en, this message translates to:
-  /// **'You already shared a take for this film.'**
+  /// **'You already shared this take.'**
   String get reviewAlreadyShared;
 
   /// No description provided for @reviewNeedsFeeling.
@@ -4426,48 +4198,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{name} sent you a take'**
   String notificationTakeShared(String name);
-
-  /// No description provided for @notificationListMention.
-  ///
-  /// In en, this message translates to:
-  /// **'{name} mentioned you in a comment on {list}'**
-  String notificationListMention(String name, String list);
-
-  /// No description provided for @notificationTakeMention.
-  ///
-  /// In en, this message translates to:
-  /// **'{name} mentioned you in a comment'**
-  String notificationTakeMention(String name);
-
-  /// Spoiler question shown when sharing a take.
-  ///
-  /// In en, this message translates to:
-  /// **'Does it have spoilers?'**
-  String get takeSpoilerTitle;
-
-  /// Spoiler question shown when sharing a take.
-  ///
-  /// In en, this message translates to:
-  /// **'No spoilers'**
-  String get takeSpoilerNo;
-
-  /// Spoiler question shown when sharing a take.
-  ///
-  /// In en, this message translates to:
-  /// **'Pick one so readers know what to expect.'**
-  String get takeSpoilerHint;
-
-  /// Spoiler question shown when sharing a take.
-  ///
-  /// In en, this message translates to:
-  /// **'Say whether your take has spoilers before sharing.'**
-  String get takeSpoilerRequired;
-
-  /// Spoiler question shown when sharing a take.
-  ///
-  /// In en, this message translates to:
-  /// **'Others will see it blurred until they tap to reveal.'**
-  String get takeSpoilerBlurNote;
 
   /// Name of a review vote, read by screen readers and tooltips; the button shows only an icon.
   ///
@@ -6473,24 +6203,6 @@ abstract class AppLocalizations {
   /// **'Takes'**
   String get notificationsTabTakes;
 
-  /// Notifications: filter tab for comments that tagged you.
-  ///
-  /// In en, this message translates to:
-  /// **'Mentions'**
-  String get notificationsTabMentions;
-
-  /// Notifications: filter tab for friend requests.
-  ///
-  /// In en, this message translates to:
-  /// **'Requests'**
-  String get notificationsTabRequests;
-
-  /// Notifications: section heading over pending friend requests.
-  ///
-  /// In en, this message translates to:
-  /// **'New followers'**
-  String get notificationsGroupRequests;
-
   /// Notifications: section heading over unread notifications.
   ///
   /// In en, this message translates to:
@@ -6520,12 +6232,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Undo'**
   String get notificationsUndo;
-
-  /// Notifications: empty state of a filter tab.
-  ///
-  /// In en, this message translates to:
-  /// **'Nothing here yet.'**
-  String get notificationsNothingHere;
 
   /// Notifications: short time for something under a minute old.
   ///
@@ -6605,23 +6311,11 @@ abstract class AppLocalizations {
   /// **'following'**
   String get profileFollowingLower;
 
-  /// No description provided for @profileBadgesEarned.
-  ///
-  /// In en, this message translates to:
-  /// **'{earned} of {total} earned'**
-  String profileBadgesEarned(int earned, int total);
-
   /// No description provided for @challengesTitle.
   ///
   /// In en, this message translates to:
   /// **'Watch Challenges'**
   String get challengesTitle;
-
-  /// No description provided for @challengesSubtitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Watch every film in a set to win its profile frame.'**
-  String get challengesSubtitle;
 
   /// No description provided for @challengesSearchHint.
   ///
@@ -6698,7 +6392,7 @@ abstract class AppLocalizations {
   /// No description provided for @challengeBatmanBlurb.
   ///
   /// In en, this message translates to:
-  /// **'Watch every Batman film to earn the Gotham frame.'**
+  /// **'Watch every Batman film.'**
   String get challengeBatmanBlurb;
 
   /// No description provided for @challengeProgress.
@@ -6731,24 +6425,6 @@ abstract class AppLocalizations {
   /// **'Challenge complete!'**
   String get challengeCompleted;
 
-  /// No description provided for @challengeEquip.
-  ///
-  /// In en, this message translates to:
-  /// **'Equip frame'**
-  String get challengeEquip;
-
-  /// No description provided for @challengeEquipped.
-  ///
-  /// In en, this message translates to:
-  /// **'Frame equipped'**
-  String get challengeEquipped;
-
-  /// No description provided for @challengeReward.
-  ///
-  /// In en, this message translates to:
-  /// **'Reward'**
-  String get challengeReward;
-
   /// No description provided for @challengeWatched.
   ///
   /// In en, this message translates to:
@@ -6779,18 +6455,6 @@ abstract class AppLocalizations {
   /// **'Couldn\'t start the challenge. Try again.'**
   String get challengeJoinFailed;
 
-  /// No description provided for @frameGothamTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Gotham'**
-  String get frameGothamTitle;
-
-  /// No description provided for @frameGothamRequirement.
-  ///
-  /// In en, this message translates to:
-  /// **'Watch all {total} Batman films'**
-  String frameGothamRequirement(int total);
-
   /// No description provided for @challengeWizardingTitle.
   ///
   /// In en, this message translates to:
@@ -6800,20 +6464,8 @@ abstract class AppLocalizations {
   /// No description provided for @challengeWizardingBlurb.
   ///
   /// In en, this message translates to:
-  /// **'Watch all 8 Harry Potter films to earn the Wizarding frame.'**
+  /// **'Watch all 8 Harry Potter films.'**
   String get challengeWizardingBlurb;
-
-  /// No description provided for @frameWizardingTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Wizarding'**
-  String get frameWizardingTitle;
-
-  /// No description provided for @frameWizardingRequirement.
-  ///
-  /// In en, this message translates to:
-  /// **'Watch all {total} Harry Potter films'**
-  String frameWizardingRequirement(int total);
 
   /// No description provided for @challengeHungerGamesTitle.
   ///
@@ -6824,20 +6476,8 @@ abstract class AppLocalizations {
   /// No description provided for @challengeHungerGamesBlurb.
   ///
   /// In en, this message translates to:
-  /// **'Survive all 5 Hunger Games films to earn the Tribute frame.'**
+  /// **'Survive all 5 Hunger Games films.'**
   String get challengeHungerGamesBlurb;
-
-  /// No description provided for @frameTributeTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Tribute'**
-  String get frameTributeTitle;
-
-  /// No description provided for @frameTributeRequirement.
-  ///
-  /// In en, this message translates to:
-  /// **'Watch all {total} Hunger Games films'**
-  String frameTributeRequirement(int total);
 
   /// Hint in the followers/following sheet search bar.
   ///
@@ -6899,12 +6539,6 @@ abstract class AppLocalizations {
   /// **'Favorite Films'**
   String get profileTopFive;
 
-  /// No description provided for @challengesIntro.
-  ///
-  /// In en, this message translates to:
-  /// **'Watch every film in a set to win its profile frame. Tap a poster to mark it watched.'**
-  String get challengesIntro;
-
   /// No description provided for @challengesGroupContinue.
   ///
   /// In en, this message translates to:
@@ -6923,35 +6557,11 @@ abstract class AppLocalizations {
   /// **'Continue with {title}'**
   String challengesContinueWith(String title);
 
-  /// No description provided for @challengesEquipNamed.
-  ///
-  /// In en, this message translates to:
-  /// **'Equip {frame} frame'**
-  String challengesEquipNamed(String frame);
-
-  /// No description provided for @challengesEquippedAsYours.
-  ///
-  /// In en, this message translates to:
-  /// **'Equipped as your frame'**
-  String get challengesEquippedAsYours;
-
   /// No description provided for @challengesToGo.
   ///
   /// In en, this message translates to:
   /// **'{count, plural, =1{1 to go} other{{count} to go}}'**
   String challengesToGo(int count);
-
-  /// No description provided for @challengesFrameUnlocked.
-  ///
-  /// In en, this message translates to:
-  /// **'Frame unlocked'**
-  String get challengesFrameUnlocked;
-
-  /// No description provided for @challengesFrameUnlockedNamed.
-  ///
-  /// In en, this message translates to:
-  /// **'{frame} frame unlocked'**
-  String challengesFrameUnlockedNamed(String frame);
 
   /// No description provided for @challengesMarkedWatched.
   ///
@@ -7498,18 +7108,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'No thanks'**
   String get challengeNoReminders;
-
-  /// No description provided for @notificationChallenge.
-  ///
-  /// In en, this message translates to:
-  /// **'{name} challenged you to watch {title}.'**
-  String notificationChallenge(String name, String title);
-
-  /// No description provided for @notificationChallengeReminder.
-  ///
-  /// In en, this message translates to:
-  /// **'Reminder: {name} is waiting for you to finish {title}.'**
-  String notificationChallengeReminder(String name, String title);
 
   /// No description provided for @viewAsList.
   ///
@@ -8246,7 +7844,7 @@ abstract class AppLocalizations {
   /// No description provided for @searchAllHint.
   ///
   /// In en, this message translates to:
-  /// **'Search films and people'**
+  /// **'Search films, cast, crew and cinephiles'**
   String get searchAllHint;
 
   /// No description provided for @searchTabFilms.
@@ -8993,12 +8591,6 @@ abstract class AppLocalizations {
   /// **'You’re invited'**
   String get challengesGroupInvites;
 
-  /// No description provided for @challengesGroupFrames.
-  ///
-  /// In en, this message translates to:
-  /// **'Win a frame'**
-  String get challengesGroupFrames;
-
   /// No description provided for @challengesGroupPeople.
   ///
   /// In en, this message translates to:
@@ -9208,12 +8800,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Mark {title} as not watched'**
   String challengeUnmark(String title);
-
-  /// No description provided for @challengeWins.
-  ///
-  /// In en, this message translates to:
-  /// **'Wins the {frame} frame'**
-  String challengeWins(String frame);
 
   /// No description provided for @challengeFailed.
   ///
@@ -9662,7 +9248,7 @@ abstract class AppLocalizations {
   /// No description provided for @privacyMembersSee.
   ///
   /// In en, this message translates to:
-  /// **'Your cover, bio and top 5\nWhat you watched and your watchlist\nPublic challenges you’re in and how far you are'**
+  /// **'Your cover, bio and top 5\nWhat you watched and your watchlist\nPublic challenges you’re in and how far you are\nHow many days in a row your popcorn bucket is filled, unless you hide it'**
   String get privacyMembersSee;
 
   /// No description provided for @privacyChosen.
@@ -9782,7 +9368,7 @@ abstract class AppLocalizations {
   /// No description provided for @privacyDeviceBody.
   ///
   /// In en, this message translates to:
-  /// **'BFilm remembers there that you’re signed in, your theme and language, whether spoilers show, your recent searches, and which friends’ stories you’ve seen. None of it is used to follow you on other websites.'**
+  /// **'BFilm remembers there that you’re signed in, your theme and language, whether spoilers show, whether to remind you in the evening, your recent searches, and which friends’ stories you’ve seen. None of it is used to follow you on other websites.'**
   String get privacyDeviceBody;
 
   /// No description provided for @privacyDelete.
@@ -9794,13 +9380,13 @@ abstract class AppLocalizations {
   /// No description provided for @privacyDeleteBody.
   ///
   /// In en, this message translates to:
-  /// **'You can edit or delete your takes, topics, lists, challenges and messages, and change your profile, whenever you like. A message you delete is erased for everyone in the chat.'**
+  /// **'You can edit or delete your takes, topics, comments, lists, challenges and messages, and change your profile, whenever you like. A message you delete is erased for everyone in the chat.'**
   String get privacyDeleteBody;
 
   /// No description provided for @privacyDeleteAccount.
   ///
   /// In en, this message translates to:
-  /// **'There is no button yet to delete a comment or your whole account.'**
+  /// **'There is no button yet to delete your whole account.'**
   String get privacyDeleteAccount;
 
   /// No description provided for @privacyContact.
@@ -10370,13 +9956,13 @@ abstract class AppLocalizations {
   /// No description provided for @tourProfileSay.
   ///
   /// In en, this message translates to:
-  /// **'And this is you: takes, stats, badges and your cover.'**
+  /// **'And this is you: takes, stats and your cover.'**
   String get tourProfileSay;
 
   /// No description provided for @tourProfileMore.
   ///
   /// In en, this message translates to:
-  /// **'Earn badges like “Changed my mind”. I never got that one. I\'m always right.'**
+  /// **'Changed your mind about a film? Edit your take. I never have to. I\'m always right.'**
   String get tourProfileMore;
 
   /// No description provided for @tourAskTrip.
@@ -10667,30 +10253,6 @@ abstract class AppLocalizations {
   /// **'Search a film to add'**
   String get favoritesFind;
 
-  /// Under a collection's title.
-  ///
-  /// In en, this message translates to:
-  /// **'Films directed by {name}.'**
-  String collectionByDirector(String name);
-
-  /// Under a collection's title.
-  ///
-  /// In en, this message translates to:
-  /// **'A selection of films from {name}.'**
-  String collectionByStudio(String name);
-
-  /// Under a collection's title.
-  ///
-  /// In en, this message translates to:
-  /// **'A selection of films with {name}.'**
-  String collectionByActor(String name);
-
-  /// No description provided for @collectionSaga.
-  ///
-  /// In en, this message translates to:
-  /// **'The films of the saga, to watch with friends.'**
-  String get collectionSaga;
-
   /// Over the kinds of collections to challenge a friend with: films, actors, directors, studios.
   ///
   /// In en, this message translates to:
@@ -10702,12 +10264,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{count, plural, =0{Choose a collection} =1{Continue with 1 collection} other{Continue with {count} collections}}'**
   String challengePickNext(int count);
-
-  /// Under the Watched button, once.
-  ///
-  /// In en, this message translates to:
-  /// **'Tap for a rewatch'**
-  String get filmTapRewatch;
 
   /// No description provided for @filmLogRewatch.
   ///
@@ -10750,6 +10306,1302 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Rewatch'**
   String get filmRewatch;
+
+  /// No description provided for @authForgotTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Forgot your password?'**
+  String get authForgotTitle;
+
+  /// No description provided for @authForgotBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter your email. We’ll send you a code to choose a new one.'**
+  String get authForgotBody;
+
+  /// No description provided for @authForgotSend.
+  ///
+  /// In en, this message translates to:
+  /// **'Send code'**
+  String get authForgotSend;
+
+  /// No description provided for @authCodeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Check your email'**
+  String get authCodeTitle;
+
+  /// No description provided for @authCodeBody.
+  ///
+  /// In en, this message translates to:
+  /// **'If {email} has a BFilm account, a 6-digit code is on its way. It works for 15 minutes. Look in spam too.'**
+  String authCodeBody(String email);
+
+  /// No description provided for @authCodeLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'6-digit code'**
+  String get authCodeLabel;
+
+  /// No description provided for @authCodeWrong.
+  ///
+  /// In en, this message translates to:
+  /// **'That code is wrong or has expired.'**
+  String get authCodeWrong;
+
+  /// No description provided for @authCodeAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Send a new code'**
+  String get authCodeAgain;
+
+  /// No description provided for @authCodeAgainIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Send a new code in {seconds}s'**
+  String authCodeAgainIn(int seconds);
+
+  /// No description provided for @authNewPasswordTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a new password'**
+  String get authNewPasswordTitle;
+
+  /// No description provided for @authNewPasswordBody.
+  ///
+  /// In en, this message translates to:
+  /// **'You’ll be signed in here and signed out on your other devices.'**
+  String get authNewPasswordBody;
+
+  /// No description provided for @authNewPasswordSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Save and sign in'**
+  String get authNewPasswordSave;
+
+  /// No description provided for @authNewPasswordDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Password changed'**
+  String get authNewPasswordDone;
+
+  /// No description provided for @authResetUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Password reset isn’t available right now. Try again later.'**
+  String get authResetUnavailable;
+
+  /// No description provided for @authResetTooMany.
+  ///
+  /// In en, this message translates to:
+  /// **'Too many tries. Wait a while, then try again.'**
+  String get authResetTooMany;
+
+  /// Under the title of a collection that has no quote from one of its films.
+  ///
+  /// In en, this message translates to:
+  /// **'Watch them all.'**
+  String get collectionWatchAll;
+
+  /// Over what the viewer wrote about a film.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Your take} other{Your takes}}'**
+  String filmYourTakes(int count);
+
+  /// Over what everyone else wrote, when the viewer has written too.
+  ///
+  /// In en, this message translates to:
+  /// **'Other takes'**
+  String get filmOtherTakes;
+
+  /// In the empty field for another take on the same film.
+  ///
+  /// In en, this message translates to:
+  /// **'Something else to say?'**
+  String get takeWriteAgain;
+
+  /// By the Post button of a take, while no feeling is chosen.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a feeling first'**
+  String get takeMissingFeeling;
+
+  /// A take can be edited for 24 hours.
+  ///
+  /// In en, this message translates to:
+  /// **'You can edit it for {count, plural, =1{1 more hour} other{{count} more hours}}'**
+  String takeEditLeftHours(int count);
+
+  /// The last hour of the 24.
+  ///
+  /// In en, this message translates to:
+  /// **'You can edit it for {count, plural, =1{1 more minute} other{{count} more minutes}}'**
+  String takeEditLeftMinutes(int count);
+
+  /// No description provided for @takeEditClosed.
+  ///
+  /// In en, this message translates to:
+  /// **'A take can be edited for 24 hours. You can still archive or delete it.'**
+  String get takeEditClosed;
+
+  /// No description provided for @takeActionArchive.
+  ///
+  /// In en, this message translates to:
+  /// **'Archive'**
+  String get takeActionArchive;
+
+  /// Shows an archived take to everyone again.
+  ///
+  /// In en, this message translates to:
+  /// **'Bring back'**
+  String get takeActionUnarchive;
+
+  /// No description provided for @takeArchived.
+  ///
+  /// In en, this message translates to:
+  /// **'Archived. Only you see it now.'**
+  String get takeArchived;
+
+  /// No description provided for @takeBroughtBack.
+  ///
+  /// In en, this message translates to:
+  /// **'Everyone can see it again.'**
+  String get takeBroughtBack;
+
+  /// No description provided for @takeArchiveFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'That didn’t work. Try again.'**
+  String get takeArchiveFailed;
+
+  /// Opens the takes only their author sees.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} archived'**
+  String takesArchived(int count);
+
+  /// No description provided for @takesArchivedNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Only you see these.'**
+  String get takesArchivedNote;
+
+  /// On a film’s page, where its story would be.
+  ///
+  /// In en, this message translates to:
+  /// **'No description yet.'**
+  String get filmNoStory;
+
+  /// No description provided for @streakTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Popcorn Bucket'**
+  String get streakTitle;
+
+  /// No description provided for @streakDays.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 day} other{{count} days}}'**
+  String streakDays(int count);
+
+  /// No description provided for @streakInARow.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{day} other{days in a row}}'**
+  String streakInARow(int count);
+
+  /// No description provided for @streakRow.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 day} other{{count} days in a row}}'**
+  String streakRow(int count);
+
+  /// No description provided for @streakDayNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'Day {count}'**
+  String streakDayNumber(int count);
+
+  /// No description provided for @streakSpilled.
+  ///
+  /// In en, this message translates to:
+  /// **'Your popcorn spilled.'**
+  String get streakSpilled;
+
+  /// No description provided for @streakSpilledBody.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{You kept it for 1 day.} other{You kept it for {count} days.}} Start filling again today.'**
+  String streakSpilledBody(int count);
+
+  /// No description provided for @streakEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Your bucket is empty.'**
+  String get streakEmpty;
+
+  /// No description provided for @streakEmptyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Do one small thing today and it starts to fill.'**
+  String get streakEmptyBody;
+
+  /// No description provided for @streakAtRisk.
+  ///
+  /// In en, this message translates to:
+  /// **'Your popcorn is about to spill.'**
+  String get streakAtRisk;
+
+  /// No description provided for @streakAtRiskBody.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{One small thing before midnight saves your first day.} other{One small thing before midnight saves your {count} days.}}'**
+  String streakAtRiskBody(int count);
+
+  /// No description provided for @streakNotYet.
+  ///
+  /// In en, this message translates to:
+  /// **'Do one small thing today to keep it.'**
+  String get streakNotYet;
+
+  /// No description provided for @streakFull.
+  ///
+  /// In en, this message translates to:
+  /// **'Your bucket is full!'**
+  String get streakFull;
+
+  /// No description provided for @streakMoreShort.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 more day to a full bucket} other{{count} more days to a full bucket}}'**
+  String streakMoreShort(int count);
+
+  /// No description provided for @streakSafe.
+  ///
+  /// In en, this message translates to:
+  /// **'Filled for today'**
+  String get streakSafe;
+
+  /// No description provided for @streakReact.
+  ///
+  /// In en, this message translates to:
+  /// **'React'**
+  String get streakReact;
+
+  /// No description provided for @streakReactBody.
+  ///
+  /// In en, this message translates to:
+  /// **'to a take or a film'**
+  String get streakReactBody;
+
+  /// No description provided for @streakComment.
+  ///
+  /// In en, this message translates to:
+  /// **'Comment'**
+  String get streakComment;
+
+  /// No description provided for @streakCommentBody.
+  ///
+  /// In en, this message translates to:
+  /// **'on a discussion'**
+  String get streakCommentBody;
+
+  /// No description provided for @streakLog.
+  ///
+  /// In en, this message translates to:
+  /// **'Log a film'**
+  String get streakLog;
+
+  /// No description provided for @streakLogBody.
+  ///
+  /// In en, this message translates to:
+  /// **'you watched'**
+  String get streakLogBody;
+
+  /// No description provided for @streakSavePicture.
+  ///
+  /// In en, this message translates to:
+  /// **'Save picture'**
+  String get streakSavePicture;
+
+  /// No description provided for @streakShareText.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{I’ve kept my popcorn bucket filled for 1 day on BFilm.} other{I’ve kept my popcorn bucket filled for {count} days on BFilm.}}'**
+  String streakShareText(int count);
+
+  /// No description provided for @streakOnProfile.
+  ///
+  /// In en, this message translates to:
+  /// **'Show it next to your name'**
+  String get streakOnProfile;
+
+  /// No description provided for @streakRemind.
+  ///
+  /// In en, this message translates to:
+  /// **'Remind me at 8 p.m.'**
+  String get streakRemind;
+
+  /// No description provided for @streakRemindWeb.
+  ///
+  /// In en, this message translates to:
+  /// **'Works while BFilm is open in your browser'**
+  String get streakRemindWeb;
+
+  /// No description provided for @streakRemindOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Notifications are off for BFilm. Allow them in your settings first.'**
+  String get streakRemindOff;
+
+  /// No description provided for @guideStreakTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Show up every day'**
+  String get guideStreakTitle;
+
+  /// No description provided for @guideStreak.
+  ///
+  /// In en, this message translates to:
+  /// **'React, comment or log a film. One small thing a day keeps your popcorn bucket filled.'**
+  String get guideStreak;
+
+  /// No description provided for @guideStreakTry.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap it to add a day'**
+  String get guideStreakTry;
+
+  /// No description provided for @privacyKeepStreak.
+  ///
+  /// In en, this message translates to:
+  /// **'Your popcorn bucket: the days on which you reacted, commented, posted or logged a film, and how far your clock is from world time, so that a day ends at your midnight.'**
+  String get privacyKeepStreak;
+
+  /// Notifications: who did something, inside a longer sentence. Languages with a polite ending add it here.
+  ///
+  /// In en, this message translates to:
+  /// **'{name}'**
+  String noticeOnePerson(String name);
+
+  /// No description provided for @noticeTwoPeople.
+  ///
+  /// In en, this message translates to:
+  /// **'{one} and {two}'**
+  String noticeTwoPeople(String one, String two);
+
+  /// No description provided for @noticeManyPeople.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} and {count, plural, =1{1 other} other{{count} others}}'**
+  String noticeManyPeople(String name, int count);
+
+  /// No description provided for @noticeBothSeen.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'ve both seen {film}.'**
+  String noticeBothSeen(String film);
+
+  /// No description provided for @noticeFriendsNow.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'re friends now. Break the ice with a film.'**
+  String get noticeFriendsNow;
+
+  /// No description provided for @noticePicked.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} picked {film} for you'**
+  String noticePicked(String name, String film);
+
+  /// No description provided for @noticeSentTake.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} sent you a take on {film}'**
+  String noticeSentTake(String name, String film);
+
+  /// No description provided for @noticeWatchedYours.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} watched {film} because of you'**
+  String noticeWatchedYours(String name, String film);
+
+  /// Notifications: how a friend felt about a film.
+  ///
+  /// In en, this message translates to:
+  /// **'They felt: {feeling}'**
+  String noticeTheyFelt(String feeling);
+
+  /// No description provided for @noticeSaving.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} is saving your pick for later'**
+  String noticeSaving(String name);
+
+  /// No description provided for @noticeOnTheirList.
+  ///
+  /// In en, this message translates to:
+  /// **'{film} is on their To Watch.'**
+  String noticeOnTheirList(String film);
+
+  /// No description provided for @noticeWroteAbout.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} wrote about {film}'**
+  String noticeWroteAbout(String name, String film);
+
+  /// No description provided for @noticeDoYouAgree.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'ve seen it too. Do you agree?'**
+  String get noticeDoYouAgree;
+
+  /// No description provided for @noticeMadeList.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} made a list: {list}'**
+  String noticeMadeList(String name, String list);
+
+  /// Notifications: the size of a friend's list ("7 films") and how many of them the reader has watched.
+  ///
+  /// In en, this message translates to:
+  /// **'{films}. You\'ve seen {seen}.'**
+  String noticeListSeen(String films, int seen);
+
+  /// No description provided for @noticeOpinion.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} wants your opinion'**
+  String noticeOpinion(String name);
+
+  /// Notifications: {who} is one or several people ("Lina and 4 others"), {count} how many.
+  ///
+  /// In en, this message translates to:
+  /// **'{who} answered your take on {film}'**
+  String noticeAnsweredTake(int count, String who, String film);
+
+  /// No description provided for @noticeAnsweredPost.
+  ///
+  /// In en, this message translates to:
+  /// **'{who} answered your post'**
+  String noticeAnsweredPost(int count, String who);
+
+  /// No description provided for @noticeChangedMind.
+  ///
+  /// In en, this message translates to:
+  /// **'You changed {name}\'s mind about {film}'**
+  String noticeChangedMind(String name, String film);
+
+  /// No description provided for @noticeFairPoint.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} disagrees, but calls it fair'**
+  String noticeFairPoint(String name);
+
+  /// No description provided for @noticeReplied.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} replied to you'**
+  String noticeReplied(String name);
+
+  /// No description provided for @noticeMentioned.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} mentioned you'**
+  String noticeMentioned(String name);
+
+  /// No description provided for @noticeMentionedIn.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} mentioned you in {list}'**
+  String noticeMentionedIn(String name, String list);
+
+  /// No description provided for @noticeLikedTake.
+  ///
+  /// In en, this message translates to:
+  /// **'{who} liked your take on {film}'**
+  String noticeLikedTake(int count, String who, String film);
+
+  /// No description provided for @noticeLikedPost.
+  ///
+  /// In en, this message translates to:
+  /// **'{who} liked your post'**
+  String noticeLikedPost(int count, String who);
+
+  /// No description provided for @noticeLikedComment.
+  ///
+  /// In en, this message translates to:
+  /// **'{who} liked your comment'**
+  String noticeLikedComment(int count, String who);
+
+  /// No description provided for @noticeLikedList.
+  ///
+  /// In en, this message translates to:
+  /// **'{who} liked {list}'**
+  String noticeLikedList(int count, String who, String list);
+
+  /// No description provided for @noticeListComment.
+  ///
+  /// In en, this message translates to:
+  /// **'{who} commented on {list}'**
+  String noticeListComment(int count, String who, String list);
+
+  /// No description provided for @noticeFirstAnswer.
+  ///
+  /// In en, this message translates to:
+  /// **'Your question got its first answer'**
+  String get noticeFirstAnswer;
+
+  /// No description provided for @noticeTopicBusy.
+  ///
+  /// In en, this message translates to:
+  /// **'Your topic has people talking'**
+  String get noticeTopicBusy;
+
+  /// No description provided for @noticeAnswersToday.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 answer today} other{{count} answers today}}'**
+  String noticeAnswersToday(int count);
+
+  /// No description provided for @noticePollVotes.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 person voted in your poll} other{{count} people voted in your poll}}'**
+  String noticePollVotes(int count);
+
+  /// No description provided for @noticeLeads.
+  ///
+  /// In en, this message translates to:
+  /// **'{option} leads with {percent}%'**
+  String noticeLeads(String option, int percent);
+
+  /// No description provided for @noticeTakeSaves.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 person saved your post} other{{count} people saved your post}}'**
+  String noticeTakeSaves(int count);
+
+  /// No description provided for @noticeListSaves.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 person saved {list}} other{{count} people saved {list}}}'**
+  String noticeListSaves(int count, String list);
+
+  /// No description provided for @noticeComeBack.
+  ///
+  /// In en, this message translates to:
+  /// **'They want to come back to it.'**
+  String get noticeComeBack;
+
+  /// No description provided for @noticeNextFromYou.
+  ///
+  /// In en, this message translates to:
+  /// **'Their next film may come from you.'**
+  String get noticeNextFromYou;
+
+  /// No description provided for @noticeTakeTop.
+  ///
+  /// In en, this message translates to:
+  /// **'Your take is number one on {film}'**
+  String noticeTakeTop(String film);
+
+  /// No description provided for @noticeMostLiked.
+  ///
+  /// In en, this message translates to:
+  /// **'Readers like it most.'**
+  String get noticeMostLiked;
+
+  /// No description provided for @noticeFeltSame.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} felt the same about {film}'**
+  String noticeFeltSame(String name, String film);
+
+  /// No description provided for @noticeBothSaid.
+  ///
+  /// In en, this message translates to:
+  /// **'You both said {feeling}.'**
+  String noticeBothSaid(String feeling);
+
+  /// No description provided for @noticeYouLoved.
+  ///
+  /// In en, this message translates to:
+  /// **'You loved {film}. {name} didn\'t.'**
+  String noticeYouLoved(String film, String name);
+
+  /// No description provided for @noticeTheyLoved.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} loved {film}. You didn\'t.'**
+  String noticeTheyLoved(String name, String film);
+
+  /// No description provided for @noticeExplain.
+  ///
+  /// In en, this message translates to:
+  /// **'One of you has to explain.'**
+  String get noticeExplain;
+
+  /// No description provided for @noticeJustWatched.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} just watched {film}'**
+  String noticeJustWatched(String name, String film);
+
+  /// No description provided for @noticeAskThem.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'ve seen it. Ask what they thought.'**
+  String get noticeAskThem;
+
+  /// No description provided for @noticeFriendsWatched.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} friends watched {film} this week'**
+  String noticeFriendsWatched(int count, String film);
+
+  /// No description provided for @noticeNotYou.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'re the one who hasn\'t.'**
+  String get noticeNotYou;
+
+  /// No description provided for @noticeWatchedFromList.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} watched {film}, from your To Watch'**
+  String noticeWatchedFromList(String name, String film);
+
+  /// No description provided for @noticeFilmMatch.
+  ///
+  /// In en, this message translates to:
+  /// **'You and {who} both want to see {film}'**
+  String noticeFilmMatch(String who, String film);
+
+  /// No description provided for @noticeMovieNight.
+  ///
+  /// In en, this message translates to:
+  /// **'Movie night?'**
+  String get noticeMovieNight;
+
+  /// No description provided for @noticeFilmBusy.
+  ///
+  /// In en, this message translates to:
+  /// **'People are talking about {film}'**
+  String noticeFilmBusy(String film);
+
+  /// No description provided for @noticeLastHour.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} answers in the last hour'**
+  String noticeLastHour(int count);
+
+  /// No description provided for @noticeChallenge.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} challenges you: {title}'**
+  String noticeChallenge(String name, String title);
+
+  /// No description provided for @noticeWaiting.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} is waiting for you'**
+  String noticeWaiting(String name);
+
+  /// No description provided for @noticeTookChallenge.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} took your challenge'**
+  String noticeTookChallenge(String name);
+
+  /// No description provided for @noticePassed.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} just passed you'**
+  String noticePassed(String name);
+
+  /// No description provided for @noticeOneLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'One film left'**
+  String get noticeOneLeft;
+
+  /// No description provided for @noticeFinishWith.
+  ///
+  /// In en, this message translates to:
+  /// **'Finish {title} with {film}.'**
+  String noticeFinishWith(String title, String film);
+
+  /// No description provided for @noticeFinished.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} finished {title}'**
+  String noticeFinished(String name, String title);
+
+  /// No description provided for @noticeToGo.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{You have 1 film to go.} other{You have {count} films to go.}}'**
+  String noticeToGo(int count);
+
+  /// No description provided for @noticeLastOne.
+  ///
+  /// In en, this message translates to:
+  /// **'Everyone has finished but you'**
+  String get noticeLastOne;
+
+  /// No description provided for @noticeKeepSeat.
+  ///
+  /// In en, this message translates to:
+  /// **'{title}. They\'re keeping your seat.'**
+  String noticeKeepSeat(String title);
+
+  /// No description provided for @noticeYouFinished.
+  ///
+  /// In en, this message translates to:
+  /// **'You finished {title}'**
+  String noticeYouFinished(String title);
+
+  /// No description provided for @noticeBucketFull.
+  ///
+  /// In en, this message translates to:
+  /// **'Your bucket is full!'**
+  String get noticeBucketFull;
+
+  /// No description provided for @noticeShowOff.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} days in a row. Show it off.'**
+  String noticeShowOff(int count);
+
+  /// No description provided for @noticeWhy.
+  ///
+  /// In en, this message translates to:
+  /// **'You said {feeling}. Why?'**
+  String noticeWhy(String feeling);
+
+  /// No description provided for @noticeStillFresh.
+  ///
+  /// In en, this message translates to:
+  /// **'{film} is still fresh.'**
+  String noticeStillFresh(String film);
+
+  /// No description provided for @noticeWaits.
+  ///
+  /// In en, this message translates to:
+  /// **'{film} is still waiting for you'**
+  String noticeWaits(String film);
+
+  /// No description provided for @noticeWeeks.
+  ///
+  /// In en, this message translates to:
+  /// **'On your To Watch for {count, plural, =1{a week} other{{count} weeks}}.'**
+  String noticeWeeks(int count);
+
+  /// No description provided for @noticeOnService.
+  ///
+  /// In en, this message translates to:
+  /// **'{film} is on {service} now'**
+  String noticeOnService(String film, String service);
+
+  /// No description provided for @noticeItsOnYours.
+  ///
+  /// In en, this message translates to:
+  /// **'It\'s on your To Watch.'**
+  String get noticeItsOnYours;
+
+  /// No description provided for @noticeOut.
+  ///
+  /// In en, this message translates to:
+  /// **'{film} is out'**
+  String noticeOut(String film);
+
+  /// No description provided for @noticeWaitedFor.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'ve been waiting for it.'**
+  String get noticeWaitedFor;
+
+  /// No description provided for @noticeYearAgo.
+  ///
+  /// In en, this message translates to:
+  /// **'A year ago you watched {film}'**
+  String noticeYearAgo(String film);
+
+  /// No description provided for @noticeStillTrue.
+  ///
+  /// In en, this message translates to:
+  /// **'You said {feeling}. Still true?'**
+  String noticeStillTrue(String feeling);
+
+  /// No description provided for @noticeSeeAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Time to see it again?'**
+  String get noticeSeeAgain;
+
+  /// No description provided for @noticeFilmCount.
+  ///
+  /// In en, this message translates to:
+  /// **'That\'s {count} films'**
+  String noticeFilmCount(int count);
+
+  /// No description provided for @noticeNumberWas.
+  ///
+  /// In en, this message translates to:
+  /// **'Number {count} was {film}.'**
+  String noticeNumberWas(int count, String film);
+
+  /// No description provided for @noticeTopThree.
+  ///
+  /// In en, this message translates to:
+  /// **'You were number {rank} last week'**
+  String noticeTopThree(int rank);
+
+  /// No description provided for @noticeAmongLiked.
+  ///
+  /// In en, this message translates to:
+  /// **'Your takes were among the most liked.'**
+  String get noticeAmongLiked;
+
+  /// No description provided for @noticeWeek.
+  ///
+  /// In en, this message translates to:
+  /// **'Your week in films'**
+  String get noticeWeek;
+
+  /// Notifications, the weekly recap: how many films ("4 films") and the feeling said most.
+  ///
+  /// In en, this message translates to:
+  /// **'{films}, mostly {feeling}.'**
+  String noticeWeekMostly(String films, String feeling);
+
+  /// No description provided for @noticeClosest.
+  ///
+  /// In en, this message translates to:
+  /// **'Closest to you: {name}.'**
+  String noticeClosest(String name);
+
+  /// No description provided for @noticeFriendsAway.
+  ///
+  /// In en, this message translates to:
+  /// **'Your friends watched {count} films'**
+  String noticeFriendsAway(int count);
+
+  /// No description provided for @noticeWhileAway.
+  ///
+  /// In en, this message translates to:
+  /// **'While you were away.'**
+  String get noticeWhileAway;
+
+  /// No description provided for @noticeCameUp.
+  ///
+  /// In en, this message translates to:
+  /// **'{film} came up {count, plural, =2{twice} other{{count} times}}.'**
+  String noticeCameUp(String film, int count);
+
+  /// No description provided for @noticeBetterTogether.
+  ///
+  /// In en, this message translates to:
+  /// **'Films are better with friends'**
+  String get noticeBetterTogether;
+
+  /// No description provided for @noticeTrust.
+  ///
+  /// In en, this message translates to:
+  /// **'Find someone whose taste you trust.'**
+  String get noticeTrust;
+
+  /// No description provided for @noticeEditClosing.
+  ///
+  /// In en, this message translates to:
+  /// **'Last hour to edit your take'**
+  String get noticeEditClosing;
+
+  /// No description provided for @noticeStaysAsIs.
+  ///
+  /// In en, this message translates to:
+  /// **'On {film}. After that it stays as it is.'**
+  String noticeStaysAsIs(String film);
+
+  /// Notifications: time left, beside a clock that empties.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} min left'**
+  String noticeMinutesLeft(int count);
+
+  /// No description provided for @noticePassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Your password was changed'**
+  String get noticePassword;
+
+  /// No description provided for @noticeSecure.
+  ///
+  /// In en, this message translates to:
+  /// **'Wasn\'t you? Secure your account.'**
+  String get noticeSecure;
+
+  /// No description provided for @noticeEmail.
+  ///
+  /// In en, this message translates to:
+  /// **'Your email was changed'**
+  String get noticeEmail;
+
+  /// No description provided for @noticeEmailNow.
+  ///
+  /// In en, this message translates to:
+  /// **'It is now {email}. Wasn\'t you?'**
+  String noticeEmailNow(String email);
+
+  /// No description provided for @noticeAddToWatch.
+  ///
+  /// In en, this message translates to:
+  /// **'Add to To Watch'**
+  String get noticeAddToWatch;
+
+  /// No description provided for @noticeOnToWatch.
+  ///
+  /// In en, this message translates to:
+  /// **'On your To Watch'**
+  String get noticeOnToWatch;
+
+  /// Notifications: after adding a film a friend recommended; the friend is told.
+  ///
+  /// In en, this message translates to:
+  /// **'On your To Watch. {name} knows.'**
+  String noticeKeptTold(String name);
+
+  /// No description provided for @noticeRead.
+  ///
+  /// In en, this message translates to:
+  /// **'Read it'**
+  String get noticeRead;
+
+  /// No description provided for @noticeAsk.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask about it'**
+  String get noticeAsk;
+
+  /// No description provided for @noticeTalk.
+  ///
+  /// In en, this message translates to:
+  /// **'Talk about it'**
+  String get noticeTalk;
+
+  /// No description provided for @noticeSeeList.
+  ///
+  /// In en, this message translates to:
+  /// **'See the list'**
+  String get noticeSeeList;
+
+  /// No description provided for @noticeAnswer.
+  ///
+  /// In en, this message translates to:
+  /// **'Answer'**
+  String get noticeAnswer;
+
+  /// No description provided for @noticeJoinIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Join in'**
+  String get noticeJoinIn;
+
+  /// No description provided for @noticeSeeResult.
+  ///
+  /// In en, this message translates to:
+  /// **'See the result'**
+  String get noticeSeeResult;
+
+  /// No description provided for @noticePlan.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick an evening'**
+  String get noticePlan;
+
+  /// No description provided for @noticeWatchNext.
+  ///
+  /// In en, this message translates to:
+  /// **'Watch the next one'**
+  String get noticeWatchNext;
+
+  /// No description provided for @noticeSeeRace.
+  ///
+  /// In en, this message translates to:
+  /// **'See the race'**
+  String get noticeSeeRace;
+
+  /// No description provided for @noticeCatchUp.
+  ///
+  /// In en, this message translates to:
+  /// **'Catch up'**
+  String get noticeCatchUp;
+
+  /// No description provided for @noticeCongratulate.
+  ///
+  /// In en, this message translates to:
+  /// **'Say well done'**
+  String get noticeCongratulate;
+
+  /// No description provided for @noticeSeeIt.
+  ///
+  /// In en, this message translates to:
+  /// **'See it'**
+  String get noticeSeeIt;
+
+  /// No description provided for @noticeStartAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Start again'**
+  String get noticeStartAgain;
+
+  /// Notifications: saves the popcorn bucket before midnight. Not "save to a list".
+  ///
+  /// In en, this message translates to:
+  /// **'Save it'**
+  String get noticeSaveBucket;
+
+  /// No description provided for @noticeSeeFilm.
+  ///
+  /// In en, this message translates to:
+  /// **'See the film'**
+  String get noticeSeeFilm;
+
+  /// No description provided for @noticeSeeStats.
+  ///
+  /// In en, this message translates to:
+  /// **'See your stats'**
+  String get noticeSeeStats;
+
+  /// No description provided for @noticeSeeBoard.
+  ///
+  /// In en, this message translates to:
+  /// **'See the board'**
+  String get noticeSeeBoard;
+
+  /// No description provided for @noticeNotMe.
+  ///
+  /// In en, this message translates to:
+  /// **'It wasn\'t me'**
+  String get noticeNotMe;
+
+  /// No description provided for @noticeYouReplied.
+  ///
+  /// In en, this message translates to:
+  /// **'You replied'**
+  String get noticeYouReplied;
+
+  /// No description provided for @noticeYouAreIn.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'re in'**
+  String get noticeYouAreIn;
+
+  /// Notifications: words put into the chat field for the person to send or change.
+  ///
+  /// In en, this message translates to:
+  /// **'What did you think of {film}?'**
+  String noticeDraftAsk(String film);
+
+  /// No description provided for @noticeDraftNight.
+  ///
+  /// In en, this message translates to:
+  /// **'Movie night for {film}? Which evening suits you?'**
+  String noticeDraftNight(String film);
+
+  /// No description provided for @noticeDraftWellDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Well done with {title}!'**
+  String noticeDraftWellDone(String title);
+
+  /// No description provided for @noticeTabAnswers.
+  ///
+  /// In en, this message translates to:
+  /// **'Answers'**
+  String get noticeTabAnswers;
+
+  /// No description provided for @noticeTabYou.
+  ///
+  /// In en, this message translates to:
+  /// **'You'**
+  String get noticeTabYou;
+
+  /// No description provided for @noticeFewer.
+  ///
+  /// In en, this message translates to:
+  /// **'Fewer like this'**
+  String get noticeFewer;
+
+  /// No description provided for @noticeQuietNow.
+  ///
+  /// In en, this message translates to:
+  /// **'{part}: quiet from now on'**
+  String noticeQuietNow(String part);
+
+  /// No description provided for @noticeSettingsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'What is off still waits in the list, without a number or a banner.'**
+  String get noticeSettingsHint;
+
+  /// No description provided for @noticeSetFriends.
+  ///
+  /// In en, this message translates to:
+  /// **'Friends and suggestions'**
+  String get noticeSetFriends;
+
+  /// No description provided for @noticeSetAnswers.
+  ///
+  /// In en, this message translates to:
+  /// **'Answers and likes'**
+  String get noticeSetAnswers;
+
+  /// No description provided for @noticeSetCommon.
+  ///
+  /// In en, this message translates to:
+  /// **'Films in common'**
+  String get noticeSetCommon;
+
+  /// No description provided for @noticeSetChats.
+  ///
+  /// In en, this message translates to:
+  /// **'Chats'**
+  String get noticeSetChats;
+
+  /// No description provided for @noticeSetMe.
+  ///
+  /// In en, this message translates to:
+  /// **'Popcorn, reminders and recaps'**
+  String get noticeSetMe;
+
+  /// No description provided for @noticeSetMatch.
+  ///
+  /// In en, this message translates to:
+  /// **'When you both want to see it'**
+  String get noticeSetMatch;
+
+  /// No description provided for @noticeSetMatchBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Tells you and a friend when the same film is on both your To Watch. Only with friends who turn this on too.'**
+  String get noticeSetMatchBody;
+
+  /// No description provided for @noticeSafetyNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Account safety is always on.'**
+  String get noticeSafetyNote;
+
+  /// No description provided for @noticeNewMessages.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 new message} other{{count} new messages}}'**
+  String noticeNewMessages(int count);
+
+  /// No description provided for @noticeAddedYou.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} added you to {group}'**
+  String noticeAddedYou(String name, String group);
+
+  /// No description provided for @noticeSayHello.
+  ///
+  /// In en, this message translates to:
+  /// **'Say hello'**
+  String get noticeSayHello;
+
+  /// No description provided for @noticeChoosing.
+  ///
+  /// In en, this message translates to:
+  /// **'{group} is choosing'**
+  String noticeChoosing(String group);
+
+  /// No description provided for @noticeVote.
+  ///
+  /// In en, this message translates to:
+  /// **'Vote'**
+  String get noticeVote;
+
+  /// No description provided for @noticeReacted.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} reacted to your message'**
+  String noticeReacted(String name);
+
+  /// No description provided for @noticeShouldStay.
+  ///
+  /// In en, this message translates to:
+  /// **'Should {group} stay?'**
+  String noticeShouldStay(String group);
+
+  /// No description provided for @noticeOwnerLeaves.
+  ///
+  /// In en, this message translates to:
+  /// **'The owner wants to leave. You have 24 hours.'**
+  String get noticeOwnerLeaves;
+
+  /// No description provided for @noticeWhoOwns.
+  ///
+  /// In en, this message translates to:
+  /// **'Who should own {group}?'**
+  String noticeWhoOwns(String group);
+
+  /// No description provided for @noticeGroupStays.
+  ///
+  /// In en, this message translates to:
+  /// **'The group stays. Choose someone.'**
+  String get noticeGroupStays;
+
+  /// No description provided for @noticeGroupYours.
+  ///
+  /// In en, this message translates to:
+  /// **'{group} is yours now'**
+  String noticeGroupYours(String group);
+
+  /// No description provided for @noticeHourToVote.
+  ///
+  /// In en, this message translates to:
+  /// **'1 hour left to vote'**
+  String get noticeHourToVote;
+
+  /// No description provided for @topicEditTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit your topic'**
+  String get topicEditTitle;
+
+  /// No description provided for @commentEditTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit your comment'**
+  String get commentEditTitle;
+
+  /// No description provided for @editSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Changes saved.'**
+  String get editSaved;
+
+  /// No description provided for @commentDeleteTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete this comment?'**
+  String get commentDeleteTitle;
+
+  /// No description provided for @commentDeleteBody.
+  ///
+  /// In en, this message translates to:
+  /// **'It will be removed for everyone, along with its replies.'**
+  String get commentDeleteBody;
+
+  /// No description provided for @commentDeleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Comment deleted.'**
+  String get commentDeleted;
 }
 
 class _AppLocalizationsDelegate

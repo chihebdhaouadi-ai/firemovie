@@ -7,6 +7,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:image_picker/image_picker.dart';
 
+import '../../../core/motion.dart';
+import '../../../core/widgets/app_toast.dart';
 import '../../../core/widgets/shimmer_loading.dart';
 import '../../../core/layout/window_size.dart';
 import '../../home/views/widgets/calm/calm_posts.dart';
@@ -94,7 +96,7 @@ enum _Subject { movie, photo }
 
 class _CreateTopicScreenState extends State<CreateTopicScreen> {
   static const _searchDebounce = Duration(milliseconds: 350);
-  static const _maxBodyLength = 280;
+  static const _maxBodyLength = maxWords;
 
   final _query = TextEditingController();
   final _body = TextEditingController();
@@ -366,9 +368,7 @@ class _CreateTopicScreenState extends State<CreateTopicScreen> {
       setState(() => _photo = file);
     } catch (_) {
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(context.l10n.createPhotoFailed)),
-      );
+      ScaffoldMessenger.of(context).toastFailed(context.l10n.createPhotoFailed);
     }
   }
 
@@ -433,9 +433,7 @@ class _CreateTopicScreenState extends State<CreateTopicScreen> {
       final message = error is FindFailure && error.message.isNotEmpty
           ? error.message
           : context.l10n.topicPostFailed;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(message)),
-      );
+      ScaffoldMessenger.of(context).toastFailed(message);
     }
   }
 
@@ -535,7 +533,7 @@ class _CreateTopicScreenState extends State<CreateTopicScreen> {
     final missing = _missing(_step, l10n);
     final last = _step == _Step.style;
     final canGo = !_posting && (last ? _ready(l10n) : missing == null);
-    final reduceMotion = MediaQuery.of(context).disableAnimations;
+    final reduceMotion = !motionEnabled(context);
     return Column(
       key: const ValueKey('create-sheet'),
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -988,7 +986,7 @@ class _ScrollWithMoreHintState extends State<_ScrollWithMoreHint> {
     final position = _controller.position;
     final target = (position.pixels + position.viewportDimension * 0.8)
         .clamp(0.0, position.maxScrollExtent);
-    if (MediaQuery.disableAnimationsOf(context)) {
+    if (!motionEnabled(context)) {
       _controller.jumpTo(target);
     } else {
       _controller.animateTo(
@@ -1002,7 +1000,7 @@ class _ScrollWithMoreHintState extends State<_ScrollWithMoreHint> {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final reduceMotion = MediaQuery.disableAnimationsOf(context);
+    final reduceMotion = !motionEnabled(context);
 
     return Stack(
       children: [

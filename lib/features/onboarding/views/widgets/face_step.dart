@@ -1,12 +1,14 @@
 import 'dart:math' as math;
-import 'dart:typed_data';
 
 import 'package:bootstrap_icons/bootstrap_icons.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
+import '../../../../core/ios_motion.dart';
 import '../../../../core/l10n_context.dart';
 import '../../../../core/theme/home_look.dart';
 import '../../../../core/widgets/bee_portrait.dart';
+import '../../../../core/widgets/ios_glass.dart';
 import '../../../home/views/widgets/calm/calm_controls.dart';
 
 /// What the choices under the bee change.
@@ -35,7 +37,7 @@ class FaceStep extends StatefulWidget {
 }
 
 class _FaceStepState extends State<FaceStep> {
-  static const _size = 208.0;
+  double get _size => isGlassLook(context) ? 176 : 208;
   static final _random = math.Random();
 
   _Part _part = _Part.prop;
@@ -48,27 +50,31 @@ class _FaceStepState extends State<FaceStep> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Center(
-          child: photo == null
-              ? BeePortrait(
-                  key: const ValueKey('onboarding-bee'),
-                  size: _size,
-                  look: widget.bee,
-                )
-              : ClipOval(
-                  child: Image.memory(
-                    photo,
-                    key: const ValueKey('onboarding-photo'),
-                    width: _size,
-                    height: _size,
-                    fit: BoxFit.cover,
-                    errorBuilder: (_, __, ___) => Container(
+          child: IosPop(
+            on: photo ?? widget.bee,
+            child: photo == null
+                ? BeePortrait(
+                    key: const ValueKey('onboarding-bee'),
+                    size: _size,
+                    look: widget.bee,
+                  )
+                : ClipOval(
+                    child: Image.memory(
+                      photo,
+                      key: const ValueKey('onboarding-photo'),
                       width: _size,
                       height: _size,
-                      color: HomeLook.soft,
-                      child: Icon(BootstrapIcons.image, color: HomeLook.muted),
+                      fit: BoxFit.cover,
+                      errorBuilder: (_, __, ___) => Container(
+                        width: _size,
+                        height: _size,
+                        color: HomeLook.soft,
+                        child:
+                            Icon(BootstrapIcons.image, color: HomeLook.muted),
+                      ),
                     ),
                   ),
-                ),
+          ),
         ),
         const SizedBox(height: 16),
         Wrap(
@@ -80,16 +86,22 @@ class _FaceStepState extends State<FaceStep> {
               CalmPill(
                 icon: BootstrapIcons.shuffle,
                 text: l10n.onboardingBeeSurprise,
-                tone: CalmPillTone.outline,
-                onTap: () =>
-                    widget.onBee(BeeLook.random(_random, not: widget.bee)),
+                tone: isGlassLook(context)
+                    ? CalmPillTone.soft
+                    : CalmPillTone.outline,
+                onTap: () {
+                  if (isGlassLook(context)) HapticFeedback.lightImpact();
+                  widget.onBee(BeeLook.random(_random, not: widget.bee));
+                },
               ),
             CalmPill(
               icon: photo == null ? BootstrapIcons.camera : null,
               text: photo == null
                   ? l10n.onboardingUploadPhoto
                   : l10n.onboardingUseBee,
-              tone: CalmPillTone.outline,
+              tone: isGlassLook(context)
+                  ? CalmPillTone.soft
+                  : CalmPillTone.outline,
               onTap: photo == null ? widget.onChoosePhoto : widget.onUseBee,
             ),
           ],
@@ -118,7 +130,7 @@ class _FaceStepState extends State<FaceStep> {
             alignment: WrapAlignment.center,
             spacing: 8,
             runSpacing: 8,
-            children: switch (_part) {
+            children: _arriving(switch (_part) {
               _Part.prop => [
                   for (final prop in BeeProp.values)
                     _choice(l10n.beePropName(prop.name),
@@ -141,12 +153,23 @@ class _FaceStepState extends State<FaceStep> {
                     _choice(l10n.beeColorName(backdrop.name),
                         widget.bee.copyWith(backdrop: backdrop)),
                 ],
-            },
+            }),
           ),
         ],
       ],
     );
   }
+
+  /// iPhone: the choices of a part come in one after the other.
+  List<Widget> _arriving(List<Widget> choices) => [
+        for (final (index, choice) in choices.indexed)
+          IosAppear(
+            key: ValueKey((_part, index)),
+            index: index,
+            rise: 10,
+            child: choice,
+          ),
+      ];
 
   /// Narrower than a pill, so all four fit side by side on phones.
   Widget _tab(_Part part, String name) {
@@ -179,7 +202,10 @@ class _FaceStepState extends State<FaceStep> {
   Widget _choice(String name, BeeLook look, {bool bare = false}) {
     final selected = look == widget.bee;
     return CalmTap(
-      onTap: () => widget.onBee(look),
+      onTap: () {
+        if (isGlassLook(context)) HapticFeedback.selectionClick();
+        widget.onBee(look);
+      },
       radius: 34,
       label: name,
       tooltip: name,

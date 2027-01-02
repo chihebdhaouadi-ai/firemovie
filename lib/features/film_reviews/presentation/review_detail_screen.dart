@@ -6,6 +6,7 @@ import '../../../core/session.dart';
 import '../../../core/auth/auth_gate.dart';
 import '../../../core/l10n_context.dart';
 import '../../../core/theme/app_theme.dart';
+import '../../../core/widgets/app_toast.dart';
 import '../../../core/widgets/game_parts.dart';
 import '../../../core/widgets/luxe_palette.dart';
 import '../../../l10n/app_localizations.dart';
@@ -33,6 +34,7 @@ import 'widgets/take_film_cover.dart';
 import 'widgets/translatable_text.dart';
 import 'widgets/take_text_block.dart';
 import '../../home/views/widgets/calm/page_bar.dart';
+import '../../home/views/widgets/calm/calm_controls.dart';
 
 /// A review on its own page, laid out like a topic: the review leads in a
 /// card (author, feelings, the take, the film and the three
@@ -191,6 +193,29 @@ class _ReviewDetailViewState extends State<_ReviewDetailView> {
     });
   }
 
+  Future<void> _editComment(TakeComment comment) async {
+    final saved = await showEditCommentSheet(
+      context,
+      comment: comment,
+      save: (body) => (widget.actions ?? ApiTakeActionsRepository())
+          .editComment(comment.id, body: body),
+    );
+    if (saved != null && mounted) _replaceComment(saved);
+  }
+
+  Future<void> _deleteComment(TakeComment comment) async {
+    final deleted = await confirmDeleteComment(
+      context,
+      delete: () => (widget.actions ?? ApiTakeActionsRepository())
+          .deleteComment(comment.id),
+    );
+    if (!deleted || !mounted) return;
+    setState(() {
+      _comments = withoutComment(_comments ?? const [], comment.id);
+      if (_comments!.every((left) => left.id != _replyTo?.id)) _replyTo = null;
+    });
+  }
+
   /// Moves the viewer's vote to [kind]; tapping the same vote again clears
   /// it. The count changes at once and is reverted if the server refuses.
   Future<void> _voteComment(TakeComment tapped, TopicVote kind) async {
@@ -215,7 +240,7 @@ class _ReviewDetailViewState extends State<_ReviewDetailView> {
     } catch (_) {
       if (!mounted) return;
       _replaceComment(current);
-      messenger?.showSnackBar(SnackBar(content: Text(failed)));
+      messenger?.toastFailed(failed);
     }
   }
 
@@ -327,7 +352,7 @@ class _ReviewDetailViewState extends State<_ReviewDetailView> {
         take: take,
         actions: widget.actions,
         social: widget.social,
-        onEdited: context.read<MovieReviewsCubit>().takeEdited,
+        onEdited: context.read<MovieReviewsCubit>().takeChanged,
         onDeleted: () => Navigator.of(context).maybePop(),
       ),
     );
@@ -385,19 +410,10 @@ class _ReviewDetailViewState extends State<_ReviewDetailView> {
     }
     final comments = _comments;
     if (comments == null) {
-      return Row(
-        children: [
-          Expanded(
-            child: Text(
-              l10n.reviewCommentsFailed,
-              style: TextStyle(color: LuxeColors.muted, fontSize: 13),
-            ),
-          ),
-          TextButton(
-            onPressed: _retryComments,
-            child: Text(l10n.homeSectionErrorRetry),
-          ),
-        ],
+      return RetryNote(
+        text: l10n.reviewCommentsFailed,
+        action: l10n.homeSectionErrorRetry,
+        onRetry: _retryComments,
       );
     }
     if (comments.isEmpty) {
@@ -419,6 +435,8 @@ class _ReviewDetailViewState extends State<_ReviewDetailView> {
     return CommentThread(
       comments: comments,
       onReply: _startReply,
+      onEdit: _editComment,
+      onDelete: _deleteComment,
       onVote: _voteComment,
       showReviewStance: true,
     );

@@ -6,6 +6,8 @@ import 'package:film_wise_mobile/account/views/widgets/google_web_button_stub.da
 import 'package:film_wise_mobile/account/views/widgets/social_auth_button.dart';
 import 'package:film_wise_mobile/core/l10n_context.dart';
 import 'package:film_wise_mobile/core/theme/app_theme.dart';
+import 'package:film_wise_mobile/core/theme/home_look.dart';
+import 'package:film_wise_mobile/core/widgets/ios_glass.dart';
 import 'package:flutter/material.dart';
 
 const _height = 48.0;
@@ -70,13 +72,16 @@ class _GoogleAuthButtonState extends State<GoogleAuthButton> {
   Widget _appButton(BuildContext context) => OutlinedButton(
         onPressed: widget.onPressed,
         style: OutlinedButton.styleFrom(
-          minimumSize: const Size.fromHeight(_height),
-          backgroundColor: AppColors.surface,
+          minimumSize: Size.fromHeight(isGlassPhone(context) ? 50 : _height),
+          backgroundColor:
+              isGlassPhone(context) ? HomeLook.soft : AppColors.surface,
           foregroundColor: AppColors.textPrimary,
-          side: BorderSide(
-            color: AppColors.outline,
-            width: context.tokens.borderWidth,
-          ),
+          side: isGlassPhone(context)
+              ? BorderSide.none
+              : BorderSide(
+                  color: AppColors.outline,
+                  width: context.tokens.borderWidth,
+                ),
           shape: const StadiumBorder(),
         ),
         child: Row(

@@ -1,3 +1,6 @@
+import 'package:film_wise_mobile/features/home/views/widgets/calm/poster_fan.dart';
+import 'package:film_wise_mobile/features/popular/data/popular_film.dart';
+import 'package:film_wise_mobile/features/popular/data/popular_repository.dart';
 import 'dart:convert';
 
 import 'package:bootstrap_icons/bootstrap_icons.dart';
@@ -168,6 +171,17 @@ FindRepository _search() => FindRepository(
             )),
       ),
     );
+
+class _Popular implements PopularRepository {
+  @override
+  Future<List<PopularFilm>> fetchThisWeek() async => [
+        for (var i = 0; i < 9; i++)
+          PopularFilm(filmId: 'tt$i', title: 'Popular $i', year: 2000 + i),
+      ];
+
+  @override
+  Future<List<PopularFilm>> fetchWithFriends() async => const [];
+}
 
 /// A server that refuses every change.
 class _Down extends FakeMovieListRepository {
@@ -367,6 +381,77 @@ void main() {
     expect((await repo.fetchMine()).single.name, 'Heist films');
   });
 
+  for (final size in const [Size(390, 844), Size(1300, 900)]) {
+    testWidgets(
+        'the glass look at ${size.width}: films to tap, then the list '
+        'as it will look',
+        variant: TargetPlatformVariant.only(TargetPlatform.iOS),
+        (tester) async {
+      tester.view.physicalSize = size;
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      final repo = FakeMovieListRepository();
+      await tester.pumpWidget(MaterialApp(
+        theme: AppTheme.dark(),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        // The bee and its light never stop.
+        builder: (context, child) => MediaQuery(
+          data: MediaQuery.of(context).copyWith(disableAnimations: true),
+          child: child!,
+        ),
+        home: CreateMovieListScreen(
+            repository: repo, find: _search(), popular: _Popular()),
+      ));
+      await tester.pumpAndSettle();
+      Finder popular(int i) => find.byKey(ValueKey('list-popular-tt$i'));
+      Finder picked(String id) => find.byKey(ValueKey('list-picked-$id'));
+      expect(find.text(_en.shelfPopular), findsOneWidget);
+      // The keyboard of a phone would cover them.
+      expect(
+          tester
+              .widget<TextField>(find.byKey(const Key('list-search')))
+              .focusNode!
+              .hasFocus,
+          size.width > 640);
+
+      // A tap puts one in the list and marks it; another takes it out.
+      await tester.tap(popular(1));
+      await tester.pumpAndSettle();
+      expect(picked('tt1'), findsOneWidget);
+      expect(tester.widget<CalmTap>(popular(1)).selected, isTrue);
+      expect(tester.widget<CalmTap>(popular(0)).selected, isFalse);
+      await tester.tap(popular(1));
+      await tester.pumpAndSettle();
+      expect(picked('tt1'), findsNothing);
+      await tester.tap(popular(0));
+      await tester.pumpAndSettle();
+
+      // What was searched for takes their place.
+      await tester.enterText(find.byKey(const Key('list-search')), 'heist');
+      await tester.pump(const Duration(milliseconds: 400));
+      await tester.pumpAndSettle();
+      expect(find.text(_en.shelfPopular), findsNothing);
+      await tester.tap(find.byKey(const Key('list-result-tt0113277')));
+      await tester.pumpAndSettle();
+      expect(find.text(_en.listAdded), findsOneWidget);
+      expect(find.text(_en.listAdd), findsOneWidget);
+
+      await tester.tap(find.byKey(const Key('list-next')));
+      await tester.pumpAndSettle();
+      expect(find.byType(PosterFan), findsOneWidget);
+      expect(find.text(_en.listFilmCount(2)), findsOneWidget);
+      await tester.enterText(find.byKey(const Key('list-name')), 'Tonight');
+      await tester.pump();
+      await tester.tap(find.byKey(const Key('list-post')));
+      await tester.pumpAndSettle();
+      final made = (await repo.fetchMine()).single;
+      expect(made.name, 'Tonight');
+      expect(made.films.map((film) => film.title), ['Popular 0', 'Heat']);
+      expect(tester.takeException(), isNull);
+    });
+  }
+
   testWidgets('wide windows centre it, and a started list asks before closing',
       (tester) async {
     tester.view.physicalSize = const Size(1300, 900);
@@ -532,6 +617,66 @@ void main() {
     expect(find.text('Second reply'), findsOneWidget);
   });
 
+  testWidgets('your comment on a list can be edited', (tester) async {
+    final repo = FakeMovieListRepository(friends: [_list(5, 'Ana picks')]);
+    final mine = await repo.postComment(5, body: 'Graet list');
+    await tester.pumpWidget(_screen(_list(5, 'Ana picks'), repo));
+    await tester.pumpAndSettle();
+    final edit = find.byKey(Key('comment-edit-${mine.id}'));
+    await tester.ensureVisible(edit);
+    await tester.pumpAndSettle();
+    await tester.tap(edit);
+    await tester.pumpAndSettle();
+    await tester.enterText(
+        find.byKey(const ValueKey('take-field')), 'Great list');
+    await tester.pump();
+    await tester.tap(find.byKey(const ValueKey('take-send')));
+    await tester.pumpAndSettle();
+    expect((await repo.fetchComments(5)).single.body, 'Great list');
+    expect(find.text('Great list'), findsOneWidget);
+    expect(find.textContaining(' · Edited'), findsOneWidget);
+  });
+
+  testWidgets('your comment on a list can be deleted, with its replies',
+      (tester) async {
+    final repo = FakeMovieListRepository(friends: [_list(5, 'Ana picks')]);
+    final mine = await repo.postComment(5, body: 'Great list');
+    await repo.postComment(5, body: 'Thanks', parentId: mine.id);
+    await tester.pumpWidget(_screen(_list(5, 'Ana picks'), repo));
+    await tester.pumpAndSettle();
+    final delete = find.byKey(Key('comment-delete-${mine.id}'));
+    await tester.ensureVisible(delete);
+    await tester.pumpAndSettle();
+    await tester.tap(delete);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(_en.takeCancel));
+    await tester.pumpAndSettle();
+    expect(await repo.fetchComments(5), hasLength(2));
+
+    await tester.tap(delete);
+    await tester.pumpAndSettle();
+    expect(find.text(_en.commentDeleteBody), findsOneWidget);
+    await tester.tap(find.descendant(
+        of: find.byType(AlertDialog), matching: find.text(_en.takeActionDelete)));
+    await tester.pumpAndSettle();
+    expect(await repo.fetchComments(5), isEmpty);
+    expect(find.text('Great list'), findsNothing);
+    expect(find.text('Thanks'), findsNothing);
+  });
+
+  testWidgets('a comment can be long', (tester) async {
+    final repo = FakeMovieListRepository(friends: [_list(5, 'Ana picks')]);
+    await tester.pumpWidget(_screen(_list(5, 'Ana picks'), repo));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('list-comment-button')));
+    await tester.pumpAndSettle();
+    final long = 'word ' * 3000;
+    await tester.enterText(_commentField(), '$long and more');
+    await tester.testTextInput.receiveAction(TextInputAction.send);
+    await tester.pumpAndSettle();
+    expect((await repo.fetchComments(5)).single.body, long.trim());
+  });
+
   testWidgets('tapping a comment or reply author opens their profile',
       (tester) async {
     final repo = FakeMovieListRepository(friends: [_list(5, 'Ana picks')]);
@@ -563,7 +708,8 @@ void main() {
     await tester.pumpAndSettle();
 
     expect((await repo.fetchList(5)).saved, isTrue);
-    expect(find.byIcon(BootstrapIcons.bookmark_fill), findsOneWidget);
+    // On the button and in the message.
+    expect(find.byIcon(BootstrapIcons.bookmark_fill), findsNWidgets(2));
     expect(find.text(_en.listSavedToast), findsOneWidget);
   });
 

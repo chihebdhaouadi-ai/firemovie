@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../../core/motion.dart';
+import '../../../core/theme/home_look.dart';
 import '../../../l10n/app_localizations.dart';
 import '../domain/film_reaction.dart';
 import '../domain/take.dart';
@@ -117,6 +119,14 @@ Widget reactionIcon(FilmReaction reaction, {double size = 16}) => Image.asset(
       height: size,
       filterQuality: FilterQuality.medium,
       excludeFromSemantics: true,
+      // In a browser they arrive one by one.
+      frameBuilder: (context, child, frame, atOnce) => atOnce
+          ? child
+          : AnimatedOpacity(
+              opacity: frame == null ? 0 : 1,
+              duration: motionDuration(context, HomeLook.open),
+              child: child,
+            ),
     );
 
 String reactionChipLabel(AppLocalizations l10n, FilmReaction reaction) {

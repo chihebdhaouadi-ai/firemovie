@@ -1,13 +1,16 @@
 import 'package:flutter/material.dart';
 
+import '../../../core/motion.dart';
 import '../../../core/widgets/shimmer_loading.dart';
 import '../../../core/l10n_context.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/avatar_frame.dart';
+import '../../../core/widgets/ios_glass.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../profile/views/profile_screen.dart';
 import '../data/leaderboard_models.dart';
 import '../data/leaderboard_repository.dart';
+import 'leaderboard_glass.dart';
 import 'leaderboard_how_it_works_screen.dart';
 import '../../../core/widgets/game_button.dart';
 
@@ -91,6 +94,19 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
   Widget build(BuildContext context) {
     final tokens = context.tokens;
     final l10n = context.l10n;
+    if (isGlassLook(context)) {
+      return LeaderboardGlass(
+        period: _period,
+        board: _board,
+        loading: _loading,
+        failed: _failed,
+        onPeriod: _select,
+        onRetry: _fetch,
+        onOpen: _openUser,
+        onHow: _openHowItWorks,
+        count: formatCount,
+      );
+    }
 
     return Center(
       child: ConstrainedBox(
@@ -293,7 +309,7 @@ class _Podium extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final reduceMotion = MediaQuery.disableAnimationsOf(context);
+    final reduceMotion = !motionEnabled(context);
 
     return SizedBox(
       height: 330,

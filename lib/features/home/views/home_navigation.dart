@@ -47,7 +47,8 @@ void openChallenges(BuildContext context) {
 /// Film details and search are open to guests. Adding a film still asks for
 /// login (see FindFilmScreen), and so do the account-only pages.
 /// The film page for a film from a home list (one page for every entry point).
-Widget filmPage(Film film) => FilmDetailScreen(
+Widget filmPage(Film film, {Object? heroTag}) => FilmDetailScreen(
+      heroTag: heroTag,
       movie: Movie(
         id: film.imdbId,
         title: film.title ?? '',
@@ -55,9 +56,11 @@ Widget filmPage(Film film) => FilmDetailScreen(
       ),
     );
 
-void openOverview(BuildContext context, Film film) {
+/// [heroTag] is that of the poster it is opened from, which grows into the
+/// page on iPhone.
+void openOverview(BuildContext context, Film film, {Object? heroTag}) {
   unawaited(Navigator.of(context).push<void>(
-    MaterialPageRoute<void>(builder: (_) => filmPage(film)),
+    MaterialPageRoute<void>(builder: (_) => filmPage(film, heroTag: heroTag)),
   ));
 }
 

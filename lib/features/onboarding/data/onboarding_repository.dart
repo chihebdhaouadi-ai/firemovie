@@ -9,6 +9,7 @@ import '../../find/data/movie.dart';
 import '../../find/data/suggestion.dart';
 import '../../leaderboard/data/leaderboard_models.dart';
 import '../../leaderboard/data/leaderboard_repository.dart';
+import '../../profile/data/challenge_repository.dart';
 import '../../social/data/social_repository.dart';
 
 /// Everything the first steps after sign-up read and save.
@@ -34,7 +35,68 @@ class OnboardingRepository {
     );
   }
 
-  Future<List<BrowseGenre>> genres() => _browse.fetchGenres();
+  /// Those of the film source, or the ones known here while it does not
+  /// answer: it has a monthly allowance, and nobody should get stuck on it.
+  Future<List<BrowseGenre>> genres() async {
+    try {
+      final genres = await _browse.fetchGenres();
+      if (genres.isNotEmpty) return genres;
+    } on FindFailure {
+      // The same names, in the app's language, are shown for these.
+    }
+    return knownGenres;
+  }
+
+  /// The film source's genres, with the kinds of collections closest to each.
+  static final _kinds = {
+    BrowseGenre(id: 1, name: 'Action'): ['action', 'heroes'],
+    BrowseGenre(id: 2, name: 'Adventure'): ['action', 'heroes'],
+    BrowseGenre(id: 3, name: 'Animation'): ['animation'],
+    BrowseGenre(id: 4, name: 'Comedy'): ['comedy'],
+    BrowseGenre(id: 5, name: 'Crime'): ['drama', 'directors'],
+    BrowseGenre(id: 7, name: 'Drama'): ['drama'],
+    BrowseGenre(id: 8, name: 'Family'): ['animation'],
+    BrowseGenre(id: 9, name: 'Fantasy'): ['heroes', 'scifi'],
+    BrowseGenre(id: 11, name: 'Horror'): ['horror'],
+    BrowseGenre(id: 13, name: 'Mystery'): ['directors'],
+    BrowseGenre(id: 14, name: 'Romance'): ['drama', 'comedy'],
+    BrowseGenre(id: 15, name: 'Science Fiction'): ['scifi'],
+    BrowseGenre(id: 17, name: 'Thriller'): ['action', 'horror'],
+    BrowseGenre(id: 18, name: 'War'): ['drama', 'directors'],
+    BrowseGenre(id: 19, name: 'Western'): ['directors'],
+  };
+
+  static final knownGenres = _kinds.keys.toList(growable: false);
+
+  /// Films of the app's own collections, close to the [genres], a different
+  /// collection each. Empty when these do not answer either.
+  Future<List<Movie>> _wellKnown(Set<int> genres) async {
+    final wanted = {
+      for (final MapEntry(key: genre, value: kinds) in _kinds.entries)
+        if (genres.contains(genre.id)) ...kinds,
+    };
+    try {
+      final collections = await ChallengeRepository(client: _client).fetchAll();
+      bool fits(WatchChallenge collection) => wanted.isEmpty
+          ? collection.group != 'actors' && collection.group != 'studios'
+          : wanted.contains(collection.group);
+      return _inTurns([
+        for (final collection in collections)
+          if (fits(collection))
+            [
+              for (final film in collection.films)
+                Movie(
+                  id: film.filmId,
+                  title: film.title,
+                  year: film.year,
+                  posterUrl: film.posterUrl,
+                ),
+            ],
+      ]);
+    } on FindFailure {
+      return const [];
+    }
+  }
 
   /// What the shelves are filled from: films of now, then years most people
   /// have a favourite from.
@@ -44,7 +106,8 @@ class OnboardingRepository {
   /// between now and earlier years. Without genres: films of any kind.
   ///
   /// The film source refuses a request now and then: those are asked once
-  /// more, and the rest is shown anyway. Fails only when nothing came.
+  /// more, and the rest is shown anyway. When it refuses all of them, the
+  /// app's own collections stand in. Fails only when nothing came.
   Future<List<Movie>> films(Set<int> genres) async {
     final wanted = [
       for (final (index, year) in _years.indexed)
@@ -67,12 +130,21 @@ class OnboardingRepository {
     }
 
     final shelves = await Future.wait(wanted.map(shelf));
+    if (shelves.nonNulls.isEmpty) {
+      final known = await _wellKnown(genres);
+      if (known.isNotEmpty) return known;
+    }
     for (final (index, films) in shelves.indexed) {
       if (films == null) shelves[index] = await shelf(wanted[index]);
     }
     final loaded = shelves.nonNulls.toList(growable: false);
     if (loaded.isEmpty) throw error!;
+    return _inTurns(loaded);
+  }
 
+  /// The first of each shelf, then the second of each, and so on: every film
+  /// once, and only with a poster.
+  static List<Movie> _inTurns(List<List<Movie>> loaded) {
     final films = <String, Movie>{};
     for (var row = 0; films.length < _maxFilms; row++) {
       final left = loaded.where((shelf) => row < shelf.length);

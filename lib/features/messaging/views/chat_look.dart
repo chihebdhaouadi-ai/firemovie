@@ -1,9 +1,11 @@
 import 'dart:math' as math;
+import 'dart:ui' show ImageFilter;
 
 import 'package:flutter/material.dart';
 
 import '../../../core/theme/app_palette.dart';
 import '../../../core/theme/home_look.dart';
+import '../../../core/widgets/ios_glass.dart';
 
 /// The colours of a chat: sage paper with film drawings, white (or dark)
 /// bubbles from others and green ones of mine.
@@ -41,6 +43,9 @@ abstract final class ChatLook {
 
   static const barRadius = 26.0;
   static const bubbleRadius = 16.0;
+
+  /// Rounder on iPhone, as its own messages are.
+  static const iosBubbleRadius = 20.0;
 }
 
 /// A bar or round button floating over the paper.
@@ -51,15 +56,27 @@ class ChatBar extends StatelessWidget {
   final double? radius;
 
   @override
-  Widget build(BuildContext context) => Material(
-        color: ChatLook.bar,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(radius ?? ChatLook.barRadius),
-          side: BorderSide(color: HomeLook.line),
-        ),
-        clipBehavior: Clip.antiAlias,
-        child: child,
-      );
+  Widget build(BuildContext context) {
+    final glass = isGlassLook(context);
+    final round = BorderRadius.circular(radius ?? ChatLook.barRadius);
+    final bar = Material(
+      color: glass ? ChatLook.bar.withValues(alpha: .7) : ChatLook.bar,
+      shape: RoundedRectangleBorder(
+        borderRadius: round,
+        side: BorderSide(color: HomeLook.line),
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: child,
+    );
+    if (!glass) return bar;
+    return ClipRRect(
+      borderRadius: round,
+      child: BackdropFilter(
+        filter: ImageFilter.blur(sigmaX: 24, sigmaY: 24),
+        child: bar,
+      ),
+    );
+  }
 }
 
 /// A few words straight on the paper, such as the day.

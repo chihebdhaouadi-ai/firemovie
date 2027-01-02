@@ -169,7 +169,8 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(repo.saves, [true]);
-    expect(find.byIcon(BootstrapIcons.bookmark_fill), findsOneWidget);
+    // On the card and in the message.
+    expect(find.byIcon(BootstrapIcons.bookmark_fill), findsNWidgets(2));
     expect(find.text('8'), findsOneWidget);
     expect(find.text(_en.listSavedToast), findsOneWidget);
   });

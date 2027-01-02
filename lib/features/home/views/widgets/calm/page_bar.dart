@@ -5,14 +5,17 @@ import '../../../../../core/layout/window_size.dart';
 import '../../../../../core/motion.dart';
 import '../../../../../core/theme/app_icons.dart';
 import '../../../../../core/theme/home_look.dart';
+import '../../../../../core/widgets/ios_glass.dart';
+import '../../../../../core/theme/ios_icons.dart';
 import 'calm_controls.dart';
 
 /// Side of a bar button's tap area, and of the icon in it.
 const _tap = 44.0;
 const _icon = 22.0;
 
-/// A bar button whose icon, not its tap area, stands on the column's edge:
-/// what is under it starts, or ends, on the same line.
+/// A round button at an end of a page's bar. On Android its icon, not its tap
+/// area, stands on the column's edge: what is under it starts, or ends, on the
+/// same line. In the glass look the button has a ground, and that does.
 class _EdgeButton extends StatelessWidget {
   const _EdgeButton({
     required this.icon,
@@ -27,26 +30,30 @@ class _EdgeButton extends StatelessWidget {
   final bool atStart;
 
   @override
-  Widget build(BuildContext context) => BarEdge(
-        atStart: atStart,
-        child: CalmTap(
-          onTap: onTap,
-          radius: _tap / 2,
-          label: label,
-          tooltip: label,
-          builder: (context, hovered) => AnimatedContainer(
-            duration: calmMotion(HomeLook.hover),
-            width: _tap,
-            height: _tap,
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              color:
-                  hovered ? HomeLook.soft : HomeLook.soft.withValues(alpha: 0),
-            ),
-            child: Icon(icon, size: _icon, color: HomeLook.ink),
-          ),
+  Widget build(BuildContext context) {
+    final glass = isGlassLook(context);
+    final button = CalmTap(
+      onTap: onTap,
+      radius: _tap / 2,
+      label: label,
+      tooltip: label,
+      builder: (context, hovered) => AnimatedContainer(
+        duration: calmMotion(HomeLook.hover),
+        width: _tap,
+        height: _tap,
+        decoration: BoxDecoration(
+          shape: BoxShape.circle,
+          color: hovered
+              ? HomeLook.fillHover
+              : glass
+                  ? HomeLook.fill
+                  : HomeLook.fill.withValues(alpha: 0),
         ),
-      );
+        child: Icon(icon, size: glass ? 19 : _icon, color: HomeLook.ink),
+      ),
+    );
+    return glass ? button : BarEdge(atStart: atStart, child: button);
+  }
 }
 
 /// Puts the icon of a [_tap] wide bar button on the column's edge, for the
@@ -59,6 +66,8 @@ class BarEdge extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // There the buttons have a ground, which stands on the edge itself.
+    if (isGlassLook(context)) return child;
     final rtl = Directionality.of(context) == TextDirection.rtl;
     const out = (_tap - _icon) / 2;
     return Transform.translate(
@@ -94,7 +103,7 @@ class PageMenu extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => _EdgeButton(
-        icon: AppIcons.more,
+        icon: platformIcon(context, AppIcons.more),
         label: label,
         onTap: onTap,
         atStart: false,
@@ -110,7 +119,7 @@ class PageBar extends StatelessWidget {
 
   /// Over the bar, and between it and the page.
   static const top = 16.0;
-  static const gap = 12.0;
+  static const gap = 18.0;
 
   @override
   Widget build(BuildContext context) => SizedBox(
@@ -130,8 +139,11 @@ class SubpageAppBar extends StatelessWidget implements PreferredSizeWidget {
     this.maxWidth = PageWidth.column,
     this.gutter = 16,
     this.destination = false,
+    this.backKey,
   });
 
+  /// Of the way back.
+  final Key? backKey;
   final String? title;
   final List<Widget> actions;
 
@@ -159,10 +171,12 @@ class SubpageAppBar extends StatelessWidget implements PreferredSizeWidget {
           surfaceTintColor: Colors.transparent,
           scrolledUnderElevation: 0,
           toolbarHeight: kToolbarHeight,
+          centerTitle: isGlassLook(context),
+          leading: backKey == null ? null : BackButton(key: backKey),
           title: title == null
               ? null
               : Text(title,
-                  style: HomeLook.text(20,
+                  style: HomeLook.text(isGlassLook(context) ? 17 : 20,
                       weight: FontWeight.w600,
                       color: HomeLook.ink,
                       tracking: -.02)),
@@ -184,7 +198,7 @@ class SubpageAppBar extends StatelessWidget implements PreferredSizeWidget {
             constraints: BoxConstraints(maxWidth: maxWidth),
             child: Padding(
               padding: EdgeInsets.fromLTRB(
-                  gutter, destination ? 24 : PageBar.top, gutter, 8),
+                  gutter, destination ? 24 : PageBar.top, gutter, 14),
               child: destination
                   ? Row(children: [
                       Expanded(child: CalmPageTitle(title ?? '')),
@@ -194,7 +208,7 @@ class SubpageAppBar extends StatelessWidget implements PreferredSizeWidget {
                       mainAxisSize: MainAxisSize.min,
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
-                        PageBar(back: const PageBack(), actions: actions),
+                        PageBar(back: PageBack(key: backKey), actions: actions),
                         if (title != null) ...[
                           const SizedBox(height: PageBar.gap),
                           CalmPageTitle(title),

@@ -1,6 +1,9 @@
 import 'package:bootstrap_icons/bootstrap_icons.dart';
 import 'package:flutter/material.dart';
 
+import '../../../../../core/theme/ios_icons.dart';
+import '../../../../../core/motion.dart';
+import '../../../../../core/ios_motion.dart';
 import '../../../../../core/l10n_context.dart';
 import '../../../../../core/theme/home_look.dart';
 import '../../../../../core/widgets/app_sheet.dart';
@@ -9,7 +12,8 @@ import '../../../../home/views/widgets/calm/calm_controls.dart';
 import '../../../data/lists_repository.dart';
 
 /// Marks a film as watched; on a watched film it opens what can be done about
-/// that: log a rewatch, see when it was, or take it off the list.
+/// that: see when it was, or take it off the list. Seeing it once more has a
+/// button of its own ([RewatchButton]).
 class WatchedButton extends StatefulWidget {
   const WatchedButton({
     super.key,
@@ -17,22 +21,26 @@ class WatchedButton extends StatefulWidget {
     required this.times,
     required this.expand,
     required this.onAdd,
-    required this.onOpened,
-    required this.onAgain,
     required this.onHistory,
     required this.onRemove,
+    this.height = 44,
+    this.builder,
   });
 
   final bool watched;
   final int times;
   final bool expand;
 
+  /// As the buttons beside it.
+  final double height;
+
   /// Null while the list is being saved.
   final VoidCallback? onAdd;
-  final VoidCallback onOpened;
-  final VoidCallback onAgain;
   final VoidCallback onHistory;
   final VoidCallback onRemove;
+
+  /// Draws the button, for pages whose buttons are not pills.
+  final Widget Function(BuildContext context, VoidCallback? onTap)? builder;
 
   @override
   State<WatchedButton> createState() => _WatchedButtonState();
@@ -48,12 +56,16 @@ class _WatchedButtonState extends State<WatchedButton> {
     final l10n = context.l10n;
     final watched = widget.watched;
     final onAdd = widget.onAdd;
+    final onTap = onAdd == null
+        ? null
+        : watched
+            ? _toggleMenu
+            : onAdd;
     return MenuAnchor(
       controller: _menu,
-      onOpen: widget.onOpened,
       alignmentOffset: const Offset(0, 8),
       style: MenuStyle(
-        backgroundColor: WidgetStatePropertyAll(HomeLook.soft),
+        backgroundColor: WidgetStatePropertyAll(HomeLook.raised),
         surfaceTintColor: const WidgetStatePropertyAll(Colors.transparent),
         shape: WidgetStatePropertyAll(
           RoundedRectangleBorder(
@@ -64,28 +76,24 @@ class _WatchedButtonState extends State<WatchedButton> {
         padding: const WidgetStatePropertyAll(EdgeInsets.all(6)),
       ),
       menuChildren: [
-        _item('again', BootstrapIcons.arrow_repeat, l10n.filmLogRewatch,
-            widget.onAgain),
         _item('history', BootstrapIcons.clock_history, l10n.filmWatchHistory,
             widget.onHistory),
         _item('remove', BootstrapIcons.x_lg, l10n.filmRemoveWatched,
             widget.onRemove),
       ],
-      child: CalmPill(
-        key: const ValueKey('film-watched'),
-        icon: watched ? BootstrapIcons.eye_fill : BootstrapIcons.eye,
-        text: watched && widget.times > 1
-            ? '${l10n.homeWatchedTitle} · ${widget.times}×'
-            : l10n.homeWatchedTitle,
-        tone: watched ? CalmPillTone.accent : CalmPillTone.soft,
-        selected: watched,
-        expand: widget.expand,
-        onTap: onAdd == null
-            ? null
-            : watched
-                ? _toggleMenu
-                : onAdd,
-      ),
+      child: widget.builder?.call(context, onTap) ??
+          CalmPill(
+            key: const ValueKey('film-watched'),
+            icon: watched ? BootstrapIcons.eye_fill : BootstrapIcons.eye,
+            text: watched && widget.times > 1
+                ? '${l10n.homeWatchedTitle} · ${widget.times}×'
+                : l10n.homeWatchedTitle,
+            tone: watched ? CalmPillTone.accent : CalmPillTone.soft,
+            selected: watched,
+            height: widget.height,
+            expand: widget.expand,
+            onTap: onTap,
+          ),
     );
   }
 
@@ -112,78 +120,81 @@ class _WatchedButtonState extends State<WatchedButton> {
       );
 }
 
-/// A line under the Watched button.
-class WatchedNote extends StatelessWidget {
-  const WatchedNote(this.text, {super.key, this.bright = false});
+/// Logs that the film was seen once more. It stands right under Watched and is
+/// as wide; its arrows go round once for each time.
+class RewatchButton extends StatefulWidget {
+  const RewatchButton({
+    super.key,
+    required this.times,
+    required this.onTap,
+    this.height = 38,
+    this.fresh = false,
+  });
 
-  final String text;
+  /// How often the film was seen.
+  final int times;
 
-  /// Something to do, rather than something to know.
-  final bool bright;
+  /// Null while one is being saved.
+  final VoidCallback? onTap;
+  final double height;
+
+  /// Lit up, the first time it is there at all.
+  final bool fresh;
 
   @override
-  Widget build(BuildContext context) => CalmReveal(
-        child: Padding(
-          key: const ValueKey('film-watched-note'),
-          padding: const EdgeInsets.only(top: 10),
-          child: Text(text,
-              style: HomeLook.text(13,
-                  color: bright ? HomeLook.accent : HomeLook.muted)),
-        ),
-      );
+  State<RewatchButton> createState() => _RewatchButtonState();
 }
 
-/// Says that a rewatch was logged, and takes it back.
-class RewatchLogged extends StatelessWidget {
-  const RewatchLogged({super.key, required this.onUndo});
+class _RewatchButtonState extends State<RewatchButton> {
+  int _turns = 0;
 
-  final VoidCallback onUndo;
+  @override
+  void didUpdateWidget(RewatchButton old) {
+    super.didUpdateWidget(old);
+    if (widget.times > old.times) _turns++;
+  }
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    return CalmReveal(
-      child: Container(
-        key: const ValueKey('film-rewatch-logged'),
-        margin: const EdgeInsets.only(top: 10),
-        padding: const EdgeInsetsDirectional.only(start: 18, end: 6),
+    final color = widget.fresh ? HomeLook.accent : HomeLook.ink;
+    return CalmTap(
+      onTap: widget.onTap,
+      radius: widget.height / 2,
+      label: l10n.filmLogRewatch,
+      tooltip: l10n.filmLogRewatch,
+      builder: (context, hovered) => AnimatedContainer(
+        duration: calmMotion(HomeLook.hover),
+        constraints: BoxConstraints(minHeight: widget.height),
+        padding: const EdgeInsets.symmetric(horizontal: 12),
         decoration: BoxDecoration(
-          color: HomeLook.soft,
-          borderRadius: BorderRadius.circular(22),
+          color: widget.fresh
+              ? HomeLook.accent.withValues(alpha: hovered ? .28 : .2)
+              : hovered
+                  ? HomeLook.fillHover
+                  : HomeLook.fill,
+          borderRadius: BorderRadius.circular(widget.height / 2),
         ),
         child: Row(
-          mainAxisSize: MainAxisSize.min,
+          mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Flexible(
-              child: Semantics(
-                liveRegion: true,
-                child: Text(l10n.filmRewatchLogged,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: HomeLook.text(15,
-                        weight: FontWeight.w500, color: HomeLook.ink)),
-              ),
+            AnimatedRotation(
+              turns: _turns.toDouble(),
+              duration:
+                  motionDuration(context, const Duration(milliseconds: 620)),
+              curve: IosMotion.smooth,
+              child: Icon(platformIcon(context, BootstrapIcons.arrow_repeat),
+                  size: 16, color: color),
             ),
-            CalmTap(
-              key: const ValueKey('film-rewatch-undo'),
-              onTap: onUndo,
-              radius: 18,
-              builder: (context, hovered) => ConstrainedBox(
-                constraints: const BoxConstraints(minHeight: 44),
-                child: Center(
-                  widthFactor: 1,
-                  heightFactor: 1,
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 12),
-                    child: Text(
-                      l10n.challengesUndo,
-                      style: HomeLook.text(15,
-                              weight: FontWeight.w500, color: HomeLook.accent)
-                          .copyWith(
-                              decoration:
-                                  hovered ? TextDecoration.underline : null),
-                    ),
-                  ),
+            const SizedBox(width: 7),
+            Flexible(
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text(
+                  l10n.filmRewatch,
+                  maxLines: 1,
+                  style:
+                      HomeLook.text(14, weight: FontWeight.w500, color: color),
                 ),
               ),
             ),
@@ -192,6 +203,22 @@ class RewatchLogged extends StatelessWidget {
       ),
     );
   }
+}
+
+/// A line about the film on the watched list.
+class WatchedNote extends StatelessWidget {
+  const WatchedNote(this.text, {super.key});
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) => CalmReveal(
+        child: Text(
+          text,
+          key: const ValueKey('film-watched-note'),
+          style: HomeLook.text(13, color: HomeLook.muted),
+        ),
+      );
 }
 
 /// Each time the film was watched, the last one first.

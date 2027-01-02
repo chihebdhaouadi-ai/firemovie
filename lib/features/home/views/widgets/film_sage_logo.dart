@@ -28,6 +28,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
 
+import '../../../../core/motion.dart';
 import '../../../../core/theme/app_theme.dart';
 
 /// Colours used by the wordmark. Move these into your theme tokens.
@@ -103,7 +104,7 @@ class _FilmSageLogoState extends State<FilmSageLogo>
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    _reduced = MediaQuery.disableAnimationsOf(context);
+    _reduced = !motionEnabled(context);
     if (_reduced) {
       _intro.value = 1; // end state, identical to the animated one
     } else if (!_introStarted) {

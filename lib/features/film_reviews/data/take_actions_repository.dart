@@ -14,17 +14,31 @@ abstract interface class TakeActionsRepository {
   /// One take with its film, for opening it from a notification.
   Future<FeedItem> fetchTake(int takeId);
 
-  /// Rewrites the author's take. [spoiler] is kept when null.
+  /// Rewrites the author's take. [spoiler] and [title] are kept when null.
   Future<Take> editTake(
     int takeId, {
     required String body,
     bool? spoiler,
+    String? title,
   });
+
+  /// Rewrites the viewer's own comment.
+  Future<TakeComment> editComment(int commentId, {required String body});
+
+  /// Removes the viewer's own comment, with the replies under it.
+  Future<void> deleteComment(int commentId);
 
   /// What it said before it was edited, the latest first.
   Future<List<TakeVersion>> history(int takeId);
 
   Future<void> deleteTake(int takeId);
+
+  /// Hides the author's take from everyone else, or with [archived] false
+  /// brings it back.
+  Future<Take> setArchived(int takeId, {required bool archived});
+
+  /// The viewer's takes that only they see, newest first.
+  Future<List<FeedItem>> archivedTakes();
 
   Future<void> reportTake(
     int takeId, {
@@ -59,6 +73,7 @@ class ApiTakeActionsRepository implements TakeActionsRepository {
     int takeId, {
     required String body,
     bool? spoiler,
+    String? title,
   }) async {
     return ReviewParser.take(
       await _client.patchJson(
@@ -66,10 +81,25 @@ class ApiTakeActionsRepository implements TakeActionsRepository {
         body: {
           'body': body,
           if (spoiler != null) 'spoiler': spoiler,
+          if (title != null) 'title': title,
         },
       ),
     );
   }
+
+  @override
+  Future<TakeComment> editComment(int commentId,
+          {required String body}) async =>
+      ReviewParser.comment(
+        await _client.patchJson(
+          '/api/takes/comments/$commentId/',
+          body: {'body': body},
+        ),
+      );
+
+  @override
+  Future<void> deleteComment(int commentId) =>
+      _client.delete('/api/takes/comments/$commentId/');
 
   @override
   Future<List<TakeVersion>> history(int takeId) async {
@@ -84,6 +114,26 @@ class ApiTakeActionsRepository implements TakeActionsRepository {
 
   @override
   Future<void> deleteTake(int takeId) => _client.delete(_path(takeId));
+
+  @override
+  Future<Take> setArchived(int takeId, {required bool archived}) async =>
+      ReviewParser.take(
+        await _client.putJson(
+          '${_path(takeId)}archive/',
+          body: {'active': archived},
+        ),
+      );
+
+  @override
+  Future<List<FeedItem>> archivedTakes() async {
+    final items = ReviewParser.exploreItems(await _client
+        .getList('/api/takes/me/takes/', query: {'archived': '1'}));
+    // A server that has no archive yet answers with all of them.
+    return [
+      for (final item in items)
+        if (item.take.isArchived) item,
+    ];
+  }
 
   @override
   Future<void> reportTake(

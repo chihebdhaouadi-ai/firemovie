@@ -411,7 +411,7 @@ class _UnreadBadgeState extends State<_UnreadBadge>
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    if (MediaQuery.disableAnimationsOf(context)) {
+    if (!motionEnabled(context)) {
       _ping.stop();
     } else if (!_ping.isAnimating) {
       _ping.repeat();
@@ -428,7 +428,7 @@ class _UnreadBadgeState extends State<_UnreadBadge>
   Widget build(BuildContext context) {
     return SageNavBadge(
       presence: kAlwaysCompleteAnimation,
-      ping: MediaQuery.disableAnimationsOf(context) ? null : _ping,
+      ping: !motionEnabled(context) ? null : _ping,
     );
   }
 }

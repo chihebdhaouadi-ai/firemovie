@@ -1,7 +1,12 @@
 import 'package:flutter/material.dart';
 
+import '../../../../../core/ios_motion.dart';
 import '../../../../../core/motion.dart';
+import '../../../../../core/theme/ios_icons.dart';
 import '../../../../../core/theme/home_look.dart';
+import '../../../../../core/widgets/brand.dart';
+import '../../../../../core/widgets/glass_lift.dart';
+import '../../../../../core/widgets/ios_glass.dart';
 
 /// The one tappable surface of the calm Home: hand cursor, hover state, a
 /// clear focus ring for keyboard users, Enter / Space, and a button for
@@ -15,7 +20,12 @@ class CalmTap extends StatefulWidget {
     this.label,
     this.tooltip,
     this.selected,
+    this.sinks = true,
   });
+
+  /// iPhone: gets a little smaller under the finger. Rows of a group light up
+  /// instead, as they do not stand on their own.
+  final bool sinks;
 
   /// Null disables the control.
   final VoidCallback? onTap;
@@ -39,9 +49,21 @@ class _CalmTapState extends State<CalmTap> {
 
   void _activate() => widget.onTap?.call();
 
+  bool _pressed = false;
+  double _width = 0;
+
+  void _press(bool pressed) {
+    if (!mounted || pressed == _pressed) return;
+    setState(() {
+      _pressed = pressed;
+      if (pressed) _width = context.size?.width ?? 0;
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
     final onTap = widget.onTap;
+    final ios = isGlassLook(context);
     final child = Semantics(
       button: true,
       enabled: onTap != null,
@@ -66,9 +88,15 @@ class _CalmTapState extends State<CalmTap> {
         child: GestureDetector(
           behavior: HitTestBehavior.opaque,
           onTap: onTap,
+          onTapDown: ios && onTap != null ? (_) => _press(true) : null,
+          onTapUp: ios && onTap != null ? (_) => _press(false) : null,
+          onTapCancel: ios && onTap != null ? () => _press(false) : null,
           child: DecoratedBox(
             position: DecorationPosition.foreground,
             decoration: BoxDecoration(
+              color: ios && !widget.sinks && _pressed
+                  ? HomeLook.ink.withValues(alpha: .07)
+                  : null,
               borderRadius: BorderRadius.circular(widget.radius),
               border: _focused
                   ? Border.all(
@@ -78,7 +106,13 @@ class _CalmTapState extends State<CalmTap> {
                     )
                   : null,
             ),
-            child: widget.builder(context, _hovered && onTap != null),
+            child: ios && widget.sinks
+                ? IosPress(
+                    pressed: _pressed,
+                    width: _width,
+                    child: widget.builder(context, _hovered && onTap != null),
+                  )
+                : widget.builder(context, _hovered && onTap != null),
           ),
         ),
       ),
@@ -149,8 +183,8 @@ class CalmPill extends StatelessWidget {
         final fill = switch (tone) {
           CalmPillTone.ink => HomeLook.ink,
           CalmPillTone.accent => HomeLook.accent,
-          CalmPillTone.soft => HomeLook.soft,
-          _ => hovered ? HomeLook.soft : HomeLook.soft.withValues(alpha: 0),
+          CalmPillTone.soft => hovered ? HomeLook.fillHover : HomeLook.fill,
+          _ => hovered ? HomeLook.fill : HomeLook.fill.withValues(alpha: 0),
         };
         final color = switch (tone) {
           CalmPillTone.ink => HomeLook.background,
@@ -162,8 +196,8 @@ class CalmPill extends StatelessWidget {
           duration: calmMotion(HomeLook.hover),
           opacity: onTap == null
               ? .4
-              : hovered && (strong || tone == CalmPillTone.soft)
-                  ? .86
+              : hovered && strong
+                  ? .88
                   : 1,
           child: AnimatedContainer(
             duration: calmMotion(HomeLook.hover),
@@ -189,7 +223,8 @@ class CalmPill extends StatelessWidget {
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
                 if (icon != null)
-                  Icon(icon, size: small ? 14 : 19, color: iconColor ?? color),
+                  Icon(platformIcon(context, icon),
+                      size: small ? 14 : 19, color: iconColor ?? color),
                 if (icon != null && (text != null || badge > 0))
                   const SizedBox(width: 7),
                 if (text != null)
@@ -200,9 +235,7 @@ class CalmPill extends StatelessWidget {
                       overflow: TextOverflow.ellipsis,
                       style: HomeLook.text(
                         small ? 13 : 15,
-                        weight: strong || tone == CalmPillTone.soft
-                            ? FontWeight.w500
-                            : FontWeight.w500,
+                        weight: FontWeight.w500,
                         color: color,
                       ),
                     ),
@@ -225,20 +258,24 @@ class CalmPill extends StatelessWidget {
 
 /// Lifts a poster a little under the mouse and brings it closer.
 class CalmLift extends StatelessWidget {
-  const CalmLift({super.key, required this.lifted, required this.child});
+  const CalmLift({
+    super.key,
+    required this.lifted,
+    this.radius = 12,
+    this.by = 1.05,
+    required this.child,
+  });
 
   final bool lifted;
+
+  /// Of the poster's corners.
+  final double radius;
+  final double by;
   final Widget child;
 
   @override
-  Widget build(BuildContext context) => AnimatedContainer(
-        duration: calmMotion(HomeLook.hover),
-        curve: Curves.easeOut,
-        transform: Matrix4.translationValues(0, lifted ? -4 : 0, 0)
-          ..scaleByDouble(lifted ? 1.03 : 1, lifted ? 1.03 : 1, 1, 1),
-        transformAlignment: Alignment.center,
-        child: child,
-      );
+  Widget build(BuildContext context) =>
+      GlassLift(lifted: lifted, radius: radius, by: by, child: child);
 }
 
 /// Fades and slides [child] in once, when something opens.
@@ -272,8 +309,8 @@ enum CalmTabsTone {
   quiet,
 }
 
-/// A row of words to choose one view from; the chosen one is dark and
-/// underlined.
+/// A row of words to choose one view from: capsules, the chosen one filled.
+/// Android keeps words with a line under the open one.
 class CalmTabs<T> extends StatelessWidget {
   const CalmTabs({
     super.key,
@@ -301,6 +338,7 @@ class CalmTabs<T> extends StatelessWidget {
   Widget build(BuildContext context) {
     final apart =
         values.where((value) => iconOf?.call(value) != null).firstOrNull;
+    if (isGlassLook(context)) return _capsules(context, apart);
     final narrow = MediaQuery.sizeOf(context).width < 600;
     return Wrap(
       // A little closer on phones, where four have to share the row.
@@ -345,6 +383,90 @@ class CalmTabs<T> extends StatelessWidget {
           ),
         ],
       ],
+    );
+  }
+
+  /// The iPhone's chips ([IosChips]), wrapping where they do not fit.
+  Widget _capsules(BuildContext context, T? apart) {
+    final quiet = tone == CalmTabsTone.quiet;
+    return Wrap(
+      spacing: quiet ? 2 : 8,
+      children: [
+        for (final value in values) ...[
+          if (value == apart)
+            SizedBox(
+              height: 44,
+              child: Center(
+                widthFactor: 1,
+                child: Container(
+                  width: 1,
+                  height: 18,
+                  margin: const EdgeInsets.symmetric(horizontal: 4),
+                  color: HomeLook.line,
+                ),
+              ),
+            ),
+          CalmTap(
+            key: ValueKey(keyOf(value)),
+            onTap: () => onSelected(value),
+            radius: 22,
+            selected: value == selected,
+            builder: (context, hovered) =>
+                _capsule(context, value, hovered: hovered, quiet: quiet),
+          ),
+        ],
+      ],
+    );
+  }
+
+  Widget _capsule(
+    BuildContext context,
+    T value, {
+    required bool hovered,
+    required bool quiet,
+  }) {
+    final on = value == selected;
+    final fill = on
+        ? (quiet ? HomeLook.fill : HomeLook.ink)
+        : hovered
+            ? (quiet ? HomeLook.fill : HomeLook.fillHover)
+            : (quiet ? HomeLook.fill.withValues(alpha: 0) : HomeLook.fill);
+    final color = on
+        ? (quiet ? HomeLook.ink : HomeLook.background)
+        : (quiet && !hovered ? HomeLook.muted : HomeLook.ink);
+    const change = Duration(milliseconds: 260);
+    final icon = iconOf?.call(value);
+    return ConstrainedBox(
+      // The capsule is lower than what answers to a click or a finger.
+      constraints: const BoxConstraints(minHeight: 44),
+      child: Center(
+        widthFactor: 1,
+        heightFactor: 1,
+        child: AnimatedContainer(
+          duration: calmMotion(change),
+          curve: Curves.easeOutCubic,
+          constraints: const BoxConstraints(minHeight: 36),
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+          decoration: BoxDecoration(
+            color: fill,
+            borderRadius: BorderRadius.circular(22),
+          ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              if (icon != null) ...[
+                Icon(platformIcon(context, icon), size: 16, color: color),
+                const SizedBox(width: 7),
+              ],
+              AnimatedDefaultTextStyle(
+                duration: calmMotion(change),
+                style: HomeLook.text(15, weight: FontWeight.w500, color: color),
+                child: Text(label(value)),
+              ),
+            ],
+          ),
+        ),
+      ),
     );
   }
 
@@ -394,12 +516,12 @@ class CalmPageTitle extends StatelessWidget {
         header: true,
         child: Text(
           text,
-          // One size down on phones, where it shares the row with a button.
-          style: HomeLook.text(MediaQuery.sizeOf(context).width < 600 ? 20 : 24,
+          // Smaller on phones, where it shares the row with a button.
+          style: HomeLook.text(MediaQuery.sizeOf(context).width < 600 ? 24 : 36,
               weight: FontWeight.w600,
               color: HomeLook.ink,
               height: 1.1,
-              tracking: -.025),
+              tracking: -.03),
         ),
       );
 }
@@ -424,6 +546,14 @@ class CalmEmpty extends StatelessWidget {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
+              if (isGlassLook(context)) ...[
+                const IosAppear(
+                  child: ExcludeSemantics(
+                    child: BrandLogo(nameless: true, height: 52),
+                  ),
+                ),
+                const SizedBox(height: 18),
+              ],
               Text(
                 text,
                 textAlign: TextAlign.center,
@@ -442,4 +572,38 @@ class CalmEmpty extends StatelessWidget {
           ),
         ),
       );
+}
+
+/// A part of a page that could not be read, with a way to try again beside
+/// it. A whole page says so with [CalmEmpty].
+class RetryNote extends StatelessWidget {
+  const RetryNote({
+    super.key,
+    required this.text,
+    required this.action,
+    required this.onRetry,
+  });
+
+  final String text;
+  final String action;
+  final VoidCallback onRetry;
+
+  @override
+  Widget build(BuildContext context) {
+    final glass = isGlassLook(context);
+    return Row(
+      children: [
+        Expanded(
+          child: Text(text,
+              style: HomeLook.text(glass ? 15 : 13,
+                  color: HomeLook.muted, height: 1.4)),
+        ),
+        const SizedBox(width: 12),
+        if (glass)
+          CalmPill(text: action, tone: CalmPillTone.soft, onTap: onRetry)
+        else
+          TextButton(onPressed: onRetry, child: Text(action)),
+      ],
+    );
+  }
 }

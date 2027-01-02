@@ -45,6 +45,7 @@ void main() {
     });
 
     expect(profile.coverUrl, 'http://x/media/covers/c.png');
-    expect(profile.withEquippedFrame('gold').coverUrl, profile.coverUrl);
+    expect(
+        profile.withFriendship(Friendship.friends).coverUrl, profile.coverUrl);
   });
 }

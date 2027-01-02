@@ -26,7 +26,7 @@
   "createFilmLead": "Which film is it about?",
   "createFilmSub": "Every post is about a film or a photo. Polls stand on their own.",
   "createStartPoll": "Start a poll instead",
-  "createWriteSub": "Choose a format, then say it in 280 characters.",
+  "createWriteSub": "Choose a format, then write it.",
   "createWritePollSub": "Ask one question and give people 2 to 4 choices.",
   "createStyleLead": "Last touches",
   "createStyleSub": "Hide spoilers and check your post.",
@@ -609,18 +609,6 @@
   "profileChat": "Chat",
   "profileFollow": "Follow",
   "profileSend": "Send",
-  "profileAchievementsTitle": "Achievements",
-  "profileAchievementRookie": "CINEPHILE ROOKIE",
-  "profileAchievementMaster": "CINEPHILE MASTER",
-  "profileAchievementLegend": "CINEPHILE LEGEND",
-  "profileAchievementFilms": "{count, plural, =1{1 film} other{{count} films}}",
-  "@profileAchievementFilms": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "profileClaim": "Claim",
   "profileStatisticsTitle": "Statistics",
   "profileStatWatched": "Watched",
@@ -730,21 +718,9 @@
   "suggestionSent": "Recommendation sent.",
   "suggestionFailed": "Couldn't send the recommendation. Try again.",
   "suggestionNotFriends": "You can only recommend movies to friends. Update your selection and try again.",
-  "notificationMovieSuggestion": "{name} recommended {title} to you.",
-  "@notificationMovieSuggestion": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      },
-      "title": {
-        "type": "String"
-      }
-    }
-  },
   "notificationsTitle": "Notifications",
-  "notificationsEmpty": "No notifications yet.",
   "notificationsFailed": "Couldn't load notifications.",
-  "notificationFriendRequest": "{name} followed you.",
+  "notificationFriendRequest": "{name} followed you",
   "@notificationFriendRequest": {
     "placeholders": {
       "name": {
@@ -752,7 +728,7 @@
       }
     }
   },
-  "notificationFriendAccepted": "{name} followed you back.",
+  "notificationFriendAccepted": "{name} followed you back",
   "@notificationFriendAccepted": {
     "placeholders": {
       "name": {
@@ -1098,128 +1074,11 @@
   "howNoteReset": "This week resets every Monday at 00:00. This month and All time keep counting.",
   "howNoteOncePerReview": "Each person can react once per take. Reacting to your own take doesn't count.",
   "howNoteTie": "If two critics tie, the one who reached the total first ranks higher.",
-  "howLevelsTitle": "Levels and XP",
-  "howXpReview": "Write a take",
-  "howXpComment": "Write a comment",
-  "howXpReaction": "Receive a reaction",
-  "howXpValue": "+{xp} XP",
-  "@howXpValue": {
-    "placeholders": {
-      "xp": {
-        "type": "int"
-      }
-    }
-  },
-  "howLevelFoot": "Each level needs 50 XP more than the one before.",
-  "profileBadgesTitle": "Badges",
   "badgeWellArguedTitle": "Well argued",
-  "badgeWellArguedDesc": "Receive {count} “Well argued” reactions.",
-  "@badgeWellArguedDesc": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "badgeChangedMindTitle": "Changed my mind",
-  "badgeChangedMindDesc": "Receive {count} “Changed my mind” reactions.",
-  "@badgeChangedMindDesc": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "badgeDisagreeTitle": "Disagree but fair",
-  "badgeDisagreeDesc": "Receive {count} “Disagree but fair” reactions.",
-  "@badgeDisagreeDesc": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "badgeTopCriticTitle": "Top critic",
-  "badgeTopCriticDesc": "Finish in the weekly top 3.",
-  "badgeFirstTakeTitle": "First take",
-  "badgeFirstTakeDesc": "Be the first person to share a take on a film.",
-  "achFilmCriticTitle": "Film critic",
-  "achFilmCriticDesc": "Write {count} takes.",
-  "@achFilmCriticDesc": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "achDebaterTitle": "Debater",
-  "achDebaterDesc": "Get {count} “Well argued” reactions.",
-  "@achDebaterDesc": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "achLocalCinemaTitle": "Local cinema",
-  "achLocalCinemaDesc": "Share takes on {count} Tunisian films.",
-  "@achLocalCinemaDesc": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "achComingSoon": "Coming soon",
-  "frameNewcomerTitle": "Newcomer",
-  "frameExplorerTitle": "Explorer",
-  "frameDebaterTitle": "Debater",
-  "frameTopCriticTitle": "Top critic",
-  "frameLegendTitle": "Legend",
-  "frameAlwaysUnlocked": "Everyone starts with this frame.",
-  "frameLevelRequirement": "Reach Level {level}.",
-  "@frameLevelRequirement": {
-    "placeholders": {
-      "level": {
-        "type": "int"
-      }
-    }
-  },
-  "frameDebaterRequirement": "Receive {count} “Well argued” reactions.",
-  "@frameDebaterRequirement": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "frameUnlocked": "Unlocked",
-  "frameLocked": "Locked",
-  "profileLevelLabel": "LEVEL {level}",
-  "@profileLevelLabel": {
-    "placeholders": {
-      "level": {
-        "type": "int"
-      }
-    }
-  },
   "profileStatComments": "Comments",
   "profileStatReactions": "Reactions",
-  "profileFramesTitle": "Frames",
-  "profileXpProgress": "{into} / {span} XP to level {next}",
-  "@profileXpProgress": {
-    "placeholders": {
-      "into": {
-        "type": "int"
-      },
-      "span": {
-        "type": "int"
-      },
-      "next": {
-        "type": "int"
-      }
-    }
-  },
   "topicDetailTitle": "Topic",
   "topicCommentsHeading": "{count, plural, =0{No comments yet} =1{1 comment} other{{count} comments}}",
   "@topicCommentsHeading": {
@@ -1334,6 +1193,19 @@
   "filmFeelingsCount": "{count} of 3 picked",
   "filmFeelingsSave": "Save",
   "filmFeelingsClear": "Clear",
+  "feelingOthers": "{feeling}: {count, plural, =0{you're the first} =1{1 other felt it too} other{{count} others felt it too}}",
+  "@feelingOthers": {
+    "placeholders": {
+      "feeling": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "feelingNoRoom": "Three is the most. Tap one of yours to take it off.",
+  "feelingSayWhy": "Say why",
   "filmAudiencePositive": "enjoyed it",
   "filmYourTakeTitle": "Your take",
   "filmTakeCount": "{count, plural, =1{1 take} other{{count} takes}}",
@@ -1417,7 +1289,7 @@
     }
   },
   "createScrollDown": "Scroll down",
-  "reviewAlreadyShared": "You already shared a take for this film.",
+  "reviewAlreadyShared": "You already shared this take.",
   "reviewNeedsFeeling": "Pick how the film made you feel first, then share your take.",
   "reviewYourTake": "Your take — others react to it",
   "reviewBeFirstComment": "Be the first to comment on this take.",
@@ -1478,42 +1350,18 @@
       }
     }
   },
-  "notificationListMention": "{name} mentioned you in a comment on {list}",
-  "@notificationListMention": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      },
-      "list": {
-        "type": "String"
-      }
-    }
-  },
-  "notificationTakeMention": "{name} mentioned you in a comment",
-  "@notificationTakeMention": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
-  "takeSpoilerTitle": "Does it have spoilers?",
   "@takeSpoilerTitle": {
     "description": "Spoiler question shown when sharing a take."
   },
-  "takeSpoilerNo": "No spoilers",
   "@takeSpoilerNo": {
     "description": "Spoiler question shown when sharing a take."
   },
-  "takeSpoilerHint": "Pick one so readers know what to expect.",
   "@takeSpoilerHint": {
     "description": "Spoiler question shown when sharing a take."
   },
-  "takeSpoilerRequired": "Say whether your take has spoilers before sharing.",
   "@takeSpoilerRequired": {
     "description": "Spoiler question shown when sharing a take."
   },
-  "takeSpoilerBlurNote": "Others will see it blurred until they tap to reveal.",
   "@takeSpoilerBlurNote": {
     "description": "Spoiler question shown when sharing a take."
   },
@@ -2549,18 +2397,6 @@
   "@notificationsTabTakes": {
     "description": "Notifications: filter tab for takes friends sent you."
   },
-  "notificationsTabMentions": "Mentions",
-  "@notificationsTabMentions": {
-    "description": "Notifications: filter tab for comments that tagged you."
-  },
-  "notificationsTabRequests": "Requests",
-  "@notificationsTabRequests": {
-    "description": "Notifications: filter tab for friend requests."
-  },
-  "notificationsGroupRequests": "New followers",
-  "@notificationsGroupRequests": {
-    "description": "Notifications: section heading over pending friend requests."
-  },
   "notificationsGroupNew": "New",
   "@notificationsGroupNew": {
     "description": "Notifications: section heading over unread notifications."
@@ -2585,10 +2421,6 @@
   "notificationsUndo": "Undo",
   "@notificationsUndo": {
     "description": "Notifications: action on the decline toast that brings the request back."
-  },
-  "notificationsNothingHere": "Nothing here yet.",
-  "@notificationsNothingHere": {
-    "description": "Notifications: empty state of a filter tab."
   },
   "notificationsTimeNow": "now",
   "@notificationsTimeNow": {
@@ -2641,19 +2473,7 @@
   "profileSettingsTooltip": "Settings",
   "profileFollowersLower": "followers",
   "profileFollowingLower": "following",
-  "profileBadgesEarned": "{earned} of {total} earned",
-  "@profileBadgesEarned": {
-    "placeholders": {
-      "earned": {
-        "type": "int"
-      },
-      "total": {
-        "type": "int"
-      }
-    }
-  },
   "challengesTitle": "Watch Challenges",
-  "challengesSubtitle": "Watch every film in a set to win its profile frame.",
   "challengesSearchHint": "Search challenges or films",
   "challengesClearSearch": "Clear search",
   "challengesLoadFailed": "Couldn't load challenges.",
@@ -2680,7 +2500,7 @@
     }
   },
   "challengeBatmanTitle": "The Batman Saga",
-  "challengeBatmanBlurb": "Watch every Batman film to earn the Gotham frame.",
+  "challengeBatmanBlurb": "Watch every Batman film.",
   "challengeProgress": "{watched} of {total} watched",
   "@challengeProgress": {
     "placeholders": {
@@ -2703,45 +2523,15 @@
   },
   "challengeKeepGoing": "Keep watching",
   "challengeCompleted": "Challenge complete!",
-  "challengeEquip": "Equip frame",
-  "challengeEquipped": "Frame equipped",
-  "challengeReward": "Reward",
   "challengeWatched": "Watched",
   "challengeQueued": "In To Watch",
   "challengeTodo": "Not watched yet",
   "challengeLoadFailed": "Couldn't load the challenge.",
   "challengeJoinFailed": "Couldn't start the challenge. Try again.",
-  "frameGothamTitle": "Gotham",
-  "frameGothamRequirement": "Watch all {total} Batman films",
-  "@frameGothamRequirement": {
-    "placeholders": {
-      "total": {
-        "type": "int"
-      }
-    }
-  },
   "challengeWizardingTitle": "Wizarding World",
-  "challengeWizardingBlurb": "Watch all 8 Harry Potter films to earn the Wizarding frame.",
-  "frameWizardingTitle": "Wizarding",
-  "frameWizardingRequirement": "Watch all {total} Harry Potter films",
-  "@frameWizardingRequirement": {
-    "placeholders": {
-      "total": {
-        "type": "int"
-      }
-    }
-  },
+  "challengeWizardingBlurb": "Watch all 8 Harry Potter films.",
   "challengeHungerGamesTitle": "The Hunger Games",
-  "challengeHungerGamesBlurb": "Survive all 5 Hunger Games films to earn the Tribute frame.",
-  "frameTributeTitle": "Tribute",
-  "frameTributeRequirement": "Watch all {total} Hunger Games films",
-  "@frameTributeRequirement": {
-    "placeholders": {
-      "total": {
-        "type": "int"
-      }
-    }
-  },
+  "challengeHungerGamesBlurb": "Survive all 5 Hunger Games films.",
   "profileConnectionsSearch": "Search by username",
   "profileConnectionsNoMatch": "No one matches that name.",
   "@profileConnectionsSearch": {
@@ -2764,7 +2554,6 @@
   "profileNothingSaved": "Nothing saved yet",
   "profileSavedHint": "Takes, topics and lists you save show up here.",
   "profileTopFive": "Favorite Films",
-  "challengesIntro": "Watch every film in a set to win its profile frame. Tap a poster to mark it watched.",
   "challengesGroupContinue": "Continue",
   "challengesGroupNew": "Start something new",
   "challengesContinueWith": "Continue with {title}",
@@ -2775,29 +2564,11 @@
       }
     }
   },
-  "challengesEquipNamed": "Equip {frame} frame",
-  "@challengesEquipNamed": {
-    "placeholders": {
-      "frame": {
-        "type": "String"
-      }
-    }
-  },
-  "challengesEquippedAsYours": "Equipped as your frame",
   "challengesToGo": "{count, plural, =1{1 to go} other{{count} to go}}",
   "@challengesToGo": {
     "placeholders": {
       "count": {
         "type": "int"
-      }
-    }
-  },
-  "challengesFrameUnlocked": "Frame unlocked",
-  "challengesFrameUnlockedNamed": "{frame} frame unlocked",
-  "@challengesFrameUnlockedNamed": {
-    "placeholders": {
-      "frame": {
-        "type": "String"
       }
     }
   },
@@ -3030,10 +2801,6 @@
   "challengeFrom": "{name} challenged you to watch this.",
   "@challengeFrom": {"placeholders": {"name": {"type": "String"}}},
   "challengeNoReminders": "No thanks",
-  "notificationChallenge": "{name} challenged you to watch {title}.",
-  "@notificationChallenge": {"placeholders": {"name": {"type": "String"}, "title": {"type": "String"}}},
-  "notificationChallengeReminder": "Reminder: {name} is waiting for you to finish {title}.",
-  "@notificationChallengeReminder": {"placeholders": {"name": {"type": "String"}, "title": {"type": "String"}}},
   "viewAsList": "Show as a list",
   "viewAsCalendar": "Show as a calendar",
   "calendarNothing": "Nothing on this day.",
@@ -3177,7 +2944,7 @@
   "exploreFilterLists": "Lists",
   "exploreFilterEmpty": "Nothing here yet.",
   "exploreMoreFailed": "Couldn't load older posts.",
-  "searchAllHint": "Search films and people",
+  "searchAllHint": "Search films, cast, crew and cinephiles",
   "searchTabFilms": "Films",
   "searchTabPeople": "People",
   "searchSeeAllPeople": "See all people",
@@ -3326,7 +3093,6 @@
   "challengesFilterJoined": "Joined",
   "challengesFilterMine": "Made by you",
   "challengesGroupInvites": "You’re invited",
-  "challengesGroupFrames": "Win a frame",
   "challengesGroupPeople": "From people",
   "challengesPeopleEmpty": "No public challenges to join yet. Make the first one.",
   "challengesNothingJoined": "Collections you join will be here.",
@@ -3371,8 +3137,6 @@
   "@challengeMark": {"placeholders": {"title": {"type": "String"}}},
   "challengeUnmark": "Mark {title} as not watched",
   "@challengeUnmark": {"placeholders": {"title": {"type": "String"}}},
-  "challengeWins": "Wins the {frame} frame",
-  "@challengeWins": {"placeholders": {"frame": {"type": "String"}}},
   "challengeFailed": "That didn’t work. Try again.",
   "challengeFormName": "Name",
   "challengeFormNameHint": "Scorsese in a month",
@@ -3450,7 +3214,7 @@
   "privacyEveryoneSees": "Your takes and topics\nYour comments\nYour lists\nYour name and photo beside them",
   "privacyMembers": "Members",
   "privacyMembersNote": "Anyone signed in to BFilm",
-  "privacyMembersSee": "Your cover, bio and top 5\nWhat you watched and your watchlist\nPublic challenges you’re in and how far you are",
+  "privacyMembersSee": "Your cover, bio and top 5\nWhat you watched and your watchlist\nPublic challenges you’re in and how far you are\nHow many days in a row your popcorn bucket is filled, unless you hide it",
   "privacyChosen": "People you choose",
   "privacyChosenNote": "Friends and people you invite",
   "privacyChosenSee": "Your chats, and what you send in them\nPrivate challenges, for the people in them",
@@ -3470,10 +3234,10 @@
   "privacyPosters": "Send the film posters and the photos of actors and directors.",
   "privacyTranslate": "Delivers the website to your browser. Passes the app’s requests to our server, and translates a post when you ask for it. The translator receives the text of the post, not your name. When you sign up or sign in, it checks that you are a person, using technical details of your browser and your internet address.",
   "privacyDevice": "What stays on your device",
-  "privacyDeviceBody": "BFilm remembers there that you’re signed in, your theme and language, whether spoilers show, your recent searches, and which friends’ stories you’ve seen. None of it is used to follow you on other websites.",
+  "privacyDeviceBody": "BFilm remembers there that you’re signed in, your theme and language, whether spoilers show, whether to remind you in the evening, your recent searches, and which friends’ stories you’ve seen. None of it is used to follow you on other websites.",
   "privacyDelete": "Changing and deleting",
-  "privacyDeleteBody": "You can edit or delete your takes, topics, lists, challenges and messages, and change your profile, whenever you like. A message you delete is erased for everyone in the chat.",
-  "privacyDeleteAccount": "There is no button yet to delete a comment or your whole account.",
+  "privacyDeleteBody": "You can edit or delete your takes, topics, comments, lists, challenges and messages, and change your profile, whenever you like. A message you delete is erased for everyone in the chat.",
+  "privacyDeleteAccount": "There is no button yet to delete your whole account.",
   "privacyContact": "Write to {email}",
   "@privacyContact": {"placeholders": {"email": {"type": "String"}}},
   "privacyChanges": "If this changes",
@@ -3633,8 +3397,8 @@
   "tourPostMore": "Write it while it's hot. Unlike honey, opinions go stale.",
   "tourThemeSay": "Night owl or early bee? This switches light and dark.",
   "tourThemeMore": "Dark for the cinema, light for pretending you're working.",
-  "tourProfileSay": "And this is you: takes, stats, badges and your cover.",
-  "tourProfileMore": "Earn badges like “Changed my mind”. I never got that one. I'm always right.",
+  "tourProfileSay": "And this is you: takes, stats and your cover.",
+  "tourProfileMore": "Changed your mind about a film? Edit your take. I never have to. I'm always right.",
   "tourAskTrip": "Before I buzz off: how was the journey?",
   "tourAskBetter": "What should we improve? Honesty only, I have a stinger.",
   "tourAskHint": "Confusing, missing, ugly, lovely…",
@@ -3692,19 +3456,10 @@
   "@sideHide": {"description": "Closes a part of the column beside the feed; Show opens it again."},
   "sideShow": "Show",
   "favoritesFind": "Search a film to add",
-  "collectionByDirector": "Films directed by {name}.",
-  "@collectionByDirector": {"description": "Under a collection's title.", "placeholders": {"name": {"type": "String"}}},
-  "collectionByStudio": "A selection of films from {name}.",
-  "@collectionByStudio": {"description": "Under a collection's title.", "placeholders": {"name": {"type": "String"}}},
-  "collectionByActor": "A selection of films with {name}.",
-  "@collectionByActor": {"description": "Under a collection's title.", "placeholders": {"name": {"type": "String"}}},
-  "collectionSaga": "The films of the saga, to watch with friends.",
   "challengePickTitle": "What will you watch together?",
   "@challengePickTitle": {"description": "Over the kinds of collections to challenge a friend with: films, actors, directors, studios."},
   "challengePickNext": "{count, plural, =0{Choose a collection} =1{Continue with 1 collection} other{Continue with {count} collections}}",
   "@challengePickNext": {"description": "The button under the collections; disabled with none.", "placeholders": {"count": {"type": "int"}}},
-  "filmTapRewatch": "Tap for a rewatch",
-  "@filmTapRewatch": {"description": "Under the Watched button, once."},
   "filmLogRewatch": "Log a rewatch",
   "filmWatchHistory": "Watch history",
   "filmRemoveWatched": "Remove from watched",
@@ -3712,5 +3467,324 @@
   "filmLastWatched": "Last watched {date}",
   "@filmLastWatched": {"placeholders": {"date": {"type": "String"}}},
   "filmFirstWatch": "First watch",
-  "filmRewatch": "Rewatch"
+  "filmRewatch": "Rewatch",
+  "authForgotTitle": "Forgot your password?",
+  "authForgotBody": "Enter your email. We’ll send you a code to choose a new one.",
+  "authForgotSend": "Send code",
+  "authCodeTitle": "Check your email",
+  "authCodeBody": "If {email} has a BFilm account, a 6-digit code is on its way. It works for 15 minutes. Look in spam too.",
+  "@authCodeBody": {"placeholders": {"email": {"type": "String"}}},
+  "authCodeLabel": "6-digit code",
+  "authCodeWrong": "That code is wrong or has expired.",
+  "authCodeAgain": "Send a new code",
+  "authCodeAgainIn": "Send a new code in {seconds}s",
+  "@authCodeAgainIn": {"placeholders": {"seconds": {"type": "int"}}},
+  "authNewPasswordTitle": "Choose a new password",
+  "authNewPasswordBody": "You’ll be signed in here and signed out on your other devices.",
+  "authNewPasswordSave": "Save and sign in",
+  "authNewPasswordDone": "Password changed",
+  "authResetUnavailable": "Password reset isn’t available right now. Try again later.",
+  "authResetTooMany": "Too many tries. Wait a while, then try again.",
+  "collectionWatchAll": "Watch them all.",
+  "@collectionWatchAll": {"description": "Under the title of a collection that has no quote from one of its films."},
+  "filmYourTakes": "{count, plural, =1{Your take} other{Your takes}}",
+  "@filmYourTakes": {"description": "Over what the viewer wrote about a film.", "placeholders": {"count": {"type": "int"}}},
+  "filmOtherTakes": "Other takes",
+  "@filmOtherTakes": {"description": "Over what everyone else wrote, when the viewer has written too."},
+  "takeWriteAgain": "Something else to say?",
+  "@takeWriteAgain": {"description": "In the empty field for another take on the same film."},
+  "takeMissingFeeling": "Choose a feeling first",
+  "@takeMissingFeeling": {"description": "By the Post button of a take, while no feeling is chosen."},
+  "takeEditLeftHours": "You can edit it for {count, plural, =1{1 more hour} other{{count} more hours}}",
+  "@takeEditLeftHours": {"description": "A take can be edited for 24 hours.", "placeholders": {"count": {"type": "int"}}},
+  "takeEditLeftMinutes": "You can edit it for {count, plural, =1{1 more minute} other{{count} more minutes}}",
+  "@takeEditLeftMinutes": {"description": "The last hour of the 24.", "placeholders": {"count": {"type": "int"}}},
+  "takeEditClosed": "A take can be edited for 24 hours. You can still archive or delete it.",
+  "takeActionArchive": "Archive",
+  "takeActionUnarchive": "Bring back",
+  "@takeActionUnarchive": {"description": "Shows an archived take to everyone again."},
+  "takeArchived": "Archived. Only you see it now.",
+  "takeBroughtBack": "Everyone can see it again.",
+  "takeArchiveFailed": "That didn’t work. Try again.",
+  "takesArchived": "{count} archived",
+  "@takesArchived": {"description": "Opens the takes only their author sees.", "placeholders": {"count": {"type": "int"}}},
+  "takesArchivedNote": "Only you see these.",
+  "filmNoStory": "No description yet.",
+  "@filmNoStory": {"description": "On a film’s page, where its story would be."},
+  "streakTitle": "Popcorn Bucket",
+  "streakDays": "{count, plural, =1{1 day} other{{count} days}}",
+  "@streakDays": {"placeholders": {"count": {"type": "int"}}},
+  "streakInARow": "{count, plural, =1{day} other{days in a row}}",
+  "@streakInARow": {"placeholders": {"count": {"type": "int"}}},
+  "streakRow": "{count, plural, =1{1 day} other{{count} days in a row}}",
+  "@streakRow": {"placeholders": {"count": {"type": "int"}}},
+  "streakDayNumber": "Day {count}",
+  "@streakDayNumber": {"placeholders": {"count": {"type": "int"}}},
+  "streakSpilled": "Your popcorn spilled.",
+  "streakSpilledBody": "{count, plural, =1{You kept it for 1 day.} other{You kept it for {count} days.}} Start filling again today.",
+  "@streakSpilledBody": {"placeholders": {"count": {"type": "int"}}},
+  "streakEmpty": "Your bucket is empty.",
+  "streakEmptyBody": "Do one small thing today and it starts to fill.",
+  "streakAtRisk": "Your popcorn is about to spill.",
+  "streakAtRiskBody": "{count, plural, =1{One small thing before midnight saves your first day.} other{One small thing before midnight saves your {count} days.}}",
+  "@streakAtRiskBody": {"placeholders": {"count": {"type": "int"}}},
+  "streakNotYet": "Do one small thing today to keep it.",
+  "streakFull": "Your bucket is full!",
+  "streakMoreShort": "{count, plural, =1{1 more day to a full bucket} other{{count} more days to a full bucket}}",
+  "@streakMoreShort": {"placeholders": {"count": {"type": "int"}}},
+  "streakSafe": "Filled for today",
+  "streakReact": "React",
+  "streakReactBody": "to a take or a film",
+  "streakComment": "Comment",
+  "streakCommentBody": "on a discussion",
+  "streakLog": "Log a film",
+  "streakLogBody": "you watched",
+  "streakSavePicture": "Save picture",
+  "streakShareText": "{count, plural, =1{I’ve kept my popcorn bucket filled for 1 day on BFilm.} other{I’ve kept my popcorn bucket filled for {count} days on BFilm.}}",
+  "@streakShareText": {"placeholders": {"count": {"type": "int"}}},
+  "streakOnProfile": "Show it next to your name",
+  "streakRemind": "Remind me at 8 p.m.",
+  "streakRemindWeb": "Works while BFilm is open in your browser",
+  "streakRemindOff": "Notifications are off for BFilm. Allow them in your settings first.",
+  "guideStreakTitle": "Show up every day",
+  "guideStreak": "React, comment or log a film. One small thing a day keeps your popcorn bucket filled.",
+  "guideStreakTry": "Tap it to add a day",
+  "privacyKeepStreak": "Your popcorn bucket: the days on which you reacted, commented, posted or logged a film, and how far your clock is from world time, so that a day ends at your midnight.",
+  "noticeOnePerson": "{name}",
+  "@noticeOnePerson": {"description": "Notifications: who did something, inside a longer sentence. Languages with a polite ending add it here.", "placeholders": {"name": {"type": "String"}}},
+  "noticeTwoPeople": "{one} and {two}",
+  "@noticeTwoPeople": {"placeholders": {"one": {"type": "String"}, "two": {"type": "String"}}},
+  "noticeManyPeople": "{name} and {count, plural, =1{1 other} other{{count} others}}",
+  "@noticeManyPeople": {"placeholders": {"name": {"type": "String"}, "count": {"type": "int"}}},
+  "noticeBothSeen": "You've both seen {film}.",
+  "@noticeBothSeen": {"placeholders": {"film": {"type": "String"}}},
+  "noticeFriendsNow": "You're friends now. Break the ice with a film.",
+  "noticePicked": "{name} picked {film} for you",
+  "@noticePicked": {"placeholders": {"name": {"type": "String"}, "film": {"type": "String"}}},
+  "noticeSentTake": "{name} sent you a take on {film}",
+  "@noticeSentTake": {"placeholders": {"name": {"type": "String"}, "film": {"type": "String"}}},
+  "noticeWatchedYours": "{name} watched {film} because of you",
+  "@noticeWatchedYours": {"placeholders": {"name": {"type": "String"}, "film": {"type": "String"}}},
+  "noticeTheyFelt": "They felt: {feeling}",
+  "@noticeTheyFelt": {"description": "Notifications: how a friend felt about a film.", "placeholders": {"feeling": {"type": "String"}}},
+  "noticeSaving": "{name} is saving your pick for later",
+  "@noticeSaving": {"placeholders": {"name": {"type": "String"}}},
+  "noticeOnTheirList": "{film} is on their To Watch.",
+  "@noticeOnTheirList": {"placeholders": {"film": {"type": "String"}}},
+  "noticeWroteAbout": "{name} wrote about {film}",
+  "@noticeWroteAbout": {"placeholders": {"name": {"type": "String"}, "film": {"type": "String"}}},
+  "noticeDoYouAgree": "You've seen it too. Do you agree?",
+  "noticeMadeList": "{name} made a list: {list}",
+  "@noticeMadeList": {"placeholders": {"name": {"type": "String"}, "list": {"type": "String"}}},
+  "noticeListSeen": "{films}. You've seen {seen}.",
+  "@noticeListSeen": {"description": "Notifications: the size of a friend's list (\"7 films\") and how many of them the reader has watched.", "placeholders": {"films": {"type": "String"}, "seen": {"type": "int"}}},
+  "noticeOpinion": "{name} wants your opinion",
+  "@noticeOpinion": {"placeholders": {"name": {"type": "String"}}},
+  "noticeAnsweredTake": "{who} answered your take on {film}",
+  "@noticeAnsweredTake": {"description": "Notifications: {who} is one or several people (\"Lina and 4 others\"), {count} how many.", "placeholders": {"count": {"type": "int"}, "who": {"type": "String"}, "film": {"type": "String"}}},
+  "noticeAnsweredPost": "{who} answered your post",
+  "@noticeAnsweredPost": {"placeholders": {"count": {"type": "int"}, "who": {"type": "String"}}},
+  "noticeChangedMind": "You changed {name}'s mind about {film}",
+  "@noticeChangedMind": {"placeholders": {"name": {"type": "String"}, "film": {"type": "String"}}},
+  "noticeFairPoint": "{name} disagrees, but calls it fair",
+  "@noticeFairPoint": {"placeholders": {"name": {"type": "String"}}},
+  "noticeReplied": "{name} replied to you",
+  "@noticeReplied": {"placeholders": {"name": {"type": "String"}}},
+  "noticeMentioned": "{name} mentioned you",
+  "@noticeMentioned": {"placeholders": {"name": {"type": "String"}}},
+  "noticeMentionedIn": "{name} mentioned you in {list}",
+  "@noticeMentionedIn": {"placeholders": {"name": {"type": "String"}, "list": {"type": "String"}}},
+  "noticeLikedTake": "{who} liked your take on {film}",
+  "@noticeLikedTake": {"placeholders": {"count": {"type": "int"}, "who": {"type": "String"}, "film": {"type": "String"}}},
+  "noticeLikedPost": "{who} liked your post",
+  "@noticeLikedPost": {"placeholders": {"count": {"type": "int"}, "who": {"type": "String"}}},
+  "noticeLikedComment": "{who} liked your comment",
+  "@noticeLikedComment": {"placeholders": {"count": {"type": "int"}, "who": {"type": "String"}}},
+  "noticeLikedList": "{who} liked {list}",
+  "@noticeLikedList": {"placeholders": {"count": {"type": "int"}, "who": {"type": "String"}, "list": {"type": "String"}}},
+  "noticeListComment": "{who} commented on {list}",
+  "@noticeListComment": {"placeholders": {"count": {"type": "int"}, "who": {"type": "String"}, "list": {"type": "String"}}},
+  "noticeFirstAnswer": "Your question got its first answer",
+  "noticeTopicBusy": "Your topic has people talking",
+  "noticeAnswersToday": "{count, plural, =1{1 answer today} other{{count} answers today}}",
+  "@noticeAnswersToday": {"placeholders": {"count": {"type": "int"}}},
+  "noticePollVotes": "{count, plural, =1{1 person voted in your poll} other{{count} people voted in your poll}}",
+  "@noticePollVotes": {"placeholders": {"count": {"type": "int"}}},
+  "noticeLeads": "{option} leads with {percent}%",
+  "@noticeLeads": {"placeholders": {"option": {"type": "String"}, "percent": {"type": "int"}}},
+  "noticeTakeSaves": "{count, plural, =1{1 person saved your post} other{{count} people saved your post}}",
+  "@noticeTakeSaves": {"placeholders": {"count": {"type": "int"}}},
+  "noticeListSaves": "{count, plural, =1{1 person saved {list}} other{{count} people saved {list}}}",
+  "@noticeListSaves": {"placeholders": {"count": {"type": "int"}, "list": {"type": "String"}}},
+  "noticeComeBack": "They want to come back to it.",
+  "noticeNextFromYou": "Their next film may come from you.",
+  "noticeTakeTop": "Your take is number one on {film}",
+  "@noticeTakeTop": {"placeholders": {"film": {"type": "String"}}},
+  "noticeMostLiked": "Readers like it most.",
+  "noticeFeltSame": "{name} felt the same about {film}",
+  "@noticeFeltSame": {"placeholders": {"name": {"type": "String"}, "film": {"type": "String"}}},
+  "noticeBothSaid": "You both said {feeling}.",
+  "@noticeBothSaid": {"placeholders": {"feeling": {"type": "String"}}},
+  "noticeYouLoved": "You loved {film}. {name} didn't.",
+  "@noticeYouLoved": {"placeholders": {"film": {"type": "String"}, "name": {"type": "String"}}},
+  "noticeTheyLoved": "{name} loved {film}. You didn't.",
+  "@noticeTheyLoved": {"placeholders": {"name": {"type": "String"}, "film": {"type": "String"}}},
+  "noticeExplain": "One of you has to explain.",
+  "noticeJustWatched": "{name} just watched {film}",
+  "@noticeJustWatched": {"placeholders": {"name": {"type": "String"}, "film": {"type": "String"}}},
+  "noticeAskThem": "You've seen it. Ask what they thought.",
+  "noticeFriendsWatched": "{count} friends watched {film} this week",
+  "@noticeFriendsWatched": {"placeholders": {"count": {"type": "int"}, "film": {"type": "String"}}},
+  "noticeNotYou": "You're the one who hasn't.",
+  "noticeWatchedFromList": "{name} watched {film}, from your To Watch",
+  "@noticeWatchedFromList": {"placeholders": {"name": {"type": "String"}, "film": {"type": "String"}}},
+  "noticeFilmMatch": "You and {who} both want to see {film}",
+  "@noticeFilmMatch": {"placeholders": {"who": {"type": "String"}, "film": {"type": "String"}}},
+  "noticeMovieNight": "Movie night?",
+  "noticeFilmBusy": "People are talking about {film}",
+  "@noticeFilmBusy": {"placeholders": {"film": {"type": "String"}}},
+  "noticeLastHour": "{count} answers in the last hour",
+  "@noticeLastHour": {"placeholders": {"count": {"type": "int"}}},
+  "noticeChallenge": "{name} challenges you: {title}",
+  "@noticeChallenge": {"placeholders": {"name": {"type": "String"}, "title": {"type": "String"}}},
+  "noticeWaiting": "{name} is waiting for you",
+  "@noticeWaiting": {"placeholders": {"name": {"type": "String"}}},
+  "noticeTookChallenge": "{name} took your challenge",
+  "@noticeTookChallenge": {"placeholders": {"name": {"type": "String"}}},
+  "noticePassed": "{name} just passed you",
+  "@noticePassed": {"placeholders": {"name": {"type": "String"}}},
+  "noticeOneLeft": "One film left",
+  "noticeFinishWith": "Finish {title} with {film}.",
+  "@noticeFinishWith": {"placeholders": {"title": {"type": "String"}, "film": {"type": "String"}}},
+  "noticeFinished": "{name} finished {title}",
+  "@noticeFinished": {"placeholders": {"name": {"type": "String"}, "title": {"type": "String"}}},
+  "noticeToGo": "{count, plural, =1{You have 1 film to go.} other{You have {count} films to go.}}",
+  "@noticeToGo": {"placeholders": {"count": {"type": "int"}}},
+  "noticeLastOne": "Everyone has finished but you",
+  "noticeKeepSeat": "{title}. They're keeping your seat.",
+  "@noticeKeepSeat": {"placeholders": {"title": {"type": "String"}}},
+  "noticeYouFinished": "You finished {title}",
+  "@noticeYouFinished": {"placeholders": {"title": {"type": "String"}}},
+  "noticeBucketFull": "Your bucket is full!",
+  "noticeShowOff": "{count} days in a row. Show it off.",
+  "@noticeShowOff": {"placeholders": {"count": {"type": "int"}}},
+  "noticeWhy": "You said {feeling}. Why?",
+  "@noticeWhy": {"placeholders": {"feeling": {"type": "String"}}},
+  "noticeStillFresh": "{film} is still fresh.",
+  "@noticeStillFresh": {"placeholders": {"film": {"type": "String"}}},
+  "noticeWaits": "{film} is still waiting for you",
+  "@noticeWaits": {"placeholders": {"film": {"type": "String"}}},
+  "noticeWeeks": "On your To Watch for {count, plural, =1{a week} other{{count} weeks}}.",
+  "@noticeWeeks": {"placeholders": {"count": {"type": "int"}}},
+  "noticeOnService": "{film} is on {service} now",
+  "@noticeOnService": {"placeholders": {"film": {"type": "String"}, "service": {"type": "String"}}},
+  "noticeItsOnYours": "It's on your To Watch.",
+  "noticeOut": "{film} is out",
+  "@noticeOut": {"placeholders": {"film": {"type": "String"}}},
+  "noticeWaitedFor": "You've been waiting for it.",
+  "noticeYearAgo": "A year ago you watched {film}",
+  "@noticeYearAgo": {"placeholders": {"film": {"type": "String"}}},
+  "noticeStillTrue": "You said {feeling}. Still true?",
+  "@noticeStillTrue": {"placeholders": {"feeling": {"type": "String"}}},
+  "noticeSeeAgain": "Time to see it again?",
+  "noticeFilmCount": "That's {count} films",
+  "@noticeFilmCount": {"placeholders": {"count": {"type": "int"}}},
+  "noticeNumberWas": "Number {count} was {film}.",
+  "@noticeNumberWas": {"placeholders": {"count": {"type": "int"}, "film": {"type": "String"}}},
+  "noticeTopThree": "You were number {rank} last week",
+  "@noticeTopThree": {"placeholders": {"rank": {"type": "int"}}},
+  "noticeAmongLiked": "Your takes were among the most liked.",
+  "noticeWeek": "Your week in films",
+  "noticeWeekMostly": "{films}, mostly {feeling}.",
+  "@noticeWeekMostly": {"description": "Notifications, the weekly recap: how many films (\"4 films\") and the feeling said most.", "placeholders": {"films": {"type": "String"}, "feeling": {"type": "String"}}},
+  "noticeClosest": "Closest to you: {name}.",
+  "@noticeClosest": {"placeholders": {"name": {"type": "String"}}},
+  "noticeFriendsAway": "Your friends watched {count} films",
+  "@noticeFriendsAway": {"placeholders": {"count": {"type": "int"}}},
+  "noticeWhileAway": "While you were away.",
+  "noticeCameUp": "{film} came up {count, plural, =2{twice} other{{count} times}}.",
+  "@noticeCameUp": {"placeholders": {"film": {"type": "String"}, "count": {"type": "int"}}},
+  "noticeBetterTogether": "Films are better with friends",
+  "noticeTrust": "Find someone whose taste you trust.",
+  "noticeEditClosing": "Last hour to edit your take",
+  "noticeStaysAsIs": "On {film}. After that it stays as it is.",
+  "@noticeStaysAsIs": {"placeholders": {"film": {"type": "String"}}},
+  "noticeMinutesLeft": "{count} min left",
+  "@noticeMinutesLeft": {"description": "Notifications: time left, beside a clock that empties.", "placeholders": {"count": {"type": "int"}}},
+  "noticePassword": "Your password was changed",
+  "noticeSecure": "Wasn't you? Secure your account.",
+  "noticeEmail": "Your email was changed",
+  "noticeEmailNow": "It is now {email}. Wasn't you?",
+  "@noticeEmailNow": {"placeholders": {"email": {"type": "String"}}},
+  "noticeAddToWatch": "Add to To Watch",
+  "noticeOnToWatch": "On your To Watch",
+  "noticeKeptTold": "On your To Watch. {name} knows.",
+  "@noticeKeptTold": {"description": "Notifications: after adding a film a friend recommended; the friend is told.", "placeholders": {"name": {"type": "String"}}},
+  "noticeRead": "Read it",
+  "noticeAsk": "Ask about it",
+  "noticeTalk": "Talk about it",
+  "noticeSeeList": "See the list",
+  "noticeAnswer": "Answer",
+  "noticeJoinIn": "Join in",
+  "noticeSeeResult": "See the result",
+  "noticePlan": "Pick an evening",
+  "noticeWatchNext": "Watch the next one",
+  "noticeSeeRace": "See the race",
+  "noticeCatchUp": "Catch up",
+  "noticeCongratulate": "Say well done",
+  "noticeSeeIt": "See it",
+  "noticeStartAgain": "Start again",
+  "noticeSaveBucket": "Save it",
+  "@noticeSaveBucket": {"description": "Notifications: saves the popcorn bucket before midnight. Not \"save to a list\"."},
+  "noticeSeeFilm": "See the film",
+  "noticeSeeStats": "See your stats",
+  "noticeSeeBoard": "See the board",
+  "noticeNotMe": "It wasn't me",
+  "noticeYouReplied": "You replied",
+  "noticeYouAreIn": "You're in",
+  "noticeDraftAsk": "What did you think of {film}?",
+  "@noticeDraftAsk": {"description": "Notifications: words put into the chat field for the person to send or change.", "placeholders": {"film": {"type": "String"}}},
+  "noticeDraftNight": "Movie night for {film}? Which evening suits you?",
+  "@noticeDraftNight": {"placeholders": {"film": {"type": "String"}}},
+  "noticeDraftWellDone": "Well done with {title}!",
+  "@noticeDraftWellDone": {"placeholders": {"title": {"type": "String"}}},
+  "noticeTabAnswers": "Answers",
+  "noticeTabYou": "You",
+  "noticeFewer": "Fewer like this",
+  "noticeQuietNow": "{part}: quiet from now on",
+  "@noticeQuietNow": {"placeholders": {"part": {"type": "String"}}},
+  "noticeSettingsHint": "What is off still waits in the list, without a number or a banner.",
+  "noticeSetFriends": "Friends and suggestions",
+  "noticeSetAnswers": "Answers and likes",
+  "noticeSetCommon": "Films in common",
+  "noticeSetChats": "Chats",
+  "noticeSetMe": "Popcorn, reminders and recaps",
+  "noticeSetMatch": "When you both want to see it",
+  "noticeSetMatchBody": "Tells you and a friend when the same film is on both your To Watch. Only with friends who turn this on too.",
+  "noticeSafetyNote": "Account safety is always on.",
+  "noticeNewMessages": "{count, plural, =1{1 new message} other{{count} new messages}}",
+  "@noticeNewMessages": {"placeholders": {"count": {"type": "int"}}},
+  "noticeAddedYou": "{name} added you to {group}",
+  "@noticeAddedYou": {"placeholders": {"name": {"type": "String"}, "group": {"type": "String"}}},
+  "noticeSayHello": "Say hello",
+  "noticeChoosing": "{group} is choosing",
+  "@noticeChoosing": {"placeholders": {"group": {"type": "String"}}},
+  "noticeVote": "Vote",
+  "noticeReacted": "{name} reacted to your message",
+  "@noticeReacted": {"placeholders": {"name": {"type": "String"}}},
+  "noticeShouldStay": "Should {group} stay?",
+  "@noticeShouldStay": {"placeholders": {"group": {"type": "String"}}},
+  "noticeOwnerLeaves": "The owner wants to leave. You have 24 hours.",
+  "noticeWhoOwns": "Who should own {group}?",
+  "@noticeWhoOwns": {"placeholders": {"group": {"type": "String"}}},
+  "noticeGroupStays": "The group stays. Choose someone.",
+  "noticeGroupYours": "{group} is yours now",
+  "@noticeGroupYours": {"placeholders": {"group": {"type": "String"}}},
+  "noticeHourToVote": "1 hour left to vote",
+  "topicEditTitle": "Edit your topic",
+  "commentEditTitle": "Edit your comment",
+  "editSaved": "Changes saved.",
+  "commentDeleteTitle": "Delete this comment?",
+  "commentDeleteBody": "It will be removed for everyone, along with its replies.",
+  "commentDeleted": "Comment deleted."
 }

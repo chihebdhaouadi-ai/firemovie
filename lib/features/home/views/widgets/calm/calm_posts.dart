@@ -4,6 +4,7 @@ import 'package:bootstrap_icons/bootstrap_icons.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../../../../core/theme/app_icons.dart';
 import '../../../../../core/session.dart';
 import '../../../../../core/auth/auth_gate.dart';
 import '../../../../../core/l10n_context.dart';
@@ -11,6 +12,8 @@ import '../../../../../core/motion.dart';
 import '../../../../../core/show_spoilers.dart';
 import '../../../../../core/theme/home_look.dart';
 import '../../../../../core/theme/post_look.dart';
+import '../../../../../core/widgets/app_toast.dart';
+import '../../../../../core/widgets/collection_action_snackbar.dart';
 import '../../../../film_reviews/data/review_repository.dart';
 import '../../../../film_reviews/data/take_actions_repository.dart';
 import '../../../../film_reviews/domain/film_reaction.dart';
@@ -38,6 +41,8 @@ import '../../../data/home_models.dart';
 import '../../home_navigation.dart';
 import '../film_tile.dart';
 import '../take_summary_card.dart' show TakeAvatar, relativeTakeTime;
+import '../../../../../core/widgets/ios_glass.dart';
+import '../ios_poster_flight.dart';
 import 'calm_controls.dart';
 import 'subject_search.dart';
 import '../../../../film_reviews/presentation/widgets/post_action.dart';
@@ -47,11 +52,16 @@ import '../../../../film_reviews/presentation/widgets/post_tag.dart';
 Future<void> openPost(
   BuildContext context,
   FeedItem item,
-  ReviewRepository reviews,
-) =>
+  ReviewRepository reviews, {
+  bool atReplies = false,
+}) =>
     Navigator.of(context).push<void>(
       MaterialPageRoute<void>(
-        builder: (_) => TopicDetailScreen(item: item, repository: reviews),
+        builder: (_) => TopicDetailScreen(
+          item: item,
+          repository: reviews,
+          openAtReplies: atReplies,
+        ),
       ),
     );
 
@@ -93,6 +103,13 @@ String postDetails(BuildContext context, FeedItem item) {
       : '$what, ${relativeTakeTime(context, createdAt)}';
 }
 
+/// The corners of a poster or a portrait, rounder the larger it is.
+double _cornerOf(BuildContext context, double width) => width > 150
+    ? 14
+    : width >= 80 && isGlassLook(context)
+        ? 12
+        : 8;
+
 /// A whole poster, never cropped, that opens its film.
 class CalmPoster extends StatelessWidget {
   const CalmPoster({super.key, required this.film, required this.width});
@@ -102,10 +119,11 @@ class CalmPoster extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final radius = width > 150 ? 12.0 : 8.0;
+    final radius = _cornerOf(context, width);
+    final tag = iosPosterTag(context, film.imdbId);
     return CalmTap(
       key: ValueKey('calm-poster-${film.imdbId}'),
-      onTap: () => openOverview(context, film),
+      onTap: () => openOverview(context, film, heroTag: tag),
       radius: radius,
       label: film.displayTitle,
       builder: (context, hovered) => CalmLift(
@@ -116,7 +134,11 @@ class CalmPoster extends StatelessWidget {
             borderRadius: BorderRadius.circular(radius),
             border: Border.all(color: HomeLook.line),
           ),
-          child: FilmPoster(film: film, width: width, radius: radius),
+          child: IosPosterHero(
+            tag: tag,
+            url: film.posterUrl,
+            child: FilmPoster(film: film, width: width, radius: radius),
+          ),
         ),
       ),
     );
@@ -140,7 +162,7 @@ class CalmPortrait extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final radius = width > 150 ? 12.0 : 8.0;
+    final radius = _cornerOf(context, width);
     return CalmTap(
       key: ValueKey('calm-person-${person.id}'),
       onTap: () => openTopicPerson(context, person),
@@ -172,20 +194,22 @@ class CalmWatchlistButton extends StatelessWidget {
   /// As wide as the lead poster it stands under.
   final bool prominent;
 
+  /// This film as it is on To Watch, if it is.
+  Film? _saved(HomeScreenState state) {
+    if (state is! HomeLoaded) return null;
+    final section = state.sections[HomeList.watchlist];
+    if (section is! SectionContent) return null;
+    return section.films
+        .where((other) => other.imdbId == film.imdbId)
+        .firstOrNull;
+  }
+
   @override
   Widget build(BuildContext context) {
     // Pages opened over the whole window have no Home above them.
     if (context.read<HomeBloc?>() == null) return const SizedBox.shrink();
     final l10n = context.l10n;
-    final saved = context.select<HomeBloc, Film?>((bloc) {
-      final state = bloc.state;
-      if (state is! HomeLoaded) return null;
-      final section = state.sections[HomeList.watchlist];
-      if (section is! SectionContent) return null;
-      return section.films
-          .where((other) => other.imdbId == film.imdbId)
-          .firstOrNull;
-    });
+    final saved = context.select<HomeBloc, Film?>((bloc) => _saved(bloc.state));
     final on = saved != null;
     // Seen already: nothing left to put off.
     final watched = context.select<HomeBloc, bool>((bloc) {
@@ -202,9 +226,22 @@ class CalmWatchlistButton extends StatelessWidget {
           !await signInFirst(context, context.l10n.authReasonFilm)) {
         return;
       }
-      bloc.add(on
-          ? HomeFilmRemoved(HomeList.watchlist, saved)
-          : HomeFilmAdded(HomeList.watchlist, film));
+      if (on) return bloc.add(HomeFilmRemoved(HomeList.watchlist, saved));
+      bloc.add(HomeFilmAdded(HomeList.watchlist, film));
+      if (!context.mounted) return;
+      ScaffoldMessenger.maybeOf(context)
+        ?..hideCurrentSnackBar()
+        ..showSnackBar(collectionActionSnackBar(
+          title: film.displayTitle,
+          said: l10n.findAddedSnackbar(l10n.homeWatchlistTitle),
+          posterUrl: film.posterUrl,
+          undoLabel: l10n.homeUndo,
+          onUndo: () {
+            final mine = _saved(bloc.state);
+            if (mine != null)
+              bloc.add(HomeFilmRemoved(HomeList.watchlist, mine));
+          },
+        ));
     }
 
     final key = ValueKey('calm-watchlist-${film.imdbId}');
@@ -245,9 +282,7 @@ class _Author extends StatelessWidget {
             take.authorName,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: PostLook.name.copyWith(
-              decoration: hovered ? TextDecoration.underline : null,
-            ),
+            style: hoverStyle(context, PostLook.name, hovered: hovered),
           );
       final kind = PostTag(
         topicTagLabel(context.l10n, take.tag),
@@ -326,13 +361,13 @@ class _Actions extends StatelessWidget {
     required this.item,
     required this.reviews,
     required this.onChanged,
-    required this.onOpen,
+    required this.onReplies,
   });
 
   final FeedItem item;
   final ReviewRepository reviews;
   final ValueChanged<Take> onChanged;
-  final VoidCallback onOpen;
+  final VoidCallback onReplies;
 
   @override
   Widget build(BuildContext context) {
@@ -358,13 +393,16 @@ class _Actions extends StatelessWidget {
                 key: ValueKey('calm-replies-${take.id}'),
                 icon: BootstrapIcons.chat,
                 label: l10n.homeReplies(take.commentCount),
-                text: l10n.homeReplies(take.commentCount),
-                onTap: onOpen,
+                // The iPhone's cards are narrower: the number, as the heart.
+                text: isGlassPhone(context)
+                    ? PostAction.count(take.commentCount)
+                    : l10n.homeReplies(take.commentCount),
+                onTap: onReplies,
               ),
               const SizedBox(width: 8),
               PostAction(
                 key: ValueKey('calm-send-${take.id}'),
-                icon: BootstrapIcons.send,
+                icon: AppIcons.share,
                 label: l10n.takeActionShare,
                 onTap: () => showShareTakeSheet(
                   context,
@@ -391,7 +429,13 @@ mixin _PostState<T extends StatefulWidget> on State<T> {
   ValueChanged<Take>? get onKept;
 
   void keep(Take take) {
-    setState(() => item = FeedItem(film: item.film, take: take));
+    // "Undo" can come after the post has scrolled away.
+    if (!mounted) return;
+    setState(() {
+      item = FeedItem(film: item.film, take: take);
+      // Put away by its author, and back again with Undo.
+      removed = take.isArchived;
+    });
     onKept?.call(take);
   }
 
@@ -419,6 +463,7 @@ class CalmPost extends StatelessWidget {
     required this.item,
     required this.reviews,
     this.onOpen,
+    this.onOpenReplies,
     this.onRemoved,
     this.onChanged,
   });
@@ -428,6 +473,9 @@ class CalmPost extends StatelessWidget {
 
   /// Opens the post's page; its own way when left out.
   final VoidCallback? onOpen;
+
+  /// Opens it at its replies; as [onOpen] when left out.
+  final VoidCallback? onOpenReplies;
 
   /// Called once the author deleted it from the ⋮ menu.
   final VoidCallback? onRemoved;
@@ -441,12 +489,14 @@ class CalmPost extends StatelessWidget {
           item: item,
           reviews: reviews,
           onOpen: onOpen,
+          onOpenReplies: onOpenReplies,
           onRemoved: onRemoved,
           onChanged: onChanged)
       : CalmTopicCard(
           item: item,
           reviews: reviews,
           onOpen: onOpen,
+          onOpenReplies: onOpenReplies,
           onRemoved: onRemoved,
           onChanged: onChanged);
 }
@@ -464,6 +514,7 @@ class CalmTakeCard extends StatefulWidget {
     required this.item,
     required this.reviews,
     this.onOpen,
+    this.onOpenReplies,
     this.onRemoved,
     this.onChanged,
   });
@@ -471,6 +522,7 @@ class CalmTakeCard extends StatefulWidget {
   final FeedItem item;
   final ReviewRepository reviews;
   final VoidCallback? onOpen;
+  final VoidCallback? onOpenReplies;
   final VoidCallback? onRemoved;
 
   /// The post after a heart, a vote or an edit.
@@ -509,6 +561,10 @@ class _CalmTakeCardState extends State<CalmTakeCard>
     final feelings = take.authorFeelings;
     final open = widget.onOpen ??
         () => unawaited(openPost(context, item, widget.reviews));
+    final replies = widget.onOpenReplies ??
+        widget.onOpen ??
+        () => unawaited(openPost(context, item, widget.reviews,
+            atReplies: isGlassPhone(context)));
 
     final said = _Words(
       item: item,
@@ -534,8 +590,7 @@ class _CalmTakeCardState extends State<CalmTakeCard>
                 item.film.displayTitle,
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
-                style: PostLook.title.copyWith(
-                    decoration: hovered ? TextDecoration.underline : null),
+                style: hoverStyle(context, PostLook.title, hovered: hovered),
               ),
             ),
           ),
@@ -549,7 +604,7 @@ class _CalmTakeCardState extends State<CalmTakeCard>
     // Open on the page, as topics are; a line between posts is enough.
     return Padding(
       key: ValueKey('calm-take-${take.id}'),
-      padding: PostLook.padding,
+      padding: PostLook.paddingOf(context),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -576,7 +631,7 @@ class _CalmTakeCardState extends State<CalmTakeCard>
             item: item,
             reviews: widget.reviews,
             onChanged: keep,
-            onOpen: open,
+            onReplies: replies,
           ),
         ],
       ),
@@ -634,6 +689,7 @@ class CalmTopicCard extends StatefulWidget {
     required this.item,
     required this.reviews,
     this.onOpen,
+    this.onOpenReplies,
     this.onRemoved,
     this.onChanged,
   });
@@ -641,6 +697,7 @@ class CalmTopicCard extends StatefulWidget {
   final FeedItem item;
   final ReviewRepository reviews;
   final VoidCallback? onOpen;
+  final VoidCallback? onOpenReplies;
   final VoidCallback? onRemoved;
 
   /// The post after a heart, a vote or an edit.
@@ -681,6 +738,10 @@ class _CalmTopicCardState extends State<CalmTopicCard>
     final take = item.take;
     final open = widget.onOpen ??
         () => unawaited(openPost(context, item, widget.reviews));
+    final replies = widget.onOpenReplies ??
+        widget.onOpen ??
+        () => unawaited(openPost(context, item, widget.reviews,
+            atReplies: isGlassPhone(context)));
 
     final words = Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -701,6 +762,8 @@ class _CalmTopicCardState extends State<CalmTopicCard>
           onOpen: open,
           onChanged: keep,
           onRevealed: () => setState(() => _revealed = true),
+          // It has the whole card's width, under the words and the poster.
+          withPhoto: false,
           titleStyle: PostLook.title,
           // A few words without a title are one themselves.
           bodyStyle: take.title.trim().isEmpty && take.body.trim().length <= 140
@@ -709,9 +772,18 @@ class _CalmTopicCardState extends State<CalmTopicCard>
         ),
       ],
     );
+    final shown = !take.spoiler || take.isMine || _revealed || showSpoilers;
+    final photo = switch (take.imageUrl) {
+      final url? when url.isNotEmpty && shown => url,
+      _ => null,
+    };
+    final video = shown ? take.videoUrl : null;
+    // A poster as high as the words: a larger one would leave a hole beside
+    // the picture. Small from the start where a spoiler still hides it.
+    final small = (take.imageUrl?.isNotEmpty ?? false) || take.videoUrl != null;
     return Padding(
       key: ValueKey('calm-topic-${take.id}'),
-      padding: PostLook.padding,
+      padding: PostLook.paddingOf(context),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -731,29 +803,37 @@ class _CalmTopicCardState extends State<CalmTopicCard>
                 if (take.person case final person?)
                   CalmPortrait(
                     person: person,
-                    width: PostLook.posterWidth,
-                    height: PostLook.posterHeight,
+                    width: small
+                        ? PostLook.smallPosterWidth
+                        : PostLook.posterWidth,
+                    height: small
+                        ? PostLook.smallPosterHeight
+                        : PostLook.posterHeight,
                   )
                 else
-                  CalmPoster(film: item.film, width: PostLook.posterWidth),
+                  CalmPoster(
+                      film: item.film,
+                      width: small
+                          ? PostLook.smallPosterWidth
+                          : PostLook.posterWidth),
               ],
             )
           else
             words,
-          if (take.videoUrl case final url?
-              when !take.spoiler ||
-                  take.isMine ||
-                  _revealed ||
-                  showSpoilers) ...[
-            const SizedBox(height: 18),
-            TopicVideo(url: url),
+          if (photo != null) ...[
+            const SizedBox(height: 16),
+            TakePhoto(url: photo),
+          ],
+          if (video != null) ...[
+            const SizedBox(height: 16),
+            TopicVideo(url: video),
           ],
           const SizedBox(height: 20),
           _Actions(
             item: item,
             reviews: widget.reviews,
             onChanged: keep,
-            onOpen: open,
+            onReplies: replies,
           ),
         ],
       ),
@@ -772,12 +852,16 @@ class _Words extends StatefulWidget {
     required this.titleStyle,
     required this.bodyStyle,
     this.withTitle = true,
+    this.withPhoto = true,
     this.onRevealed,
   });
 
   /// Whether the post's own title shows. Words that are only a title always
   /// do.
   final bool withTitle;
+
+  /// Whether the post's photo stands under its words.
+  final bool withPhoto;
 
   /// Called when a covered spoiler is asked for.
   final VoidCallback? onRevealed;
@@ -843,7 +927,8 @@ class _WordsState extends State<_Words> with FollowsShowSpoilers {
                   ),
           ),
         ),
-        if (take.imageUrl case final url? when url.isNotEmpty) ...[
+        if (take.imageUrl case final url?
+            when widget.withPhoto && url.isNotEmpty) ...[
           const SizedBox(height: 16),
           TakePhoto(url: url),
         ],
@@ -943,7 +1028,7 @@ class _CalmPollState extends State<CalmPoll> {
       if (mounted) widget.onChanged(saved);
     } catch (_) {
       if (mounted) widget.onChanged(before);
-      messenger?.showSnackBar(SnackBar(content: Text(failed)));
+      messenger?.toastFailed(failed);
     } finally {
       _saving = false;
     }

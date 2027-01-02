@@ -19,6 +19,7 @@ import '../reaction_labels.dart';
 import '../state/movie_reviews_cubit.dart';
 import 'take_actions.dart';
 import 'take_text_block.dart';
+import '../../data/take_actions_repository.dart';
 
 class TakeCard extends StatefulWidget {
   const TakeCard({
@@ -116,6 +117,32 @@ class _TakeCardState extends State<TakeCard> {
       _comments = [...?_comments, comment];
       _replyTo = null;
       _input.clear();
+    });
+  }
+
+  Future<void> _editComment(TakeComment comment) async {
+    final saved = await showEditCommentSheet(
+      context,
+      comment: comment,
+      save: (body) =>
+          ApiTakeActionsRepository().editComment(comment.id, body: body),
+    );
+    if (saved == null || !mounted) return;
+    setState(() => _comments = [
+          for (final old in _comments ?? const <TakeComment>[])
+            old.id == saved.id ? saved : old,
+        ]);
+  }
+
+  Future<void> _deleteComment(TakeComment comment) async {
+    final deleted = await confirmDeleteComment(
+      context,
+      delete: () => ApiTakeActionsRepository().deleteComment(comment.id),
+    );
+    if (!deleted || !mounted) return;
+    setState(() {
+      _comments = withoutComment(_comments ?? const [], comment.id);
+      if (_comments!.every((left) => left.id != _replyTo?.id)) _replyTo = null;
     });
   }
 
@@ -233,7 +260,7 @@ class _TakeCardState extends State<TakeCard> {
                     vertical: true,
                     reviews: context.read<MovieReviewsCubit>().repository,
                     onSaved: context.read<MovieReviewsCubit>().takeChanged,
-                    onEdited: context.read<MovieReviewsCubit>().takeEdited,
+                    onEdited: context.read<MovieReviewsCubit>().takeChanged,
                     onDeleted: context.read<MovieReviewsCubit>().takeDeleted,
                   ),
                 ),
@@ -341,7 +368,12 @@ class _TakeCardState extends State<TakeCard> {
               ),
             )
           else
-            CommentThread(comments: comments, onReply: _startReply),
+            CommentThread(
+              comments: comments,
+              onReply: _startReply,
+              onEdit: _editComment,
+              onDelete: _deleteComment,
+            ),
           SizedBox(height: tokens.spaceSm),
           CommentComposer(
             controller: _input,

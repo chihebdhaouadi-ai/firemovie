@@ -5,6 +5,8 @@ import 'package:flutter/material.dart';
 
 import '../../../../core/show_spoilers.dart';
 import '../../../../core/l10n_context.dart';
+import '../../../../core/motion.dart';
+import '../../../../core/widgets/ios_glass.dart';
 import '../../../../core/theme/home_look.dart';
 import '../../../../core/theme/post_look.dart';
 import '../../../film_reviews/data/review_repository.dart';
@@ -50,9 +52,37 @@ class ProfileTakes extends StatelessWidget {
                 item: items[index],
                 reviews: reviews,
                 showAuthor: showAuthor,
+                narrow: constraints.maxWidth / columns < 480,
                 onClosed: onClosed,
               );
           // Two by two, read across, newest first.
+          if (isGlassLook(context)) {
+            const gap = 16.0;
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                for (var i = 0; i < items.length; i += columns) ...[
+                  if (i > 0) const SizedBox(height: gap),
+                  // Cards beside each other are as tall as the taller one.
+                  IntrinsicHeight(
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        for (var k = i; k < i + columns; k++) ...[
+                          if (k > i) const SizedBox(width: gap),
+                          Expanded(
+                            child: k < items.length
+                                ? card(k)
+                                : const SizedBox.shrink(),
+                          ),
+                        ],
+                      ],
+                    ),
+                  ),
+                ],
+              ],
+            );
+          }
           return Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
@@ -88,25 +118,26 @@ class _TakeCard extends StatelessWidget {
     required this.item,
     required this.reviews,
     required this.showAuthor,
+    required this.narrow,
     this.onClosed,
   });
 
   final FeedItem item;
   final ReviewRepository reviews;
   final bool showAuthor;
+
+  /// Too little room for the words beside the film.
+  final bool narrow;
   final VoidCallback? onClosed;
 
   @override
   Widget build(BuildContext context) => ValueListenableBuilder<bool>(
         valueListenable: ShowSpoilers.current,
-        builder: (context, showSpoilers, _) => LayoutBuilder(
-          builder: (context, constraints) => PostTextSize(
-            // Under the same width as in Explore the words go under the film.
-            child: Builder(
-              builder: (context) => _card(context,
-                  showSpoilers: showSpoilers,
-                  narrow: constraints.maxWidth < 480),
-            ),
+        builder: (context, showSpoilers, _) => PostTextSize(
+          // Under the same width as in Explore the words go under the film.
+          child: Builder(
+            builder: (context) =>
+                _card(context, showSpoilers: showSpoilers, narrow: narrow),
           ),
         ),
       );
@@ -191,9 +222,10 @@ class _TakeCard extends StatelessWidget {
     return CalmTap(
       onTap: () => unawaited(
           openPost(context, item, reviews).then((_) => onClosed?.call())),
-      radius: 12,
-      builder: (context, hovered) => Padding(
-        padding: const EdgeInsets.symmetric(vertical: 24),
+      radius: isGlassLook(context) ? 24 : 12,
+      builder: (context, hovered) => _onGround(
+        context,
+        hovered: hovered,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
@@ -245,6 +277,28 @@ class _TakeCard extends StatelessWidget {
       ),
     );
   }
+
+  /// A card, as posts are on Explore; Android parts them with lines.
+  Widget _onGround(
+    BuildContext context, {
+    required bool hovered,
+    required Widget child,
+  }) =>
+      isGlassLook(context)
+          ? AnimatedContainer(
+              duration: calmMotion(HomeLook.hover),
+              padding: EdgeInsets.all(isGlassPhone(context) ? 16 : 22),
+              decoration: BoxDecoration(
+                color: hovered ? HomeLook.cardHover : HomeLook.card,
+                borderRadius: BorderRadius.circular(24),
+                border: Border.all(color: HomeLook.line),
+              ),
+              child: child,
+            )
+          : Padding(
+              padding: const EdgeInsets.symmetric(vertical: 24),
+              child: child,
+            );
 
   Widget _fact(IconData icon, String count, String label) => Semantics(
         label: label,

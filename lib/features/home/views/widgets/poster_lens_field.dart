@@ -187,7 +187,7 @@ class _PosterLensFieldState extends State<PosterLensField>
   /// Starts the rings, unless the system asks for less motion.
   void _startRipple() {
     if (_ripple.isAnimating) return;
-    if (MediaQuery.disableAnimationsOf(context)) return;
+    if (!motionEnabled(context)) return;
     _ripple.repeat();
   }
 

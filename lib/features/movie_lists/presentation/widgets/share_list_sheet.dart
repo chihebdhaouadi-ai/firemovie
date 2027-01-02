@@ -1,6 +1,7 @@
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 
+import '../../../../core/widgets/app_toast.dart';
 import '../../../../core/widgets/shimmer_loading.dart';
 import '../../../../core/widgets/app_sheet.dart';
 import '../../../../core/auth/auth_gate.dart';
@@ -12,6 +13,7 @@ import '../../../social/data/social_models.dart';
 import '../../../social/data/social_repository.dart';
 import '../../data/movie_list.dart';
 import '../../data/movie_list_repository.dart';
+import '../../../home/views/widgets/calm/calm_controls.dart';
 
 /// Sends something to the friends picked, with a note; returns how many.
 typedef SendToFriends = Future<int> Function(
@@ -65,7 +67,7 @@ Future<void> showShareSheet(
     ),
   );
   if (sent != null && sent > 0) {
-    messenger?.showSnackBar(SnackBar(content: Text(l10n.takeShareSent(sent))));
+    messenger?.toast(l10n.takeShareSent(sent));
   }
 }
 
@@ -150,14 +152,10 @@ class _ShareListSheetState extends State<ShareListSheet> {
 
     final Widget body;
     if (_loadFailed) {
-      body = Row(
-        children: [
-          Expanded(
-            child: Text(l10n.takeShareFriendsFailed,
-                style: TextStyle(color: LuxeColors.muted)),
-          ),
-          TextButton(onPressed: _load, child: Text(l10n.reviewRetry)),
-        ],
+      body = RetryNote(
+        text: l10n.takeShareFriendsFailed,
+        action: l10n.reviewRetry,
+        onRetry: _load,
       );
     } else if (friends == null) {
       body = Padding(

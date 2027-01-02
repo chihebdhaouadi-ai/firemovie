@@ -2,12 +2,17 @@ import 'package:bootstrap_icons/bootstrap_icons.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 
+import '../../../streak/views/streak_button.dart';
+import '../../../../core/widgets/bee_face.dart';
 import '../../../../core/widgets/brand.dart';
+import '../../../../core/ios_motion.dart';
 import '../../../../core/l10n_context.dart';
 import '../../../../core/motion.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/theme/home_look.dart';
+import '../../../../core/theme/ios_icons.dart';
 import '../../../../core/widgets/luxe_palette.dart';
+import '../../../social/views/notices/notice_bell.dart';
 import 'calm/calm_controls.dart';
 import 'calm/compose_line.dart' show WriterFace;
 
@@ -86,22 +91,21 @@ class DesktopSideNav extends StatelessWidget {
   final bool showLabels;
   final VoidCallback? onLogoTap;
 
-  static const labelledWidth = 244.0;
-  static const railWidth = 76.0;
+  /// With the room round the panel, which floats beside the pages.
+  static const labelledWidth = 296.0;
+  static const railWidth = 108.0;
+  static const _margin = 16.0;
 
   @override
   Widget build(BuildContext context) {
+    if (calm) return _panel(context);
     final tokens = context.tokens;
     return Container(
       key: const ValueKey('desktop-side-nav'),
       width: showLabels ? labelledWidth : railWidth,
       decoration: BoxDecoration(
-        color: calm ? HomeLook.background : AppColors.background,
-        border: calm
-            ? null
-            : BorderDirectional(
-                end: BorderSide(color: LuxeColors.hair),
-              ),
+        color: AppColors.background,
+        border: BorderDirectional(end: BorderSide(color: LuxeColors.hair)),
       ),
       child: SafeArea(
         child: Padding(
@@ -109,80 +113,236 @@ class DesktopSideNav extends StatelessWidget {
             horizontal: showLabels ? tokens.spaceMd : tokens.spaceSm,
             vertical: tokens.spaceLg,
           ),
-          child: calm
-              ? _calm(context)
-              : Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    _Wordmark(compact: !showLabels, onTap: onLogoTap),
-                    SizedBox(height: tokens.spaceLg + tokens.spaceSm),
-                    for (final item in items)
-                      _NavRow(item: item, showLabel: showLabels),
-                    if (action case final action?) ...[
-                      SizedBox(height: tokens.spaceMd),
-                      _ActionButton(action: action, showLabel: showLabels),
-                    ],
-                    const Spacer(),
-                    for (final item in footer)
-                      _NavRow(item: item, showLabel: showLabels),
-                  ],
-                ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              _Wordmark(compact: !showLabels, onTap: onLogoTap),
+              SizedBox(height: tokens.spaceLg + tokens.spaceSm),
+              for (final item in items)
+                _NavRow(item: item, showLabel: showLabels),
+              if (action case final action?) ...[
+                SizedBox(height: tokens.spaceMd),
+                _ActionButton(action: action, showLabel: showLabels),
+              ],
+              const Spacer(),
+              for (final item in footer)
+                _NavRow(item: item, showLabel: showLabels),
+            ],
+          ),
         ),
       ),
     );
   }
 
-  /// Destinations and Post, which scroll on very low windows, over the
-  /// person, who stays at the bottom.
-  Widget _calm(BuildContext context) => Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Expanded(
-            child: SingleChildScrollView(
-              primary: false,
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  for (final item in items)
+  /// The calm look: a panel of its own, rounded, a little in from the window's
+  /// edges. Pictures of the pages run on behind it, so it is see-through.
+  Widget _panel(BuildContext context) {
+    final dark = Theme.of(context).brightness == Brightness.dark;
+    return SizedBox(
+      key: const ValueKey('desktop-side-nav'),
+      width: showLabels ? labelledWidth : railWidth,
+      child: Padding(
+        padding: const EdgeInsets.all(_margin),
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            color: dark ? const Color(0xB81A1A19) : const Color(0xD9FFFFFF),
+            borderRadius: BorderRadius.circular(28),
+            border: Border.all(color: HomeLook.line),
+            boxShadow: [
+              BoxShadow(
+                color: Color(dark ? 0x40000000 : 0x12000000),
+                blurRadius: 40,
+                offset: const Offset(0, 12),
+              ),
+            ],
+          ),
+          child: Padding(
+            padding: EdgeInsets.fromLTRB(showLabels ? 14 : 10, 16,
+                showLabels ? 14 : 10, showLabels ? 14 : 12),
+            child: _calm(context),
+          ),
+        ),
+      ),
+    );
+  }
+
+  /// The wordmark, then destinations and Post, which scroll on very low
+  /// windows, over the light and the person, who stay at the bottom.
+  Widget _calm(BuildContext context) {
+    final places = [
+      for (final item in items)
+        if (item.id != _themeId) item,
+    ];
+    return LayoutBuilder(
+        builder: (context, constraints) => Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                _Mark(compact: !showLabels, onTap: onLogoTap),
+                const SizedBox(height: 14),
+                Expanded(
+                  child: SingleChildScrollView(
+                    primary: false,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        _Places(items: places, showLabels: showLabels),
+                        if (onPost case final onPost?)
+                          Padding(
+                            padding: const EdgeInsets.only(top: 14),
+                            child: _PostButton(
+                                onTap: onPost, showLabel: showLabels),
+                          ),
+                      ],
+                    ),
+                  ),
+                ),
+                // Members only: a guest has no bucket.
+                if (onPost != null)
+                  StreakTile(
+                      labels: showLabels,
+                      roomy: constraints.maxHeight >= _roomy),
+                for (final item in items)
+                  if (item.id == _themeId)
                     KeyedSubtree(
-                      key: switch (item.id) {
-                        null => null,
-                        final id when id.startsWith('calm-') => ValueKey(id),
-                        final id => ValueKey('tour-nav-$id'),
-                      },
+                      key: ValueKey(item.id!),
                       child: _CalmNavRow(item: item, showLabel: showLabels),
                     ),
-                  if (onPost case final onPost?)
-                    Padding(
-                      padding: const EdgeInsets.only(top: 12),
-                      child: showLabels
-                          ? CalmPill(
-                              key: const ValueKey('calm-post'),
-                              text: context.l10n.homePost,
-                              tone: CalmPillTone.ink,
-                              height: 48,
-                              expand: true,
-                              onTap: onPost,
-                            )
-                          : Center(
-                              child: CalmPill(
-                                key: const ValueKey('calm-post'),
-                                icon: BootstrapIcons.plus_lg,
-                                label: context.l10n.homePost,
-                                tooltip: context.l10n.homePost,
-                                tone: CalmPillTone.ink,
-                                height: 48,
-                                onTap: onPost,
-                              ),
-                            ),
-                    ),
-                ],
+                for (final item in footer)
+                  _Me(item: item, showLabel: showLabels),
+              ],
+            ));
+  }
+
+  /// A panel this high has room for the large bucket.
+  static const _roomy = 600.0;
+
+  static const _themeId = 'calm-theme';
+}
+
+/// The way home: the wordmark, or the bee where there is no room for it.
+class _Mark extends StatelessWidget {
+  const _Mark({required this.compact, required this.onTap});
+
+  final bool compact;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) => CalmTap(
+        onTap: onTap,
+        radius: 16,
+        label: context.l10n.navHome,
+        builder: (context, _) => SizedBox(
+          height: 48,
+          child: Align(
+            alignment:
+                compact ? Alignment.center : AlignmentDirectional.centerStart,
+            child: Padding(
+              padding: EdgeInsetsDirectional.only(start: compact ? 0 : 12),
+              child: BrandLogo(nameless: compact, height: compact ? 34 : 32),
+            ),
+          ),
+        ),
+      );
+}
+
+/// The destinations, with one ground that slides to the open one.
+class _Places extends StatelessWidget {
+  const _Places({required this.items, required this.showLabels});
+
+  final List<DesktopNavItem> items;
+  final bool showLabels;
+
+  static const _step = _CalmNavRow.height + _CalmNavRow.gap;
+
+  @override
+  Widget build(BuildContext context) {
+    final at = items.indexWhere((item) => item.selected);
+    return Stack(
+      children: [
+        // Kept where it was while a page of no destination is open.
+        AnimatedPositioned(
+          key: const ValueKey('side-nav-ground'),
+          duration: motionDuration(context, IosMotion.move),
+          curve: IosMotion.spring,
+          top: (at < 0 ? 0 : at) * _step,
+          left: 0,
+          right: 0,
+          height: _CalmNavRow.height,
+          child: AnimatedOpacity(
+            duration: calmMotion(HomeLook.hover),
+            opacity: at < 0 ? 0 : 1,
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                color: HomeLook.fill,
+                borderRadius: BorderRadius.circular(_CalmNavRow.radius),
               ),
             ),
           ),
-          for (final item in footer) _Me(item: item, showLabel: showLabels),
-        ],
-      );
+        ),
+        Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            for (final item in items)
+              KeyedSubtree(
+                key: switch (item.id) {
+                  null => null,
+                  final id when id.startsWith('calm-') => ValueKey(id),
+                  final id => ValueKey('tour-nav-$id'),
+                },
+                child: _CalmNavRow(item: item, showLabel: showLabels),
+              ),
+          ],
+        ),
+      ],
+    );
+  }
+}
+
+/// Post, with the bee that stands for it on phones.
+class _PostButton extends StatelessWidget {
+  const _PostButton({required this.onTap, required this.showLabel});
+
+  final VoidCallback onTap;
+  final bool showLabel;
+
+  @override
+  Widget build(BuildContext context) {
+    final post = context.l10n.homePost;
+    return CalmTap(
+      key: const ValueKey('calm-post'),
+      onTap: onTap,
+      radius: 24,
+      label: post,
+      tooltip: showLabel ? null : post,
+      builder: (context, hovered) => AnimatedContainer(
+        duration: calmMotion(HomeLook.hover),
+        height: 48,
+        alignment: Alignment.center,
+        decoration: BoxDecoration(
+          color: HomeLook.ink.withValues(alpha: hovered ? .88 : 1),
+          borderRadius: BorderRadius.circular(24),
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            BeeFace(
+              size: 25,
+              color: HomeLook.background,
+              eyeColor: HomeLook.ink,
+            ),
+            if (showLabel) ...[
+              const SizedBox(width: 9),
+              Text(
+                post,
+                style: HomeLook.text(15,
+                    weight: FontWeight.w600, color: HomeLook.background),
+              ),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
 }
 
 class _CalmNavRow extends StatelessWidget {
@@ -191,48 +351,66 @@ class _CalmNavRow extends StatelessWidget {
   final DesktopNavItem item;
   final bool showLabel;
 
+  static const height = 46.0;
+  static const gap = 4.0;
+  static const radius = 16.0;
+
   @override
   Widget build(BuildContext context) {
     final selected = item.selected;
     final badge = item.badge;
     return Padding(
-      padding: const EdgeInsets.only(bottom: 4),
+      padding: const EdgeInsets.only(bottom: gap),
       child: CalmTap(
         onTap: item.onTap,
-        radius: 24,
+        radius: radius,
         selected: selected,
         label: badge > 0 ? '${item.label}, $badge' : item.label,
         tooltip: showLabel ? null : item.label,
         builder: (context, hovered) {
           final ink = selected || hovered ? HomeLook.ink : HomeLook.body;
-          final icon = Icon(
-              selected ? (item.selectedIcon ?? item.icon) : item.icon,
+          final icon = AnimatedSwitcher(
+            duration: motionDuration(context, IosMotion.release),
+            switchInCurve: IosMotion.spring,
+            // The old one is gone before the new one is seen twice.
+            switchOutCurve: const Interval(.7, 1),
+            transitionBuilder: (child, shown) => ScaleTransition(
+              scale: Tween<double>(begin: .7, end: 1).animate(shown),
+              child: child,
+            ),
+            child: Icon(
+              platformIcon(context,
+                  selected ? (item.selectedIcon ?? item.icon) : item.icon),
+              key: ValueKey(selected),
               size: 21,
-              color: ink);
+              color: selected ? HomeLook.accent : ink,
+            ),
+          );
           return AnimatedContainer(
             duration: calmMotion(HomeLook.hover),
-            height: 48,
-            padding: EdgeInsets.symmetric(horizontal: showLabel ? 14 : 0),
+            height: height,
+            padding: EdgeInsets.symmetric(horizontal: showLabel ? 13 : 0),
             decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(24),
-              color: selected || hovered
-                  ? HomeLook.soft
-                  : HomeLook.soft.withValues(alpha: 0),
+              borderRadius: BorderRadius.circular(radius),
+              // The chosen one lies on the ground that slides under it.
+              color: hovered && !selected
+                  ? HomeLook.fill
+                  : HomeLook.fill.withValues(alpha: 0),
             ),
             child: showLabel
                 ? Row(
                     children: [
-                      icon,
-                      const SizedBox(width: 16),
+                      SizedBox(
+                          width: 24,
+                          child: BellSwing(count: badge, child: icon)),
+                      const SizedBox(width: 13),
                       Expanded(
                         child: Text(
                           item.label,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: HomeLook.text(15,
-                              weight:
-                                  selected ? FontWeight.w500 : FontWeight.w500,
-                              color: ink),
+                          style: HomeLook.text(16,
+                              weight: FontWeight.w500, color: ink),
                         ),
                       ),
                       if (badge > 0)
@@ -244,7 +422,7 @@ class _CalmNavRow extends StatelessWidget {
                 : Stack(
                     alignment: Alignment.center,
                     children: [
-                      icon,
+                      BellSwing(count: badge, child: icon),
                       if (badge > 0 || item.dot)
                         const Align(
                           alignment: AlignmentDirectional(.38, -.5),
@@ -303,26 +481,26 @@ class _Me extends StatelessWidget {
   Widget build(BuildContext context) => CalmTap(
         key: item.id == null ? null : ValueKey(item.id!),
         onTap: item.onTap,
-        radius: 30,
+        radius: 20,
         selected: item.selected,
         label: item.name == null ? item.label : '${item.label}, ${item.name}',
         tooltip: showLabel ? null : item.label,
         builder: (context, hovered) => AnimatedContainer(
           duration: calmMotion(HomeLook.hover),
-          height: 60,
-          padding: EdgeInsets.symmetric(horizontal: showLabel ? 10 : 0),
+          height: 56,
+          padding: EdgeInsets.symmetric(horizontal: showLabel ? 8 : 0),
           decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(30),
+            borderRadius: BorderRadius.circular(20),
             color: item.selected || hovered
-                ? HomeLook.soft
-                : HomeLook.soft.withValues(alpha: 0),
+                ? HomeLook.fill
+                : HomeLook.fill.withValues(alpha: 0),
           ),
           child: Row(
             mainAxisAlignment:
                 showLabel ? MainAxisAlignment.start : MainAxisAlignment.center,
             children: [
               // A plain figure until the name is here.
-              WriterFace(name: item.name, url: item.avatarUrl, size: 40),
+              WriterFace(name: item.name, url: item.avatarUrl, size: 38),
               if (showLabel) ...[
                 const SizedBox(width: 12),
                 Expanded(

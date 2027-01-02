@@ -4,6 +4,7 @@ import 'package:film_wise_mobile/core/theme/app_theme.dart';
 import 'package:film_wise_mobile/features/find/data/api_client.dart';
 import 'package:film_wise_mobile/features/find/data/find_repository.dart';
 import 'package:film_wise_mobile/features/find/data/movie.dart';
+import 'package:film_wise_mobile/features/home/views/widgets/calm/calm_controls.dart';
 import 'package:film_wise_mobile/features/social/data/social_models.dart';
 import 'package:film_wise_mobile/features/social/data/social_repository.dart';
 import 'package:film_wise_mobile/features/social/views/movie_suggestion_screen.dart';
@@ -255,38 +256,47 @@ void main() {
           return onCall?.call(request) ?? http.Response('', 204);
         });
 
-    testWidgets('the filter keeps takes, topics or lists', (tester) async {
-      final take = takeNotif(1);
-      (take['take'] as Map<String, dynamic>)['tag'] = 'review';
+    testWidgets('parts with something in them narrow the list down',
+        (tester) async {
       final list = takeNotif(3, kind: 'list_mention')
         ..['take'] = null
         ..['list'] = {'id': 9, 'name': 'Rainy night'};
-      await pumpNotifications(
-          tester, serve([take, takeNotif(2, kind: 'take_mention'), list], []));
+      await pumpNotifications(tester,
+          serve([takeNotif(1), takeNotif(2, kind: 'take_mention'), list], []));
       await tester.pumpAndSettle();
-      Finder row(int id) => find.byKey(ValueKey('notification-$id'));
+      Finder card(int id) => find.byKey(ValueKey('notification-$id'));
       expect(find.textContaining('Rainy night', findRichText: true),
           findsOneWidget);
-      for (final (about, id) in [('takes', 1), ('topics', 2), ('lists', 3)]) {
-        await tester.tap(find.byKey(const Key('notifications-filter')));
-        await tester.pumpAndSettle();
-        await tester.tap(find.byKey(Key('notifications-about-$about')));
-        await tester.pumpAndSettle();
-        for (final other in [1, 2, 3]) {
-          expect(row(other), other == id ? findsOneWidget : findsNothing,
-              reason: '$about $other');
-        }
-      }
-      // Mentions in lists are mentions too; Requests drops the filter.
-      await tester.tap(find.byKey(const Key('notifications-tab-mentions')));
+      // Nothing came about challenges, so there is no way to look for it.
+      expect(
+          find.byKey(const Key('notifications-part-challenges')), findsNothing);
+
+      await tester.tap(find.byKey(const Key('notifications-part-answers')));
       await tester.pumpAndSettle();
-      expect(row(3), findsOneWidget);
+      expect([
+        for (final id in [1, 2, 3]) card(id).evaluate().length
+      ], [
+        0,
+        1,
+        1
+      ]);
+      await tester.tap(find.byKey(const Key('notifications-part-friends')));
+      await tester.pumpAndSettle();
+      expect([
+        for (final id in [1, 2, 3]) card(id).evaluate().length
+      ], [
+        1,
+        0,
+        0
+      ]);
     });
 
-    testWidgets(
-        'groups requests, new and earlier, with unread counts on the tabs',
+    testWidgets('new ones first, then by day, with how many are unread',
         (tester) async {
       final calls = <String>[];
+      tester.view.physicalSize = const Size(900, 2400);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
       await pumpNotifications(
         tester,
         serve([
@@ -299,30 +309,29 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text(_en.notificationFriendRequest('kira')), findsOneWidget);
-      expect(find.text(_en.notificationsGroupRequests), findsOneWidget);
       expect(find.text(_en.notificationsGroupNew), findsOneWidget);
-      expect(find.text(_en.notificationsGroupEarlier), findsOneWidget);
+      // Three hours ago is today, or this week just after midnight.
+      final now = DateTime.now();
+      final today = now.subtract(const Duration(hours: 3)).day == now.day;
+      expect(find.text(today ? _en.activityToday : _en.leaderboardPeriodWeek),
+          findsOneWidget);
       expect(find.text(_en.reviewQuote('koi')), findsNWidgets(2));
-      // Each row says how long ago, short: "3h".
-      expect(find.text(_en.notificationsTimeHours(3)), findsNWidgets(3));
-      // Opening the list no longer marks everything read.
+      expect(
+          find.text(today
+              ? _en.notificationsTimeHours(3)
+              : _en.notificationsTimeYesterday),
+          findsNWidgets(3));
+      // Opening the list does not mark everything read.
       expect(calls, isNot(contains('POST /api/social/notifications/read')));
-      // All 3 unread, Takes 1, Mentions 1, Requests 1.
       expect(
           find.descendant(
-              of: find.byKey(const Key('notifications-tab-all')),
-              matching: find.text('${_en.notificationsTabAll} 3')),
+              of: find.byKey(const Key('notifications-part-all')),
+              matching: find.text('3')),
           findsOneWidget);
-
-      await tester.tap(find.byKey(const Key('notifications-tab-mentions')));
-      await tester.pumpAndSettle();
-      expect(find.text(_en.notificationTakeMention('sim')), findsOneWidget);
-      expect(find.text(_en.notificationTakeShared('sim')), findsNothing);
-      expect(find.text(_en.notificationFriendRequest('kira')), findsNothing);
     });
 
     testWidgets(
-        'opening a row marks only it read; Mark all read clears the rest',
+        'opening a card marks only it read; Mark all read clears the rest',
         (tester) async {
       final calls = <String>[];
       await pumpNotifications(
@@ -330,7 +339,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.byKey(const Key('notification-unread-2')), findsOneWidget);
 
-      await tester.tap(find.text(_en.notificationTakeShared('sim')).first);
+      await tester.tap(find.byKey(const ValueKey('notice-open-2')));
       await tester.pumpAndSettle();
       expect(calls, contains('POST /api/social/notifications/2/read'));
       expect(find.byKey(const Key('notification-unread-2')), findsNothing);
@@ -341,8 +350,8 @@ void main() {
       expect(calls, contains('POST /api/social/notifications/read'));
       expect(find.byKey(const Key('notification-unread-3')), findsNothing);
       final markAll = tester
-          .widget<TextButton>(find.byKey(const Key('notifications-mark-all')));
-      expect(markAll.onPressed, isNull);
+          .widget<CalmPill>(find.byKey(const Key('notifications-mark-all')));
+      expect(markAll.onTap, isNull);
     });
 
     testWidgets('accept posts the response and says you are now friends',
@@ -369,7 +378,6 @@ void main() {
       expect(find.text(_en.notificationFriendRequest('kira')), findsOneWidget);
       expect(find.text(_en.notificationsNowFriends), findsOneWidget);
       expect(find.text(_en.friendAccept), findsNothing);
-      expect(find.text(_en.notificationsGroupRequests), findsNothing);
     });
 
     testWidgets('decline can be undone, and is only sent once the toast closes',
@@ -379,7 +387,8 @@ void main() {
       await tester.pumpAndSettle();
 
       await tester.tap(find.text(_en.friendDecline));
-      await tester.pumpAndSettle();
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 600));
       expect(find.text(_en.notificationFriendRequest('kira')), findsNothing);
       expect(
           find.text(_en.notificationsRequestDeclined('kira')), findsOneWidget);
@@ -546,6 +555,33 @@ void main() {
       expect(checkbox(tester, 'kira').value, isTrue);
       expect(checkbox(tester, 'milo').value, isFalse);
       expect(sendButton(tester).onPressed, isNull);
+    });
+
+    testWidgets('without friends the glass look leads to finding them',
+        variant: TargetPlatformVariant.only(TargetPlatform.iOS),
+        (tester) async {
+      var friends = <Map<String, dynamic>>[];
+      final client = MockClient((request) async => http.Response(
+            request.url.path == '/api/social/me/connections'
+                ? jsonEncode(friendsJson(friends))
+                : '[]',
+            200,
+            headers: _json,
+          ));
+      await pumpSuggest(tester, client);
+      expect(find.text(_en.suggestionNoFriends), findsOneWidget);
+      // Nothing to send while there is nobody to send it to.
+      expect(find.text(_en.suggestionSend), findsNothing);
+      await tester.tap(find.byKey(const ValueKey('suggestion-find-friends')));
+      await tester.pumpAndSettle();
+      expect(find.byType(UserSearchScreen), findsOneWidget);
+
+      // Someone said yes meanwhile.
+      friends = [user(9, 'kira')];
+      await tester.pageBack();
+      await tester.pumpAndSettle();
+      expect(find.text('kira'), findsOneWidget);
+      expect(find.text(_en.suggestionSend), findsOneWidget);
     });
 
     testWidgets('friends are found by name, and stay chosen', (tester) async {

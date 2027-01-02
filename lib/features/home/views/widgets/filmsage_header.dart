@@ -2,7 +2,6 @@ import 'package:bootstrap_icons/bootstrap_icons.dart';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
-import 'package:lottie/lottie.dart';
 
 import '../../../../core/widgets/brand.dart';
 import '../../../../core/l10n_context.dart';
@@ -220,29 +219,7 @@ class FilmsageHeader extends StatefulWidget {
   State<FilmsageHeader> createState() => _FilmsageHeaderState();
 }
 
-class _FilmsageHeaderState extends State<FilmsageHeader>
-    with SingleTickerProviderStateMixin {
-  late final AnimationController _xpController;
-
-  @override
-  void initState() {
-    super.initState();
-    _xpController = AnimationController(vsync: this);
-  }
-
-  @override
-  void dispose() {
-    _xpController.dispose();
-    super.dispose();
-  }
-
-  void _onNotificationsTap() {
-    if (motionEnabled(context) && _xpController.duration != null) {
-      _xpController.forward(from: 0);
-    }
-    widget.onOpenNotifications();
-  }
-
+class _FilmsageHeaderState extends State<FilmsageHeader> {
   @override
   Widget build(BuildContext context) {
     final p = widget.progress;
@@ -294,13 +271,12 @@ class _FilmsageHeaderState extends State<FilmsageHeader>
           ),
         ),
         Align(alignment: AlignmentDirectional.centerEnd, child: _bell()),
-        _xpStar(),
       ],
     );
   }
 
   Widget _bell() => _HeaderButton(
-        onTap: _onNotificationsTap,
+        onTap: widget.onOpenNotifications,
         tooltip: widget.notificationsLabel,
         child: Badge(
           isLabelVisible: widget.notificationCount > 0,
@@ -312,26 +288,6 @@ class _FilmsageHeaderState extends State<FilmsageHeader>
           ),
         ),
       );
-
-  /// XP star burst, played once per notifications tap.
-  Widget _xpStar() {
-    if (!motionEnabled(context)) return const SizedBox.shrink();
-    return Positioned(
-      right: 6,
-      top: 3,
-      width: 64,
-      height: 64,
-      child: IgnorePointer(
-        child: Lottie.asset(
-          'assets/lottie/header_xp_star.json',
-          controller: _xpController,
-          onLoaded: (composition) {
-            _xpController.duration = composition.duration;
-          },
-        ),
-      ),
-    );
-  }
 
   /// The Telegram-style top: a small title over a row of story circles.
   /// While collapsing, the first three circles shrink and slide into an
@@ -385,7 +341,6 @@ class _FilmsageHeaderState extends State<FilmsageHeader>
             ),
           ),
           bell,
-          _xpStar(),
         ],
       );
     }
@@ -466,7 +421,6 @@ class _FilmsageHeaderState extends State<FilmsageHeader>
             ),
           ),
         bell,
-        _xpStar(),
       ],
     );
   }

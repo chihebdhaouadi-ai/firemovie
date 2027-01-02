@@ -10,18 +10,29 @@ import '../../../core/l10n_context.dart';
 import '../../../core/motion.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/theme/home_look.dart';
+import '../../../core/theme/ios_icons.dart';
+import '../../../core/widgets/app_sheet.dart' show OnSheet;
+import '../../../core/widgets/glass_lift.dart';
 import '../../../core/widgets/shimmer_loading.dart';
 import '../../../core/widgets/composer_sheet.dart' show composerRoute;
+import '../../../core/widgets/ios_glass.dart';
+import '../../../l10n/app_localizations.dart';
 import '../../find/data/find_repository.dart';
 import '../../find/data/movie.dart';
 import '../../home/views/widgets/calm/calm_controls.dart';
 import '../../home/views/widgets/calm/calm_poster.dart';
+import '../../home/views/widgets/calm/ios_parts.dart';
+import '../../home/views/widgets/calm/poster_fan.dart';
+import '../../popular/data/popular_film.dart';
+import '../../popular/data/popular_repository.dart';
 import '../data/movie_list.dart';
 import '../data/movie_list_repository.dart';
 
 /// Makes a list in two steps: its films, then its name and, if wanted, a few
 /// words about it. Drawn like the form for a new post: a quiet card without
-/// boxes in it, over the dimmed page; phones get the whole screen.
+/// boxes in it, over the dimmed page; phones get the whole screen. The glass
+/// look has films to tap before anything is typed, and shows the list's
+/// posters over its name.
 ///
 /// Pops with the posted list. Given [editing], it starts from that list and
 /// saves the changes instead. Closing a started list asks first.
@@ -30,11 +41,15 @@ class CreateMovieListScreen extends StatefulWidget {
     super.key,
     required this.repository,
     this.find,
+    this.popular,
     this.editing,
   });
 
   final MovieListRepository repository;
   final FindRepository? find;
+
+  /// Films to start from.
+  final PopularRepository? popular;
 
   /// The list being edited, or null for a new one.
   final MovieList? editing;
@@ -73,6 +88,10 @@ class _CreateMovieListScreenState extends State<CreateMovieListScreen> {
   int _searchId = 0;
   _Step _step = _Step.films;
 
+  /// Films to tap in the glass look, before a search.
+  List<PopularFilm> _popular = const [];
+  static const _shownPopular = 15;
+
   /// The server's limits.
   static const _maxName = 80;
   static const _maxAbout = 300;
@@ -85,6 +104,9 @@ class _CreateMovieListScreenState extends State<CreateMovieListScreen> {
   void initState() {
     super.initState();
     _focusStep();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted && isGlassLook(context)) unawaited(_loadPopular());
+    });
     if (widget.editing case final list?) {
       _name.text = list.name;
       _about.text = list.description;
@@ -106,9 +128,22 @@ class _CreateMovieListScreenState extends State<CreateMovieListScreen> {
     super.dispose();
   }
 
-  /// Ready to type on the step just opened, without a click first.
+  Future<void> _loadPopular() async {
+    try {
+      final films =
+          await (widget.popular ?? ApiPopularRepository()).fetchThisWeek();
+      if (mounted) {
+        setState(() => _popular = films.take(_shownPopular).toList());
+      }
+    } catch (_) {
+      // The search is there without them.
+    }
+  }
+
+  /// Ready to type on the step just opened, without a click first. Phones
+  /// show the films to tap there, which their keyboard would cover.
   void _focusStep() => WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (!mounted) return;
+        if (!mounted || (_step == _Step.films && isGlassPhone(context))) return;
         (_step == _Step.films ? _searchFocus : _nameFocus).requestFocus();
       });
 
@@ -310,14 +345,18 @@ class _CreateMovieListScreenState extends State<CreateMovieListScreen> {
             ),
             Center(
               child: Container(
-                width: 600,
-                height: math.min(680, constraints.maxHeight - 48),
+                width: isGlassLook(context) ? 640 : 600,
+                height: math.min(isGlassLook(context) ? 760 : 680,
+                    constraints.maxHeight - 48),
                 clipBehavior: Clip.antiAlias,
                 decoration: BoxDecoration(
-                  color: HomeLook.card,
-                  borderRadius: BorderRadius.circular(26),
+                  color: isGlassLook(context) ? HomeLook.sheet : HomeLook.card,
+                  borderRadius: BorderRadius.circular(30),
+                  border: isGlassLook(context)
+                      ? Border.all(color: HomeLook.line)
+                      : null,
                 ),
-                child: _form(side: 24),
+                child: OnSheet(child: _form(side: 24)),
               ),
             ),
           ],
@@ -334,17 +373,19 @@ class _CreateMovieListScreenState extends State<CreateMovieListScreen> {
             child: _bar(),
           ),
           Expanded(
-            child: KeyedSubtree(
-              key: ValueKey('list-step-${_step.name}'),
-              child: SingleChildScrollView(
-                keyboardDismissBehavior:
-                    ScrollViewKeyboardDismissBehavior.onDrag,
-                padding: EdgeInsets.fromLTRB(side, 4, side, 24),
-                child: CalmReveal(
-                  child: switch (_step) {
-                    _Step.films => _filmsStep(),
-                    _Step.name => _nameStep(),
-                  },
+            child: _fading(
+              KeyedSubtree(
+                key: ValueKey('list-step-${_step.name}'),
+                child: SingleChildScrollView(
+                  keyboardDismissBehavior:
+                      ScrollViewKeyboardDismissBehavior.onDrag,
+                  padding: EdgeInsets.fromLTRB(side, 4, side, 24),
+                  child: CalmReveal(
+                    child: switch (_step) {
+                      _Step.films => _filmsStep(),
+                      _Step.name => _nameStep(),
+                    },
+                  ),
                 ),
               ),
             ),
@@ -355,6 +396,37 @@ class _CreateMovieListScreenState extends State<CreateMovieListScreen> {
           ),
         ],
       );
+
+  /// The glass look: what runs on under the button fades out above it.
+  Widget _fading(Widget child) {
+    if (!isGlassLook(context)) return child;
+    return Builder(builder: (context) {
+      final ground = OnSheet.of(context) ? HomeLook.sheet : HomeLook.background;
+      return Stack(
+        fit: StackFit.expand,
+        children: [
+          child,
+          Positioned(
+            left: 0,
+            right: 0,
+            bottom: 0,
+            height: 32,
+            child: IgnorePointer(
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    colors: [ground.withValues(alpha: 0), ground],
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ],
+      );
+    });
+  }
 
   Widget _bar() {
     final l10n = context.l10n;
@@ -377,8 +449,8 @@ class _CreateMovieListScreenState extends State<CreateMovieListScreen> {
                     _step == _Step.films ? l10n.listCancel : l10n.createBack,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: HomeLook.text(17, color: HomeLook.ink).copyWith(
-                        decoration: hovered ? TextDecoration.underline : null),
+                    style: HomeLook.text(17,
+                        color: hovered ? HomeLook.accent : HomeLook.ink),
                   ),
                 ),
               ),
@@ -489,8 +561,54 @@ class _CreateMovieListScreenState extends State<CreateMovieListScreen> {
     );
   }
 
+  /// The same capsule as every search field of the glass look.
+  Widget _searchCapsule(ValueChanged<String> onSubmitted, Widget? clear) {
+    final hint = context.l10n.listSearchHint;
+    return Semantics(
+      label: hint,
+      child: TextField(
+        key: const Key('list-search'),
+        controller: _query,
+        focusNode: _searchFocus,
+        textInputAction: TextInputAction.search,
+        cursorColor: HomeLook.accent,
+        style: HomeLook.text(17, color: HomeLook.ink),
+        onChanged: _onQuery,
+        onSubmitted: onSubmitted,
+        decoration: iosSearchShape(InputDecoration(
+          hintText: hint,
+          hintStyle: HomeLook.text(17, color: HomeLook.muted),
+          contentPadding: const EdgeInsets.symmetric(vertical: 13),
+          prefixIcon: Icon(platformIcon(context, BootstrapIcons.search),
+              size: 18, color: HomeLook.muted),
+          suffixIcon: clear,
+        )),
+      ),
+    );
+  }
+
   Widget _filmsStep() {
     final l10n = context.l10n;
+    final glass = isGlassLook(context);
+    void submit(String text) {
+      _debounce?.cancel();
+      unawaited(_search(text));
+      _searchFocus.requestFocus();
+    }
+
+    final clear = _query.text.isEmpty
+        ? null
+        : IconButton(
+            key: const ValueKey('list-search-clear'),
+            tooltip: MaterialLocalizations.of(context).deleteButtonTooltip,
+            icon: Icon(BootstrapIcons.x_lg, size: 15, color: HomeLook.muted),
+            onPressed: () {
+              _debounce?.cancel();
+              _query.clear();
+              unawaited(_search(''));
+              _searchFocus.requestFocus();
+            },
+          );
     final searched = _query.text.trim().length >= 2;
     Widget note(String text) => Padding(
           padding: const EdgeInsets.only(top: 16),
@@ -499,35 +617,21 @@ class _CreateMovieListScreenState extends State<CreateMovieListScreen> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        _field(
-          key: const Key('list-search'),
-          controller: _query,
-          focusNode: _searchFocus,
-          hint: l10n.listSearchHint,
-          style: HomeLook.text(17, color: HomeLook.ink),
-          onChanged: _onQuery,
-          action: TextInputAction.search,
-          onSubmitted: (text) {
-            _debounce?.cancel();
-            unawaited(_search(text));
-            _searchFocus.requestFocus();
-          },
-          suffix: _query.text.isEmpty
-              ? null
-              : IconButton(
-                  key: const ValueKey('list-search-clear'),
-                  tooltip:
-                      MaterialLocalizations.of(context).deleteButtonTooltip,
-                  icon: Icon(BootstrapIcons.x_lg,
-                      size: 15, color: HomeLook.muted),
-                  onPressed: () {
-                    _debounce?.cancel();
-                    _query.clear();
-                    unawaited(_search(''));
-                    _searchFocus.requestFocus();
-                  },
-                ),
-        ),
+        if (glass) ...[
+          const SizedBox(height: 6),
+          _searchCapsule(submit, clear),
+        ] else
+          _field(
+            key: const Key('list-search'),
+            controller: _query,
+            focusNode: _searchFocus,
+            hint: l10n.listSearchHint,
+            style: HomeLook.text(17, color: HomeLook.ink),
+            onChanged: _onQuery,
+            action: TextInputAction.search,
+            onSubmitted: submit,
+            suffix: clear,
+          ),
         if (searched)
           if (_searchFailed)
             note(l10n.topicSearchFailed)
@@ -557,11 +661,125 @@ class _CreateMovieListScreenState extends State<CreateMovieListScreen> {
           ),
           if (_picked.length > 1) note(l10n.listDragToReorder),
         ],
+        if (glass && !searched && _popular.isNotEmpty) ...[
+          const SizedBox(height: 28),
+          Semantics(
+            header: true,
+            child: Text(
+              l10n.shelfPopular,
+              style: HomeLook.text(18,
+                  weight: FontWeight.w600,
+                  color: HomeLook.ink,
+                  tracking: -.015),
+            ),
+          ),
+          const SizedBox(height: 14),
+          _Popular(
+            films: _popular,
+            picked: _isPicked,
+            onTap: (film) => _toggle(Movie(
+              id: film.filmId,
+              title: film.title,
+              year: film.year,
+              posterUrl: film.posterUrl,
+            )),
+          ),
+        ],
+      ],
+    );
+  }
+
+  /// The list as it will look, then its name and its words on one ground.
+  Widget _glassNameStep() {
+    final l10n = context.l10n;
+    Widget line(Key key, TextEditingController controller, String hint,
+            TextStyle style,
+            {FocusNode? focusNode,
+            int lines = 1,
+            required int length,
+            TextInputAction? action}) =>
+        Semantics(
+          label: hint,
+          child: TextField(
+            key: key,
+            controller: controller,
+            focusNode: focusNode,
+            minLines: 1,
+            maxLines: lines,
+            maxLength: length,
+            textCapitalization: TextCapitalization.sentences,
+            textInputAction: action,
+            cursorColor: HomeLook.accent,
+            style: style,
+            decoration: InputDecoration(
+              hintText: hint,
+              hintStyle: style.copyWith(color: HomeLook.muted),
+              filled: false,
+              counterText: '',
+              contentPadding:
+                  const EdgeInsets.symmetric(horizontal: 20, vertical: 17),
+              border: InputBorder.none,
+              enabledBorder: InputBorder.none,
+              focusedBorder: InputBorder.none,
+            ),
+          ),
+        );
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        const SizedBox(height: 12),
+        Center(
+          child: PosterFan(
+            width: 116,
+            films: [
+              for (final film in _picked.take(3))
+                WallFilm(
+                    id: film.filmId,
+                    title: film.title,
+                    posterUrl: film.posterUrl),
+            ],
+          ),
+        ),
+        const SizedBox(height: 10),
+        Text(
+          l10n.listFilmCount(_picked.length),
+          key: const ValueKey('list-picked-count'),
+          textAlign: TextAlign.center,
+          style: HomeLook.text(15, color: HomeLook.muted),
+        ),
+        const SizedBox(height: 22),
+        IosGroup(
+          indent: 20,
+          children: [
+            line(
+              const Key('list-name'),
+              _name,
+              l10n.listYourName,
+              HomeLook.text(19,
+                  weight: FontWeight.w600,
+                  color: HomeLook.ink,
+                  height: 1.3,
+                  tracking: -.015),
+              focusNode: _nameFocus,
+              length: _maxName,
+              action: TextInputAction.next,
+            ),
+            line(
+              const Key('list-about'),
+              _about,
+              l10n.listDescription,
+              HomeLook.text(17, color: HomeLook.ink, height: 1.45),
+              lines: 5,
+              length: _maxAbout,
+            ),
+          ],
+        ),
       ],
     );
   }
 
   Widget _nameStep() {
+    if (isGlassLook(context)) return _glassNameStep();
     final l10n = context.l10n;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -611,51 +829,205 @@ class _ResultRow extends StatelessWidget {
   final bool picked;
   final VoidCallback onTap;
 
+  /// A row that lights up as a whole, its word in a capsule.
+  Widget _glass(BuildContext context, bool hovered) {
+    final l10n = context.l10n;
+    final year = movie.year;
+    return AnimatedContainer(
+      duration: motionDuration(context, HomeLook.hover),
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+      decoration: BoxDecoration(
+        color: HomeLook.soft.withValues(alpha: hovered ? 1 : 0),
+        borderRadius: BorderRadius.circular(16),
+      ),
+      child: Row(
+        children: [
+          SizedBox(
+            width: 46,
+            height: 69,
+            child: CalmPoster(title: '', url: movie.posterUrl, radius: 8),
+          ),
+          const SizedBox(width: 16),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(movie.title,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: HomeLook.text(17,
+                        weight: FontWeight.w500,
+                        color: HomeLook.ink,
+                        height: 1.3)),
+                if (year != null) ...[
+                  const SizedBox(height: 3),
+                  Text('$year',
+                      style: HomeLook.text(15, color: HomeLook.muted)),
+                ],
+              ],
+            ),
+          ),
+          const SizedBox(width: 14),
+          AnimatedContainer(
+            duration: motionDuration(context, HomeLook.hover),
+            constraints: const BoxConstraints(minHeight: 34, minWidth: 64),
+            alignment: Alignment.center,
+            padding: const EdgeInsets.symmetric(horizontal: 14),
+            decoration: BoxDecoration(
+              color: picked ? HomeLook.accent : HomeLook.fill,
+              borderRadius: BorderRadius.circular(17),
+            ),
+            child: Text(
+              picked ? l10n.listAdded : l10n.listAdd,
+              style: HomeLook.text(15,
+                  weight: FontWeight.w600,
+                  color: picked ? HomeLook.onAccent : HomeLook.ink),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
+    final glass = isGlassLook(context);
     return CalmTap(
       key: Key('list-result-${movie.id}'),
       onTap: onTap,
-      radius: 10,
+      radius: glass ? 16 : 10,
+      sinks: !glass,
       selected: picked,
       label: picked
           ? l10n.listRemoveFilm(movie.title)
           : l10n.listAddFilm(movie.title),
-      builder: (context, hovered) => Padding(
-        padding: const EdgeInsets.symmetric(vertical: 6),
-        child: Row(
-          children: [
-            SizedBox(
-              width: 32,
-              height: 48,
-              child: CalmPoster(title: '', url: movie.posterUrl, radius: 5),
-            ),
-            const SizedBox(width: 14),
-            Expanded(
-              child: Text.rich(
-                TextSpan(children: [
-                  TextSpan(
-                    text: movie.title,
-                    style: TextStyle(
-                        color: HomeLook.ink,
-                        decoration: hovered ? TextDecoration.underline : null),
+      builder: (context, hovered) => glass
+          ? _glass(context, hovered)
+          : Padding(
+              padding: const EdgeInsets.symmetric(vertical: 6),
+              child: Row(
+                children: [
+                  SizedBox(
+                    width: 32,
+                    height: 48,
+                    child:
+                        CalmPoster(title: '', url: movie.posterUrl, radius: 5),
                   ),
-                  if (movie.year case final year?) TextSpan(text: '  $year'),
-                ]),
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-                style: HomeLook.text(17, color: HomeLook.muted, height: 1.3),
+                  const SizedBox(width: 14),
+                  Expanded(
+                    child: Text.rich(
+                      TextSpan(children: [
+                        TextSpan(
+                          text: movie.title,
+                          style: TextStyle(
+                              color: HomeLook.ink,
+                              decoration:
+                                  hovered ? TextDecoration.underline : null),
+                        ),
+                        if (movie.year case final year?)
+                          TextSpan(text: '  $year'),
+                      ]),
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style:
+                          HomeLook.text(17, color: HomeLook.muted, height: 1.3),
+                    ),
+                  ),
+                  const SizedBox(width: 14),
+                  Text(
+                    picked ? l10n.listAdded : l10n.listAdd,
+                    style: HomeLook.text(15,
+                        weight: FontWeight.w500,
+                        color: picked ? HomeLook.muted : HomeLook.accent),
+                  ),
+                ],
               ),
             ),
-            const SizedBox(width: 14),
-            Text(
-              picked ? l10n.listAdded : l10n.listAdd,
-              style: HomeLook.text(15,
-                  weight: FontWeight.w500,
-                  color: picked ? HomeLook.muted : HomeLook.accent),
-            ),
+    );
+  }
+}
+
+/// Popular films as posters. A tap puts one in the list and marks it here, so
+/// the ones beside it stay where they are.
+class _Popular extends StatelessWidget {
+  const _Popular({
+    required this.films,
+    required this.picked,
+    required this.onTap,
+  });
+
+  final List<PopularFilm> films;
+  final bool Function(String filmId) picked;
+  final ValueChanged<PopularFilm> onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        const gap = _Picks._gap;
+        final columns = _Picks.columnsFor(constraints.maxWidth);
+        // Whole rows only.
+        final shown = films.length - films.length % columns;
+        final width =
+            (constraints.maxWidth - gap * (columns - 1)) / columns - .01;
+        return Wrap(
+          spacing: gap,
+          runSpacing: gap,
+          children: [
+            for (final film in films.take(shown == 0 ? films.length : shown))
+              SizedBox(
+                width: width,
+                height: width * 1.5,
+                child: _poster(context, l10n, film),
+              ),
           ],
+        );
+      },
+    );
+  }
+
+  Widget _poster(
+      BuildContext context, AppLocalizations l10n, PopularFilm film) {
+    final on = picked(film.filmId);
+    return Tooltip(
+      message: film.title,
+      child: CalmTap(
+        key: ValueKey('list-popular-${film.filmId}'),
+        onTap: () => onTap(film),
+        radius: 12,
+        selected: on,
+        label:
+            on ? l10n.listRemoveFilm(film.title) : l10n.listAddFilm(film.title),
+        builder: (context, hovered) => GlassLift(
+          lifted: hovered,
+          child: Stack(
+            fit: StackFit.expand,
+            children: [
+              CalmPoster(title: film.title, url: film.posterUrl),
+              AnimatedOpacity(
+                duration: motionDuration(context, HomeLook.hover),
+                opacity: on ? 1 : 0,
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    color: const Color(0x8C000000),
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: Center(
+                    child: Container(
+                      width: 34,
+                      height: 34,
+                      decoration: BoxDecoration(
+                          color: HomeLook.accent, shape: BoxShape.circle),
+                      child: Icon(BootstrapIcons.check_lg,
+                          size: 16, color: HomeLook.onAccent),
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );
@@ -677,12 +1049,13 @@ class _Picks extends StatelessWidget {
 
   static const _gap = 14.0;
 
+  static int columnsFor(double width) =>
+      ((width + _gap) / (112 + _gap)).floor().clamp(3, 8);
+
   @override
   Widget build(BuildContext context) => LayoutBuilder(
         builder: (context, constraints) {
-          final columns = ((constraints.maxWidth + _gap) / (112 + _gap))
-              .floor()
-              .clamp(3, 8);
+          final columns = columnsFor(constraints.maxWidth);
           final width =
               (constraints.maxWidth - _gap * (columns - 1)) / columns - .01;
           return Wrap(

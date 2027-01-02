@@ -1,4 +1,5 @@
 import 'package:bootstrap_icons/bootstrap_icons.dart';
+import 'package:flutter/cupertino.dart' show CupertinoIcons;
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
@@ -7,9 +8,12 @@ import '../../../core/l10n_context.dart';
 import '../../../core/layout/window_size.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/theme/home_look.dart';
+import '../../../core/widgets/ios_glass.dart';
 import '../../../core/widgets/luxe_palette.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../film_reviews/domain/take_tag.dart';
+import '../../home/views/widgets/calm/calm_controls.dart';
+import '../../home/views/widgets/calm/ios_parts.dart';
 import '../data/browse_repository.dart';
 import '../domain/browse_option.dart';
 import 'browse_films_screen.dart';
@@ -140,6 +144,67 @@ class BrowseMenu extends StatelessWidget {
         _Entry(iconName, label, () => openInfo(label, icon)),
     ];
 
+    if (isGlassLook(context)) {
+      final wide = !isGlassPhone(context);
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          _SectionTitle(l10n.browseSectionDiscover),
+          IntrinsicHeight(
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Expanded(child: _IosFeature(topTakes, wide: wide)),
+                SizedBox(width: wide ? 16 : 12),
+                Expanded(child: _IosFeature(popular, wide: wide)),
+              ],
+            ),
+          ),
+          SizedBox(height: wide ? 16 : 12),
+          if (wide)
+            _GlassTiles(entries: browseBy)
+          else
+            IosGroup(
+              indent: IosRow.afterIcon,
+              children: [
+                for (final entry in browseBy)
+                  IosRow(
+                    icon: _iosIcons[entry.iconName],
+                    label: entry.label,
+                    onTap: entry.onTap,
+                  ),
+              ],
+            ),
+          SizedBox(height: wide ? 48 : 32),
+          _SectionTitle(l10n.browseSectionTopics),
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: [
+              for (final (name, label, tag) in [
+                // Named and ordered as in the web's search.
+                (
+                  'conversations',
+                  l10n.exploreFilterDiscussions,
+                  TakeTag.discussion
+                ),
+                ('questions', l10n.browseQuestions, TakeTag.question),
+                ('polls', l10n.browsePolls, TakeTag.poll),
+                ('scenes', l10n.browseScenes, TakeTag.scene),
+              ])
+                CalmPill(
+                  icon: _iosIcons[name],
+                  iconColor: HomeLook.accent,
+                  text: label,
+                  tone: CalmPillTone.soft,
+                  onTap: () => openTakes(label, tag),
+                ),
+            ],
+          ),
+        ],
+      );
+    }
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -260,6 +325,151 @@ class _Entry {
   final VoidCallback onTap;
 }
 
+const _iosIcons = {
+  'top-takes': CupertinoIcons.star_fill,
+  'popular-films': CupertinoIcons.flame_fill,
+  'year': CupertinoIcons.calendar,
+  'streaming': CupertinoIcons.play_rectangle,
+  'genre': CupertinoIcons.square_grid_2x2,
+  'country': CupertinoIcons.flag,
+  'language': CupertinoIcons.globe,
+  'polls': CupertinoIcons.chart_bar_fill,
+  'conversations': CupertinoIcons.bubble_left_bubble_right_fill,
+  'scenes': CupertinoIcons.film,
+  'questions': CupertinoIcons.question_circle_fill,
+};
+
+/// One of the two large Discover tiles in the glass look.
+class _IosFeature extends StatelessWidget {
+  const _IosFeature(this.entry, {this.wide = false});
+
+  final _Entry entry;
+
+  /// Larger beside a side bar, with some light of its own.
+  final bool wide;
+
+  static const _light = {
+    'top-takes': Color(0xFFA9C4B1),
+    'popular-films': Color(0xFFF2A65A),
+  };
+
+  @override
+  Widget build(BuildContext context) {
+    final light = _light[entry.iconName] ?? HomeLook.accent;
+    return CalmTap(
+      onTap: entry.onTap,
+      radius: wide ? 28 : 24,
+      builder: (context, hovered) => CalmLift(
+        lifted: hovered,
+        radius: wide ? 28 : 24,
+        by: 1.02,
+        child: Container(
+          constraints: BoxConstraints(minHeight: wide ? 156 : 100),
+          padding: EdgeInsets.all(wide ? 22 : 14),
+          decoration: BoxDecoration(
+            color: wide ? HomeLook.card : HomeLook.soft,
+            borderRadius: BorderRadius.circular(wide ? 28 : 24),
+            border: wide ? Border.all(color: HomeLook.line) : null,
+            gradient: wide
+                ? RadialGradient(
+                    center: const AlignmentDirectional(1, -1),
+                    radius: 1.5,
+                    colors: [
+                      Color.alphaBlend(
+                          light.withValues(alpha: .34), HomeLook.card),
+                      HomeLook.card,
+                    ],
+                  )
+                : null,
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Icon(_iosIcons[entry.iconName],
+                  size: wide ? 30 : 23, color: wide ? light : HomeLook.accent),
+              const SizedBox(height: 14),
+              Text(
+                entry.label,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: HomeLook.text(wide ? 22 : 16,
+                    weight: FontWeight.w600,
+                    color: HomeLook.ink,
+                    height: 1.2,
+                    tracking: wide ? -.02 : 0),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// The ways to browse beside a side bar: one tile each, all in a row where
+/// there is room for them.
+class _GlassTiles extends StatelessWidget {
+  const _GlassTiles({required this.entries});
+
+  final List<_Entry> entries;
+
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(
+        builder: (context, box) {
+          const gap = 14.0;
+          final columns = box.maxWidth >= 760 ? entries.length : 3;
+          final width = (box.maxWidth - gap * (columns - 1)) / columns;
+          return Wrap(
+            spacing: gap,
+            runSpacing: gap,
+            children: [
+              for (final entry in entries)
+                SizedBox(
+                  width: width,
+                  child: CalmTap(
+                    onTap: entry.onTap,
+                    radius: 24,
+                    label: entry.label,
+                    builder: (context, hovered) => CalmLift(
+                      lifted: hovered,
+                      radius: 24,
+                      by: 1.03,
+                      child: Container(
+                        height: 78 + MediaQuery.textScalerOf(context).scale(40),
+                        padding: const EdgeInsets.all(16),
+                        decoration: BoxDecoration(
+                          color: hovered ? HomeLook.cardHover : HomeLook.card,
+                          borderRadius: BorderRadius.circular(24),
+                          border: Border.all(color: HomeLook.line),
+                        ),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            Icon(_iosIcons[entry.iconName],
+                                size: 24, color: HomeLook.accent),
+                            Text(
+                              entry.label,
+                              maxLines: 2,
+                              overflow: TextOverflow.ellipsis,
+                              style: HomeLook.text(15,
+                                  weight: FontWeight.w500,
+                                  color: HomeLook.ink,
+                                  height: 1.25),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+            ],
+          );
+        },
+      );
+}
+
 /// A section heading, as on every other page.
 class _SectionTitle extends StatelessWidget {
   const _SectionTitle(this.title);
@@ -273,7 +483,12 @@ class _SectionTitle extends StatelessWidget {
           header: true,
           child: Text(
             title,
-            style: HomeLook.heading,
+            style: isGlassLook(context)
+                ? HomeLook.text(isGlassPhone(context) ? 19 : 23,
+                    weight: FontWeight.w600,
+                    color: HomeLook.ink,
+                    tracking: -.02)
+                : HomeLook.heading,
           ),
         ),
       );

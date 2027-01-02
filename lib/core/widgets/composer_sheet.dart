@@ -4,6 +4,7 @@ import 'dart:ui' show ImageFilter;
 import 'package:bootstrap_icons/bootstrap_icons.dart';
 import 'package:flutter/material.dart';
 
+import '../motion.dart';
 import '../theme/app_theme.dart';
 
 /// Window width from which a composer opens as a sheet over the page, with
@@ -156,7 +157,7 @@ class ComposerSheetEntrance extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    if (MediaQuery.of(context).disableAnimations) return child;
+    if (!motionEnabled(context)) return child;
     final direction =
         Directionality.of(context) == TextDirection.rtl ? -1.0 : 1.0;
     return TweenAnimationBuilder<double>(

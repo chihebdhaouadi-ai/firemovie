@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:equatable/equatable.dart';
 
 import 'film_reaction.dart';
@@ -40,6 +42,26 @@ class MovieReviewSummary extends Equatable {
   final List<ReactionCount> mostFelt;
   final int? everyonePercent;
   final int? trustedPercent;
+
+  /// How many people had each feeling, and how many said anything, if the
+  /// viewer's were [mine]. A change counts at once, before the server knows.
+  ({Map<FilmReaction, int> counts, int people}) felt(List<FilmReaction> mine) {
+    final saved = feelings;
+    final known = {for (final item in allCounts) item.reaction: item.count};
+    return (
+      counts: {
+        for (final feeling in FilmReaction.values)
+          feeling: math.max(
+            0,
+            (known[feeling] ?? 0) -
+                (saved.contains(feeling) ? 1 : 0) +
+                (mine.contains(feeling) ? 1 : 0),
+          ),
+      },
+      people:
+          math.max(0, total - (saved.isEmpty ? 0 : 1) + (mine.isEmpty ? 0 : 1)),
+    );
+  }
 
   MovieReviewSummary withReaction(FilmReaction? reaction) =>
       withFeelings([if (reaction != null) reaction]);

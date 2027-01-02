@@ -7,6 +7,8 @@ import '../../../../../core/l10n_context.dart';
 import '../../../../../core/layout/window_size.dart';
 import '../../../../../core/motion.dart';
 import '../../../../../core/theme/home_look.dart';
+import '../../../../../core/widgets/ios_glass.dart';
+import '../../../../../core/widgets/row_ends.dart';
 import '../../../../home/data/home_models.dart' show Film;
 import '../../../../home/views/widgets/calm/calm_controls.dart';
 import '../../../../home/views/widgets/calm/shelf_poster.dart';
@@ -147,15 +149,17 @@ class _RowState extends State<_Row> {
     final rtl = Directionality.of(context) == TextDirection.rtl;
     final films = widget.films;
     Widget slot(int index, Widget child) => Padding(
-          padding: EdgeInsetsDirectional.only(start: index == 0 ? 0 : shelfGap),
-          child: SizedBox(width: shelfPosterWidth, child: child),
+          padding: EdgeInsetsDirectional.only(
+              start: index == 0 ? 0 : shelfGap(context)),
+          child: SizedBox(width: shelfPosterWidth(context), child: child),
         );
     return Padding(
       padding: const EdgeInsets.only(top: 48),
       child: LayoutBuilder(
         builder: (context, constraints) {
-          final length =
-              (films?.length ?? 0) * (shelfPosterWidth + shelfGap) - shelfGap;
+          final length = (films?.length ?? 0) *
+                  (shelfPosterWidth(context) + shelfGap(context)) -
+              shelfGap(context);
           return Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
@@ -170,7 +174,9 @@ class _RowState extends State<_Row> {
                           ),
                         )),
                 // A mouse has no finger to swipe with.
-                trailing: wide && length > constraints.maxWidth
+                trailing: wide &&
+                        !isGlassLook(context) &&
+                        length > constraints.maxWidth
                     ? Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
@@ -191,32 +197,38 @@ class _RowState extends State<_Row> {
                       )
                     : null,
               ),
-              SingleChildScrollView(
+              RowEnds(
                 controller: _scroll,
-                scrollDirection: Axis.horizontal,
-                // On phones the posters run on to the edge of the screen.
-                clipBehavior: wide ? Clip.hardEdge : Clip.none,
-                child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    if (films == null)
-                      for (var i = 0; i < 6; i++) slot(i, const ShelfWaiting())
-                    else
-                      for (final (i, film) in films.indexed)
-                        slot(
-                          i,
-                          ShelfPoster(
-                            key: ValueKey('films-like-${film.id}'),
-                            film: Film(
-                              imdbId: film.id,
-                              title: film.title,
-                              posterUrl: film.posterUrl,
+                artHeight: shelfPosterWidth(context) * 1.5,
+                child: SingleChildScrollView(
+                  controller: _scroll,
+                  scrollDirection: Axis.horizontal,
+                  // On phones the posters run on to the edge of the screen.
+                  clipBehavior:
+                      wide && !isGlassLook(context) ? Clip.hardEdge : Clip.none,
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      if (films == null)
+                        for (var i = 0; i < 6; i++)
+                          slot(i, const ShelfWaiting())
+                      else
+                        for (final (i, film) in films.indexed)
+                          slot(
+                            i,
+                            ShelfPoster(
+                              key: ValueKey('films-like-${film.id}'),
+                              film: Film(
+                                imdbId: film.id,
+                                title: film.title,
+                                posterUrl: film.posterUrl,
+                              ),
+                              note: film.year?.toString() ?? '',
+                              titleLines: 2,
                             ),
-                            note: film.year?.toString() ?? '',
-                            titleLines: 2,
                           ),
-                        ),
-                  ],
+                    ],
+                  ),
                 ),
               ),
             ],

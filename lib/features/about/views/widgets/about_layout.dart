@@ -6,6 +6,8 @@ import '../../../../core/l10n_context.dart';
 import '../../../../core/layout/window_size.dart';
 import '../../../../core/routing/app_address.dart';
 import '../../../../core/theme/home_look.dart';
+import '../../../../core/widgets/ios_glass.dart';
+import '../../../../core/widgets/under_top_bar.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../home/views/widgets/calm/calm_controls.dart';
 import '../../../pro/views/pro_pricing_screen.dart';
@@ -110,6 +112,15 @@ class AboutLink extends StatelessWidget {
       );
 }
 
+Widget _under({
+  required bool glass,
+  required Widget Function(BuildContext context, double inset) builder,
+}) =>
+    glass
+        ? UnderTopBar(
+            backdrop: const AccentLight(), artHeight: 560, builder: builder)
+        : SafeArea(child: Builder(builder: (context) => builder(context, 0)));
+
 /// The frame of a page about BFilm: the way back, its content, then the
 /// other pages.
 class AboutLayout extends StatelessWidget {
@@ -127,11 +138,13 @@ class AboutLayout extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final wide = WindowSizeClass.of(context).hasSideNav;
+    final glass = wide && isGlassLook(context);
     return Scaffold(
       backgroundColor: HomeLook.background,
-      body: SafeArea(
-        child: SingleChildScrollView(
-          padding: EdgeInsets.fromLTRB(20, wide ? 16 : 4, 20, 40),
+      body: _under(
+        glass: glass,
+        builder: (context, inset) => SingleChildScrollView(
+          padding: EdgeInsets.fromLTRB(20, inset + (wide ? 16 : 4), 20, 40),
           child: Center(
             child: ConstrainedBox(
               constraints: BoxConstraints(maxWidth: maxWidth),
@@ -142,9 +155,9 @@ class AboutLayout extends StatelessWidget {
                     alignment: AlignmentDirectional.centerStart,
                     child: const PageBack(key: ValueKey('about-back')),
                   ),
-                  const SizedBox(height: PageBar.gap),
+                  SizedBox(height: glass ? 36 : PageBar.gap),
                   ...children,
-                  const SizedBox(height: 64),
+                  SizedBox(height: glass ? 88 : 64),
                   Divider(height: 1, color: HomeLook.line),
                   const SizedBox(height: 8),
                   AboutLinks(except: page),
@@ -156,6 +169,28 @@ class AboutLayout extends StatelessWidget {
       ),
     );
   }
+}
+
+/// A light of the app's own colour over the top of a wide page that has no
+/// picture to take one from.
+class AccentLight extends StatelessWidget {
+  const AccentLight({super.key});
+
+  @override
+  Widget build(BuildContext context) => DecoratedBox(
+        decoration: BoxDecoration(
+          gradient: RadialGradient(
+            center: const Alignment(.1, -1.1),
+            radius: 1.1,
+            colors: [
+              HomeLook.accent.withValues(alpha: .24),
+              HomeLook.accent.withValues(alpha: .06),
+              HomeLook.accent.withValues(alpha: 0),
+            ],
+            stops: const [0, .55, 1],
+          ),
+        ),
+      );
 }
 
 /// A page's own heading, larger than the app's: these pages are read.
@@ -171,7 +206,9 @@ class AboutTitle extends StatelessWidget {
           child: Text(
             text,
             style: HomeLook.text(
-              constraints.maxWidth >= 560 ? 32 : 24,
+              constraints.maxWidth >= 560
+                  ? (isGlassLook(context) ? 56 : 32)
+                  : 24,
               weight: FontWeight.w600,
               color: HomeLook.ink,
               height: 1.08,

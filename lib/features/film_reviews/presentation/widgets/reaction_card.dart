@@ -6,6 +6,7 @@ import '../../../overview/views/widgets/overview_panel.dart';
 import '../../domain/film_reaction.dart';
 import 'reaction_button.dart';
 import '../../../../core/widgets/game_button.dart';
+import '../../domain/take.dart' show maxWords;
 
 class ReactionCard extends StatefulWidget {
   const ReactionCard({
@@ -130,7 +131,7 @@ class _ReactionCardState extends State<ReactionCard> {
             TextField(
               controller: _controller,
               focusNode: _focusNode,
-              maxLength: 280,
+              maxLength: maxWords,
               minLines: 2,
               maxLines: 4,
               buildCounter: (_,

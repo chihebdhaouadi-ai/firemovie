@@ -30,9 +30,16 @@ Map<String, dynamic> _film(String id) => {
 
 /// The server, with what it was asked.
 class _Server {
-  _Server({this.people = true, this.failing = const {}});
+  _Server({
+    this.people = true,
+    this.failing = const {},
+    this.collections = false,
+  });
 
   final bool people;
+
+  /// Whether it has the app's own collections.
+  final bool collections;
 
   /// Paths that answer 502.
   Set<String> failing;
@@ -61,6 +68,16 @@ class _Server {
           'total_pages': 1,
           'total_results': 7,
           'results': [for (var i = 1; i <= 7; i++) _film('tt$i')],
+        }),
+      '/api/challenges/' when collections => json({
+          'data': [
+            for (final group in ['horror', 'comedy'])
+              {
+                'key': group,
+                'group': group,
+                'films': [_film('${group}1'), _film('${group}2')],
+              },
+          ],
         }),
       '/api/films/suggest' => json({
           'results': [
@@ -267,6 +284,32 @@ void main() {
     server.failing = {};
     await _tap(tester, find.text(_en.reviewRetry));
     expect(find.byKey(const ValueKey('film-tt1')), findsOneWidget);
+  });
+
+  testWidgets('the film source is out: genres and films all the same',
+      (tester) async {
+    final server = _Server(
+        failing: {'/api/films/genres/', '/api/films/browse/'},
+        collections: true);
+    await _pump(tester, server);
+    await _skipTo(tester, OnboardingStep.genres);
+    expect(find.text(_en.onboardingLoadFailed), findsNothing);
+    await _tap(tester, find.text(_en.genreName('g11', 'Horror')));
+    await _tap(tester, _continue);
+    // Close to what was picked.
+    expect(find.byKey(const ValueKey('film-horror1')), findsOneWidget);
+    expect(find.byKey(const ValueKey('film-comedy1')), findsNothing);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('people that fail to load can be asked again', (tester) async {
+    final server = _Server(failing: {'/api/takes/leaderboard/'});
+    await _pump(tester, server);
+    await _skipTo(tester, OnboardingStep.people);
+    server.failing = {};
+    await _tap(tester, find.text(_en.reviewRetry));
+    expect(tester.takeException(), isNull);
+    expect(find.text('cinephile'), findsOneWidget);
   });
 
   testWidgets('following sends one request; you are not in the list',

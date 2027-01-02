@@ -50,7 +50,6 @@ class WatchChallenge {
     required this.watched,
     required this.joined,
     required this.completed,
-    this.frame = '',
     this.group = '',
     this.films = const [],
     this.participants = 0,
@@ -69,7 +68,6 @@ class WatchChallenge {
 
   factory WatchChallenge.fromJson(Map<String, dynamic> json) => WatchChallenge(
         key: json['key'] as String,
-        frame: json['frame'] as String? ?? '',
         group: json['group'] as String? ?? '',
         total: json['total'] as int? ?? 0,
         watched: json['watched'] as int? ?? 0,
@@ -106,9 +104,6 @@ class WatchChallenge {
       );
 
   final String key;
-
-  /// The profile frame it unlocks; empty when it has none.
-  final String frame;
 
   /// Which kind of films a saga is, such as 'horror'; empty for people's.
   final String group;
@@ -196,7 +191,6 @@ class WatchChallenge {
   }) =>
       WatchChallenge(
         key: key,
-        frame: frame,
         group: group,
         total: total,
         watched: watched ?? this.watched,

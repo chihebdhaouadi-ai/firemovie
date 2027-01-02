@@ -1,6 +1,4 @@
-import 'package:film_wise_mobile/core/avatar_frames.dart';
 import 'package:film_wise_mobile/core/theme/app_theme.dart';
-import 'package:film_wise_mobile/core/widgets/avatar_frame.dart';
 import 'package:film_wise_mobile/features/film_reviews/data/review_parser.dart';
 import 'package:film_wise_mobile/features/film_reviews/domain/film_reaction.dart';
 import 'package:film_wise_mobile/features/film_reviews/domain/take.dart';
@@ -256,58 +254,6 @@ void main() {
     expect(find.text(_en.overviewShowLess), findsOneWidget);
     // Expanding stays on the film page instead of opening the take.
     expect(find.byType(TopicDetailScreen), findsNothing);
-  });
-
-  test('frames: takes and friends carry them, unknown keys fall back', () {
-    expect(
-      ReviewParser.take({...takeJson(), 'author_frame': 'gold'}).authorFrame,
-      'gold',
-    );
-    final friend = ReviewParser.friendActivityItem({
-      'user': {'id': 1, 'username': 'ana', 'equipped_frame': 'legend'},
-      'reaction': 'loved',
-      'take': null,
-      'updated_at': '2026-11-16T12:00:00Z',
-    });
-    expect(friend.frame, 'legend');
-    expect(frameKeyOrDefault('gold'), 'gold');
-    expect(frameKeyOrDefault('not-shipped-yet'), defaultFrameKey);
-    expect(frameKeyOrDefault(null), defaultFrameKey);
-  });
-
-  testWidgets('people have plain photos', (tester) async {
-    await tester.pumpWidget(
-      MaterialApp(
-        theme: AppTheme.dark(),
-        localizationsDelegates: AppLocalizations.localizationsDelegates,
-        supportedLocales: AppLocalizations.supportedLocales,
-        home: Scaffold(
-          body: SingleChildScrollView(
-            child: PeopleTakes(
-              movieId: 'tt1',
-              takes: [
-                Take(
-                  id: 1,
-                  authorId: 10,
-                  authorName: 'Sam',
-                  isMine: false,
-                  reaction: FilmReaction.loved,
-                  body: 'Great',
-                  votes: const {},
-                  myVotes: const {},
-                  commentCount: 0,
-                  isMostHelpful: false,
-                  authorFrame: 'gold',
-                ),
-              ],
-            ),
-          ),
-        ),
-      ),
-    );
-
-    expect(
-        tester.widget<AvatarFrame>(find.byType(AvatarFrame)).framed, isFalse);
   });
 
   test('the summary keeps every feeling count for the audience bar', () {

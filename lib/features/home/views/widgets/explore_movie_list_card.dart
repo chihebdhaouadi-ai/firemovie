@@ -4,9 +4,13 @@ import 'dart:async';
 import 'package:bootstrap_icons/bootstrap_icons.dart';
 import 'package:flutter/material.dart';
 
+import '../../../../core/theme/app_icons.dart';
+import '../../../../core/theme/ios_icons.dart';
+
 import '../../../../core/session.dart';
 import '../../../../core/auth/auth_gate.dart';
 import '../../../../core/l10n_context.dart';
+import '../../../../core/widgets/app_toast.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../../core/widgets/luxe_palette.dart';
 import '../../../../core/theme/post_look.dart';
@@ -96,9 +100,8 @@ class _ExploreMovieListCardState extends State<ExploreMovieListCard> {
     } catch (_) {
       if (!mounted) return;
       setState(() => _list = before);
-      ScaffoldMessenger.maybeOf(context)?.showSnackBar(
-        SnackBar(content: Text(context.l10n.reviewVoteFailed)),
-      );
+      ScaffoldMessenger.maybeOf(context)
+          ?.toastFailed(context.l10n.reviewVoteFailed);
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -129,17 +132,12 @@ class _ExploreMovieListCardState extends State<ExploreMovieListCard> {
             saved: result.saved,
             saves: result.saves,
           ));
-      messenger
-        ?..hideCurrentSnackBar()
-        ..showSnackBar(SnackBar(
-          content: Text(saved ? l10n.listSavedToast : l10n.listUnsavedToast),
-        ));
+      messenger?.toastSaved(saved ? l10n.listSavedToast : l10n.listUnsavedToast,
+          saved: saved);
     } catch (_) {
       if (!mounted) return;
       setState(() => _list = before);
-      messenger?.showSnackBar(
-        SnackBar(content: Text(l10n.listSaveFailed)),
-      );
+      messenger?.toastFailed(l10n.listSaveFailed);
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -159,6 +157,17 @@ class _ExploreMovieListCardState extends State<ExploreMovieListCard> {
           if (mounted) {
             setState(
                 () => _list = _list.copyWith(comments: _list.comments + 1));
+          }
+        },
+        // Its replies went too: only the server knows how many are left.
+        onDeleted: () async {
+          try {
+            final saved = await widget.repository.fetchList(_list.id);
+            if (mounted) {
+              setState(() => _list = _list.copyWith(comments: saved.comments));
+            }
+          } catch (_) {
+            // The number is right the next time the page loads.
           }
         },
         postBuilder: (context, focusComposer) => ExploreMovieListCard(
@@ -246,7 +255,7 @@ class _ExploreMovieListCardState extends State<ExploreMovieListCard> {
   }
 
   void _failed() => ScaffoldMessenger.maybeOf(context)
-      ?.showSnackBar(SnackBar(content: Text(context.l10n.challengeFailed)));
+      ?.toastFailed(context.l10n.challengeFailed);
 
   Future<void> _edit() async {
     // The feed brings covers only; the form needs every film.
@@ -333,7 +342,7 @@ class _ExploreMovieListCardState extends State<ExploreMovieListCard> {
     final owner = list.owner;
     return Padding(
       key: Key('explore-list-${list.id}'),
-      padding: PostLook.padding,
+      padding: PostLook.paddingOf(context),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -377,7 +386,7 @@ class _ExploreMovieListCardState extends State<ExploreMovieListCard> {
                 tooltip: l10n.homeListMore,
                 onPressed: () => unawaited(_openMenu()),
                 icon: Icon(
-                  BootstrapIcons.three_dots_vertical,
+                  platformIcon(context, BootstrapIcons.three_dots_vertical),
                   color: LuxeColors.muted,
                   size: 22,
                 ),
@@ -451,7 +460,7 @@ class _ExploreMovieListCardState extends State<ExploreMovieListCard> {
                     const SizedBox(width: 8),
                     PostAction(
                       key: Key('explore-list-share-${list.id}'),
-                      icon: BootstrapIcons.send,
+                      icon: AppIcons.share,
                       label: l10n.listShare,
                       onTap: () => unawaited(_share()),
                     ),
@@ -484,12 +493,14 @@ class _ListThreadSource extends ExploreThreadSource {
     required this.list,
     required this.repository,
     required this.onPosted,
+    required this.onDeleted,
     required this.postBuilder,
   });
 
   final MovieList list;
   final MovieListRepository repository;
   final VoidCallback onPosted;
+  final VoidCallback onDeleted;
   final Widget Function(BuildContext context, VoidCallback focusComposer)
       postBuilder;
 
@@ -508,6 +519,17 @@ class _ListThreadSource extends ExploreThreadSource {
         await repository.postComment(list.id, body: body, parentId: parentId);
     onPosted();
     return listCommentAsThreadComment(comment);
+  }
+
+  @override
+  Future<TakeComment> edit(TakeComment comment, String body) async =>
+      listCommentAsThreadComment(
+          await repository.editComment(list.id, comment.id, body: body));
+
+  @override
+  Future<void> delete(TakeComment comment) async {
+    await repository.deleteComment(list.id, comment.id);
+    onDeleted();
   }
 
   @override

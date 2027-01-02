@@ -12,6 +12,7 @@ import '../../../home/views/widgets/take_summary_card.dart'
 import '../../data/challenge_repository.dart';
 import 'challenge_track.dart';
 import 'watch_challenge_card.dart' show challengeCopy;
+import '../../../../core/widgets/ios_glass.dart';
 
 /// What a challenge is called: its maker's name for it, or the app's for a
 /// curated one.
@@ -87,13 +88,14 @@ class ChallengeCard extends StatelessWidget {
               challengeName(l10n, c),
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
-              style: HomeLook.text(20,
+              style: hoverStyle(
+                  context,
+                  HomeLook.text(20,
                       weight: FontWeight.w600,
                       color: HomeLook.ink,
                       height: 1.2,
-                      tracking: -.015)
-                  .copyWith(
-                      decoration: hovered ? TextDecoration.underline : null),
+                      tracking: -.015),
+                  hovered: hovered),
             ),
             const SizedBox(height: 3),
             Row(

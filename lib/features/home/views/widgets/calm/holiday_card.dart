@@ -71,7 +71,7 @@ class _HolidayCardState extends State<HolidayCard> with SnowTime {
           ],
         );
     return ClipRRect(
-      borderRadius: BorderRadius.circular(22),
+      borderRadius: BorderRadius.circular(28),
       child: ColoredBox(
         color: HolidayCard._ground,
         child: LayoutBuilder(builder: (context, box) {
@@ -318,7 +318,7 @@ class HolidayPill extends StatelessWidget {
             color: strong
                 ? (hovered ? const Color(0xFFC2D5C6) : HolidayCard._sage)
                 : null,
-            borderRadius: BorderRadius.circular(22),
+            borderRadius: BorderRadius.circular(28),
           ),
           child: Center(
             widthFactor: 1,

@@ -3,6 +3,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:share_plus/share_plus.dart';
 
+import '../../../core/theme/ios_icons.dart';
+import '../../../core/theme/app_icons.dart';
 import '../../../core/layout/window_size.dart';
 import '../../../core/widgets/shimmer_loading.dart';
 import '../../../core/l10n_context.dart';
@@ -254,7 +256,7 @@ class _ListMenu extends StatelessWidget {
           value: _ListAction.share,
           enabled: films.isNotEmpty,
           child: _MenuRow(
-            icon: BootstrapIcons.box_arrow_up,
+            icon: platformIcon(context, AppIcons.share),
             label: l10n.homeListShare,
           ),
         ),

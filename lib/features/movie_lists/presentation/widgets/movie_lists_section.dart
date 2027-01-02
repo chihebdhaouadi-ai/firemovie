@@ -4,6 +4,7 @@ import 'package:bootstrap_icons/bootstrap_icons.dart';
 import 'package:flutter/material.dart';
 
 import '../../../home/views/widgets/calm/calm_poster.dart' show PosterRow;
+import '../../../../core/widgets/ios_glass.dart';
 import '../../../../core/l10n_context.dart';
 import '../../../../core/widgets/luxe_palette.dart';
 import '../../../../l10n/app_localizations.dart';
@@ -93,10 +94,14 @@ class _MovieListsSectionState extends State<MovieListsSection> {
     if (created != null && mounted) unawaited(_load());
   }
 
-  Future<void> _open(MovieList list) async {
+  Future<void> _open(MovieList list, {bool atComments = false}) async {
     await Navigator.of(context).push<void>(
       MaterialPageRoute(
-        builder: (_) => MovieListScreen(list: list, repository: _repository),
+        builder: (_) => MovieListScreen(
+          list: list,
+          repository: _repository,
+          openAtComments: atComments,
+        ),
       ),
     );
     // Hearts, comments, a save, an edit or a delete may have changed it.
@@ -221,6 +226,9 @@ class _MovieListsSectionState extends State<MovieListsSection> {
                   list: list,
                   repository: _repository,
                   onTap: () => _open(list),
+                  onComment: isGlassPhone(context)
+                      ? () => _open(list, atComments: true)
+                      : null,
                 );
               },
             ),
