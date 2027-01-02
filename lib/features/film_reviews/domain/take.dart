@@ -277,6 +277,14 @@ List<TakeComment> withoutComment(List<TakeComment> comments, int id) {
   ];
 }
 
+/// How many replies go with the comment [id], however deep.
+int repliesUnder(Iterable<TakeComment> comments, int id) =>
+    commentAndReplies(
+            [for (final comment in comments) (comment.id, comment.parentId)],
+            id)
+        .length -
+    1;
+
 /// The ids that go when the comment [id] goes: its own and those of the replies
 /// under it, however deep. Each of [comments] is an id and what it answers.
 Set<int> commentAndReplies(Iterable<(int, int?)> comments, int id) {

@@ -4,6 +4,7 @@ import 'package:bootstrap_icons/bootstrap_icons.dart';
 import 'package:flutter/material.dart';
 
 import '../../../../core/theme/ios_icons.dart';
+import '../../../../core/widgets/ios_glass.dart';
 import '../../../../core/motion.dart';
 import '../../../../core/auth/auth_gate.dart';
 import '../../../../core/session.dart';
@@ -15,7 +16,9 @@ import '../../domain/review_stance.dart';
 import '../../domain/take.dart';
 import '../../domain/topic_vote.dart';
 import '../../../social/data/social_models.dart';
+import 'comment_cards.dart';
 import 'mention_suggestions.dart';
+import 'reply_bar.dart';
 import '../../../../core/widgets/avatar_frame.dart';
 import '../../../home/views/widgets/take_summary_card.dart' show absoluteApiUrl;
 import 'take_photo.dart';
@@ -38,17 +41,31 @@ class CommentThread extends StatelessWidget {
     required this.comments,
     required this.onReply,
     this.onEdit,
+    this.onRewrite,
     this.onDelete,
     this.onVote,
     this.onOpenProfile,
     this.previewFirstReply = false,
     this.animateReplies = false,
     this.showReviewStance = false,
+    this.onCards = true,
+    this.onEditing,
     this.highlightId,
     this.highlightKey,
   });
 
   final List<TakeComment> comments;
+
+  /// In the glass look the viewer's own comments are changed where they stand:
+  /// saves their new words, and says what went wrong or null.
+  final Future<String?> Function(TakeComment comment, String words)? onRewrite;
+
+  /// Whether each conversation has a card of its own in the glass look, which
+  /// those inside a panel do without.
+  final bool onCards;
+
+  /// A comment begins or ends being changed there.
+  final ValueChanged<bool>? onEditing;
 
   /// A comment to flash (the one that tagged you), found by [highlightKey]
   /// so the page can scroll to it.
@@ -71,6 +88,23 @@ class CommentThread extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    if (isGlassLook(context)) {
+      return CommentList(
+        comments: comments,
+        onReply: onReply,
+        onRewrite: onRewrite,
+        onDelete: onDelete,
+        onVote: onVote == null
+            ? null
+            : (comment) => onVote!(comment, TopicVote.like),
+        onOpenProfile: onOpenProfile,
+        showStance: showReviewStance,
+        onCards: onCards,
+        onEditing: onEditing,
+        highlightId: highlightId,
+        highlightKey: highlightKey,
+      );
+    }
     final tree = _CommentTree(comments);
     final animate = animateReplies && motionEnabled(context);
     return Column(
@@ -825,7 +859,20 @@ class CommentComposer extends StatelessWidget {
     this.sendEnabledColor,
     this.sendIconColor = Colors.white,
     this.fillColor,
+    this.floating = false,
+    this.replyingWords,
+    this.problem,
   });
+
+  /// Stands over the page rather than in it. Only in the glass look.
+  final bool floating;
+
+  /// What [replyingTo] said, for a line of it over the field. Only in the
+  /// glass look.
+  final String? replyingWords;
+
+  /// Why it was not sent.
+  final String? problem;
 
   /// The send icon on [sendEnabledColor].
   final Color sendIconColor;
@@ -858,6 +905,28 @@ class CommentComposer extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final target = replyingTo;
+    if (isGlassLook(context)) {
+      return _GuestGate(
+        focusNode: focusNode,
+        child: ReplyBar(
+          controller: controller,
+          focusNode: focusNode,
+          sending: sending,
+          onSend: onSend,
+          hint: hintText ?? l10n.reviewCommentHint,
+          floating: floating,
+          replyingTo: target,
+          replyingWords: replyingWords,
+          onCancelReply: onCancelReply,
+          mentionFriends: mentionFriends,
+          onPickPhoto: onPickPhoto,
+          photo: photo,
+          onRemovePhoto: onRemovePhoto,
+          sendButtonKey: sendButtonKey,
+          problem: problem,
+        ),
+      );
+    }
 
     return _GuestGate(
       focusNode: focusNode,

@@ -107,7 +107,7 @@ Legend: ✅ implemented and verified · 🟡 partial or unverified · 🧪 mock 
 |---|---|---|
 | Make, edit, delete and post a list of films; the glass look has this week's popular films to tap before a search, and shows the list's posters over its name | ✅ | `/api/movie-lists/`, `/api/films/popular/` |
 | List page: each film's number in a circle on its cover, comments beside them on wide windows; heart (your own list too), Follow owner, ⋮ menu with Share / Edit / Delete or Save | 🟡 | Follow uses the existing friend-request lifecycle; list owner opens their public profile. Widget-tested; live follow action not exercised |
-| List comments like a topic's: first-reply preview with View all, photos, writer badge, @mentions, same comment box | 🟡 | Comment and reply authors open their profiles. "N comments" slides down until the comments are on screen. Widget-tested; live reply flow not exercised |
+| List comments like a topic's: the same comments and the same box (`comment_cards.dart`, `reply_bar.dart`; Android has its own) | 🟡 | Comment and reply authors open their profiles. "N comments" slides down until the comments are on screen. Widget-tested; live reply flow not exercised |
 
 ## Social (`lib/features/social`)
 
@@ -149,8 +149,8 @@ Legend: ✅ implemented and verified · 🟡 partial or unverified · 🧪 mock 
 | Own profile Stats tab (#76): films and hours watched, genres, directors, decades, longest / shortest / oldest / newest, and one row of totals for takes and lists | ✅ | `watching_summary.dart` over `/api/lists/stats/`; films without details on the server are left out and the page says how many |
 | Profile cover: one of 12 gradients or 10 plain colours, or an uploaded photo; preview before saving, remove (`PATCH /api/account/profile`, field `cover`, null to remove) | ✅ | `widgets/cover_sheet.dart`, `cover_ground.dart`: the app draws a 1500 × 500 PNG and uploads it like a photo. Widget-tested; a gradient and a colour saved in the browser against a local backend. Uploading a photo in the browser not run by an automated check |
 | XP, levels, achievements, badges and profile frames | ➖ | Removed 2027-01-02, with their notifications. Challenges end with "Challenge complete!"; the weekly leaderboard stays |
-| Edit your own comments on takes, topics and lists, at any time; they say "Edited" | ✅ | `showEditCommentSheet`; `PATCH /api/takes/comments/<id>/`, `PATCH /api/movie-lists/<id>/comments/<id>/`. Topics can change their title too; takes stay editable for 24 hours. Tried on the web against a local server |
-| Delete your own comments on takes, topics and lists, with the replies under them | ✅ | `confirmDeleteComment`; `DELETE /api/takes/comments/<id>/`, `DELETE /api/movie-lists/<id>/comments/<id>/` |
+| Edit your own comments on takes, topics and lists, at any time; they say "Edited" | ✅ | In the glass look in their place (`CommentEditor`; Esc leaves, Ctrl / Cmd + Enter saves, Undo after leaving), on Android in a window (`showEditCommentSheet`); `PATCH /api/takes/comments/<id>/`, `PATCH /api/movie-lists/<id>/comments/<id>/`. Topics can change their title too; takes stay editable for 24 hours. Tried on the web against a local server |
+| Delete your own comments on takes, topics and lists, with the replies under them | ✅ | `confirmDeleteComment`, which shows the words (`askFirst`); `DELETE /api/takes/comments/<id>/`, `DELETE /api/movie-lists/<id>/comments/<id>/` |
 | Takes, topics and comments up to 15,000 characters | ✅ | `maxWords` in `film_reviews/domain/take.dart`, the server's `MAX_WORDS`; comments fold after 12 lines |
 | Leaderboard + "how it works" | 🟡 | `/api/takes/leaderboard/` |
 

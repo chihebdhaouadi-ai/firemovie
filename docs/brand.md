@@ -46,6 +46,37 @@ pages `isGlassRoomy`.
   A new message takes the place of the last.
 - **No dead ends.** An empty place offers the way on: finding friends, films to tap, another try.
 
+## Writing in the glass look
+
+Posts, takes, comments and replies are written in the same few parts
+(`composer_parts.dart`, `glass_alert.dart`, `glass_menu.dart`, `reply_bar.dart`, `comment_tile.dart`).
+
+- **A form looks like what it becomes.** The words on the left, the cover on the right, and the
+  colours of the film behind them as soon as one is chosen (`TopicForm`, `TakeForm`). Choosing it is a
+  wall of covers, one's own watched films first (`SubjectPicker`), not a list of names.
+- **No lines and no boxes round words.** What belongs together lies on a ground of its own
+  (`FormGround`, corners 16 to 20). A round × at the start leaves (`FormBar`), tools are round buttons
+  (`FormButton`), Spoilers is a capsule that turns sage (`SpoilersChip`), and there is one ink button.
+- **Post is never dead.** It is quieter while something is missing, and pressed it goes there, shakes
+  it and says what it needs. Only a text that is too long switches it off.
+- **The cursor stays.** Buttons of a form belong to its field (`TextFieldTapRegion`): another kind, a
+  feeling or a friend's name does not close the keyboard.
+- **One comment everywhere** (`CommentTile`): face 36 (28 for an answer), name 15 Medium, time 13,
+  words 16 in the title colour, then heart, Reply and Translate in one quiet row. Edit, Delete and
+  Copy are in its menu. Each first comment and its answers share a card.
+- **Menus come from what they belong to** (`showGlassMenu`). On phones and tablets a comment that is
+  held comes forward while the page behind goes out of focus, its choices under it; with a mouse a
+  small menu opens at the pointer. What cannot be taken back is red, last, and apart.
+- **Words change where they stand.** A comment turns into a field with × and ✓ in its own place, one at
+  a time; × puts the old words back at once, with Undo. Takes and posts open in a window, for their
+  title, feelings and film.
+- **Deleting asks once, and shows what goes** (`askFirst` with an `AlertQuote`): the words, the cover,
+  and whether replies go with them. So does leaving a form with something in it. Nothing else asks.
+- **A reply is written in one capsule** (`ReplyBar`) that floats over the page: who and what is
+  answered, friends to name, a photo and the reason it failed all stand inside it. Its send button
+  comes up once there is something to send. Enter sends where there is a keyboard, and starts a line on
+  phones.
+
 ## Font
 
 - **IBM Plex Sans** for everything: titles, reading, buttons.
@@ -166,7 +197,7 @@ Code: `PageBar`, `PageBack`, `PageMenu` and `SubpageAppBar` in
   row (Saved on a profile) is `CalmTabsTone.quiet` (13, the open one on a quiet fill, no line).
   Tabs of another sort in one row (Joined, Completed) stand after a short line, with an icon.
 - What a row covers (This Week) is a `PostTag`, never words that look like a tab.
-- Each part of a form ends with a thin line, close under it (8) and further from the next part (14); no boxes.
+- On Android each part of a form ends with a thin line, close under it (8) and further from the next part (14); no boxes. The glass look has grounds instead ("Writing in the glass look").
 - A free place in a list's row of covers is a shade off the page (`#141413`), with a thin edge.
 - Past 7 days a post says its date, "Dec 19", with the year when it is another.
 - Icons come from Bootstrap Icons, through `AppIcons` for the common actions.

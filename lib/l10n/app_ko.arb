@@ -1790,5 +1790,13 @@
   "editSaved": "변경 내용을 저장했어요.",
   "commentDeleteTitle": "이 댓글을 삭제할까요?",
   "commentDeleteBody": "답글과 함께 모두에게서 삭제돼요.",
-  "commentDeleted": "댓글을 삭제했어요."
+  "commentDeleted": "댓글을 삭제했어요.",
+  "composerCover": "영화 또는 인물",
+  "composerOptional": "선택",
+  "composerRemoveCover": "빼기",
+  "composerRemoveChoice": "선택지 {number} 삭제",
+  "commentDeleteAlone": "모두에게서 삭제돼요.",
+  "editDiscardBody": "원래대로 남아요.",
+  "editDropped": "변경 내용을 버렸어요.",
+  "takeDiscardTitle": "이 감상을 버릴까요?"
 }

@@ -1,8 +1,11 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../core/widgets/app_toast.dart';
+import '../bloc/home_bloc.dart';
+import '../bloc/home_screen_state.dart';
 import '../data/home_models.dart';
 import '../../../features/home/views/widgets/calm/calm_controls.dart';
 import '../../../core/layout/window_size.dart';
@@ -10,6 +13,7 @@ import '../../../core/layout/window_size.dart';
 import '../../../core/l10n_context.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/theme/home_look.dart';
+import '../../../core/widgets/ios_glass.dart';
 import '../../../core/theme/text_size.dart';
 import '../../film_reviews/data/api_review_repository.dart';
 import '../../film_reviews/data/review_repository.dart';
@@ -96,6 +100,10 @@ class _ExplorePageState extends State<ExplorePage> {
     ScaffoldMessenger.maybeOf(context)?.toast(context.l10n.createPosted);
   }
 
+  /// In the glass look the form unfolds by itself.
+  Widget _opening(Widget form) =>
+      isGlassLook(context) ? form : CalmReveal(child: form);
+
   /// The feed fills the page, so the wheel works over the margins, and keeps
   /// its posts at reading width.
   @override
@@ -166,8 +174,8 @@ class _ExplorePageState extends State<ExplorePage> {
                 if (shell.composing)
                   Padding(
                     padding: const EdgeInsets.only(top: 10, bottom: 14),
-                    child: CalmReveal(
-                      child: CalmComposer(
+                    child: _opening(
+                      CalmComposer(
                         key: _composerKey,
                         reviews: _reviews,
                         finder: widget.finder,
@@ -176,6 +184,8 @@ class _ExplorePageState extends State<ExplorePage> {
                         name: shell.name,
                         avatarUrl: shell.avatarUrl,
                         pickVideo: shell.pickVideo,
+                        watched: () => filmsOn(
+                            context.read<HomeBloc?>()?.state, HomeList.watched),
                       ),
                     ),
                   ),

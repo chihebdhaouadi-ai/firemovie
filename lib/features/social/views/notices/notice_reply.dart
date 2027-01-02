@@ -8,12 +8,13 @@ import '../../../../core/show_spoilers.dart';
 import '../../../../core/theme/home_look.dart';
 import '../../../../core/theme/ios_icons.dart';
 import '../../../../core/widgets/app_sheet.dart';
+import '../../../../core/widgets/ios_glass.dart';
+import '../../../../core/widgets/own_words.dart';
 import '../../../film_reviews/presentation/widgets/comment_thread.dart'
     show CommentComposer;
 import '../../../home/views/widgets/calm/calm_controls.dart';
 import '../../bloc/notifications_cubit.dart';
 import '../../data/social_models.dart';
-import 'notice_card.dart' show directionOf;
 import 'notice_copy.dart';
 import 'notice_extras.dart' show NoticeProblem;
 import 'notice_face.dart';
@@ -170,8 +171,9 @@ class _NoticeReplySheetState extends State<NoticeReplySheet> {
             sendEnabledColor: HomeLook.accent,
             sendIconColor: HomeLook.onAccent,
             fillColor: HomeLook.fill,
+            problem: _problem,
           ),
-          if (_problem case final problem?)
+          if (_problem case final problem? when !isGlassLook(context))
             Padding(
               padding: const EdgeInsets.fromLTRB(4, 10, 4, 0),
               child: NoticeProblem(problem),

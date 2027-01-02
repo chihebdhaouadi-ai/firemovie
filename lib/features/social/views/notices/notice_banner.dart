@@ -12,8 +12,9 @@ import '../../../../core/show_spoilers.dart';
 import '../../../../core/theme/home_look.dart';
 import '../../../../core/theme/ios_icons.dart';
 import '../../../../core/widgets/ios_glass.dart';
+import '../../../../core/widgets/own_words.dart';
 import '../../../home/views/widgets/calm/calm_controls.dart';
-import 'notice_card.dart' show directionOf, strongNames;
+import 'notice_card.dart' show strongNames;
 
 /// What a banner shows and where it leads.
 class NoticeBannerData {

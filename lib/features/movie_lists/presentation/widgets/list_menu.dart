@@ -6,6 +6,7 @@ import '../../../../core/theme/app_icons.dart';
 import '../../../../core/l10n_context.dart';
 import '../../../../core/theme/app_palette.dart';
 import '../../../../core/widgets/app_sheet.dart';
+import '../../../../core/widgets/glass_alert.dart';
 import '../../../../core/widgets/luxe_palette.dart';
 import '../../data/movie_list.dart';
 
@@ -70,21 +71,10 @@ Future<ListMenuAction?> showListMenu(
 }
 
 /// Asks before a list goes for good.
-Future<bool> confirmDeleteList(BuildContext context) async =>
-    await showDialog<bool>(
-      context: context,
-      builder: (context) => AlertDialog(
-        content: Text(context.l10n.listDeleteConfirm),
-        actions: [
-          TextButton(
-              onPressed: () => Navigator.pop(context, false),
-              child: Text(context.l10n.listCancel)),
-          TextButton(
-            key: const Key('list-delete-confirm'),
-            onPressed: () => Navigator.pop(context, true),
-            child: Text(context.l10n.listDelete),
-          ),
-        ],
-      ),
-    ) ??
-    false;
+Future<bool> confirmDeleteList(BuildContext context) => askFirst(
+      context,
+      title: context.l10n.listDeleteConfirm,
+      yes: context.l10n.listDelete,
+      no: context.l10n.listCancel,
+      yesKey: const Key('list-delete-confirm'),
+    );

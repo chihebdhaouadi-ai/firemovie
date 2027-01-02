@@ -11602,6 +11602,54 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Comment deleted.'**
   String get commentDeleted;
+
+  /// No description provided for @composerCover.
+  ///
+  /// In en, this message translates to:
+  /// **'Film or person'**
+  String get composerCover;
+
+  /// No description provided for @composerOptional.
+  ///
+  /// In en, this message translates to:
+  /// **'Optional'**
+  String get composerOptional;
+
+  /// No description provided for @composerRemoveCover.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove'**
+  String get composerRemoveCover;
+
+  /// No description provided for @composerRemoveChoice.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove choice {number}'**
+  String composerRemoveChoice(int number);
+
+  /// No description provided for @commentDeleteAlone.
+  ///
+  /// In en, this message translates to:
+  /// **'It will be removed for everyone.'**
+  String get commentDeleteAlone;
+
+  /// No description provided for @editDiscardBody.
+  ///
+  /// In en, this message translates to:
+  /// **'It stays as it was.'**
+  String get editDiscardBody;
+
+  /// No description provided for @editDropped.
+  ///
+  /// In en, this message translates to:
+  /// **'Changes discarded.'**
+  String get editDropped;
+
+  /// No description provided for @takeDiscardTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Discard this take?'**
+  String get takeDiscardTitle;
 }
 
 class _AppLocalizationsDelegate

@@ -13,6 +13,7 @@ import '../../../core/routing/app_address.dart';
 import '../../../core/theme/home_look.dart';
 import '../../../core/l10n_context.dart';
 import '../../../core/widgets/app_toast.dart';
+import '../../../core/widgets/ios_glass.dart';
 import '../../../core/widgets/luxe_palette.dart';
 import '../../home/data/home_models.dart';
 import '../../home/views/widgets/calm/subject_search.dart' show PersonPhoto;
@@ -238,9 +239,24 @@ class _TopicDetailScreenState extends State<TopicDetailScreen> {
     if (saved != null && mounted) _replaceComment(saved);
   }
 
+  /// Saves what its author wrote over it in the page.
+  Future<String?> _rewriteComment(TakeComment comment, String words) async {
+    final l10n = context.l10n;
+    try {
+      final saved = await (widget.actions ?? ApiTakeActionsRepository())
+          .editComment(comment.id, body: words);
+      if (mounted) _replaceComment(saved);
+      return null;
+    } catch (_) {
+      return l10n.takeEditFailed;
+    }
+  }
+
   Future<void> _deleteComment(TakeComment comment) async {
     final deleted = await confirmDeleteComment(
       context,
+      comment: comment,
+      answers: repliesUnder(_comments ?? const [], comment.id),
       delete: () => (widget.actions ?? ApiTakeActionsRepository())
           .deleteComment(comment.id),
     );
@@ -333,6 +349,7 @@ class _TopicDetailScreenState extends State<TopicDetailScreen> {
             },
             onCancelReply: _cancelReply,
             onEdit: _editComment,
+            onRewrite: _rewriteComment,
             onDelete: _deleteComment,
             onVote: _voteComment,
             onRetry: _retryComments,
@@ -351,7 +368,11 @@ class _TopicDetailScreenState extends State<TopicDetailScreen> {
                   focusNode: _inputFocus,
                   sending: _sending,
                   onSend: _send,
+                  floating: true,
+                  problem:
+                      _sendFailed ? context.l10n.reviewCommentFailed : null,
                   replyingTo: _replyTo?.authorName,
+                  replyingWords: _replyTo?.body,
                   onCancelReply: _cancelReply,
                   onPickPhoto: _pickPhoto,
                   photo: _photoBytes,
@@ -361,7 +382,7 @@ class _TopicDetailScreenState extends State<TopicDetailScreen> {
                   sendEnabledColor: HomeLook.accent,
                   sendIconColor: HomeLook.onAccent,
                 ),
-                if (_sendFailed)
+                if (_sendFailed && !isGlassLook(context))
                   Padding(
                     padding: const EdgeInsets.only(top: 8),
                     child: Text(

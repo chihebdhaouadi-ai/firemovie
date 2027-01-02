@@ -6884,4 +6884,30 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get commentDeleted => '댓글을 삭제했어요.';
+
+  @override
+  String get composerCover => '영화 또는 인물';
+
+  @override
+  String get composerOptional => '선택';
+
+  @override
+  String get composerRemoveCover => '빼기';
+
+  @override
+  String composerRemoveChoice(int number) {
+    return '선택지 $number 삭제';
+  }
+
+  @override
+  String get commentDeleteAlone => '모두에게서 삭제돼요.';
+
+  @override
+  String get editDiscardBody => '원래대로 남아요.';
+
+  @override
+  String get editDropped => '변경 내용을 버렸어요.';
+
+  @override
+  String get takeDiscardTitle => '이 감상을 버릴까요?';
 }

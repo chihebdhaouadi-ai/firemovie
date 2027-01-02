@@ -393,6 +393,80 @@ class IosGrow extends StatelessWidget {
       : child;
 }
 
+/// Lets [child] out from under what is over it, and back again. By its own share
+/// of the height: where the sides move at the same time, a size that is animated
+/// by what it was would never settle.
+class IosUnfold extends ImplicitlyAnimatedWidget {
+  const IosUnfold({
+    super.key,
+    required this.open,
+    required this.child,
+    required super.duration,
+    super.onEnd,
+  }) : super(curve: IosMotion.smooth);
+
+  final bool open;
+  final Widget child;
+
+  @override
+  AnimatedWidgetBaseState<IosUnfold> createState() => _IosUnfoldState();
+}
+
+class _IosUnfoldState extends AnimatedWidgetBaseState<IosUnfold> {
+  Tween<double>? _share;
+
+  @override
+  void forEachTween(TweenVisitor<dynamic> visitor) => _share = visitor(
+        _share,
+        widget.open ? 1.0 : 0.0,
+        (value) => Tween<double>(begin: value as double),
+      ) as Tween<double>?;
+
+  @override
+  Widget build(BuildContext context) {
+    final share = _share?.evaluate(animation) ?? 0;
+    if (share == 0) return const SizedBox(width: double.infinity);
+    return ClipRect(
+      // Nothing is cut off once it is open: a focus ring reaches out of it.
+      clipBehavior: share == 1 ? Clip.none : Clip.hardEdge,
+      child: Align(
+        alignment: Alignment.topCenter,
+        heightFactor: share,
+        child: Opacity(opacity: share, child: widget.child),
+      ),
+    );
+  }
+}
+
+/// Unfolds [child] as soon as it is there: what was pressed grows into it.
+class IosOpening extends StatefulWidget {
+  const IosOpening({super.key, required this.child});
+
+  final Widget child;
+
+  @override
+  State<IosOpening> createState() => _IosOpeningState();
+}
+
+class _IosOpeningState extends State<IosOpening> {
+  bool _open = false;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) setState(() => _open = true);
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) => IosUnfold(
+        open: _open || !motionEnabled(context),
+        duration: motionDuration(context, IosMotion.move),
+        child: widget.child,
+      );
+}
+
 /// A sheet that comes up as the system's do.
 AnimationStyle? iosSheetMotion(BuildContext context) => IosMotion.on(context)
     ? const AnimationStyle(

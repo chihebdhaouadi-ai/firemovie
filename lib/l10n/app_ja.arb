@@ -1790,5 +1790,13 @@
   "editSaved": "変更を保存しました。",
   "commentDeleteTitle": "このコメントを削除しますか？",
   "commentDeleteBody": "返信も含めて、全員の画面から削除されます。",
-  "commentDeleted": "コメントを削除しました。"
+  "commentDeleted": "コメントを削除しました。",
+  "composerCover": "映画または人",
+  "composerOptional": "任意",
+  "composerRemoveCover": "外す",
+  "composerRemoveChoice": "選択肢{number}を削除",
+  "commentDeleteAlone": "全員の画面から削除されます。",
+  "editDiscardBody": "元のまま残ります。",
+  "editDropped": "変更を破棄しました。",
+  "takeDiscardTitle": "この感想を破棄しますか？"
 }

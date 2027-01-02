@@ -292,6 +292,8 @@ class _ExploreThreadSheetState extends State<_ExploreThreadSheet> {
   Future<void> _deleteComment(TakeComment comment) async {
     final deleted = await confirmDeleteComment(
       context,
+      comment: comment,
+      answers: repliesUnder(_comments ?? const [], comment.id),
       delete: () => widget.source.delete(comment),
     );
     if (!deleted || !mounted) return;

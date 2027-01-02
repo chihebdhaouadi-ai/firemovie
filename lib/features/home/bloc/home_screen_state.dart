@@ -71,6 +71,15 @@ final class SectionError extends SectionState {
   List<Object?> get props => [message];
 }
 
+/// The films of [list] as [state] has them; none while they are not there.
+List<Film> filmsOn(HomeScreenState? state, HomeList list) => switch (state) {
+      HomeLoaded(:final sections) => switch (sections[list]) {
+          SectionContent(:final films) => films,
+          _ => const [],
+        },
+      _ => const [],
+    };
+
 final class SectionContent extends SectionState {
   const SectionContent(this.films);
 

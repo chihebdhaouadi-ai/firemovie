@@ -6,6 +6,15 @@ All notable changes to the FilmSage Flutter client. Format:
 
 ## [Unreleased]
 
+- Web and iPhone app: **a new post looks like the post it becomes.** The words stand on the left and the film's cover on the right, and the form takes the film's colours. What it is about is chosen from a wall of covers, with the films you watched first; typing searches films and people. Discussion, Question, Poll and Scene are one capsule.
+- Web and iPhone app: **Post always answers.** Pressed too early it goes to what is missing, says so and shakes it; without a film it opens the covers. Takes do the same with a missing feeling.
+- Web and iPhone app: writing a take has the same parts: feelings on a ground of their own, Spoilers as a capsule, a round × to leave. In a window ("Say why", Edit) it has the film's colours and cover.
+- Web and iPhone app: **comments have one design**, on posts and on lists: one line for who and when, the words, and under them the heart, Reply and Translate. Edit, Copy and Delete are in the ··· menu. On phones a comment that is held comes forward, with its menu under it.
+- Web and iPhone app: **your comments are changed where they stand**, with × and ✓, no window. × brings the old words back at once, and Undo the new ones.
+- Web and iPhone app: **deleting asks in one way** for posts, takes, comments and lists: a small glass question that shows the words and the film that would go, and says whether replies go too. A deleted comment folds away. Leaving a form with words in it asks the same way, and so do leaving or deleting a challenge and unfollowing a friend.
+- Web and iPhone app: **the reply box is one glass capsule** that floats over the page and grows with the words. Who you answer, friends to name with @, a photo and what went wrong are all inside it. With a keyboard Enter sends and Shift with Enter starts a line; on phones return starts a line.
+- The letter of someone whose photo cannot be loaded stands in the middle of the circle again.
+
 - **XP, levels, achievements, badges and profile frames are gone**, with their notifications. Challenges no longer promise a frame, and "How it works" only explains the leaderboard.
 - **You can delete your own comments** on takes, topics and lists, after a question; the replies under one go with it. Long comments fold after 12 lines.
 - Takes, topics and comments can be up to 15,000 characters long, and the comment box grows while you write.

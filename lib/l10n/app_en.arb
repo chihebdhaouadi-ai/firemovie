@@ -3786,5 +3786,14 @@
   "editSaved": "Changes saved.",
   "commentDeleteTitle": "Delete this comment?",
   "commentDeleteBody": "It will be removed for everyone, along with its replies.",
-  "commentDeleted": "Comment deleted."
+  "commentDeleted": "Comment deleted.",
+  "composerCover": "Film or person",
+  "composerOptional": "Optional",
+  "composerRemoveCover": "Remove",
+  "composerRemoveChoice": "Remove choice {number}",
+  "@composerRemoveChoice": {"placeholders": {"number": {"type": "int"}}},
+  "commentDeleteAlone": "It will be removed for everyone.",
+  "editDiscardBody": "It stays as it was.",
+  "editDropped": "Changes discarded.",
+  "takeDiscardTitle": "Discard this take?"
 }

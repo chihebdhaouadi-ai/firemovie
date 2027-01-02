@@ -98,3 +98,16 @@ class LargerTextScaler extends TextScaler {
   @override
   int get hashCode => Object.hash(LargerTextScaler, page);
 }
+
+/// How wide [text] is drawn on one line here.
+double widthOf(BuildContext context, String text, TextStyle style) {
+  final painter = TextPainter(
+    text: TextSpan(text: text, style: style),
+    maxLines: 1,
+    textDirection: Directionality.of(context),
+    textScaler: MediaQuery.textScalerOf(context),
+  )..layout();
+  final width = painter.width;
+  painter.dispose();
+  return width;
+}

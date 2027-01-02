@@ -137,6 +137,8 @@ class _TakeCardState extends State<TakeCard> {
   Future<void> _deleteComment(TakeComment comment) async {
     final deleted = await confirmDeleteComment(
       context,
+      comment: comment,
+      answers: repliesUnder(_comments ?? const [], comment.id),
       delete: () => ApiTakeActionsRepository().deleteComment(comment.id),
     );
     if (!deleted || !mounted) return;

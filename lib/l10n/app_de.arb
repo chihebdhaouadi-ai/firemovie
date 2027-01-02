@@ -1790,5 +1790,13 @@
   "editSaved": "Änderungen gespeichert.",
   "commentDeleteTitle": "Diesen Kommentar löschen?",
   "commentDeleteBody": "Er verschwindet für alle, samt den Antworten darauf.",
-  "commentDeleted": "Kommentar gelöscht."
+  "commentDeleted": "Kommentar gelöscht.",
+  "composerCover": "Film oder Person",
+  "composerOptional": "Optional",
+  "composerRemoveCover": "Entfernen",
+  "composerRemoveChoice": "Antwort {number} entfernen",
+  "commentDeleteAlone": "Er verschwindet für alle.",
+  "editDiscardBody": "Es bleibt, wie es war.",
+  "editDropped": "Änderungen verworfen.",
+  "takeDiscardTitle": "Diese Meinung verwerfen?"
 }

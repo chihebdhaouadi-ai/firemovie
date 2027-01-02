@@ -8,10 +8,10 @@ import 'package:flutter/services.dart';
 
 import '../../../core/l10n_context.dart';
 import '../../../core/motion.dart';
-import '../../../core/theme/app_theme.dart';
 import '../../../core/theme/home_look.dart';
 import '../../../core/theme/ios_icons.dart';
 import '../../../core/widgets/app_sheet.dart' show OnSheet;
+import '../../../core/widgets/glass_alert.dart';
 import '../../../core/widgets/glass_lift.dart';
 import '../../../core/widgets/shimmer_loading.dart';
 import '../../../core/widgets/composer_sheet.dart' show composerRoute;
@@ -282,29 +282,16 @@ class _CreateMovieListScreenState extends State<CreateMovieListScreen> {
     }
   }
 
-  Future<bool> _confirmDiscard() async {
+  Future<bool> _confirmDiscard() {
     final l10n = context.l10n;
-    final discard = await showDialog<bool>(
-      context: context,
-      builder: (context) => AlertDialog(
-        title:
-            Text(_editing ? l10n.listDiscardEditTitle : l10n.listDiscardTitle),
-        content: Text(l10n.createDiscardBody),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(context).pop(false),
-            child: Text(l10n.createKeepEditing),
-          ),
-          TextButton(
-            key: const ValueKey('list-discard'),
-            onPressed: () => Navigator.of(context).pop(true),
-            style: TextButton.styleFrom(foregroundColor: AppColors.error),
-            child: Text(l10n.createDiscard),
-          ),
-        ],
-      ),
+    return askFirst(
+      context,
+      title: _editing ? l10n.listDiscardEditTitle : l10n.listDiscardTitle,
+      body: _editing ? l10n.editDiscardBody : l10n.createDiscardBody,
+      yes: l10n.createDiscard,
+      no: l10n.createKeepEditing,
+      yesKey: const ValueKey('list-discard'),
     );
-    return discard ?? false;
   }
 
   @override

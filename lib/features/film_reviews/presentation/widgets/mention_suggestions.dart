@@ -5,6 +5,10 @@ import '../../../../core/session.dart';
 import '../../../../core/widgets/luxe_palette.dart';
 import '../../../social/data/social_models.dart';
 import '../../../social/data/social_repository.dart';
+import '../../../../core/theme/home_look.dart';
+import '../../../../core/widgets/ios_glass.dart';
+import '../../../home/views/widgets/calm/calm_controls.dart';
+import '../../../home/views/widgets/take_summary_card.dart' show TakeAvatar;
 
 /// The viewer's friends, fetched once and shared by every comment composer
 /// so typing `@` can suggest who to tag.
@@ -51,8 +55,8 @@ TextEditingValue insertMention(TextEditingValue value, String username) {
   );
 }
 
-/// Friend chips shown above the comment box while the viewer types `@name`.
-/// Picking one completes the name.
+/// Friends shown above the words while the viewer types `@name`. Picking one
+/// completes the name.
 class MentionSuggestions extends StatelessWidget {
   const MentionSuggestions({
     super.key,
@@ -79,6 +83,7 @@ class MentionSuggestions extends StatelessWidget {
               friend,
         ].take(_maxShown).toList();
         if (matches.isEmpty) return const SizedBox.shrink();
+        if (isGlassLook(context)) return _faces(context, matches);
 
         return Semantics(
           container: true,
@@ -124,4 +129,49 @@ class MentionSuggestions extends StatelessWidget {
       },
     );
   }
+
+  /// With their faces, in the capsule one writes in.
+  Widget _faces(BuildContext context, List<SocialUser> matches) => Semantics(
+        container: true,
+        label: context.l10n.mentionSuggestionsLabel,
+        child: SizedBox(
+          height: 52,
+          child: ListView.separated(
+            scrollDirection: Axis.horizontal,
+            padding: const EdgeInsets.fromLTRB(9, 8, 9, 0),
+            itemCount: matches.length,
+            separatorBuilder: (_, __) => const SizedBox(width: 6),
+            itemBuilder: (context, index) {
+              final friend = matches[index];
+              return CalmTap(
+                key: ValueKey('mention-${friend.id}'),
+                onTap: () => controller.value =
+                    insertMention(controller.value, friend.username),
+                radius: 22,
+                builder: (context, hovered) => Container(
+                  padding: const EdgeInsetsDirectional.fromSTEB(5, 5, 15, 5),
+                  decoration: BoxDecoration(
+                    color: hovered ? HomeLook.fillHover : HomeLook.fill,
+                    borderRadius: BorderRadius.circular(22),
+                  ),
+                  child: Row(
+                    children: [
+                      TakeAvatar(
+                          name: friend.username,
+                          url: friend.avatarUrl,
+                          size: 34),
+                      const SizedBox(width: 9),
+                      Text(
+                        friend.username,
+                        style: HomeLook.text(15,
+                            weight: FontWeight.w500, color: HomeLook.ink),
+                      ),
+                    ],
+                  ),
+                ),
+              );
+            },
+          ),
+        ),
+      );
 }

@@ -25,6 +25,8 @@ import '../../../l10n/app_localizations.dart';
 import '../../film_reviews/domain/take.dart';
 import '../../film_reviews/presentation/widgets/comment_thread.dart';
 import '../../film_reviews/presentation/widgets/mention_suggestions.dart';
+import '../../film_reviews/presentation/widgets/reply_bar.dart'
+    show FloatingFoot;
 import '../../film_reviews/presentation/widgets/take_heart.dart'
     show heartColor;
 import '../../profile/data/profile_models.dart';
@@ -111,6 +113,9 @@ class _MovieListScreenState extends State<MovieListScreen> {
 
   /// Friends suggested while typing `@name`.
   List<SocialUser> _mentionFriends = const [];
+
+  /// Whether a comment is being changed in the page.
+  bool _editing = false;
 
   /// Whether the comments are on screen. Until they are, the bottom bar is a
   /// Comments button that slides down to them; then it is the comment box.
@@ -451,9 +456,30 @@ class _MovieListScreenState extends State<MovieListScreen> {
         ]);
   }
 
+  /// Saves what its author wrote over it in the page.
+  Future<String?> _rewriteComment(TakeComment comment, String words) async {
+    final l10n = context.l10n;
+    try {
+      final saved = await widget.repository
+          .editComment(_list.id, comment.id, body: words);
+      if (mounted) {
+        setState(() => _comments = [
+              for (final old in _comments ?? const <ListComment>[])
+                old.id == saved.id ? saved : old,
+            ]);
+      }
+      return null;
+    } catch (_) {
+      return l10n.takeEditFailed;
+    }
+  }
+
   Future<void> _deleteComment(TakeComment comment) async {
     final deleted = await confirmDeleteComment(
       context,
+      comment: comment,
+      answers: repliesUnder(
+          (_comments ?? const []).map(listCommentAsThreadComment), comment.id),
       delete: () => widget.repository.deleteComment(_list.id, comment.id),
     );
     if (!deleted || !mounted) return;
@@ -769,10 +795,20 @@ class _MovieListScreenState extends State<MovieListScreen> {
                 ),
               ),
             ),
+            if (isGlassLook(context))
+              SliverToBoxAdapter(
+                child: Builder(
+                  builder: (context) =>
+                      SizedBox(height: MediaQuery.paddingOf(context).bottom),
+                ),
+              ),
           ],
         ),
       ),
-      bottomNavigationBar: _bottomBar(l10n),
+      // In the glass look the page runs on under the bar and ends above it.
+      extendBody: isGlassLook(context),
+      bottomNavigationBar:
+          isGlassLook(context) ? _floatingBar(l10n) : _bottomBar(l10n),
     );
   }
 
@@ -989,14 +1025,52 @@ class _MovieListScreenState extends State<MovieListScreen> {
             onPickPhoto: _pickPhoto,
             photo: _photoBytes,
             onRemovePhoto: _removePhoto,
+            floating: !_wide,
+            replyingWords: _replyTo?.body,
+            problem: _sendFailed ? l10n.listSendFailed : null,
           ),
-          if (_sendFailed)
+          if (_sendFailed && !isGlassLook(context))
             Padding(
               padding: const EdgeInsets.only(top: 6),
               child: Text(l10n.listSendFailed,
                   style: HomeLook.text(13, color: AppColors.error)),
             ),
         ],
+      );
+
+  /// The comments of the list, or a way to them until they are on show.
+  Widget _floatingBar(AppLocalizations l10n) => FloatingFoot(
+        maxWidth: 720,
+        away: _editing,
+        child: AnimatedSwitcher(
+          duration: motionDuration(context, const Duration(milliseconds: 220)),
+          child: _commentsInView
+              ? _composer(l10n)
+              : GlassSurface(
+                  radius: 26,
+                  child: CalmTap(
+                    key: const Key('list-comments-open'),
+                    onTap: _showComments,
+                    radius: 26,
+                    builder: (context, hovered) => SizedBox(
+                      height: 52,
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Icon(platformIcon(context, BootstrapIcons.chat),
+                              size: 20, color: HomeLook.ink),
+                          const SizedBox(width: 10),
+                          Text(
+                            l10n.listCommentCount(_commentCount),
+                            style: HomeLook.text(16,
+                                weight: FontWeight.w500, color: HomeLook.ink),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+        ),
       );
 
   Widget _bottomBar(AppLocalizations l10n) => Container(
@@ -1074,6 +1148,9 @@ class _MovieListScreenState extends State<MovieListScreen> {
       ],
       onReply: _startReply,
       onEdit: _editComment,
+      onRewrite: _rewriteComment,
+      onEditing: (editing) => setState(() => _editing = editing),
+      onCards: !_wide,
       onDelete: _deleteComment,
       onOpenProfile: _openUser,
       previewFirstReply: true,

@@ -14,6 +14,7 @@ import '../../../core/theme/home_look.dart';
 import '../../../core/theme/ios_icons.dart';
 import '../../../core/widgets/app_sheet.dart';
 import '../../../core/widgets/app_toast.dart';
+import '../../../core/widgets/glass_alert.dart';
 import '../../../core/widgets/glass_segments.dart';
 import '../../../core/widgets/ios_glass.dart';
 import '../../../core/widgets/shimmer_loading.dart';
@@ -182,25 +183,13 @@ class _ChallengeScreenState extends State<ChallengeScreen> {
     await _loadPeople();
   }
 
-  Future<bool> _sure(String question, String yes) async =>
-      await showDialog<bool>(
-        context: context,
-        builder: (context) => AlertDialog(
-          content: Text(question),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(context, false),
-              child: Text(context.l10n.listCancel),
-            ),
-            TextButton(
-              key: const Key('challenge-confirm'),
-              onPressed: () => Navigator.pop(context, true),
-              child: Text(yes),
-            ),
-          ],
-        ),
-      ) ??
-      false;
+  Future<bool> _sure(String question, String yes) => askFirst(
+        context,
+        title: question,
+        yes: yes,
+        no: context.l10n.listCancel,
+        yesKey: const Key('challenge-confirm'),
+      );
 
   Future<void> _openMenu(WatchChallenge challenge) async {
     final l10n = context.l10n;

@@ -443,6 +443,7 @@ mixin _PostState<T extends StatefulWidget> on State<T> {
       TakeTopActions(
         key: ValueKey('calm-menu-${item.take.id}'),
         take: item.take,
+        film: hasFilm(item) ? item.film : null,
         vertical: true,
         reviews: reviews,
         onSaved: keep,

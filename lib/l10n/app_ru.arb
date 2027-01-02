@@ -1894,5 +1894,13 @@
   "editSaved": "Изменения сохранены.",
   "commentDeleteTitle": "Удалить этот комментарий?",
   "commentDeleteBody": "Он исчезнет для всех вместе с ответами.",
-  "commentDeleted": "Комментарий удалён."
+  "commentDeleted": "Комментарий удалён.",
+  "composerCover": "Фильм или человек",
+  "composerOptional": "Необязательно",
+  "composerRemoveCover": "Убрать",
+  "composerRemoveChoice": "Убрать вариант {number}",
+  "commentDeleteAlone": "Он исчезнет для всех.",
+  "editDiscardBody": "Всё останется как было.",
+  "editDropped": "Изменения отменены.",
+  "takeDiscardTitle": "Удалить черновик?"
 }

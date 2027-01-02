@@ -11,10 +11,13 @@ import '../theme/home_look.dart';
 /// The picture is read a few points wide and stretched, which blurs it for
 /// nothing: a real blur of this size is drawn anew with every frame.
 class PageArt extends StatelessWidget {
-  const PageArt({super.key, required this.url});
+  const PageArt({super.key, required this.url, this.ground});
 
   /// Nothing is drawn without one.
   final String? url;
+
+  /// What it thins out into: the page, unless it lies on a card or a sheet.
+  final Color? ground;
 
   static const _points = 24;
 
@@ -27,7 +30,7 @@ class PageArt extends StatelessWidget {
           duration: motionDuration(context, const Duration(milliseconds: 600)),
           child: url == null || url.isEmpty
               ? const SizedBox.expand()
-              : _Colours(key: ValueKey(url), url: url),
+              : _Colours(key: ValueKey(url), url: url, ground: ground),
         ),
       ),
     );
@@ -35,13 +38,14 @@ class PageArt extends StatelessWidget {
 }
 
 class _Colours extends StatelessWidget {
-  const _Colours({super.key, required this.url});
+  const _Colours({super.key, required this.url, this.ground});
 
   final String url;
+  final Color? ground;
 
   @override
   Widget build(BuildContext context) {
-    final page = HomeLook.background;
+    final page = ground ?? HomeLook.background;
     final dark = Theme.of(context).brightness == Brightness.dark;
     return Stack(
       fit: StackFit.expand,

@@ -21,6 +21,7 @@ import '../../../core/theme/app_theme.dart';
 import '../../../core/theme/home_look.dart';
 import '../../../core/viewer.dart';
 import '../../../core/widgets/app_toast.dart';
+import '../../../core/widgets/glass_alert.dart';
 import '../../../core/widgets/shimmer_loading.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../about/views/widgets/about_layout.dart';
@@ -512,24 +513,14 @@ class _ProfileScreenState extends State<ProfileScreen> {
     final l10n = context.l10n;
     final before = profile.friendship;
     if (!on && before == Friendship.friends) {
-      final sure = await showDialog<bool>(
-        context: context,
-        builder: (context) => AlertDialog(
-          content: Text(l10n.unfollowConfirm(profile.username)),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(context, false),
-              child: Text(l10n.listCancel),
-            ),
-            TextButton(
-              key: const Key('unfollow-confirm'),
-              onPressed: () => Navigator.pop(context, true),
-              child: Text(l10n.friendCancelRequest),
-            ),
-          ],
-        ),
+      final sure = await askFirst(
+        context,
+        title: l10n.unfollowConfirm(profile.username),
+        yes: l10n.friendCancelRequest,
+        no: l10n.listCancel,
+        yesKey: const Key('unfollow-confirm'),
       );
-      if (sure != true || !mounted) return;
+      if (!sure || !mounted) return;
     }
     void show(Friendship state) =>
         setState(() => _profile = _profile?.withFriendship(state));

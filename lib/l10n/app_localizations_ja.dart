@@ -6874,4 +6874,30 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get commentDeleted => 'コメントを削除しました。';
+
+  @override
+  String get composerCover => '映画または人';
+
+  @override
+  String get composerOptional => '任意';
+
+  @override
+  String get composerRemoveCover => '外す';
+
+  @override
+  String composerRemoveChoice(int number) {
+    return '選択肢$numberを削除';
+  }
+
+  @override
+  String get commentDeleteAlone => '全員の画面から削除されます。';
+
+  @override
+  String get editDiscardBody => '元のまま残ります。';
+
+  @override
+  String get editDropped => '変更を破棄しました。';
+
+  @override
+  String get takeDiscardTitle => 'この感想を破棄しますか？';
 }

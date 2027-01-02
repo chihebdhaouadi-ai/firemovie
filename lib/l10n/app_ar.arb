@@ -1894,5 +1894,13 @@
   "editSaved": "تم حفظ التعديلات.",
   "commentDeleteTitle": "حذف هذا التعليق؟",
   "commentDeleteBody": "سيُحذف للجميع مع الردود عليه.",
-  "commentDeleted": "تم حذف التعليق."
+  "commentDeleted": "تم حذف التعليق.",
+  "composerCover": "فيلم أو شخص",
+  "composerOptional": "اختياري",
+  "composerRemoveCover": "إزالة",
+  "composerRemoveChoice": "إزالة الخيار {number}",
+  "commentDeleteAlone": "سيُحذف للجميع.",
+  "editDiscardBody": "سيبقى كما كان.",
+  "editDropped": "تم تجاهل التعديلات.",
+  "takeDiscardTitle": "تجاهل هذا الرأي؟"
 }

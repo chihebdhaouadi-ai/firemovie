@@ -206,6 +206,8 @@ class _ReviewDetailViewState extends State<_ReviewDetailView> {
   Future<void> _deleteComment(TakeComment comment) async {
     final deleted = await confirmDeleteComment(
       context,
+      comment: comment,
+      answers: repliesUnder(_comments ?? const [], comment.id),
       delete: () => (widget.actions ?? ApiTakeActionsRepository())
           .deleteComment(comment.id),
     );

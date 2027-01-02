@@ -1,7 +1,6 @@
 import 'package:bootstrap_icons/bootstrap_icons.dart';
 import 'package:flutter/cupertino.dart' show CupertinoIcons;
 import 'package:flutter/material.dart';
-import 'package:intl/intl.dart' as intl show Bidi;
 
 import '../../../../core/ios_motion.dart';
 import '../../../../core/l10n_context.dart';
@@ -10,6 +9,7 @@ import '../../../../core/show_spoilers.dart';
 import '../../../../core/theme/home_look.dart';
 import '../../../../core/theme/ios_icons.dart';
 import '../../../../core/widgets/ios_glass.dart';
+import '../../../../core/widgets/own_words.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../film_reviews/presentation/widgets/feeling_comb.dart'
     show Honey;
@@ -404,13 +404,6 @@ final _joined =
 bool _standsAlone(String text, Match match) =>
     (match.start == 0 || !_joined.hasMatch(text[match.start - 1])) &&
     (match.end == text.length || !_joined.hasMatch(text[match.end]));
-
-/// The way somebody's own words run, whatever the language of the app: an
-/// English sentence keeps its full stop at its end on an Arabic page.
-TextDirection directionOf(String words) =>
-    intl.Bidi.detectRtlDirectionality(words)
-        ? TextDirection.rtl
-        : TextDirection.ltr;
 
 /// Somebody's own words in a bubble; the viewer's answer in the accent.
 class _Said extends StatelessWidget {

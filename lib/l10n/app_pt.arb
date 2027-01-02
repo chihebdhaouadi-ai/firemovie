@@ -1790,5 +1790,13 @@
   "editSaved": "Alterações salvas.",
   "commentDeleteTitle": "Excluir este comentário?",
   "commentDeleteBody": "Ele será removido para todos, junto com as respostas.",
-  "commentDeleted": "Comentário excluído."
+  "commentDeleted": "Comentário excluído.",
+  "composerCover": "Filme ou pessoa",
+  "composerOptional": "Opcional",
+  "composerRemoveCover": "Remover",
+  "composerRemoveChoice": "Remover a resposta {number}",
+  "commentDeleteAlone": "Ele será removido para todos.",
+  "editDiscardBody": "Ficará como estava.",
+  "editDropped": "Alterações descartadas.",
+  "takeDiscardTitle": "Descartar esta opinião?"
 }

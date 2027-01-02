@@ -9,13 +9,13 @@ import '../../../../core/theme/home_look.dart';
 import '../../../../core/widgets/app_toast.dart';
 import '../../../../core/widgets/ios_glass.dart';
 import '../../../film_reviews/data/take_actions_repository.dart';
-import '../../../film_reviews/domain/take.dart';
 import '../../../film_reviews/presentation/open_take.dart';
 import '../../../film_reviews/presentation/widgets/take_actions.dart'
     show editTake;
 import '../../../find/data/find_repository.dart';
 import '../../../find/data/movie.dart' show Movie, ServerFailure;
 import '../../../find/views/film_detail_screen.dart';
+import '../../../home/data/home_models.dart' show FeedItem;
 import '../../../home/views/explore_link.dart';
 import '../../../home/views/widgets/calm/page_bar.dart';
 import '../../../leaderboard/views/leaderboard_screen.dart';
@@ -236,9 +236,9 @@ class NoticeLeads {
     final l10n = context.l10n;
     final toasts = ScaffoldMessenger.maybeOf(context);
     final actions = _actions ??= ApiTakeActionsRepository();
-    final Take take;
+    final FeedItem post;
     try {
-      take = (await actions.fetchTake(item.take!.id)).take;
+      post = await actions.fetchTake(item.take!.id);
     } catch (error) {
       toasts?.toastFailed(error is ServerFailure
           ? l10n.notificationTakeGone
@@ -247,8 +247,9 @@ class NoticeLeads {
     }
     if (!context.mounted) return;
     // The hour may have run out meanwhile.
-    if (!take.isEditable) return _openTake(context, item);
-    await editTake(context, take: take, onEdited: (_) {}, actions: actions);
+    if (!post.take.isEditable) return _openTake(context, item);
+    await editTake(context,
+        take: post.take, film: post.film, onEdited: (_) {}, actions: actions);
   }
 
   void _openUser(BuildContext context, SocialUser user) {

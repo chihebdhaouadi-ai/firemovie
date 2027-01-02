@@ -3,6 +3,7 @@ import 'dart:math' as math;
 
 import 'package:bootstrap_icons/bootstrap_icons.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart' show RenderAbstractViewport;
 import 'package:flutter/services.dart';
 
 import '../../../../core/theme/app_icons.dart';
@@ -26,6 +27,7 @@ import '../../data/review_repository.dart';
 import '../../data/take_actions_repository.dart';
 import '../../data/translation_repository.dart';
 import '../../domain/film_reaction.dart';
+import '../../domain/reply_rows.dart';
 import '../../domain/review_stance.dart';
 import '../../domain/take.dart';
 import '../../domain/take_tag.dart';
@@ -36,8 +38,11 @@ import '../../domain/topic_vote.dart';
 import '../../../social/data/social_repository.dart';
 import '../page_translation.dart';
 import '../reaction_labels.dart';
+import 'comment_cards.dart';
+import 'comment_tile.dart';
 import 'take_actions.dart';
 import 'post_action.dart';
+import 'reply_bar.dart' show FloatingFoot;
 import 'take_history.dart';
 import 'take_heart.dart';
 import 'take_save_button.dart';
@@ -48,70 +53,7 @@ import 'thread_lines.dart';
 import 'translatable_text.dart';
 import '../../../home/views/widgets/calm/page_bar.dart';
 
-/// One reply as the page lists it: how deep it answers, and how many
-/// answers it has under it.
-class ReplyRow {
-  const ReplyRow(this.comment, this.depth, this.answers);
-
-  final TakeComment comment;
-  final int depth;
-  final int answers;
-}
-
-/// The replies in reading order. Conversations are ordered by [byTop] (best
-/// liked first) or newest first; inside one, answers stay in the order they
-/// were given so it reads as it happened. Answers under a [folded] reply are
-/// left out.
-List<ReplyRow> replyRows(
-  List<TakeComment> comments, {
-  required bool byTop,
-  Set<int> folded = const {},
-}) {
-  final ids = {for (final comment in comments) comment.id};
-  final roots = <TakeComment>[];
-  final answers = <int, List<TakeComment>>{};
-  for (final comment in comments) {
-    final parent = comment.parentId;
-    if (parent != null && parent != comment.id && ids.contains(parent)) {
-      (answers[parent] ??= []).add(comment);
-    } else {
-      roots.add(comment);
-    }
-  }
-  int byAge(TakeComment a, TakeComment b) {
-    final (first, second) = (a.createdAt, b.createdAt);
-    if (first == null || second == null) return a.id.compareTo(b.id);
-    final order = first.compareTo(second);
-    return order != 0 ? order : a.id.compareTo(b.id);
-  }
-
-  roots.sort((a, b) {
-    if (byTop) {
-      final order = b.likes.compareTo(a.likes);
-      if (order != 0) return order;
-    }
-    return byAge(b, a);
-  });
-  for (final group in answers.values) {
-    group.sort(byAge);
-  }
-  int below(int id) => (answers[id] ?? const [])
-      .fold(0, (sum, answer) => sum + 1 + below(answer.id));
-
-  final rows = <ReplyRow>[];
-  void add(TakeComment comment, int depth) {
-    rows.add(ReplyRow(comment, depth, below(comment.id)));
-    if (folded.contains(comment.id)) return;
-    for (final answer in answers[comment.id] ?? const <TakeComment>[]) {
-      add(answer, depth + 1);
-    }
-  }
-
-  for (final root in roots) {
-    add(root, 0);
-  }
-  return rows;
-}
+export '../../domain/reply_rows.dart';
 
 /// A take's page on wide windows: the post in large type beside its whole
 /// poster, then the conversation, with the reply box always at hand below.
@@ -129,6 +71,7 @@ class WideDiscussion extends StatefulWidget {
     required this.composerFocus,
     required this.onReply,
     this.onEdit,
+    this.onRewrite,
     this.onDelete,
     required this.onVote,
     required this.onRetry,
@@ -162,6 +105,10 @@ class WideDiscussion extends StatefulWidget {
   /// Offers Edit on the viewer's own replies when set.
   final ValueChanged<TakeComment>? onEdit;
 
+  /// The glass look changes them where they stand instead: saves the new words,
+  /// and says what went wrong or null.
+  final Future<String?> Function(TakeComment comment, String words)? onRewrite;
+
   /// Offers Delete on them when set.
   final ValueChanged<TakeComment>? onDelete;
   final void Function(TakeComment comment, TopicVote kind) onVote;
@@ -184,7 +131,7 @@ class WideDiscussion extends StatefulWidget {
 }
 
 class _WideDiscussionState extends State<WideDiscussion>
-    with FollowsShowSpoilers {
+    with FollowsShowSpoilers, CommentCards {
   final _scroll = ScrollController();
   final Map<int, GlobalKey> _keys = {};
   final _repliesKey = GlobalKey();
@@ -196,22 +143,28 @@ class _WideDiscussionState extends State<WideDiscussion>
 
   void _land() {
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      final heading = _repliesKey.currentContext;
-      if (!mounted || !_landing || heading == null) return;
-      unawaited(Scrollable.ensureVisible(heading));
+      final heading = _repliesKey.currentContext?.findRenderObject();
+      if (!mounted || !_landing || heading == null || !_scroll.hasClients) {
+        return;
+      }
+      // Clear of the bar the page runs on under, with some air.
+      final above = isGlassLook(context) ? _inset + 14 : 0.0;
+      final to = RenderAbstractViewport.of(heading)
+              .getOffsetToReveal(heading, 0)
+              .offset -
+          above;
+      _scroll.jumpTo(to.clamp(0.0, _scroll.position.maxScrollExtent));
     });
   }
+
+  /// The height of the shell's bar over the page.
+  double _inset = 0;
 
   bool _onScroll(ScrollStartNotification note) {
     // Only a finger on the page, not our own scrolling.
     if (note.dragDetails != null) _landing = false;
     return false;
   }
-
-  /// First replies whose answers were asked for: those start closed. Inside an
-  /// open conversation answers are there, unless [_folded].
-  final Set<int> _opened = {};
-  final Set<int> _folded = {};
 
   /// Whether all of a long post is shown.
   bool _wholeText = false;
@@ -309,6 +262,7 @@ class _WideDiscussionState extends State<WideDiscussion>
     }
     final known = {for (final comment in before) comment.id};
     final added = now.where((comment) => !known.contains(comment.id));
+    if (isGlassLook(context)) commentsChanged(before, now);
     // Something just sent: show it where it landed.
     if (added.length == 1) _goTo(added.single.id);
   }
@@ -342,33 +296,14 @@ class _WideDiscussionState extends State<WideDiscussion>
     }
   }
 
-  List<ReplyRow> get _rows => replyRows(
-        widget.comments ?? const [],
-        byTop: _byTop,
-        folded: {
-          ..._folded,
-          for (final row
-              in replyRows(widget.comments ?? const [], byTop: _byTop))
-            if (row.depth == 0 && !_opened.contains(row.comment.id))
-              row.comment.id,
-        },
-      );
+  List<ReplyRow> get _rows =>
+      rowsOf(widget.comments ?? const [], byTop: _byTop, leaving: false);
 
   /// Makes [id] the current reply, unfolding what hides it, and brings it
   /// into view.
   void _goTo(int id) {
     _landing = false;
-    final byId = {
-      for (final comment in widget.comments ?? const <TakeComment>[])
-        comment.id: comment,
-    };
-    var parent = byId[id]?.parentId;
-    final seen = <int>{};
-    while (parent != null && seen.add(parent)) {
-      _folded.remove(parent);
-      _opened.add(parent);
-      parent = byId[parent]?.parentId;
-    }
+    unfoldTo(id, widget.comments ?? const []);
     setState(() => _current = id);
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final target = _keys[id]?.currentContext;
@@ -457,96 +392,109 @@ class _WideDiscussionState extends State<WideDiscussion>
 
   /// [inset] is the height of the shell's bar, which the page runs on under.
   Widget _page(BuildContext context, double inset) {
+    _inset = _glassWide ? topOf(context, inset) : 0;
     final ios = isGlassPhone(context);
-    final glass = _glassWide;
-    return Material(
-      color: glass ? Colors.transparent : HomeLook.background,
-      child: Column(
-        children: [
-          // The way back stays, wherever the page is opened or read to.
-          if (ios)
-            Padding(
-              padding: const EdgeInsets.fromLTRB(16, 4, 16, 4),
-              child: _topRow(),
-            ),
-          Expanded(
-            child: Focus(
-              autofocus: true,
-              child: NotificationListener<ScrollStartNotification>(
-                onNotification: _onScroll,
-                child: Scrollbar(
-                  controller: _scroll,
-                  child: LayoutBuilder(
-                      builder: (context, view) => SingleChildScrollView(
-                            key: const ValueKey('discussion-scroll'),
-                            controller: _scroll,
-                            child: Align(
-                              alignment: Alignment.topCenter,
-                              child: ConstrainedBox(
-                                constraints: const BoxConstraints(
-                                    maxWidth: PageWidth.post),
-                                child: Padding(
-                                  padding: MediaQuery.sizeOf(context).width <
-                                          600
-                                      ? const EdgeInsets.fromLTRB(16, 4, 16, 40)
-                                      : EdgeInsets.fromLTRB(
-                                          32,
-                                          topOf(context, inset) + PageBar.top,
-                                          32,
-                                          56),
-                                  child: Column(
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.stretch,
-                                    children: [
-                                      if (!ios) ...[
-                                        _topRow(),
-                                        const SizedBox(height: PageBar.gap),
-                                      ],
-                                      NotificationListener<
-                                          SizeChangedLayoutNotification>(
-                                        onNotification: (_) {
-                                          if (_landing) _land();
-                                          return false;
-                                        },
-                                        child: SizeChangedLayoutNotifier(
-                                            child: _post()),
-                                      ),
-                                      SizedBox(height: glass ? 52 : 40),
-                                      ConstrainedBox(
-                                        // Opened at them, a few replies still start at
-                                        // the top of the page.
-                                        constraints: BoxConstraints(
-                                          minHeight: widget.openAtReplies
-                                              ? math.max(0, view.maxHeight - 40)
-                                              : 0,
-                                        ),
-                                        child: Column(
-                                          crossAxisAlignment:
-                                              CrossAxisAlignment.stretch,
-                                          children: [
-                                            KeyedSubtree(
-                                                key: _repliesKey,
-                                                child: _repliesHeader()),
-                                            const SizedBox(height: 12),
-                                            _replies(),
-                                          ],
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                              ),
-                            ),
-                          )),
-                ),
-              ),
-            ),
+    final glass = isGlassLook(context);
+    final page = Column(
+      children: [
+        // The way back stays, wherever the page is opened or read to.
+        if (ios)
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 4, 16, 4),
+            child: _topRow(),
           ),
-          _composer(),
-        ],
-      ),
+        Expanded(child: _reading(inset)),
+        if (!glass) _composer(),
+      ],
+    );
+    return Material(
+      color: _glassWide ? Colors.transparent : HomeLook.background,
+      child: glass
+          // The page runs on under the bar and ends above it.
+          ? Scaffold(
+              backgroundColor: Colors.transparent,
+              extendBody: true,
+              resizeToAvoidBottomInset: false,
+              body: page,
+              bottomNavigationBar: _floatingBar(),
+            )
+          : page,
     );
   }
+
+  /// What scrolls: the post and its replies.
+  Widget _reading(double inset) => Focus(
+        autofocus: true,
+        child: NotificationListener<ScrollStartNotification>(
+          onNotification: _onScroll,
+          child: Scrollbar(
+            controller: _scroll,
+            child: LayoutBuilder(builder: (context, view) {
+              // Of the bar over the page.
+              final bar = isGlassLook(context)
+                  ? MediaQuery.paddingOf(context).bottom
+                  : 0.0;
+              return SingleChildScrollView(
+                key: const ValueKey('discussion-scroll'),
+                controller: _scroll,
+                keyboardDismissBehavior: isGlassPhone(context)
+                    ? ScrollViewKeyboardDismissBehavior.onDrag
+                    : ScrollViewKeyboardDismissBehavior.manual,
+                child: Align(
+                  alignment: Alignment.topCenter,
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: PageWidth.post),
+                    child: Padding(
+                      padding: MediaQuery.sizeOf(context).width < 600
+                          ? EdgeInsets.fromLTRB(16, 4, 16, 40 + bar)
+                          : EdgeInsets.fromLTRB(
+                              32,
+                              topOf(context, inset) + PageBar.top,
+                              32,
+                              56 + bar),
+                      child: _content(view.maxHeight - bar),
+                    ),
+                  ),
+                ),
+              );
+            }),
+          ),
+        ),
+      );
+
+  Widget _content(double viewHeight) => Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          if (!isGlassPhone(context)) ...[
+            _topRow(),
+            const SizedBox(height: PageBar.gap),
+          ],
+          NotificationListener<SizeChangedLayoutNotification>(
+            onNotification: (_) {
+              if (_landing) _land();
+              return false;
+            },
+            child: SizeChangedLayoutNotifier(child: _post()),
+          ),
+          SizedBox(height: _glassWide ? 52 : 40),
+          ConstrainedBox(
+            // Opened at them, a few replies still start at the top of the
+            // page.
+            constraints: BoxConstraints(
+              minHeight:
+                  widget.openAtReplies ? math.max(0, viewHeight - 40) : 0,
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                KeyedSubtree(key: _repliesKey, child: _repliesHeader()),
+                const SizedBox(height: 12),
+                _replies(),
+              ],
+            ),
+          ),
+        ],
+      );
 
   Widget _topRow() {
     return Row(
@@ -565,6 +513,7 @@ class _WideDiscussionState extends State<WideDiscussion>
             dimension: 44,
             child: TakeTopActions(
               take: _take,
+              film: hasFilm(widget.item) ? widget.item.film : null,
               vertical: true,
               actions: widget.actions,
               social: widget.social,
@@ -998,6 +947,7 @@ class _WideDiscussionState extends State<WideDiscussion>
 
   Widget _repliesHeader() {
     final l10n = context.l10n;
+    final glass = isGlassLook(context);
     final count = widget.comments?.length ?? _take.commentCount;
     Widget order(String text, {required bool byTop}) => CalmTap(
           key: ValueKey('discussion-sort-${byTop ? 'top' : 'newest'}'),
@@ -1020,10 +970,9 @@ class _WideDiscussionState extends State<WideDiscussion>
           ),
         );
     return Container(
-      padding: EdgeInsets.only(top: _glassWide ? 0 : 20),
+      padding: EdgeInsets.only(top: glass ? 0 : 20),
       decoration: BoxDecoration(
-        border:
-            _glassWide ? null : Border(top: BorderSide(color: HomeLook.line)),
+        border: glass ? null : Border(top: BorderSide(color: HomeLook.line)),
       ),
       child: Wrap(
         alignment: WrapAlignment.spaceBetween,
@@ -1038,7 +987,7 @@ class _WideDiscussionState extends State<WideDiscussion>
                   weight: FontWeight.w600, color: HomeLook.ink, tracking: -.02),
             ),
           ),
-          if (count > 1 && isGlassLook(context))
+          if (count > 1 && glass)
             GlassSegments<bool>(
               values: const [true, false],
               selected: _byTop,
@@ -1090,11 +1039,12 @@ class _WideDiscussionState extends State<WideDiscussion>
         ),
       );
     }
-    final rows = _rows;
+    final glass = isGlassLook(context);
+    final rows = glass ? rowsOf(widget.comments!, byTop: _byTop) : _rows;
     if (rows.isEmpty) {
       return Padding(
         padding: const EdgeInsets.symmetric(vertical: 20),
-        child: isGlassLook(context)
+        child: glass
             ? CalmEmpty(text: l10n.topicBeFirst)
             : Text(l10n.topicBeFirst,
                 style: HomeLook.text(15, color: HomeLook.muted)),
@@ -1107,17 +1057,9 @@ class _WideDiscussionState extends State<WideDiscussion>
           translation: _translation.part('comment:${row.comment.id}'),
           showStance: _take.tag == TakeTag.review,
           current: row.comment.id == _current,
-          folded: row.depth == 0
-              ? !_opened.contains(row.comment.id)
-              : _folded.contains(row.comment.id),
-          onFold: () => setState(() {
-            final turned = row.depth == 0 ? _opened : _folded;
-            if (!turned.remove(row.comment.id)) turned.add(row.comment.id);
-          }),
-          onReply: () {
-            setState(() => _current = row.comment.id);
-            widget.onReply(row.comment);
-          },
+          folded: isFolded(row),
+          onFold: () => fold(row),
+          onReply: () => _reply(row.comment),
           onEdit: row.comment.isMine && widget.onEdit != null
               ? () => widget.onEdit!(row.comment)
               : null,
@@ -1128,32 +1070,13 @@ class _WideDiscussionState extends State<WideDiscussion>
           onOpenAuthor: () =>
               _openPerson(row.comment.authorId, isMe: row.comment.isMine),
         );
-    // A reply with all its answers.
-    final threads = <List<Widget>>[];
-    for (final (index, row) in rows.indexed) {
-      if (row.depth == 0 || threads.isEmpty) threads.add([]);
-      threads.last.add(reply(index, row));
-    }
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        for (final (index, thread) in threads.indexed)
-          if (_glassWide)
-            Container(
-              margin: EdgeInsets.only(top: index == 0 ? 4 : 12),
-              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
-              decoration: BoxDecoration(
-                color: HomeLook.card,
-                borderRadius: BorderRadius.circular(24),
-                border: Border.all(color: HomeLook.line),
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: thread,
-              ),
-            )
-          else
-            ...thread,
+        if (glass)
+          cardsOf(rows, tile: _tile)
+        else
+          for (final (index, row) in rows.indexed) reply(index, row),
         // Keys are no use without a keyboard.
         if (rows.length > 1 && WindowSizeClass.of(context).hasSideNav)
           Padding(
@@ -1168,6 +1091,51 @@ class _WideDiscussionState extends State<WideDiscussion>
     );
   }
 
+  void _reply(TakeComment comment) {
+    setState(() => _current = comment.id);
+    widget.onReply(comment);
+  }
+
+  /// A comment in the glass look.
+  Widget _tile(ReplyRow row, List<int> next) {
+    final comment = row.comment;
+    final (rewrite, delete) = (widget.onRewrite, widget.onDelete);
+    return CommentTile(
+      key: _keys.putIfAbsent(comment.id, GlobalKey.new),
+      comment: comment,
+      depth: row.depth,
+      next: next,
+      answers: row.answers,
+      folded: isFolded(row),
+      current: comment.id == _current,
+      showStance: _take.tag == TakeTag.review,
+      edit: edit?.id == comment.id ? edit : null,
+      translation: _translation.part('comment:${comment.id}'),
+      onFold: () => fold(row),
+      onReply: () => _reply(comment),
+      onVote: () => widget.onVote(comment, TopicVote.like),
+      onOpenAuthor: () => _openPerson(comment.authorId, isMe: comment.isMine),
+      onEdit: rewrite == null ? null : () => startEdit(comment),
+      onSave:
+          rewrite == null ? null : (words) => saveEdit(comment, words, rewrite),
+      onDrop: (words) => dropEdit(comment, words),
+      onDelete: delete == null ? null : () => delete(comment),
+    );
+  }
+
+  /// Writing a reply, over the page. Out of the way while a comment is being
+  /// changed.
+  Widget _floatingBar() => FloatingFoot(
+        maxWidth: PageWidth.post,
+        away: edit != null,
+        child: CallbackShortcuts(
+          bindings: {
+            const SingleActivator(LogicalKeyboardKey.escape): _leaveComposer,
+          },
+          child: widget.composer,
+        ),
+      );
+
   Widget _composer() => ToastFloor(
         child: CallbackShortcuts(
           bindings: {
@@ -1176,10 +1144,7 @@ class _WideDiscussionState extends State<WideDiscussion>
           child: Container(
             decoration: BoxDecoration(
               color: HomeLook.background,
-              // In the glass look the replies fade out over it instead.
-              border: _glassWide
-                  ? null
-                  : Border(top: BorderSide(color: HomeLook.line)),
+              border: Border(top: BorderSide(color: HomeLook.line)),
             ),
             child: SafeArea(
               top: false,
@@ -1190,7 +1155,7 @@ class _WideDiscussionState extends State<WideDiscussion>
                   child: Padding(
                     padding: MediaQuery.sizeOf(context).width < 600
                         ? const EdgeInsets.fromLTRB(12, 10, 12, 10)
-                        : EdgeInsets.fromLTRB(32, _glassWide ? 4 : 14, 32, 16),
+                        : const EdgeInsets.fromLTRB(32, 14, 32, 16),
                     child: widget.composer,
                   ),
                 ),

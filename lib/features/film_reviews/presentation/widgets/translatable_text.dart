@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../../core/l10n_context.dart';
 import '../../../../core/session.dart';
 import '../../../../core/theme/app_theme.dart';
+import '../../../../core/widgets/own_words.dart';
 import '../../data/translation_repository.dart';
 
 final _defaultRepository = ApiTranslationRepository();
@@ -17,7 +18,14 @@ class TranslatableText extends StatefulWidget {
     this.linkStyle,
     this.collapsedMaxLines,
     this.page,
+    this.builder,
   });
+
+  /// Puts the words and the link that translates them where they belong;
+  /// the link is null where there is nothing to translate. Otherwise it stands
+  /// under the words.
+  final Widget Function(BuildContext context, Widget words, Widget? link)?
+      builder;
 
   /// Its translation while the whole page is translated.
   final TranslatedText? page;
@@ -139,21 +147,19 @@ class _TranslatableTextState extends State<TranslatableText> {
     final shown = showingTranslation ? translation : widget.text;
     final display = widget.format?.call(shown) ?? shown;
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        if (widget.collapsedMaxLines case final lines?)
-          _ExpandableText(
-            text: display,
-            style: widget.style,
-            maxLines: lines,
-            linkStyle: widget.linkStyle,
-          )
-        else
-          Text(display, style: widget.style),
-        // The translation service is for members.
-        if (!_sameLanguage && !Session.isGuest)
-          Wrap(
+    final words = switch (widget.collapsedMaxLines) {
+      final lines? => _ExpandableText(
+          text: display,
+          style: widget.style,
+          maxLines: lines,
+          linkStyle: widget.linkStyle,
+        ),
+      null => OwnWords(display, style: widget.style),
+    };
+    // The translation service is for members.
+    final link = _sameLanguage || Session.isGuest
+        ? null
+        : Wrap(
             crossAxisAlignment: WrapCrossAlignment.center,
             spacing: 8,
             children: [
@@ -191,8 +197,13 @@ class _TranslatableTextState extends State<TranslatableText> {
                   ),
                 ),
             ],
-          ),
-      ],
+          );
+    if (widget.builder case final builder?) {
+      return builder(context, words, link);
+    }
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [words, if (link != null) link],
     );
   }
 }
@@ -235,7 +246,7 @@ class _ExpandableTextState extends State<_ExpandableText> {
         final painter = TextPainter(
           text: TextSpan(text: widget.text, style: style),
           maxLines: widget.maxLines,
-          textDirection: Directionality.of(context),
+          textDirection: directionOf(widget.text),
           textScaler: MediaQuery.textScalerOf(context),
         )..layout(maxWidth: constraints.maxWidth);
         final overflows = painter.didExceedMaxLines;
@@ -244,11 +255,10 @@ class _ExpandableTextState extends State<_ExpandableText> {
         return Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(
+            OwnWords(
               widget.text,
               style: widget.style,
               maxLines: _expanded ? null : widget.maxLines,
-              overflow: _expanded ? null : TextOverflow.ellipsis,
             ),
             if (overflows)
               InkWell(

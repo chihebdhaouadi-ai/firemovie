@@ -7395,4 +7395,30 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get commentDeleted => 'Комментарий удалён.';
+
+  @override
+  String get composerCover => 'Фильм или человек';
+
+  @override
+  String get composerOptional => 'Необязательно';
+
+  @override
+  String get composerRemoveCover => 'Убрать';
+
+  @override
+  String composerRemoveChoice(int number) {
+    return 'Убрать вариант $number';
+  }
+
+  @override
+  String get commentDeleteAlone => 'Он исчезнет для всех.';
+
+  @override
+  String get editDiscardBody => 'Всё останется как было.';
+
+  @override
+  String get editDropped => 'Изменения отменены.';
+
+  @override
+  String get takeDiscardTitle => 'Удалить черновик?';
 }

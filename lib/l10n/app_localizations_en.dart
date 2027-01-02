@@ -7177,4 +7177,30 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get commentDeleted => 'Comment deleted.';
+
+  @override
+  String get composerCover => 'Film or person';
+
+  @override
+  String get composerOptional => 'Optional';
+
+  @override
+  String get composerRemoveCover => 'Remove';
+
+  @override
+  String composerRemoveChoice(int number) {
+    return 'Remove choice $number';
+  }
+
+  @override
+  String get commentDeleteAlone => 'It will be removed for everyone.';
+
+  @override
+  String get editDiscardBody => 'It stays as it was.';
+
+  @override
+  String get editDropped => 'Changes discarded.';
+
+  @override
+  String get takeDiscardTitle => 'Discard this take?';
 }

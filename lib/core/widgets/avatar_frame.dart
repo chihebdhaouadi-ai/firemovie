@@ -96,11 +96,13 @@ class _Face extends StatelessWidget {
               fit: BoxFit.cover,
               width: size,
               height: size,
-              errorWidget: (context, url, error) => Text(
-                letter,
-                style: theme.textTheme.titleMedium?.copyWith(
-                  color: ink,
-                  fontSize: size * 0.38,
+              errorWidget: (context, url, error) => Center(
+                child: Text(
+                  letter,
+                  style: theme.textTheme.titleMedium?.copyWith(
+                    color: ink,
+                    fontSize: size * 0.38,
+                  ),
                 ),
               ),
             ),

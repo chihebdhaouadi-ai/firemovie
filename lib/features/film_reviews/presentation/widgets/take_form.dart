@@ -14,6 +14,9 @@ import '../../../../core/motion.dart';
 import '../../../../core/theme/home_look.dart';
 import '../../../../core/theme/ios_icons.dart';
 import '../../../../core/widgets/app_sheet.dart';
+import '../../../../core/widgets/glass_alert.dart';
+import '../../../../core/widgets/ios_glass.dart';
+import '../../../../core/widgets/page_art.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../home/data/home_models.dart' show Film;
 import '../../../home/views/widgets/calm/calm_controls.dart';
@@ -33,6 +36,9 @@ const maxTopicTitleLength = 120;
 typedef SendTake = Future<String?> Function(String body,
     {required bool spoiler});
 
+/// Of a window over the page.
+const _corner = 30.0;
+
 /// Opens a [TakeForm] in a window over the page; on phones it comes up from the
 /// bottom, over the keyboard.
 Future<T?> showTakeForm<T>(
@@ -44,16 +50,18 @@ Future<T?> showTakeForm<T>(
       backgroundColor: HomeLook.sheet,
       isScrollControlled: true,
       useSafeArea: true,
-      constraints: const BoxConstraints(maxWidth: 560),
+      constraints: const BoxConstraints(maxWidth: 600),
       shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
+        borderRadius: BorderRadius.vertical(top: Radius.circular(_corner)),
       ),
       builder: builder,
     );
 
 /// Writing a take: the words, how the film felt, and at the foot whether they
 /// give something away and the button. Drawn as the form for a post is
-/// (`CalmComposer`): nothing in it is boxed, and thin lines part it.
+/// (`TopicForm`): its parts lie on grounds of their own, a window over the page
+/// has the colours of the film, and its button leads to what is still missing.
+/// On Android thin lines part it, and the button waits.
 ///
 /// In a page it rests as one line, the field itself, and opens around it where
 /// it stands. With a [title] it fills a window over the page instead. Escape
@@ -144,6 +152,9 @@ class TakeFormState extends State<TakeForm> {
 
   /// A fourth was tapped.
   bool _noRoom = false;
+
+  /// The button was pressed before everything was there, so many times.
+  int _asked = 0;
   bool _sending = false;
   bool _hovered = false;
   String? _error;
@@ -157,16 +168,14 @@ class TakeFormState extends State<TakeForm> {
   String get _subject => widget.subject?.text.trim() ?? '';
 
   /// Other words than it opened with.
-  bool get _rewritten =>
-      _text != widget.body.trim() || _subject != _subjectWas;
+  bool get _rewritten => _text != widget.body.trim() || _subject != _subjectWas;
 
   bool get _changed => _rewritten || _spoiler != widget.spoiler;
 
-  bool get _ready =>
-      (_text.isNotEmpty || !widget.wordsNeeded) &&
-      _left >= 0 &&
-      _changed &&
-      (!_asks || _feelings.isNotEmpty);
+  bool get _wordless => _text.isEmpty && widget.wordsNeeded;
+  bool get _feelingless => _asks && _feelings.isEmpty;
+
+  bool get _ready => !_wordless && !_feelingless && _left >= 0 && _changed;
 
   @override
   void initState() {
@@ -289,31 +298,23 @@ class TakeFormState extends State<TakeForm> {
     if (_sending) return;
     if (_rewritten && _text.isNotEmpty) {
       final l10n = context.l10n;
-      final discard = await showDialog<bool>(
-        context: context,
-        builder: (context) => AlertDialog(
-          title: Text(l10n.createDiscardTitle),
-          content: Text(l10n.createDiscardBody),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.of(context).pop(false),
-              child: Text(l10n.createKeepEditing),
-            ),
-            TextButton(
-              key: const ValueKey('take-discard'),
-              onPressed: () => Navigator.of(context).pop(true),
-              child: Text(l10n.createDiscard),
-            ),
-          ],
-        ),
+      final edits = widget.body.isNotEmpty;
+      final discard = await askFirst(
+        context,
+        title: edits ? l10n.listDiscardEditTitle : l10n.takeDiscardTitle,
+        body: edits ? l10n.editDiscardBody : l10n.createDiscardBody,
+        yes: l10n.createDiscard,
+        no: l10n.createKeepEditing,
+        yesKey: const ValueKey('take-discard'),
       );
-      if (discard != true || !mounted) return;
+      if (!discard || !mounted) return;
     }
     _inWindow ? widget.onClose?.call() : _rest();
   }
 
   Future<void> _send() async {
-    if (!_ready || _sending) return;
+    if (_sending) return;
+    if (!_ready) return _lead();
     setState(() {
       _sending = true;
       _error = null;
@@ -323,6 +324,17 @@ class TakeFormState extends State<TakeForm> {
     _sending = false;
     if (problem == null && !_inWindow) return _rest();
     setState(() => _error = problem);
+  }
+
+  /// Goes to what is missing.
+  void _lead() {
+    if (!isGlassLook(context) || !_changed) return;
+    setState(() => _asked++);
+    if (_wordless) {
+      _focus.requestFocus();
+    } else if (_feelingless) {
+      _chooseFeelings();
+    }
   }
 
   @override
@@ -408,7 +420,7 @@ class TakeFormState extends State<TakeForm> {
                     ],
                   ],
                 ),
-                _Unfold(
+                IosUnfold(
                   open: _open,
                   duration: motionDuration(context, IosMotion.release),
                   onEnd: _revealSoon,
@@ -416,7 +428,10 @@ class TakeFormState extends State<TakeForm> {
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
                       ..._parts(),
-                      const ComposerLine(above: 14, below: 10),
+                      if (isGlassLook(context))
+                        const SizedBox(height: 14)
+                      else
+                        const ComposerLine(above: 14, below: 10),
                       _footer(cancel: true),
                     ],
                   ),
@@ -429,7 +444,10 @@ class TakeFormState extends State<TakeForm> {
     );
   }
 
-  Widget _window(BuildContext context) {
+  Widget _window(BuildContext context) =>
+      isGlassLook(context) ? _glassWindow(context) : _plainWindow(context);
+
+  Widget _plainWindow(BuildContext context) {
     final film = widget.film;
     final poster = film?.posterUrl;
     return PopScope(
@@ -518,6 +536,133 @@ class TakeFormState extends State<TakeForm> {
     );
   }
 
+  /// The window in the colours of the film, its cover beside the words.
+  Widget _glassWindow(BuildContext context) {
+    final wide = WindowSizeClass.of(context).hasSideNav;
+    final side = wide ? 24.0 : 16.0;
+    final film = widget.film;
+    final poster = switch (film?.posterUrl) {
+      final url? when url.isNotEmpty => url,
+      _ => null,
+    };
+    // Over the panel's own air at the top, for the colours to start there.
+    final over = wide ? 12.0 : 0.0;
+    return PopScope(
+      canPop: _text.isEmpty || !_rewritten,
+      onPopInvokedWithResult: (popped, _) {
+        if (!popped) unawaited(_close());
+      },
+      child: Padding(
+        padding:
+            EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
+        child: ClipRRect(
+          clipper: _TopCorners(over),
+          child: Stack(
+            clipBehavior: Clip.none,
+            children: [
+              Positioned(
+                top: -over,
+                left: 0,
+                right: 0,
+                height: 320,
+                child: PageArt(url: poster, ground: HomeLook.sheet),
+              ),
+              SafeArea(
+                top: false,
+                child: Column(
+                  key: const ValueKey('take-form'),
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Padding(
+                      padding:
+                          EdgeInsets.fromLTRB(side, wide ? 4 : 12, side, 0),
+                      child: FormBar(
+                        title: widget.title!,
+                        closeKey: const ValueKey('take-cancel'),
+                        onClose: _sending ? null : () => unawaited(_close()),
+                      ),
+                    ),
+                    Flexible(
+                      child: SingleChildScrollView(
+                        padding: EdgeInsets.fromLTRB(side, 18, side, 4),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            Row(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Expanded(
+                                  child: Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.stretch,
+                                    children: [
+                                      _writer(film),
+                                      const SizedBox(height: 16),
+                                      if (widget.subject
+                                          case final subject?) ...[
+                                        _subjectField(subject),
+                                        const SizedBox(height: 10),
+                                      ],
+                                      _field(),
+                                    ],
+                                  ),
+                                ),
+                                if (film != null && poster != null) ...[
+                                  const SizedBox(width: 18),
+                                  ExcludeSemantics(
+                                    child: FilmPoster(
+                                        film: film,
+                                        width: 84,
+                                        height: 126,
+                                        radius: 12),
+                                  ),
+                                ],
+                              ],
+                            ),
+                            ..._parts(),
+                          ],
+                        ),
+                      ),
+                    ),
+                    Padding(
+                      padding:
+                          EdgeInsets.fromLTRB(side, 14, side, wide ? 18 : 12),
+                      child: _footer(cancel: false),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  /// Who writes, and about which film.
+  Widget _writer(Film? film) => Row(
+        children: [
+          _face(36),
+          const SizedBox(width: 11),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                if (widget.name != null) _who(),
+                if (film?.title case final title? when title.isNotEmpty)
+                  Text(
+                    title,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: HomeLook.text(13, height: 1.35),
+                  ),
+              ],
+            ),
+          ),
+        ],
+      );
+
   /// Cancel, and what this is in the middle.
   Widget _bar() => Row(
         children: [
@@ -591,26 +736,20 @@ class TakeFormState extends State<TakeForm> {
         style: style,
         onTap: _onWords,
         onChanged: _onChanged,
-        decoration: InputDecoration(
-          hintText: widget.hint,
-          hintMaxLines: _open ? 2 : 1,
-          hintStyle: style.copyWith(color: HomeLook.muted),
-          filled: false,
-          isDense: true,
-          counterText: '',
-          contentPadding: EdgeInsets.only(top: _open && !_inWindow ? 6 : 0),
-          border: InputBorder.none,
-          enabledBorder: InputBorder.none,
-          focusedBorder: InputBorder.none,
-          disabledBorder: InputBorder.none,
-        ),
+        decoration: bareField(widget.hint, style, hintLines: _open ? 2 : 1)
+            .copyWith(
+                contentPadding:
+                    EdgeInsets.only(top: _open && !_inWindow ? 6 : 0)),
       ),
     );
   }
 
   Widget _subjectField(TextEditingController subject) {
-    final style = HomeLook.text(20,
-        weight: FontWeight.w600, color: HomeLook.ink, height: 1.35);
+    // As it was when it was first typed.
+    final style = isGlassLook(context)
+        ? HomeLook.text(24, color: HomeLook.ink, height: 1.3, tracking: -.02)
+        : HomeLook.text(20,
+            weight: FontWeight.w600, color: HomeLook.ink, height: 1.35);
     return TextField(
       key: const ValueKey('take-title'),
       controller: subject,
@@ -623,23 +762,34 @@ class TakeFormState extends State<TakeForm> {
       cursorColor: HomeLook.accent,
       style: style,
       onChanged: (_) => setState(() => _error = null),
-      decoration: InputDecoration(
-        hintText: context.l10n.topicTitleHint,
-        hintStyle: style.copyWith(color: HomeLook.muted),
-        filled: false,
-        isDense: true,
-        counterText: '',
-        contentPadding: EdgeInsets.zero,
-        border: InputBorder.none,
-        enabledBorder: InputBorder.none,
-        focusedBorder: InputBorder.none,
-        disabledBorder: InputBorder.none,
-      ),
+      decoration: bareField(context.l10n.topicTitleHint, style),
     );
   }
 
   /// Under the words: how it felt, and what went wrong.
-  List<Widget> _parts() => [
+  List<Widget> _parts() => isGlassLook(context)
+      ? [
+          if (_asks)
+            Padding(
+              padding: const EdgeInsets.only(top: 16),
+              child: IosShake(
+                count: _feelingless && !_wordless ? _asked : 0,
+                child: FormGround(
+                  radius: 20,
+                  padding: const EdgeInsets.fromLTRB(14, 12, 14, 14),
+                  child: IosGrow(onEnd: _revealSoon, child: _howItFelt()),
+                ),
+              ),
+            ),
+          if (_error case final error?)
+            Padding(
+              padding: const EdgeInsets.only(top: 14),
+              child: FormProblem(error, key: const ValueKey('take-error')),
+            ),
+        ]
+      : _plainParts();
+
+  List<Widget> _plainParts() => [
         if (_asks) ...[
           const ComposerLine(above: 14, below: 12),
           IosGrow(onEnd: _revealSoon, child: _howItFelt()),
@@ -721,14 +871,84 @@ class TakeFormState extends State<TakeForm> {
 
   /// What the button still waits for, or how much room is left near the end.
   (String, bool)? _aside(AppLocalizations l10n) {
-    if (_left <= 60) return ('$_left', _left < 0);
-    if (_text.isNotEmpty && _asks && _feelings.isEmpty) {
+    if (_left <= roomWarning) return ('$_left', _left < 0);
+    if (_text.isNotEmpty && _feelingless) {
       return (l10n.takeMissingFeeling, false);
     }
     return widget.note == null ? null : (widget.note!, false);
   }
 
-  Widget _footer({required bool cancel}) {
+  Widget _footer({required bool cancel}) => isGlassLook(context)
+      ? _glassFooter(cancel: cancel)
+      : _plainFooter(cancel: cancel);
+
+  Widget _glassFooter({required bool cancel}) {
+    final l10n = context.l10n;
+    final aside = _aside(l10n);
+    return LayoutBuilder(builder: (context, constraints) {
+      final wide = constraints.maxWidth >= 460;
+      final said = aside == null
+          ? null
+          : Semantics(
+              liveRegion: true,
+              child: Text(
+                aside.$1,
+                key: const ValueKey('take-aside'),
+                textAlign: TextAlign.end,
+                style: HomeLook.text(13,
+                    color: aside.$2 ? HomeLook.danger : HomeLook.body,
+                    height: 1.35),
+              ),
+            );
+      final row = Row(
+        children: [
+          if (cancel)
+            FormEdge(
+              child: FormButton.close(
+                key: const ValueKey('take-cancel'),
+                label: l10n.homeComposerCancel,
+                onTap: _sending ? null : () => unawaited(_close()),
+              ),
+            ),
+          if (widget.canSpoil)
+            SpoilersChip(
+              key: const ValueKey('take-spoilers'),
+              on: _spoiler,
+              named: constraints.maxWidth >= 300,
+              onChanged:
+                  _sending ? null : (on) => setState(() => _spoiler = on),
+            ),
+          const SizedBox(width: 14),
+          Expanded(
+            child: wide && said != null ? said : const SizedBox.shrink(),
+          ),
+          const SizedBox(width: 14),
+          AnimatedOpacity(
+            duration: calmMotion(HomeLook.hover),
+            // Quiet until everything is there, but it always answers.
+            opacity: _ready || _sending ? 1 : .45,
+            child: CalmPill(
+              key: const ValueKey('take-send'),
+              text: _sending ? l10n.homeComposerPosting : widget.submit,
+              tone: CalmPillTone.ink,
+              onTap: _sending || _left < 0 ? null : () => unawaited(_send()),
+            ),
+          ),
+        ],
+      );
+      if (wide || said == null) return row;
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          // On a phone it needs a line of its own.
+          Padding(padding: const EdgeInsets.only(bottom: 8), child: said),
+          row,
+        ],
+      );
+    });
+  }
+
+  Widget _plainFooter({required bool cancel}) {
     final l10n = context.l10n;
     final aside = _aside(l10n);
     final said = aside == null
@@ -799,46 +1019,22 @@ class TakeFormState extends State<TakeForm> {
   }
 }
 
-/// Lets what is under the words out of the line, and back into it. By its own
-/// share of the height: the form's sides move at the same time, and a size that
-/// is animated by what it was would never settle.
-class _Unfold extends ImplicitlyAnimatedWidget {
-  const _Unfold({
-    required this.open,
-    required this.child,
-    required super.duration,
-    super.onEnd,
-  }) : super(curve: IosMotion.smooth);
+/// The corners of a window over the page, with what lies over its own air.
+class _TopCorners extends CustomClipper<RRect> {
+  const _TopCorners(this.over);
 
-  final bool open;
-  final Widget child;
+  final double over;
 
   @override
-  AnimatedWidgetBaseState<_Unfold> createState() => _UnfoldState();
-}
-
-class _UnfoldState extends AnimatedWidgetBaseState<_Unfold> {
-  Tween<double>? _share;
-
-  @override
-  void forEachTween(TweenVisitor<dynamic> visitor) => _share = visitor(
-        _share,
-        widget.open ? 1.0 : 0.0,
-        (value) => Tween<double>(begin: value as double),
-      ) as Tween<double>?;
+  RRect getClip(Size size) => RRect.fromLTRBAndCorners(
+        0,
+        -over,
+        size.width,
+        size.height,
+        topLeft: const Radius.circular(_corner),
+        topRight: const Radius.circular(_corner),
+      );
 
   @override
-  Widget build(BuildContext context) {
-    final share = _share?.evaluate(animation) ?? 0;
-    if (share == 0) return const SizedBox(width: double.infinity);
-    return ClipRect(
-      // Nothing is cut off once it is open: a focus ring reaches out of it.
-      clipBehavior: share == 1 ? Clip.none : Clip.hardEdge,
-      child: Align(
-        alignment: Alignment.topCenter,
-        heightFactor: share,
-        child: Opacity(opacity: share, child: widget.child),
-      ),
-    );
-  }
+  bool shouldReclip(_TopCorners old) => old.over != over;
 }

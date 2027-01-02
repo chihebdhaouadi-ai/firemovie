@@ -64,6 +64,10 @@ abstract final class HomeLook {
   static Color get onAccent =>
       themed(const Color(0xFF0A0A09), const Color(0xFFFFFFFF));
 
+  /// What cannot be taken back, and what went wrong.
+  static Color get danger =>
+      themed(const Color(0xFFFF7A6E), const Color(0xFFB3261E));
+
   /// The top bar over scrolling content, with a blur behind it.
   static Color get glass =>
       themed(const Color(0x94000000), const Color(0xB3FBFAF7));

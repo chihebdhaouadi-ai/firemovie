@@ -1894,5 +1894,13 @@
   "editSaved": "Modifications enregistrées.",
   "commentDeleteTitle": "Supprimer ce commentaire ?",
   "commentDeleteBody": "Il sera supprimé pour tout le monde, avec ses réponses.",
-  "commentDeleted": "Commentaire supprimé."
+  "commentDeleted": "Commentaire supprimé.",
+  "composerCover": "Film ou personne",
+  "composerOptional": "Facultatif",
+  "composerRemoveCover": "Retirer",
+  "composerRemoveChoice": "Retirer le choix {number}",
+  "commentDeleteAlone": "Il sera supprimé pour tout le monde.",
+  "editDiscardBody": "Rien ne changera.",
+  "editDropped": "Modifications abandonnées.",
+  "takeDiscardTitle": "Abandonner cet avis ?"
 }

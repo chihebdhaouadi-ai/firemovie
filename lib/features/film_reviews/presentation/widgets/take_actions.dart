@@ -9,6 +9,9 @@ import '../../../../core/theme/ios_icons.dart';
 import '../../../../core/widgets/app_toast.dart';
 import '../../../../core/widgets/shimmer_loading.dart';
 import '../../../../core/widgets/app_sheet.dart';
+import '../../../../core/widgets/glass_alert.dart';
+import '../../../../core/widgets/glass_menu.dart';
+import '../../../../core/widgets/ios_glass.dart';
 import '../../../../core/session.dart';
 import '../../../../core/auth/auth_gate.dart';
 import '../../../../core/api_config.dart';
@@ -19,6 +22,8 @@ import '../../../../core/widgets/luxe_palette.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../social/data/social_models.dart';
 import '../../../social/data/social_repository.dart';
+import '../../../home/data/home_models.dart' show Film;
+import '../../../home/views/widgets/film_tile.dart' show FilmPoster;
 import '../../../home/views/widgets/take_summary_card.dart' show absoluteApiUrl;
 import '../../data/api_review_repository.dart';
 import '../../data/review_repository.dart';
@@ -193,10 +198,15 @@ Future<void> editTake(
   BuildContext context, {
   required Take take,
   required ValueChanged<Take> onEdited,
+  Film? film,
   TakeActionsRepository? actions,
 }) =>
     _runTakeAction(context, _TakeAction.edit,
-        take: take, onEdited: onEdited, onDeleted: () {}, actions: actions);
+        take: take,
+        film: film,
+        onEdited: onEdited,
+        onDeleted: () {},
+        actions: actions);
 
 /// Runs one take action: the same whether it comes from the ⋯ sheet on a
 /// review or the ⋯ options in the top right of a take's page. Save is handled
@@ -207,6 +217,7 @@ Future<void> _runTakeAction(
   required Take take,
   required ValueChanged<Take> onEdited,
   required VoidCallback onDeleted,
+  Film? film,
   TakeActionsRepository? actions,
   SocialRepository? social,
 }) async {
@@ -225,6 +236,7 @@ Future<void> _runTakeAction(
       final saved = await showEditTakeSheet(
         context,
         take: take,
+        film: film,
         actions: repository,
       );
       if (saved != null) onEdited(saved);
@@ -240,6 +252,7 @@ Future<void> _runTakeAction(
       final deleted = await confirmDeleteTake(
         context,
         take: take,
+        film: film,
         actions: repository,
       );
       if (deleted) onDeleted();
@@ -271,6 +284,7 @@ class TakeTopActions extends StatefulWidget {
     required this.take,
     required this.onEdited,
     required this.onDeleted,
+    this.film,
     this.actions,
     this.social,
     this.reviews,
@@ -280,6 +294,9 @@ class TakeTopActions extends StatefulWidget {
   });
 
   final Take take;
+
+  /// What it is about, for the window its words are changed in.
+  final Film? film;
 
   /// Shows a quieter ⋮ (for feed posts) instead of the page's ⋯.
   final bool vertical;
@@ -348,10 +365,51 @@ class _TakeTopActionsState extends State<TakeTopActions> {
     }
   }
 
-  Future<void> _open() async {
-    final l10n = context.l10n;
-    final take = widget.take;
-    final choice = await showAppSheet<_TakeAction>(
+  /// What can be done with it, in the order of the sheet.
+  List<MenuChoice<_TakeAction>> _choices(AppLocalizations l10n, Take take) => [
+        // Nobody else could open one that was put away.
+        if (!take.isArchived)
+          MenuChoice(_TakeAction.share, AppIcons.share, l10n.takeActionShare,
+              key: const Key('take-top-share')),
+        MenuChoice(_TakeAction.copyLink, BootstrapIcons.link_45deg,
+            l10n.takeActionCopyLink,
+            key: const Key('take-top-copy-link')),
+        if (take.body.trim().isNotEmpty || take.title.trim().isNotEmpty)
+          MenuChoice(_TakeAction.copyText, BootstrapIcons.copy, l10n.chatCopy,
+              key: const Key('take-top-copy-text')),
+        if (take.isMine) ...[
+          if (take.isEditable)
+            MenuChoice(
+                _TakeAction.edit, BootstrapIcons.pencil, l10n.takeActionEdit,
+                key: const Key('take-top-edit')),
+          // Not with a server that has no archive.
+          if (take.tag == TakeTag.review && take.archived != null)
+            MenuChoice(
+                _TakeAction.archive,
+                take.isArchived
+                    ? BootstrapIcons.arrow_counterclockwise
+                    : BootstrapIcons.archive,
+                take.isArchived
+                    ? l10n.takeActionUnarchive
+                    : l10n.takeActionArchive,
+                key: const Key('take-top-archive')),
+          MenuChoice(
+              _TakeAction.delete, BootstrapIcons.trash, l10n.takeActionDelete,
+              key: const Key('take-top-delete'), harm: true),
+        ] else ...[
+          MenuChoice(
+              _TakeAction.save,
+              _saved ? BootstrapIcons.bookmark_fill : BootstrapIcons.bookmark,
+              _saved ? l10n.takeActionUnsave : l10n.takeActionSave,
+              key: const Key('take-top-save')),
+          MenuChoice(
+              _TakeAction.report, BootstrapIcons.flag, l10n.takeActionReport,
+              key: const Key('take-top-report'), harm: true),
+        ],
+      ];
+
+  Future<_TakeAction?> _openSheet(AppLocalizations l10n, Take take) {
+    return showAppSheet<_TakeAction>(
       menu: true,
       context: context,
       backgroundColor: LuxeColors.surface,
@@ -410,6 +468,14 @@ class _TakeTopActionsState extends State<TakeTopActions> {
         ),
       ),
     );
+  }
+
+  Future<void> _open() async {
+    final l10n = context.l10n;
+    final take = widget.take;
+    final choice = isGlassLook(context)
+        ? await showGlassMenu(context, choices: _choices(l10n, take))
+        : await _openSheet(l10n, take);
     if (choice == null || !mounted) return;
     if (choice == _TakeAction.save) {
       await _toggleSave();
@@ -419,6 +485,7 @@ class _TakeTopActionsState extends State<TakeTopActions> {
       context,
       choice,
       take: take,
+      film: widget.film,
       actions: widget.actions,
       social: widget.social,
       onEdited: widget.onEdited,
@@ -520,6 +587,7 @@ Future<Take?> showEditTakeSheet(
   BuildContext context, {
   required Take take,
   required TakeActionsRepository actions,
+  Film? film,
 }) async {
   final l10n = context.l10n;
   final topic = take.tag != TakeTag.review;
@@ -535,6 +603,7 @@ Future<Take?> showEditTakeSheet(
       submit: l10n.takeEditSave,
       name: take.authorName,
       avatarUrl: take.authorAvatarUrl,
+      film: film,
       subject: subject,
       body: take.body,
       spoiler: take.spoiler,
@@ -664,28 +733,44 @@ Future<bool> confirmDeleteTake(
   BuildContext context, {
   required Take take,
   required TakeActionsRepository actions,
+  Film? film,
 }) {
   final l10n = context.l10n;
+  final words = [take.title.trim(), take.body.trim()]
+      .firstWhere((text) => text.isNotEmpty, orElse: () => '');
+  final poster = film?.posterUrl?.isNotEmpty ?? false ? film : null;
   return _confirmDelete(
     context,
     title: l10n.takeDeleteTitle,
     body: l10n.takeDeleteBody,
+    about: words.isEmpty && poster == null
+        ? null
+        : AlertQuote(
+            words.isEmpty ? film!.displayTitle : words,
+            picture: poster == null
+                ? null
+                : FilmPoster(film: poster, width: 40, height: 60, radius: 7),
+          ),
     gone: l10n.takeDeleted,
     delete: () => actions.deleteTake(take.id),
   );
 }
 
-/// The same for the viewer's own comment, on a post or a list. [delete] tells
-/// the server.
+/// The same for the viewer's own [comment], on a post or a list, with the
+/// [answers] that go with it. [delete] tells the server.
 Future<bool> confirmDeleteComment(
   BuildContext context, {
+  required TakeComment comment,
+  required int answers,
   required Future<void> Function() delete,
 }) {
   final l10n = context.l10n;
+  final words = comment.body.trim();
   return _confirmDelete(
     context,
     title: l10n.commentDeleteTitle,
-    body: l10n.commentDeleteBody,
+    body: answers == 0 ? l10n.commentDeleteAlone : l10n.commentDeleteBody,
+    about: words.isEmpty ? null : AlertQuote(words),
     gone: l10n.commentDeleted,
     delete: delete,
   );
@@ -697,31 +782,20 @@ Future<bool> _confirmDelete(
   required String body,
   required String gone,
   required Future<void> Function() delete,
+  Widget? about,
 }) async {
   final messenger = ScaffoldMessenger.maybeOf(context);
   final l10n = context.l10n;
-  final confirmed = await showDialog<bool>(
-    context: context,
-    builder: (context) => AlertDialog(
-      backgroundColor: LuxeColors.surface,
-      title: Text(title),
-      content: Text(body),
-      actions: [
-        TextButton(
-          onPressed: () => Navigator.of(context).pop(false),
-          child: Text(l10n.takeCancel),
-        ),
-        TextButton(
-          onPressed: () => Navigator.of(context).pop(true),
-          style: TextButton.styleFrom(
-              foregroundColor:
-                  themed(const Color(0xFFFF6B6B), const Color(0xFFB3261E))),
-          child: Text(l10n.takeActionDelete),
-        ),
-      ],
-    ),
+  final confirmed = await askFirst(
+    context,
+    title: title,
+    body: body,
+    about: about,
+    yes: l10n.takeActionDelete,
+    no: l10n.takeCancel,
+    yesKey: const ValueKey('delete-yes'),
   );
-  if (confirmed != true) return false;
+  if (!confirmed) return false;
   try {
     await delete();
   } catch (_) {

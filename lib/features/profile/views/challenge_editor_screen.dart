@@ -10,6 +10,7 @@ import '../../../core/l10n_context.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/theme/home_look.dart';
 import '../../../core/theme/ios_icons.dart';
+import '../../../core/widgets/glass_alert.dart';
 import '../../../core/widgets/ios_glass.dart';
 import '../../../core/widgets/shimmer_loading.dart';
 import '../../../core/widgets/composer_sheet.dart';
@@ -186,24 +187,14 @@ class _ChallengeEditorScreenState extends State<ChallengeEditorScreen> {
     final navigator = Navigator.of(context);
     if (_dirty) {
       final l10n = context.l10n;
-      final leave = await showDialog<bool>(
-        context: context,
-        builder: (context) => AlertDialog(
-          title: Text(l10n.challengeFormDiscard),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.of(context).pop(false),
-              child: Text(l10n.createKeepEditing),
-            ),
-            TextButton(
-              key: const Key('challenge-discard'),
-              onPressed: () => Navigator.of(context).pop(true),
-              child: Text(l10n.createDiscard),
-            ),
-          ],
-        ),
+      final leave = await askFirst(
+        context,
+        title: l10n.challengeFormDiscard,
+        yes: l10n.createDiscard,
+        no: l10n.createKeepEditing,
+        yesKey: const Key('challenge-discard'),
       );
-      if (leave != true) return;
+      if (!leave) return;
     }
     if (mounted) navigator.pop();
   }

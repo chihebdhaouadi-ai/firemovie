@@ -572,6 +572,7 @@ class _HomeScreenState extends State<HomeScreen> implements PageHost {
 
   Future<void> _writeTopic() async {
     final navigator = Navigator.of(context, rootNavigator: true);
+    final home = context.read<HomeBloc>();
     var posted = false;
     await navigator.push<void>(
       MaterialPageRoute<void>(
@@ -581,6 +582,7 @@ class _HomeScreenState extends State<HomeScreen> implements PageHost {
           name: _myName,
           avatarUrl: Viewer.current.value?.avatarUrl,
           reviews: widget.reviews ?? ApiReviewRepository(),
+          watched: () => filmsOn(home.state, HomeList.watched),
           onPosted: (_) {
             posted = true;
             Navigator.of(context).pop();

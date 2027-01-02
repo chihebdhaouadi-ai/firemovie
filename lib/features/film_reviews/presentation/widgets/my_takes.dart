@@ -231,7 +231,10 @@ class _MyTakeState extends State<_MyTake> {
   }
 
   Future<void> _edit() => editTake(context,
-      take: widget.take, onEdited: widget.onChanged, actions: widget.actions);
+      take: widget.take,
+      film: widget.film,
+      onEdited: widget.onChanged,
+      actions: widget.actions);
 
   Future<void> _archive({required bool archived}) => archiveTake(context,
       take: widget.take,
@@ -242,6 +245,7 @@ class _MyTakeState extends State<_MyTake> {
   Future<void> _delete() async {
     if (await confirmDeleteTake(context,
         take: widget.take,
+        film: widget.film,
         actions: widget.actions ?? ApiTakeActionsRepository())) {
       widget.onReload();
     }
@@ -300,6 +304,7 @@ class _MyTakeState extends State<_MyTake> {
               child: TakeTopActions(
                 key: ValueKey('people-take-menu-${take.id}'),
                 take: take,
+                film: widget.film,
                 vertical: true,
                 reviews: widget.reviews,
                 actions: widget.actions,

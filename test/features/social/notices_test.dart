@@ -344,7 +344,8 @@ void main() {
       await _settle(tester);
       expect(find.byKey(const ValueKey('notice-reply')), findsOneWidget);
       await tester.enterText(find.byType(TextField), 'Told you.');
-      await tester.pump();
+      // The button comes up once there is something to send.
+      await _settle(tester);
       await tester.tap(find.byKey(const ValueKey('notice-reply-send')));
       await _settle(tester);
       expect(server.bodies['/api/takes/takes/70/comments/'],
@@ -387,7 +388,8 @@ void main() {
       await tester.tap(_act(13));
       await _settle(tester);
       await tester.enterText(find.byType(TextField), 'Told you.');
-      await tester.pump();
+      // The button comes up once there is something to send.
+      await _settle(tester);
       await tester.tap(find.byKey(const ValueKey('notice-reply-send')));
       await _settle(tester);
       final sheet = find.byKey(const ValueKey('notice-reply'));
@@ -443,7 +445,8 @@ void main() {
       await tester.tap(_act(24));
       await _settle(tester);
       await tester.enterText(find.byType(TextField), 'Next time.');
-      await tester.pump();
+      // The button comes up once there is something to send.
+      await _settle(tester);
       await tester.tap(find.byKey(const ValueKey('notice-reply-send')));
       await _settle(tester);
       expect(server.calls, contains('POST /api/movie-lists/9/comments/'));

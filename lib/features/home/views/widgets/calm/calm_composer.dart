@@ -9,14 +9,13 @@ import '../../../../../core/l10n_context.dart';
 import '../../../../../core/motion.dart';
 import '../../../../../core/theme/app_palette.dart';
 import '../../../../../core/theme/home_look.dart';
+import '../../../../../core/widgets/glass_alert.dart';
 import '../../../../../core/widgets/ios_glass.dart';
-import '../../../../../l10n/app_localizations.dart';
 import '../../../../film_reviews/data/review_repository.dart';
 import '../../../../film_reviews/domain/take_tag.dart';
 import '../../../../film_reviews/presentation/reaction_labels.dart';
 import '../../../../film_reviews/presentation/widgets/topic_video.dart';
 import '../../../../find/data/find_repository.dart';
-import '../../../../find/data/movie.dart' show FindFailure;
 import '../../../../find/data/suggestion.dart';
 import '../../../data/home_models.dart';
 import '../film_tile.dart';
@@ -25,7 +24,8 @@ import 'calm_posts.dart' show topicIcon;
 import 'compose_line.dart' show WriterFace;
 import 'composer_parts.dart';
 import 'subject_search.dart';
-import '../../../../film_reviews/domain/take.dart' show maxWords;
+import 'topic_draft.dart';
+import 'topic_form.dart';
 
 /// Starting a topic in the page, in one step: its kind, a title, details, and
 /// what it is about: a film, a person or a video. A photo is extra. Takes are
@@ -43,6 +43,7 @@ class CalmComposer extends StatefulWidget {
     this.finder,
     this.pickPhoto,
     this.pickVideo,
+    this.watched,
     this.name,
     this.avatarUrl,
     this.page = false,
@@ -59,6 +60,9 @@ class CalmComposer extends StatefulWidget {
   final ReviewRepository reviews;
   final FindRepository? finder;
 
+  /// The films the writer watched, to choose from before anything is typed.
+  final List<Film> Function()? watched;
+
   /// Overrides the photo picker, for tests.
   final Future<XFile?> Function()? pickPhoto;
 
@@ -74,82 +78,18 @@ class CalmComposer extends StatefulWidget {
 }
 
 class _CalmComposerState extends State<CalmComposer> {
-  /// The server's limits.
-  static const _titleLimit = 120;
-  static const _bodyLimit = maxWords;
-  static const _optionLimit = 80;
-  static const _sceneLimit = 120;
-  static const _timecodeLimit = 20;
-  static const _maxOptions = 4;
-  static const _maxVideoBytes = 50 * 1000 * 1000;
-  static const _videoEndings = ['.mp4', '.mov', '.m4v', '.webm'];
-
-  static const _kinds = [
-    TakeTag.discussion,
-    TakeTag.question,
-    TakeTag.poll,
-    TakeTag.scene,
-  ];
-
-  final _title = TextEditingController();
-  final _body = TextEditingController();
-  final _scene = TextEditingController();
-  final _timecode = TextEditingController();
-  final _options = [TextEditingController(), TextEditingController()];
+  late final _draft = TopicDraft(
+    pickPhoto: widget.pickPhoto,
+    pickVideo: widget.pickVideo,
+  )..addListener(_changed);
   final _titleFocus = FocusNode();
+  final _form = GlobalKey<TopicFormState>();
   late final FindRepository _finder = widget.finder ?? FindRepository();
-
-  TakeTag _kind = TakeTag.discussion;
-
-  /// The film or person it is about.
-  Suggestion? _subject;
-  XFile? _photo;
-  Uint8List? _photoBytes;
-  XFile? _video;
-
-  /// This browser or phone can play the video, so others can too.
-  bool _videoReady = false;
-  bool _spoiler = false;
 
   /// What the kinds are for is showing.
   bool _help = false;
 
-  bool _posting = false;
-  String? _error;
-
-  bool get _isPoll => _kind == TakeTag.poll;
-  bool get _isScene => _kind == TakeTag.scene;
-
-  List<String> get _choices => [
-        for (final option in _options)
-          if (option.text.trim().isNotEmpty) option.text.trim(),
-      ];
-
-  int get _left => _bodyLimit - _body.text.trim().length;
-
-  /// The first thing a topic still needs. Polls stand on their own.
-  String? _missing(AppLocalizations l10n) {
-    if (_title.text.trim().isEmpty) return l10n.composerMissingTitle;
-    if (_isScene && _subject is! FilmSuggestion) return l10n.createMissingFilm;
-    if (_body.text.trim().isEmpty) return l10n.composerMissingDetails;
-    if (!_isPoll && _subject == null && _video == null) {
-      return l10n.composerMissingSubject;
-    }
-    if (_isScene && _scene.text.trim().isEmpty) return l10n.createMissingScene;
-    if (_isPoll && _choices.length < 2) return l10n.createMissingOptions;
-    if (_video != null && !_videoReady) return l10n.composerVideoChecking;
-    return null;
-  }
-
-  bool get _ready => _left >= 0 && _missing(context.l10n) == null;
-
-  bool get _dirty =>
-      _subject != null ||
-      _photo != null ||
-      _video != null ||
-      _choices.isNotEmpty ||
-      [_title, _body, _scene, _timecode]
-          .any((field) => field.text.trim().isNotEmpty);
+  void _changed() => setState(() {});
 
   @override
   void initState() {
@@ -161,351 +101,234 @@ class _CalmComposerState extends State<CalmComposer> {
 
   @override
   void dispose() {
-    for (final field in [_title, _body, _scene, _timecode, ..._options]) {
-      field.dispose();
-    }
+    _draft.dispose();
     _titleFocus.dispose();
     super.dispose();
   }
 
-  void _chooseKind(TakeTag kind) => setState(() {
-        _kind = kind;
-        _error = null;
-        // A scene is from a film, and polls take no photo or video.
-        if (kind == TakeTag.scene && _subject is PersonSuggestion) {
-          _subject = null;
-        }
-        if (kind == TakeTag.poll) {
-          _removePhoto();
-          _removeVideo();
-        }
-      });
-
-  /// A picked file as an address: browsers give one, phones a plain path.
-  static String _playable(String path) =>
-      path.contains(':') ? path : Uri.file(path).toString();
-
-  void _removePhoto() {
-    _photo = null;
-    _photoBytes = null;
-  }
-
-  void _removeVideo() {
-    _video = null;
-    _videoReady = false;
-  }
-
-  Future<void> _pickVideo() async {
-    final l10n = context.l10n;
-    try {
-      final file = await (widget.pickVideo ??
-          () => ImagePicker().pickVideo(source: ImageSource.gallery))();
-      if (file == null) return;
-      final name = file.name.toLowerCase();
-      final problem = !_videoEndings.any(name.endsWith)
-          ? l10n.composerVideoKind
-          : await file.length() > _maxVideoBytes
-              ? l10n.composerVideoTooLarge
-              : null;
-      if (!mounted) return;
-      setState(() {
-        _error = problem;
-        if (problem != null) return;
-        _removePhoto();
-        _video = file;
-        _videoReady = false;
-      });
-    } catch (_) {
-      if (mounted) setState(() => _error = l10n.composerVideoOpenFailed);
-    }
-  }
-
-  Future<void> _pickPhoto() async {
-    try {
-      final file = await (widget.pickPhoto ??
-          () => ImagePicker().pickImage(
-                source: ImageSource.gallery,
-                maxWidth: 1600,
-                imageQuality: 85,
-              ))();
-      final bytes = await file?.readAsBytes();
-      if (!mounted || file == null) return;
-      setState(() {
-        _removeVideo();
-        _photo = file;
-        _photoBytes = bytes;
-        _error = null;
-      });
-    } catch (_) {
-      if (mounted) setState(() => _error = context.l10n.createPhotoFailed);
-    }
-  }
-
   Future<void> _close() async {
-    if (_posting) return;
-    if (_dirty) {
+    if (_draft.posting) return;
+    if (_draft.dirty) {
       final l10n = context.l10n;
-      final discard = await showDialog<bool>(
-        context: context,
-        builder: (context) => AlertDialog(
-          title: Text(l10n.createDiscardTitle),
-          content: Text(l10n.createDiscardBody),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.of(context).pop(false),
-              child: Text(l10n.createKeepEditing),
-            ),
-            TextButton(
-              key: const ValueKey('calm-composer-discard'),
-              onPressed: () => Navigator.of(context).pop(true),
-              child: Text(l10n.createDiscard),
-            ),
-          ],
-        ),
+      final discard = await askFirst(
+        context,
+        title: l10n.createDiscardTitle,
+        body: l10n.createDiscardBody,
+        yes: l10n.createDiscard,
+        no: l10n.createKeepEditing,
+        yesKey: const ValueKey('calm-composer-discard'),
       );
-      if (discard != true || !mounted) return;
+      if (!discard || !mounted) return;
     }
     widget.onClose();
   }
 
   Future<void> _post() async {
-    if (!_ready || _posting) return;
-    final fallback = context.l10n.topicPostFailed;
-    final film = switch (_subject) {
-      FilmSuggestion(:final film) => film,
-      _ => null,
-    };
-    setState(() {
-      _posting = true;
-      _error = null;
-    });
-    try {
-      final saved = await widget.reviews.postTopic(
-        filmId: film?.id,
-        personId: switch (_subject) {
-          PersonSuggestion(:final person) => person.id,
-          _ => null,
-        },
-        title: _title.text.trim(),
-        body: _body.text.trim(),
-        tag: _kind,
-        image: _photo,
-        video: _video,
-        options: _isPoll ? _choices : const [],
-        scene: _isScene ? _scene.text.trim() : null,
-        timecode: _isScene ? _timecode.text.trim() : null,
-        spoiler: _spoiler,
-      );
-      if (!mounted) return;
-      widget.onPosted(FeedItem(
-        film: Film(
-          imdbId: film?.id ?? '',
-          title: film?.title,
-          posterUrl: film?.posterUrl,
-        ),
-        take: saved,
-      ));
-    } catch (error) {
-      if (!mounted) return;
-      setState(() {
-        _posting = false;
-        _error = error is FindFailure && error.message.isNotEmpty
-            ? error.message
-            : fallback;
-      });
-    }
+    final posted = await _draft.post(widget.reviews, context.l10n);
+    if (posted != null && mounted) widget.onPosted(posted);
   }
 
   @override
   Widget build(BuildContext context) {
-    final l10n = context.l10n;
-    final subject = _subject;
-    final photo = _photoBytes;
-    return CallbackShortcuts(
+    void send() {
+      // The glass form goes to what is missing; the older one waits for it.
+      if (_form.currentState case final form?) return form.post();
+      unawaited(_post());
+    }
+
+    final form = CallbackShortcuts(
       bindings: {
         const SingleActivator(LogicalKeyboardKey.escape): () =>
             unawaited(_close()),
-        const SingleActivator(LogicalKeyboardKey.enter, control: true): () =>
-            unawaited(_post()),
-        const SingleActivator(LogicalKeyboardKey.enter, meta: true): () =>
-            unawaited(_post()),
+        const SingleActivator(LogicalKeyboardKey.enter, control: true): send,
+        const SingleActivator(LogicalKeyboardKey.enter, meta: true): send,
       },
-      child: _frame(
-        Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            if (isGlassLook(context))
-              Padding(
-                padding: const EdgeInsets.only(top: 6, bottom: 12),
-                child: SingleChildScrollView(
-                  scrollDirection: Axis.horizontal,
-                  child: CalmTabs<TakeTag>(
-                    tone: CalmTabsTone.quiet,
-                    values: [..._kinds],
-                    selected: _kind,
-                    label: (kind) => topicTagLabel(l10n, kind),
-                    keyOf: (kind) => 'calm-composer-kind-${kind.apiValue}',
-                    onSelected: _chooseKind,
-                  ),
+      child: isGlassLook(context)
+          ? TopicForm(
+              key: _form,
+              draft: _draft,
+              finder: _finder,
+              titleFocus: _titleFocus,
+              watched: widget.watched,
+              name: widget.name,
+              avatarUrl: widget.avatarUrl,
+              page: widget.page,
+              onPost: () => unawaited(_post()),
+              onClose: () => unawaited(_close()),
+            )
+          : _older(context),
+    );
+    if (!widget.page) return form;
+    // Going back with a gesture or the browser asks about the draft too.
+    return PopScope(
+      canPop: !_draft.dirty,
+      onPopInvokedWithResult: (popped, _) {
+        if (!popped) unawaited(_close());
+      },
+      child: form,
+    );
+  }
+
+  // --- The older look, on Android ------------------------------------------
+
+  Widget _older(BuildContext context) {
+    final l10n = context.l10n;
+    final subject = _draft.subject;
+    final photo = _draft.photoBytes;
+    return _frame(
+      Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Wrap(
+            spacing: 20,
+            children: [
+              for (final kind in TopicDraft.kinds)
+                _KindWord(
+                  key: ValueKey('calm-composer-kind-${kind.apiValue}'),
+                  text: topicTagLabel(l10n, kind),
+                  selected: kind == _draft.kind,
+                  onTap: () => _draft.kind = kind,
                 ),
-              )
-            else
-              Wrap(
-                spacing: 20,
-                children: [
-                  for (final kind in _kinds)
-                    _KindWord(
-                      key: ValueKey('calm-composer-kind-${kind.apiValue}'),
-                      text: topicTagLabel(l10n, kind),
-                      selected: kind == _kind,
-                      onTap: () => _chooseKind(kind),
-                    ),
-                ],
-              ),
-            if (_help) const _KindHelp(),
-            const ComposerLine(above: 0),
-            _field(
-              key: const ValueKey('calm-composer-title'),
-              controller: _title,
-              focusNode: _titleFocus,
-              label: l10n.composerTitle,
-              hint: _isPoll ? l10n.homeComposerPollHint : l10n.composerTitle,
-              // Told apart from the text by its size alone, not by weight.
-              style: HomeLook.text(24,
-                  color: HomeLook.ink, height: 1.3, tracking: -.02),
-              maxLines: 3,
-              maxLength: _titleLimit,
-              // One headline: Enter does not break it.
-              singleParagraph: true,
+            ],
+          ),
+          if (_help) const _KindHelp(),
+          const ComposerLine(above: 0),
+          _field(
+            key: const ValueKey('calm-composer-title'),
+            controller: _draft.title,
+            focusNode: _titleFocus,
+            label: l10n.composerTitle,
+            hint:
+                _draft.isPoll ? l10n.homeComposerPollHint : l10n.composerTitle,
+            // Told apart from the text by its size alone, not by weight.
+            style: HomeLook.text(24,
+                color: HomeLook.ink, height: 1.3, tracking: -.02),
+            maxLines: 3,
+            maxLength: TopicDraft.titleLimit,
+            // One headline: Enter does not break it.
+            singleParagraph: true,
+          ),
+          const ComposerLine(),
+          _field(
+            key: const ValueKey('calm-composer-body'),
+            controller: _draft.body,
+            label: l10n.composerDetails,
+            hint: _draft.kind == TakeTag.discussion || _draft.isScene
+                ? l10n.composerThink
+                : l10n.composerDetails,
+            style: HomeLook.text(17, color: HomeLook.ink, height: 1.48),
+            maxLines: 8,
+          ),
+          if (_draft.isPoll) ..._pollFields(),
+          const ComposerLine(below: 2),
+          _icons(),
+          const ComposerLine(above: 0, below: 2),
+          if (subject == null)
+            SubjectSearch(
+              bare: true,
+              finder: _finder,
+              filmsOnly: _draft.isScene,
+              hint: _draft.isScene
+                  ? l10n.composerSceneFilm
+                  : _draft.isPoll || _draft.video != null
+                      ? l10n.composerSubjectOptional
+                      : l10n.composerSubject,
+              onPicked: (picked) => _draft.subject = picked,
+            )
+          else
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: 6),
+              child: _subjectRow(subject),
             ),
-            const ComposerLine(),
-            _field(
-              key: const ValueKey('calm-composer-body'),
-              controller: _body,
-              label: l10n.composerDetails,
-              hint: _kind == TakeTag.discussion || _isScene
-                  ? l10n.composerThink
-                  : l10n.composerDetails,
-              style: HomeLook.text(17, color: HomeLook.ink, height: 1.48),
-              maxLines: 8,
+          if (_draft.isScene) ..._sceneFields(),
+          if (_draft.video case final video?) ...[
+            const SizedBox(height: 16),
+            Stack(
+              children: [
+                TopicVideo(
+                  key: ValueKey('calm-composer-video-${video.path}'),
+                  url: TopicDraft.playable(video.path),
+                  maxHeight: 380,
+                  onReady: (_) => _draft.videoPlays(),
+                  onFailed: () => _draft.videoFails(l10n),
+                ),
+                PositionedDirectional(
+                  top: 10,
+                  end: 10,
+                  child: IconButton(
+                    key: const ValueKey('calm-composer-remove-video'),
+                    tooltip: l10n.composerRemoveVideo,
+                    style: IconButton.styleFrom(
+                      backgroundColor: const Color(0xB3000000),
+                      foregroundColor: Colors.white,
+                    ),
+                    onPressed: _draft.posting ? null : _draft.removeVideo,
+                    icon: const Icon(BootstrapIcons.x_lg, size: 16),
+                  ),
+                ),
+              ],
             ),
-            if (_isPoll) ..._pollFields(),
-            const ComposerLine(below: 2),
-            _icons(),
-            const ComposerLine(above: 0, below: 2),
-            if (subject == null)
-              SubjectSearch(
-                bare: true,
-                finder: _finder,
-                filmsOnly: _isScene,
-                hint: _isScene
-                    ? l10n.composerSceneFilm
-                    : _isPoll || _video != null
-                        ? l10n.composerSubjectOptional
-                        : l10n.composerSubject,
-                onPicked: (picked) => setState(() {
-                  _subject = picked;
-                  _error = null;
-                }),
-              )
-            else
-              Padding(
-                padding: const EdgeInsets.symmetric(vertical: 6),
-                child: _subjectRow(subject),
-              ),
-            if (_isScene) ..._sceneFields(),
-            if (_video case final video?) ...[
-              const SizedBox(height: 16),
-              Stack(
-                children: [
-                  TopicVideo(
-                    key: ValueKey('calm-composer-video-${video.path}'),
-                    url: _playable(video.path),
-                    maxHeight: 380,
-                    onReady: (_) => setState(() => _videoReady = true),
-                    onFailed: () => setState(() {
-                      _removeVideo();
-                      _error = l10n.composerVideoUnplayable;
-                    }),
-                  ),
-                  PositionedDirectional(
-                    top: 10,
-                    end: 10,
-                    child: IconButton(
-                      key: const ValueKey('calm-composer-remove-video'),
-                      tooltip: l10n.composerRemoveVideo,
-                      style: IconButton.styleFrom(
-                        backgroundColor: const Color(0xB3000000),
-                        foregroundColor: Colors.white,
-                      ),
-                      onPressed: _posting ? null : () => setState(_removeVideo),
-                      icon: const Icon(BootstrapIcons.x_lg, size: 16),
-                    ),
-                  ),
-                ],
-              ),
-            ],
-            if (photo != null) ...[
-              const SizedBox(height: 16),
-              Row(
-                children: [
-                  ClipRRect(
-                    borderRadius: BorderRadius.circular(12),
-                    child: Image.memory(photo,
-                        height: 96, fit: BoxFit.cover, gaplessPlayback: true),
-                  ),
-                  const SizedBox(width: 8),
-                  CalmPill(
-                    key: const ValueKey('calm-composer-remove-photo'),
-                    icon: BootstrapIcons.x_lg,
-                    label: l10n.composerRemovePhoto,
-                    tooltip: l10n.composerRemovePhoto,
-                    onTap: () => setState(_removePhoto),
-                  ),
-                ],
-              ),
-            ],
-            if (_posting && _video != null)
-              Padding(
-                padding: const EdgeInsets.only(top: 14),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    LinearProgressIndicator(
-                      minHeight: 3,
-                      color: HomeLook.accent,
-                      backgroundColor: HomeLook.soft,
-                    ),
-                    const SizedBox(height: 8),
-                    Text(l10n.composerVideoUploading,
-                        style: HomeLook.text(13, color: HomeLook.muted)),
-                  ],
-                ),
-              ),
-            if (_error case final error?) ...[
-              const SizedBox(height: 12),
-              Semantics(
-                liveRegion: true,
-                child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Icon(BootstrapIcons.exclamation_circle,
-                        size: 18, color: Theme.of(context).colorScheme.error),
-                    const SizedBox(width: 10),
-                    Expanded(
-                      child: Text(
-                        error,
-                        key: const ValueKey('calm-composer-error'),
-                        style: HomeLook.text(15,
-                            weight: FontWeight.w500, color: HomeLook.ink),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ],
           ],
-        ),
+          if (photo != null) ...[
+            const SizedBox(height: 16),
+            Row(
+              children: [
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(12),
+                  child: Image.memory(photo,
+                      height: 96, fit: BoxFit.cover, gaplessPlayback: true),
+                ),
+                const SizedBox(width: 8),
+                CalmPill(
+                  key: const ValueKey('calm-composer-remove-photo'),
+                  icon: BootstrapIcons.x_lg,
+                  label: l10n.composerRemovePhoto,
+                  tooltip: l10n.composerRemovePhoto,
+                  onTap: _draft.removePhoto,
+                ),
+              ],
+            ),
+          ],
+          if (_draft.posting && _draft.video != null)
+            Padding(
+              padding: const EdgeInsets.only(top: 14),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  LinearProgressIndicator(
+                    minHeight: 3,
+                    color: HomeLook.accent,
+                    backgroundColor: HomeLook.soft,
+                  ),
+                  const SizedBox(height: 8),
+                  Text(l10n.composerVideoUploading,
+                      style: HomeLook.text(13, color: HomeLook.muted)),
+                ],
+              ),
+            ),
+          if (_draft.error case final error?) ...[
+            const SizedBox(height: 12),
+            Semantics(
+              liveRegion: true,
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Icon(BootstrapIcons.exclamation_circle,
+                      size: 18, color: Theme.of(context).colorScheme.error),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Text(
+                      error,
+                      key: const ValueKey('calm-composer-error'),
+                      style: HomeLook.text(15,
+                          weight: FontWeight.w500, color: HomeLook.ink),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ],
       ),
     );
   }
@@ -546,10 +369,8 @@ class _CalmComposerState extends State<CalmComposer> {
           borderRadius: BorderRadius.circular(28),
           // White on paper needs its edge; the dark card has one like the
           // posts under it.
-          border: Border.all(
-              color: isGlassLook(context)
-                  ? HomeLook.line
-                  : themed(const Color(0x00000000), HomeLook.line)),
+          border:
+              Border.all(color: themed(const Color(0x00000000), HomeLook.line)),
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -570,37 +391,30 @@ class _CalmComposerState extends State<CalmComposer> {
             child: child,
           ),
         );
-    // Going back with a gesture or the browser asks about the draft too.
-    return PopScope(
-      canPop: !_dirty,
-      onPopInvokedWithResult: (popped, _) {
-        if (!popped) unawaited(_close());
-      },
-      child: Scaffold(
-        key: const ValueKey('calm-composer'),
-        backgroundColor: HomeLook.background,
-        body: SafeArea(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Padding(
-                padding: const EdgeInsets.fromLTRB(16, 6, 16, 6),
-                child: column(_bar()),
+    return Scaffold(
+      key: const ValueKey('calm-composer'),
+      backgroundColor: HomeLook.background,
+      body: SafeArea(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 6, 16, 6),
+              child: column(_bar()),
+            ),
+            Expanded(
+              child: SingleChildScrollView(
+                keyboardDismissBehavior:
+                    ScrollViewKeyboardDismissBehavior.onDrag,
+                padding: const EdgeInsets.fromLTRB(16, 14, 16, 24),
+                child: column(written),
               ),
-              Expanded(
-                child: SingleChildScrollView(
-                  keyboardDismissBehavior:
-                      ScrollViewKeyboardDismissBehavior.onDrag,
-                  padding: const EdgeInsets.fromLTRB(16, 14, 16, 24),
-                  child: column(written),
-                ),
-              ),
-              Padding(
-                padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
-                child: column(_footer()),
-              ),
-            ],
-          ),
+            ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
+              child: column(_footer()),
+            ),
+          ],
         ),
       ),
     );
@@ -616,7 +430,7 @@ class _CalmComposerState extends State<CalmComposer> {
             alignment: AlignmentDirectional.centerStart,
             child: CalmTap(
               key: const ValueKey('calm-composer-cancel'),
-              onTap: _posting ? null : () => unawaited(_close()),
+              onTap: _draft.posting ? null : () => unawaited(_close()),
               radius: 8,
               builder: (context, hovered) => ConstrainedBox(
                 constraints: const BoxConstraints(minHeight: 44),
@@ -683,31 +497,10 @@ class _CalmComposerState extends State<CalmComposer> {
         CalmPill(
           key: ValueKey('calm-composer-$key'),
           icon: icon,
-          text: isGlassLook(context) ? label : null,
-          tone: isGlassLook(context) ? CalmPillTone.soft : CalmPillTone.plain,
-          height: isGlassLook(context) ? 36 : 44,
           label: label,
-          tooltip: isGlassLook(context) ? null : label,
-          onTap: _posting ? null : onTap,
+          tooltip: label,
+          onTap: _draft.posting ? null : onTap,
         );
-    if (isGlassLook(context)) {
-      return Padding(
-        padding: const EdgeInsets.symmetric(vertical: 8),
-        child: Wrap(
-          spacing: 8,
-          runSpacing: 8,
-          children: [
-            icon(
-                'photo',
-                BootstrapIcons.card_image,
-                l10n.createSubjectPhotoShort,
-                _isPoll ? null : () => unawaited(_pickPhoto())),
-            icon('video', BootstrapIcons.camera_video, l10n.chatVideo,
-                _isPoll ? null : () => unawaited(_pickVideo())),
-          ],
-        ),
-      );
-    }
     return Transform.translate(
       // The first icon stands under the words, not its touch area.
       offset:
@@ -716,9 +509,9 @@ class _CalmComposerState extends State<CalmComposer> {
         spacing: 8,
         children: [
           icon('photo', BootstrapIcons.card_image, l10n.createSubjectPhotoShort,
-              _isPoll ? null : () => unawaited(_pickPhoto())),
+              _draft.isPoll ? null : () => unawaited(_draft.addPhoto(l10n))),
           icon('video', BootstrapIcons.camera_video, l10n.chatVideo,
-              _isPoll ? null : () => unawaited(_pickVideo())),
+              _draft.isPoll ? null : () => unawaited(_draft.addVideo(l10n))),
         ],
       ),
     );
@@ -727,7 +520,7 @@ class _CalmComposerState extends State<CalmComposer> {
   /// What is still missing, then Spoilers and Post.
   Widget _footer() {
     final l10n = context.l10n;
-    final missing = _dirty ? _missing(l10n) : null;
+    final missing = _draft.dirty ? _draft.gap?.say(l10n) : null;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -745,14 +538,14 @@ class _CalmComposerState extends State<CalmComposer> {
           mainAxisAlignment: MainAxisAlignment.end,
           children: [
             // Counts down only near the end, where it helps.
-            if (_left <= 60)
+            if (_draft.left <= 60)
               Padding(
                 padding: const EdgeInsetsDirectional.only(end: 16),
                 child: Text(
-                  '$_left',
+                  '$_draft.left',
                   style: HomeLook.text(15,
                       weight: FontWeight.w500,
-                      color: _left < 0
+                      color: _draft.left < 0
                           ? Theme.of(context).colorScheme.error
                           : HomeLook.muted),
                 ),
@@ -760,10 +553,9 @@ class _CalmComposerState extends State<CalmComposer> {
             Flexible(
               child: SpoilersSwitch(
                 key: const ValueKey('calm-composer-spoiler'),
-                on: _spoiler,
-                onChanged: _posting
-                    ? null
-                    : (value) => setState(() => _spoiler = value),
+                on: _draft.spoiler,
+                onChanged:
+                    _draft.posting ? null : (value) => _draft.spoiler = value,
               ),
             ),
             const SizedBox(width: 16),
@@ -778,10 +570,10 @@ class _CalmComposerState extends State<CalmComposer> {
     final l10n = context.l10n;
     return CalmPill(
       key: const ValueKey('calm-composer-post'),
-      text: _posting ? l10n.homeComposerPosting : l10n.homePost,
+      text: _draft.posting ? l10n.homeComposerPosting : l10n.homePost,
       tone: CalmPillTone.ink,
       height: 46,
-      onTap: _ready && !_posting ? () => unawaited(_post()) : null,
+      onTap: _draft.ready && !_draft.posting ? () => unawaited(_post()) : null,
     );
   }
 
@@ -832,7 +624,7 @@ class _CalmComposerState extends State<CalmComposer> {
         ),
         onChanged: (value) {
           onChanged?.call(value);
-          setState(() => _error = null);
+          _draft.touched();
         },
       ),
     );
@@ -842,7 +634,7 @@ class _CalmComposerState extends State<CalmComposer> {
     final l10n = context.l10n;
     return [
       const SizedBox(height: 12),
-      for (final (i, option) in _options.indexed)
+      for (final (i, option) in _draft.choices.indexed)
         Padding(
           padding: const EdgeInsets.only(bottom: 10),
           child: _field(
@@ -851,11 +643,11 @@ class _CalmComposerState extends State<CalmComposer> {
             label: l10n.homeComposerChoice(i + 1),
             hint: l10n.homeComposerChoice(i + 1),
             style: HomeLook.text(17, color: HomeLook.ink),
-            maxLength: _optionLimit,
+            maxLength: TopicDraft.choiceLimit,
             lined: true,
           ),
         ),
-      if (_options.length < _maxOptions)
+      if (_draft.choices.length < TopicDraft.maxChoices)
         Align(
           alignment: AlignmentDirectional.centerStart,
           child: Transform.translate(
@@ -864,8 +656,7 @@ class _CalmComposerState extends State<CalmComposer> {
             child: CalmPill(
               icon: BootstrapIcons.plus,
               text: l10n.homeComposerAddChoice,
-              onTap: () =>
-                  setState(() => _options.add(TextEditingController())),
+              onTap: _draft.addChoice,
             ),
           ),
         ),
@@ -884,11 +675,11 @@ class _CalmComposerState extends State<CalmComposer> {
             flex: 3,
             child: _field(
               key: const ValueKey('calm-composer-scene'),
-              controller: _scene,
+              controller: _draft.scene,
               label: l10n.composerSceneName,
               hint: l10n.composerSceneName,
               style: style,
-              maxLength: _sceneLimit,
+              maxLength: TopicDraft.sceneLimit,
               lined: true,
             ),
           ),
@@ -897,11 +688,11 @@ class _CalmComposerState extends State<CalmComposer> {
             flex: 2,
             child: _field(
               key: const ValueKey('calm-composer-timecode'),
-              controller: _timecode,
+              controller: _draft.timecode,
               label: l10n.createSceneTimecodeLabel,
               hint: l10n.createSceneTimecodeLabel,
               style: style,
-              maxLength: _timecodeLimit,
+              maxLength: TopicDraft.timecodeLimit,
               lined: true,
             ),
           ),
@@ -951,7 +742,7 @@ class _CalmComposerState extends State<CalmComposer> {
           icon: BootstrapIcons.x_lg,
           label: l10n.composerRemoveSubject,
           tooltip: l10n.composerRemoveSubject,
-          onTap: () => setState(() => _subject = null),
+          onTap: () => _draft.subject = null,
         ),
       ],
     );

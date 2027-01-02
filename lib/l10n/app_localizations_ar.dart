@@ -7269,4 +7269,30 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get commentDeleted => 'تم حذف التعليق.';
+
+  @override
+  String get composerCover => 'فيلم أو شخص';
+
+  @override
+  String get composerOptional => 'اختياري';
+
+  @override
+  String get composerRemoveCover => 'إزالة';
+
+  @override
+  String composerRemoveChoice(int number) {
+    return 'إزالة الخيار $number';
+  }
+
+  @override
+  String get commentDeleteAlone => 'سيُحذف للجميع.';
+
+  @override
+  String get editDiscardBody => 'سيبقى كما كان.';
+
+  @override
+  String get editDropped => 'تم تجاهل التعديلات.';
+
+  @override
+  String get takeDiscardTitle => 'تجاهل هذا الرأي؟';
 }
